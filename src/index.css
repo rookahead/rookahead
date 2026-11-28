@@ -466,8 +466,9 @@
   --t-osc: #4d4840;
 }
 
-/* Cobalt (DESIGN.md): neutral blacks, lilac buttons, a blue card with lilac words, a light blue for words in the
-   colour (Color Hunt 1b4ef5 3874ff 5996ff f4ceff, on trial). The one colour for now. */
+/* Cobalt (DESIGN.md): neutral blacks, strong blue buttons (the main accent, #1b4ef5 in both themes), a blue card
+   with lilac words, a light blue for words in the colour (Color Hunt 1b4ef5 3874ff 5996ff f4ceff, on trial). The one
+   colour for now. The lilac stays as a token for a lilac board theme later. */
 :root,
 :root[data-palette='cobalt'] {
   --t-surface: #111111;
@@ -484,8 +485,9 @@
   --t-opc: #f4ceff;
   --t-sc: #333333;
   --t-osc: #e3e3e6;
-  --t-vivid: #f4ceff;
-  --t-on-vivid: #0a1240;
+  --t-vivid: #1b4ef5;
+  --t-on-vivid: #ffffff;
+  --lilac: #f4ceff;
   --t-deep: #1b4ef5;
   --t-on-deep: #f4ceff;
 }
@@ -1304,12 +1306,12 @@ button.side-menu-item {
    Support's pink), and a count of this week's games not reviewed yet. On its own page it's filled like any page
    you're on. */
 .sidebar-item.review-item:not(.active) {
-  background: color-mix(in srgb, #a5b9e8 14%, transparent);
+  background: color-mix(in srgb, #6e85b9 24%, transparent);
   color: #a5b9e8;
 }
 
 .sidebar-item.review-item:not(.active):hover {
-  background: color-mix(in srgb, #a5b9e8 22%, transparent);
+  background: color-mix(in srgb, #6e85b9 34%, transparent);
 }
 
 .sidebar-item.review-item:not(.active) svg {
@@ -1350,11 +1352,11 @@ button.side-menu-item {
   text-align: center;
 }
 
-/* The page you're on: the board's light square, muted and darkened (#56689c) so the same white word and icon read on
+/* The page you're on: the board's light square, muted and darkened (#6e85b9) so the same white word and icon read on
    it; only the background changes. */
 .sidebar-item.active,
 .sidebar-item.active:hover {
-  background: #56689c;
+  background: #6e85b9;
   color: #ffffff;
 }
 
@@ -5313,9 +5315,12 @@ button.explain-row {
   translate: 0 -0.5px;
 }
 
-/* One solid green, no lighter core. */
+/* Solid green, with a hollow black flame inside for depth. */
 .home-streak-count .flame.lit .flame-core {
-  fill: var(--goal-done);
+  fill: none;
+  stroke: #000000;
+  stroke-width: 1.6;
+  stroke-linejoin: round;
 }
 
 /* The coach at the top of Home: its face, and the greeting beside it. */
@@ -7867,7 +7872,7 @@ button.explain-row {
   stroke-linejoin: round;
 }
 
-/* The pointer: lilac, coming in from the right, its tip at the ghost's corner, a dark edge so it reads on the light squares
+/* The pointer: the accent blue, coming in from the right, its tip at the ghost's corner, a dark edge so it reads on the light squares
    it crosses. */
 .demo-stick {
   position: absolute;
@@ -7877,7 +7882,7 @@ button.explain-row {
   height: 7px;
   margin-top: -3.5px;
   border-radius: 4px;
-  background: #f4ceff;
+  background: var(--brand);
   box-shadow:
     0 0 0 1px rgba(0, 0, 0, 0.3),
     0 3px 8px rgba(0, 0, 0, 0.35);
@@ -12005,7 +12010,7 @@ button.user-avatar.guest:hover {
 
 /* The main blue (light's Play online button), the same in both themes, for Next puzzle. */
 .puzzle-rated {
-  --go-blue: #1b4ef5;
+  --go-blue: var(--brand);
 }
 
 /* Hint, then Next puzzle: one pill. It sits at the row's left while you solve; once the puzzle is over it slides to
@@ -12343,12 +12348,13 @@ button.user-avatar.guest:hover {
   background: var(--danger);
 }
 
+/* The brand is the board's blue: the waiting pill takes the lilac instead, so it can't pass for a solve (the coach's
+   deeper lilac in light). */
 .rp-recent li.now {
-  background: var(--brand);
+  background: var(--lilac);
   animation: rp-wait 1.6s ease-in-out infinite;
 }
 
-/* Light's brand is the board's blue: the waiting pill takes the coach's lilac instead, so it can't pass for a solve. */
 :root[data-theme='light'] .rp-recent li.now {
   background: var(--mascot);
 }
@@ -13069,7 +13075,7 @@ button.home-game:hover {
 
 /* The cup in the board's blue, the logo's. */
 .game-res.win {
-  color: #3c6bd7;
+  color: var(--brand);
 }
 
 .game-res.loss {
@@ -13144,7 +13150,7 @@ button.home-game:hover {
 /* "To review" on a game not reviewed yet: words, not a button (the row is the button), in the sidebar's Game review
    lilac. */
 .game-to-review {
-  color: var(--brand);
+  color: var(--link);
 }
 
 /* How fast the game was: a bullet, a bolt, a rabbit, a turtle, a paper plane or infinity. */
