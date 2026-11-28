@@ -1,6 +1,6 @@
 // Pieces the puzzle modes share: the layout, the solving hook, the rook's line, move navigation, streaks.
 import { DEFAULT_POSITION } from 'chess.js'
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Board } from '../../components/Board'
 import { Flame } from '../../components/PuzzleIcons'
 import { RookCoach } from '../../components/RookCoach'
@@ -105,28 +105,6 @@ export function PuzzlePanel(props: { head: ReactNode; board: ReactNode; below?: 
         </>
       )}
     </PuzzleLayout>
-  )
-}
-
-/** A number with its word ("12 solved"), the bar under it, and a line of small print each side. */
-export function PuzzleScore({ num, unit, side, track, left, right }: { num: ReactNode; unit: string; side?: ReactNode; track?: { at: number; low?: boolean }; left: ReactNode; right?: ReactNode }) {
-  return (
-    <div className="puzzle-score">
-      <div className="puzzle-score-top">
-        <strong className="puzzle-num">{num}</strong>
-        <span className="puzzle-unit">{unit}</span>
-        {side}
-      </div>
-      {track && (
-        <div className={`puzzle-track ${track.low ? 'low' : ''}`}>
-          <span style={{ width: `${Math.max(0, Math.min(1, track.at)) * 100}%` }} />
-        </div>
-      )}
-      <div className="puzzle-to">
-        <span>{left}</span>
-        <span>{right}</span>
-      </div>
-    </div>
   )
 }
 
@@ -335,3 +313,41 @@ export function usePuzzleSolve(puzzle: Puzzle, volume: number, timing: SolveTimi
 
 /** Chessground's last-move pair for a node. */
 export const lastMoveOf = (node: { from?: string; to?: string }) => (node.from && node.to ? ([node.from, node.to] as [never, never]) : undefined)
+
+/** Whether something that animates out is still on screen: true while `open`, and for `ms` after it closes. */
+export function usePresence(open: boolean, ms: number): boolean {
+  const [shown, setShown] = useState(open)
+  if (open && !shown) setShown(true)
+  useEffect(() => {
+    if (open || !shown) return
+    const t = setTimeout(() => setShown(false), ms)
+    return () => clearTimeout(t)
+  }, [open, shown, ms])
+  return open || shown
+}
+
+/** The settings button's menu, opening out of the button: it closes on a click outside it or Escape. */
+export function SettingsMenu({ open, onClose, children }: { open: boolean; onClose: () => void; children: ReactNode }) {
+  const box = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!open) return
+    const away = (e: PointerEvent) => {
+      const t = e.target as Element
+      // Sprint's Puzzle types list opens over the page, outside the menu: a click in it isn't a click away.
+      if (!box.current?.contains(t) && !t.closest('[aria-label="Puzzle settings"], .sprint-menu')) onClose()
+    }
+    const esc = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    document.addEventListener('pointerdown', away)
+    document.addEventListener('keydown', esc)
+    return () => {
+      document.removeEventListener('pointerdown', away)
+      document.removeEventListener('keydown', esc)
+    }
+  }, [open, onClose])
+  return (
+    // Closing, it stays a moment to shrink back into its button.
+    <div ref={box} className={`rp-menu ${open ? '' : 'leaving'}`} role="dialog" aria-label="Puzzle settings" inert={!open}>
+      {children}
+    </div>
+  )
+}

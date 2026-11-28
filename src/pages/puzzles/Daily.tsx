@@ -7,7 +7,7 @@ import { dayDate, dayNumber } from '../../lib/puzzles'
 import { DAILY_HEARTS, type PuzzleProgress } from '../../lib/puzzleStore'
 
 const TICK = 'M5 12.5l4.5 4.5L19 7.5'
-const HEART = 'M12 20.8 10.6 19.5C5.4 14.9 2 11.8 2 8a4.9 4.9 0 0 1 5-5 5.5 5.5 0 0 1 5 2.3A5.5 5.5 0 0 1 17 3a4.9 4.9 0 0 1 5 5c0 3.8-3.4 6.9-8.6 11.5z'
+export const HEART = 'M12 20.8 10.6 19.5C5.4 14.9 2 11.8 2 8a4.9 4.9 0 0 1 5-5 5.5 5.5 0 0 1 5 2.3A5.5 5.5 0 0 1 17 3a4.9 4.9 0 0 1 5 5c0 3.8-3.4 6.9-8.6 11.5z'
 const WEEKDAYS = ['S', 'M', 'T', 'W', 'T', 'F', 'S']
 
 /** "Nov 28" (with the year when it isn't this one), in UTC: the daily puzzle's own date. */

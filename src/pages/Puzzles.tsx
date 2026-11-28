@@ -39,7 +39,7 @@ import { RatedScore, RecentResults } from './puzzles/Rated'
 import { PuzzleStart } from './puzzles/Start'
 import { ThemesView } from './puzzles/Themes'
 import { MistakesView } from './puzzles/Mistakes'
-import { clockFace, EmptyBoard, lastMoveOf, PuzzleCoach, PuzzleLayout, sideName, usePuzzleSolve, useStepKeys, type Tone, type Update, type ViewProps } from './puzzles/shared'
+import { clockFace, EmptyBoard, lastMoveOf, PuzzleCoach, PuzzleLayout, SettingsMenu, sideName, usePresence, usePuzzleSolve, useStepKeys, type Tone, type Update, type ViewProps } from './puzzles/shared'
 import { SprintView } from './puzzles/Sprint'
 
 interface Props {
@@ -447,43 +447,6 @@ function DailyView({ progress, update, settings, headerSlot, onOpenAnalysis }: V
       hearts={{ misses: entry?.misses ?? 0, onMiss: () => update((p) => dailyMiss(p, day)) }}
       rated={{ headerSlot, nextLabel: 'Rated puzzles' }}
     />
-  )
-}
-
-/** Whether something that animates out is still on screen: true while `open`, and for `ms` after it closes. */
-function usePresence(open: boolean, ms: number): boolean {
-  const [shown, setShown] = useState(open)
-  if (open && !shown) setShown(true)
-  useEffect(() => {
-    if (open || !shown) return
-    const t = setTimeout(() => setShown(false), ms)
-    return () => clearTimeout(t)
-  }, [open, shown, ms])
-  return open || shown
-}
-
-/** The settings button's menu, opening out of the button: it closes on a click outside it or Escape. */
-function SettingsMenu({ open, onClose, children }: { open: boolean; onClose: () => void; children: ReactNode }) {
-  const box = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    if (!open) return
-    const away = (e: PointerEvent) => {
-      const t = e.target as Element
-      if (!box.current?.contains(t) && !t.closest('[aria-label="Puzzle settings"]')) onClose()
-    }
-    const esc = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
-    document.addEventListener('pointerdown', away)
-    document.addEventListener('keydown', esc)
-    return () => {
-      document.removeEventListener('pointerdown', away)
-      document.removeEventListener('keydown', esc)
-    }
-  }, [open, onClose])
-  return (
-    // Closing, it stays a moment to shrink back into its button.
-    <div ref={box} className={`rp-menu ${open ? '' : 'leaving'}`} role="dialog" aria-label="Puzzle settings" inert={!open}>
-      {children}
-    </div>
   )
 }
 

@@ -430,6 +430,17 @@ height grows to hold it and row by row each day grows from a dot into its tile; 
 daily already done opens on its solution, saying Solved (or Out of hearts). No daily streak anywhere: the calendar shows the days (Home's visit
 streak is the one streak).
 
+**Puzzle Sprint page**: the Rated page's layout. Before a run the coach says "Puzzle Sprint / Puzzles start easy and
+get harder. Three mistakes end the run.", Start sprint is the main-blue pill at the row's right end, and the one card
+holds the three modes as rows: a round pick (filled in the main blue), the name over its line, and your best. Puzzle
+types and Each run are in the settings button's menu. During a run: End run where Hint sits, no settings button, and the
+card shows puzzles solved with the clock big at its right (none in Survival), Daily's hearts (three; a miss costs one,
+"Last heart" at the end), the time as a bar in the main blue (red under 20 seconds), and the puzzle's number and rating
+with your best. Under the board each puzzle of the run is a pill with its rating, white on the main blue for a solve and
+red for a miss; the one on the board waits as the lilac pill. Once it's over: "New best" or "Run over" from the coach,
+Play again (or Next: a type) in the pill, the card with puzzles solved (a New best chip), the mode and types, the hardest
+solved, then the modes again; the pills open their puzzles on Lichess.
+
 ## Motion
 
 Nothing moves when a page arrives: the first frame is the final frame. Everything answers the pointer:
