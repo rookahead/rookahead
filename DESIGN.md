@@ -443,6 +443,18 @@ red for a miss; the one on the board waits as the lilac pill. Once it's over: "N
 Play again (or Next: a type) in the pill, the card with puzzles solved (a New best chip), the mode and types, the hardest
 solved, then the mode cards again; the pills open their puzzles on Lichess.
 
+**Fix your mistakes page**: the Rated page's layout (no settings button). Your move plays first with its verdict on
+the board; Why? (outlined) sits at the row's left and Find a better move in the main blue at its right end. Why? plays
+what it let them do, Why? turns into a round Watch it again, and a note card under the mistake's card says why in short
+numbered steps (a step from the explainer draws on the board while pointed at and plays when clicked), with the line and
+Play under them. While you look, Show the move is the outlined pill at the left (Hint's place) and Skip waits at the
+right end; once it's over the pill slides right into Next mistake, with Open the game (the knight) and Play it out
+(Cassie) springing in at the left, and the note says why the better move works. One card: the verdict mark, the move
+big, what it cost from your side ("+4.2 → −0.2") as a red chip, the move number, then "vs <opponent> · <day>", then how
+many are left and how many you fixed today. Under the board, this visit's mistakes as pills with the move you'd played:
+the board's blue once fixed, red once shown, the one on the board waiting in lilac. With none left: All caught up, the
+card counts the mistakes fixed, and the row offers Play a game and Load a game.
+
 **Big italic numbers**: Sprint's modes and the daily goal dialog's stepper ("**5** reviews a day") set their number in
 the display font's italic, 800, with its words in the same italic, 700. It's the one place the italic is used.
 

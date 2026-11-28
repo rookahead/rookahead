@@ -1,11 +1,10 @@
 import type { DrawShape } from '@lichess-org/chessground/draw'
 import type { Key } from '@lichess-org/chessground/types'
 import { Chess, type Square } from 'chess.js'
-import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { Board } from '../components/Board'
 import { CoachFace } from '../components/CoachFace'
-import { COACH_EYE_Y, COACH_EYES, COACH_HEAD } from '../components/RookCoach'
 import { FlipIcon, NavIcon } from '../components/NavIcons'
 import { PageHeader } from '../components/PageHeader'
 import { NavItemIcon } from '../components/Sidebar'
@@ -39,7 +38,7 @@ import { RatedScore, RecentResults } from './puzzles/Rated'
 import { PuzzleStart } from './puzzles/Start'
 import { ThemesView } from './puzzles/Themes'
 import { MistakesView } from './puzzles/Mistakes'
-import { clockFace, EmptyBoard, lastMoveOf, PuzzleCoach, PuzzleLayout, SettingsMenu, sideName, usePresence, usePuzzleSolve, useStepKeys, type Tone, type Update, type ViewProps } from './puzzles/shared'
+import { CassieFace, clockFace, EmptyBoard, lastMoveOf, PuzzleCoach, PuzzleLayout, SettingsMenu, sideName, usePresence, usePuzzleSolve, useStepKeys, type Tone, type Update, type ViewProps } from './puzzles/shared'
 import { SprintView } from './puzzles/Sprint'
 
 interface Props {
@@ -506,22 +505,6 @@ function useSolveSeconds(id: string, running: boolean): [number, () => void] {
 }
 
 const PIECES = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' }
-
-/** Cassie, the computer you play on against: the coach's head, solid, its eyes cut out. */
-function CassieFace() {
-  const mask = `cassie-${useId().replace(/[^\w-]/g, '')}`
-  return (
-    <svg viewBox="12 6 96 96" aria-hidden>
-      <mask id={mask} maskUnits="userSpaceOnUse" x={12} y={6} width={96} height={96}>
-        <rect x={12} y={6} width={96} height={96} fill="#fff" />
-        {COACH_EYES.map((x) => (
-          <ellipse key={x} cx={x} cy={COACH_EYE_Y} rx={8} ry={11} fill="#000" />
-        ))}
-      </mask>
-      <path d={COACH_HEAD} mask={`url(#${mask})`} />
-    </svg>
-  )
-}
 
 /**
  * Solving a Lichess puzzle at your own pace (Rated and Daily). The rook says what to look for and how each

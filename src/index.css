@@ -10842,9 +10842,7 @@ button.user-avatar.guest:hover {
   animation: rise-in 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.puzzle-info p,
-.mistake-played p,
-.mistake-best {
+.puzzle-info p {
   margin: 0;
   line-height: 1.45;
 }
@@ -10873,36 +10871,6 @@ button.user-avatar.guest:hover {
 
 .puzzle-source:hover {
   color: var(--text);
-}
-
-.puzzle-message {
-  margin: auto 0;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 12px;
-}
-
-.puzzle-message p {
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  line-height: 1.45;
-}
-
-.puzzle-message p span {
-  color: var(--text-2);
-}
-
-.mistake-played {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-}
-
-.mistake-best {
-  animation: rise-in 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* Home: today's puzzle. */
@@ -11291,109 +11259,6 @@ button.user-avatar.guest:hover {
 .icon-btn.strip-label svg {
   width: 18px;
   height: 18px;
-}
-
-/* Fix your mistakes: where the mistake is from, in one quiet line. */
-.mistake-context {
-  margin: 0;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--muted);
-  font-size: 13px;
-  line-height: 1.4;
-}
-
-.mistake-context strong {
-  color: var(--text);
-}
-
-/* The coach's note, arriving like a message: who it's from, one or two sentences, then the explainer's rows. */
-.coach-card {
-  flex-shrink: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 12px 12px 8px;
-  border-radius: 14px;
-  background: var(--surface-2);
-  animation: coach-card-in 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-@keyframes coach-card-in {
-  from {
-    opacity: 0;
-    transform: translateY(10px) scale(0.98);
-  }
-}
-
-.coach-card-head {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  /* The rook's face takes the card's colour. */
-  --surface: var(--surface-2);
-}
-
-.coach-card-rook {
-  flex: none;
-  width: 30px;
-  height: 35px;
-}
-
-.coach-card-who {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  line-height: 1.25;
-}
-
-.coach-card-who strong {
-  font-size: 13px;
-}
-
-.coach-card-who span {
-  color: var(--muted);
-  font-size: 12px;
-}
-
-.coach-card-text,
-.coach-card-line {
-  margin: 0;
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 1.4;
-}
-
-.coach-card-line {
-  font-size: 13px;
-  font-weight: 400;
-  color: var(--text-2);
-}
-
-/* In the card, the explainer's rows sit on the card. */
-.coach-card .explain {
-  margin: 0 -6px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .coach-card {
-    animation: none;
-  }
-}
-
-/* How many mistakes are left, quiet in the panel's foot. */
-.puzzle-strip-note {
-  margin-left: 8px;
-  color: var(--muted);
-  font-size: 13px;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-/* A link styled as a button (Play a game). */
-.puzzle-acts a.btn {
-  text-decoration: none;
 }
 
 .puzzle-acts .btn.accent-btn {
@@ -12819,6 +12684,207 @@ button.user-avatar.guest:hover {
   .rp-morph > span,
   .rp-gear svg {
     transition: none;
+  }
+}
+
+/* ═══════════════ Fix your mistakes (puzzles/Mistakes.tsx) ═══════════════
+   Rated's page: the mistake's card (its mark, the move, what it cost, where it's from, how many are left), then the
+   coach's note in short numbered steps, and this visit's mistakes under the board. Before you try, Why? at the row's
+   left and Find a better move in the main blue at its right end. */
+.rp-go.mk-go-wide {
+  --go-w: 200px;
+}
+
+.rp-morph.mk-why {
+  width: 112px;
+}
+
+a.rp-morph {
+  text-decoration: none;
+}
+
+.mk-again svg {
+  width: 22px;
+  height: 22px;
+}
+
+.mk-card {
+  gap: 12px;
+}
+
+.mk-card .class-icon {
+  flex-shrink: 0;
+}
+
+.mk-card .rp-delta {
+  animation: none;
+}
+
+.mk-move,
+.mk-count {
+  font: 500 14px/1 var(--font-ui);
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.mk-move {
+  margin-left: auto;
+  font-size: 13px;
+}
+
+.mk-from {
+  margin: -2px 0 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 500 14px/1.3 var(--font-ui);
+  color: var(--muted);
+}
+
+.mk-from b,
+.mk-foot b {
+  color: var(--text);
+  font-weight: 650;
+}
+
+.mk-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font: 500 13px/1.2 var(--font-ui);
+  color: var(--muted);
+}
+
+.mk-foot b {
+  font-variant-numeric: tabular-nums;
+}
+
+/* The coach's note: one idea a step, numbered; a step from the explainer lights while pointed at (it draws on the
+   board) and plays when clicked; the line to play under them. */
+.mk-note {
+  flex-shrink: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 18px;
+  border-radius: 10px;
+  background: var(--card);
+  animation: rise-in 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mk-note h2 {
+  margin: 0;
+  font: 700 15px/1.25 var(--font-ui);
+  color: var(--text);
+}
+
+.mk-note ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  counter-reset: mk-step;
+}
+
+.mk-note li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  counter-increment: mk-step;
+}
+
+.mk-note li::before {
+  content: counter(mk-step);
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--text) 9%, transparent);
+  color: var(--muted);
+  font: 700 12px/1 var(--font-ui);
+}
+
+.mk-note li > * {
+  padding: 1px 0 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: 500 14.5px/1.4 var(--font-ui);
+  text-align: left;
+}
+
+.mk-note li > button {
+  margin: -3px -6px;
+  padding: 4px 6px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.mk-note li > button:hover,
+.mk-note li.on > button {
+  background: var(--card-hover);
+}
+
+.mk-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  font: 500 13.5px/1.35 var(--font-ui);
+  color: var(--muted);
+}
+
+.mk-line b {
+  color: var(--text);
+  font-weight: 650;
+}
+
+.mk-line button {
+  margin-left: auto;
+  flex-shrink: 0;
+  padding: 4px 2px;
+  border: 0;
+  background: none;
+  color: var(--link);
+  font: 650 13.5px/1 var(--font-ui);
+  cursor: pointer;
+}
+
+.mk-pills li {
+  min-width: 44px;
+}
+
+@media (max-width: 1000px) {
+  .rp-bar-foot .rp-go.mk-go-wide {
+    --go-w: min(172px, 100% - 92px);
+  }
+
+  .rp-bar-foot .rp-morph.mk-why {
+    width: 84px;
+  }
+
+  .rp-under-board .mk-note {
+    flex-shrink: 0;
+    overflow: visible;
+  }
+
+  .rp-under-board .mk-pills li {
+    min-width: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mk-note {
+    animation: none;
   }
 }
 

@@ -4,12 +4,13 @@ import { Chess } from 'chess.js'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Board } from '../../components/Board'
 import { ClassIcon } from '../../components/ClassIcon'
-import { ExplainPanel } from '../../components/ExplainPanel'
-import { RookCoach } from '../../components/RookCoach'
+import { CoachFace } from '../../components/CoachFace'
 import { Link } from '../../components/Link'
 import { OpenGameDialog } from '../../components/LoadGameDialog'
-import { FlipIcon, NavIcon } from '../../components/NavIcons'
+import { NavIcon } from '../../components/NavIcons'
 import { PuzzleIcon } from '../../components/PuzzleIcons'
+import { NavItemIcon } from '../../components/Sidebar'
+import { TypedLine } from '../../components/TypedLine'
 import { useEngine } from '../../hooks/useEngine'
 import { useMediaQuery } from '../../hooks/useMediaQuery'
 import { useMoveSounds } from '../../hooks/useMoveSounds'
@@ -20,18 +21,27 @@ import type { Color } from '../../lib/evaluation'
 import { formatDay } from '../../lib/home'
 import { cachedPlan, forcing, LINE_MOVES, lineGoal, lineSan, mateFor, MAX_LINE, onlyMove, planMistake, tacticEnd, type LinePlan, type LineSearch } from '../../lib/mistakeLine'
 import { acceptable, loadMistakes, type MistakePuzzle } from '../../lib/mistakes'
+import { KNIGHT } from '../../lib/nav'
 import { canPlayOut, playItOut } from '../../lib/practice'
 import { localDayNumber } from '../../lib/puzzles'
-import { recordMistakeSolved } from '../../lib/puzzleStore'
+import { recordMistakeSolved, RECENT_RESULTS } from '../../lib/puzzleStore'
 import { writeSession } from '../../lib/session'
 import type { Settings } from '../../lib/settings'
 import { decodeShare, fromSharedGame } from '../../lib/share'
 import { playSound } from '../../lib/sound'
 import { mainline, mainlineToPgn } from '../../lib/tree'
+import type { Score } from '../../lib/uci'
 import { logUse } from '../../lib/usage'
-import { EmptyBoard, evalText, lastMoveOf, Placeholder, PuzzleCoach, PuzzlePanel, sideName, toMove, useStepKeys, walk, type Tone, type ViewProps } from './shared'
+import { CassieFace, EmptyBoard, evalText, lastMoveOf, PuzzleLayout, sideName, toMove, useStepKeys, walk, type Tone, type ViewProps } from './shared'
 
-export function MistakesView({ progress, update, settings, updateSettings, head, onOpenAnalysis }: ViewProps) {
+/** One of this visit's mistakes, once it's over: fixed, or shown. */
+interface Visit {
+  key: string
+  san: string
+  won: boolean
+}
+
+export function MistakesView({ progress, update, settings, updateSettings, onOpenAnalysis }: ViewProps) {
   const [queue, setQueue] = useState<MistakePuzzle[] | null>(null)
   // Counts moves through the queue, so a mistake that comes round again starts afresh.
   const [round, setRound] = useState(0)
@@ -41,40 +51,67 @@ export function MistakesView({ progress, update, settings, updateSettings, head,
   }, [])
   const { engine, status } = useEngine('lite', { threads: 1, hashMb: 16 })
   const [loadOpen, setLoadOpen] = useState(false)
+  const [visit, setVisit] = useState<Visit[]>([])
+  const day = localDayNumber(new Date())
+  const fixedToday = progress.today?.day === day ? progress.today.mistakes : 0
 
-  if (!queue) return <Placeholder head={head} settings={settings} />
-  const mistake = queue[0]
-  if (!mistake) {
-    const caughtUp = progress.mistakesSolved.length > 0
+  if (!queue) {
     return (
-      <PuzzlePanel
-        head={head}
-        board={<EmptyBoard settings={settings} />}
-        coach={
-          <PuzzleCoach
-            tone={caughtUp ? 'good' : 'plain'}
-            label={caughtUp ? 'All caught up' : 'No mistakes yet'}
-            line="Review a game and your mistakes turn into puzzles here."
-            color="white"
-            mood={caughtUp ? 'proud' : 'neutral'}
-            moodKey="mistakes-empty"
-          />
-        }
-        acts={
-          <div className="puzzle-acts">
-            <Link to="/play" className="btn ghost">
-              Play a game
-            </Link>
-            <button className="btn accent-btn" onClick={() => setLoadOpen(true)}>
-              Load a game
+      <MistakePage
+        board={<EmptyBoard settings={settings} bare />}
+        turn="Fix your mistakes"
+        line="Finding your mistakes…"
+        moodKey="mistakes-loading"
+        go={
+          <div className="rp-go">
+            <button className="rp-morph" disabled>
+              <span className="rp-morph-from">Why?</span>
             </button>
-            <OpenGameDialog open={loadOpen} onClose={() => setLoadOpen(false)} settings={settings} updateSettings={updateSettings} onOpenAnalysis={onOpenAnalysis} />
           </div>
         }
       />
     )
   }
-  const day = localDayNumber(new Date())
+  const mistake = queue[0]
+  if (!mistake) {
+    const caughtUp = progress.mistakesSolved.length > 0
+    return (
+      <MistakePage
+        board={<EmptyBoard settings={settings} />}
+        turn={caughtUp ? 'All caught up' : 'No mistakes yet'}
+        tone={caughtUp ? 'good' : ''}
+        line="Review a game and your mistakes turn into puzzles here."
+        happy={caughtUp}
+        moodKey="mistakes-empty"
+        go={
+          <div className="rp-go">
+            <Link to="/play" className="rp-morph">
+              <span className="rp-morph-from">Play a game</span>
+            </Link>
+            <button className="rp-morph next" onClick={() => setLoadOpen(true)}>
+              <span className="rp-morph-to">Load a game</span>
+            </button>
+            <OpenGameDialog open={loadOpen} onClose={() => setLoadOpen(false)} settings={settings} updateSettings={updateSettings} onOpenAnalysis={onOpenAnalysis} />
+          </div>
+        }
+        card={
+          <section className="rp-score mk-card" aria-label="Your mistakes">
+            <div className="rp-score-top">
+              <strong className="puzzle-num">{progress.mistakesSolved.length.toLocaleString('en-US')}</strong>
+              <span className="mk-count">{progress.mistakesSolved.length === 1 ? 'mistake fixed' : 'mistakes fixed'}</span>
+            </div>
+            <div className="mk-foot">
+              <span>Nothing waiting</span>
+              <span>
+                <b>{fixedToday}</b> fixed today
+              </span>
+            </div>
+          </section>
+        }
+        pills={visit.length > 0 && <VisitPills visit={visit} waiting={false} />}
+      />
+    )
+  }
   return (
     <MistakeSolver
       // A fresh solver per step through the queue: nothing from the last mistake (its moves) carries over.
@@ -83,11 +120,12 @@ export function MistakesView({ progress, update, settings, updateSettings, head,
       mistake={mistake}
       upcoming={queue[1]}
       left={queue.length}
-      solved={progress.mistakesSolved.length - solvedAtStart.current.length}
+      fixedToday={fixedToday}
+      visit={visit}
       engine={status?.state === 'ready' ? engine : null}
       settings={settings}
-      head={head}
       onSolved={() => update((p) => recordMistakeSolved(p, mistake.id, day))}
+      onDone={(won) => setVisit((v) => [...v, { key: `${mistake.id}/${round}`, san: mistake.playedSan, won }])}
       onNext={(solved) => {
         setRound((r) => r + 1)
         setQueue((q) => (q ? (solved ? q.slice(1) : [...q.slice(1), q[0]]) : q))
@@ -103,6 +141,91 @@ export function MistakesView({ progress, update, settings, updateSettings, head,
       }}
     />
   )
+}
+
+/**
+ * The page, as Rated's: the coach over the board (whose move it is, or how it went, over its line); beside the board
+ * no panel: the pill row level with the board's top, the mistake's card, the coach's note, and the move arrows at the
+ * board's foot; this visit's mistakes under the board. Phones: the cards and the pills under the board, the pill row
+ * and the arrows at the foot.
+ */
+function MistakePage(props: { board: ReactNode; turn: string; tone?: string; line: string; happy?: boolean; moodKey: string; go: ReactNode; card?: ReactNode; note?: ReactNode; pills?: ReactNode; arrows?: ReactNode }) {
+  const { board, turn, tone = '', line, happy = false, moodKey, go, card, note, pills, arrows } = props
+  const phone = useMediaQuery('(max-width: 1000px)')
+  return (
+    <PuzzleLayout
+      className="puzzle-rated puzzle-mistakes"
+      head={null}
+      bare
+      above={
+        <header className="home-top start-coach rp-coach" role="status">
+          <div className="home-coach">
+            <span className="home-coach-face">
+              <CoachFace happy={happy} moodKey={`${moodKey}:${line}`} />
+            </span>
+            <div className="home-welcome">
+              <p className={`rp-turn ${tone}`}>{turn}</p>
+              <h1 aria-label={line}>
+                <TypedLine text={line} />
+              </h1>
+            </div>
+          </div>
+        </header>
+      }
+      below={!phone && pills}
+      board={board}
+    >
+      {phone ? (
+        <>
+          <div className="rp-under-board">
+            {card}
+            {note}
+            {pills}
+          </div>
+          <div className="rp-bar-foot">
+            {go}
+            {arrows}
+          </div>
+        </>
+      ) : (
+        <>
+          <div className="rp-top" />
+          {go}
+          {card}
+          {note}
+          {arrows && (
+            <div className="rp-nav">
+              <span className="rp-nav-gap" />
+              {arrows}
+            </div>
+          )}
+        </>
+      )}
+    </PuzzleLayout>
+  )
+}
+
+/** This visit's mistakes under the board, oldest first: the move you'd played, in the board's blue once fixed and red
+ * once shown; the one on the board waits as the lilac pill. */
+function VisitPills({ visit, waiting }: { visit: Visit[]; waiting: boolean }) {
+  const shown = visit.slice(-(waiting ? RECENT_RESULTS - 1 : RECENT_RESULTS))
+  return (
+    <ol className="rp-recent mk-pills" aria-label="Your mistakes this visit">
+      {shown.map((v) => (
+        <li key={v.key} className={v.won ? 'won' : 'lost'}>
+          <span title={`${v.san} · ${v.won ? 'Fixed' : 'Shown'}`}>{v.san}</span>
+        </li>
+      ))}
+      {waiting && <li className="now" aria-label="This mistake" />}
+    </ol>
+  )
+}
+
+/** An eval from your side, to one decimal ("+4.2", "−0.2", "M3"). */
+function yourEval(score: Score, color: Color): string {
+  const v = color === 'white' ? score.value : -score.value
+  if (score.type === 'mate') return v === 0 ? '#' : `${v < 0 ? '−' : ''}M${Math.abs(v)}`
+  return `${v >= 0 ? '+' : '−'}${Math.abs(v / 100).toFixed(1)}`
 }
 
 type Engine = ReturnType<typeof useEngine>['engine']
@@ -124,12 +247,15 @@ interface MistakeSolverProps {
   upcoming?: MistakePuzzle
   /** Mistakes in the queue, this one included. */
   left: number
-  /** Solved since the page opened. */
-  solved: number
+  /** Mistakes fixed today, this one not yet counted. */
+  fixedToday: number
+  /** This visit's mistakes so far, each fixed or shown. */
+  visit: Visit[]
   engine: Engine
   settings: Settings
-  head: ReactNode
   onSolved: () => void
+  /** It's over: found (true) or shown (false). */
+  onDone: (won: boolean) => void
   /** On to the next one; an unsolved one goes to the back of the queue. */
   onNext: (solved: boolean) => void
   onOpenGame: () => void
@@ -155,15 +281,15 @@ const STORY_PLIES = 4
 /** Nothing Explain can put in words: how the move left the game, at least. */
 const plainStory = (m: MistakePuzzle) => `That gives ${m.color === 'white' ? 'Black' : 'White'} the better game (${evalText(m.playedScore)}).`
 
-function storyText(f: CoachFacts | undefined, m: MistakePuzzle): string {
+function storyParts(f: CoachFacts | undefined, m: MistakePuzzle): string[] {
   const plain = plainStory(m)
-  if (!f) return plain
+  if (!f) return [plain]
   const lets = f.allows ? `Now ${f.allows}` : f.mates ? 'That allows mate.' : f.gives ? `That hands them ${f.gives}.` : null
   const parts = [f.own, lets].filter((x): x is string => Boolean(x))
-  if (parts.length) return parts.join(' ')
-  if (f.mate) return 'You had mate here, and missed it.'
-  if (f.shot) return 'You had a winning shot here.'
-  return f.chance ? 'You missed something here.' : plain
+  if (parts.length) return parts
+  if (f.mate) return ['You had mate here, and missed it.']
+  if (f.shot) return ['You had a winning shot here.']
+  return [f.chance ? 'You missed something here.' : plain]
 }
 
 /**
@@ -184,7 +310,7 @@ type Found = 'best' | 'good'
  * One of your mistakes as a puzzle. A missed mate is played out to the mate and a missed tactic to the piece it wins,
  * the board answering each of your moves; anything else is one move that has to be Good or better.
  */
-function MistakeSolver({ turn, mistake, upcoming, left, solved: solvedNow, engine, settings, head, onSolved, onNext, onOpenGame }: MistakeSolverProps) {
+function MistakeSolver({ turn, mistake, upcoming, left, fixedToday, visit, engine, settings, onSolved, onDone, onNext, onOpenGame }: MistakeSolverProps) {
   const [plan, setPlan] = useState<LinePlan | null>(() => cachedPlan(mistake.id) ?? null)
   const [phase, setPhase] = useState<Phase>(() => (plan ? 'story' : 'planning'))
   // The story first: how many of its moves (yours, then what it allowed) are on the board.
@@ -199,7 +325,6 @@ function MistakeSolver({ turn, mistake, upcoming, left, solved: solvedNow, engin
   const [shown, setShown] = useState(false)
   const [viewPly, setViewPly] = useState<number | null>(null)
   const [flipped, setFlipped] = useState(false)
-  const phone = useMediaQuery('(max-width: 1000px)')
   const work = useRef<AbortController | null>(null)
   // Searches still running for this mistake are dropped when it goes.
   useEffect(() => () => work.current?.abort(), [turn])
@@ -254,7 +379,6 @@ function MistakeSolver({ turn, mistake, upcoming, left, solved: solvedNow, engin
       return null
     }
   }, [plan?.why, plan?.score, mistake])
-  const facts = explanation?.coach
   // The story: your move, then the line that punishes it (or, when it was a chance missed, the game's reply).
   const storyMoves = useMemo(() => {
     const punish = explanation?.lines.find((l) => l.from === 'after')?.uci ?? plan?.why?.reply.pv.slice(0, 1) ?? []
@@ -279,7 +403,7 @@ function MistakeSolver({ turn, mistake, upcoming, left, solved: solvedNow, engin
     // Nothing that names the answer: the better move's own rows, or any row that says the move.
     const answer = plan?.moves[0] ? new Chess(mistake.fen).move(toMove(plan.moves[0])).san.replace(/[+#]$/, '') : null
     // The card's message already says what the move did and what it let them do: the rows add only the rest.
-    const said = storyText(explanation.coach, mistake) !== plainStory(mistake) ? ['move', 'loses'] : []
+    const said = storyParts(explanation.coach, mistake).join(' ') !== plainStory(mistake) ? ['move', 'loses'] : []
     const rows = explanation.rows.filter((r) => SPOILER_FREE.includes(r.key) && !said.includes(r.key) && !(answer && r.text.includes(answer)))
     const lines = explanation.lines.filter((l) => l.from === 'after')
     return rows.length || lines.length ? { ...explanation, rows, lines } : null
@@ -307,6 +431,7 @@ function MistakeSolver({ turn, mistake, upcoming, left, solved: solvedNow, engin
 
   const finish = (wasShown: boolean, how: Found | null) => {
     setFound(how)
+    onDone(!wasShown)
     if (wasShown) return setPhase('shown')
     setPhase('solved')
     playSound('success', settings.soundVolume)
@@ -488,7 +613,7 @@ function MistakeSolver({ turn, mistake, upcoming, left, solved: solvedNow, engin
           ? { tone: 'turn', label: side, line: `In the game you played ${mistake.playedSan} here.`, mood: 'neutral' }
           : { tone: 'bad', label: `You played ${mistake.playedSan}`, line: `${mistake.playedSan} was ${verdictWords}. Can you see why?`, mood: 'ouch' }
       : phase === 'why'
-        ? { tone: 'bad', label: `You played ${mistake.playedSan}`, line: `Here's why it was ${verdictWords}.`, mood: 'thinking' }
+        ? { tone: 'bad', label: `Why ${mistake.playedSan} was ${verdictWords}`, line: `Here's what it let them do.`, mood: 'thinking' }
       : phase === 'checking'
         ? { tone: 'plain', label: 'Checking', line: 'Stockfish is looking at your move.', mood: 'thinking' }
         : phase === 'wrong'
@@ -528,20 +653,167 @@ function MistakeSolver({ turn, mistake, upcoming, left, solved: solvedNow, engin
         ? [yourMistake]
         : []
 
-  const steps = (
-    <>
-      <button className={phone ? 'ctrl' : 'icon-btn panel-strip-end'} onClick={() => step('prev')} disabled={ply === 0} aria-label="Previous move" title="Previous move (←)">
+  const arrows = (
+    <span className="rp-steps">
+      <button className="icon-btn rp-step" onClick={() => step('prev')} disabled={ply === 0} aria-label="Previous move" title="Previous move (←)">
         <NavIcon name="prev" />
       </button>
-      <button className={phone ? 'ctrl' : 'icon-btn'} onClick={() => step('next')} disabled={ply >= lastPly} aria-label="Next move" title="Next move (→)">
+      <button className="icon-btn rp-step" onClick={() => step('next')} disabled={ply >= lastPly} aria-label="Next move" title="Next move (→)">
         <NavIcon name="next" />
       </button>
-    </>
+    </span>
   )
 
+  const findIt = (
+    <button className="rp-morph next" onClick={() => setPhase('playing')} disabled={phase === 'planning' || (phase === 'story' && storyAt < 1)} aria-label="Find a better move">
+      <span className="rp-morph-to" aria-hidden>
+        Find a better move
+      </span>
+    </button>
+  )
+  const nextLabel = left > 1 ? 'Next mistake' : phase === 'solved' ? 'Done' : 'Try again'
+  // Before you try: Why? at the left (a round Watch again once it's playing out) and Find a better move at the right
+  // end. Then one pill, as Rated's Hint: Show the move at the left while you look, sliding to the right end into Next
+  // mistake once it's over, with Open the game and Play it out springing in where it was. Skip waits at the right end.
+  const go =
+    phase === 'planning' || phase === 'story' || phase === 'why' ? (
+      <div className="rp-go mk-go-wide">
+        {phase === 'why' ? (
+          <span className="rp-go-acts">
+            <button className="icon-btn rp-round mk-again" onClick={() => setStoryAt(1)} disabled={storyAt < storyMoves.length} aria-label="Watch it again" title="Watch it again">
+              <PuzzleIcon name="retry" />
+            </button>
+          </span>
+        ) : (
+          <button className="rp-morph mk-why" onClick={() => setPhase('why')} disabled={phase === 'planning' || storyAt < 1} title={`What ${mistake.playedSan} let them do`}>
+            <span className="rp-morph-from">Why?</span>
+          </button>
+        )}
+        {findIt}
+      </div>
+    ) : (
+      <div className="rp-go">
+        {done && (
+          <span className="rp-go-acts">
+            <button className="icon-btn rp-round rp-knight" onClick={onOpenGame} aria-label="Open the game" title="Open the game">
+              <NavItemIcon item={KNIGHT} />
+            </button>
+            {canPlayOut(fens[ply]) && (
+              <button className="icon-btn rp-round" onClick={() => playItOut(fens[ply], orientation)} aria-label="Play it out" title="Play this position on against the computer">
+                <CassieFace />
+              </button>
+            )}
+          </span>
+        )}
+        <button
+          className={`rp-morph wide ${done ? 'next' : ''}`}
+          onClick={done ? () => onNext(phase === 'solved') : () => void show()}
+          disabled={!done && (phase !== 'playing' || viewPly !== null)}
+          aria-label={done ? nextLabel : 'Show the move'}
+          title={done ? undefined : 'Plays the next move for you. This one comes round again.'}
+        >
+          <span className="rp-morph-from" aria-hidden>
+            <PuzzleIcon name="hint" />
+            Show the move
+          </span>
+          <span className="rp-morph-to" aria-hidden>
+            {nextLabel}
+            {left > 1 && <NavIcon name="next" />}
+          </span>
+        </button>
+        {!done && left > 1 && (
+          <button className="btn ghost rp-skip" onClick={() => onNext(false)} disabled={phase === 'checking'}>
+            Skip
+          </button>
+        )}
+      </div>
+    )
+
+  // Where it's from and what it cost; under it how many are left and how many you fixed today.
+  const card = (
+    <section className="rp-score mk-card" aria-label="This mistake">
+      <div className="rp-score-top">
+        <ClassIcon cls={mistake.cls} size={30} title={label} />
+        <strong className="puzzle-num">{mistake.playedSan}</strong>
+        <span className="rp-delta down" title="Where the game stood, before and after it">
+          {yourEval(mistake.bestScore, mistake.color)} → {yourEval(mistake.playedScore, mistake.color)}
+        </span>
+        <span className="mk-move">Move {Math.ceil(mistake.ply / 2)}</span>
+      </div>
+      <p className="mk-from">
+        vs <b>{mistake.opponent}</b> · {formatDay(mistake.at / 1000)}
+      </p>
+      <div className="mk-foot">
+        <span>
+          <b>{(left - (phase === 'solved' ? 1 : 0)).toLocaleString('en-US')}</b> to go
+        </span>
+        <span>
+          <b>{fixedToday}</b> fixed today
+        </span>
+      </div>
+    </section>
+  )
+
+  // The coach's note: why the move went wrong (what it did and let them do), or once it's over why the better move
+  // works, one idea a step; then the line, to play on the board. A step from the explainer draws on the board while
+  // pointed at, and plays its moves when clicked.
+  const rows = explainer?.rows ?? []
+  const said = done ? [betterText(explanation) ?? `${bestSan} was the move.`] : phase === 'why' ? storyParts(explanation?.coach, mistake) : []
+  const whatHappens = explainer?.lines[0]
+  const foot =
+    phase === 'why'
+      ? whatHappens
+        ? { text: 'What happens:', line: whatHappens.text, play: () => setExplainPlay({ steps: playSteps({ fen: whatHappens.fen, uci: whatHappens.uci }), at: 0 }) }
+        : storyMoves.length > 1
+          ? { text: 'What happens:', line: lineSan(mistake.fen, storyMoves), play: () => setStoryAt(1) }
+          : null
+      : done
+        ? multi
+          ? { text: 'The line:', line: lineSan(mistake.fen, line), play: () => setExplainPlay({ steps: playSteps({ fen: mistake.fen, uci: line }), at: 0 }) }
+          : {
+              text: "The engine's move:",
+              line: `${bestSan} (${evalText(plan?.score ?? mistake.bestScore)})`,
+              play: () => setExplainPlay({ steps: playSteps({ fen: mistake.fen, uci: explanation?.lines.find((l) => l.from === 'before')?.uci ?? [best] }), at: 0 }),
+            }
+        : null
+  const note = (phase === 'why' || done) && (
+    <section key={done ? 'done' : 'why'} className="mk-note" aria-label="The coach's note">
+      <h2>{done ? `Why ${bestSan} works` : `Why ${mistake.playedSan} was ${verdictWords}`}</h2>
+      <ol>
+        {said.map((text) => (
+          <li key={text}>
+            <span>{text}</span>
+          </li>
+        ))}
+        {rows.map((r, i) => (
+          <li key={`${r.key}-${i}`} className={pick === i ? 'on' : ''}>
+            <button
+              onMouseEnter={() => setPick(i)}
+              onMouseLeave={() => setPick((p) => (p === i && !explainPlay ? null : p))}
+              onClick={() => {
+                setPick(i)
+                setExplainPlay(r.play ? { steps: playSteps(r.play), at: 0 } : null)
+              }}
+            >
+              {r.text}
+            </button>
+          </li>
+        ))}
+      </ol>
+      {foot && (
+        <div className="mk-line">
+          <span>
+            {foot.text} <b>{foot.line}</b>
+          </span>
+          <button onClick={foot.play}>Play</button>
+        </div>
+      )}
+    </section>
+  )
+
+  const tone = say.tone === 'good' ? 'good' : say.tone === 'bad' ? 'bad' : ''
   return (
-    <PuzzlePanel
-      head={head}
+    <MistakePage
       board={
         <Board
           key={turn}
@@ -557,135 +829,16 @@ function MistakeSolver({ turn, mistake, upcoming, left, solved: solvedNow, engin
           verdict={(phase === 'story' || phase === 'why') && storyAt === 1 && !explainView ? mistake.cls : undefined}
         />
       }
-      coach={<PuzzleCoach {...say} color={mistake.color} moodKey={`${turn}:${phase}:${line.length}:${storyAt > 0}`} />}
-      body={
-        <>
-          {/* Where it's from, in one quiet line. */}
-          <p className="mistake-context">
-            <ClassIcon cls={mistake.cls} size={18} title={label} />
-            <span>
-              <strong>{mistake.playedSan}</strong> · {label} · vs {mistake.opponent} · {formatDay(mistake.at / 1000)}
-            </span>
-          </p>
-          {(phase === 'why' || done) && (
-            // The coach's note, arriving like a message: what went wrong (or, once solved, why the better move works),
-            // then the explainer's rows.
-            <section key={done ? 'done' : 'why'} className="coach-card" aria-label="The coach">
-              <header className="coach-card-head">
-                <span className="coach-card-rook">
-                  <RookCoach mood={done ? 'pleased' : 'thinking'} moodKey={`${turn}:${phase}:card`} />
-                </span>
-                <span className="coach-card-who">
-                  <strong>Coach</strong>
-                  <span>{done ? `Why ${bestSan} works` : `Why ${mistake.playedSan} was ${verdictWords}`}</span>
-                </span>
-              </header>
-              <p className="coach-card-text">{done ? (betterText(explanation) ?? `${bestSan} was the move.`) : storyText(facts, mistake)}</p>
-              {explainer && (explainer.rows.length > 0 || explainer.lines.length > 0) && (
-            <ExplainPanel
-              title={`Why ${mistake.playedSan} was ${verdictWords}`}
-              bare
-              explanation={explainer}
-              active={pick ?? -1}
-              onPick={(i) => {
-                setPick(i)
-                setExplainPlay(null)
-              }}
-              onPlay={(i) => {
-                const row = explainer.rows[i]
-                setPick(i)
-                setExplainPlay(row?.play ? { steps: playSteps(row.play), at: 0 } : null)
-              }}
-              onShowLine={(i) => {
-                const shown = explainer.lines[i]
-                if (shown) setExplainPlay({ steps: playSteps({ fen: shown.fen, uci: shown.uci }), at: 0 })
-              }}
-              scrollIn={false}
-            />
-              )}
-              {!explainer && phase === 'why' && storyMoves.length > 1 && (
-                <p className="coach-card-line">
-                  What happens: <strong>{lineSan(mistake.fen, storyMoves)}</strong>
-                </p>
-              )}
-            </section>
-          )}
-          {done &&
-            (multi ? (
-              <p className="mistake-best">
-                The line: <strong>{lineSan(mistake.fen, line)}</strong>
-              </p>
-            ) : (
-              <p className="mistake-best">
-                The engine's move: <strong>{bestSan}</strong> ({evalText(plan?.score ?? mistake.bestScore)})
-              </p>
-            ))}
-        </>
-      }
-      acts={
-        <div className="puzzle-acts">
-          {phase === 'story' ? (
-            <>
-              <button className="btn ghost" onClick={() => setPhase('why')} disabled={storyAt < 1}>
-                Why?
-              </button>
-              <button className="btn accent-btn" onClick={() => setPhase('playing')} disabled={storyAt < 1}>
-                Find a better move
-              </button>
-            </>
-          ) : phase === 'why' ? (
-            <>
-              <button className="ctrl" onClick={() => setStoryAt(1)} disabled={storyAt < storyMoves.length} aria-label="Watch it again" title="Watch it again">
-                <PuzzleIcon name="retry" />
-              </button>
-              <button className="btn accent-btn" onClick={() => setPhase('playing')}>
-                Find a better move
-              </button>
-            </>
-          ) : done ? (
-            <>
-              <button className="ctrl" onClick={onOpenGame} aria-label="Open the game" title="Open the game">
-                <PuzzleIcon name="analyse" />
-              </button>
-              {phone && multi && steps}
-              <button className="btn accent-btn" onClick={() => onNext(phase === 'solved')}>
-                {left > 1 ? 'Next' : phase === 'solved' ? 'Done' : 'Try again'}
-                {left > 1 && <NavIcon name="next" />}
-              </button>
-            </>
-          ) : (
-            <>
-              <button className="btn ghost" onClick={() => void show()} disabled={phase !== 'playing' || viewPly !== null} title="Plays the next move for you. This one comes round again.">
-                <PuzzleIcon name="hint" />
-                Show the move
-              </button>
-              {left > 1 && (
-                <button className="btn ghost puzzle-skip" onClick={() => onNext(false)} disabled={phase === 'checking'}>
-                  Skip
-                </button>
-              )}
-              {phone && multi && steps}
-            </>
-          )}
-        </div>
-      }
-      strip={
-        <div className="panel-strip puzzle-strip">
-          <button className="icon-btn" onClick={flip} aria-label="Flip board" title="Flip board (F)">
-            <FlipIcon />
-          </button>
-          <span className="puzzle-strip-note" title={`${solvedNow} fixed so far`}>
-            {left} to go
-          </span>
-          {done && canPlayOut(fens[ply]) && (
-            <button className="icon-btn strip-label" onClick={() => playItOut(fens[ply], orientation)} title="Play this position on against Cassie">
-              <PuzzleIcon name="playout" />
-              Play it out
-            </button>
-          )}
-          {!phone && steps}
-        </div>
-      }
+      turn={say.label}
+      tone={tone}
+      line={say.line}
+      happy={phase === 'solved'}
+      moodKey={`${turn}:${phase}:${line.length}:${storyAt > 0}`}
+      go={go}
+      card={card}
+      note={note}
+      pills={<VisitPills visit={visit} waiting={!done} />}
+      arrows={arrows}
     />
   )
 }

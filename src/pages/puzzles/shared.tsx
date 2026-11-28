@@ -1,10 +1,9 @@
 // Pieces the puzzle modes share: the layout, the solving hook, the rook's line, move navigation, streaks.
 import { DEFAULT_POSITION } from 'chess.js'
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Board } from '../../components/Board'
 import { Flame } from '../../components/PuzzleIcons'
-import { RookCoach } from '../../components/RookCoach'
-import { useMediaQuery } from '../../hooks/useMediaQuery'
+import { COACH_EYE_Y, COACH_EYES, COACH_HEAD, RookCoach } from '../../components/RookCoach'
 import { useMoveSounds } from '../../hooks/useMoveSounds'
 import type { RookMood } from '../../lib/coach'
 import { formatScore, type Color } from '../../lib/evaluation'
@@ -75,65 +74,12 @@ export function PuzzleLayout(props: { board: ReactNode; head: ReactNode; above?:
   )
 }
 
-/**
- * The rook's panel for the modes without Rated's own (Sprint, Your mistakes): the rook's line, the numbers, what
- * the mode shows, then the buttons. Phones put the rook over the board and the buttons right under it.
- */
-export function PuzzlePanel(props: { head: ReactNode; board: ReactNode; below?: ReactNode; coach: ReactNode; score?: ReactNode; body?: ReactNode; acts: ReactNode; strip?: ReactNode }) {
-  const { head, board, below, coach, score, body, acts, strip } = props
-  const phone = useMediaQuery('(max-width: 1000px)')
-  return (
-    // A run's chips (Sprint) sit under a phone's board, and in the panel on desktop, which is as tall as the board.
-    <PuzzleLayout head={head} board={board} below={phone ? below : undefined} above={phone && coach}>
-      {phone ? (
-        <>
-          {score}
-          {acts}
-          {strip}
-          {body && <div className="puzzle-body">{body}</div>}
-        </>
-      ) : (
-        <>
-          {coach}
-          {score}
-          <div className="panel-body puzzle-body">
-            {below}
-            {body}
-          </div>
-          {acts}
-          {strip}
-        </>
-      )}
-    </PuzzleLayout>
-  )
-}
-
 /** No pieces, for a board waiting on a puzzle: its position then appears on a bare board instead of replacing the starting one. */
 const NO_PIECES = '8/8/8/8/8/8/8/8 w - - 0 1'
 
 /** A locked board in the starting position, or `bare` (no pieces) while a puzzle loads. */
 export function EmptyBoard({ settings, bare = false }: { settings: Settings; bare?: boolean }) {
   return <Board fen={bare ? NO_PIECES : DEFAULT_POSITION} orientation="white" shapes={[]} theme={settings.boardTheme} coordinates={settings.coordinates} onMove={() => {}} locked />
-}
-
-/** While a puzzle loads, or when it can't: an empty, locked board and a message. */
-export function Placeholder({ head, settings, error, onRetry }: { head: ReactNode; settings: Settings; error?: boolean; onRetry?: () => void }) {
-  return (
-    <PuzzleLayout head={head} board={<EmptyBoard settings={settings} bare />}>
-      <div className="panel-body puzzle-body">
-        {error ? (
-          <div className="puzzle-message">
-            <p>Couldn't load puzzles. Check your connection.</p>
-            <button className="btn primary small" onClick={onRetry}>
-              Retry
-            </button>
-          </div>
-        ) : (
-          <p className="puzzle-message muted">Loading a puzzle…</p>
-        )}
-      </div>
-    </PuzzleLayout>
-  )
 }
 
 /** turn: whose move (a dot in that side's colour); good/bad: a tick or a cross; plain: no mark. */
@@ -349,5 +295,21 @@ export function SettingsMenu({ open, onClose, children }: { open: boolean; onClo
     <div ref={box} className={`rp-menu ${open ? '' : 'leaving'}`} role="dialog" aria-label="Puzzle settings" inert={!open}>
       {children}
     </div>
+  )
+}
+
+/** Cassie, the computer you play on against: the coach's head, solid, its eyes cut out. */
+export function CassieFace() {
+  const mask = `cassie-${useId().replace(/[^\w-]/g, '')}`
+  return (
+    <svg viewBox="12 6 96 96" aria-hidden>
+      <mask id={mask} maskUnits="userSpaceOnUse" x={12} y={6} width={96} height={96}>
+        <rect x={12} y={6} width={96} height={96} fill="#fff" />
+        {COACH_EYES.map((x) => (
+          <ellipse key={x} cx={x} cy={COACH_EYE_Y} rx={8} ry={11} fill="#000" />
+        ))}
+      </mask>
+      <path d={COACH_HEAD} mask={`url(#${mask})`} />
+    </svg>
   )
 }
