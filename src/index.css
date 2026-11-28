@@ -1925,9 +1925,11 @@ button.side-menu-item {
 }
 
 /* ═══════════════ Eval bar ═══════════════
-   A slim bar in the board's colours (White's share its light squares, Black's its dark: EvalBar sets
-   --eval-light and --eval-dark); the score rides the split on a light chip a little wider than the bar. */
+   A slim bar in two greys (White's share light, Black's dark); the score rides the split on a chip a little wider
+   than the bar, in the colour of whoever is better. */
 .eval-bar {
+  --eval-light: #d6d6d6;
+  --eval-dark: #5c5c5c;
   position: relative;
   width: var(--evalbar-w);
   height: var(--board-size);
@@ -1994,7 +1996,7 @@ button.side-menu-item {
   transform: translate(-50%, -50%);
   padding: 3px 0;
   border-radius: 4px;
-  background: #eceef1;
+  background: var(--eval-light);
   color: #1d232c;
   font-family: var(--font-mono);
   font-size: 11px;
@@ -2005,6 +2007,12 @@ button.side-menu-item {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.18), var(--shadow-chip);
+  transition: background-color 0.3s, color 0.3s;
+}
+
+.eval-bar-chip.black-better {
+  background: var(--eval-dark);
+  color: #fff;
 }
 
 /* ═══════════════ Board ═══════════════ */
@@ -10453,15 +10461,17 @@ button.user-avatar.guest:hover {
   background: var(--surface-2);
   color: var(--text-2);
   font-family: var(--font-mono);
-  font-size: 21px;
+  font-size: 25px;
   font-weight: 700;
+  line-height: 1.2;
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
 
+/* Whose move it is: their clock in the main blue. */
 .player-clock.running {
-  background: var(--text);
-  color: var(--bg);
+  background: var(--brand);
+  color: var(--brand-ink);
 }
 
 .player-clock.running.low {
@@ -10604,7 +10614,7 @@ button.user-avatar.guest:hover {
     min-width: 128px;
     padding: 8px 16px;
     border-radius: 10px;
-    font-size: 32px;
+    font-size: 38px;
     text-align: center;
   }
 
@@ -14994,11 +15004,18 @@ h2 {
 }
 
 /* Big numbers in Cabin: DM Mono's zero is slashed, odd at size. */
-.puzzle-num,
-.player-clock {
+.puzzle-num {
   font-family: var(--font-ui);
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.01em;
+}
+
+/* Clocks in a narrow, tall face (sized a little bigger where they're set, to make up for it). */
+.player-clock {
+  font-family: 'Barlow Condensed', var(--font-ui);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
 }
 
 /* The wordmark is drawn (Wordmark.tsx): its box is the capitals, so centring it centres them on the tile in every
@@ -17792,7 +17809,7 @@ a.you-row:active {
     min-width: 88px;
     padding: 6px 12px;
     border-radius: 11px;
-    font-size: 22px;
+    font-size: 26px;
     text-align: right;
   }
 

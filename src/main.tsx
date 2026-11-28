@@ -5,6 +5,8 @@ import '@fontsource-variable/elms-sans'
 import '@fontsource-variable/elms-sans/wght-italic.css'
 import '@fontsource/dm-mono/400.css'
 import '@fontsource/dm-mono/500.css'
+// Narrow, tall digits for the clocks.
+import '@fontsource/barlow-condensed/600.css'
 import '@lichess-org/chessground/assets/chessground.base.css'
 import './pieces.css'
 import './pieces-classic.css'
