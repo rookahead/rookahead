@@ -455,6 +455,12 @@ many are left and how many you fixed today. Under the board, this visit's mistak
 the board's blue once fixed, red once shown, the one on the board waiting in lilac. With none left: All caught up, the
 card counts the mistakes fixed, and the row offers Play a game and Load a game.
 
+**Puzzle themes page**: no title bar: the coach's face and one typed line at the top ("Pick a kind of puzzle. I'll find
+ones near your rating."), as on the Puzzles front; on phones the face stays on the left and the line wraps. Then Your
+themes: the tactics, mates and deeper ideas you've met in rated puzzles (three or more), weakest first, up to ten, each
+card with "5 of 12 solved · 42%" and a bar in the goal green; the weakest's bar is red and it says Practise this. It
+shows only once there's something to show. Then every theme in its group, as before.
+
 **Big italic numbers**: Sprint's modes and the daily goal dialog's stepper ("**5** reviews a day") set their number in
 the display font's italic, 800, with its words in the same italic, 700. It's the one place the italic is used.
 

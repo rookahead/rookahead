@@ -81,7 +81,16 @@ export function mergePuzzles(local: PuzzleProgress, remote: PuzzleProgress): Puz
     xp: Math.max(local.xp, remote.xp),
     // The last ten go with the rating line.
     recent: lead.recent,
+    themes: mergeThemes(local.themes, remote.themes),
   }
+}
+
+/** Each theme's tally only grows: the side that has played it more. */
+function mergeThemes(local: PuzzleProgress['themes'], remote: PuzzleProgress['themes']): PuzzleProgress['themes'] {
+  if (!local || !remote) return local ?? remote
+  const out = { ...remote }
+  for (const [key, t] of Object.entries(local)) if (!out[key] || t.played > out[key].played) out[key] = t
+  return out
 }
 
 /** The side changed more recently wins; the engine choice stays with the device. */

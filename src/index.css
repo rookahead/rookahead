@@ -6079,22 +6079,26 @@ button.explain-row {
   padding: 26px 20px 48px;
 }
 
-.themes-head {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-left: -8px;
+/* The coach's line at the top, as on the Puzzles front. */
+.themes-coach {
+  height: auto;
+  margin-bottom: 8px;
 }
 
-.themes-head h1 {
-  font: 700 24px/30px var(--font-display);
-  letter-spacing: -0.02em;
+.themes-coach .home-coach {
+  width: 100%;
 }
 
-.themes-intro {
-  margin: 6px 0 0;
-  color: var(--muted);
-  font-size: 14px;
+.themes-coach .home-welcome {
+  order: 0;
+  flex: 1;
+  min-width: 0;
+}
+
+/* The line wraps on a narrow screen rather than ending in an ellipsis. */
+.themes-coach .home-welcome h1 {
+  color: var(--text);
+  white-space: normal;
 }
 
 .themes-group h2 {
@@ -6148,13 +6152,51 @@ button.explain-row {
   line-height: 16px;
 }
 
+/* Your themes: how many you solved, then a bar in the goal green (the weakest in red, with Practise this). */
+.theme-card.theme-yours {
+  min-height: 0;
+  padding: 14px 16px;
+}
+
+.theme-card .theme-score {
+  color: var(--muted);
+}
+
+.theme-score b {
+  color: var(--text);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.theme-bar {
+  display: block;
+  height: 6px;
+  margin-top: 4px;
+  border-radius: 3px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--text) 10%, transparent);
+}
+
+.theme-bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--goal-done);
+}
+
+.theme-bar.weak i {
+  background: var(--danger);
+}
+
+.theme-card .theme-go {
+  margin-top: 4px;
+  color: var(--link);
+  font-weight: 650;
+}
+
 @media (max-width: 1000px) {
   .themes-page {
     padding: 8px 16px calc(var(--tabbar-h, 0px) + 24px);
-  }
-
-  .themes-head {
-    display: none;
   }
 
   .themes-grid {

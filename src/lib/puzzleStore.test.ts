@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { dailyDone, dailyMiss, dayStreak, loadProgress, noteVisit, parseProgress, recordDay, recordMistakeSolved, recordRated, recordSprint, recordVisit, saveProgress, solvedOn, startRated, SEEN_LIMIT, visitStreak } from './puzzleStore'
+import { dailyDone, dailyMiss, dayStreak, loadProgress, noteVisit, parseProgress, recordDay, recordMistakeSolved, recordRated, recordSprint, recordVisit, saveProgress, solvedOn, startRated, SEEN_LIMIT, tallyThemes, visitStreak } from './puzzleStore'
 
 function memoryStorage(): Storage {
   const data = new Map<string, string>()
@@ -213,5 +213,26 @@ describe('streaks', () => {
     expect(parseProgress({ daily: { day: 5, result: 'solved' } }).dailyLog).toEqual({ 5: { misses: 0, result: 'solved', onDay: true } })
     expect(parseProgress({ daily: { day: 5, result: 'failed' } }).dailyLog).toEqual({ 5: { misses: 1 } })
     expect(parseProgress({}).dailyLog).toBeUndefined()
+  })
+
+  it('tallies rated puzzles by the themes the themes page lists', () => {
+    const s = memoryStorage()
+    const p = recordRated(startRated(loadProgress(s), LINE), true)
+    expect(p.themes).toEqual({ mate: { solved: 1, played: 1 }, mateIn2: { solved: 1, played: 1 } })
+    const q = recordRated(startRated(p, LINE.replace('XPBtt', 'other')), false)
+    expect(q.themes?.mateIn2).toEqual({ solved: 1, played: 2 })
+    // Themes the page doesn't list aren't kept.
+    expect(tallyThemes(undefined, ['nope', 'fork'], true)).toEqual({ fork: { solved: 1, played: 1 } })
+  })
+
+  it('starts the theme tally from the last rated results, once', () => {
+    const recent = [
+      { id: 'a', won: true, line: LINE },
+      { id: 'b', won: false, line: LINE.replace('XPBtt', 'b') },
+      { id: 'c', won: true },
+    ]
+    expect(parseProgress({ recent }).themes?.mate).toEqual({ solved: 1, played: 2 })
+    expect(parseProgress({ recent, themes: {} }).themes).toEqual({})
+    expect(parseProgress({ themes: { fork: { solved: 9, played: 3 }, nope: { solved: 1, played: 1 }, pin: { played: 0 } } }).themes).toEqual({ fork: { solved: 3, played: 3 } })
   })
 })

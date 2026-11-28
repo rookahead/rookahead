@@ -1,6 +1,7 @@
 // Puzzle progress on this device: the rating, counts, puzzles seen, today's daily and solved mistakes.
 import { DIFFICULTY, localDayNumber, newRating, parsePuzzleLine, SPRINT_MODES, type Difficulty, type SprintMode } from './puzzles'
 import { XP, xpFromHistory } from './puzzlePath'
+import { THEME_KEYS } from './puzzleThemes'
 import { markChanged, STORE_KEYS } from './syncBus'
 
 /** A run of days in a row: the last day, how long, the longest, and the last fortnight's days. */
@@ -47,6 +48,43 @@ export interface PuzzleProgress {
   xp: number
   /** The last rated puzzles' results, oldest first (Rated's last ten): solved or not, and how far the rating moved. */
   recent: RatedResult[]
+  /** Rated puzzles (Rated and theme puzzles alike) by theme: how many of each you played and solved (Your themes). */
+  themes?: Record<string, ThemeTally>
+}
+
+export interface ThemeTally {
+  solved: number
+  played: number
+}
+
+/** A rated puzzle's result, added to each of its themes the themes page lists. */
+export function tallyThemes(tally: Record<string, ThemeTally> | undefined, themes: string[], won: boolean): Record<string, ThemeTally> {
+  const next = { ...tally }
+  for (const t of themes) {
+    if (!THEME_KEYS.has(t)) continue
+    const was = next[t] ?? { solved: 0, played: 0 }
+    next[t] = { solved: was.solved + (won ? 1 : 0), played: was.played + 1 }
+  }
+  return next
+}
+
+/** The tally from stored JSON; from before it was kept, the last rated results' themes. */
+function parseThemes(v: unknown, recent: RatedResult[]): Record<string, ThemeTally> | undefined {
+  if (v && typeof v === 'object' && !Array.isArray(v)) {
+    const out: Record<string, ThemeTally> = {}
+    for (const [key, e] of Object.entries(v as Record<string, Partial<ThemeTally> | null>)) {
+      if (!THEME_KEYS.has(key) || !e || typeof e !== 'object') continue
+      const played = count(e.played)
+      if (played > 0) out[key] = { played, solved: Math.min(played, count(e.solved)) }
+    }
+    return out
+  }
+  let seeded: Record<string, ThemeTally> | undefined
+  for (const r of recent) {
+    const puzzle = r.line ? parsePuzzleLine(r.line) : null
+    if (puzzle) seeded = tallyThemes(seeded, puzzle.themes, r.won)
+  }
+  return seeded
 }
 
 /**
@@ -118,6 +156,12 @@ export function parseProgress(parsed: unknown): PuzzleProgress {
   const today = raw.today as PuzzleProgress['today']
   const prefs = (raw.prefs ?? {}) as Partial<PuzzleProgress['prefs']>
   const sprintBest = (raw.sprintBest ?? {}) as Record<string, unknown>
+  const recent: RatedResult[] = Array.isArray(raw.recent)
+    ? (raw.recent as Partial<RatedResult>[])
+        .filter((r) => r && typeof r.id === 'string' && typeof r.won === 'boolean')
+        .map((r) => ({ id: r.id!, won: r.won!, delta: typeof r.delta === 'number' ? r.delta : undefined, line: typeof r.line === 'string' ? r.line : undefined }))
+        .slice(-RECENT_RESULTS)
+    : []
   return {
     rating: count(raw.rating, 1500),
     played: count(raw.played),
@@ -137,12 +181,8 @@ export function parseProgress(parsed: unknown): PuzzleProgress {
     today: today && typeof today.day === 'number' ? { day: today.day, mistakes: count(today.mistakes) } : undefined,
     // Progress from before XP starts from what you'd done.
     xp: count(raw.xp, xpFromHistory(count(raw.solved), count(raw.played))),
-    recent: Array.isArray(raw.recent)
-      ? (raw.recent as Partial<RatedResult>[])
-          .filter((r) => r && typeof r.id === 'string' && typeof r.won === 'boolean')
-          .map((r) => ({ id: r.id!, won: r.won!, delta: typeof r.delta === 'number' ? r.delta : undefined, line: typeof r.line === 'string' ? r.line : undefined }))
-          .slice(-RECENT_RESULTS)
-      : [],
+    recent,
+    themes: parseThemes(raw.themes, recent),
   }
 }
 
@@ -263,6 +303,7 @@ export function recordRated(progress: PuzzleProgress, won: boolean, day = localD
     lastChange: progress.prefs.rated ? rating - progress.rating : progress.lastChange,
     current: { ...current, result: won ? ('solved' as const) : ('failed' as const), delta, xp },
     recent: [...progress.recent, { id: puzzle.id, won, delta, line: current.line }].slice(-RECENT_RESULTS),
+    themes: tallyThemes(progress.themes, puzzle.themes, won),
   }
   return won ? recordDay(next, day) : next
 }

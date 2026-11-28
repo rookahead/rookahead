@@ -144,3 +144,12 @@ describe('mergePuzzles XP', () => {
     expect(mergePuzzles(progress({ xp: 40, played: 9 }), progress({ xp: 70, played: 3 })).xp).toBe(70)
   })
 })
+
+describe('mergePuzzles themes', () => {
+  it('keeps the more-played side of each theme', () => {
+    const local = progress({ themes: { fork: { solved: 3, played: 5 }, pin: { solved: 1, played: 1 } } })
+    const remote = progress({ themes: { fork: { solved: 2, played: 4 }, skewer: { solved: 2, played: 2 } } })
+    expect(mergePuzzles(local, remote).themes).toEqual({ fork: { solved: 3, played: 5 }, pin: { solved: 1, played: 1 }, skewer: { solved: 2, played: 2 } })
+    expect(mergePuzzles(progress({}), remote).themes).toEqual(remote.themes)
+  })
+})

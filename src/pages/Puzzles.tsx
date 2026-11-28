@@ -102,7 +102,7 @@ export function PuzzlesPage({ leaving = false, settings, updateSettings, onOpenA
           {tab === 'sprint' && <SprintView {...props} />}
           {tab === 'daily' && <DailyView {...props} />}
           {tab === 'mistakes' && <MistakesView {...props} />}
-          {tab === 'themes' && (known ? <RatedView key={known} {...props} theme={known} /> : <ThemesView />)}
+          {tab === 'themes' && (known ? <RatedView key={known} {...props} theme={known} /> : <ThemesView progress={progress} />)}
         </>
       )}
     </div>
