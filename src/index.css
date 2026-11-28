@@ -1306,12 +1306,12 @@ button.side-menu-item {
    Support's pink), and a count of this week's games not reviewed yet. On its own page it's filled like any page
    you're on. */
 .sidebar-item.review-item:not(.active) {
-  background: color-mix(in srgb, #6e85b9 24%, transparent);
+  background: color-mix(in srgb, #5a73af 24%, transparent);
   color: #a5b9e8;
 }
 
 .sidebar-item.review-item:not(.active):hover {
-  background: color-mix(in srgb, #6e85b9 34%, transparent);
+  background: color-mix(in srgb, #5a73af 34%, transparent);
 }
 
 .sidebar-item.review-item:not(.active) svg {
@@ -1352,11 +1352,11 @@ button.side-menu-item {
   text-align: center;
 }
 
-/* The page you're on: the board's light square, muted and darkened (#6e85b9) so the same white word and icon read on
+/* The page you're on: the board's light square, muted and darkened (#5a73af) so the same white word and icon read on
    it; only the background changes. */
 .sidebar-item.active,
 .sidebar-item.active:hover {
-  background: #6e85b9;
+  background: #5a73af;
   color: #ffffff;
 }
 
