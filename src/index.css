@@ -6711,14 +6711,17 @@ button.explain-row {
   font-size: 14px;
 }
 
-.widget-choice.on {
-  box-shadow: inset 0 0 0 1.5px var(--brand);
+/* Picked: ringed and tinted in the words' blue, as Sprint's modes (the main blue is too dark to read on dark). */
+.widget-choice.on,
+.widget-choice.on:hover {
+  background: color-mix(in srgb, var(--link) 10%, var(--surface-3));
+  box-shadow: inset 0 0 0 2px var(--link);
 }
 
 .widget-choice.on,
 .widget-choice.on b,
 .widget-choice.on small {
-  color: var(--brand);
+  color: var(--link);
 }
 
 .widget-dialog-part h3 {
