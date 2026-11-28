@@ -1302,18 +1302,17 @@ button.side-menu-item {
   margin-top: 10px;
 }
 
-/* Game review, Rookahead's main thing: a hollow button, no fill and a soft line round it (black on the light
-   theme), its word and icon in the sidebar's own colour, and a red count of this week's games not reviewed yet.
+/* Game review, Rookahead's main thing: a hollow button, no fill and a soft grey line round it, its word and icon in the sidebar's own colour, and a red count of this week's games not reviewed yet.
    Pointed at or pressed, the line turns the light accent (the blue of links). On its own page it's filled like any page you're on. The
    line takes a pixel of the padding, so the word lines up with the rows above. */
 .sidebar-item.review-item:not(.active) {
   padding: 0 11px 0 13px;
-  border: 1px solid #c9cbe0;
+  border: 1px solid #474747;
   background: none;
 }
 
 :root[data-theme='light'] .sidebar-item.review-item:not(.active) {
-  border-color: #161616;
+  border-color: #bbbbbb;
 }
 
 .sidebar-item.review-item:not(.active):is(:hover, :active, :focus-visible),
