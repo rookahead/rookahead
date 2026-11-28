@@ -480,7 +480,7 @@ export function HomePage({ active, settings, updateSettings, onOpenAnalysis }: P
             {/* Your visit streak, days in a row you've opened Rookahead (today counts), at the greeting's end. */}
             {!firstVisit && (
               <span className="home-streak-count lit" role="img" title={`${visitDays}-day streak: days in a row you've opened Rookahead`} aria-label={`Streak: ${visitDays} ${visitDays === 1 ? 'day' : 'days'} in a row`}>
-                <Flame size={20} />
+                <Flame size={20} hollow />
                 <b>{visitDays}</b>
                 {/* Pointed at: this week, a dot for each day, lit where you came. */}
                 <span className="streak-week" aria-hidden>

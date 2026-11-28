@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import { CLASS_INFO } from '../lib/classify'
 
 /** A puzzle move's verdict: ✓ in the Best green or ✗ in the Blunder red, on a rounded square like the verdict badges. */
@@ -17,12 +18,27 @@ export function PuzzleMark({ kind, size = 18 }: { kind: 'correct' | 'wrong'; siz
   )
 }
 
-/** The streak flame. */
-export function Flame({ size = 18, lit = true }: { size?: number; lit?: boolean }) {
+const FLAME = 'M12 2.5c.6 3.3-1.2 5.2-2.8 7C7.6 11.2 6 13 6 15.6A6 6 0 0 0 12 21.5a6 6 0 0 0 6-5.9c0-2.9-1.5-5-2.6-6.3-.3 1.6-1 2.8-2.2 3.4.4-3.7-.2-7.6-1.2-10.2z'
+
+/** The streak flame: a lighter core, or (hollow) a small flame cut out of it, showing what it sits on. */
+export function Flame({ size = 18, lit = true, hollow = false }: { size?: number; lit?: boolean; hollow?: boolean }) {
+  const id = useId()
   return (
     <svg className={`flame ${lit ? 'lit' : ''}`} width={size} height={size} viewBox="0 0 24 24" aria-hidden>
-      <path d="M12 2.5c.6 3.3-1.2 5.2-2.8 7C7.6 11.2 6 13 6 15.6A6 6 0 0 0 12 21.5a6 6 0 0 0 6-5.9c0-2.9-1.5-5-2.6-6.3-.3 1.6-1 2.8-2.2 3.4.4-3.7-.2-7.6-1.2-10.2z" />
-      <path className="flame-core" d="M12 21.5a3 3 0 0 1-3-3c0-1.8 1.4-2.9 2.2-4 .3 1.1 1 1.7 1.8 2 .2-.9.6-1.4 1.1-1.9.6.9.9 1.9.9 3.1a3 3 0 0 1-3 3.8z" />
+      {hollow ? (
+        <>
+          <mask id={id}>
+            <rect width="24" height="24" fill="#fff" />
+            <path fill="#000" d="M12 19.4a2.8 2.8 0 0 1-2.8-2.8c0-1.7 1.3-2.7 2.3-4.2.5 1 1.2 1.6 1.9 2.2.9.8 1.4 1.6 1.4 2.6a2.6 2.6 0 0 1-2.8 2.2z" />
+          </mask>
+          <path d={FLAME} mask={`url(#${id})`} />
+        </>
+      ) : (
+        <>
+          <path d={FLAME} />
+          <path className="flame-core" d="M12 21.5a3 3 0 0 1-3-3c0-1.8 1.4-2.9 2.2-4 .3 1.1 1 1.7 1.8 2 .2-.9.6-1.4 1.1-1.9.6.9.9 1.9.9 3.1a3 3 0 0 1-3 3.8z" />
+        </>
+      )}
     </svg>
   )
 }

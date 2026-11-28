@@ -5315,14 +5315,6 @@ button.explain-row {
   translate: 0 -0.5px;
 }
 
-/* Solid green, with a hollow black flame inside for depth. */
-.home-streak-count .flame.lit .flame-core {
-  fill: none;
-  stroke: #000000;
-  stroke-width: 1.6;
-  stroke-linejoin: round;
-}
-
 /* The coach at the top of Home: its face, and the greeting beside it. */
 .home-coach {
   min-width: 0;
