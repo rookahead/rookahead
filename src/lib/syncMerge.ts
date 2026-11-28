@@ -39,6 +39,18 @@ function mergeToday(a: PuzzleProgress['today'], b: PuzzleProgress['today']): Puz
   return a.mistakes >= b.mistakes ? a : b
 }
 
+/** Each day's daily puzzle from both sides: one that's over beats one that isn't (the first to finish keeps it), and
+ * otherwise the more hearts spent. */
+function mergeDailyLog(local: PuzzleProgress['dailyLog'], remote: PuzzleProgress['dailyLog']): PuzzleProgress['dailyLog'] {
+  if (!local || !remote) return local ?? remote
+  const log = { ...remote }
+  for (const [key, e] of Object.entries(local)) {
+    const r = log[Number(key)]
+    if (!r || (e.result && !r.result) || (!e.result && !r.result && e.misses > r.misses)) log[Number(key)] = e
+  }
+  return log
+}
+
 /**
  * The rating line (rating, counts, current streak, prefs, the last ten) comes whole from the side with more
  * puzzles played; bests take the max, id lists are unioned, and the puzzle on the board stays local.
@@ -62,6 +74,7 @@ export function mergePuzzles(local: PuzzleProgress, remote: PuzzleProgress): Puz
     seen: union(remote.seen, local.seen).slice(-SEEN_LIMIT),
     current: local.current,
     daily,
+    dailyLog: mergeDailyLog(local.dailyLog, remote.dailyLog),
     mistakesSolved: union(remote.mistakesSolved, local.mistakesSolved),
     today: mergeToday(local.today, remote.today),
     // XP only grows: the larger side has the most of it.

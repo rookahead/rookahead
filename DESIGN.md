@@ -224,8 +224,9 @@ Shapes are rounded rectangles throughout. Avatars and status dots are the only c
 - **Cassie** (#ffffff, eyes #17171c): the rook mascot (Cassie's tile, Play's tile, the greeting's face), white
   (lilac #e9b6fb in the light theme): the rook's battlements over a straight body, as wide at the foot as at the top
   (never heavy at the bottom), tipped -6° on her tile and floating slowly.
-- **Streak** ({colors.streak}): the puzzle streak's flame (Puzzles). Home's counter at the greeting's end is the
-  visit streak (days in a row you opened Rookahead), in the widgets' look: a card, a green flame, a white number. **Heart** ({colors.heart}): Donate.
+- **Streak flame**: one flame everywhere, Home's: hollow (a small flame cut out of it), in the goal green once lit,
+  muted when the streak is 0, with its number in the text colour. Home's counter at the greeting's end is the visit
+  streak (days in a row you opened Rookahead), on a card. **Heart** ({colors.heart}): Donate.
 
 ### Modes
 
@@ -415,6 +416,19 @@ Next puzzle's row, where Hint was, springing in one after the other as the pill 
 flip button anywhere (F flips) and no Try again.
 Phones: settings in the page bar, the card flat under the board with the pills in a grid of ten, and the pill with the
 arrows pinned to the foot.
+
+**Daily puzzle page**: the Rated page's layout (no settings button, nothing under the board). Five hearts: a wrong move
+or a Hint costs one and the board goes back. The coach says "Not that one / You have a better move. Try again.", at the
+last heart "Last heart / Look at your queen. It has a better move." with that piece ringed, and with none left "Out of
+hearts / Keep trying, or see the solution." while Hint becomes See the solution. Solving with any hearts left is Solved;
+the result shows only in the coach's line, never as a chip in the card. Once over, the pill widens into Rated puzzles.
+One card: the date as a button with a chevron (it opens the calendar under the hearts; closed by default), the hearts
+in the loss red (spent ones faint), then "The same puzzle for everyone" and "Next in 6h 42m" (UTC midnight), or Back to today on an earlier day.
+The calendar: a month, Sunday first, the date inside each day; a flame on a day solved on its day, a tick on one solved
+later, today ringed in the goal green, days to come faded; any day up to today opens its puzzle. Opening, the card's
+height grows to hold it and row by row each day grows from a dot into its tile; closing, it folds back up, faster. A
+daily already done opens on its solution, saying Solved (or Out of hearts). No daily streak anywhere: the calendar shows the days (Home's visit
+streak is the one streak).
 
 ## Motion
 

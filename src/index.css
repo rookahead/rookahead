@@ -12261,12 +12261,262 @@ button.user-avatar.guest:hover {
 }
 
 .rp-run.lit strong {
-  color: var(--goal-done);
+  color: var(--text);
 }
 
-.rp-run .flame.lit,
-.rp-run .flame.lit .flame-core {
-  fill: var(--goal-done);
+/* Daily's card: the date (a button: the calendar opens under the hearts), five hearts and when the next puzzle
+   comes. */
+.dp-card {
+  gap: 14px;
+}
+
+.dp-date {
+  margin: -4px -8px;
+  padding: 4px 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.dp-date:hover {
+  background: var(--card-hover);
+}
+
+.dp-date svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: rotate 0.2s;
+}
+
+.dp-date svg.open {
+  rotate: 180deg;
+}
+
+.dp-hearts {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dp-hearts svg {
+  width: 22px;
+  height: 22px;
+  fill: var(--danger);
+  transition: fill 0.25s;
+}
+
+.dp-hearts svg.gone {
+  fill: color-mix(in srgb, var(--text) 12%, transparent);
+}
+
+.dp-hearts span {
+  margin-left: auto;
+  font: 500 13px/1 var(--font-ui);
+  color: var(--muted);
+}
+
+.dp-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font: 500 13px/1.2 var(--font-ui);
+  color: var(--muted);
+}
+
+.dp-foot b {
+  color: var(--text);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.dp-today {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.dp-today:hover {
+  text-decoration: underline;
+}
+
+/* The month: Sunday first, the date inside each day; a flame (solved on the day) or a tick (solved later) in its
+   place; today ringed in the widgets' green, the day on the board in the text colour. */
+.dp-calendar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Opening: the card's height grows to hold the calendar (the gap above it comes with it), the month's name drops in,
+   then row by row each day grows from a dot into its tile. Closing: it all folds back up, faster. */
+.dp-fold {
+  display: grid;
+  grid-template-rows: 1fr;
+  margin-top: -14px;
+  animation: dp-fold-open 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dp-fold > .dp-calendar {
+  min-height: 0;
+  padding-top: 14px;
+  overflow: hidden;
+}
+
+.dp-fold.closing {
+  grid-template-rows: 0fr;
+  animation: dp-fold-close 0.26s cubic-bezier(0.4, 0, 1, 1);
+}
+
+.dp-fold .dp-month {
+  animation: dp-month-in 0.3s ease-out backwards;
+}
+
+.dp-fold .dp-weekday {
+  animation: dp-month-in 0.3s ease-out backwards;
+  animation-delay: 60ms;
+}
+
+.dp-fold .dp-days button {
+  animation: dp-day-in 0.42s cubic-bezier(0.34, 1.4, 0.64, 1) backwards;
+  animation-delay: calc(80ms + var(--r) * 45ms);
+}
+
+.dp-fold.closing .dp-month,
+.dp-fold.closing .dp-weekday,
+.dp-fold.closing .dp-days button {
+  animation: dp-day-out 0.2s ease-in forwards;
+  animation-delay: calc((6 - var(--r, 6)) * 20ms);
+}
+
+@keyframes dp-fold-open {
+  from {
+    grid-template-rows: 0fr;
+  }
+}
+
+@keyframes dp-fold-close {
+  from {
+    grid-template-rows: 1fr;
+  }
+}
+
+@keyframes dp-month-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes dp-day-in {
+  from {
+    opacity: 0;
+    transform: scale(0.25);
+    border-radius: 50%;
+  }
+  40% {
+    opacity: 1;
+  }
+}
+
+@keyframes dp-day-out {
+  to {
+    opacity: 0;
+    transform: scale(0.4);
+    border-radius: 50%;
+  }
+}
+
+.dp-month {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font: 700 14px/1 var(--font-ui);
+  color: var(--text);
+}
+
+.dp-month .icon-btn {
+  width: 28px;
+  height: 28px;
+}
+
+.dp-month .icon-btn:disabled {
+  opacity: 0.3;
+}
+
+.dp-days {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px 6px;
+  justify-items: center;
+}
+
+.dp-weekday {
+  padding-bottom: 2px;
+  font: 500 10.5px/1 var(--font-mono);
+  color: var(--muted);
+}
+
+.dp-days li:not(.dp-weekday) {
+  width: 100%;
+  max-width: 34px;
+  height: 28px;
+}
+
+.dp-days button {
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+  color: var(--muted);
+  font: 600 12px/1 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.dp-days button:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--text) 14%, transparent);
+}
+
+.dp-days button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.dp-days button .rp-mark {
+  color: var(--text);
+}
+
+.dp-days button.today {
+  color: var(--text);
+  box-shadow: inset 0 0 0 2px var(--goal-done);
+}
+
+.dp-days button.open:not(.today) {
+  color: var(--text);
+  box-shadow: inset 0 0 0 2px var(--text);
 }
 
 /* The last twenty under the board, in up to two rows: the rating change in the board's blue for a solve and red for a
@@ -12567,7 +12817,10 @@ button.user-avatar.guest:hover {
   .rp-recent li.now,
   .rp-go-acts > *,
   .rp-menu,
-  .rp-menu.leaving {
+  .rp-menu.leaving,
+  .dp-fold,
+  .dp-fold *,
+  .dp-fold.closing * {
     animation: none;
   }
 

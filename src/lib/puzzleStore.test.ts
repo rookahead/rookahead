@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { dayStreak, loadProgress, noteVisit, parseProgress, recordDay, recordMistakeSolved, recordRated, recordSprint, recordVisit, saveProgress, solvedOn, startRated, SEEN_LIMIT, visitStreak } from './puzzleStore'
+import { dailyDone, dailyMiss, dayStreak, loadProgress, noteVisit, parseProgress, recordDay, recordMistakeSolved, recordRated, recordSprint, recordVisit, saveProgress, solvedOn, startRated, SEEN_LIMIT, visitStreak } from './puzzleStore'
 
 function memoryStorage(): Storage {
   const data = new Map<string, string>()
@@ -190,5 +190,28 @@ describe('streaks', () => {
     expect(loadProgress(s).prefs).toEqual({ autoNext: false, difficulty: 'normal', rated: true })
     s.setItem('rookahead.puzzles.v1', JSON.stringify({ prefs: { autoNext: true, difficulty: 'bogus' } }))
     expect(loadProgress(s).prefs).toEqual({ autoNext: true, difficulty: 'normal', rated: true })
+  })
+
+  it('counts the daily puzzle\'s hearts and keeps its result once', () => {
+    let p = parseProgress({})
+    for (let i = 0; i < 7; i++) p = dailyMiss(p, 10)
+    expect(p.dailyLog).toEqual({ 10: { misses: 5 } })
+    p = dailyDone(p, 10, 'solved', 10)
+    expect(p.dailyLog?.[10]).toEqual({ misses: 5, result: 'solved', onDay: true })
+    expect(p.daily).toEqual({ day: 10, result: 'solved' })
+    // Over: no more hearts go, and it doesn't count again.
+    expect(dailyMiss(p, 10)).toBe(p)
+    expect(dailyDone(p, 10, 'seen', 10)).toBe(p)
+    // An earlier day, done today: in the log, not today's goal.
+    const late = dailyDone(p, 7, 'seen', 10)
+    expect(late.dailyLog?.[7]).toEqual({ misses: 0, result: 'seen', onDay: false })
+    expect(late.daily).toEqual({ day: 10, result: 'solved' })
+  })
+
+  it('reads the daily log, and today\'s daily from before it', () => {
+    expect(parseProgress({ dailyLog: { 3: { misses: 9, result: 'solved', onDay: true }, x: { misses: 1 }, 4: null } }).dailyLog).toEqual({ 3: { misses: 5, result: 'solved', onDay: true } })
+    expect(parseProgress({ daily: { day: 5, result: 'solved' } }).dailyLog).toEqual({ 5: { misses: 0, result: 'solved', onDay: true } })
+    expect(parseProgress({ daily: { day: 5, result: 'failed' } }).dailyLog).toEqual({ 5: { misses: 1 } })
+    expect(parseProgress({}).dailyLog).toBeUndefined()
   })
 })

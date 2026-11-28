@@ -2,12 +2,11 @@ import { useEffect, useMemo, useState } from 'react'
 import { useSettled } from '../hooks/useSettled'
 import { formatDay } from '../lib/home'
 import { dailyLine } from '../lib/puzzleData'
-import { dayNumber, localDayNumber, parsePuzzleLine, playerColor, positionAfter, type Puzzle } from '../lib/puzzles'
-import { dayStreak, loadProgress } from '../lib/puzzleStore'
+import { dayNumber, parsePuzzleLine, playerColor, positionAfter, type Puzzle } from '../lib/puzzles'
+import { loadProgress } from '../lib/puzzleStore'
 import { navigate } from '../lib/router'
 import type { BoardTheme } from '../lib/settings'
 import { useStoreVersion } from '../lib/syncBus'
-import { DayStreak } from '../pages/puzzles/shared'
 import { IconTile } from './IconTile'
 import { MiniBoard } from './MiniBoard'
 import { DailyCardSkeleton } from './Skeleton'
@@ -31,18 +30,18 @@ export function useDailyPuzzle() {
     )
   }, [day])
   const version = useStoreVersion('puzzles')
-  const { done, days, rating } = useMemo(() => {
+  const { done, rating } = useMemo(() => {
     const progress = loadProgress()
     const now = new Date()
-    return { done: progress.daily?.day === dayNumber(now) ? progress.daily.result : undefined, days: dayStreak(progress, localDayNumber(now)), rating: progress.rating }
+    return { done: progress.daily?.day === dayNumber(now) ? progress.daily.result : undefined, rating: progress.rating }
   }, [version])
-  return { puzzle, done, days, rating }
+  return { puzzle, done, rating }
 }
 
 /** Today's puzzle: the position to solve, and whether it's done. Hidden until it loads (or if it can't). On phones
  * (`compact`), a short card: the board beside what it is, with the button under the words. */
 export function DailyCard({ theme, compact = false }: { theme: BoardTheme; compact?: boolean }) {
-  const { puzzle, done, days } = useDailyPuzzle()
+  const { puzzle, done } = useDailyPuzzle()
   const loading = useSettled(puzzle === undefined)
   if (loading) return <DailyCardSkeleton compact={compact} />
   if (!puzzle) return null
@@ -58,8 +57,8 @@ export function DailyCard({ theme, compact = false }: { theme: BoardTheme; compa
     done === 'solved'
       ? 'Solved · next one tomorrow'
       : done === 'failed'
-        ? 'Missed · next one tomorrow'
-        : `Rated ${puzzle.rating} · ${days ? `keeps your ${days}-day streak` : 'starts a streak'}`
+        ? 'Out of hearts · next one tomorrow'
+        : `Rated ${puzzle.rating} · the same for everyone`
   if (compact)
     return (
       <section className="home-card daily-card compact" aria-labelledby="daily-puzzle">
@@ -85,7 +84,6 @@ export function DailyCard({ theme, compact = false }: { theme: BoardTheme; compa
         <h2 id="daily-puzzle">
           Daily puzzle <span className="muted">{formatDay(Date.now() / 1000)}</span>
         </h2>
-        <DayStreak days={days} />
       </header>
       {board}
       <div className="daily-foot">

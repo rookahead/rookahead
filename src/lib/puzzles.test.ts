@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { dailyIndex, DIFFICULTY, localDayNumber, newRating, parsePuzzleLine, pickBand, playerColor, puzzleGoal, revealSolution, solvedLine, sprintRating, startSolve, themeLabels, tryMove, type Puzzle } from './puzzles'
+import { dailyIndex, dayDate, dayNumber, DIFFICULTY, localDayNumber, newRating, parsePuzzleLine, pickBand, playerColor, puzzleGoal, revealSolution, solvedLine, sprintRating, startSolve, themeLabels, tryMove, type Puzzle } from './puzzles'
 
 const MATE_IN_2 = 'XPBtt r3r1k1/pp3p1R/2nb1p2/8/4B1N1/4P3/PP3P2/2K5_b_-_-_0_25 d6e5,g4h6,g8f8,h7f7 1559 mate,mateIn2,middlegame,short'
 const puzzle = (line: string) => parsePuzzleLine(line) as Puzzle
@@ -109,6 +109,11 @@ describe('dailyIndex', () => {
     expect(dailyIndex(new Date(Date.UTC(2026, 0, 2)), 1000)).toBe(1)
     expect(dailyIndex(new Date(Date.UTC(2026, 0, 3)), 2)).toBe(0)
     expect(dailyIndex(new Date(Date.UTC(2025, 11, 31)), 1000)).toBe(999)
+  })
+
+  it('turns a day number back into its date', () => {
+    expect(dayDate(331).toISOString().slice(0, 10)).toBe('2026-11-28')
+    for (const d of [-3, 0, 331]) expect(dayNumber(dayDate(d))).toBe(d)
   })
 })
 

@@ -109,6 +109,18 @@ describe('mergePuzzles', () => {
     expect(m.daily).toEqual({ day: 6, result: 'solved' })
     expect(m.current).toEqual({ line: 'local' })
   })
+
+  it('merges the daily log day by day: a finished day wins, then the more hearts spent', () => {
+    const local = progress({ dailyLog: { 1: { misses: 2 }, 2: { misses: 1, result: 'solved', onDay: true }, 3: { misses: 3 } } })
+    const remote = progress({ dailyLog: { 1: { misses: 4, result: 'seen', onDay: false }, 2: { misses: 0 }, 3: { misses: 1 }, 4: { misses: 0 } } })
+    expect(mergePuzzles(local, remote).dailyLog).toEqual({
+      1: { misses: 4, result: 'seen', onDay: false },
+      2: { misses: 1, result: 'solved', onDay: true },
+      3: { misses: 3 },
+      4: { misses: 0 },
+    })
+    expect(mergePuzzles(progress({}), remote).dailyLog).toEqual(remote.dailyLog)
+  })
 })
 
 describe('mergeSettings', () => {

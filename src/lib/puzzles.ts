@@ -90,6 +90,9 @@ const DAY_ZERO = Date.UTC(2026, 0, 1)
 /** Whole UTC days since 2026-01-01: the daily puzzle's number (the same puzzle everywhere at once). */
 export const dayNumber = (date: Date) => Math.floor((date.getTime() - DAY_ZERO) / 86_400_000)
 
+/** Noon (UTC) of a daily puzzle's day: the date the daily puzzle `day` belongs to. */
+export const dayDate = (day: number) => new Date(DAY_ZERO + (day + 0.5) * 86_400_000)
+
 /** Whole days since 2026-01-01 on your own calendar, turning over at your midnight: the puzzle streak's days. */
 export const localDayNumber = (date: Date) => Math.floor((Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) - DAY_ZERO) / 86_400_000)
 

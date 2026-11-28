@@ -241,10 +241,11 @@ export const CALM: SolveTiming = { first: 600, reply: 350, wrong: 700 }
  * and the replies. A wrong move shows for a moment, then goes back. Step back through what's been played.
  * A new puzzle starts afresh in place (the board stays mounted, so nothing flashes between puzzles).
  */
-export function usePuzzleSolve(puzzle: Puzzle, volume: number, timing: SolveTiming = CALM) {
-  const [solve, setSolve] = useState(() => startSolve(puzzle))
+export function usePuzzleSolve(puzzle: Puzzle, volume: number, timing: SolveTiming = CALM, finished = false) {
+  // `finished`: done before (today's daily, say): it opens on its solution, all of it on the board.
+  const [solve, setSolve] = useState(() => (finished ? revealSolution(puzzle, startSolve(puzzle)) : startSolve(puzzle)))
   // How many of the played moves are on the board: the opponent's appear after a pause.
-  const [visible, setVisible] = useState(0)
+  const [visible, setVisible] = useState(() => (finished ? puzzle.moves.length : 0))
   const [wrong, setWrong] = useState<string | null>(null)
   const [lastResult, setLastResult] = useState<'correct' | 'wrong' | null>(null)
   const [viewPly, setViewPly] = useState<number | null>(null)

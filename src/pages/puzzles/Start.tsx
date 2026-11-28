@@ -11,8 +11,7 @@ import { TAB_ICONS } from '../../components/Tabs'
 import { useMistakes } from '../../hooks/useMistakes'
 import { formatDay } from '../../lib/home'
 import { chapterAt, markSeen, seenChapter } from '../../lib/puzzlePath'
-import { localDayNumber } from '../../lib/puzzles'
-import { dayStreak, type PuzzleProgress } from '../../lib/puzzleStore'
+import type { PuzzleProgress } from '../../lib/puzzleStore'
 import type { Settings } from '../../lib/settings'
 import { BoardPath } from './BoardPath'
 import { PuzzleLayout } from './shared'
@@ -72,14 +71,11 @@ export function PuzzleStart({ progress, settings }: { progress: PuzzleProgress; 
   // None waiting once some are fixed: all fixed (found and loaded, so it isn't said before they're counted).
   const fixed = mistakes != null && progress.mistakesSolved.length > 0
   const { done } = useDailyPuzzle()
-  const days = dayStreak(progress, localDayNumber(new Date()))
   const best = Math.max(0, ...Object.values(progress.sprintBest).map(Number))
 
-  // One thing worth doing today, in the coach's words: keep the streak, else your own mistakes, else rated puzzles.
+  // One thing worth doing today, in the coach's words: today's puzzle, else your own mistakes, else rated puzzles.
   const say = !done
-    ? days
-      ? `Keep your ${days}-day streak going: today's puzzle is waiting.`
-      : "Today's puzzle is waiting. Solve it and start a streak."
+    ? "Today's puzzle is waiting."
     : waiting
       ? `${num(waiting)} of your own mistakes are waiting. Fix a few?`
       : 'Ready? Rated puzzles are picked near your rating.'
