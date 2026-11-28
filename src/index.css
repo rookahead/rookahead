@@ -1352,11 +1352,11 @@ button.side-menu-item {
   text-align: center;
 }
 
-/* The page you're on: the board's light square, muted and darkened (#5a73af) so the same white word and icon read on
+/* The page you're on: a dim navy (#2e3b5c) in the board's blue, calm on the dark sidebar, so the same white word and icon read on
    it; only the background changes. */
 .sidebar-item.active,
 .sidebar-item.active:hover {
-  background: #5a73af;
+  background: #2e3b5c;
   color: #ffffff;
 }
 
