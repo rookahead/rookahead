@@ -5292,11 +5292,7 @@ button.explain-row {
   background: var(--card-hover);
 }
 
-/* The visit streak in the widgets' look: a card, the flame in their green, the number in white. */
-.home-streak-count .flame.lit {
-  fill: var(--goal-done);
-}
-
+/* This week's days in the widgets' green. */
 .home-streak-count .streak-week i.lit {
   background: var(--goal-done);
 }
@@ -11024,22 +11020,15 @@ button.user-avatar.guest:hover {
   }
 }
 
-/* Puzzles, round 2: streaks, chips, Sprint. */
+/* Puzzles, round 2: streaks, chips, Sprint. Every streak flame is Home's: hollow, in the widgets' green once lit,
+   with the number beside it in the text colour. */
 .flame {
   flex-shrink: 0;
   fill: var(--muted);
 }
 
-.flame .flame-core {
-  fill: var(--surface-2);
-}
-
 .flame.lit {
-  fill: var(--streak);
-}
-
-.flame.lit .flame-core {
-  fill: #ffd27a;
+  fill: var(--goal-done);
 }
 
 .day-streak {
@@ -11063,8 +11052,7 @@ button.user-avatar.guest:hover {
 }
 
 .day-streak.lit {
-  background: color-mix(in srgb, var(--streak) 16%, transparent);
-  color: var(--streak);
+  color: var(--text);
 }
 
 .puzzle-below {
@@ -17740,14 +17728,6 @@ a.blog-card:not(.latest) .blog-card-desc {
   color: var(--text-2);
 }
 
-.hub-streak.hot {
-  background: color-mix(in srgb, var(--streak) 13%, var(--card));
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--streak) 25%, transparent);
-}
-
-.hub-streak.hot strong {
-  color: var(--streak);
-}
 
 /* Puzzles' buttons in the tab bar: the modes menu's square beside Solve, and the modes over the page above them. */
 .tabbar-play-row {

@@ -4,7 +4,7 @@ import { useDailyPuzzle } from '../../components/DailyCard'
 import { FixMark } from '../../components/HomeArt'
 import { DailyIcon } from '../../components/HomeWidgets'
 import { Link } from '../../components/Link'
-import { TILE_ICONS } from '../../components/IconTile'
+import { Flame } from '../../components/PuzzleIcons'
 import { ScrollHandle } from '../../components/ScrollHandle'
 import { TypedLine } from '../../components/TypedLine'
 import { TAB_ICONS } from '../../components/Tabs'
@@ -34,9 +34,7 @@ function RatedLine({ progress }: { progress: PuzzleProgress }) {
   const runLine =
     streak >= 3 ? (
       <span className="rated-line">
-        <svg viewBox="0 0 24 24" aria-hidden>
-          <path d={TILE_ICONS.streak} />
-        </svg>
+        <Flame size={15} />
         {num(streak)} in a row {bestStreak > streak && <i>· best {num(bestStreak)}</i>}
       </span>
     ) : null
