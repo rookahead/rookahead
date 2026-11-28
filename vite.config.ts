@@ -34,7 +34,8 @@ function dropFullEngine(liteOnly: boolean): Plugin {
 
 // The browser only fetches a font once text needs it, and React draws the text late, so the page
 // would paint in a fallback face first. Preloading the Latin files starts them with the HTML.
-const PRELOAD_FONTS = /^assets\/(dm-sans-latin-wght-normal|syne-latin-wght-normal|dm-mono-latin-(400|500)-normal)-[\w-]+\.woff2$/
+// Elms Sans's italic too: it's only on Sprint's modes and the daily goal, but fetched late it swaps in as you look.
+const PRELOAD_FONTS = /^assets\/(cabin-latin-wght-normal|elms-sans-latin-wght-(normal|italic)|dm-mono-latin-(400|500)-normal)-[\w-]+\.woff2$/
 
 function preloadFonts(): Plugin {
   return {

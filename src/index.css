@@ -11603,6 +11603,20 @@ button.user-avatar.guest:hover {
   transform: translateY(-1px) rotate(-45deg);
 }
 
+/* One pick (Each run): a round tick with a dot. */
+.sprint-tick.round {
+  border-radius: 50%;
+}
+
+.sprint-menu-row.on .sprint-tick.round::after {
+  width: 8px;
+  height: 8px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--brand-ink);
+  transform: none;
+}
+
 .sprint-menu-group {
   padding: 12px 10px 4px;
   color: var(--muted);

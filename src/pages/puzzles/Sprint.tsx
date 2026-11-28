@@ -226,16 +226,7 @@ export function SprintView({ progress, update, settings, headerSlot }: ViewProps
     <>
       {/* The kinds of puzzle (every kind when none is ticked), and whether a run mixes them or takes one at a time. */}
       <TypesPicker types={types} onChange={pickTypes} />
-      <label className="pref-row">
-        <span>Each run</span>
-        <select className="pref-select" value={each} onChange={(e) => pickEach(e.target.value as SprintEach)}>
-          {(Object.keys(EACH) as SprintEach[]).map((k) => (
-            <option key={k} value={k}>
-              {EACH[k]}
-            </option>
-          ))}
-        </select>
-      </label>
+      <EachPicker each={each} onChange={pickEach} />
     </>
   )
   const modes = <ModeRows mode={mode} best={progress.sprintBest} onPick={setMode} />
@@ -425,6 +416,18 @@ function ModeRows({ mode, best, onPick }: { mode: SprintMode; best: Partial<Reco
   )
 }
 
+/** A select-like button in the settings menu: its value and a chevron; it opens its own menu beside it. */
+function PickButton({ label, value, open, onToggle }: { label: string; value: string; open: boolean; onToggle: (button: HTMLElement) => void }) {
+  return (
+    <button className="pref-select sprint-pick" aria-label={label} aria-haspopup="true" aria-expanded={open} onClick={(e) => onToggle(e.currentTarget)}>
+      <span>{value}</span>
+      <svg viewBox="0 0 24 24" aria-hidden>
+        <path d="M6 9l6 6 6-6" />
+      </svg>
+    </button>
+  )
+}
+
 /** Puzzle types: a button with the picked ones, opening a menu to tick any number of them. */
 function TypesPicker({ types, onChange }: { types: string[]; onChange: (types: string[]) => void }) {
   const [anchor, setAnchor] = useState<HTMLElement | null>(null)
@@ -432,22 +435,48 @@ function TypesPicker({ types, onChange }: { types: string[]; onChange: (types: s
   return (
     <div className="pref-row">
       <span>Puzzle types</span>
-      <button className="pref-select sprint-pick" aria-haspopup="true" aria-expanded={Boolean(anchor)} onClick={(e) => setAnchor(anchor ? null : e.currentTarget)}>
-        <span>{types.length ? typesLabel(types) : 'All types'}</span>
-        <svg viewBox="0 0 24 24" aria-hidden>
-          <path d="M6 9l6 6 6-6" />
-        </svg>
-      </button>
+      <PickButton label="Puzzle types" value={types.length ? typesLabel(types) : 'All types'} open={Boolean(anchor)} onToggle={(b) => setAnchor(anchor ? null : b)} />
       {anchor && <TypesMenu anchor={anchor} types={types} onChange={onChange} onClose={close} />}
     </div>
   )
 }
 
+/** Each run: mix the types, or take the next or a random one; the same kind of menu as Puzzle types, one pick. */
+function EachPicker({ each, onChange }: { each: SprintEach; onChange: (each: SprintEach) => void }) {
+  const [anchor, setAnchor] = useState<HTMLElement | null>(null)
+  const close = useCallback(() => setAnchor(null), [])
+  return (
+    <div className="pref-row">
+      <span>Each run</span>
+      <PickButton label="Each run" value={EACH[each]} open={Boolean(anchor)} onToggle={(b) => setAnchor(anchor ? null : b)} />
+      {anchor && (
+        <PickMenu anchor={anchor} label="Each run" onClose={close}>
+          {(Object.keys(EACH) as SprintEach[]).map((k) => (
+            <button
+              key={k}
+              className={`sprint-menu-row ${each === k ? 'on' : ''}`}
+              role="menuitemradio"
+              aria-checked={each === k}
+              onClick={() => {
+                onChange(k)
+                close()
+              }}
+            >
+              <span className="sprint-tick round" aria-hidden />
+              {EACH[k]}
+            </button>
+          ))}
+        </PickMenu>
+      )}
+    </div>
+  )
+}
+
 /**
- * The types in their groups, each with a tick, and All types on top (none ticked). Drawn over the page beside its
- * button, so the panel (which scrolls, and so clips) can't cut it off: above it when there's room, else under it.
+ * A menu drawn over the page beside its button, so the settings menu (which clips) can't cut it off: above it when
+ * there's room, else under it. It closes on a click away, Escape, or the page scrolling or resizing.
  */
-function TypesMenu({ anchor, types, onChange, onClose }: { anchor: HTMLElement; types: string[]; onChange: (types: string[]) => void; onClose: () => void }) {
+function PickMenu({ anchor, label, onClose, children }: { anchor: HTMLElement; label: string; onClose: () => void; children: ReactNode }) {
   const root = useRef<HTMLDivElement>(null)
   const r = anchor.getBoundingClientRect()
   const roomAbove = r.top - 16
@@ -480,6 +509,16 @@ function TypesMenu({ anchor, types, onChange, onClose }: { anchor: HTMLElement; 
     }
   }, [anchor, onClose])
 
+  return createPortal(
+    <div ref={root} className="sprint-menu" style={style} role="menu" aria-label={label}>
+      {children}
+    </div>,
+    document.body,
+  )
+}
+
+/** The types in their groups, each with a tick, and All types on top (none ticked). */
+function TypesMenu({ anchor, types, onChange, onClose }: { anchor: HTMLElement; types: string[]; onChange: (types: string[]) => void; onClose: () => void }) {
   // Kept in the list's order, whatever order they were ticked in.
   const toggle = (key: string) => onChange(THEME_ORDER.filter((t) => (t === key ? !types.includes(t) : types.includes(t))))
   const row = (key: string, label: string, on: boolean, click: () => void) => (
@@ -489,8 +528,8 @@ function TypesMenu({ anchor, types, onChange, onClose }: { anchor: HTMLElement; 
     </button>
   )
 
-  return createPortal(
-    <div ref={root} className="sprint-menu" style={style} role="menu" aria-label="Puzzle types">
+  return (
+    <PickMenu anchor={anchor} label="Puzzle types" onClose={onClose}>
       {row('all', 'All types', !types.length, () => onChange([]))}
       {THEME_GROUPS.map((g) => (
         <div key={g.name} role="group" aria-label={g.name}>
@@ -498,8 +537,7 @@ function TypesMenu({ anchor, types, onChange, onClose }: { anchor: HTMLElement; 
           {g.themes.map(([key]) => row(key, themeName(key), types.includes(key), () => toggle(key)))}
         </div>
       ))}
-    </div>,
-    document.body,
+    </PickMenu>
   )
 }
 
