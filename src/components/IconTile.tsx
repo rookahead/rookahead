@@ -26,7 +26,7 @@ export const TILE_ICONS: Record<TileTone, string> = {
 
 /** Solid shapes drawn over a tile's strokes. */
 export const TILE_FILLS: Partial<Record<TileTone, string>> = {
-  review: 'M12 6.5L13.06 9.24L15.99 9.4L13.71 11.26L14.47 14.1L12 12.5L9.53 14.1L10.29 11.26L8.01 9.4L10.94 9.24Z',
+  review: 'M12 5.27L13.38 8.83L17.19 9.04L14.22 11.46L15.21 15.15L12 13.07L8.79 15.15L9.78 11.46L6.81 9.04L10.62 8.83Z',
   analyze: 'M7 7h3.5v3.5H7zM10.5 10.5H14V14h-3.5z',
 }
 

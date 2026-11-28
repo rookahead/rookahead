@@ -1302,42 +1302,27 @@ button.side-menu-item {
   margin-top: 10px;
 }
 
-/* Game review, Rookahead's main thing: a soft wash of the board's light square, its word and icon in that blue (like
-   Support's pink), and a count of this week's games not reviewed yet. On its own page it's filled like any page
-   you're on. */
+/* Game review, Rookahead's main thing: a hollow button, no fill and a soft line round it (black on the light
+   theme), its word and icon in the sidebar's own colour, and a red count of this week's games not reviewed yet.
+   Pointed at or pressed, the line turns the light accent (the blue of links). On its own page it's filled like any page you're on. The
+   line takes a pixel of the padding, so the word lines up with the rows above. */
 .sidebar-item.review-item:not(.active) {
-  background: color-mix(in srgb, #5a73af 24%, transparent);
-  color: #a5b9e8;
+  padding: 0 11px 0 13px;
+  border: 1px solid #c9cbe0;
+  background: none;
 }
 
-.sidebar-item.review-item:not(.active):hover {
-  background: color-mix(in srgb, #5a73af 34%, transparent);
-}
-
-.sidebar-item.review-item:not(.active) svg {
-  color: #a5b9e8;
-}
-
-/* Light: the Play online card's pale blue under its navy words, and the count in the same navy. */
 :root[data-theme='light'] .sidebar-item.review-item:not(.active) {
-  background: #d9e1ff;
-  color: #0d1b5e;
+  border-color: #161616;
 }
 
-:root[data-theme='light'] .sidebar-item.review-item:not(.active):hover {
-  background: #c3cfff;
+.sidebar-item.review-item:not(.active):is(:hover, :active, :focus-visible),
+:root[data-theme='light'] .sidebar-item.review-item:not(.active):is(:hover, :active, :focus-visible) {
+  border-color: var(--link);
+  background: none;
 }
 
-:root[data-theme='light'] .sidebar-item.review-item:not(.active) svg {
-  color: #0d1b5e;
-}
-
-:root[data-theme='light'] .side-badge {
-  background: #0d1b5e;
-  color: #ffffff;
-}
-
-/* The count: a pill in the board's light square at the row's end, room for "99+". */
+/* The count: a red pill at the row's end, room for "99+". */
 .side-badge {
   flex: none;
   margin-left: auto;
@@ -1346,8 +1331,8 @@ button.side-menu-item {
   box-sizing: border-box;
   padding: 0 6px;
   border-radius: 10px;
-  background: #a5b9e8;
-  color: #0d1b5e;
+  background: #e5383b;
+  color: #ffffff;
   font: 700 12px/20px var(--font-ui);
   text-align: center;
 }
