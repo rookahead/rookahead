@@ -8272,16 +8272,15 @@ button.user-avatar.guest:hover {
   font-size: 15px;
 }
 
-/* Sign up: a muted shade of the board's light square under navy words in dark; in light, the blue of the page's other
-   buttons (Connect Lichess, Chess.com). */
+/* Sign up: the main accent, strong blue under white words, in both themes. */
 .guest-card .guest-signup {
-  background: #8396c6;
-  color: #0d1b5e;
+  background: #1b4ef5;
+  color: #ffffff;
 }
 
-:root[data-theme='light'] .guest-card .guest-signup {
-  background: var(--brand);
-  color: var(--brand-ink);
+.guest-card .guest-signup:hover:not(:disabled) {
+  filter: none;
+  background: color-mix(in srgb, #1b4ef5 88%, #fff);
 }
 
 .guest-card .guest-login {
