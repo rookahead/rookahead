@@ -431,15 +431,20 @@ daily already done opens on its solution, saying Solved (or Out of hearts). No d
 streak is the one streak).
 
 **Puzzle Sprint page**: the Rated page's layout. Before a run the coach says "Puzzle Sprint / Puzzles start easy and
-get harder. Three mistakes end the run.", Start sprint is the main-blue pill at the row's right end, and the one card
-holds the three modes as rows: a round pick (filled in the main blue), the name over its line, and your best. Puzzle
+get harder. Three mistakes end the run.", Start sprint is the main-blue pill at the row's right end, and under it the
+three modes, each a card of its own (52px, radius 10px): the minutes big in the display font's italic with "min"
+beside it (Survival in words), and "Best 10" in italic at the right (plain "No score" without one). The picked one is
+ringed and tinted in the words' blue (light main blue in dark, the main blue in light); no round pick. Puzzle
 types and Each run are in the settings button's menu. During a run: End run where Hint sits, no settings button, and the
 card shows puzzles solved with the clock big at its right (none in Survival), Daily's hearts (three; a miss costs one,
 "Last heart" at the end), the time as a bar in the main blue (red under 20 seconds), and the puzzle's number and rating
 with your best. Under the board each puzzle of the run is a pill with its rating, white on the main blue for a solve and
 red for a miss; the one on the board waits as the lilac pill. Once it's over: "New best" or "Run over" from the coach,
 Play again (or Next: a type) in the pill, the card with puzzles solved (a New best chip), the mode and types, the hardest
-solved, then the modes again; the pills open their puzzles on Lichess.
+solved, then the mode cards again; the pills open their puzzles on Lichess.
+
+**Big italic numbers**: Sprint's modes and the daily goal dialog's stepper ("**5** reviews a day") set their number in
+the display font's italic, 800, with its words in the same italic, 700. It's the one place the italic is used.
 
 ## Motion
 

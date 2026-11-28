@@ -277,10 +277,9 @@ export function SprintView({ progress, update, settings, headerSlot }: ViewProps
                 </span>
               )}
             </div>
-            <div className="sp-line" />
-            {modes}
           </section>
         }
+        modes={modes}
         pills={<SprintPills history={finished.history} />}
         menu={menu}
       />
@@ -296,11 +295,7 @@ export function SprintView({ progress, update, settings, headerSlot }: ViewProps
       line="Puzzles start easy and get harder. Three mistakes end the run."
       moodKey="sprint"
       go={<GoPill next label="Start sprint" onClick={() => start(mode, sprintRunTypes(types, each, last.current))} />}
-      card={
-        <section className="rp-score sp-card" aria-label="Sprint mode">
-          {modes}
-        </section>
-      }
+      modes={modes}
       menu={menu}
     />
   )
@@ -311,11 +306,11 @@ const num = (n: number) => n.toLocaleString('en-US')
 /**
  * Sprint's page, as Rated's: the coach over the board (whose move it is, or what's on, over its line); beside the
  * board no panel: the settings button level with the coach (`menu`, between runs), the pill level with the board's
- * top, and one card; `pills` under the board. Phones: the settings button in the page bar, the card and the pills
- * under the board, the pill at the foot.
+ * top, then the run's card and the modes, each a card of its own; `pills` under the board. Phones: the settings button
+ * in the page bar, the cards and the pills under the board, the pill at the foot.
  */
-function SprintPage(props: { settings: Settings; headerSlot?: HTMLElement | null; board: ReactNode; turn: string; tone?: string; line: string; happy?: boolean; moodKey: string; go: ReactNode; card: ReactNode; pills?: ReactNode; menu?: ReactNode }) {
-  const { headerSlot, board, turn, tone = '', line, happy = false, moodKey, go, card, pills, menu } = props
+function SprintPage(props: { settings: Settings; headerSlot?: HTMLElement | null; board: ReactNode; turn: string; tone?: string; line: string; happy?: boolean; moodKey: string; go: ReactNode; card?: ReactNode; modes?: ReactNode; pills?: ReactNode; menu?: ReactNode }) {
+  const { headerSlot, board, turn, tone = '', line, happy = false, moodKey, go, card, modes, pills, menu } = props
   const phone = useMediaQuery('(max-width: 1000px)')
   const [open, setOpen] = useState(false)
   const close = useCallback(() => setOpen(false), [])
@@ -360,6 +355,7 @@ function SprintPage(props: { settings: Settings; headerSlot?: HTMLElement | null
           {headerSlot && gear && createPortal(gear, headerSlot)}
           <div className="rp-under-board">
             {card}
+            {modes}
             {pills}
           </div>
           <div className="rp-bar-foot">{go}</div>
@@ -369,6 +365,7 @@ function SprintPage(props: { settings: Settings; headerSlot?: HTMLElement | null
           <div className="rp-top">{gear}</div>
           {go}
           {card}
+          {modes}
         </>
       )}
     </PuzzleLayout>
@@ -392,28 +389,38 @@ function GoPill({ next = false, label, onClick }: { next?: boolean; label: strin
   )
 }
 
-/** The three modes as rows: a round pick, the name over its line, and your best in it. */
+/**
+ * The three modes, each a card of its own: the minutes big in italic with "min" beside them (Survival in words), and
+ * your best at the right. The picked one is ringed in the light main blue.
+ */
 function ModeRows({ mode, best, onPick }: { mode: SprintMode; best: Partial<Record<SprintMode, number>>; onPick: (m: SprintMode) => void }) {
   return (
     <div className="sp-rows" role="radiogroup" aria-label="Sprint mode">
-      {MODES.map((m) => (
-        <button key={m} role="radio" aria-checked={mode === m} className={`sp-mode ${mode === m ? 'on' : ''}`} onClick={() => onPick(m)}>
-          <span className="sp-radio" aria-hidden />
-          <span className="sp-mode-name">
-            <b>{SPRINT_MODES[m].label}</b>
-            <i>{SPRINT_MODES[m].blurb}</i>
-          </span>
-          <span className="sp-best">
-            {best[m] ? (
-              <>
-                Best<strong>{best[m]}</strong>
-              </>
-            ) : (
-              'No score'
-            )}
-          </span>
-        </button>
-      ))}
+      {MODES.map((m) => {
+        const ms = SPRINT_MODES[m].ms
+        return (
+          <button key={m} role="radio" aria-checked={mode === m} className={`sp-mode ${mode === m ? 'on' : ''}`} onClick={() => onPick(m)} title={SPRINT_MODES[m].blurb}>
+            <span className={`sp-mode-name ${ms ? '' : 'word'}`}>
+              {ms ? (
+                <>
+                  <em>{ms / 60_000}</em>min
+                </>
+              ) : (
+                <em>{SPRINT_MODES[m].label}</em>
+              )}
+            </span>
+            <span className={`sp-best ${best[m] ? '' : 'none'}`}>
+              {best[m] ? (
+                <>
+                  Best<b>{best[m]}</b>
+                </>
+              ) : (
+                'No score'
+              )}
+            </span>
+          </button>
+        )
+      })}
     </div>
   )
 }

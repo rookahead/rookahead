@@ -6616,6 +6616,7 @@ button.explain-row {
   background: var(--surface-3);
 }
 
+/* The goal: the number big in italic with its words beside it, as Sprint's modes. */
 .widget-picker span {
   flex: 1;
   display: flex;
@@ -6623,12 +6624,13 @@ button.explain-row {
   justify-content: center;
   gap: 8px;
   color: var(--text-2);
-  font: 600 15px/1 var(--font-ui);
+  font: italic 700 15px/1 var(--font-display);
 }
 
 .widget-picker b {
   color: var(--text);
-  font: 700 40px/1 var(--font-display);
+  font: italic 800 40px/1 var(--font-display);
+  letter-spacing: -0.01em;
   font-variant-numeric: tabular-nums;
 }
 
@@ -12334,21 +12336,22 @@ button.user-avatar.guest:hover {
 }
 
 .sp-rows {
-  margin: -6px -10px;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 8px;
 }
 
+/* A mode: its own card, the minutes big in italic, "min" beside them, your best at the right; the picked one ringed
+   and tinted in the light main blue (the words' blue: the main blue itself in light). */
 .sp-mode {
+  height: 52px;
+  padding: 0 18px;
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 11px 10px;
   border: 0;
-  border-radius: 9px;
-  background: none;
-  color: var(--text);
+  border-radius: 10px;
+  background: var(--card);
+  color: color-mix(in srgb, var(--text) 78%, transparent);
   text-align: left;
 }
 
@@ -12356,48 +12359,45 @@ button.user-avatar.guest:hover {
   background: var(--card-hover);
 }
 
-.sp-radio {
-  flex-shrink: 0;
-  width: 20px;
-  height: 20px;
-  box-sizing: border-box;
-  border-radius: 50%;
-  border: 2px solid var(--border-strong);
-  transition: border-width 0.15s, border-color 0.15s;
-}
-
-.sp-mode.on .sp-radio {
-  border: 6px solid var(--brand);
+.sp-mode.on,
+.sp-mode.on:hover {
+  color: var(--link);
+  background: color-mix(in srgb, var(--link) 10%, var(--card));
+  box-shadow: inset 0 0 0 2px var(--link);
 }
 
 .sp-mode-name {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  font: italic 700 14px/1 var(--font-display);
 }
 
-.sp-mode-name b {
-  font: 700 16px/1 var(--font-ui);
+.sp-mode-name em {
+  font: italic 800 30px/1 var(--font-display);
+  letter-spacing: -0.01em;
 }
 
-.sp-mode-name i {
-  font: 500 13px/1.2 var(--font-ui);
-  font-style: normal;
-  color: var(--muted);
+.sp-mode-name.word em {
+  font-size: 24px;
 }
 
 .sp-best {
   margin-left: auto;
-  font: 650 13px/1 var(--font-ui);
-  color: var(--muted);
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  font: italic 750 14px/1 var(--font-display);
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
 
-.sp-best strong {
-  margin-left: 4px;
-  color: var(--text);
-  font: 750 16px/1 var(--font-ui);
+.sp-best.none {
+  font: 500 13px/1 var(--font-ui);
+}
+
+.sp-mode:not(.on) .sp-best.none {
+  color: var(--muted);
 }
 
 .sp-unit {
@@ -12468,11 +12468,6 @@ button.user-avatar.guest:hover {
   color: var(--text);
   font-weight: 650;
   font-variant-numeric: tabular-nums;
-}
-
-.sp-line {
-  height: 1px;
-  background: var(--border);
 }
 
 /* Each puzzle of the run: ten equal columns across the board, so the rows line up whatever the numbers; a solve in

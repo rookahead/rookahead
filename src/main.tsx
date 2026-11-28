@@ -1,6 +1,8 @@
 import '@fontsource-variable/dm-sans'
 import '@fontsource-variable/cabin'
 import '@fontsource-variable/elms-sans'
+// Its italic, for the big numbers on Sprint's modes and the daily goal.
+import '@fontsource-variable/elms-sans/wght-italic.css'
 import '@fontsource/dm-mono/400.css'
 import '@fontsource/dm-mono/500.css'
 import '@lichess-org/chessground/assets/chessground.base.css'
