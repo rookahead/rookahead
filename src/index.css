@@ -1311,7 +1311,10 @@ button.side-menu-item {
   background: none;
 }
 
+/* Light: a pale line on a pale page reads thinner, so it's half a pixel heavier (and the padding half a pixel less). */
 :root[data-theme='light'] .sidebar-item.review-item:not(.active) {
+  padding: 0 10.5px 0 12.5px;
+  border-width: 1.5px;
   border-color: #bbbbbb;
 }
 
