@@ -15,6 +15,10 @@ interface Props {
   clock?: React.ReactNode
   /** A picture for the avatar (your photo, the computer's mark) instead of the name's initial. */
   avatar?: React.ReactNode
+  /** Cassie's own face, on its own (no circle), in place of the avatar. */
+  face?: React.ReactNode
+  /** What Cassie says, at the bar's right end, before her clock. */
+  words?: string
   /** The name opens something about the player (an online opponent's account). */
   onName?: () => void
   /** A short flag after the rating, e.g. "New account". */
@@ -46,13 +50,19 @@ function Captured({ pieces, color }: { pieces: Role[]; color: Color }) {
   )
 }
 
-export function PlayerBar({ color, name, rating, result, captured, advantage, clock, avatar, onName, note, sub }: Props) {
+export function PlayerBar({ color, name, rating, result, captured, advantage, clock, avatar, face, words, onName, note, sub }: Props) {
   const opponent: Color = color === 'white' ? 'black' : 'white'
   return (
     <div className="player-bar">
-      <div className={`player-avatar ${color}`} aria-hidden>
-        {avatar ?? name.trim()[0]?.toUpperCase() ?? '?'}
-      </div>
+      {face ? (
+        <span className="player-face" aria-hidden>
+          {face}
+        </span>
+      ) : (
+        <div className={`player-avatar ${color}`} aria-hidden>
+          {avatar ?? name.trim()[0]?.toUpperCase() ?? '?'}
+        </div>
+      )}
       <div className="player-info">
         <div className="player-name">
           {onName ? (
@@ -75,6 +85,11 @@ export function PlayerBar({ color, name, rating, result, captured, advantage, cl
           )}
         </div>
       </div>
+      {words && (
+        <p className="player-words" role="status">
+          {words}
+        </p>
+      )}
       {clock}
     </div>
   )

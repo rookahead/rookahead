@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { incomingFrom } from './lichessPlay'
+import { endParts, incomingFrom, onlineHeaders, type OnlineGame } from './lichessPlay'
 
 const base = { id: 'abcd1234', direction: 'in', challenger: { name: 'Friend' }, rated: true, variant: { key: 'standard' } }
 
@@ -23,5 +23,49 @@ describe('incomingFrom', () => {
 
   it('keeps a rematch apart', () => {
     expect(incomingFrom({ ...base, rematchOf: 'game0001', speed: 'rapid' }).rematchOf).toBe('game0001')
+  })
+})
+
+describe('endParts', () => {
+  it('splits how a game ended into its two lines', () => {
+    expect(endParts('You won by resignation')).toEqual(['You won', 'by resignation'])
+    expect(endParts('You lost on time')).toEqual(['You lost', 'on time'])
+    expect(endParts('You won (fair-play)')).toEqual(['You won', '(fair-play)'])
+    expect(endParts('Draw')).toEqual(['Draw', ''])
+    expect(endParts('Game aborted')).toEqual(['Game aborted', ''])
+  })
+})
+
+describe('onlineHeaders', () => {
+  const state = { moves: ['e2e4'], wtime: 0, btime: 0, at: 0, status: 'resign', winner: 'black' as const, drawOffer: null }
+  const game: OnlineGame = {
+    id: 'abcd1234',
+    white: { name: 'Mira', rating: 1811, title: null },
+    black: { name: 'Anon', rating: null, title: null },
+    rated: true,
+    initial: 600_000,
+    increment: 5000,
+    createdAt: Date.UTC(2026, 10, 29, 12),
+    state,
+  }
+
+  it('reads as Lichess’s export does', () => {
+    expect(onlineHeaders(game, state)).toEqual({
+      Event: 'Rated rapid game',
+      Site: 'https://lichess.org/abcd1234',
+      Date: '2026.11.29',
+      White: 'Mira',
+      Black: 'Anon',
+      Result: '0-1',
+      TimeControl: '600+5',
+      WhiteElo: '1811',
+      Termination: 'Normal',
+    })
+  })
+
+  it('gives a draw, a lost clock and a game called off their own', () => {
+    expect(onlineHeaders(game, { ...state, status: 'draw', winner: null })).toMatchObject({ Result: '1/2-1/2', Termination: 'Normal' })
+    expect(onlineHeaders(game, { ...state, status: 'outoftime' })).toMatchObject({ Result: '0-1', Termination: 'Time forfeit' })
+    expect(onlineHeaders(game, { ...state, status: 'aborted', winner: null })).toMatchObject({ Result: '*', Termination: 'Abandoned' })
   })
 })

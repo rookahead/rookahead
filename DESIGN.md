@@ -476,8 +476,9 @@ to go back to. Level with the board, flat cards. Analysis has two: the move's ve
 and the depth as one small line, then the engine's lines; under it the opening's name over the moves. The first card
 keeps its height with its lines in, loading, off or at mate; a line still loading is a still bar. Openings is one card
 as tall as the board: the opening's name, Masters or Lichess, then the moves. Level with the player below the board:
-Play it out (Cassie's face) and Flip, then the five move buttons in a pill, as in puzzles. The icons are solid, each 20px
-on its longer side (Share is a forward arrow); the chevrons and Back are heavy lines. No stripes or hairlines.
+Play it out (Cassie's face) and Flip, then the five move buttons in a pill, as in puzzles. The icons are solid (Share is a forward arrow)
+and all look the same size, not the same width: shape, reach and ink together come to 16, and none is over 18.5px on its longer side, so an arrow
+into the corners is 15px and the handshake 18.5px (NavIcons.tsx; the same on Game review and Play). The chevrons and Back are heavy lines. No stripes or hairlines.
 
 **Game review** (desktop): Analysis's frame. Until you step through it there's only the settings nut, with the one thing
 to do level with the board's top at the right, the puzzle pages' main-blue pill with its glow (Review game, Start review
@@ -502,6 +503,31 @@ they overlap, Blunder is on top, then Legendary, Oversight, Bad and Clutch. The 
 the display font's italic, 800, with its words in the same italic, 700. The italic is used only there and for
 players' initials.
 
+**Play** (desktop): Analysis's frame. A game online has Moves, Chat (new lines counted in red) and Info as its words, then
+the way to Lichess, Focus, Flip and the nut; against Cassie the title, then Share, Focus, Flip and the nut. One card:
+the opening over the moves, the chat, or the game's facts (time, type, start, players). Level with the player below the
+board: Takeback and Hint (Cassie; a count on their corner), Draw (a handshake), then Resign (a tilted flag), or Abort (a
+raised hand) until both have moved, then the four move buttons. A draw offer, a rematch, an opponent who left or a lost
+connection is said, and answered, at the foot of whichever page is open, so the moves stay put. Once it's over: Back,
+Share in the place of the way to Lichess, then level with the board's top New and Rematch (outlined) and Review game in the main-blue
+pill (New, after a game called off), a card with the result's mark (40px), how it ended and the new rating with its
+change, and at the foot the knight, which opens the Analysis board. A finished online game stays on Play while you're
+there, so a rematch still stands; one that starts brings you back. **Focus** (four arrows out, in while it's on):
+no sidebar, the players and clocks in a column beside a taller board, a player's card over the board; the ✕ in the corner or Esc leaves it.
+
+**Cassie on Play**: her head alone, as on the puzzle pages (48px with its glow, 64px in Focus, 38px on a phone, no circle), in her
+player bar, in the face-off that opens a game, and when you review or analyse a game with her. On desktop what she says
+stands at her bar's right end, before her clock: "Your move.", "Thinking…", "I’ll play like a 1300."
+
+**Play's setups** (desktop): Back, the title and the nut; the main-blue pill level with the board's top (Start game, Find a
+game, Challenge, Connect Lichess); one card of choices, which scrolls with a fade and a handle on a short window. A
+picked choice is ringed and tinted in the words' blue. Cassie's times are always in view, a row a speed, after that speed's icon. Online the picked
+time is a 68px block that opens the same rows under it (shut at first; picking one shuts them), with Rated (a trophy) or
+Casual (a cup) beside it, and pressing that changes it. No list that can be shut starts open. A friend can be
+challenged at blitz too; Lichess lets no app play bullet. Looking for someone (or waiting for a friend): Cancel,
+outlined, a card with the time and how long it's been, and the board softly blurred (2.5px, with filter: Firefox can leave
+backdrop-filter undrawn) and darkened, with the search's piece (see Motion) and a line of words on it.
+
 **Player pictures**: circles, beside the board and in the sidebar (and the account menu it opens). Without a photo, the
 name's initial in the display font's italic, 800, half the circle's width: white on black for Black, black on white
 for White.
@@ -524,6 +550,10 @@ Nothing moves when a page arrives: the first frame is the final frame. Everythin
 - A wrong puzzle move gets a round ✗, half a square wide and centred on the square's corner: white on #d81f2a, flat, its lines as thick as its thin white border. A right one gets no mark.
 - A move's verdict badge pops in on its square; nothing spreads out around the piece, and the move's squares keep the
   last move's colour (the badge alone says the verdict), in shared pictures and GIFs too.
+- Looking for an opponent: over the board a pawn works its way up to a king, then round again (knight, bishop, rook and
+  queen between), 1.46s each. The body crouches on its foot, stretches up as its outline flows into the next piece's,
+  then lands and settles, its foot still. Plain white, no lines or edge, in one square of the board; it never folds over itself.
+  Still, a pawn, with reduced motion.
 - With reduced motion, all of it is instant.
 
 ## Do's and Don'ts
@@ -538,7 +568,7 @@ Nothing moves when a page arrives: the first frame is the final frame. Everythin
 
 ### Don't
 
-- Don't make pill buttons or round buttons (avatars and dots excepted, and Rated puzzles' Hint / Next puzzle pill and its round icon buttons, outlined in line-strong).
+- Don't make pill buttons or round buttons (avatars and dots excepted, and Rated puzzles' Hint / Next puzzle pill and its round icon buttons, outlined in line-strong, as on Analysis, Game review and Play).
 - Don't tint the page or cards with the accent.
 - Don't put two blue cards or two white cards on one screen.
 - Don't use primary blue as text on charcoal; use the link blue.

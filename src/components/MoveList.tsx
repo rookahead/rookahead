@@ -142,6 +142,24 @@ export const MoveList = memo(function MoveList({ tree, currentId, onSelect, resu
   const rows = useMemo(() => buildRows(tree), [tree])
   const longest = times ? Math.max(0, ...Object.values(times)) : 0
 
+  // The list getting shorter (a game's result or a draw offer taking some of its room) keeps the move on the board in view.
+  useEffect(() => {
+    const box = container.current
+    if (!box) return
+    let height = box.clientHeight
+    const watch = new ResizeObserver(() => {
+      const lost = height - box.clientHeight
+      height = box.clientHeight
+      const el = lost > 0 && box.querySelector<HTMLElement>('[data-current]')
+      if (!el) return
+      const under = el.getBoundingClientRect().bottom - box.getBoundingClientRect().bottom + 4
+      // Only one just cut off by the change: if you had scrolled away from it, the list stays where you left it.
+      if (under > 0 && under <= lost + 4) box.scrollTop += under
+    })
+    watch.observe(box)
+    return () => watch.disconnect()
+  }, [])
+
   useEffect(() => {
     const el = container.current?.querySelector<HTMLElement>('[data-current]')
     if (!el || !container.current) return

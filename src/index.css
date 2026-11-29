@@ -1832,11 +1832,6 @@ button.side-menu-item {
   object-fit: cover;
 }
 
-.player-avatar-mark {
-  width: 58%;
-  height: 58%;
-}
-
 .player-info {
   display: flex;
   flex-direction: column;
@@ -2785,37 +2780,6 @@ button.side-menu-item {
   font-variant-numeric: lining-nums tabular-nums;
 }
 
-/* A tab's ✕ (a finished game's Analysis): in its top right corner. */
-.tabs-close {
-  position: absolute;
-  top: 6px;
-  left: calc(100% / var(--n) * (var(--i) + 1) - 30px);
-  width: 24px;
-  height: 24px;
-  display: grid;
-  place-items: center;
-  padding: 0;
-  border: 0;
-  border-radius: 6px;
-  background: none;
-  color: var(--muted);
-  cursor: pointer;
-}
-
-.tabs-close:hover {
-  color: var(--text);
-  background: var(--tint);
-}
-
-.tabs-close svg {
-  width: 14px;
-  height: 14px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-}
-
 .panel-body {
   flex: 1;
   min-height: 0;
@@ -3498,9 +3462,11 @@ button.side-menu-item {
   white-space: nowrap;
 }
 
+/* The knight fills less of its square, off to one side: drawn bigger and moved back, it's 20px and centred too. */
 .an .rp-knight svg {
-  width: 22px;
-  height: 22px;
+  width: 25.6px;
+  height: 25.6px;
+  translate: -0.7px -0.8px;
 }
 
 /* The one thing to do, level with the board's top: the puzzle pages' Next puzzle (.rp-morph.next). */
@@ -3555,6 +3521,627 @@ button.side-menu-item {
 .rv-go.quiet:hover {
   background: var(--surface-2);
   filter: none;
+}
+
+/* Play on desktop, in Analysis's frame: the game (against Cassie or online), its end, and the setups. */
+.play-layout > .play-panel:has(> .an) {
+  display: flex;
+  min-width: 0;
+}
+
+.play-layout .an {
+  min-width: 0;
+}
+
+.an .rp-round {
+  position: relative;
+}
+
+.an .rp-round:disabled {
+  opacity: 0.4;
+}
+
+/* Takebacks and hints used. */
+.round-count {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 9px;
+  background: var(--surface-4);
+  color: var(--text);
+  font: 700 11px/18px var(--font-ui);
+  text-align: center;
+}
+
+/* New chat lines. */
+.an-tab:has(.an-tab-count) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.an-tab-count {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: #e5383b;
+  color: #ffffff;
+  font: 700 12px/18px var(--font-ui);
+  text-align: center;
+}
+
+.play-opening-line {
+  display: flex;
+  gap: 12px;
+}
+
+.play-opening-line span:first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.play-opening-line span + span {
+  margin-left: auto;
+}
+
+/* Something to know or answer (a draw offer, a rematch, a lost connection), at the foot of the open page. */
+.play-told {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 54px;
+  margin: 0 8px 8px;
+  padding: 8px 8px 8px 12px;
+  border-radius: 12px;
+  background: var(--surface-3);
+}
+
+.play-told p {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font: 650 15px/1.3 var(--font-ui);
+  overflow-wrap: anywhere;
+}
+
+.play-answer {
+  flex: none;
+  height: 38px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--brand);
+  color: #ffffff;
+  font: 700 14px/1 var(--font-ui);
+  white-space: nowrap;
+  transition: scale 0.12s ease-out;
+}
+
+.play-answer:hover {
+  filter: brightness(1.08);
+}
+
+.play-answer:active {
+  scale: 0.96;
+}
+
+.play-answer.quiet {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px var(--border-strong);
+  color: var(--text);
+}
+
+/* A finished game: what to do next, level with the board's top, then how it ended. */
+.play-over {
+  gap: 8px;
+}
+
+.play-over .rv-go.quiet {
+  flex: 0 1 110px;
+  min-width: 0;
+  font-size: 15px;
+}
+
+.play-over .play-go {
+  flex: none;
+  margin-left: auto;
+}
+
+.play-result {
+  flex-direction: row;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 14px;
+  min-height: 72px;
+  padding: 12px 18px;
+}
+
+.play-result .game-res {
+  flex: none;
+  width: 40px;
+  height: 40px;
+}
+
+.play-result .rv-said {
+  flex: 1;
+}
+
+.play-result .rv-said strong {
+  font-size: 18px;
+}
+
+.play-result .rv-said p {
+  margin: 0;
+  font-size: 14px;
+}
+
+.play-rating {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.play-rating b {
+  font: 700 26px/1 var(--font-display);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.play-rating i {
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: var(--surface-3);
+  color: var(--text-2);
+  font: 700 14px/1 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+}
+
+.play-rating i.up {
+  background: color-mix(in srgb, var(--goal-done) 18%, transparent);
+  color: var(--goal-done);
+}
+
+.play-rating i.down {
+  background: color-mix(in srgb, var(--danger) 16%, transparent);
+  color: var(--danger);
+}
+
+/* Info: the game's facts. */
+.play-facts {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 8px 16px 12px;
+  scrollbar-width: none;
+}
+
+.play-facts dl {
+  margin: 0 0 6px;
+}
+
+.play-facts dl div {
+  display: grid;
+  grid-template-columns: 84px 1fr;
+  align-items: center;
+  min-height: 32px;
+  font: 500 15px/1.3 var(--font-ui);
+}
+
+.play-facts dt {
+  color: var(--muted);
+}
+
+.play-facts dd {
+  min-width: 0;
+  margin: 0;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.play-facts .link-btn {
+  color: var(--link);
+  font: 650 14px/1.3 var(--font-ui);
+  text-decoration: none;
+}
+
+.an .online-chat-lines p {
+  font: 500 14px/1.45 var(--font-ui);
+}
+
+.an .online-chat-note strong {
+  font: 700 13px/1.5 var(--font-ui);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.an .online-chat-quick {
+  padding: 0 12px;
+  border: 0;
+}
+
+.an .online-chat-quick .setup-tile {
+  flex: none;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 999px;
+}
+
+.an .online-chat-form {
+  padding: 8px 12px 12px;
+}
+
+.an .online-chat-form .setup-input,
+.an .online-chat-form .btn {
+  border-radius: 999px;
+}
+
+/* Cassie beside the board: her face as on the puzzle pages, and what she says at her bar's right end. */
+.player-face {
+  flex: none;
+  width: 48px;
+  height: 48px;
+}
+
+.player-face .coach-face {
+  filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.45));
+}
+
+:root[data-theme='light'] .player-face .coach-face {
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.24));
+}
+
+.player-words {
+  max-width: 250px;
+  margin: 0 0 0 auto;
+  font: 650 16px/1.3 var(--font-ui);
+  text-align: right;
+  text-wrap: balance;
+}
+
+.player-bar > .player-words + .player-clock {
+  margin-left: 0;
+}
+
+@media (max-width: 1000px) {
+  .player-face {
+    width: 38px;
+    height: 38px;
+  }
+}
+
+/* The setups: one card of choices, as tall as they are; on a short window they scroll in it. */
+.setup-panel.play-setup-panel {
+  border: 0;
+  border-radius: 0;
+  background: none;
+  overflow: visible;
+}
+
+.play-setup {
+  position: relative;
+  flex: 0 1 auto;
+}
+
+.play-setup .scroll-area {
+  flex: 0 1 auto;
+}
+
+.play-setup-in {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 14px 16px;
+}
+
+.play-setup-in > p {
+  margin: 0;
+}
+
+.play-field > h3,
+.play-field > label {
+  display: block;
+  margin: 0 0 9px;
+  font: 650 15px/1.2 var(--font-ui);
+  letter-spacing: 0;
+}
+
+.play-field .setup-input {
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.play-field .friend-picks {
+  margin-top: 8px;
+}
+
+.play-picks {
+  display: grid;
+  gap: 6px;
+}
+
+.play-picks.three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.play-picks.levels {
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+}
+
+.play-pick,
+.play-time,
+.play-rated {
+  border: 0;
+  background: var(--surface-3);
+  color: var(--text);
+  transition: background 0.12s;
+}
+
+.play-pick:hover,
+.play-time:hover,
+.play-rated:hover {
+  background: var(--surface-4);
+}
+
+.play-pick {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0;
+  border-radius: 10px;
+  font: 650 15px/1 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+}
+
+.levels .play-pick {
+  font: 700 18px/1 var(--font-display);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.play-pick.on {
+  background: color-mix(in srgb, var(--link) 16%, var(--card));
+  box-shadow: inset 0 0 0 2px var(--link);
+}
+
+.play-disc {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 0 0 1.5px var(--muted);
+}
+
+.play-disc.black {
+  background: #1d1d20;
+}
+
+.play-disc.random {
+  background: linear-gradient(90deg, #ffffff 50%, #1d1d20 50%);
+}
+
+.play-speed {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+
+.play-speed.line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+}
+
+.play-times-top {
+  display: flex;
+  gap: 8px;
+}
+
+.play-time {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 0 34px;
+}
+
+.play-time,
+.play-rated {
+  height: 68px;
+  border-radius: 12px;
+}
+
+.play-time strong {
+  font: 700 22px/1 var(--font-display);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.play-time .play-speed {
+  width: 26px;
+  height: 26px;
+}
+
+.play-time-chevron {
+  position: absolute;
+  right: 14px;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.play-time[aria-expanded='true'] .play-time-chevron {
+  rotate: 180deg;
+}
+
+.play-times-rows {
+  display: grid;
+  gap: 6px;
+}
+
+.play-times-top + .play-times-rows {
+  margin-top: 10px;
+}
+
+.play-times-row {
+  display: grid;
+  align-items: center;
+  gap: 6px;
+}
+
+.play-times-row > span {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--muted);
+  font: 500 14px/1 var(--font-ui);
+}
+
+.play-rated {
+  flex: none;
+  width: 96px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0;
+  font: 650 14px/1 var(--font-ui);
+}
+
+.play-rated svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.play-online-now,
+.play-by {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font: 500 14px/1.3 var(--font-ui);
+}
+
+.play-online-now i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--goal-done);
+}
+
+.play-by {
+  justify-content: center;
+}
+
+.play-by svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* A friend's challenge to you: a calm card like the others, its answers at the right. */
+.an .setup-challenge {
+  flex-shrink: 0;
+  flex-direction: row;
+  align-items: center;
+  padding: 12px 12px 12px 18px;
+  border-radius: 16px;
+  background: var(--card);
+  color: var(--text);
+}
+
+.an .setup-challenge p {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.an .setup-challenge-actions {
+  flex-direction: row-reverse;
+}
+
+.an .setup-challenge-actions .btn {
+  flex: none;
+  padding: 0 16px;
+  border-radius: 999px;
+}
+
+/* Looking for someone: the board goes soft and darker under the search. (The board itself is blurred: Firefox can
+   leave backdrop-filter undrawn.) */
+.play-seek {
+  position: relative;
+}
+
+.play-seek.on {
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.play-seek.on .board {
+  filter: blur(2.5px);
+  scale: 1.02;
+}
+
+.play-seek-over {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  background: rgb(8 12 28 / 0.42);
+  animation: fade-in 0.25s ease-out;
+}
+
+.play-seek-over p {
+  max-width: 90%;
+  margin: 0;
+  color: #ffffff;
+  font: 700 19px/1.2 var(--font-ui);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+/* A square of the board. */
+.piece-morph {
+  width: 12.5%;
+  aspect-ratio: 1;
+  fill: #ffffff;
+  overflow: visible;
+}
+
+.play-search {
+  flex-direction: row;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 18px;
+}
+
+.play-search b {
+  margin-left: auto;
+  font: 700 26px/1 var(--font-mono);
+  font-variant-numeric: tabular-nums;
 }
 
 /* Cassie floats beside her words, glowing as on Home. */
@@ -9804,11 +10391,6 @@ button.user-avatar.guest:hover {
   gap: 12px;
 }
 
-.setup-rule {
-  margin-top: -6px;
-  font-size: 12.5px;
-}
-
 /* Phones: the time picked, opening the sheet of them all. */
 .setup-time {
   height: 50px;
@@ -11050,9 +11632,8 @@ button.user-avatar.guest:hover {
   padding-left: 0;
 }
 
-/* Desktop: Play keeps the review's shape, a place for the eval bar beside the board and the same panel width,
-   so the board doesn't shift when a game goes on to its review. The place is empty while you play (no engine
-   then); after an online game the engine's bar can fill it. Focus has its own layout. */
+/* Desktop: Play keeps the review's shape, a place for the eval bar beside the board (empty here) and the same panel
+   width, so the board doesn't shift when a game goes on to its review. Focus has its own layout. */
 @media (min-width: 1001px) {
   :root:not([data-focus]) .play-layout {
     --board-size: round(
@@ -11072,12 +11653,6 @@ button.user-avatar.guest:hover {
   :root:not([data-focus]) .play-layout .play-board {
     box-sizing: content-box;
     padding-left: calc(var(--evalbar-w) + 12px);
-  }
-
-  .play-board > .eval-bar {
-    position: absolute;
-    left: 0;
-    top: calc(var(--player-h) + 10px);
   }
 }
 
@@ -11234,10 +11809,29 @@ button.user-avatar.guest:hover {
     margin-bottom: auto;
   }
 
-  .play-players .player-avatar {
+  .play-players .player-avatar,
+  .play-players .player-face {
     width: 64px;
     height: 64px;
     font-size: 31px;
+  }
+
+  .play-players .player-words {
+    max-width: 170px;
+    margin: 4px 0 0;
+    text-align: center;
+  }
+
+  .play-players .player-material {
+    height: auto;
+    min-height: 18px;
+    justify-content: center;
+  }
+
+  .play-players .player-sub {
+    white-space: normal;
+    text-align: center;
+    text-wrap: balance;
   }
 
   .play-players .player-info {
@@ -11264,6 +11858,25 @@ button.user-avatar.guest:hover {
     top: 14px;
     left: 14px;
     z-index: 40;
+    background: var(--bg);
+    color: var(--text);
+  }
+
+  .play-focus-close svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  /* A player's card opens over the board, by their name. */
+  .play-board > .opponent-card {
+    top: 12px;
+    bottom: auto;
+    left: 12px;
+  }
+
+  .play-board > .board ~ .opponent-card {
+    top: auto;
+    bottom: 12px;
   }
 }
 

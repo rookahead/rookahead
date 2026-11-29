@@ -12,13 +12,13 @@ import { PageHeader } from '../components/PageHeader'
 import { PlayerBar } from '../components/PlayerBar'
 import { ROOK_PATH } from '../components/RookCoach'
 import { ToolIcon } from '../components/PlayToolIcon'
-import { ROOK } from '../components/RookLogo'
+import { ScrollArea } from '../components/ScrollArea'
 import { ScrollHandle } from '../components/ScrollHandle'
 import { SettingsDialog } from '../components/SettingsDialog'
-import { Sheet } from '../components/Sheet'
 import { ShareDialog } from '../components/ShareDialog'
 import { HomeGrid } from '../components/HomePlay'
-import { TILE_ICONS } from '../components/IconTile'
+import { LichessLogo } from '../components/LichessLogo'
+import { PieceMorph } from '../components/PieceMorph'
 import { Link } from '../components/Link'
 import { AvatarFace, Gear } from '../components/UserCard'
 import type { AnalysisResult } from '../engine/Engine'
@@ -54,6 +54,8 @@ import {
   type StartedGame,
 } from '../lib/lichessPlay'
 import { useFriends } from '../lib/friends'
+import { useLichessOnline } from '../lib/lichessOnline'
+import type { Speed } from '../lib/speed'
 import { loadOnlineSetup, saveOnlineSetup, takeSeekAsk, type OnlineSetup } from '../lib/onlineSetup'
 import { navigate, onReselect, playView, usePathname, type PlayView } from '../lib/router'
 import { encodeShare, toSharedGame } from '../lib/share'
@@ -65,6 +67,25 @@ import { playSound } from '../lib/sound'
 import { formatClockFace, timeSpent } from '../lib/clocks'
 import { addLine, createTree, mainline, ROOT_ID } from '../lib/tree'
 import { OnlineGameView } from './play/OnlineGame'
+import {
+  AnalyseButton,
+  BackButton,
+  cassieFace,
+  FocusButton,
+  FocusPlayers,
+  MainAction,
+  MoveSteps,
+  OnlineTime,
+  OverActions,
+  QuietAction,
+  ResultCard,
+  RoundButton,
+  SidePicker,
+  TimeRows,
+  useFocus,
+  VsCard,
+  type ClockGroup,
+} from './play/parts'
 
 interface Props {
   /** Play is the page showing. Leaving it after a game has ended clears the board for the next one. */
@@ -106,6 +127,12 @@ export function PlayPage({ active, settings, updateSettings, onOpenAnalysis }: P
       <Gear />
     </button>
   )
+  // The same, round, in the row of buttons on desktop's game and setup pages.
+  const nut = (
+    <button className="icon-btn rp-round an-nut" onClick={() => setBoardSettings(true)} aria-label="Board settings" title="Board settings">
+      <Gear />
+    </button>
+  )
   const { engine, status } = useEngine('lite', { threads: 1, hashMb: 32 })
   const ready = status?.state === 'ready'
   const [setup, setSetup] = useState<PlaySetup>(loadSetup)
@@ -134,6 +161,28 @@ export function PlayPage({ active, settings, updateSettings, onOpenAnalysis }: P
     setFreshId(g.id)
     setOnline(g)
   }, [])
+  // A finished online game whose analysis or review you went to see: it stays on Play's board meanwhile, so a
+  // rematch you offered (or were offered) still stands. One that starts while you're there brings you back to play it.
+  const [keptId, setKeptId] = useState<string | null>(null)
+  const kept = Boolean(online && online.id === keptId)
+  const shownNow = useRef(active)
+  useEffect(() => {
+    shownNow.current = active
+  }, [active])
+  const startRematch = useCallback(
+    (g: StartedGame) => {
+      setKeptId(null)
+      startOnline(g)
+      if (!shownNow.current) navigate('/play/online')
+    },
+    [startOnline],
+  )
+  /** An online game's PGN, opened as a review or on the Analysis board. */
+  const openOnline = (pgn: string, color: Side, how: { review: true } | { engine: true }) => {
+    setKeptId(online?.id ?? null)
+    writeSession({ pgn, orientation: color, currentPly: 0, evals: {}, ...how, from: '/play/online' })
+    onOpenAnalysis()
+  }
 
   const findOpponent = async (s: OnlineSetup) => {
     saveOnlineSetup(s)
@@ -195,7 +244,10 @@ export function PlayPage({ active, settings, updateSettings, onOpenAnalysis }: P
   if (pathname !== lastPath) {
     setLastPath(pathname)
     if (game?.outcome) setGame(null)
-    if (onlineOver) setOnline(null)
+    // Off to its analysis, or back from it, a kept game stays.
+    const keeping = kept && (pathname === '/analysis' || (pathname === '/play/online' && lastPath === '/analysis'))
+    if (onlineOver && !keeping) setOnline(null)
+    if (keptId && pathname !== '/analysis') setKeptId(null)
     // A search (or a challenge) belongs to the setup it was started from.
     searching?.ctrl.abort()
     setOnlineNote(null)
@@ -203,7 +255,7 @@ export function PlayPage({ active, settings, updateSettings, onOpenAnalysis }: P
   // Left the page after the game ended: it's saved in My recent games, so come back to a new setup.
   if (!active && game?.outcome) setGame(null)
   // An online game that ended is on Lichess (and in My games), so it goes the same way.
-  if (!active && onlineOver) setOnline(null)
+  if (!active && onlineOver && !kept) setOnline(null)
   // Clicking Play again after the game ended does the same.
   useEffect(() => onReselect((path) => path === '/play' && setGame((g) => (g?.outcome ? null : g))), [])
   useEffect(() => onReselect((path) => path === '/play' && onlineOver && setOnline(null)), [onlineOver])
@@ -245,6 +297,12 @@ export function PlayPage({ active, settings, updateSettings, onOpenAnalysis }: P
     start(setup, ask)
   })
 
+  /** A game against Cassie, opened as a review or on the Analysis board. */
+  const openGame = (g: LiveGame, how: { review: true } | { engine: true }) => {
+    writeSession({ pgn: playPgn(g.moves, { ...meta(g), date: new Date(g.startedAt) }, g.clocks), orientation: g.color, currentPly: 0, evals: {}, ...how, from: '/play/computer' })
+    onOpenAnalysis()
+  }
+
   return (
     <div className="play-page">
       <PageHeader
@@ -270,20 +328,15 @@ export function PlayPage({ active, settings, updateSettings, onOpenAnalysis }: P
           settings={settings}
           phone={phone}
           active={active}
-          gear={gear}
+          gear={nut}
           onToggleSound={() => updateSettings({ soundVolume: settings.soundVolume === 0 ? DEFAULT_SETTINGS.soundVolume : 0 })}
-          onReview={(pgn, color) => {
-            writeSession({ pgn, orientation: color, currentPly: 0, evals: {}, review: true, from: '/play/online' })
-            onOpenAnalysis()
-          }}
+          onReview={(pgn, color) => openOnline(pgn, color, { review: true })}
+          onAnalyse={(pgn, color) => openOnline(pgn, color, { engine: true })}
           onAgain={searchAgain}
           engine={ready ? engine : null}
           engineStatus={status}
           nextClock={onlineSetup.clock}
-          newGame={
-            <NewOnlineGame setup={onlineSetup} onChange={setOnlineSetup} onFind={searchAgain} playing={!onlineOver} />
-          }
-          onStarted={startOnline}
+          onStarted={startRematch}
           onOver={markOver}
           onDone={() => {
             saveLiveOnline(null)
@@ -296,7 +349,7 @@ export function PlayPage({ active, settings, updateSettings, onOpenAnalysis }: P
           fresh={game.id === freshGame}
           phone={phone}
           active={active}
-          gear={gear}
+          gear={nut}
           sharing={shareOpen}
           onShare={() => setShareOpen(true)}
           onToggleSound={() => updateSettings({ soundVolume: settings.soundVolume === 0 ? DEFAULT_SETTINGS.soundVolume : 0 })}
@@ -310,10 +363,8 @@ export function PlayPage({ active, settings, updateSettings, onOpenAnalysis }: P
             clearLiveGame()
             setGame(null)
           }}
-          onReview={() => {
-            writeSession({ pgn: playPgn(game.moves, { ...meta(game), date: new Date(game.startedAt) }, game.clocks), orientation: game.color, currentPly: 0, evals: {}, review: true, from: '/play/computer' })
-            onOpenAnalysis()
-          }}
+          onReview={() => openGame(game, { review: true })}
+          onAnalyse={() => openGame(game, { engine: true })}
         />
       ) : (
         <SetupView
@@ -321,6 +372,7 @@ export function PlayPage({ active, settings, updateSettings, onOpenAnalysis }: P
           onChange={setSetup}
           onStart={() => start(setup)}
           gear={gear}
+          nut={nut}
           view={view}
           online={onlineSetup}
           onOnline={setOnlineSetup}
@@ -341,17 +393,13 @@ export function PlayPage({ active, settings, updateSettings, onOpenAnalysis }: P
 
 const meta = (g: LiveGame) => ({ color: g.color, level: g.setup.level, clock: g.setup.clock, outcome: g.outcome, startFen: g.startFen })
 
-/** The time controls on offer, in their speed groups: what's kept (`value`) and what's shown ("10+5"). */
-interface ClockGroup {
-  name: string
-  clocks: { value: string; label: string }[]
-}
+const COMPUTER_CLOCKS: ClockGroup[] = CLOCK_GROUPS.map((g) => ({ name: g.name, speed: g.name.toLowerCase() as Speed, clocks: g.settings.map((value) => ({ value, label: clockLabel(value) })) }))
+const NO_CLOCK: ClockGroup = { name: 'No clock', speed: 'untimed', clocks: [{ value: 'none', label: 'Untimed' }] }
+const ONLINE_CLOCK_GROUPS: ClockGroup[] = ONLINE_CLOCKS.map((g) => ({ name: g.group, speed: g.group.toLowerCase() as Speed, clocks: g.clocks.map((value) => ({ value, label: value })) }))
 
-const COMPUTER_CLOCKS: ClockGroup[] = CLOCK_GROUPS.map((g) => ({ name: g.name, clocks: g.settings.map((value) => ({ value, label: clockLabel(value) })) }))
-const ONLINE_CLOCK_GROUPS: ClockGroup[] = ONLINE_CLOCKS.map((g) => ({ name: g.group, clocks: g.clocks.map((value) => ({ value, label: value })) }))
-
-// A setup's title: a new game, online or against the computer (the icon beside it says which); a friend's is its own.
+// A setup's title: on a phone's page bar, and on desktop.
 const WAY_TITLES: Record<Exclude<PlayView, 'hub'>, string> = { online: 'New game', computer: 'New game', friend: 'Play a friend' }
+const DESKTOP_TITLES: Record<Exclude<PlayView, 'hub'>, string> = { online: 'Play online', computer: 'Play Cassie', friend: 'Play a friend' }
 
 /**
  * Before a game: on desktop the board as it will start, and beside it Play's front (the ways to play) or the setup
@@ -363,6 +411,7 @@ function SetupView({
   onChange,
   onStart,
   gear,
+  nut,
   online,
   onOnline,
   searching,
@@ -380,6 +429,8 @@ function SetupView({
   onChange: (s: PlaySetup) => void
   onStart: () => void
   gear: ReactNode
+  /** Board settings as a round button, for a setup's row on desktop. */
+  nut: ReactNode
   online: OnlineSetup
   onOnline: (s: OnlineSetup) => void
   /** When the search for an opponent (or the wait for a friend) began, while it runs. */
@@ -401,9 +452,7 @@ function SetupView({
   const { games } = useMyGames({ chesscom: settings.chesscomUser, lichess: settings.lichessUser }, active && view === 'hub')
   const { account, username } = useAccount()
   const { friends } = useFriends()
-  // A tall desktop lists every time. A phone shows the one picked and opens the rest as a page of their own; a
-  // window too short for the list opens them in a small dialog.
-  const compact = useMediaQuery('(max-height: 859px)') || phone
+  // A phone shows the time picked and opens the rest as a page of their own.
   const [picking, setPicking] = useState(false)
   const [now, setNow] = useState(Date.now)
   useEffect(() => {
@@ -464,8 +513,10 @@ function SetupView({
   }
   const busyNow = searching != null
   const picker = <ClockPicker groups={groups} value={clock} onPick={pick} untimed={isComputer} disabled={busyNow} />
-  const waited = searching == null ? 0 : Math.floor((now - searching) / 1000)
+  // (`now` can be from before the search began, until its first tick.)
+  const waited = searching == null ? 0 : Math.max(0, Math.floor((now - searching) / 1000))
   const onlineRule = 'Lichess lets apps like Rookahead play rapid and classical only.'
+  const playersOnline = useLichessOnline(active && view === 'online' && !phone)
   const timeRule = isComputer ? 'Minutes each + seconds added a move.' : `Minutes each + seconds added a move. ${onlineRule}`
   const friendName = online.friend.trim()
   const lichessFriends = friends.filter((f) => f.status === 'accepted' && f.lichess)
@@ -475,26 +526,16 @@ function SetupView({
     : isFriend
       ? friendName || 'Your friend'
       : view === 'online'
-        ? busyNow
-          ? 'Looking for an opponent…'
-          : 'Your opponent'
+        ? 'Your opponent'
         : 'Opponent'
   const opponent = (
     <PlayerBar
       color={other(orientation)}
       name={opponentName}
       rating={isComputer ? String(level.rating) : undefined}
-      avatar={
-        isComputer ? (
-          <svg className="player-avatar-mark" viewBox="0 0 24 24" fill="currentColor">
-            <path d={ROOK} />
-          </svg>
-        ) : isFriend && friendName ? undefined : busyNow ? (
-          <SearchingRook />
-        ) : (
-          '?'
-        )
-      }
+      face={isComputer ? cassieFace() : undefined}
+      words={isComputer ? `I’ll play like a ${level.rating}.` : undefined}
+      avatar={isFriend && friendName ? undefined : '?'}
       captured={[]}
       advantage={0}
       clock={face}
@@ -526,7 +567,7 @@ function SetupView({
       </div>
     </div>
   )
-  const timeField = compact ? (
+  const timeField = (
     <div className="setup-field">
       <h3 className="setup-label">Time</h3>
       <button className="setup-time" aria-haspopup="dialog" disabled={busyNow} onClick={() => setPicking(true)}>
@@ -537,11 +578,6 @@ function SetupView({
         </svg>
       </button>
     </div>
-  ) : (
-    <>
-      {picker}
-      {!isComputer && <p className="setup-rule muted">{onlineRule}</p>}
-    </>
   )
   const ratedField = (
     <label className="online-rated">
@@ -551,6 +587,35 @@ function SetupView({
         <span className="switch-track" />
       </span>
     </label>
+  )
+  const friendInput = (
+    <>
+      <input
+        id="friend-name"
+        className="setup-input"
+        value={online.friend}
+        placeholder="Username"
+        autoComplete="off"
+        autoCapitalize="off"
+        spellCheck={false}
+        disabled={busyNow}
+        onChange={(e) => onOnline({ ...online, friend: e.target.value.replace(/\s/g, '') })}
+      />
+      {lichessFriends.length > 0 && (
+        <div className="friend-picks" aria-label="Your friends on Lichess">
+          {lichessFriends.map((f) => (
+            <button
+              key={f.id}
+              className={`setup-tile friend-pick ${friendName.toLowerCase() === f.lichess!.toLowerCase() ? 'active' : ''}`}
+              disabled={busyNow}
+              onClick={() => onOnline({ ...online, friend: f.lichess! })}
+            >
+              {f.username}
+            </button>
+          ))}
+        </div>
+      )}
+    </>
   )
   // A challenge to you, at the top of whatever's showing.
   const challengeCard = challenger && (
@@ -583,6 +648,11 @@ function SetupView({
   )
 
   const needsLichess = onlineSetupShown && !linked
+  const needsText = link
+    ? 'One more step: allow Rookahead to play games for your Lichess account. It’s one tap on Lichess.'
+    : isFriend
+      ? 'Games with friends are played on Lichess, through your account. Your friend needs a Lichess account too.'
+      : 'Real players, through your Lichess account. Rated games count for your Lichess rating, the one on your profile.'
   // Play's front, on a phone as on a computer: Home's own cards, no panel round them. Play online at the time you
   // last picked, one press away, then the coach and Cassie, then a friend.
   const front = <HomeGrid active={active} games={games} place="play" />
@@ -612,13 +682,7 @@ function SetupView({
     ) : view === 'hub' ? (
       front
     ) : needsLichess ? (
-      <p className="muted">
-        {link
-          ? 'One more step: allow Rookahead to play games for your Lichess account. It’s one tap on Lichess.'
-          : isFriend
-            ? 'Games with friends are played on Lichess, through your account. Your friend needs a Lichess account too.'
-            : 'Real players, through your Lichess account. Rated games count for your Lichess rating, the one on your profile.'}
-      </p>
+      <p className="muted">{needsText}</p>
     ) : isComputer ? (
       <>
         <div className="setup-field">
@@ -652,31 +716,7 @@ function SetupView({
           <label className="setup-label" htmlFor="friend-name">
             Their Lichess username
           </label>
-          <input
-            id="friend-name"
-            className="setup-input"
-            value={online.friend}
-            placeholder="Username"
-            autoComplete="off"
-            autoCapitalize="off"
-            spellCheck={false}
-            disabled={busyNow}
-            onChange={(e) => onOnline({ ...online, friend: e.target.value.replace(/\s/g, '') })}
-          />
-          {lichessFriends.length > 0 && (
-            <div className="friend-picks" aria-label="Your friends on Lichess">
-              {lichessFriends.map((f) => (
-                <button
-                  key={f.id}
-                  className={`setup-tile friend-pick ${friendName.toLowerCase() === f.lichess!.toLowerCase() ? 'active' : ''}`}
-                  disabled={busyNow}
-                  onClick={() => onOnline({ ...online, friend: f.lichess! })}
-                >
-                  {f.username}
-                </button>
-              ))}
-            </div>
-          )}
+          {friendInput}
         </div>
         {colourField(online.color, (c) => onOnline({ ...online, color: c }))}
         {timeField}
@@ -723,20 +763,139 @@ function SetupView({
       </>
     )
 
+  // Desktop's setups, in Analysis's frame: the main button level with the board's top, and one card of choices. While
+  // it looks for someone (or waits on a friend), the board shows the search and the card what it's for and how long.
+  const times = isComputer ? (
+    <TimeRows groups={[...COMPUTER_CLOCKS, NO_CLOCK]} value={clock} onPick={pick} />
+  ) : (
+    <OnlineTime groups={groups} value={clock} onPick={pick} rated={online.rated} onRated={(rated) => onOnline({ ...online, rated })} />
+  )
+  const field = (label: string, control: ReactNode) => (
+    <div className="play-field">
+      <h3>{label}</h3>
+      {control}
+    </div>
+  )
+  const problem = needsLichess ? error : !isComputer && !busyNow ? note : null
+  const mainAction = busyNow ? (
+    <QuietAction label="Cancel" onClick={onCancel} />
+  ) : isComputer ? (
+    <MainAction label="Start game" onClick={onStart} />
+  ) : needsLichess ? (
+    <MainAction label={busy ? 'Connecting…' : link ? 'Allow on Lichess' : 'Connect Lichess'} onClick={() => void connectLichess()} disabled={busy} />
+  ) : (
+    <MainAction label={isFriend ? 'Challenge' : 'Find a game'} onClick={onFind} disabled={isFriend && !friendName} />
+  )
+  const choices = needsLichess ? (
+    <p>{needsText}</p>
+  ) : isComputer ? (
+    <>
+      {field(
+        'Level',
+        <div className="play-picks levels" role="radiogroup" aria-label="Level">
+          {LEVELS.map((l) => (
+            <button
+              key={l.level}
+              role="radio"
+              aria-checked={l.level === setup.level}
+              aria-label={`Level ${l.level}, strength ${l.rating}`}
+              className={`play-pick ${l.level === setup.level ? 'on' : ''}`}
+              onClick={() => onChange({ ...setup, level: l.level })}
+            >
+              {l.level}
+            </button>
+          ))}
+        </div>,
+      )}
+      {field('You play', <SidePicker value={setup.color} onPick={(color) => onChange({ ...setup, color })} />)}
+      {field('Time', times)}
+    </>
+  ) : isFriend ? (
+    <>
+      <div className="play-field">
+        <label htmlFor="friend-name">Their Lichess username</label>
+        {friendInput}
+      </div>
+      {field('You play', <SidePicker value={online.color} onPick={(color) => onOnline({ ...online, color })} />)}
+      {field('Time', times)}
+    </>
+  ) : (
+    <>
+      <p className="play-online-now">
+        <i aria-hidden />
+        {playersOnline != null ? `${playersOnline.toLocaleString('en-US')} players online` : `Real players, as ${link?.username}`}
+      </p>
+      {times}
+      <p className="play-by">
+        <LichessLogo />
+        Powered by Lichess
+      </p>
+    </>
+  )
+  const desktopSetup = (way: Exclude<PlayView, 'hub'>) => (
+    <div className="an">
+      <div className="an-top">
+        {!busyNow && (
+          <Link to="/play" className="icon-btn rp-round an-back" aria-label="Back to the ways to play" title="Back to the ways to play">
+            <NavIcon name="back" />
+          </Link>
+        )}
+        <h1 className="rv-title">{DESKTOP_TITLES[way]}</h1>
+        <span className="an-end" />
+        {nut}
+      </div>
+      <div className="rv-start">{mainAction}</div>
+      <div className="an-cards">
+        {challengeCard}
+        {busyNow ? (
+          <section className="an-card play-search" role="status">
+            <div className="rv-said">
+              <strong>{[chosen?.group, clock].filter(Boolean).join(' ')}</strong>
+              <p>{[online.rated ? 'Rated' : 'Casual', isFriend && online.color !== 'random' ? `you play ${online.color === 'white' ? 'White' : 'Black'}` : null].filter(Boolean).join(' · ')}</p>
+              {waitingFor && <p>The game starts when {waitingFor} accepts, on Lichess or on Rookahead.</p>}
+            </div>
+            <b role="timer" aria-label="Time waited">
+              {Math.floor(waited / 60)}:{String(waited % 60).padStart(2, '0')}
+            </b>
+          </section>
+        ) : (
+          <section className="an-card play-setup">
+            <ScrollArea label={DESKTOP_TITLES[way]}>
+              <div className="play-setup-in">
+                {choices}
+                {problem && <p className="form-error">{problem}</p>}
+              </div>
+            </ScrollArea>
+          </section>
+        )}
+      </div>
+    </div>
+  )
+
   return (
     <main className={`play-layout play-new ${view === 'hub' ? 'play-hub' : ''}`}>
       {/* A phone has no room for both: the choices come first, all on one screen, and the board arrives with the game. */}
       {!phone && (
         <section className="play-board">
           {opponent}
-          <Board fen={DEFAULT_POSITION} orientation={orientation} shapes={NO_SHAPES} theme={settings.boardTheme} coordinates={settings.coordinates} onMove={noMove} viewOnly />
+          <div className={`play-seek ${busyNow ? 'on' : ''}`}>
+            <Board fen={DEFAULT_POSITION} orientation={orientation} shapes={NO_SHAPES} theme={settings.boardTheme} coordinates={settings.coordinates} onMove={noMove} viewOnly />
+            {busyNow && (
+              <div className="play-seek-over">
+                <PieceMorph />
+                <p role="status">{waitingFor ? `Waiting for ${waitingFor}…` : 'Looking for an opponent…'}</p>
+              </div>
+            )}
+          </div>
           {you}
         </section>
       )}
 
       <aside className="panel play-panel">
-        <div className="panel-card setup-panel">
-          {phone && picking ? (
+        <div className={`panel-card setup-panel ${!phone && view !== 'hub' ? 'play-setup-panel' : ''}`}>
+          {!phone && view !== 'hub' ? (
+            desktopSetup(view)
+          ) : phone && picking ? (
             <div className="setup-body setup-pick">
               <div className="setup-head setup-back">
                 <button className="icon-btn" onClick={() => setPicking(false)} aria-label="Back">
@@ -751,25 +910,8 @@ function SetupView({
           ) : (
             // The card stays put while what's in it slides across between Play's front and a setup (index.css).
             <div className="setup-slide">
-              {/* Desktop: the panel's title in the middle of its top, like the review's and Puzzles', Back on its left. */}
-              {/* Play's front has no title: only Board settings, in its corner. */}
-              {!phone && view === 'hub' && <div className="play-hub-top">{gear}</div>}
-              {!phone && view !== 'hub' && (
-                <div className="panel-top">
-                  <div className="panel-top-side">
-                    <Link to="/play" className="icon-btn" aria-label="Back to the ways to play" title="Back to the ways to play">
-                      <NavIcon name="back" />
-                    </Link>
-                  </div>
-                  <h2 className="panel-title" id="setup-title">
-                    <svg className="line-icon panel-title-icon" viewBox="0 0 24 24" aria-hidden>
-                      <path d={TILE_ICONS[view]} />
-                    </svg>
-                    {WAY_TITLES[view]}
-                  </h2>
-                  <div className="panel-top-side end">{gear}</div>
-                </div>
-              )}
+              {/* Desktop's front has no title: only Board settings, in its corner. */}
+              {!phone && <div className="play-hub-top">{gear}</div>}
               <div ref={bodyRef} className="setup-body">
                 {challengeCard}
                 {body}
@@ -779,13 +921,7 @@ function SetupView({
           )}
         </div>
       </aside>
-      {!phone && <ScrollHandle target={bodyRef} />}
-
-      {picking && !phone && (
-        <Sheet title="Time" sub={timeRule} onClose={() => setPicking(false)}>
-          {picker}
-        </Sheet>
-      )}
+      {!phone && view === 'hub' && <ScrollHandle target={bodyRef} />}
     </main>
   )
 }
@@ -793,40 +929,11 @@ function SetupView({
 const NO_SHAPES: DrawShape[] = []
 const noMove = () => {}
 
-/** The time controls, a section a speed (Bullet, Blitz, Rapid, Classical), and no clock at all against the computer. */
-/**
- * The next online game's setup, in the New game tab beside the game: its time and Rated. Its search waits for the
- * game on the board to end, then runs on Play online's board like any other.
- */
-function NewOnlineGame({ setup, onChange, onFind, playing }: { setup: OnlineSetup; onChange: (s: OnlineSetup) => void; onFind: () => void; playing: boolean }) {
-  return (
-    <>
-      <div className="setup-body">
-        <ClockPicker groups={ONLINE_CLOCK_GROUPS} value={setup.clock} onPick={(v) => onChange({ ...setup, clock: v as OnlineClock })} untimed={false} disabled={false} />
-        <p className="setup-rule muted">Lichess lets apps like Rookahead play rapid and classical only.</p>
-        <label className="online-rated">
-          <span>Rated</span>
-          <span className="switch">
-            <input type="checkbox" role="switch" checked={setup.rated} onChange={() => onChange({ ...setup, rated: !setup.rated })} />
-            <span className="switch-track" />
-          </span>
-        </label>
-      </div>
-      <div className="setup-foot">
-        {playing && <p className="muted">Finish the game on the board first.</p>}
-        <button className="btn accent-btn" disabled={playing} onClick={onFind}>
-          Find an opponent
-        </button>
-      </div>
-    </>
-  )
-}
-
 /** A search that Lichess ends sooner than this, ms, with no game, was ended by Lichess (often a time-out). */
 const QUICK_END_MS = 8000
 const TIMED_OUT = 'If you’ve aborted several games lately, Lichess times you out from playing for a few minutes: lichess.org shows how long.'
 
-/** The opponent's picture while the search runs: the Rookahead rook, looking left and right for someone to play. */
+/** A phone's picture of the search: the Rookahead rook, looking left and right for someone to play. */
 function SearchingRook() {
   return (
     // Its head and shoulders, peeking up from the tile's foot, so the eyes read at an avatar's size.
@@ -840,6 +947,7 @@ function SearchingRook() {
   )
 }
 
+/** A phone's times: a section a speed, and no clock at all against the computer. */
 function ClockPicker({ groups, value, onPick, untimed, disabled }: { groups: ClockGroup[]; value: string; onPick: (value: string) => void; untimed: boolean; disabled: boolean }) {
   const tile = (v: string, label: string) => (
     <button key={v} role="radio" aria-checked={value === v} className={`setup-tile ${value === v ? 'active' : ''}`} disabled={disabled} onClick={() => onPick(v)}>
@@ -872,6 +980,8 @@ interface GameViewProps {
   onRematch: () => void
   onNewGame: () => void
   onReview: () => void
+  /** The finished game on the Analysis board. */
+  onAnalyse: () => void
   /** Play is the page showing: the arrow keys step through the moves. */
   active: boolean
   /** Opens Board settings, in the panel's heading. */
@@ -889,7 +999,7 @@ interface GameViewProps {
   fresh: boolean
 }
 
-function GameView({ game, setGame, engine, settings, onRematch, onNewGame, onReview, active, gear, sharing, onShare, onToggleSound, onCloseShare, phone, fresh }: GameViewProps) {
+function GameView({ game, setGame, engine, settings, onRematch, onNewGame, onReview, onAnalyse, active, gear, sharing, onShare, onToggleSound, onCloseShare, phone, fresh }: GameViewProps) {
   const level = levelInfo(game.setup.level)
   const { tree, line } = useMemo(() => {
     const t = addLine(createTree(game.startFen), ROOT_ID, game.moves, game.clocks).tree
@@ -907,7 +1017,8 @@ function GameView({ game, setGame, engine, settings, onRematch, onNewGame, onRev
   const [now, setNow] = useState(Date.now)
   const [hint, setHint] = useState<{ ply: number; uci: string } | null>(null)
   const [thinking, setThinking] = useState(false)
-  const [notice, setNotice] = useState<string | null>(null)
+  // Cassie's answer to a draw offer, for a moment: in her own words on desktop, as a status line on a phone.
+  const [notice, setNotice] = useState<{ status: string; words: string } | null>(null)
   // Which ending is waiting for its confirmation dialog.
   const [confirming, setConfirming] = useState<'abort' | 'resign' | null>(null)
   const busy = useRef<AbortController | null>(null)
@@ -939,22 +1050,7 @@ function GameView({ game, setGame, engine, settings, onRematch, onNewGame, onRev
   const [flipped, setFlipped] = useState(false)
   const orientation = flipped ? other(game.color) : game.color
   const muted = settings.soundVolume === 0
-  // Focus (desktop): the sidebar steps aside and the board takes the room. Remembered for the next game.
-  const [focus, setFocus] = useState(readFocus)
-  const toggleFocus = () =>
-    setFocus((f) => {
-      writeFocus(!f)
-      return !f
-    })
-  const focused = focus && active && !phone
-  useEffect(() => {
-    if (!focused) return
-    const root = document.documentElement
-    root.dataset.focus = ''
-    return () => {
-      delete root.dataset.focus
-    }
-  }, [focused])
+  const { focused, toggleFocus } = useFocus(active, phone)
 
   useEffect(() => {
     if (!active) return
@@ -969,7 +1065,7 @@ function GameView({ game, setGame, engine, settings, onRematch, onNewGame, onRev
         End: () => showPly(lastPly),
         f: () => setFlipped((f) => !f),
         Escape: () => {
-          if (focus) toggleFocus()
+          if (focused) toggleFocus()
         },
       }
       const action = actions[e.key]
@@ -980,7 +1076,7 @@ function GameView({ game, setGame, engine, settings, onRematch, onNewGame, onRev
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [active, showPly, shownPly, lastPly, focus])
+  }, [active, showPly, shownPly, lastPly, focused])
 
   /** Plays a move for whoever is to move, pressing the clock and checking for the end. */
   const play = useCallback(
@@ -1133,18 +1229,18 @@ function GameView({ game, setGame, engine, settings, onRematch, onNewGame, onRev
   const offerDraw = async () => {
     // Only on your turn: a search now would cut the computer's own search short.
     if (!engine || !yourTurn) return
-    const decline = (why: string) => {
-      setNotice(why)
+    const decline = (status: string, words: string) => {
+      setNotice({ status, words })
       setTimeout(() => setNotice(null), 2500)
     }
-    if (game.moves.length < DRAW_AFTER_PLIES) return decline('Too early for a draw: play on a little.')
+    if (game.moves.length < DRAW_AFTER_PLIES) return decline('Too early for a draw: play on a little.', 'It’s early for a draw. Let’s play on.')
     const result = await engine.analyze({ fen: node.fen, multiPv: 1, depth: 14 })
     const score = result?.lines[0]?.score
     if (!score) return
     // The search scores for White; the computer plays the other colour from you.
     const botWin = game.color === 'white' ? 100 - winPercent(score) : winPercent(score)
     if (acceptsDraw(botWin, game.moves.length, game.setup.level)) end({ result: '1/2-1/2', reason: 'agreement' })
-    else decline('Cassie declines the draw.')
+    else decline('Cassie declines the draw.', 'No draw. I’ll play on.')
   }
 
   const onMove = (move: { from: string; to: string; promotion?: string }) => {
@@ -1167,15 +1263,12 @@ function GameView({ game, setGame, engine, settings, onRematch, onNewGame, onRev
 
   const material = materialState(shown.fen)
   const computerName = `Cassie · Level ${level.level}`
-  // You: your username and photo once signed in (else "You" and its initial); the computer: the Rookahead rook.
+  // You: your username and photo once signed in (else "You" and its initial); Cassie: her face.
   const { account, username } = useAccount()
   const yourName = username ?? 'You'
   const yourFace = username ? <AvatarFace account={account} /> : undefined
-  const computerFace = (
-    <svg className="player-avatar-mark" viewBox="0 0 24 24" fill="currentColor">
-      <path d={ROOK} />
-    </svg>
-  )
+  const computerFace = cassieFace(Boolean(game.outcome))
+  const words = game.outcome ? 'Good game!' : (notice?.words ?? (yourTurn ? 'Your move.' : 'Thinking…'))
   // Your time running low: your clock turns red (both do, below the game's mark) and pulses once, with a tick-tock.
   const startMs = game.setup.clock === 'none' ? 0 : Number(game.setup.clock.split('+')[0]) * 1000
   const nudging = useLowTimeNudge(game.clock && !game.outcome ? remaining(game.clock, game.color, now) : null, startMs, settings.soundVolume)
@@ -1192,24 +1285,20 @@ function GameView({ game, setGame, engine, settings, onRematch, onNewGame, onRev
       color={c}
       name={c === game.color ? yourName : computerName}
       rating={c === game.color ? undefined : String(level.rating)}
-      avatar={c === game.color ? yourFace : computerFace}
+      avatar={c === game.color ? yourFace : undefined}
+      face={c === game.color ? undefined : computerFace}
+      words={c === game.color || phone ? undefined : words}
       captured={material.captured[c]}
       advantage={material.advantage[c]}
       clock={clockOf(c)}
     />
   )
-  const face = (c: Color) => {
-    const mine = c === game.color
-    return (
-      <div className={`vs-card ${mine ? 'you' : 'them'}`}>
-        <span className={`player-avatar ${c}`}>{mine ? (yourFace ?? yourName[0]?.toUpperCase()) : computerFace}</span>
-        <span className="vs-name">
-          <strong>{mine ? yourName : computerName}</strong>
-          {!mine && <span>{level.rating}</span>}
-        </span>
-      </div>
+  const face = (c: Color) =>
+    c === game.color ? (
+      <VsCard side="you" picture={<span className={`player-avatar ${c}`}>{yourFace ?? yourName[0]?.toUpperCase()}</span>} name={yourName} />
+    ) : (
+      <VsCard side="them" picture={<span className="player-face">{cassieFace()}</span>} name={computerName} rating={level.rating} />
     )
-  }
   const lastMove = shown.from && shown.to ? ([shown.from, shown.to] as [typeof shown.from, typeof shown.to]) : undefined
   // How the game ended, on the kings, once it's over and the final position is on the board.
   const ends = game.outcome && viewPly === null ? endMarks(shown.fen, { result: game.outcome.result, termination: game.outcome.reason }) : undefined
@@ -1222,6 +1311,148 @@ function GameView({ game, setGame, engine, settings, onRematch, onNewGame, onRev
   const openingText = game.practice ? 'Practice from a position · not saved' : shownPly === 0 ? 'Starting position' : opening ? opening.name : '\u00a0'
 
   const headers = playHeaders({ ...meta(game), date: new Date(game.startedAt) })
+
+  const counts = [game.takebacks && `${game.takebacks} ${game.takebacks === 1 ? 'takeback' : 'takebacks'}`, game.hints && `${game.hints} ${game.hints === 1 ? 'hint' : 'hints'}`].filter(Boolean)
+  const clockGroup = COMPUTER_CLOCKS.find((g) => g.clocks.some((c) => c.value === game.setup.clock))
+  // Desktop, in Analysis's frame: the buttons level with Cassie's bar, the moves with the board, and the game's
+  // actions and the move buttons with your bar. Once it's over, what to do next and how it ended come first.
+  const desktopPanel = () => (
+    <div className="an">
+      <div className="an-top">
+        {game.outcome && (
+          <BackButton
+            onClick={() => {
+              const to = game.practice?.from ?? '/play'
+              onNewGame()
+              navigate(to)
+            }}
+          />
+        )}
+        <h1 className="rv-title">{game.practice ? 'Practice' : 'Play Cassie'}</h1>
+        <span className="an-end" />
+        <RoundButton icon="share" label="Share game" onClick={onShare} disabled={game.moves.length === 0} />
+        <FocusButton on={focused} onClick={toggleFocus} />
+        <RoundButton icon="flip" label="Flip board" title="Flip board (F)" onClick={() => setFlipped((f) => !f)} />
+        {gear}
+      </div>
+      {game.outcome && (
+        <OverActions>
+          <QuietAction label="New game" onClick={onNewGame} />
+          <QuietAction label={game.practice ? 'Try again' : 'Rematch'} onClick={onRematch} />
+          <MainAction label="Review game" onClick={onReview} disabled={game.moves.length < 2} />
+        </OverActions>
+      )}
+      <div className="an-cards">
+        {game.outcome && (
+          <ResultCard
+            result={game.outcome.result === '1/2-1/2' ? 'draw' : (game.outcome.result === '1-0') === (game.color === 'white') ? 'win' : 'loss'}
+            title={outcomeTitle(game.outcome, game.color)}
+            detail={[REASONS[game.outcome.reason], ...counts].join(' · ')}
+          />
+        )}
+        <section className="an-card an-moves">
+          <p className="an-opening play-opening-line" title={opening ? `${opening.eco} ${opening.name}` : undefined}>
+            <span>{openingText}</span>
+            {!game.practice && <span>{clockGroup && game.setup.clock !== 'none' ? `${clockGroup.name} ${clockLabel(game.setup.clock)}` : 'No clock'}</span>}
+          </p>
+          <MoveList tree={tree} currentId={shown.id} onSelect={(id) => showPly(line.findIndex((n) => n.id === id))} report={null} times={spent} emptyText="Your moves and Cassie’s appear here." />
+        </section>
+      </div>
+      <div className="an-foot">
+        {game.outcome ? (
+          <AnalyseButton onClick={onAnalyse} disabled={game.moves.length === 0} />
+        ) : (
+          <>
+            <RoundButton icon="takeback" label="Takeback" onClick={takeback} disabled={!canTakeBack} count={game.takebacks} />
+            <RoundButton icon="hint" label="Hint" onClick={() => void showHint()} disabled={!yourTurn || !engine} count={game.hints} />
+            <RoundButton icon="draw" label="Offer a draw" onClick={() => void offerDraw()} disabled={!engine || !yourTurn} />
+            {canAbort ? (
+              <RoundButton icon="abort" label="Abort" title="Abort: call the game off, so it isn’t saved or counted" onClick={() => setConfirming('abort')} />
+            ) : (
+              <RoundButton icon="resign" label="Resign" onClick={() => setConfirming('resign')} />
+            )}
+          </>
+        )}
+        <MoveSteps ply={shownPly} last={lastPly} live={viewPly === null} onShow={showPly} />
+      </div>
+    </div>
+  )
+  const phonePanel = () => (
+    <div className="panel-card">
+      <header className="play-panel-head">
+        <div className="play-panel-title">
+          <strong className={`play-status ${game.outcome ? 'over' : ''}`} role="status">
+            {game.outcome ? outcomeText(game.outcome, game.color) : notice?.status ?? (yourTurn ? 'Your move' : thinking || !engine ? 'Cassie is thinking…' : 'Cassie to move')}
+          </strong>
+          <span className="play-opening muted" title={opening ? `${opening.eco} ${opening.name}` : undefined}>
+            {openingText}
+          </span>
+        </div>
+      </header>
+      <div className="panel-body">
+        <MoveStrip tree={tree} currentId={shown.id} onSelect={(id) => showPly(line.findIndex((n) => n.id === id))} />
+      </div>
+      <nav className="play-nav" aria-label="Move navigation">
+        <button className="ctrl" onClick={() => showPly(0)} disabled={shownPly === 0} aria-label="First move" title="First move (↑)">
+          <NavIcon name="first" />
+        </button>
+        <button className="ctrl" onClick={() => showPly(shownPly - 1)} disabled={shownPly === 0} aria-label="Previous move" title="Previous move (←)">
+          <NavIcon name="prev" />
+        </button>
+        <button className="ctrl" onClick={() => showPly(shownPly + 1)} disabled={viewPly === null} aria-label="Next move" title="Next move (→)">
+          <NavIcon name="next" />
+        </button>
+        <button className="ctrl" onClick={() => showPly(lastPly)} disabled={viewPly === null} aria-label="Last move" title="Back to the game (↓)">
+          <NavIcon name="last" />
+        </button>
+      </nav>
+      {game.outcome ? (
+        <PhoneResult game={game} onReview={onReview} onRematch={onRematch} onNewGame={onNewGame} />
+      ) : (
+        <div className="play-quiet">
+          <button className="quiet-act" onClick={takeback} disabled={!canTakeBack}>
+            <ToolIcon name="takeback" />
+            Takeback
+            {game.takebacks > 0 && <span className="quiet-count">{game.takebacks}</span>}
+          </button>
+          <button className="quiet-act" onClick={() => void showHint()} disabled={!yourTurn || !engine}>
+            <ToolIcon name="hint" />
+            Hint
+            {game.hints > 0 && <span className="quiet-count">{game.hints}</span>}
+          </button>
+          <button className="quiet-act" onClick={() => void offerDraw()} disabled={!engine || !yourTurn} title="Offer a draw">
+            <span className="play-tool-half" aria-hidden>
+              ½
+            </span>
+            Draw
+          </button>
+          {canAbort ? (
+            <button className="quiet-act" onClick={() => setConfirming('abort')} title="Call the game off: it isn’t saved or counted">
+              <ToolIcon name="abort" />
+              Abort
+            </button>
+          ) : (
+            <button className="quiet-act" onClick={() => setConfirming('resign')}>
+              <ToolIcon name="resign" />
+              Resign
+            </button>
+          )}
+        </div>
+      )}
+      {/* The view's actions, quiet at the foot: Share on the left, Sound and Flip on the right. */}
+      <div className="panel-strip">
+        <button className="icon-btn" onClick={onShare} disabled={game.moves.length === 0} aria-label="Share game" title="Share game">
+          <ShareIcon />
+        </button>
+        <button className="icon-btn panel-strip-end" onClick={onToggleSound} aria-label={muted ? 'Sounds on' : 'Sounds off'} title={muted ? 'Sounds on' : 'Sounds off'}>
+          <SoundIcon muted={muted} />
+        </button>
+        <button className="icon-btn" onClick={() => setFlipped((f) => !f)} aria-label="Flip board" title="Flip board (F)">
+          <FlipIcon />
+        </button>
+      </div>
+    </div>
+  )
 
   return (
     <main className="play-layout play-game">
@@ -1258,16 +1489,10 @@ function GameView({ game, setGame, engine, settings, onRematch, onNewGame, onRev
         />
       )}
       {focused && (
-        <>
-          <button className="icon-btn play-focus-close" onClick={toggleFocus} aria-label="Leave focus" title="Leave focus (Esc)">
-            <ToolIcon name="abort" />
-          </button>
-          {/* Focus: the players and their clocks stand beside the board, which takes the window's height. */}
-          <aside className="play-players">
-            {bar(other(orientation))}
-            {bar(orientation)}
-          </aside>
-        </>
+        <FocusPlayers onLeave={toggleFocus}>
+          {bar(other(orientation))}
+          {bar(orientation)}
+        </FocusPlayers>
       )}
       <section className="play-board">
         {!focused && bar(other(orientation))}
@@ -1295,115 +1520,9 @@ function GameView({ game, setGame, engine, settings, onRematch, onNewGame, onRev
         )}
       </section>
 
-      <aside className="panel play-panel">
-        <div className="panel-card">
-          <header className="play-panel-head">
-            <div className="play-panel-title">
-              <strong className={`play-status ${game.outcome ? 'over' : ''}`} role="status">
-                {game.outcome ? outcomeText(game.outcome, game.color) : notice ?? (yourTurn ? 'Your move' : thinking || !engine ? 'Cassie is thinking…' : 'Cassie to move')}
-              </strong>
-              <span className="play-opening muted" title={opening ? `${opening.eco} ${opening.name}` : undefined}>
-                {openingText}
-              </span>
-            </div>
-            {!phone && gear}
-          </header>
-          <div className="panel-body">
-            {phone ? (
-              <MoveStrip tree={tree} currentId={shown.id} onSelect={(id) => showPly(line.findIndex((n) => n.id === id))} />
-            ) : (
-              <MoveList tree={tree} currentId={shown.id} onSelect={(id) => showPly(line.findIndex((n) => n.id === id))} report={null} times={spent} emptyText="Your moves and Cassie’s appear here." />
-            )}
-          </div>
-          <nav className="play-nav" aria-label="Move navigation">
-            <button className="ctrl" onClick={() => showPly(0)} disabled={shownPly === 0} aria-label="First move" title="First move (↑)">
-              <NavIcon name="first" />
-            </button>
-            <button className="ctrl" onClick={() => showPly(shownPly - 1)} disabled={shownPly === 0} aria-label="Previous move" title="Previous move (←)">
-              <NavIcon name="prev" />
-            </button>
-            <button className="ctrl" onClick={() => showPly(shownPly + 1)} disabled={viewPly === null} aria-label="Next move" title="Next move (→)">
-              <NavIcon name="next" />
-            </button>
-            <button className="ctrl" onClick={() => showPly(lastPly)} disabled={viewPly === null} aria-label="Last move" title="Back to the game (↓)">
-              <NavIcon name="last" />
-            </button>
-          </nav>
-          {game.outcome ? (
-            <ResultCard game={game} onReview={onReview} onRematch={onRematch} onNewGame={onNewGame} />
-          ) : (
-            <div className="play-quiet">
-              <button className="quiet-act" onClick={takeback} disabled={!canTakeBack}>
-                <ToolIcon name="takeback" />
-                Takeback
-                {game.takebacks > 0 && <span className="quiet-count">{game.takebacks}</span>}
-              </button>
-              <button className="quiet-act" onClick={() => void showHint()} disabled={!yourTurn || !engine}>
-                <ToolIcon name="hint" />
-                Hint
-                {game.hints > 0 && <span className="quiet-count">{game.hints}</span>}
-              </button>
-              <button className="quiet-act" onClick={() => void offerDraw()} disabled={!engine || !yourTurn} title="Offer a draw">
-                <span className="play-tool-half" aria-hidden>
-                  ½
-                </span>
-                Draw
-              </button>
-              {canAbort ? (
-                <button className="quiet-act" onClick={() => setConfirming('abort')} title="Call the game off: it isn’t saved or counted">
-                  <ToolIcon name="abort" />
-                  Abort
-                </button>
-              ) : (
-                <button className="quiet-act" onClick={() => setConfirming('resign')}>
-                  <ToolIcon name="resign" />
-                  Resign
-                </button>
-              )}
-            </div>
-          )}
-          {/* The view's actions, quiet at the foot, as on Chess.com: Share and Focus on the left, Sound and Flip on the right. */}
-          <div className="panel-strip">
-            <button className="icon-btn" onClick={onShare} disabled={game.moves.length === 0} aria-label="Share game" title="Share game">
-              <ShareIcon />
-            </button>
-            {!phone && (
-              <button className={`icon-btn ${focus ? 'active' : ''}`} onClick={toggleFocus} aria-pressed={focus} aria-label="Focus" title={focus ? 'Leave focus (Esc)' : 'Focus: a bigger board, nothing else around it'}>
-                <svg className="line-icon" viewBox="0 0 24 24" aria-hidden>
-                  <path d={focus ? 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5' : 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'} />
-                </svg>
-              </button>
-            )}
-            <button className="icon-btn panel-strip-end" onClick={onToggleSound} aria-label={muted ? 'Sounds on' : 'Sounds off'} title={muted ? 'Sounds on' : 'Sounds off'}>
-              <SoundIcon muted={muted} />
-            </button>
-            <button className="icon-btn" onClick={() => setFlipped((f) => !f)} aria-label="Flip board" title="Flip board (F)">
-              <FlipIcon />
-            </button>
-          </div>
-        </div>
-      </aside>
+      <aside className="panel play-panel">{phone ? phonePanel() : desktopPanel()}</aside>
     </main>
   )
-}
-
-const FOCUS_KEY = 'rookahead.playFocus'
-
-function readFocus(): boolean {
-  try {
-    return localStorage.getItem(FOCUS_KEY) === '1'
-  } catch {
-    return false
-  }
-}
-
-function writeFocus(on: boolean) {
-  try {
-    if (on) localStorage.setItem(FOCUS_KEY, '1')
-    else localStorage.removeItem(FOCUS_KEY)
-  } catch {
-    // Storage unavailable: not remembered.
-  }
 }
 
 const REASONS: Record<Outcome['reason'], string> = {
@@ -1417,13 +1536,14 @@ const REASONS: Record<Outcome['reason'], string> = {
   agreement: 'by agreement',
 }
 
-function outcomeText(outcome: Outcome, you: Color) {
-  if (outcome.result === '1/2-1/2') return `Draw ${REASONS[outcome.reason]}`
-  const youWon = (outcome.result === '1-0') === (you === 'white')
-  return `${youWon ? 'You won' : 'Cassie won'} ${REASONS[outcome.reason]}`
+function outcomeTitle(outcome: Outcome, you: Color) {
+  if (outcome.result === '1/2-1/2') return 'Draw'
+  return (outcome.result === '1-0') === (you === 'white') ? 'You won' : 'Cassie won'
 }
 
-function ResultCard({ game, onReview, onRematch, onNewGame }: { game: LiveGame; onReview: () => void; onRematch: () => void; onNewGame: () => void }) {
+const outcomeText = (outcome: Outcome, you: Color) => `${outcomeTitle(outcome, you)} ${REASONS[outcome.reason]}`
+
+function PhoneResult({ game, onReview, onRematch, onNewGame }: { game: LiveGame; onReview: () => void; onRematch: () => void; onNewGame: () => void }) {
   const counts = [game.takebacks && `${game.takebacks} ${game.takebacks === 1 ? 'takeback' : 'takebacks'}`, game.hints && `${game.hints} ${game.hints === 1 ? 'hint' : 'hints'}`].filter(Boolean)
   return (
     <div className="result-card">

@@ -321,6 +321,32 @@ export function endText(state: OnlineState, you: Side): string {
   return `${won ? 'You won' : 'You lost'} ${how[s] ?? ''}`.trim()
 }
 
+/** The same in two parts, for a result's two lines: "You won", "by resignation" (the second can be empty). */
+export function endParts(text: string): [string, string] {
+  const at = text.search(/ (by|on) | \(/)
+  return at < 0 ? [text, ''] : [text.slice(0, at), text.slice(at + 1)]
+}
+
+/** A game's PGN headers, as Lichess's own export has them, for sharing it and for the Analysis board. */
+export function onlineHeaders(game: OnlineGame, state: OnlineState): Record<string, string> {
+  const date = game.createdAt ? new Date(game.createdAt).toISOString().slice(0, 10).replaceAll('-', '.') : '????.??.??'
+  const live = LIVE_STATUSES.has(state.status)
+  const called = state.status === 'aborted' || state.status === 'noStart'
+  const headers: Record<string, string> = {
+    Event: `${game.rated ? 'Rated' : 'Casual'} ${speedOf(game.initial, game.increment)} game`,
+    Site: `https://lichess.org/${game.id}`,
+    Date: date,
+    White: game.white.name,
+    Black: game.black.name,
+    Result: live || called ? '*' : state.winner === 'white' ? '1-0' : state.winner === 'black' ? '0-1' : '1/2-1/2',
+    TimeControl: `${game.initial / 1000}+${game.increment / 1000}`,
+  }
+  if (game.white.rating != null) headers.WhiteElo = String(game.white.rating)
+  if (game.black.rating != null) headers.BlackElo = String(game.black.rating)
+  if (!live) headers.Termination = called ? 'Abandoned' : state.status === 'outoftime' ? 'Time forfeit' : 'Normal'
+  return headers
+}
+
 /** A challenge Lichess tells you about: from your opponent asking for a rematch, say. */
 export interface IncomingChallenge {
   id: string
