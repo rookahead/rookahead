@@ -12406,12 +12406,175 @@ button.user-avatar.guest:hover {
   background: var(--brand);
 }
 
+/* Two rows of the run show under the board, and a longer one scrolls in them (the padding keeps the open pill's ring
+   from being cut). */
+@media (min-width: 1001px) {
+  .rp-recent.sp-pills {
+    position: relative;
+    max-height: 56px;
+    margin: -4px;
+    padding: 4px;
+    box-sizing: border-box;
+    align-content: start;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+}
+
 .sp-pills a {
   text-decoration: none;
 }
 
 .sp-pills a:hover {
   background: rgba(255, 255, 255, 0.14);
+}
+
+/* A finished run: six numbers under a line in its card. */
+.sr-stats {
+  margin: 0;
+  padding-top: 14px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  row-gap: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.sr-stats div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.sr-stats dd {
+  margin: 0;
+  font: 700 18px/1 var(--font-ui);
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.sr-stats dt {
+  font: 500 13px/1 var(--font-ui);
+  color: var(--muted);
+}
+
+/* Its puzzles as small boards, four across, in the big board's place: the rows scroll in the board's height. */
+.sr-puzzles {
+  height: var(--board-size);
+  display: flex;
+  flex-direction: column;
+}
+
+.sr-head {
+  flex-shrink: 0;
+  height: 34px;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sr-head h2 {
+  margin: 0;
+  font: 700 16px/1 var(--font-ui);
+  color: var(--text);
+}
+
+.sr-head .segmented button {
+  padding: 5px 12px;
+}
+
+.sr-none {
+  margin: 0;
+  color: var(--muted);
+}
+
+.sr-grid {
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-content: start;
+  gap: 14px 12px;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.sr-item {
+  width: 100%;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.sr-item .mini-board {
+  width: 100%;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+/* The ring is inside the board: the scrolling rows would cut one outside it. */
+.sr-item:focus-visible {
+  outline: none;
+}
+
+.sr-item:hover .mini-board,
+.sr-item:focus-visible .mini-board {
+  outline: 2px solid var(--text);
+  outline-offset: -2px;
+}
+
+.sr-cap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font: 500 12.5px/1 var(--font-ui);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.sr-cap i {
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: var(--brand);
+  color: #fff;
+  font: 700 12px/1 var(--font-ui);
+}
+
+.sr-cap i.lost {
+  background: var(--danger);
+}
+
+.sr-link {
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.sr-link:hover {
+  color: var(--text);
+  text-decoration: underline;
+}
+
+/* Phones: after the run's card, two across, scrolling with the page; no big board over them. */
+@media (max-width: 1000px) {
+  .sprint-results .rp-under-board {
+    margin-top: -12px;
+    padding-top: 0;
+  }
+
+  .sr-puzzles {
+    height: auto;
+    padding: 8px 0;
+  }
+
+  .sr-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    overflow: visible;
+  }
 }
 
 /* The last twenty under the board, in up to two rows: the rating change in the board's blue for a solve and red for a

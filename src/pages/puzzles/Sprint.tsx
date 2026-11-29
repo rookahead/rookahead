@@ -4,24 +4,22 @@ import { Board } from '../../components/Board'
 import { CoachFace } from '../../components/CoachFace'
 import { NavIcon } from '../../components/NavIcons'
 import { PuzzleIcon } from '../../components/PuzzleIcons'
+import { NavItemIcon } from '../../components/Sidebar'
 import { TypedLine } from '../../components/TypedLine'
 import { Gear } from '../../components/UserCard'
 import { useMediaQuery } from '../../hooks/useMediaQuery'
+import { KNIGHT } from '../../lib/nav'
+import { canPlayOut, playItOut } from '../../lib/practice'
 import { nextRatedLine, nextThemeLine } from '../../lib/puzzleData'
-import { parsePuzzleLine, playerColor, puzzleGoal, sprintRating, SPRINT_MODES, SPRINT_STRIKES, themeName, type Puzzle, type SprintMode } from '../../lib/puzzles'
+import { parsePuzzleLine, playerColor, puzzleGoal, solvedLine, sprintRating, SPRINT_MODES, SPRINT_STRIKES, themeName, type Puzzle, type SprintMode } from '../../lib/puzzles'
 import { sprintRunTypes, THEME_GROUPS, THEME_KEYS, THEME_ORDER, type SprintEach } from '../../lib/puzzleThemes'
 import { recordSprint } from '../../lib/puzzleStore'
 import type { Settings } from '../../lib/settings'
 import { playSound } from '../../lib/sound'
 import { logUse } from '../../lib/usage'
 import { HEART } from './Daily'
-import { EmptyBoard, CoachHintSwitch, lastMoveOf, PuzzleLayout, SettingsMenu, sideName, usePresence, usePuzzleSolve, useStepKeys, type SolveTiming, type ViewProps } from './shared'
-
-interface RunEntry {
-  id: string
-  rating: number
-  solved: boolean
-}
+import { analysePuzzle, CassieFace, CoachHintSwitch, EmptyBoard, lastMoveOf, PuzzleLayout, SettingsMenu, sideName, usePresence, usePuzzleSolve, useStepKeys, type SolveTiming, type ViewProps } from './shared'
+import { RunPuzzles, RunStats, secondsText, type RunEntry, type Shown } from './SprintResults'
 
 interface Finished {
   mode: SprintMode
@@ -96,6 +94,33 @@ function saveRun(run: SavedRun | null) {
   }
 }
 
+/** A run's results, kept while one of its puzzles is open in Analysis or played out: coming back finds them again. */
+const RESULTS_KEY = 'rookahead.sprintResults.v1'
+
+interface SavedResults {
+  finished: Finished
+  open: number | null
+  shown: Shown
+}
+
+function loadResults(): SavedResults | null {
+  try {
+    const r = JSON.parse(sessionStorage.getItem(RESULTS_KEY) ?? 'null') as SavedResults | null
+    return r?.finished && r.finished.mode in SPRINT_MODES && Array.isArray(r.finished.history) ? r : null
+  } catch {
+    return null
+  }
+}
+
+function saveResults(r: SavedResults | null) {
+  try {
+    if (r) sessionStorage.setItem(RESULTS_KEY, JSON.stringify(r))
+    else sessionStorage.removeItem(RESULTS_KEY)
+  } catch {
+    // Storage blocked: coming back starts from the modes.
+  }
+}
+
 /** The kinds of puzzle picked, kept for the next visit (v1 held one). */
 const TYPE_KEY = 'rookahead.sprintType.v1'
 const TYPES_KEY = 'rookahead.sprintTypes.v2'
@@ -158,10 +183,12 @@ function formatClock(ms: number) {
 const noStep = () => {}
 
 /** Puzzle Sprint: as many puzzles as you can, getting harder, until the clock or three mistakes stop you. */
-export function SprintView({ progress, update, settings, headerSlot }: ViewProps) {
-  // A run left going carries on where it was.
+export function SprintView({ progress, update, settings, headerSlot, onOpenAnalysis }: ViewProps) {
+  // A run left going carries on where it was; results left for one of their puzzles come back (once).
   const [saved] = useState(loadRun)
-  const [mode, setMode] = useState<SprintMode>(saved?.mode ?? '3min')
+  const [back] = useState(() => (saved ? null : loadResults()))
+  useEffect(() => saveResults(null), [])
+  const [mode, setMode] = useState<SprintMode>(saved?.mode ?? back?.finished.mode ?? '3min')
   // The kinds of puzzle picked (none is every kind: forks only, forks and pins), and what each run does with them.
   const [types, setTypes] = useState(loadTypes)
   const [each, setEach] = useState(loadEach)
@@ -169,8 +196,13 @@ export function SprintView({ progress, update, settings, headerSlot }: ViewProps
     saved && { mode: saved.mode, themes: saved.themes ?? [], key: 0, resume: saved },
   )
   // The one type the last run played, for the next one after it.
-  const last = useRef<string | null>(saved?.themes?.length === 1 ? saved.themes[0] : null)
-  const [finished, setFinished] = useState<Finished | null>(null)
+  const lastThemes = saved?.themes ?? back?.finished.themes
+  const last = useRef<string | null>(lastThemes?.length === 1 ? lastThemes[0] : null)
+  const [finished, setFinished] = useState<Finished | null>(back?.finished ?? null)
+  // The results: the puzzle open on the big board (its place in the run), the one last looked at, all or only misses.
+  const [open, setOpen] = useState<number | null>(back?.open ?? null)
+  const [from, setFrom] = useState<number | null>(back?.open ?? null)
+  const [shown, setShown] = useState<Shown>(back?.shown ?? 'all')
   const progressRef = useRef(progress)
   useEffect(() => {
     progressRef.current = progress
@@ -192,6 +224,9 @@ export function SprintView({ progress, update, settings, headerSlot }: ViewProps
       update(() => next)
       if (newBest) playSound('end', settings.soundVolume)
       setRunning(null)
+      setOpen(null)
+      setFrom(null)
+      setShown('all')
       setFinished({ mode: m, themes: t, history, newBest, best: next.sprintBest[m] ?? 0, next: sprintRunTypes(types, each, last.current) })
     },
     [update, settings.soundVolume, types, each],
@@ -234,8 +269,34 @@ export function SprintView({ progress, update, settings, headerSlot }: ViewProps
   const modes = <ModeRows mode={mode} best={progress.sprintBest} onPick={setMode} />
 
   if (finished) {
+    const entry = open === null ? undefined : finished.history[open]
+    const puzzle = entry?.line ? parsePuzzleLine(entry.line) : null
+    const openPuzzle = (i: number) => {
+      setOpen(i)
+      setFrom(i)
+      window.scrollTo(0, 0)
+    }
+    if (entry && puzzle)
+      return (
+        <SprintReview
+          key={open}
+          entry={entry}
+          puzzle={puzzle}
+          settings={settings}
+          coachHint={progress.prefs.coachHint}
+          headerSlot={headerSlot}
+          menu={menu}
+          pills={<SprintPills history={finished.history} open={open} onOpen={openPuzzle} />}
+          onBack={() => setOpen(null)}
+          onLeave={() => saveResults({ finished, open, shown })}
+          onOpenAnalysis={onOpenAnalysis}
+        />
+      )
     const score = finished.history.filter((e) => e.solved).length
-    const top = Math.max(0, ...finished.history.filter((e) => e.solved).map((e) => e.rating))
+    // None to show: nothing played, or a run begun before its puzzles were kept.
+    const puzzles = finished.history.some((e) => e.line) && (
+      <RunPuzzles history={finished.history} shown={shown} onShown={setShown} from={from} settings={settings} onOpen={openPuzzle} />
+    )
     const say: { tone: string; label: string; line: string } = finished.newBest
       ? { tone: 'good', label: 'New best', line: `${score} solved, your best yet.` }
       : score
@@ -247,6 +308,7 @@ export function SprintView({ progress, update, settings, headerSlot }: ViewProps
         settings={settings}
         headerSlot={headerSlot}
         board={<EmptyBoard settings={settings} />}
+        puzzles={puzzles}
         turn={say.label}
         tone={say.tone}
         line={say.line}
@@ -264,16 +326,17 @@ export function SprintView({ progress, update, settings, headerSlot }: ViewProps
               <span>
                 {SPRINT_MODES[finished.mode].label} · {finished.themes.length ? typesLabel(finished.themes, ' + ') : 'All types'}
               </span>
-              {top > 0 && (
+              {!finished.themes.length && finished.best > 0 && (
                 <span>
-                  Hardest solved <b>{num(top)}</b>
+                  Best <b>{finished.best}</b>
                 </span>
               )}
             </div>
+            <RunStats history={finished.history} />
           </section>
         }
         modes={modes}
-        pills={<SprintPills history={finished.history} />}
+        pills={!puzzles && <SprintPills history={finished.history} />}
         menu={menu}
       />
     )
@@ -300,10 +363,11 @@ const num = (n: number) => n.toLocaleString('en-US')
  * Sprint's page, as Rated's: the coach over the board (whose move it is, or what's on, over its line); beside the
  * board no panel: the settings button level with the coach (`menu`, between runs), the pill level with the board's
  * top, then the run's card and the modes, each a card of its own; `pills` under the board. Phones: the settings button
- * in the page bar, the cards and the pills under the board, the pill at the foot.
+ * in the page bar, the cards and the pills under the board, the pill at the foot. `puzzles` (the results) takes the
+ * big board's place; on phones it comes after the run's card.
  */
-function SprintPage(props: { settings: Settings; headerSlot?: HTMLElement | null; board: ReactNode; turn: string; tone?: string; line: string; happy?: boolean; moodKey: string; go: ReactNode; card?: ReactNode; modes?: ReactNode; pills?: ReactNode; menu?: ReactNode }) {
-  const { headerSlot, board, turn, tone = '', line, happy = false, moodKey, go, card, modes, pills, menu } = props
+function SprintPage(props: { settings: Settings; headerSlot?: HTMLElement | null; board: ReactNode; puzzles?: ReactNode; turn: string; tone?: string; line: string; happy?: boolean; moodKey: string; go: ReactNode; card?: ReactNode; modes?: ReactNode; pills?: ReactNode; menu?: ReactNode }) {
+  const { headerSlot, board, puzzles, turn, tone = '', line, happy = false, moodKey, go, card, modes, pills, menu } = props
   const phone = useMediaQuery('(max-width: 1000px)')
   const [open, setOpen] = useState(false)
   const close = useCallback(() => setOpen(false), [])
@@ -322,7 +386,7 @@ function SprintPage(props: { settings: Settings; headerSlot?: HTMLElement | null
   )
   return (
     <PuzzleLayout
-      className="puzzle-rated puzzle-sprint"
+      className={`puzzle-rated puzzle-sprint ${puzzles ? 'sprint-results' : ''}`}
       head={null}
       bare
       above={
@@ -341,13 +405,14 @@ function SprintPage(props: { settings: Settings; headerSlot?: HTMLElement | null
         </header>
       }
       below={!phone && pills}
-      board={board}
+      board={puzzles ? !phone && puzzles : board}
     >
       {phone ? (
         <>
           {headerSlot && gear && createPortal(gear, headerSlot)}
           <div className="rp-under-board">
             {card}
+            {puzzles}
             {modes}
             {pills}
           </div>
@@ -365,10 +430,14 @@ function SprintPage(props: { settings: Settings; headerSlot?: HTMLElement | null
   )
 }
 
-/** Rated's pill: Start sprint and Play again in the main blue at the row's right end (`next`); End run plain at its left. */
-function GoPill({ next = false, label, onClick }: { next?: boolean; label: string; onClick: () => void }) {
+/**
+ * Rated's pill: Start sprint, Play again and Results in the main blue at the row's right end (`next`), with round
+ * buttons at its left (`acts`); End run plain at the left.
+ */
+function GoPill({ next = false, label, acts, onClick }: { next?: boolean; label: string; acts?: ReactNode; onClick: () => void }) {
   return (
     <div className="rp-go">
+      {acts && <span className="rp-go-acts">{acts}</span>}
       <button className={`rp-morph ${next ? 'next' : ''}`} onClick={onClick} aria-label={label}>
         <span className="rp-morph-from" aria-hidden>
           {next ? null : label}
@@ -546,17 +615,30 @@ function TypesMenu({ anchor, types, onChange, onClose }: { anchor: HTMLElement; 
 /**
  * Each puzzle of the run under the board, as Rated's last twenty: its rating, in the main blue for a solve and red for a
  * miss; the one on the board waits as an empty pill (`playing`). Each opens its puzzle on Lichess in a new tab, during
- * the run too (the clock keeps running).
+ * the run too (the clock keeps running); from the results it opens on the board (`onOpen`), where the `open` one is
+ * ringed. Beside the panel there's room for two rows: a longer run's scroll, kept at the open pill or the newest.
  */
-function SprintPills({ history, playing = false }: { history: RunEntry[]; playing?: boolean }) {
+function SprintPills({ history, playing = false, open = null, onOpen }: { history: RunEntry[]; playing?: boolean; open?: number | null; onOpen?: (index: number) => void }) {
+  const list = useRef<HTMLOListElement>(null)
+  useEffect(() => {
+    const el = list.current
+    const pill = el?.children[open ?? el.children.length - 1] as HTMLElement | undefined
+    if (el && pill) el.scrollTop = pill.offsetTop - (el.clientHeight - pill.offsetHeight) / 2
+  }, [history.length, open])
   if (!history.length && !playing) return null
   return (
-    <ol className="rp-recent sp-pills" aria-label="This run">
+    <ol ref={list} className="rp-recent sp-pills" aria-label="This run">
       {history.map((e, i) => (
-        <li key={i} className={e.solved ? 'won' : 'lost'}>
-          <a href={`https://lichess.org/training/${e.id}`} target="_blank" rel="noreferrer" title={`${e.solved ? 'Solved' : 'Missed'} · Puzzle ${e.id} on Lichess`}>
-            {e.rating}
-          </a>
+        <li key={i} className={`${e.solved ? 'won' : 'lost'} ${open === i ? 'open' : ''}`}>
+          {onOpen && e.line ? (
+            <button onClick={() => onOpen(i)} aria-current={open === i || undefined} title={`${e.solved ? 'Solved' : 'Missed'} · Open this puzzle`}>
+              {e.rating}
+            </button>
+          ) : (
+            <a href={`https://lichess.org/training/${e.id}`} target="_blank" rel="noreferrer" title={`${e.solved ? 'Solved' : 'Missed'} · Puzzle ${e.id} on Lichess`}>
+              {e.rating}
+            </a>
+          )}
         </li>
       ))}
       {playing && <li className="now" aria-label="This puzzle" />}
@@ -693,9 +775,9 @@ function SprintRun(props: { mode: SprintMode; themes: string[]; resume?: SavedRu
     return () => clearInterval(id)
   }, [endsAt, finish])
 
-  const done = (solved: boolean) => {
-    if (!puzzle || ended.current) return
-    const h = [...historyRef.current, { id: puzzle.id, rating: puzzle.rating, solved }]
+  const done = (solved: boolean, ms: number) => {
+    if (!puzzle || !line || ended.current) return
+    const h = [...historyRef.current, { id: puzzle.id, rating: puzzle.rating, solved, line, ms }]
     historyRef.current = h
     setHistory(h)
     if (h.filter((e) => !e.solved).length >= SPRINT_STRIKES) return finish(h)
@@ -733,13 +815,20 @@ interface SprintPuzzleProps {
   card: ReactNode
   go: ReactNode
   pills: ReactNode
-  onDone: (solved: boolean) => void
+  /** Solved or not, and how long it took, ms. */
+  onDone: (solved: boolean, ms: number) => void
 }
 
 function SprintPuzzle({ puzzle, settings, coachHint, card, go, pills, onDone }: SprintPuzzleProps) {
   const color = playerColor(puzzle)
   const s = usePuzzleSolve(puzzle, settings.soundVolume, QUICK)
   const [result, setResult] = useState<boolean | null>(null)
+  // When the puzzle came up, and how long you took over it.
+  const since = useRef(0)
+  const took = useRef(0)
+  useEffect(() => {
+    since.current = Date.now()
+  }, [puzzle.id])
   const [flipped, setFlipped] = useState(false)
   const [puzzleId, setPuzzleId] = useState(puzzle.id)
   if (puzzleId !== puzzle.id) {
@@ -758,13 +847,14 @@ function SprintPuzzle({ puzzle, settings, coachHint, card, go, pills, onDone }: 
   // A short beat to see the last move (or the wrong one), then the next puzzle.
   useEffect(() => {
     if (result === null) return
-    const t = setTimeout(() => onDoneRef.current(result), result ? 300 : QUICK.wrong)
+    const t = setTimeout(() => onDoneRef.current(result, took.current), result ? 300 : QUICK.wrong)
     return () => clearTimeout(t)
   }, [result])
 
   const onMove = (move: { from: string; to: string; promotion?: string }) => {
     if (result !== null) return
     const r = s.play(move.from + move.to + (move.promotion ?? ''))
+    if (r === 'wrong' || r === 'solved') took.current = Date.now() - since.current
     if (r === 'wrong') {
       playSound('fail', settings.soundVolume)
       setResult(false)
@@ -811,6 +901,115 @@ function SprintPuzzle({ puzzle, settings, coachHint, card, go, pills, onDone }: 
       go={go}
       card={card}
       pills={pills}
+    />
+  )
+}
+
+/**
+ * A puzzle of a finished run, open on the big board to try again: it counts for nothing, and a wrong move goes back.
+ * Analyse opens it with its solution. `onLeave`: just before another page opens, to keep the results for coming back.
+ */
+function SprintReview(props: { entry: RunEntry; puzzle: Puzzle; settings: Settings; coachHint: boolean; headerSlot?: HTMLElement | null; menu: ReactNode; pills: ReactNode; onBack: () => void; onLeave: () => void; onOpenAnalysis: () => void }) {
+  const { entry, puzzle, settings, coachHint, headerSlot, menu, pills, onBack, onLeave, onOpenAnalysis } = props
+  const color = playerColor(puzzle)
+  const s = usePuzzleSolve(puzzle, settings.soundVolume)
+  const [flipped, setFlipped] = useState(false)
+  const flip = useCallback(() => setFlipped((f) => !f), [])
+  useStepKeys(s.step, flip)
+  const orientation = flipped ? (color === 'white' ? 'black' : 'white') : color
+
+  const onMove = (move: { from: string; to: string; promotion?: string }) => {
+    const r = s.play(move.from + move.to + (move.promotion ?? ''))
+    if (r === 'wrong') playSound('fail', settings.soundVolume)
+    else if (r === 'solved') playSound('success', settings.soundVolume)
+  }
+
+  const say: { tone: string; label: string; line: string } = s.solve.solved
+    ? { tone: 'good', label: 'Solved', line: solvedLine(puzzle) }
+    : s.wrong || s.lastResult === 'wrong'
+      ? { tone: 'bad', label: 'Not that one', line: 'Try again.' }
+      : s.lastResult === 'correct' && !s.viewing
+        ? { tone: 'good', label: 'Best move', line: 'Keep going.' }
+        : { tone: '', label: `${sideName(color)} to move`, line: puzzleGoal(puzzle, coachHint) }
+
+  const acts = (
+    <>
+      <button
+        className="icon-btn rp-round rp-knight"
+        onClick={() => {
+          onLeave()
+          analysePuzzle(puzzle, puzzle.moves, onOpenAnalysis)
+        }}
+        aria-label="Analyse"
+        title="Analyse, with the solution"
+      >
+        <NavItemIcon item={KNIGHT} />
+      </button>
+      {canPlayOut(s.node.fen) && (
+        <button
+          className="icon-btn rp-round"
+          onClick={() => {
+            onLeave()
+            playItOut(s.node.fen, orientation)
+          }}
+          aria-label="Play it out"
+          title="Play this position on against the computer"
+        >
+          <CassieFace />
+        </button>
+      )}
+    </>
+  )
+
+  return (
+    <SprintPage
+      settings={settings}
+      headerSlot={headerSlot}
+      board={
+        <Board
+          key={puzzle.id}
+          fen={s.node.fen}
+          orientation={orientation}
+          lastMove={lastMoveOf(s.node)}
+          shapes={[]}
+          theme={settings.boardTheme}
+          coordinates={settings.coordinates}
+          onMove={onMove}
+          locked={s.over || s.viewing || Boolean(s.wrong) || (!settings.premoves && !s.yourTurn)}
+          premove={settings.premoves ? color : undefined}
+          mark={s.mark}
+        />
+      }
+      turn={say.label}
+      tone={say.tone}
+      line={say.line}
+      happy={s.solve.solved}
+      moodKey={`sprint-review:${puzzle.id}`}
+      go={<GoPill next label="Results" acts={acts} onClick={onBack} />}
+      card={
+        <section className="rp-score sp-card" aria-label="This puzzle">
+          <div className="rp-score-top">
+            <strong className="puzzle-num">{num(puzzle.rating)}</strong>
+            <span className="sp-unit">puzzle rating</span>
+          </div>
+          <div className="sp-meta">
+            <span>
+              {entry.solved ? 'Solved' : 'Missed'} in the run
+              {entry.ms !== undefined && (
+                <>
+                  {' · '}
+                  <b>{secondsText(entry.ms)}</b>
+                </>
+              )}
+            </span>
+            <a className="sr-link" href={`https://lichess.org/training/${puzzle.id}`} target="_blank" rel="noreferrer">
+              Puzzle {puzzle.id} on Lichess ↗
+            </a>
+          </div>
+        </section>
+      }
+      pills={pills}
+      menu={menu}
     />
   )
 }

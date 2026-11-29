@@ -439,9 +439,15 @@ types, Each run and Coach hint are in the settings button's menu. During a run: 
 card shows puzzles solved with the clock big at its right (none in Survival), Daily's hearts (three; a miss costs one,
 "Last heart" at the end), the time as a bar in the main blue (red under 20 seconds), and the puzzle's number and rating
 with your best. Under the board each puzzle of the run is a pill with its rating, white on the main blue for a solve and
-red for a miss, and opens its puzzle on Lichess in a new tab, during the run too; the one on the board waits as the lilac pill. Once it's over: "New best" or "Run over" from the coach,
-Play again (or Next: a type) in the pill, the card with puzzles solved (a New best chip), the mode and types, the hardest
-solved, then the mode cards again.
+red for a miss, and opens its puzzle on Lichess in a new tab, during the run too; the one on the board waits as the lilac pill. On desktop two rows show and a longer run scrolls in them, kept at the newest (or the open one). Once it's over: "New best" or "Run over" from the coach,
+Play again (or Next: a type) in the pill, the card with puzzles solved (a New best chip), the mode and types, your best
+and, under a line, six numbers (played, solved %, best in a row, time, per puzzle, hardest solved), then the mode cards
+again. The run's puzzles take the big board's place: "Puzzles played" with All / Missed at the right, then small boards four
+across, scrolling in the board's height, each with its rating as a pill (main blue or red) and your time; pointed at, a
+board is ringed inside. One opens on the big board to try again (it doesn't count), with the pills under it (the open one
+ringed), Results in the pill with Analyse (solution included) and Play it out at its left, and a card with its rating,
+how it went, your time and its Lichess link. Coming back from Analyse or Play it out finds the results as they were.
+Phones: no big board over the results; the puzzles come after the card, two across, then the modes.
 
 **Fix your mistakes page**: the Rated page's layout (no settings button). Your move plays first with its verdict on
 the board; Why? (outlined) sits at the row's left and Find a better move in the main blue at its right end. Why? plays

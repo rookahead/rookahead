@@ -25,12 +25,10 @@ import { THEME_KEYS } from '../lib/puzzleThemes'
 import { dayDate, dayNumber, DIFFICULTY, localDayNumber, parsePuzzleLine, playerColor, puzzleGoal, solvedLine, themeLabels, themeName, type Difficulty, type Puzzle } from '../lib/puzzles'
 import { DAILY_HEARTS, dailyDone, dailyMiss, loadProgress, recordDay, recordRated, saveProgress, startRated, type PuzzleProgress } from '../lib/puzzleStore'
 import { isPuzzleHub, navigate, puzzleTab, puzzleTheme, usePathname, type PuzzleTab } from '../lib/router'
-import { writeSession } from '../lib/session'
 import type { Settings } from '../lib/settings'
 import { playSound } from '../lib/sound'
 import { useStoreVersion } from '../lib/syncBus'
 import { logUse } from '../lib/usage'
-import { addLine, createTree, mainlineToPgn, ROOT_ID } from '../lib/tree'
 import { BoardPath } from './puzzles/BoardPath'
 import { DailyScore } from './puzzles/Daily'
 import { PuzzleHub } from './puzzles/Hub'
@@ -38,7 +36,7 @@ import { RatedScore, RecentResults } from './puzzles/Rated'
 import { PuzzleStart } from './puzzles/Start'
 import { ThemesView } from './puzzles/Themes'
 import { MistakesView } from './puzzles/Mistakes'
-import { CassieFace, clockFace, EmptyBoard, CoachHintSwitch, lastMoveOf, PuzzleCoach, PuzzleLayout, SettingsMenu, sideName, usePresence, usePuzzleSolve, useStepKeys, type Tone, type Update, type ViewProps } from './puzzles/shared'
+import { analysePuzzle, CassieFace, clockFace, EmptyBoard, CoachHintSwitch, lastMoveOf, PuzzleCoach, PuzzleLayout, SettingsMenu, sideName, usePresence, usePuzzleSolve, useStepKeys, type Tone, type Update, type ViewProps } from './puzzles/shared'
 import { SprintView } from './puzzles/Sprint'
 
 interface Props {
@@ -129,21 +127,6 @@ function PanelHead({ tab, theme }: { tab: PuzzleTab; theme: string | null }) {
       <div className="panel-top-side end" />
     </div>
   )
-}
-
-/** Opens a puzzle in Analysis: its start position with the moves played so far. */
-function analysePuzzle(puzzle: Puzzle, played: string[], onOpenAnalysis: () => void) {
-  const { tree } = addLine(createTree(puzzle.fen), ROOT_ID, played)
-  // The side you played is "You"; the board faces it.
-  const you = playerColor(puzzle)
-  const pgn = mainlineToPgn(tree, {
-    Event: 'Lichess puzzle',
-    Site: `https://lichess.org/training/${puzzle.id}`,
-    White: you === 'white' ? 'You (White)' : 'White',
-    Black: you === 'black' ? 'You (Black)' : 'Black',
-  })
-  writeSession({ pgn, orientation: you, currentPly: Math.min(1, played.length), evals: {} })
-  onOpenAnalysis()
 }
 
 const signed = (n: number) => (n >= 0 ? `+${n}` : `−${-n}`)
