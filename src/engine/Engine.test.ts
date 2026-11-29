@@ -73,6 +73,24 @@ describe('StockfishEngine', () => {
     expect(FakeWorker.last.received).toContain('setoption name UCI_ShowWDL value true')
   })
 
+  it('starts on one thread and adds the rest with a search, never taking them away before one has run', async () => {
+    vi.stubGlobal('crossOriginIsolated', true)
+    const engine = new StockfishEngine('lite', { threads: 8 })
+    await engine.ready
+    const threads = () => FakeWorker.last.received.filter((c) => c.includes('Threads') || c.startsWith('go'))
+    expect(engine.status.threads).toBe(8)
+    // Grading a move comes first on the Analysis board: dropping from 8 threads here froze the real engine.
+    const graded = engine.analyze({ fen: START, multiPv: 1, depth: 10, threads: 1 })
+    await flush()
+    expect(threads()).toEqual(['setoption name Threads value 1', 'go depth 10'])
+    FakeWorker.last.finish('e2e4')
+    await graded
+    void engine.analyze({ fen: START, multiPv: 1, depth: 20 })
+    await flush()
+    expect(threads().slice(2)).toEqual(['setoption name Threads value 8', 'go depth 20'])
+    engine.terminate()
+  })
+
   it('streams lines and converts scores to White POV', async () => {
     const engine = new StockfishEngine('full')
     await engine.ready

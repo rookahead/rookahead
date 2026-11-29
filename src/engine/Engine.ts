@@ -247,13 +247,15 @@ export class StockfishEngine {
   }
 
   private async init() {
-    const { threads } = this.status
-    this.activeThreads = threads
+    // One thread to start with; startNext adds the rest with the first search that wants them. Started on all of
+    // them, the engine froze for good if its first search took them away again (grading a move uses one) before
+    // their workers had loaded over the network. Once a search has run on them, going back to one is fine.
+    this.activeThreads = 1
     // The worker can stream download progress of its ~100MB network file.
     this.send('setoption name CanOutputEngineDownloadProgress')
     this.send('uci')
     await this.waitFor((l) => l === 'uciok')
-    this.send(`setoption name Threads value ${threads}`)
+    this.send('setoption name Threads value 1')
     this.send(`setoption name Hash value ${this.hashMb}`)
     this.activeHashMb = this.hashMb
     this.activeLimit = false
