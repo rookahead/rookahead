@@ -101,8 +101,8 @@ const SOLID = {
       <path d="M9 18.4h6v.9A2.7 2.7 0 0 1 12.3 22h-.6A2.7 2.7 0 0 1 9 19.3z" />
     </>
   ),
-  out: <path className="thick" d="M3.3 20.7 20.7 3.3M7 3.3h13.7V17" />,
-  close: <path className="thick" d="M3.3 3.3 20.7 20.7M20.7 3.3 3.3 20.7" />,
+  out: <path className="thick" style={{ strokeWidth: 3.2 }} d="M3.6 20.4 20.4 3.6M7.6 3.6h12.8v12.8" />,
+  close: <path className="thick" style={{ strokeWidth: 3.2 }} d="M3.6 3.6 20.4 20.4M20.4 3.6 3.6 20.4" />,
   // From Phosphor Icons (MIT), on its 256 grid: a handshake, a flag, a raised hand, four arrows out and in.
   draw: <path d="M254.3,107.91,228.78,56.85a16,16,0,0,0-21.47-7.15L182.44,62.13,130.05,48.27a8.14,8.14,0,0,0-4.1,0L73.56,62.13,48.69,49.7a16,16,0,0,0-21.47,7.15L1.7,107.9a16,16,0,0,0,7.15,21.47l27,13.51,55.49,39.63a8.06,8.06,0,0,0,2.71,1.25l64,16a8,8,0,0,0,7.6-2.1l40-40,15.08-15.08,26.42-13.21a16,16,0,0,0,7.15-21.46Zm-54.89,33.37L165,113.72a8,8,0,0,0-10.68.61C136.51,132.27,116.66,130,104,122L147.24,80h31.81l27.21,54.41Zm-41.87,41.86L99.42,168.61l-49.2-35.14,28-56L128,64.28l9.8,2.59-45,43.68-.08.09a16,16,0,0,0,2.72,24.81c20.56,13.13,45.37,11,64.91-5L188,152.66Zm-25.72,34.8a8,8,0,0,1-7.75,6.06,8.13,8.13,0,0,1-1.95-.24L80.41,213.33a7.89,7.89,0,0,1-2.71-1.25L51.35,193.26a8,8,0,0,1,9.3-13l25.11,17.94L126,208.24A8,8,0,0,1,131.82,217.94Z" />,
   resign: <path d="M239.22,59.44l-45.63,95.82a3.54,3.54,0,0,1-.16.34l-34.21,71.84a8,8,0,1,1-14.44-6.88L173.62,160H40a8,8,0,0,1-5.66-13.66L76.69,104,34.34,61.66A8,8,0,0,1,40,48H232a8,8,0,0,1,7.22,11.44Z" />,
@@ -111,22 +111,24 @@ const SOLID = {
   unfocus: <path d="M144,104V64a8,8,0,0,1,13.66-5.66L172,72.69l30.34-30.35a8,8,0,0,1,11.32,11.32L183.31,84l14.35,14.34A8,8,0,0,1,192,112H152A8,8,0,0,1,144,104Zm-40,40H64a8,8,0,0,0-5.66,13.66L72.69,172,42.34,202.34a8,8,0,0,0,11.32,11.32L84,183.31l14.34,14.35A8,8,0,0,0,112,192V152A8,8,0,0,0,104,144Zm3.06-87.39a8,8,0,0,0-8.72,1.73L84,72.69,53.66,42.34A8,8,0,0,0,42.34,53.66L72.69,84,58.34,98.34A8,8,0,0,0,64,112h40a8,8,0,0,0,8-8V64A8,8,0,0,0,107.06,56.61ZM183.31,172l14.35-14.34A8,8,0,0,0,192,144H152a8,8,0,0,0-8,8v40a8,8,0,0,0,13.66,5.66L172,183.31l30.34,30.35a8,8,0,0,0,11.32-11.32Z" />,
 }
 
-// Each drawing's own square, just as wide as its longer side, so they all come out the same size and centred. The
-// new board's is moved up and left: its corner and its plus then end just as far from the round button's edge.
+// Each drawing's square, 20px on a round button, with the room round the drawing that makes them all look the same
+// size. The same width isn't enough: an arrow into the corners looks far bigger than a handshake as wide. How big
+// one looks is a disc's width for its shape (0.45), its reach (0.4) and its ink (0.15), multiplied together; each comes to
+// 16, or 18.5px on its longer side if that's smaller. They're centred by their reach, mostly.
 const SOLID_BOX: Record<keyof typeof SOLID, string> = {
-  share: '2.8 2.35 18.5 18.5',
-  newBoard: '1.9 1.9 20.3 20.3',
-  load: '2.5 2.4 19.2 19.2',
-  flip: '1.6 1.6 20.8 20.8',
-  takeback: '2.45 3.25 18.1 18.1',
-  hint: '2 2 20 20',
-  out: '2 2 20 20',
-  close: '2 2 20 20',
-  draw: '0.19 -12.6 255.55 255.55',
-  resign: '31.64 9.42 208.19 208.19',
-  abort: '12.27 15.06 223.97 223.97',
-  focus: '39.95 40.44 175.63 175.63',
-  unfocus: '40 40 176 176',
+  share: '2.1 1.65 19.9 19.9',
+  newBoard: '-1.01 -1.01 26.12 26.12',
+  load: '0.04 -0.06 24.13 24.13',
+  flip: '0.64 0.64 22.73 22.73',
+  takeback: '1.07 1.87 20.86 20.86',
+  hint: '1.24 1.24 21.53 21.53',
+  out: '-1.36 -1.36 26.72 26.72',
+  close: '-1.94 -1.94 27.89 27.89',
+  draw: '-9.5 -22.3 274.9 274.9',
+  resign: '10.9 -11.3 249.7 249.7',
+  abort: '-5 -2.2 258.4 258.4',
+  focus: '2.2 2.7 251.2 251.2',
+  unfocus: '3.7 3.7 248.5 248.5',
 }
 
 export function SolidIcon({ name }: { name: keyof typeof SOLID }) {

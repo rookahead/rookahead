@@ -3200,25 +3200,25 @@ button.side-menu-item {
   color: var(--text);
 }
 
-/* Every icon is 20px on its longer side; the nut, Cassie and Back have room round them in their own squares. */
+/* Every icon looks the same size (NavIcons.tsx, SOLID_BOX); the nut, Cassie, Back and the knight, drawn elsewhere, are sized here. */
 .an .rp-round svg {
   width: 20px;
   height: 20px;
 }
 
 .an .an-nut svg {
-  width: 26.6px;
-  height: 26.6px;
+  width: 22.1px;
+  height: 22.1px;
 }
 
 .an .an-back svg {
-  width: 30px;
-  height: 30px;
+  width: 27.6px;
+  height: 27.6px;
 }
 
 .an .an-cassie svg {
-  width: 23px;
-  height: 23px;
+  width: 15.4px;
+  height: 15.4px;
   fill: currentColor;
   stroke: none;
 }
@@ -3462,11 +3462,11 @@ button.side-menu-item {
   white-space: nowrap;
 }
 
-/* The knight fills less of its square, off to one side: drawn bigger and moved back, it's 20px and centred too. */
+/* The knight fills less of its square, off to one side: drawn bigger and moved back, it's as big as the rest, and centred. */
 .an .rp-knight svg {
-  width: 25.6px;
-  height: 25.6px;
-  translate: -0.7px -0.8px;
+  width: 21.3px;
+  height: 21.3px;
+  translate: -0.6px -0.7px;
 }
 
 /* The one thing to do, level with the board's top: the puzzle pages' Next puzzle (.rp-morph.next). */
@@ -4477,8 +4477,8 @@ button.side-menu-item {
 }
 
 .options-actions svg {
-  width: 19px;
-  height: 19px;
+  width: 24px;
+  height: 24px;
 }
 
 /* The review's way through: back on the left, Analyse on the right. */
