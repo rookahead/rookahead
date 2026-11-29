@@ -2120,6 +2120,18 @@ button.side-menu-item {
   background: radial-gradient(circle at center, #f6a79d 0%, #ee6e66 55%, #e0383e 100%);
 }
 
+/* A puzzle solved with mate: the king's square and the ones it can't go to, one plain red. */
+.board cg-board square.mated {
+  background: #e0383e;
+  animation: fade-in 0.2s ease-out var(--slide-ms) backwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .board cg-board square.mated {
+    animation: none;
+  }
+}
+
 /* Chessground fades every arrow to 60%; the per-arrow opacity is enough. */
 .board .cg-wrap .cg-shapes {
   opacity: 0.88;
@@ -12778,6 +12790,14 @@ button.user-avatar.guest:hover {
 
 .rp-menu .pref-row {
   min-height: 42px;
+}
+
+.rp-menu .pref-row.off {
+  opacity: 0.45;
+}
+
+.rp-menu .pref-row.off input {
+  cursor: default;
 }
 
 .rp-menu .pref-select {

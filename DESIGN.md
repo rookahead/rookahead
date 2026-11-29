@@ -478,6 +478,9 @@ Nothing moves when a page arrives: the first frame is the final frame. Everythin
 - Card art moves with a spring (cubic-bezier(.34,1.56,.64,1), about 500ms): a piece makes its move, a board tips,
   the coach stands up straight.
 - Numbers and bars may grow into place on hover, never on load.
+- Solving a Rated or Daily puzzle moves one piece: it rocks on its foot, growing 8% as it leans (1.5s). On mate the
+  king falls instead, away from the mating piece, and the squares it can't go to turn one flat red (#e0383e). Never in
+  Sprint or when the next puzzle comes by itself; Piece animations in the puzzle settings turns it off.
 - With reduced motion, all of it is instant.
 
 ## Do's and Don'ts

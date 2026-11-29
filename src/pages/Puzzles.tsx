@@ -36,7 +36,7 @@ import { RatedScore, RecentResults } from './puzzles/Rated'
 import { PuzzleStart } from './puzzles/Start'
 import { ThemesView } from './puzzles/Themes'
 import { MistakesView } from './puzzles/Mistakes'
-import { analysePuzzle, CassieFace, clockFace, EmptyBoard, CoachHintSwitch, lastMoveOf, PuzzleCoach, PuzzleLayout, SettingsMenu, sideName, usePresence, usePuzzleSolve, useStepKeys, type Tone, type Update, type ViewProps } from './puzzles/shared'
+import { analysePuzzle, AnimationsSwitch, CassieFace, clockFace, EmptyBoard, CoachHintSwitch, lastMoveOf, PuzzleCoach, PuzzleLayout, SettingsMenu, sideName, usePresence, usePuzzleSolve, useStepKeys, type Tone, type Update, type ViewProps } from './puzzles/shared'
 import { SprintView } from './puzzles/Sprint'
 
 interface Props {
@@ -253,6 +253,7 @@ function RatedView({ progress, update, settings, head, headerSlot, onOpenAnalysi
       onNext={goNext}
       autoNext={progress.prefs.autoNext}
       coachHint={progress.prefs.coachHint}
+      animations={progress.prefs.animations}
       boardOverride={hop != null ? <BoardPath progress={progress} settings={settings} from={hop} onHopped={landed} /> : undefined}
       onAnalyse={(played) => analysePuzzle(puzzle, played, onOpenAnalysis)}
       points={!replay && delta != null && delta > 0 ? signed(delta) : undefined}
@@ -287,6 +288,7 @@ function RatedView({ progress, update, settings, head, headerSlot, onOpenAnalysi
               </span>
             </label>
             <CoachHintSwitch progress={progress} update={update} />
+            <AnimationsSwitch progress={progress} update={update} off={progress.prefs.autoNext} />
           </>
         ),
         headerSlot,
@@ -418,6 +420,7 @@ function DailyView({ progress, update, settings, headerSlot, onOpenAnalysis }: V
     <Solver
       kind="daily"
       coachHint={progress.prefs.coachHint}
+      animations={progress.prefs.animations}
       key={`${day}:${puzzle.id}`}
       puzzle={puzzle}
       settings={settings}
@@ -441,6 +444,8 @@ interface SolverProps {
   settings: Settings
   /** The coach says what there is to win (Coach hint). */
   coachHint: boolean
+  /** The solving piece rocks, or a mated king falls (Piece animations); never when the next puzzle comes by itself. */
+  animations: boolean
   head: ReactNode
   /** The mode's numbers (the rating, or the day), with the clock beside them where it's handed one (phones). */
   score: (clock: ReactNode) => ReactNode
@@ -499,7 +504,7 @@ const PIECES = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 
  * move went; the numbers, the clock and one clear next step follow. On a phone the rook's line sits over the
  * board and the rest under it, in the same order.
  */
-function Solver({ kind, puzzle, settings, coachHint, head, score, counted, onResult, onSolved, onNext, autoNext, onAnalyse, points, missNote, prefs, boardOverride, rated, hearts, finished }: SolverProps) {
+function Solver({ kind, puzzle, settings, coachHint, animations, head, score, counted, onResult, onSolved, onNext, autoNext, onAnalyse, points, missNote, prefs, boardOverride, rated, hearts, finished }: SolverProps) {
   const phone = useMediaQuery('(max-width: 1000px)')
   const color = playerColor(puzzle)
   const s = usePuzzleSolve(puzzle, settings.soundVolume, undefined, Boolean(finished))
@@ -714,6 +719,7 @@ function Solver({ kind, puzzle, settings, coachHint, head, score, counted, onRes
       premove={settings.premoves ? color : undefined}
       mark={s.mark}
       markNote={s.solve.solved && !s.solve.failed ? points : undefined}
+      finish={animations && !autoNext && s.solve.solved && s.mark === 'correct'}
     />
   )
 

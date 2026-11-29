@@ -187,9 +187,9 @@ describe('streaks', () => {
 
   it('reads prefs with defaults', () => {
     const s = memoryStorage()
-    expect(loadProgress(s).prefs).toEqual({ autoNext: false, difficulty: 'normal', rated: true, coachHint: true })
+    expect(loadProgress(s).prefs).toEqual({ autoNext: false, difficulty: 'normal', rated: true, coachHint: true, animations: true })
     s.setItem('rookahead.puzzles.v1', JSON.stringify({ prefs: { autoNext: true, difficulty: 'bogus', coachHint: false } }))
-    expect(loadProgress(s).prefs).toEqual({ autoNext: true, difficulty: 'normal', rated: true, coachHint: false })
+    expect(loadProgress(s).prefs).toEqual({ autoNext: true, difficulty: 'normal', rated: true, coachHint: false, animations: true })
   })
 
   it('counts the daily puzzle\'s hearts and keeps its result once', () => {

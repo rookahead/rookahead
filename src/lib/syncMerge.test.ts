@@ -14,7 +14,7 @@ const progress = (p: Partial<PuzzleProgress>): PuzzleProgress => ({
   streak: 0,
   bestStreak: 0,
   sprintBest: {},
-  prefs: { autoNext: false, difficulty: 'normal', rated: true, coachHint: true },
+  prefs: { autoNext: false, difficulty: 'normal', rated: true, coachHint: true, animations: true },
   seen: [],
   mistakesSolved: [],
   xp: 0,
@@ -59,7 +59,7 @@ describe('mergeReviews', () => {
 
 describe('mergePuzzles', () => {
   it('takes the rating from the side with more puzzles played', () => {
-    const local = progress({ rating: 1400, played: 10, solved: 5, streak: 1, prefs: { autoNext: true, difficulty: 'easier', rated: true, coachHint: true } })
+    const local = progress({ rating: 1400, played: 10, solved: 5, streak: 1, prefs: { autoNext: true, difficulty: 'easier', rated: true, coachHint: true, animations: true } })
     const remote = progress({ rating: 1700, played: 30, solved: 20, streak: 4 })
     const m = mergePuzzles(local, remote)
     expect([m.rating, m.played, m.solved, m.streak]).toEqual([1700, 30, 20, 4])

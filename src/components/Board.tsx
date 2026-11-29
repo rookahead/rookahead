@@ -10,6 +10,7 @@ import { useBoardPrefs } from '../lib/boardPrefs'
 import { ANIMATION_MS, LAST_MOVE_COLORS, withStrength, type BoardTheme, type LastMoveColor, type Palette } from '../lib/settings'
 import { CLASS_INFO, type MoveClass } from '../lib/classify'
 import type { EndKind, EndMark } from '../lib/gameEnd'
+import { mateSquares } from '../lib/mateSquares'
 import { BOARD_SETTLE, boardResizing } from '../lib/pixelGrid'
 import { playSound } from '../lib/sound'
 import { ClassIcon, ClassMark } from './ClassIcon'
@@ -112,6 +113,8 @@ interface Props {
   verdict?: MoveClass
   /** Arrived by stepping forward onto a Legendary move: the board shakes as the piece lands. */
   legendary?: boolean
+  /** This move solved the puzzle: its piece rocks, or on mate the king falls and the squares it can't reach go red. */
+  finish?: boolean
 }
 
 /** Positions arriving closer together than this are someone tapping through the moves. */
@@ -162,6 +165,39 @@ const END_INTRO_MS = 1800
 /** How long a move's verdict is spelled out before it settles to its badge. */
 const VERDICT_INTRO_MS = 1600
 
+/** The piece that solved a puzzle rocks on its foot, a little bigger each time it leans, then settles. */
+const ROCK: Keyframe[] = (
+  [
+    [0, 0, 1],
+    [0.12, -11, 1.08],
+    [0.21, 0, 1],
+    [0.3, 11, 1.08],
+    [0.39, 0, 1],
+    [0.48, -10, 1.07],
+    [0.57, 0, 1],
+    [0.66, 8, 1.06],
+    [0.82, -4, 1.03],
+    [1, 0, 1],
+  ] as const
+).map(([offset, deg, scale], i) => ({ offset, rotate: `${deg}deg`, scale: `${scale}`, easing: i % 2 ? 'ease-in' : 'ease-out' }))
+const ROCK_MS = 1500
+
+/** A mated king tips over to one side (1: right, -1: left), with a small bounce, and stays down. */
+const fall = (side: 1 | -1): Keyframe[] => [
+  { offset: 0, rotate: '0deg', translate: '0 0', easing: 'ease-out' },
+  { offset: 0.2, rotate: `${-6 * side}deg`, translate: '0 0', easing: 'cubic-bezier(0.55, 0, 0.9, 0.5)' },
+  { offset: 0.62, rotate: `${90 * side}deg`, translate: `${-9 * side}% 5%`, easing: 'ease-out' },
+  { offset: 0.8, rotate: `${82 * side}deg`, translate: `${-8 * side}% 4%`, easing: 'ease-in' },
+  { offset: 1, rotate: `${90 * side}deg`, translate: `${-9 * side}% 5%` },
+]
+const FALL_MS = 620
+
+/** Where Chessground has put a piece, in px from the board's corner. Firefox drops a zero y: "translate(525px)". */
+function pieceOffset(piece: HTMLElement): [x: string, y: string] | null {
+  const m = piece.style.transform.match(/translate\(([-\d.e]+)px(?:,\s*([-\d.e]+)px)?\)/)
+  return m && [m[1], m[2] ?? '0']
+}
+
 const PROMOTION_PIECES = ['q', 'n', 'r', 'b'] as const
 const ROLE: Record<string, string> = { q: 'queen', n: 'knight', r: 'rook', b: 'bishop' }
 
@@ -180,7 +216,7 @@ function squarePosition(square: Square, orientation: Color) {
   return orientation === 'white' ? { left: file * 12.5, top: (7 - rank) * 12.5 } : { left: (7 - file) * 12.5, top: rank * 12.5 }
 }
 
-export function Board({ fen, orientation, lastMove, shapes, theme, coordinates, onMove, annotation, viewOnly = false, locked = false, premove, autoQueen = false, mark, markNote, ends, verdict, legendary = false }: Props) {
+export function Board({ fen, orientation, lastMove, shapes, theme, coordinates, onMove, annotation, viewOnly = false, locked = false, premove, autoQueen = false, mark, markNote, ends, verdict, legendary = false, finish = false }: Props) {
   const el = useRef<HTMLDivElement>(null)
   const root = useRef<HTMLDivElement>(null)
   const api = useRef<Api | null>(null)
@@ -241,6 +277,7 @@ export function Board({ fen, orientation, lastMove, shapes, theme, coordinates, 
     }
     return { chess, dests, turn: (chess.turn() === 'w' ? 'white' : 'black') as Color, check: chess.inCheck() }
   }, [fen])
+  const mate = useMemo(() => (finish ? mateSquares(position.chess) : null), [finish, position])
 
   // The browser snaps a box to whole screen pixels when it paints it, but Chessground's squares only when
   // their offset is whole pixels too. On a board whose corner falls part-way through a pixel the two round
@@ -347,6 +384,8 @@ export function Board({ fen, orientation, lastMove, shapes, theme, coordinates, 
         check: true,
         custom: new Map<Key, string>([
           ...(annotation && move && !holdVerdict ? move.map((sq) => [sq as Key, `cls-${annotation}`] as const) : []),
+          // All but the mating piece's own square, which keeps the last move's colour.
+          ...(mate ? mate.squares.filter((sq) => sq !== move?.[1]).map((sq) => [sq as Key, 'mated'] as const) : []),
           ...(introducing ? endList.map((m) => [m.square as Key, END_TINT[m.kind]] as const) : []),
         ]),
       },
@@ -390,7 +429,7 @@ export function Board({ fen, orientation, lastMove, shapes, theme, coordinates, 
       if (plyOf(fen) === plyOf(before) + 1) api.current?.playPremove()
       else api.current?.cancelPremove()
     }
-  }, [fen, viewOnly, locked, premove, orientation, position, move, coordinates, annotation, highlightLastMove, showLegalMoves, soundVolume, autoQueen, slideMs, endList, introducing, holdVerdict])
+  }, [fen, viewOnly, locked, premove, orientation, position, move, coordinates, annotation, highlightLastMove, showLegalMoves, soundVolume, autoQueen, slideMs, endList, introducing, holdVerdict, mate])
 
   // Chessground draws the file and rank labels only when it builds the board: rebuild it when they're
   // switched on or off (the update above has just told it which).
@@ -457,8 +496,8 @@ export function Board({ fen, orientation, lastMove, shapes, theme, coordinates, 
     // with its transform), so the scale's anchor has to follow the piece: its centre, every frame.
     let frame = 0
     const anchor = () => {
-      const m = piece?.style.transform.match(/translate\(([-\d.e]+)px,\s*([-\d.e]+)px\)/)
-      if (piece && m) piece.style.transformOrigin = `calc(${m[1]}px + 50%) calc(${m[2]}px + 50%)`
+      const at = piece && pieceOffset(piece)
+      if (at) piece.style.transformOrigin = `calc(${at[0]}px + 50%) calc(${at[1]}px + 50%)`
       frame = requestAnimationFrame(anchor)
     }
     anchor()
@@ -483,6 +522,43 @@ export function Board({ fen, orientation, lastMove, shapes, theme, coordinates, 
       if (piece) piece.style.transformOrigin = ''
     }
   }, [quake, slideMs, landing])
+
+  // A solved puzzle's last move, once its piece has landed: the piece rocks, or the mated king falls.
+  useLayoutEffect(() => {
+    const cg = api.current
+    if (!finish || !move || !cg) return
+    const square = mate?.king ?? move[1]
+    // After a drag, Chessground moves the piece's element to its new square only on the next frame: do it now, to find it.
+    cg.state.dom.redrawNow()
+    const piece = [...(el.current?.querySelectorAll<HTMLElement>('cg-board piece:not(.ghost, .fading)') ?? [])].find((p) => (p as HTMLElement & { cgKey?: Key }).cgKey === square)
+    if (!piece) return
+    const still = slideMs === 0
+    if (still && !mate) return
+    // Chessground places a piece with its transform, so the point it turns on has to move with it (a slide, a resize).
+    const foot = mate ? '58%' : '90%'
+    const anchor = () => {
+      const at = pieceOffset(piece)
+      const origin = at ? `calc(${at[0]}px + 50%) calc(${at[1]}px + ${foot})` : ''
+      if (piece.dataset.origin === origin) return
+      piece.dataset.origin = origin
+      piece.style.transformOrigin = origin
+    }
+    anchor()
+    const watch = new MutationObserver(anchor)
+    watch.observe(piece, { attributes: true, attributeFilter: ['style'] })
+    // A dragged piece is there already; a clicked one is still sliding.
+    const slide = cg.state.animation.current
+    const delay = slide?.plan.anims.size ? Math.max(0, slide.start + slideMs - performance.now()) : 0
+    const side = mate && squarePosition(mate.king, orientation).left < squarePosition(move[1], orientation).left ? -1 : 1
+    const motion = mate ? piece.animate(fall(side), { duration: FALL_MS, delay, fill: 'both' }) : piece.animate(ROCK, { duration: ROCK_MS, delay })
+    if (still) motion.finish()
+    return () => {
+      motion.cancel()
+      watch.disconnect()
+      piece.style.transformOrigin = ''
+      delete piece.dataset.origin
+    }
+  }, [finish, fen, move, mate, orientation, slideMs])
 
   // A Legendary move starts in slow motion, before the badge has said why: the board dims and the sound
   // swells as the piece lifts and travels, then the landing hits and shakes the board.

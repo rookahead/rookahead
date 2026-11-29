@@ -327,6 +327,19 @@ export function CoachHintSwitch({ progress, update }: { progress: PuzzleProgress
   )
 }
 
+/** Piece animations: the solving piece rocks, a mated king falls. For Rated and Daily; `off` while Jump to next puzzle leaves no time for them. */
+export function AnimationsSwitch({ progress, update, off = false }: { progress: PuzzleProgress; update: Update; off?: boolean }) {
+  return (
+    <label className={`pref-row ${off ? 'off' : ''}`} title={off ? 'Off while Jump to next puzzle is on' : undefined}>
+      <span>Piece animations</span>
+      <span className="switch">
+        <input type="checkbox" disabled={off} checked={!off && progress.prefs.animations} onChange={(e) => update((p) => ({ ...p, prefs: { ...p.prefs, animations: e.target.checked } }))} />
+        <span className="switch-track" />
+      </span>
+    </label>
+  )
+}
+
 /** Cassie, the computer you play on against: the coach's head, solid, its eyes cut out. */
 export function CassieFace() {
   const mask = `cassie-${useId().replace(/[^\w-]/g, '')}`
