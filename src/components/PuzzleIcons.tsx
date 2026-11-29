@@ -1,19 +1,12 @@
 import { useId } from 'react'
-import { CLASS_INFO } from '../lib/classify'
 
-/** A puzzle move's verdict: ✓ in the Best green or ✗ in the Blunder red, on a rounded square like the verdict badges. */
-export function PuzzleMark({ kind, size = 18 }: { kind: 'correct' | 'wrong'; size?: number }) {
+/** A wrong move in a puzzle: a white ✗ on red, its lines as thick as the white border. */
+export function WrongMark({ size = 18 }: { size?: number }) {
   return (
-    <svg className="class-icon puzzle-mark" width={size} height={size} viewBox="0 0 100 100" role="img" aria-label={kind === 'correct' ? 'Right move' : 'Wrong move'}>
-      <rect x="4" y="4" width="92" height="92" rx="28" fill={kind === 'correct' ? CLASS_INFO.best.color : CLASS_INFO.blunder.color} />
-      <path
-        d={kind === 'correct' ? 'M29 52l14 14 28-31' : 'M34 34l32 32M66 34 34 66'}
-        fill="none"
-        stroke="#fff"
-        strokeWidth={11}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
+    <svg className="class-icon" width={size} height={size} viewBox="0 0 100 100" role="img" aria-label="Wrong move">
+      <circle cx="50" cy="50" r="47" fill="#fff" />
+      <circle cx="50" cy="50" r="41.5" fill="#d81f2a" />
+      <path d="M36 36l28 28M64 36 36 64" fill="none" stroke="#fff" strokeWidth={5.5} strokeLinecap="round" />
     </svg>
   )
 }

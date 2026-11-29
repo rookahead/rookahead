@@ -504,7 +504,7 @@ const PIECES = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 
  * move went; the numbers, the clock and one clear next step follow. On a phone the rook's line sits over the
  * board and the rest under it, in the same order.
  */
-function Solver({ kind, puzzle, settings, coachHint, animations, head, score, counted, onResult, onSolved, onNext, autoNext, onAnalyse, points, missNote, prefs, boardOverride, rated, hearts, finished }: SolverProps) {
+function Solver({ kind, puzzle, settings, coachHint, animations, head, score, counted, onResult, onSolved, onNext, autoNext, onAnalyse, missNote, prefs, boardOverride, rated, hearts, finished }: SolverProps) {
   const phone = useMediaQuery('(max-width: 1000px)')
   const color = playerColor(puzzle)
   const s = usePuzzleSolve(puzzle, settings.soundVolume, undefined, Boolean(finished))
@@ -717,9 +717,8 @@ function Solver({ kind, puzzle, settings, coachHint, animations, head, score, co
       // Premoves on: your next move can be queued while the reply comes, and plays as it lands.
       locked={s.over || s.viewing || Boolean(s.wrong) || (!settings.premoves && !s.yourTurn)}
       premove={settings.premoves ? color : undefined}
-      mark={s.mark}
-      markNote={s.solve.solved && !s.solve.failed ? points : undefined}
-      finish={animations && !autoNext && s.solve.solved && s.mark === 'correct'}
+      wrong={Boolean(s.wrong)}
+      finish={animations && !autoNext && s.solve.solved && s.found}
     />
   )
 

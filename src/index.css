@@ -2397,6 +2397,19 @@ button.side-menu-item {
   translate: 0 6%;
 }
 
+/* A puzzle's ✗ is half a square, centred on the square's corner, so it covers the corner and not the piece. */
+.board-badge.wrong {
+  --badge-x: 50%;
+  --badge-y: -50%;
+}
+
+.board-badge.wrong .class-icon {
+  width: 52%;
+  height: 52%;
+  /* Flat: the white border is enough to lift it off the board. */
+  filter: none;
+}
+
 /* On the board's right-hand file and top rank a badge sits just inside its square, as on Chess.com,
    rather than hanging off the board. */
 .board-badge.edge-right,

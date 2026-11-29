@@ -266,11 +266,11 @@ export function usePuzzleSolve(puzzle: Puzzle, volume: number, timing: SolveTimi
     setViewPly(null)
   }
 
-  // ✓ on your move while it's the last one on the board (and on the final move); ✗ on a wrong one.
+  // The last move on the board is yours, and right.
   const yourMoveLast = viewPly === null && shownMoves.length % 2 === 0 && shownMoves.length > 0
-  const mark: 'correct' | 'wrong' | undefined = wrong ? 'wrong' : yourMoveLast && lastResult === 'correct' && !solve.revealed ? 'correct' : undefined
+  const found = !wrong && yourMoveLast && lastResult === 'correct' && !solve.revealed
 
-  return { solve, node, ply, lastPly, viewing: viewPly !== null, settled, over, wrong, lastResult, yourTurn, mark, step, play, reveal, show, restart }
+  return { solve, node, ply, lastPly, viewing: viewPly !== null, settled, over, wrong, lastResult, yourTurn, found, step, play, reveal, show, restart }
 }
 
 /** Chessground's last-move pair for a node. */

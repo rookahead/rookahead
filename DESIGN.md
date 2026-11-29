@@ -481,6 +481,7 @@ Nothing moves when a page arrives: the first frame is the final frame. Everythin
 - Solving a Rated or Daily puzzle moves one piece: it rocks on its foot, growing 8% as it leans (1.5s). On mate the
   king falls instead, away from the mating piece, and the squares it can't go to turn one flat red (#e0383e). Never in
   Sprint or when the next puzzle comes by itself; Piece animations in the puzzle settings turns it off.
+- A wrong puzzle move gets a round ✗, half a square wide and centred on the square's corner: white on #d81f2a, flat, its lines as thick as its thin white border. A right one gets no mark.
 - With reduced motion, all of it is instant.
 
 ## Do's and Don'ts

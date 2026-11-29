@@ -642,8 +642,7 @@ function MistakeSolver({ turn, mistake, upcoming, left, fixedToday, visit, engin
                       mood: 'pleased',
                     }
                   : { tone: 'turn', label: side, line: plan ? lineGoal(plan, mistake.playedSan) : '', mood: 'neutral' }
-  const lastIsYours = line.length % 2 === 1 && viewPly === null
-  const mark = phase === 'story' || phase === 'why' ? undefined : tried && phase !== 'checking' ? 'wrong' : lastIsYours && found && !shown && phase !== 'shown' ? 'correct' : undefined
+  const wrong = phase !== 'story' && phase !== 'why' && phase !== 'checking' && Boolean(tried)
   // The move you played, in red: before the story plays it, and while you look for a better one.
   const yourMistake: DrawShape = { orig: mistake.played.slice(0, 2) as Key, dest: mistake.played.slice(2, 4) as Key, brush: 'red' }
   const shapes: DrawShape[] =
@@ -825,7 +824,7 @@ function MistakeSolver({ turn, mistake, upcoming, left, fixedToday, visit, engin
           coordinates={settings.coordinates}
           onMove={(m) => void onMove(m)}
           locked={phase !== 'playing' || viewPly !== null}
-          mark={ply === lastPly && !explainView ? mark : undefined}
+          wrong={ply === lastPly && !explainView && wrong}
           verdict={(phase === 'story' || phase === 'why') && storyAt === 1 && !explainView ? mistake.cls : undefined}
         />
       }

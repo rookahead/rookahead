@@ -15,7 +15,7 @@ import { BOARD_SETTLE, boardResizing } from '../lib/pixelGrid'
 import { playSound } from '../lib/sound'
 import { ClassIcon, ClassMark } from './ClassIcon'
 import { EndChip, MorphChip } from './EndIcon'
-import { PuzzleMark } from './PuzzleIcons'
+import { WrongMark } from './PuzzleIcons'
 import { PieceIcon } from './PieceIcon'
 
 export interface BoardColors {
@@ -103,10 +103,8 @@ interface Props {
   premove?: Color
   /** A pawn reaching the last rank becomes a queen without asking; holding Alt as it lands asks after all. */
   autoQueen?: boolean
-  /** A puzzle's verdict on the last move: a ✓ or ✗ badge on its square. */
-  mark?: 'correct' | 'wrong'
-  /** A few characters beside the mark, popping in with it: the points a solved puzzle earned ("+12"). */
-  markNote?: string
+  /** The last move is wrong for the puzzle: a ✗ badge on its square. */
+  wrong?: boolean
   /** How the game ended, marked on the kings (see endMarks). */
   ends?: EndMark[]
   /** The last move's verdict, said in full on its square ("Mistake"), then settling into its class badge. */
@@ -216,7 +214,7 @@ function squarePosition(square: Square, orientation: Color) {
   return orientation === 'white' ? { left: file * 12.5, top: (7 - rank) * 12.5 } : { left: (7 - file) * 12.5, top: rank * 12.5 }
 }
 
-export function Board({ fen, orientation, lastMove, shapes, theme, coordinates, onMove, annotation, viewOnly = false, locked = false, premove, autoQueen = false, mark, markNote, ends, verdict, legendary = false, finish = false }: Props) {
+export function Board({ fen, orientation, lastMove, shapes, theme, coordinates, onMove, annotation, viewOnly = false, locked = false, premove, autoQueen = false, wrong = false, ends, verdict, legendary = false, finish = false }: Props) {
   const el = useRef<HTMLDivElement>(null)
   const root = useRef<HTMLDivElement>(null)
   const api = useRef<Api | null>(null)
@@ -336,8 +334,8 @@ export function Board({ fen, orientation, lastMove, shapes, theme, coordinates, 
 
   // A king's end-of-game badge takes the corner over the move's badge, should they share a square.
   const endOnLanding = Boolean(lastMove && endList.some((m) => m.square === lastMove[1]))
-  const badge = (annotation || mark) && lastMove && !endOnLanding ? squarePosition(lastMove[1], orientation) : null
-  const badgeKey = badge ? `${lastMove!.join('')}-${annotation ?? mark}` : ''
+  const badge = (annotation || wrong) && lastMove && !endOnLanding ? squarePosition(lastMove[1], orientation) : null
+  const badgeKey = badge ? `${lastMove!.join('')}-${annotation ?? 'wrong'}` : ''
   const celebrate = legendary && moveEffects && annotation === 'brilliant'
   // Each badge's timing is worked out when it first appears, from when the position before came in.
   // The badge itself waits for that (a re-render before the frame is painted), so it never starts with the wrong one.
@@ -634,11 +632,10 @@ export function Board({ fen, orientation, lastMove, shapes, theme, coordinates, 
         })()}
       {badge && badgeShown?.key === badgeKey && (
         // Keyed by the move, so the badge pops in afresh on every move rather than jumping squares.
-        <div key={badgeKey} className={`board-badge ${badgeShown.timing} ${quaking ? 'legendary' : ''} ${badge.left === 87.5 ? 'edge-right' : ''} ${badge.top === 0 ? 'top-row' : ''}`} style={{ left: `${badge.left}%`, top: `${badge.top}%` }} aria-hidden>
+        <div key={badgeKey} className={`board-badge ${badgeShown.timing} ${wrong ? 'wrong' : ''} ${quaking ? 'legendary' : ''} ${badge.left === 87.5 ? 'edge-right' : ''} ${badge.top === 0 ? 'top-row' : ''}`} style={{ left: `${badge.left}%`, top: `${badge.top}%` }} aria-hidden>
           {/* A move played out at normal speed: a ring in the verdict's colour pulses on the square as the badge lands. */}
-          {!mark && badgeShown.timing !== 'quick' && <span className="badge-ring" style={{ '--ring': CLASS_INFO[annotation!].color } as CSSProperties} />}
-          {mark ? <PuzzleMark kind={mark} size={28} /> : <ClassIcon cls={annotation!} size={28} />}
-          {mark && markNote && <span className="badge-note">{markNote}</span>}
+          {!wrong && badgeShown.timing !== 'quick' && <span className="badge-ring" style={{ '--ring': CLASS_INFO[annotation!].color } as CSSProperties} />}
+          {wrong ? <WrongMark size={28} /> : <ClassIcon cls={annotation!} size={28} />}
         </div>
       )}
       {promotion && (
