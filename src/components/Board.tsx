@@ -709,8 +709,6 @@ export function Board({ fen, orientation, lastMove, shapes, theme, coordinates, 
       {badge && badgeShown?.key === badgeKey && (
         // Keyed by the move, so the badge pops in afresh on every move rather than jumping squares.
         <div key={badgeKey} className={`board-badge ${badgeShown.timing} ${wrong ? 'wrong' : ''} ${quaking ? 'legendary' : ''} ${badge.left === 87.5 ? 'edge-right' : ''} ${badge.top === 0 ? 'top-row' : ''}`} style={{ left: `${badge.left}%`, top: `${badge.top}%` }} aria-hidden>
-          {/* A move played out at normal speed: a ring in the verdict's colour pulses on the square as the badge lands. */}
-          {!wrong && badgeShown.timing !== 'quick' && <span className="badge-ring" style={{ '--ring': CLASS_INFO[annotation!].color } as CSSProperties} />}
           {wrong ? <WrongMark size={28} /> : <ClassIcon cls={annotation!} size={28} />}
         </div>
       )}
