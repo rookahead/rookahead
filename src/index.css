@@ -11567,6 +11567,8 @@ button.user-avatar.guest:hover {
    queen 77%, king 81.5%; pawns as drawn. Cburnett's pieces are left as they are. */
 :root[data-pieces='rookahead'] .cg-wrap piece {
   background-position: 50% 90%;
+  /* Smaller than its square, so it would start again at the top: a line over the queen. */
+  background-repeat: no-repeat;
 }
 
 :root[data-pieces='rookahead'] .cg-wrap piece.rook {
