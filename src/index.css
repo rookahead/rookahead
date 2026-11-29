@@ -662,11 +662,15 @@ svg {
   justify-content: center;
   gap: 6px;
   white-space: nowrap;
-  transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.1s;
+  transition: background 0.15s, border-color 0.15s, color 0.15s, scale 0.12s ease-out;
 }
 
-.btn:active:not(:disabled) {
-  transform: translateY(1px);
+/* Pressed, a button gives a little, toward its middle: it never moves. */
+.btn:active:not(:disabled),
+.ctrl:active:not(:disabled),
+.rv-go:active:not(:disabled),
+.an .icon-btn:active:not(:disabled) {
+  scale: 0.96;
 }
 
 .btn svg {
@@ -731,7 +735,7 @@ svg {
   border: 0;
   background: transparent;
   color: var(--text-2);
-  transition: background 0.15s, color 0.15s;
+  transition: background 0.15s, color 0.15s, scale 0.12s ease-out;
 }
 
 .icon-btn svg {
@@ -2955,15 +2959,11 @@ button.side-menu-item {
   display: grid;
   place-items: center;
   color: var(--text);
-  transition: background 0.12s, color 0.12s, transform 0.1s;
+  transition: background 0.12s, color 0.12s, scale 0.12s ease-out;
 }
 
 .ctrl:hover:not(:disabled) {
   background: var(--btn-hover);
-}
-
-.ctrl:active:not(:disabled) {
-  transform: translateY(1px);
 }
 
 .ctrl.active {
@@ -3528,6 +3528,7 @@ button.side-menu-item {
   color: #ffffff;
   font: 700 16px/1 var(--font-ui);
   white-space: nowrap;
+  transition: scale 0.12s ease-out;
 }
 
 .rv-go:hover:not(:disabled) {
