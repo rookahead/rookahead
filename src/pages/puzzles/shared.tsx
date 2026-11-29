@@ -298,6 +298,19 @@ export function SettingsMenu({ open, onClose, children }: { open: boolean; onClo
   )
 }
 
+/** Coach hint: whether the coach says what there is to win ("Find the move that wins a rook."). One setting for Rated, Daily and Sprint. */
+export function CoachHintSwitch({ progress, update }: { progress: PuzzleProgress; update: Update }) {
+  return (
+    <label className="pref-row">
+      <span>Coach hint</span>
+      <span className="switch">
+        <input type="checkbox" checked={progress.prefs.coachHint} onChange={(e) => update((p) => ({ ...p, prefs: { ...p.prefs, coachHint: e.target.checked } }))} />
+        <span className="switch-track" />
+      </span>
+    </label>
+  )
+}
+
 /** Cassie, the computer you play on against: the coach's head, solid, its eyes cut out. */
 export function CassieFace() {
   const mask = `cassie-${useId().replace(/[^\w-]/g, '')}`

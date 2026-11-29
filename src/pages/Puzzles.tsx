@@ -38,7 +38,7 @@ import { RatedScore, RecentResults } from './puzzles/Rated'
 import { PuzzleStart } from './puzzles/Start'
 import { ThemesView } from './puzzles/Themes'
 import { MistakesView } from './puzzles/Mistakes'
-import { CassieFace, clockFace, EmptyBoard, lastMoveOf, PuzzleCoach, PuzzleLayout, SettingsMenu, sideName, usePresence, usePuzzleSolve, useStepKeys, type Tone, type Update, type ViewProps } from './puzzles/shared'
+import { CassieFace, clockFace, EmptyBoard, CoachHintSwitch, lastMoveOf, PuzzleCoach, PuzzleLayout, SettingsMenu, sideName, usePresence, usePuzzleSolve, useStepKeys, type Tone, type Update, type ViewProps } from './puzzles/shared'
 import { SprintView } from './puzzles/Sprint'
 
 interface Props {
@@ -269,6 +269,7 @@ function RatedView({ progress, update, settings, head, headerSlot, onOpenAnalysi
       onResult={(won) => !replay && update(() => recordRated(progressRef.current, won))}
       onNext={goNext}
       autoNext={progress.prefs.autoNext}
+      coachHint={progress.prefs.coachHint}
       boardOverride={hop != null ? <BoardPath progress={progress} settings={settings} from={hop} onHopped={landed} /> : undefined}
       onAnalyse={(played) => analysePuzzle(puzzle, played, onOpenAnalysis)}
       points={!replay && delta != null && delta > 0 ? signed(delta) : undefined}
@@ -302,6 +303,7 @@ function RatedView({ progress, update, settings, head, headerSlot, onOpenAnalysi
                 <span className="switch-track" />
               </span>
             </label>
+            <CoachHintSwitch progress={progress} update={update} />
           </>
         ),
         headerSlot,
@@ -432,6 +434,7 @@ function DailyView({ progress, update, settings, headerSlot, onOpenAnalysis }: V
   return (
     <Solver
       kind="daily"
+      coachHint={progress.prefs.coachHint}
       key={`${day}:${puzzle.id}`}
       puzzle={puzzle}
       settings={settings}
@@ -453,6 +456,8 @@ interface SolverProps {
   kind: 'rated' | 'daily'
   puzzle: Puzzle
   settings: Settings
+  /** The coach says what there is to win (Coach hint). */
+  coachHint: boolean
   head: ReactNode
   /** The mode's numbers (the rating, or the day), with the clock beside them where it's handed one (phones). */
   score: (clock: ReactNode) => ReactNode
@@ -511,7 +516,7 @@ const PIECES = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 
  * move went; the numbers, the clock and one clear next step follow. On a phone the rook's line sits over the
  * board and the rest under it, in the same order.
  */
-function Solver({ kind, puzzle, settings, head, score, counted, onResult, onSolved, onNext, autoNext, onAnalyse, points, missNote, prefs, boardOverride, rated, hearts, finished }: SolverProps) {
+function Solver({ kind, puzzle, settings, coachHint, head, score, counted, onResult, onSolved, onNext, autoNext, onAnalyse, points, missNote, prefs, boardOverride, rated, hearts, finished }: SolverProps) {
   const phone = useMediaQuery('(max-width: 1000px)')
   const color = playerColor(puzzle)
   const s = usePuzzleSolve(puzzle, settings.soundVolume, undefined, Boolean(finished))
@@ -611,7 +616,7 @@ function Solver({ kind, puzzle, settings, head, score, counted, onResult, onSolv
         ? { tone: 'bad', label: 'Not that one', line: hearts ? 'You have a better move. Try again.' : missNote ? `Try again. ${missNote}` : 'Try again.', mood: 'ouch' }
         : s.lastResult === 'correct' && !s.viewing
           ? { tone: 'good', label: 'Best move', line: 'Keep going.', mood: 'pleased' }
-          : { tone: 'turn', label: toMove, line: puzzleGoal(puzzle), mood: 'neutral' }
+          : { tone: 'turn', label: toMove, line: puzzleGoal(puzzle, coachHint), mood: 'neutral' }
   const coach = <PuzzleCoach {...say} color={color} moodKey={`${puzzle.id}:${s.solve.played.length}:${say.label}:${hintSquare ?? ''}`} />
 
   const clock = (

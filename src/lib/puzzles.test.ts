@@ -162,6 +162,8 @@ describe('puzzleGoal', () => {
 
   it('names the piece the solution wins outright', () => {
     expect(puzzleGoal(puzzle(FORK))).toBe('Find the move that wins the queen.')
+    // Coach hint off: the same line for every puzzle.
+    expect(puzzleGoal(puzzle(FORK), false)).toBe('Find the best move.')
   })
 
   it('counts what the solution gives up, and leaves the set-up move out', () => {

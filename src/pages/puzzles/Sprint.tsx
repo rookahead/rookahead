@@ -15,7 +15,7 @@ import type { Settings } from '../../lib/settings'
 import { playSound } from '../../lib/sound'
 import { logUse } from '../../lib/usage'
 import { HEART } from './Daily'
-import { EmptyBoard, lastMoveOf, PuzzleLayout, SettingsMenu, sideName, usePresence, usePuzzleSolve, useStepKeys, type SolveTiming, type ViewProps } from './shared'
+import { EmptyBoard, CoachHintSwitch, lastMoveOf, PuzzleLayout, SettingsMenu, sideName, usePresence, usePuzzleSolve, useStepKeys, type SolveTiming, type ViewProps } from './shared'
 
 interface RunEntry {
   id: string
@@ -206,6 +206,7 @@ export function SprintView({ progress, update, settings, headerSlot }: ViewProps
         resume={running.resume}
         best={running.themes.length ? 0 : (progress.sprintBest[running.mode] ?? 0)}
         settings={settings}
+        coachHint={progress.prefs.coachHint}
         onEnd={(h) => end(running.mode, running.themes, h)}
       />
     )
@@ -221,12 +222,13 @@ export function SprintView({ progress, update, settings, headerSlot }: ViewProps
     saveEach(e)
     if (finished) setFinished({ ...finished, next: sprintRunTypes(types, e, last.current) })
   }
-  // Puzzle types and Each run, in the settings button's menu.
+  // Puzzle types, Each run and Coach hint, in the settings button's menu.
   const menu = (
     <>
       {/* The kinds of puzzle (every kind when none is ticked), and whether a run mixes them or takes one at a time. */}
       <TypesPicker types={types} onChange={pickTypes} />
       <EachPicker each={each} onChange={pickEach} />
+      <CoachHintSwitch progress={progress} update={update} />
     </>
   )
   const modes = <ModeRows mode={mode} best={progress.sprintBest} onPick={setMode} />
@@ -612,8 +614,8 @@ function RunCard({ score, strikes, left, limit, number, rating, best }: { score:
  * One run: fetches puzzles up the rating ladder (the next one ahead of time) and keeps the clock. It's saved as it
  * goes, and `resume` carries on from a saved one.
  */
-function SprintRun(props: { mode: SprintMode; themes: string[]; resume?: SavedRun; best: number; settings: Settings; onEnd: (history: RunEntry[]) => void }) {
-  const { mode, themes, resume, best, settings, onEnd } = props
+function SprintRun(props: { mode: SprintMode; themes: string[]; resume?: SavedRun; best: number; settings: Settings; coachHint: boolean; onEnd: (history: RunEntry[]) => void }) {
+  const { mode, themes, resume, best, settings, coachHint, onEnd } = props
   const limit = SPRINT_MODES[mode].ms
   const [history, setHistory] = useState<RunEntry[]>(resume?.history ?? [])
   const [line, setLine] = useState<string | null>(resume?.line ?? null)
@@ -721,19 +723,20 @@ function SprintRun(props: { mode: SprintMode; themes: string[]; resume?: SavedRu
       />
     )
   }
-  return <SprintPuzzle puzzle={puzzle} settings={settings} card={card} go={quit} pills={pills} onDone={done} />
+  return <SprintPuzzle puzzle={puzzle} settings={settings} coachHint={coachHint} card={card} go={quit} pills={pills} onDone={done} />
 }
 
 interface SprintPuzzleProps {
   puzzle: Puzzle
   settings: Settings
+  coachHint: boolean
   card: ReactNode
   go: ReactNode
   pills: ReactNode
   onDone: (solved: boolean) => void
 }
 
-function SprintPuzzle({ puzzle, settings, card, go, pills, onDone }: SprintPuzzleProps) {
+function SprintPuzzle({ puzzle, settings, coachHint, card, go, pills, onDone }: SprintPuzzleProps) {
   const color = playerColor(puzzle)
   const s = usePuzzleSolve(puzzle, settings.soundVolume, QUICK)
   const [result, setResult] = useState<boolean | null>(null)
@@ -779,7 +782,7 @@ function SprintPuzzle({ puzzle, settings, card, go, pills, onDone }: SprintPuzzl
         ? { tone: 'good', label: 'Solved', line: 'Next one.' }
         : s.lastResult === 'correct'
           ? { tone: 'good', label: 'Best move', line: 'Keep going.' }
-          : { tone: '', label: `${sideName(color)} to move`, line: puzzleGoal(puzzle) }
+          : { tone: '', label: `${sideName(color)} to move`, line: puzzleGoal(puzzle, coachHint) }
 
   return (
     <SprintPage

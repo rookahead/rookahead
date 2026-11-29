@@ -30,8 +30,9 @@ export interface PuzzleProgress {
   today?: { day: number; mistakes: number }
   /** Best Puzzle Sprint score per mode. */
   sprintBest: Partial<Record<SprintMode, number>>
-  /** `rated` off: puzzles still count, but your rating stays where it is. */
-  prefs: { autoNext: boolean; difficulty: Difficulty; rated: boolean }
+  /** `rated` off: puzzles still count, but your rating stays where it is. `coachHint` off: the coach doesn't say what
+   * there is to win (Rated, Daily and Sprint). */
+  prefs: { autoNext: boolean; difficulty: Difficulty; rated: boolean; coachHint: boolean }
   /** Ids of recent rated puzzles, oldest first, so they don't come round again soon. */
   seen: string[]
   /** How much the last rated puzzle moved your rating (the Puzzles front's rated tile); missing until one has. */
@@ -171,7 +172,7 @@ export function parseProgress(parsed: unknown): PuzzleProgress {
     days: parseRun(raw.days),
     visits: parseRun(raw.visits),
     sprintBest: Object.fromEntries(Object.keys(SPRINT_MODES).flatMap((m) => (typeof sprintBest[m] === 'number' ? [[m, sprintBest[m]]] : []))),
-    prefs: { autoNext: prefs.autoNext === true, difficulty: prefs.difficulty && prefs.difficulty in DIFFICULTY ? prefs.difficulty : 'normal', rated: prefs.rated !== false },
+    prefs: { autoNext: prefs.autoNext === true, difficulty: prefs.difficulty && prefs.difficulty in DIFFICULTY ? prefs.difficulty : 'normal', rated: prefs.rated !== false, coachHint: prefs.coachHint !== false },
     seen: strings(raw.seen),
     current: current && typeof current.line === 'string' ? current : undefined,
     lastChange: typeof raw.lastChange === 'number' ? raw.lastChange : undefined,

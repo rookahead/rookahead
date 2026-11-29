@@ -126,9 +126,11 @@ function winnings(p: Puzzle): { piece: PieceType | null; ahead: boolean } {
 
 /**
  * What to look for, said before you move: the mate and its length, or the piece the solution wins outright.
- * It says what there is to win, never how.
+ * It says what there is to win, never how. `tell` off (Coach hint, in the puzzle settings): the same line for
+ * every puzzle, so it gives nothing away.
  */
-export function puzzleGoal(p: Puzzle): string {
+export function puzzleGoal(p: Puzzle, tell = true): string {
+  if (!tell) return 'Find the best move.'
   const mate = p.themes.map((t) => /^mateIn(\d)$/.exec(t)?.[1]).find(Boolean)
   if (mate) return mate === '1' ? 'Find the checkmate.' : `Find the checkmate in ${mate}.`
   if (p.themes.includes('mate')) return 'Find the checkmate.'
