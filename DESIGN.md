@@ -376,7 +376,8 @@ an icon for how fast it was (a bullet, a bolt, a rabbit, a turtle, a paper plane
 tooltip), when, and your accuracy once reviewed. Hairlines between rows start at the name. Pointed at, a row dims to
 70%: no fill, no movement.
 
-**`result-mark`**: a game's result as a 22px icon: a trophy in the primary blue, a red flag, or half a point in grey.
+**`result-mark`**: a game's result as a 22px icon (40px on Play's result card): the rook cup in the primary blue, the
+coach knocked out in red, or a handshake in grey.
 
 **`badge`**: a count of grades in a game, like "!! 2", in mono on a 22% tint of the grade's colour.
 

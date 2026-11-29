@@ -1,4 +1,3 @@
-import { useId } from 'react'
 import { howItEnded, type GameDay } from '../lib/homeGames'
 import { dayLabel, type MyGame } from '../lib/myGames'
 import type { CachedReview } from '../lib/reviewCache'
@@ -6,7 +5,7 @@ import { gameMedals, MEDALS } from '../lib/medals'
 import { navigate } from '../lib/router'
 import { speedOf } from '../lib/speed'
 import { MedalIcon } from './MedalIcon'
-import { COACH_HEAD } from './RookCoach'
+import { ResultMark } from './ResultMark'
 import { Skel } from './Skeleton'
 import { SpeedIcon } from './SpeedIcon'
 
@@ -17,41 +16,6 @@ const PHONE_GAMES = 3
 
 
 const RESULT: Record<MyGame['result'], string> = { win: 'W', loss: 'L', draw: 'D' }
-/** A win's cup: a trophy whose rim is the coach's battlements, as wide as his head (its 120 grid). */
-const ROOK_CUP = 'M18 18Q18 12 24 12H36Q40 12 40 16V24H50V16Q50 12 54 12H66Q70 12 70 16V24H80V16Q80 12 84 12H96Q102 12 102 18V42Q102 64 70 69V77H84Q90 77 90 83V88Q90 94 84 94H36Q30 94 30 88V83Q30 77 36 77H50V69Q18 64 18 42Z'
-/** A draw's king, drawn wide on the cup's grid so it weighs the same: a cross, a broad crown, a base. */
-const KING = 'M54 8H66V16H74V26H66V32H54V26H46V16H54ZM22 42Q60 26 98 42L86 78H34ZM24 82H96Q98 82 98 84V92Q98 94 96 94H24Q22 94 22 92V84Q22 82 24 82Z'
-
-/** How a game went: the rook cup for a win, the coach knocked out (X eyes) for a loss, a king half dark and half light for a draw. */
-function ResultMark({ result }: { result: MyGame['result'] }) {
-  const id = useId()
-  if (result === 'draw')
-    return (
-      <svg className="game-res draw" viewBox="12 6 96 96" aria-hidden>
-        <clipPath id={id}>
-          <rect x="0" y="0" width="60" height="120" />
-        </clipPath>
-        <path fill="none" stroke="currentColor" strokeWidth="6" strokeLinejoin="round" d={KING} />
-        <path clipPath={`url(#${id})`} d={KING} />
-      </svg>
-    )
-  return (
-    <svg className={`game-res ${result}`} viewBox="12 6 96 96" aria-hidden>
-      {result === 'win' ? (
-        <path d={ROOK_CUP} />
-      ) : (
-        <>
-          <mask id={id}>
-            <rect width="120" height="120" fill="#fff" />
-            <path d="M37 44L53 60M53 44L37 60M67 44L83 60M83 44L67 60" stroke="#000" strokeWidth="7" strokeLinecap="round" />
-          </mask>
-          <path d={COACH_HEAD} mask={`url(#${id})`} />
-        </>
-      )}
-    </svg>
-  )
-}
-
 /** The hour a game ended, for rows already under their day's heading. */
 const TIME = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' })
 const WORD: Record<MyGame['result'], string> = { win: 'Won', loss: 'Lost', draw: 'Drew' }

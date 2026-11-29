@@ -14287,6 +14287,12 @@ button.home-game:hover {
   color: var(--muted);
 }
 
+.game-res.draw svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
 .home-game-result {
   position: absolute;
   left: -4px;
