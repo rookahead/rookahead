@@ -71,11 +71,6 @@ let logo: Promise<HTMLImageElement> | null = null
 const loadLogo = () => (logo ??= loadImage('/favicon.svg'))
 
 /** Hex "#22c3a6" → "rgba(34, 195, 166, a)". */
-function tint(hex: string, alpha: number) {
-  const n = parseInt(hex.slice(1), 16)
-  return `rgba(${n >> 16}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`
-}
-
 /** Shortens `text` with an ellipsis until it fits `max` pixels. */
 function fit(ctx: CanvasRenderingContext2D, text: string, max: number) {
   if (ctx.measureText(text).width <= max) return text
@@ -148,7 +143,7 @@ export function drawFrame(canvas: HTMLCanvasElement, spec: FrameSpec, width: num
       ctx.fillRect(f * sq, by + r * sq, sq, sq)
     }
   if (spec.lastMove) {
-    ctx.fillStyle = spec.cls ? tint(CLASS_INFO[spec.cls].color, 0.6) : spec.theme.lastMove
+    ctx.fillStyle = spec.theme.lastMove
     for (const s of spec.lastMove) {
       const o = squareOrigin(s, spec.orientation, sq)
       ctx.fillRect(o.x, by + o.y, sq, sq)

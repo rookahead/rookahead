@@ -502,7 +502,8 @@ Nothing moves when a page arrives: the first frame is the final frame. Everythin
   A white label with deep green words (#00552a) just off the square says Clean sweep (4 or more of your moves),
   Mate found or Puzzle solved. The coach's Solved is the goal green, like the XP bar.
 - A wrong puzzle move gets a round ✗, half a square wide and centred on the square's corner: white on #d81f2a, flat, its lines as thick as its thin white border. A right one gets no mark.
-- A move's verdict badge pops in on its square; nothing spreads out around the piece.
+- A move's verdict badge pops in on its square; nothing spreads out around the piece, and the move's squares keep the
+  last move's colour (the badge alone says the verdict), in shared pictures and GIFs too.
 - With reduced motion, all of it is instant.
 
 ## Do's and Don'ts

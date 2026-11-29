@@ -92,7 +92,7 @@ interface Props {
   theme: BoardTheme
   coordinates: boolean
   onMove: (move: { from: string; to: string; promotion?: string }) => void
-  /** Classification of the move that led here: tints the last-move squares and badges the destination. */
+  /** Classification of the move that led here: a badge on its square (the squares keep the last move's colour). */
   annotation?: MoveClass
   /** No moving pieces, ever (the embed viewer). Fixed for the board's lifetime: Chessground only reads it when it builds the board. */
   viewOnly?: boolean
@@ -396,10 +396,6 @@ export function Board({ fen, orientation, lastMove, shapes, theme, coordinates, 
   // The lift, then the usual slide.
   const landing = LIFT_MS + slideMs
   const quaking = quake === fen && !reducedMotion()
-  // The position whose Legendary move has landed: until then its squares keep the plain last-move colour,
-  // so the violet doesn't give it away.
-  const [landed, setLanded] = useState<string | null>(null)
-  const holdVerdict = quaking && landed !== fen
   useLayoutEffect(() => {
     const now = performance.now()
     const last = shownAt.current
@@ -410,7 +406,6 @@ export function Board({ fen, orientation, lastMove, shapes, theme, coordinates, 
     if (moved) {
       const legendaryArrival = Boolean(badgeKey && celebrate && timing === 'land')
       setQuake(legendaryArrival ? fen : null)
-      setLanded(null)
     }
     if (!badgeKey) return
     setBadgeShown((b) => (b?.key === badgeKey ? b : { key: badgeKey, timing }))
@@ -431,7 +426,6 @@ export function Board({ fen, orientation, lastMove, shapes, theme, coordinates, 
         lastMove: highlightLastMove,
         check: true,
         custom: new Map<Key, string>([
-          ...(annotation && move && !holdVerdict ? move.map((sq) => [sq as Key, `cls-${annotation}`] as const) : []),
           // All but the mating piece's own square, which keeps the last move's colour.
           ...(mate ? mate.squares.filter((sq) => sq !== move?.[1]).map((sq) => [sq as Key, 'mated'] as const) : []),
           ...(introducing ? endList.map((m) => [m.square as Key, END_TINT[m.kind]] as const) : []),
@@ -477,7 +471,7 @@ export function Board({ fen, orientation, lastMove, shapes, theme, coordinates, 
       if (plyOf(fen) === plyOf(before) + 1) api.current?.playPremove()
       else api.current?.cancelPremove()
     }
-  }, [fen, viewOnly, locked, premove, orientation, position, move, coordinates, annotation, highlightLastMove, showLegalMoves, soundVolume, autoQueen, slideMs, endList, introducing, holdVerdict, mate])
+  }, [fen, viewOnly, locked, premove, orientation, position, move, coordinates, highlightLastMove, showLegalMoves, soundVolume, autoQueen, slideMs, endList, introducing, mate])
 
   // Chessground draws the file and rank labels only when it builds the board: rebuild it when they're
   // switched on or off (the update above has just told it which).
@@ -633,10 +627,7 @@ export function Board({ fen, orientation, lastMove, shapes, theme, coordinates, 
       return
     }
     playSound('swell', soundVolume, landing)
-    const impact = setTimeout(() => {
-      playSound('legendary', soundVolume)
-      setLanded(quake)
-    }, landing)
+    const impact = setTimeout(() => playSound('legendary', soundVolume), landing)
     const motion = root.current?.animate(QUAKE, { duration: QUAKE_MS, delay: landing })
     return () => {
       clearTimeout(impact)

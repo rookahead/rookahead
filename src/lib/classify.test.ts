@@ -1,8 +1,7 @@
 /// <reference types="node" />
-import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { Chess } from 'chess.js'
-import { CLASS_INFO, classifyGame, gameAccuracy, isSacrifice, materialBalance, moveAccuracy, sacrifice, withClasses, type ReviewedPosition } from './classify'
+import { classifyGame, gameAccuracy, isSacrifice, materialBalance, moveAccuracy, sacrifice, withClasses, type ReviewedPosition } from './classify'
 import { moveDetail, moveHeadline } from './commentary'
 import { materialState } from './material'
 import { makeBook, openingOf } from './openings'
@@ -90,18 +89,6 @@ describe('loss bands', () => {
     const { line, evals } = game(['e2e4', 'e7e5'], [{ score: cp(30), bestMove: 'e2e4' }, { score: cp(30) }])
     const report = classifyGame(line, evals)
     expect(Object.keys(report.moves)).toEqual([line[1].id])
-  })
-})
-
-describe('board colours', () => {
-  it('tint the move\'s squares in its verdict\'s colour', () => {
-    const css = readFileSync(new URL('../index.css', import.meta.url), 'utf8')
-    for (const [cls, { color }] of Object.entries(CLASS_INFO)) {
-      const rule = css.match(new RegExp(`square\\.cls-${cls} \\{ background-color: rgba\\((\\d+), (\\d+), (\\d+),`))
-      expect(rule, cls).not.toBeNull()
-      const hex = '#' + rule!.slice(1, 4).map((n) => Number(n).toString(16).padStart(2, '0')).join('')
-      expect(hex, cls).toBe(color)
-    }
   })
 })
 
