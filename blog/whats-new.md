@@ -1,12 +1,21 @@
 ---
 title: What's new in Rookahead
 description: Every change to how Rookahead grades moves, and the bigger new features, newest first.
-date: 2026-11-19
+date: 2026-11-29
 cover: moves 1.e4 e5 2.Nf3 d6 3.d4 Bg4 4.dxe5 Bxf3 5.Qxf3 dxe5 6.Bc4 Nf6 7.Qb3 Qe7 8.Nc3 c6 9.Bg5 b5 10.Nxb5 | badge b5 brilliant
 order: 1
 ---
 
 This page lists every change to the verdict rules, so you can see why a move's verdict might differ from the last time you looked, along with the bigger new features. Newest first. When a rule changes, the reviews you've already saved are graded again with the new rules.
+
+## 29 November 2026
+
+- **Verdicts:** there are now five: Legendary, Clutch, Bad, Oversight and Blunder. Bad covers what used to be Slips and Mistakes. Every other move has no badge, so the moves that matter stand out. How moves are graded hasn't changed, and neither has your accuracy. Fix your mistakes still leaves Slips out.
+- A new Game review on computers. The coach sums up the game beside the scores, medals and verdicts, with Start review at the top. Going through the moves, the coach's message and the buttons stay in the same place on every move, and Next is always in the same spot. Load game and New board are now in the review's settings.
+- A more detailed graph: it goes straight from move to move, blue while White is ahead and grey while Black is, with each verdict's badge on it. Drag along it to move through the game.
+- While a review runs, the coach tells you roughly how long is left.
+- Fixed: on a busy computer, a review could take many minutes, because searches that were still working were stopped and started again.
+- Buttons press in gently instead of jumping.
 
 ## 19 November 2026
 
