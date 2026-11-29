@@ -2117,7 +2117,7 @@ button.side-menu-item {
 }
 
 .board cg-board square.check {
-  background: radial-gradient(ellipse at center, rgba(255, 40, 40, 0.95) 0%, rgba(231, 0, 0, 0.75) 30%, rgba(169, 0, 0, 0) 75%);
+  background: radial-gradient(circle at center, #f6a79d 0%, #ee6e66 55%, #e0383e 100%);
 }
 
 /* Chessground fades every arrow to 60%; the per-arrow opacity is enough. */
