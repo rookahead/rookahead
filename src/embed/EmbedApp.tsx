@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Board } from '../components/Board'
 import { MoveList } from '../components/MoveList'
 import { PlayerBar } from '../components/PlayerBar'
-import { classifyGame, withClasses } from '../lib/classify'
+import { classifyGame, shownVerdict, withClasses } from '../lib/classify'
 import type { Color } from '../lib/evaluation'
 import { materialState } from '../lib/material'
 import { clampPly, decodeShare, fromSharedGame, parseEmbedHash, shareUrl, type ShareError } from '../lib/share'
@@ -106,7 +106,7 @@ export function EmbedApp() {
           theme="graphite"
           coordinates
           onMove={() => {}}
-          annotation={report?.moves[node.id]?.cls}
+          annotation={shownVerdict(report?.moves[node.id]?.cls)}
           viewOnly
         />
         {player(orientation)}

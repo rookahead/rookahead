@@ -15,6 +15,7 @@ import { useEngine } from '../../hooks/useEngine'
 import { useMediaQuery } from '../../hooks/useMediaQuery'
 import { useMoveSounds } from '../../hooks/useMoveSounds'
 import { CLASS_INFO } from '../../lib/classify'
+import { verdictWords } from '../../lib/commentary'
 import { explainMove, playSteps, type CoachFacts, type Explanation } from '../../lib/explain'
 import type { RookMood } from '../../lib/coach'
 import type { Color } from '../../lib/evaluation'
@@ -596,7 +597,7 @@ function MistakeSolver({ turn, mistake, upcoming, left, fixedToday, visit, engin
   useStepKeys(step, flip)
 
   const label = CLASS_INFO[mistake.cls].label
-  const verdictWords = `${/^[AEIOU]/.test(label) ? 'an' : 'a'} ${label.toLowerCase()}`
+  const words = verdictWords(mistake.cls)
   const orientation: Color = flipped ? (mistake.color === 'white' ? 'black' : 'white') : mistake.color
   const side = `${sideName(mistake.color)} to move`
   const lastSan = line.length ? new Chess(fens[line.length - 1]).move(toMove(line[line.length - 1])).san : null
@@ -611,9 +612,9 @@ function MistakeSolver({ turn, mistake, upcoming, left, fixedToday, visit, engin
       : phase === 'story'
         ? storyAt === 0
           ? { tone: 'turn', label: side, line: `In the game you played ${mistake.playedSan} here.`, mood: 'neutral' }
-          : { tone: 'bad', label: `You played ${mistake.playedSan}`, line: `${mistake.playedSan} was ${verdictWords}. Can you see why?`, mood: 'ouch' }
+          : { tone: 'bad', label: `You played ${mistake.playedSan}`, line: `${mistake.playedSan} was ${words}. Can you see why?`, mood: 'ouch' }
       : phase === 'why'
-        ? { tone: 'bad', label: `Why ${mistake.playedSan} was ${verdictWords}`, line: `Here's what it let them do.`, mood: 'thinking' }
+        ? { tone: 'bad', label: `Why ${mistake.playedSan} was ${words}`, line: `Here's what it let them do.`, mood: 'thinking' }
       : phase === 'checking'
         ? { tone: 'plain', label: 'Checking', line: 'Stockfish is looking at your move.', mood: 'thinking' }
         : phase === 'wrong'

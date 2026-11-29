@@ -239,7 +239,7 @@ export function HomePage({ active, settings, updateSettings, onOpenAnalysis }: P
   const hero = (
     <section className="home-card accent-card hero-card home-hero" aria-labelledby="hero">
       <h2 id="hero">Review your games, free</h2>
-      <p>Stockfish 19 grades every move, from Legendary to Blunder. No limits, no sign-up needed.</p>
+      <p>Stockfish 19 marks the moves that matter, from Legendary to Blunder. No limits, no sign-up needed.</p>
       <UsernameForm
         key={importError ?? ''}
         error={hasUsers ? importError : undefined}

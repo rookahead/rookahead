@@ -13,7 +13,7 @@ export const PAGE_META: Record<string, PageMeta> = {
   '/': {
     title: 'Rookahead · Free chess game review',
     description:
-      'Free, unlimited chess game review with Stockfish 19 in your browser. Every move graded from Legendary to Blunder, with accuracy and key moments. Paste a PGN and go. No sign-up.',
+      'Free, unlimited chess game review with Stockfish 19 in your browser. The moves that matter marked, from Legendary to Blunder, with accuracy and an eval graph. Paste a PGN and go. No sign-up.',
   },
   '/games': {
     title: 'My chess games · Rookahead',

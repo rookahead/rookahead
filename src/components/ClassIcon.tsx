@@ -54,13 +54,7 @@ export function ClassMark({ cls, small = false }: { cls: MoveClass; small?: bool
       return <path d="M29 52l14 14 28-30" {...line} strokeWidth={11} />
     case 'book': // an open book
       return <path d="M50 33C43 28 32 27 24 30V70C32 67 43 68 50 73C57 68 68 67 76 70V30C68 27 57 28 50 33ZM50 33V73" {...line} strokeWidth={7.5} />
-    case 'inaccuracy':
-      return (
-        <>
-          <Query cx={37} s={0.8} />
-          <Bang cx={66} s={0.8} />
-        </>
-      )
+    case 'inaccuracy': // both are Bad
     case 'mistake':
       return <Query cx={50} />
     case 'miss': // a crossed-out eye: the chance you didn't see

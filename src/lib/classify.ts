@@ -25,7 +25,17 @@ export type MoveClass =
   | 'forced'
 
 /** Display order, best first (used for the summary table). */
-export const CLASS_ORDER: MoveClass[] = ['brilliant', 'great', 'best', 'excellent', 'good', 'book', 'inaccuracy', 'mistake', 'miss', 'blunder', 'forced']
+/**
+ * The verdicts people see, in the summary's order. Bad is two grades, a slip and a mistake. The other grades
+ * (best, book and so on) aren't shown: they're for the coach's words.
+ */
+export const VERDICTS: { cls: MoveClass; grades: MoveClass[] }[] = [
+  { cls: 'brilliant', grades: ['brilliant'] },
+  { cls: 'great', grades: ['great'] },
+  { cls: 'mistake', grades: ['inaccuracy', 'mistake'] },
+  { cls: 'miss', grades: ['miss'] },
+  { cls: 'blunder', grades: ['blunder'] },
+]
 
 /**
  * Rookahead's own names and colours. Internal ids (and the share-link codes) keep the old names;
@@ -39,15 +49,18 @@ export const CLASS_INFO: Record<MoveClass, { label: string; color: string }> = {
   excellent: { label: 'Strong', color: '#4f9a3c' },
   good: { label: 'Solid', color: '#7a9a68' },
   book: { label: 'Theory', color: '#a98a62' },
-  inaccuracy: { label: 'Slip', color: '#c99a16' },
-  mistake: { label: 'Mistake', color: '#d9711f' },
+  inaccuracy: { label: 'Bad', color: '#d9711f' },
+  mistake: { label: 'Bad', color: '#d9711f' },
   miss: { label: 'Oversight', color: '#cf4b63' },
   blunder: { label: 'Blunder', color: '#c7372f' },
   forced: { label: 'Forced', color: '#5b5f68' },
 }
 
-/** Classes worth calling out with an icon in the move list and on the graph. */
-export const NOTABLE: ReadonlySet<MoveClass> = new Set(['brilliant', 'great', 'inaccuracy', 'mistake', 'miss', 'blunder'])
+/** The grades shown as a verdict, with its badge: on the board, in the move list, on the graph and in shared images. */
+export const NOTABLE: ReadonlySet<MoveClass> = new Set(VERDICTS.flatMap((v) => v.grades))
+
+/** `cls` if it's shown as a verdict. */
+export const shownVerdict = (cls: MoveClass | undefined): MoveClass | undefined => (cls && NOTABLE.has(cls) ? cls : undefined)
 
 /**
  * Expected-point loss bands for every move other than the engine's own (docs/rulebook.md):

@@ -9,7 +9,7 @@
 
 <p align="center">
   <b>Free, unlimited chess game review in your browser.</b><br>
-  Stockfish 19 grades every move, from Legendary to Blunder. No sign-up, no limit, no paywall.
+  Stockfish 19 marks the moves that matter, from Legendary to Blunder. No sign-up, no limit, no paywall.
 </p>
 
 <p align="center">
@@ -27,7 +27,7 @@
 
 ## What it does
 
-- **Game review.** Bring in your games by Chess.com or Lichess username, or paste a PGN. Every move gets one of eleven verdicts, from Legendary and Clutch down to Mistake, Oversight and Blunder, plus each side's accuracy and the key moments on an eval graph.
+- **Game review.** Bring in your games by Chess.com or Lichess username, or paste a PGN. The moves that matter get one of five verdicts (Legendary, Clutch, Bad, Oversight or Blunder), plus each side's accuracy and an eval graph with every verdict on it.
 - **Explain.** Ask why a move was good or bad: the threat, what the move does, how it loses, and the better line, played out on the board.
 - **On your own device.** Stockfish 19 runs in your browser, multi-threaded, with the full NNUE network. Your games are never uploaded, which is why it can be free and unlimited.
 - **Puzzles.** Rated puzzles, Puzzle Sprint, a daily puzzle, and puzzles made from the mistakes in your own games.

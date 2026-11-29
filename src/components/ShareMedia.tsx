@@ -169,7 +169,7 @@ export function GifTab(props: MediaProps & { endIndex: number }) {
           </div>
         ) : (
           <p className="muted">
-            {error ?? (props.report ? 'An animated replay with Rookahead’s verdict on every move.' : 'An animated replay. Review the game first to add Rookahead’s verdicts.')}
+            {error ?? (props.report ? 'An animated replay with Rookahead’s verdicts.' : 'An animated replay. Review the game first to add Rookahead’s verdicts.')}
           </p>
         )}
       </div>

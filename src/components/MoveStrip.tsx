@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef } from 'react'
-import { NOTABLE, type GameReport, type MoveClass } from '../lib/classify'
+import { shownVerdict, type GameReport } from '../lib/classify'
 import { pathTo, type GameTree } from '../lib/tree'
 import { ClassIcon } from './ClassIcon'
 import { San } from './San'
@@ -10,9 +10,6 @@ interface Props {
   onSelect: (id: string) => void
   report?: Pick<GameReport, 'moves'> | null
 }
-
-// Icons in the strip: the notable verdicts plus Best, like the move list.
-const STRIP_ICONS = new Set<MoveClass>([...NOTABLE, 'best'])
 
 /**
  * Phones: the moves in one row you swipe through, the current one kept in view. It follows the
@@ -42,7 +39,7 @@ export function MoveStrip({ tree, currentId, onSelect, report }: Props) {
       {ids.map((id, i) => {
         const node = tree.nodes[id]
         const white = node.ply % 2 === 1
-        const review = report?.moves[id]
+        const verdict = shownVerdict(report?.moves[id]?.cls)
         return (
           <button
             key={id}
@@ -58,7 +55,7 @@ export function MoveStrip({ tree, currentId, onSelect, report }: Props) {
               </span>
             )}
             <San san={node.san!} />
-            {review && STRIP_ICONS.has(review.cls) && <ClassIcon cls={review.cls} size={16} />}
+            {verdict && <ClassIcon cls={verdict} size={16} />}
           </button>
         )
       })}

@@ -232,11 +232,11 @@ describe('share text', () => {
 
   it('annotates only the classes that have a symbol', () => {
     expect(momentShareText(9, 'Qb3', 'great', players)).toBe('5. Qb3! Clutch · Hikaru vs Bortnyk, reviewed on Rookahead')
-    expect(momentShareText(10, 'f6', 'inaccuracy', players)).toBe('5… f6?! Slip · Hikaru vs Bortnyk, reviewed on Rookahead')
-    expect(momentShareText(10, 'f6', 'mistake', players)).toBe('5… f6? Mistake · Hikaru vs Bortnyk, reviewed on Rookahead')
+    expect(momentShareText(10, 'f6', 'inaccuracy', players)).toBe('5… f6? Bad · Hikaru vs Bortnyk, reviewed on Rookahead')
+    expect(momentShareText(10, 'f6', 'mistake', players)).toBe('5… f6? Bad · Hikaru vs Bortnyk, reviewed on Rookahead')
     expect(momentShareText(10, 'f6', 'miss', players)).toBe('5… f6? Oversight · Hikaru vs Bortnyk, reviewed on Rookahead')
     expect(momentShareText(10, 'f6', 'blunder', players)).toBe('5… f6?? Blunder · Hikaru vs Bortnyk, reviewed on Rookahead')
-    expect(momentShareText(9, 'e4', 'best', players)).toBe('5. e4 Best · Hikaru vs Bortnyk, reviewed on Rookahead')
+    expect(momentShareText(9, 'e4', 'best', players)).toBe('5. e4 · Hikaru vs Bortnyk, reviewed on Rookahead')
   })
 
   it('describes a move without a review', () => {

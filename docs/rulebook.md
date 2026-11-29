@@ -8,6 +8,21 @@ moves are graded starts here.
 move and for a sound sacrifice. Captures and checks aren't marked down for being natural: an only move
 counts however obvious it is.
 
+## The verdicts people see
+
+Every move gets one of the grades below, but only these show as a verdict, with a badge:
+
+| Shown | Grades |
+| --- | --- |
+| **Legendary** | Legendary |
+| **Clutch** | Clutch |
+| **Bad** | Slip and Mistake |
+| **Oversight** | Oversight |
+| **Blunder** | Blunder |
+
+Best, Strong, Solid, Theory and Forced aren't shown: the coach uses them for what it says. Fix your mistakes
+takes Mistakes, Oversights and Blunders, not Slips.
+
 ## Words used below
 
 - **Winning chance**: the engine's evaluation turned into a chance of winning, 0–100%. Level is 50%,

@@ -1,7 +1,7 @@
 /// <reference types="node" />
 import { describe, expect, it } from 'vitest'
 import { Chess } from 'chess.js'
-import { classifyGame, gameAccuracy, isSacrifice, materialBalance, moveAccuracy, sacrifice, withClasses, type ReviewedPosition } from './classify'
+import { CLASS_INFO, classifyGame, gameAccuracy, isSacrifice, materialBalance, moveAccuracy, sacrifice, shownVerdict, VERDICTS, withClasses, type ReviewedPosition } from './classify'
 import { moveDetail, moveHeadline } from './commentary'
 import { materialState } from './material'
 import { makeBook, openingOf } from './openings'
@@ -697,15 +697,21 @@ describe('commentary', () => {
     const headline = (cls: Parameters<typeof moveHeadline>[1]['cls']) => moveHeadline('Nf3', { ...base, cls })
     expect(headline('brilliant')).toBe('Nf3 is legendary!')
     expect(headline('great')).toBe('Nf3 is clutch!')
-    expect(headline('best')).toBe('Nf3 is best')
-    expect(headline('excellent')).toBe('Nf3 is strong')
-    expect(headline('good')).toBe('Nf3 is solid')
-    expect(headline('book')).toBe('Nf3 is theory')
-    expect(headline('inaccuracy')).toBe('Nf3 is a slip')
-    expect(headline('mistake')).toBe('Nf3 is a mistake')
+    expect(headline('inaccuracy')).toBe('Nf3 is a bad move')
+    expect(headline('mistake')).toBe('Nf3 is a bad move')
     expect(headline('miss')).toBe('Nf3 is an oversight')
     expect(headline('blunder')).toBe('Nf3 is a blunder')
-    expect(headline('forced')).toBe('Nf3 is forced')
+    for (const cls of ['best', 'excellent', 'good', 'book', 'forced'] as const) expect(headline(cls)).toBe('Nf3')
+  })
+})
+
+describe('the verdicts shown', () => {
+  it('are five, and a slip and a mistake are both Bad', () => {
+    expect(VERDICTS.map((v) => CLASS_INFO[v.cls].label)).toEqual(['Legendary', 'Clutch', 'Bad', 'Oversight', 'Blunder'])
+    expect(CLASS_INFO.inaccuracy).toEqual(CLASS_INFO.mistake)
+    for (const { grades } of VERDICTS) for (const grade of grades) expect(shownVerdict(grade)).toBe(grade)
+    for (const grade of ['best', 'excellent', 'good', 'book', 'forced'] as const) expect(shownVerdict(grade)).toBeUndefined()
+    expect(shownVerdict(undefined)).toBeUndefined()
   })
 })
 

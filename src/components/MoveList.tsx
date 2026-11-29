@@ -1,5 +1,5 @@
 import { Fragment, memo, useEffect, useMemo, useRef, type ReactNode } from 'react'
-import { CLASS_INFO, NOTABLE, type GameReport, type MoveClass } from '../lib/classify'
+import { CLASS_INFO, shownVerdict, type GameReport } from '../lib/classify'
 import { ROOT_ID, type GameTree, type MoveNode } from '../lib/tree'
 import { formatSpent } from '../lib/clocks'
 import { ClassIcon } from './ClassIcon'
@@ -20,9 +20,6 @@ interface Props {
 
 const moveNo = (ply: number) => Math.ceil(ply / 2)
 const isWhiteMove = (ply: number) => ply % 2 === 1
-
-// Icons in the list: the notable ones plus "best" and "book", like a review sheet.
-const LIST_ICONS = new Set<MoveClass>([...NOTABLE, 'best', 'book'])
 
 /**
  * How long a move took: the time, and a bar growing towards it (square-rooted, so the quick moves still show),
@@ -51,19 +48,18 @@ interface MoveButtonProps {
 
 // Memoised: stepping through the game changes which move is current, and only two buttons differ.
 const MoveButton = memo(function MoveButton({ node, current, onSelect, report }: MoveButtonProps) {
-  const review = report?.moves[node.id]
-  const tint = review && NOTABLE.has(review.cls) ? CLASS_INFO[review.cls].color : undefined
+  const verdict = shownVerdict(report?.moves[node.id]?.cls)
   return (
     <button
       className={`move ${current ? 'current' : ''}`}
       data-current={current || undefined}
-      style={tint ? { color: tint } : undefined}
-      title={review ? CLASS_INFO[review.cls].label : undefined}
+      style={verdict && { color: CLASS_INFO[verdict].color }}
+      title={verdict && CLASS_INFO[verdict].label}
       // Don't take focus on click, so arrow-key navigation afterwards doesn't leave a focus ring behind.
       onMouseDown={(e) => e.preventDefault()}
       onClick={() => onSelect(node.id)}
     >
-      {review && LIST_ICONS.has(review.cls) && <ClassIcon cls={review.cls} size={15} />}
+      {verdict && <ClassIcon cls={verdict} size={15} />}
       <San san={node.san!} />
     </button>
   )

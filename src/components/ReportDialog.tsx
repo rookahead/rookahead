@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { CLASS_INFO, type MoveClass } from '../lib/classify'
+import { CLASS_INFO, shownVerdict, type MoveClass } from '../lib/classify'
 import { NOTE_MAX, type Opinion } from '../lib/reports'
 import { ClassIcon } from './ClassIcon'
 import { San } from './San'
@@ -34,6 +34,7 @@ export function ReportDialog({ moveNumber, san, verdict, onSend, onClose }: Prop
     dialog.current?.showModal()
   }, [])
 
+  const shown = shownVerdict(verdict)
   const close = () => dialog.current?.close()
   const send = async () => {
     if (!opinion || sending) return
@@ -63,12 +64,12 @@ export function ReportDialog({ moveNumber, san, verdict, onSend, onClose }: Prop
           <h2>{sent ? 'Thanks for the report' : 'Report this verdict'}</h2>
         </header>
         <div className="report-move">
-          <ClassIcon cls={verdict} size={22} />
+          {shown && <ClassIcon cls={shown} size={22} />}
           <span className="report-move-name">
             <span className="muted">{moveNumber}</span> <San san={san} />
           </span>
-          <span className="report-verdict" style={{ color: CLASS_INFO[verdict].color }}>
-            {CLASS_INFO[verdict].label}
+          <span className="report-verdict" style={shown && { color: CLASS_INFO[shown].color }}>
+            {shown ? CLASS_INFO[shown].label : 'No verdict'}
           </span>
         </div>
         {sent ? (
