@@ -484,7 +484,7 @@ Nothing moves when a page arrives: the first frame is the final frame. Everythin
 - A Rated solve's points come with it: green rises in the square the piece left (check's fill in green: #7fe3a5 to
   #25cc6a to #00ad47), shows "+30" and drains, while the points fly to the rating, which counts up as they land.
   A white label with deep green words (#00552a) just off the square says Clean sweep (4 or more of your moves),
-  Mate found or Puzzle solved.
+  Mate found or Puzzle solved. The coach's Solved is the goal green, like the XP bar.
 - A wrong puzzle move gets a round ✗, half a square wide and centred on the square's corner: white on #d81f2a, flat, its lines as thick as its thin white border. A right one gets no mark.
 - With reduced motion, all of it is instant.
 

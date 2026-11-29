@@ -11693,7 +11693,7 @@ button.user-avatar.guest:hover {
 }
 
 .rp-coach .home-welcome .rp-turn.good {
-  color: var(--win);
+  color: var(--goal-done);
 }
 
 .rp-coach .home-welcome .rp-turn.bad {
