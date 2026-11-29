@@ -105,6 +105,12 @@ interface Props {
   autoQueen?: boolean
   /** The last move is wrong for the puzzle: a ✗ badge on its square. */
   wrong?: boolean
+  /** What solving the puzzle earned ("+12"): the square the piece left fills with green and shows it, then drains. */
+  gain?: string
+  /** A word or two about the solve ("Puzzle solved"), on a label beside that square. */
+  gainWords?: string
+  /** The points leave that square (where it is on the screen). */
+  onGain?: (from: DOMRect) => void
   /** How the game ended, marked on the kings (see endMarks). */
   ends?: EndMark[]
   /** The last move's verdict, said in full on its square ("Mistake"), then settling into its class badge. */
@@ -190,6 +196,39 @@ const fall = (side: 1 | -1): Keyframe[] => [
 ]
 const FALL_MS = 620
 
+/** The square a solving piece left: green rises in it (as in the XP bar), the points show, then leave, and it drains. */
+const GAIN_MS = 1230
+/** When the points leave it. */
+const GAIN_LEAVES_MS = 970
+const GAIN_FILL: Keyframe[] = [
+  { offset: 0, clipPath: 'inset(100% 0 0 0)', easing: 'cubic-bezier(0.3, 0.7, 0.3, 1)' },
+  { offset: 280 / GAIN_MS, clipPath: 'inset(0 0 0 0)' },
+  { offset: GAIN_LEAVES_MS / GAIN_MS, clipPath: 'inset(0 0 0 0)', easing: 'ease-in' },
+  { offset: 1, clipPath: 'inset(100% 0 0 0)' },
+]
+const GAIN_POINTS: Keyframe[] = [
+  { offset: 0, scale: '0.5', opacity: 0 },
+  { offset: 280 / GAIN_LEAVES_MS, scale: '0.5', opacity: 0, easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)' },
+  { offset: 520 / GAIN_LEAVES_MS, scale: '1', opacity: 1 },
+  { offset: 1, scale: '1', opacity: 1 },
+]
+
+/** Its label comes with the points and stays until they land. */
+const GAIN_LABEL_MS = 1400
+const GAIN_LABEL: Keyframe[] = [
+  { offset: 0, opacity: 0, scale: '0.8' },
+  { offset: 280 / GAIN_LABEL_MS, opacity: 0, scale: '0.8', easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)' },
+  { offset: 520 / GAIN_LABEL_MS, opacity: 1, scale: '1' },
+  { offset: 1250 / GAIN_LABEL_MS, opacity: 1, scale: '1' },
+  { offset: 1, opacity: 0, scale: '1' },
+]
+
+/** How long until the piece that just moved lands: a dragged one is there already, a clicked one may still be sliding. */
+function untilLanded(cg: Api, slideMs: number) {
+  const slide = cg.state.animation.current
+  return slide?.plan.anims.size ? Math.max(0, slide.start + slideMs - performance.now()) : 0
+}
+
 /** Where Chessground has put a piece, in px from the board's corner. Firefox drops a zero y: "translate(525px)". */
 function pieceOffset(piece: HTMLElement): [x: string, y: string] | null {
   const m = piece.style.transform.match(/translate\(([-\d.e]+)px(?:,\s*([-\d.e]+)px)?\)/)
@@ -214,11 +253,21 @@ function squarePosition(square: Square, orientation: Color) {
   return orientation === 'white' ? { left: file * 12.5, top: (7 - rank) * 12.5 } : { left: (7 - file) * 12.5, top: rank * 12.5 }
 }
 
-export function Board({ fen, orientation, lastMove, shapes, theme, coordinates, onMove, annotation, viewOnly = false, locked = false, premove, autoQueen = false, wrong = false, ends, verdict, legendary = false, finish = false }: Props) {
+/** Where the label goes: under the square the piece left, or over it when the piece went down the board; always on the board. */
+function gainSide([from, to]: [Square, Square], orientation: Color) {
+  const at = squarePosition(from, orientation)
+  const over = at.top === 87.5 || (at.top > 0 && squarePosition(to, orientation).top > at.top)
+  return `${over ? 'over' : 'under'} ${at.left === 0 ? 'edge-left' : at.left === 87.5 ? 'edge-right' : ''}`
+}
+
+export function Board({ fen, orientation, lastMove, shapes, theme, coordinates, onMove, annotation, viewOnly = false, locked = false, premove, autoQueen = false, wrong = false, gain, gainWords, onGain, ends, verdict, legendary = false, finish = false }: Props) {
   const el = useRef<HTMLDivElement>(null)
   const root = useRef<HTMLDivElement>(null)
   const api = useRef<Api | null>(null)
   const onMoveRef = useRef(onMove)
+  const onGainRef = useRef(onGain)
+  const gainSquare = useRef<HTMLDivElement>(null)
+  const gainLabel = useRef<HTMLSpanElement>(null)
   // The promotion picker; for a premove it asks as the move is queued, and the piece waits with it (premovePiece).
   const [promotion, setPromotion] = useState<{ from: Square; to: Square; color: Color; premove?: boolean } | null>(null)
   const premovePiece = useRef<string | null>(null)
@@ -242,6 +291,7 @@ export function Board({ fen, orientation, lastMove, shapes, theme, coordinates, 
   // Before the board update below, which can play a queued premove: it has to reach this render's onMove.
   useLayoutEffect(() => {
     onMoveRef.current = onMove
+    onGainRef.current = onGain
   })
   // The position on the board before this one: a queued premove is played only when the game moves one ply on
   // into your turn (the computer's reply), and dropped when it goes anywhere else (a takeback).
@@ -544,9 +594,7 @@ export function Board({ fen, orientation, lastMove, shapes, theme, coordinates, 
     anchor()
     const watch = new MutationObserver(anchor)
     watch.observe(piece, { attributes: true, attributeFilter: ['style'] })
-    // A dragged piece is there already; a clicked one is still sliding.
-    const slide = cg.state.animation.current
-    const delay = slide?.plan.anims.size ? Math.max(0, slide.start + slideMs - performance.now()) : 0
+    const delay = untilLanded(cg, slideMs)
     const side = mate && squarePosition(mate.king, orientation).left < squarePosition(move[1], orientation).left ? -1 : 1
     const motion = mate ? piece.animate(fall(side), { duration: FALL_MS, delay, fill: 'both' }) : piece.animate(ROCK, { duration: ROCK_MS, delay })
     if (still) motion.finish()
@@ -557,6 +605,24 @@ export function Board({ fen, orientation, lastMove, shapes, theme, coordinates, 
       delete piece.dataset.origin
     }
   }, [finish, fen, move, mate, orientation, slideMs])
+
+  // The points a solve earned, on the square its piece left; then they're off (onGain).
+  useLayoutEffect(() => {
+    const square = gainSquare.current
+    if (!gain || !move || !square || !api.current) return
+    const delay = untilLanded(api.current, slideMs)
+    const fill = square.animate(GAIN_FILL, { duration: GAIN_MS, delay, fill: 'both' })
+    // Once they've left, the number is gone from the square (its own style hides it).
+    const points = square.firstElementChild?.animate(GAIN_POINTS, { duration: GAIN_LEAVES_MS, delay })
+    const label = gainLabel.current?.animate(GAIN_LABEL, { duration: GAIN_LABEL_MS, delay })
+    const leave = setTimeout(() => onGainRef.current?.(square.getBoundingClientRect()), delay + GAIN_LEAVES_MS)
+    return () => {
+      clearTimeout(leave)
+      fill.cancel()
+      points?.cancel()
+      label?.cancel()
+    }
+  }, [gain, move, slideMs])
 
   // A Legendary move starts in slow motion, before the badge has said why: the board dims and the sound
   // swells as the piece lifts and travels, then the landing hits and shakes the board.
@@ -601,6 +667,16 @@ export function Board({ fen, orientation, lastMove, shapes, theme, coordinates, 
           <span className="quake-flash" />
           <span className="quake-bubble" />
         </div>
+      )}
+      {gain && lastMove && (
+        <div ref={gainSquare} className="board-gain" style={{ left: `${squarePosition(lastMove[0], orientation).left}%`, top: `${squarePosition(lastMove[0], orientation).top}%` }} aria-hidden>
+          <b>{gain}</b>
+        </div>
+      )}
+      {gain && gainWords && lastMove && (
+        <span ref={gainLabel} className={`board-gain-label ${gainSide(lastMove, orientation)}`} style={{ '--x': `${squarePosition(lastMove[0], orientation).left}%`, '--y': `${squarePosition(lastMove[0], orientation).top}%` } as CSSProperties} aria-hidden>
+          {gainWords}
+        </span>
       )}
       {endList.map((m) => {
         const at = squarePosition(m.square, orientation)

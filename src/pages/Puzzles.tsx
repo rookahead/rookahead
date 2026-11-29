@@ -16,6 +16,7 @@ import { Gear } from '../components/UserCard'
 import { useMediaQuery } from '../hooks/useMediaQuery'
 import type { RookMood } from '../lib/coach'
 import type { Color } from '../lib/evaluation'
+import { flyPoints } from '../lib/flyPoints'
 import { useImmersive } from '../lib/immersive'
 import { KNIGHT } from '../lib/nav'
 import { canPlayOut, playItOut } from '../lib/practice'
@@ -26,6 +27,7 @@ import { dayDate, dayNumber, DIFFICULTY, localDayNumber, parsePuzzleLine, player
 import { DAILY_HEARTS, dailyDone, dailyMiss, loadProgress, recordDay, recordRated, saveProgress, startRated, type PuzzleProgress } from '../lib/puzzleStore'
 import { isPuzzleHub, navigate, puzzleTab, puzzleTheme, usePathname, type PuzzleTab } from '../lib/router'
 import type { Settings } from '../lib/settings'
+import { solveWords } from '../lib/solveWords'
 import { playSound } from '../lib/sound'
 import { useStoreVersion } from '../lib/syncBus'
 import { logUse } from '../lib/usage'
@@ -257,8 +259,9 @@ function RatedView({ progress, update, settings, head, headerSlot, onOpenAnalysi
       boardOverride={hop != null ? <BoardPath progress={progress} settings={settings} from={hop} onHopped={landed} /> : undefined}
       onAnalyse={(played) => analysePuzzle(puzzle, played, onOpenAnalysis)}
       points={!replay && delta != null && delta > 0 ? signed(delta) : undefined}
+      solveWords={(mate) => solveWords(puzzle.moves.length / 2, mate)}
       missNote="This puzzle now counts as a miss."
-      score={() => <RatedScore progress={progress} delta={delta} gain={current?.result ? current.xp : undefined} />}
+      score={(_, held) => <RatedScore progress={progress} delta={delta} gain={current?.result ? current.xp : undefined} held={held} />}
       rated={{
         recent: <RecentResults recent={progress.recent} playing={waiting} open={replay ? line : null} onOpen={reopen} />,
         menu: (
@@ -447,8 +450,9 @@ interface SolverProps {
   /** The solving piece rocks, or a mated king falls (Piece animations); never when the next puzzle comes by itself. */
   animations: boolean
   head: ReactNode
-  /** The mode's numbers (the rating, or the day), with the clock beside them where it's handed one (phones). */
-  score: (clock: ReactNode) => ReactNode
+  /** The mode's numbers (the rating, or the day), with the clock beside them where it's handed one (phones). `held`:
+   * the points just earned are still on the board (RatedScore). */
+  score: (clock: ReactNode, held: boolean) => ReactNode
   /** The result has already counted (a refresh after a wrong move, or today's daily done). */
   counted: boolean
   /** The first outcome: a wrong move or a hint (false), or solved cleanly (true). */
@@ -460,8 +464,10 @@ interface SolverProps {
   /** Go to the next puzzle by itself after a solve. */
   autoNext?: boolean
   onAnalyse: (played: string[]) => void
-  /** What a clean solve earned ("+12"): it pops on the board with the tick. */
+  /** What a clean solve earned ("+12"): it shows on the square the piece left, then flies to the rating. */
   points?: string
+  /** What to say about that solve, with its points (solveWords.ts). */
+  solveWords?: (mate: boolean) => string
   /** What a wrong move costs, said after "Try again." */
   missNote?: string
   /** Options, opened from the foot of the panel. */
@@ -504,7 +510,7 @@ const PIECES = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 
  * move went; the numbers, the clock and one clear next step follow. On a phone the rook's line sits over the
  * board and the rest under it, in the same order.
  */
-function Solver({ kind, puzzle, settings, coachHint, animations, head, score, counted, onResult, onSolved, onNext, autoNext, onAnalyse, missNote, prefs, boardOverride, rated, hearts, finished }: SolverProps) {
+function Solver({ kind, puzzle, settings, coachHint, animations, head, score, counted, onResult, onSolved, onNext, autoNext, onAnalyse, points, solveWords: wordsFor, missNote, prefs, boardOverride, rated, hearts, finished }: SolverProps) {
   const phone = useMediaQuery('(max-width: 1000px)')
   const color = playerColor(puzzle)
   const s = usePuzzleSolve(puzzle, settings.soundVolume, undefined, Boolean(finished))
@@ -516,12 +522,26 @@ function Solver({ kind, puzzle, settings, coachHint, animations, head, score, co
   const [seconds, resetClock] = useSolveSeconds(puzzle.id, !s.over)
   // The puzzle whose result has been reported (it counts once).
   const [reported, setReported] = useState<string | null>(counted ? puzzle.id : null)
+  // A solve that has just counted: its points are on the board, or on their way to the rating.
+  const [flying, setFlying] = useState(false)
   const [puzzleId, setPuzzleId] = useState(puzzle.id)
   if (puzzleId !== puzzle.id) {
     setPuzzleId(puzzle.id)
     setHint(null)
     setReported(counted ? puzzle.id : null)
+    setFlying(false)
   }
+  // Anything else you do (a step back, the same puzzle again, on to the next chapter) and the points just count.
+  if (flying && (s.viewing || !s.solve.solved || boardOverride)) setFlying(false)
+  const held = flying && Boolean(points)
+  const flight = useRef<(() => void) | null>(null)
+  useEffect(() => {
+    if (!held) return
+    return () => {
+      flight.current?.()
+      flight.current = null
+    }
+  }, [held])
   const report = (won: boolean) => {
     if (reported === puzzle.id) return
     setReported(puzzle.id)
@@ -556,6 +576,8 @@ function Solver({ kind, puzzle, settings, coachHint, animations, head, score, co
       else if (!hearts) report(false)
     } else if (result === 'solved') {
       playSound('success', settings.soundVolume)
+      // Only a solve that counts now: not one played again, or solved after a miss.
+      if (animations && !autoNext && reported !== puzzle.id && settings.animation !== 'none' && !matchMedia('(prefers-reduced-motion: reduce)').matches) setFlying(true)
       report(true)
       onSolved?.()
       logUse('puzzle_solved', kind)
@@ -718,6 +740,9 @@ function Solver({ kind, puzzle, settings, coachHint, animations, head, score, co
       locked={s.over || s.viewing || Boolean(s.wrong) || (!settings.premoves && !s.yourTurn)}
       premove={settings.premoves ? color : undefined}
       wrong={Boolean(s.wrong)}
+      gain={held ? points : undefined}
+      gainWords={held ? wordsFor?.(new Chess(s.node.fen).isCheckmate()) : undefined}
+      onGain={(from) => points && (flight.current = flyPoints(points, from, () => setFlying(false)))}
       finish={animations && !autoNext && s.solve.solved && s.found}
     />
   )
@@ -836,7 +861,7 @@ function Solver({ kind, puzzle, settings, coachHint, animations, head, score, co
                 rated.headerSlot,
               )}
             <div className="rp-under-board">
-              {score(null)}
+              {score(null, held)}
               {rated.recent}
             </div>
             <div className="rp-bar-foot">
@@ -853,7 +878,7 @@ function Solver({ kind, puzzle, settings, coachHint, animations, head, score, co
               {menu}
             </div>
             {go}
-            {score(null)}
+            {score(null, held)}
             <div className="rp-nav">
               <span className="rp-nav-gap" />
               {arrows}
@@ -868,7 +893,7 @@ function Solver({ kind, puzzle, settings, coachHint, animations, head, score, co
     <PuzzleLayout head={head} above={phone && coach} board={board}>
       {phone ? (
         <>
-          {score(clock)}
+          {score(clock, held)}
           {actions}
           {strip}
           {body && <div className="puzzle-body">{body}</div>}
@@ -876,7 +901,7 @@ function Solver({ kind, puzzle, settings, coachHint, animations, head, score, co
       ) : (
         <>
           {coach}
-          {score(null)}
+          {score(null, held)}
           <div className="panel-body puzzle-body">{body}</div>
           <div className="puzzle-time-row">{clock}</div>
           {actions}

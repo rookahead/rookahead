@@ -481,6 +481,10 @@ Nothing moves when a page arrives: the first frame is the final frame. Everythin
 - Solving a Rated or Daily puzzle moves one piece: it rocks on its foot, growing 8% as it leans (1.5s). On mate the
   king falls instead, away from the mating piece, and the squares it can't go to turn one flat red (#e0383e). Never in
   Sprint or when the next puzzle comes by itself; Piece animations in the puzzle settings turns it off.
+- A Rated solve's points come with it: green rises in the square the piece left (check's fill in green: #7fe3a5 to
+  #25cc6a to #00ad47), shows "+30" and drains, while the points fly to the rating, which counts up as they land.
+  A white label with deep green words (#00552a) just off the square says Clean sweep (4 or more of your moves),
+  Mate found or Puzzle solved.
 - A wrong puzzle move gets a round ✗, half a square wide and centred on the square's corner: white on #d81f2a, flat, its lines as thick as its thin white border. A right one gets no mark.
 - With reduced motion, all of it is instant.
 
