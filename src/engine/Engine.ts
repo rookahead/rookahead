@@ -12,6 +12,8 @@ import { parseBestMove, parseInfo, type Score } from '../lib/uci'
 //
 // A watchdog guards against the worker wedging: a search that goes silent is
 // stopped, and if the engine doesn't answer the stop, the worker is replaced.
+// A hard position can keep a working engine quiet for longer than that, so a
+// search with a node cap (which ends by itself) is first asked if it's there.
 
 export type EngineStrength = 'full' | 'lite'
 
@@ -77,6 +79,12 @@ export interface EngineStatus {
 
 /** A search that prints nothing for this long is considered stuck and is stopped. */
 export const SILENCE_TIMEOUT_MS = 20_000
+/** A search with a node cap that's quiet this long is asked (`isready`) whether it's still working. */
+export const ASK_AFTER_MS = 5_000
+/** It's stopped if it hasn't answered by now: as long after it went quiet as any other search. */
+const ANSWER_TIMEOUT_MS = SILENCE_TIMEOUT_MS - ASK_AFTER_MS
+/** Even one that answers is stopped after this long with nothing else to say. */
+export const BUSY_TIMEOUT_MS = 240_000
 /** If `stop` isn't answered with `bestmove` within this time, the worker is replaced. */
 export const STOP_TIMEOUT_MS = 5_000
 
@@ -125,6 +133,10 @@ export class StockfishEngine {
   private listeners = new Set<(status: EngineStatus) => void>()
   private waiters: { match: (line: string) => boolean; resolve: () => void }[] = []
   private lastOutputAt = 0
+  /** When the search itself last said something: an answer to `isready` is output, but isn't this. */
+  private lastInfoAt = 0
+  /** When a quiet search was asked if it's there; 0 once anything comes back. */
+  private askedAt = 0
   private stopSentAt = 0
   private watchdog: ReturnType<typeof setInterval>
   private readonly strength: EngineStrength
@@ -226,11 +238,25 @@ export class StockfishEngine {
     const now = Date.now()
     if (this.stopping) {
       if (now - this.stopSentAt > STOP_TIMEOUT_MS) this.restart()
-    } else if (now - this.lastOutputAt > SILENCE_TIMEOUT_MS) {
+    } else if (this.isStuck(this.current, now)) {
       console.warn('[engine] search went silent; stopping it')
       this.current.result = { ...this.current.result, cutShort: true }
       this.stopCurrent()
     }
+  }
+
+  private isStuck(job: Job, now: number): boolean {
+    const quiet = now - this.lastOutputAt
+    if (!job.nodes) return quiet > SILENCE_TIMEOUT_MS
+    if (now - this.lastInfoAt > BUSY_TIMEOUT_MS) return true
+    if (quiet <= ASK_AFTER_MS) return false
+    // A review would start a cut search again from nothing, to be cut again at the same place. Both builds answer
+    // while they search, and it doesn't change what they find. Always asked first, however long it's been: a
+    // hidden tab's timers, and so these checks, can be a minute apart.
+    if (this.askedAt) return now - this.askedAt > ANSWER_TIMEOUT_MS
+    this.askedAt = now
+    this.send('isready')
+    return false
   }
 
   /** Replace a wedged worker. The stuck search resolves with whatever it had found. */
@@ -273,7 +299,8 @@ export class StockfishEngine {
     this.queued = null
     this.current = job
     this.stopping = false
-    this.lastOutputAt = Date.now()
+    this.lastOutputAt = this.lastInfoAt = Date.now()
+    this.askedAt = 0
     const threads = Math.min(job.threads ?? this.status.threads, this.status.threads)
     if (threads !== this.activeThreads) {
       this.activeThreads = threads
@@ -320,6 +347,7 @@ export class StockfishEngine {
     if (typeof data !== 'string') return
     if (DEBUG) console.debug('[engine <]', data)
     this.lastOutputAt = Date.now()
+    this.askedAt = 0
     for (const raw of data.split('\n')) {
       const line = raw.trim()
       if (line) this.handleLine(line)
@@ -346,6 +374,7 @@ export class StockfishEngine {
 
     const job = this.current
     if (!job) return
+    if (line.startsWith('info ')) this.lastInfoAt = Date.now()
 
     const info = parseInfo(line)
     if (info) {

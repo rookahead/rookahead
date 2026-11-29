@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { SILENCE_TIMEOUT_MS, STOP_TIMEOUT_MS, StockfishEngine } from './Engine'
+import { BUSY_TIMEOUT_MS, SILENCE_TIMEOUT_MS, STOP_TIMEOUT_MS, StockfishEngine } from './Engine'
 
 // A scripted stand-in for the Stockfish worker. Searches don't finish on their
 // own: tests decide when to emit info lines and `bestmove`, which lets us
@@ -9,6 +9,8 @@ class FakeWorker {
   static created = 0
   /** Simulate a wedged engine that never answers `stop`. */
   static ignoreStop = false
+  /** Simulate a frozen engine that answers nothing while it searches. */
+  static frozen = false
   /** Simulate a browser that can't give the threaded build its shared memory. */
   static threadedOutOfMemory = false
   onmessage: ((e: { data: string }) => void) | null = null
@@ -31,7 +33,7 @@ class FakeWorker {
       return
     }
     if (cmd === 'uci') queueMicrotask(() => this.emit('id name Stockfish 19 WASM', 'uciok'))
-    if (cmd === 'isready') queueMicrotask(() => this.emit('readyok'))
+    if (cmd === 'isready' && !(FakeWorker.frozen && this.searching)) queueMicrotask(() => this.emit('readyok'))
     if (cmd.startsWith('go')) this.searching = true
     if (cmd === 'stop' && this.searching && !FakeWorker.ignoreStop) queueMicrotask(() => this.finish('e2e4'))
   }
@@ -60,6 +62,7 @@ afterEach(() => {
   vi.unstubAllGlobals()
   vi.useRealTimers()
   FakeWorker.ignoreStop = false
+  FakeWorker.frozen = false
   FakeWorker.threadedOutOfMemory = false
 })
 
@@ -211,6 +214,83 @@ describe('StockfishEngine', () => {
     expect((await next)?.cutShort).toBeUndefined()
     engine.terminate()
     vi.useRealTimers()
+  })
+
+  describe('a quiet search with a node cap', () => {
+    const start = async () => {
+      vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'Date'] })
+      const engine = new StockfishEngine('lite')
+      await engine.ready
+      const search = engine.analyze({ fen: START, multiPv: 3, depth: 20, nodes: 20_000_000 })
+      await flush()
+      /** Time passes, one health check a second, with the answers coming in. */
+      const wait = async (ms: number) => {
+        for (let t = 0; t < ms; t += 1000) {
+          vi.advanceTimersByTime(1000)
+          await Promise.resolve()
+        }
+      }
+      return { engine, search, w: FakeWorker.last, wait }
+    }
+
+    it('goes on while the engine answers, and finishes as it would have', async () => {
+      const { engine, search, w, wait } = await start()
+      await wait(SILENCE_TIMEOUT_MS * 4)
+      expect(w.received).not.toContain('stop')
+      w.emit('info depth 20 multipv 1 score cp 20 pv e2e4')
+      w.finish('e2e4')
+      expect(await search).toMatchObject({ depth: 20, bestMove: 'e2e4' })
+      expect((await search)?.cutShort).toBeUndefined()
+      engine.terminate()
+    })
+
+    it('is stopped as soon as any other when the engine is frozen', async () => {
+      FakeWorker.frozen = true
+      const { engine, search, w, wait } = await start()
+      await wait(SILENCE_TIMEOUT_MS - 2000)
+      expect(w.received).not.toContain('stop')
+      await wait(5000)
+      expect(w.received).toContain('stop')
+      expect((await search)?.cutShort).toBe(true)
+      engine.terminate()
+    })
+
+    it('is stopped in the end if all it does is answer', async () => {
+      const { engine, search, w, wait } = await start()
+      await wait(BUSY_TIMEOUT_MS - 2000)
+      expect(w.received).not.toContain('stop')
+      await wait(5000)
+      expect((await search)?.cutShort).toBe(true)
+      engine.terminate()
+    })
+
+    it('is asked before it is stopped, even when the first check comes late (a hidden tab)', async () => {
+      const { engine, w } = await start()
+      const asked = () => w.received.filter((c) => c === 'isready').length
+      const before = asked()
+      vi.setSystemTime(Date.now() + 60_000)
+      vi.advanceTimersByTime(1000)
+      expect(asked()).toBe(before + 1)
+      await flush()
+      vi.setSystemTime(Date.now() + 60_000)
+      vi.advanceTimersByTime(1000)
+      expect(w.received).not.toContain('stop')
+      engine.terminate()
+    })
+  })
+
+  it('leaves a search without a node cap alone while it has anything to say', async () => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'Date'] })
+    const engine = new StockfishEngine('lite')
+    await engine.ready
+    void engine.analyze({ fen: START, multiPv: 1, depth: 99 })
+    await flush()
+    for (let t = 0; t < BUSY_TIMEOUT_MS * 2; t += 10_000) {
+      vi.advanceTimersByTime(10_000)
+      FakeWorker.last.emit('info depth 30 currmove e2e4 currmovenumber 1')
+    }
+    expect(FakeWorker.last.received).not.toContain('stop')
+    engine.terminate()
   })
 
   it('stops a silent search, and replaces a worker that ignores stop', async () => {
