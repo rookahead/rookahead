@@ -479,7 +479,12 @@ Play it out (Cassie's face) and Flip, then the five move buttons in a pill, as i
 on its longer side (Share is a forward arrow); the chevrons and Back are heavy lines. No stripes or hairlines.
 
 **Big italic numbers**: Sprint's modes and the daily goal dialog's stepper ("**5** reviews a day") set their number in
-the display font's italic, 800, with its words in the same italic, 700. It's the one place the italic is used.
+the display font's italic, 800, with its words in the same italic, 700. The italic is used only there and for
+players' initials.
+
+**Player pictures**: circles, beside the board and in the sidebar (and the account menu it opens). Without a photo, the
+name's initial in the display font's italic, 800, half the circle's width: white on black for Black, black on white
+for White.
 
 ## Motion
 

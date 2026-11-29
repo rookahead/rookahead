@@ -1798,13 +1798,12 @@ button.side-menu-item {
 .player-avatar {
   width: 38px;
   height: 38px;
-  /* A rounded square, like the photos people upload; the corners scale with the size. */
-  border-radius: 24%;
+  border-radius: 50%;
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  font-weight: 600;
-  font-size: 15px;
+  /* The name's initial, in the display font's italic like the big numbers. */
+  font: italic 800 19px/1 var(--font-display);
 }
 
 .player-avatar.white {
@@ -5064,7 +5063,7 @@ button.explain-row {
   .player-avatar {
     width: 28px;
     height: 28px;
-    font-size: 13px;
+    font-size: 15px;
   }
 
   /* Move controls stay in thumb reach wherever the page is scrolled. */
@@ -8687,12 +8686,17 @@ button.user-avatar.guest:hover {
   font-size: 15px;
 }
 
+/* The sidebar's picture, and the same one in the menu it opens, are round. */
+.user-card .user-avatar,
+.account-menu-who .user-avatar {
+  border-radius: 50%;
+}
+
 .user-card.stacked > .user-card-who .user-avatar {
   order: 2;
   margin-left: auto;
   width: 28px;
   height: 28px;
-  border-radius: 8px;
   font-size: 13px;
 }
 
@@ -9990,7 +9994,7 @@ button.user-avatar.guest:hover {
 .vs-card .player-avatar {
   width: 48px;
   height: 48px;
-  font-size: 19px;
+  font-size: 24px;
 }
 
 .vs-name {
@@ -10873,7 +10877,7 @@ button.user-avatar.guest:hover {
   .play-players .player-avatar {
     width: 64px;
     height: 64px;
-    font-size: 24px;
+    font-size: 31px;
   }
 
   .play-players .player-info {
@@ -15965,7 +15969,6 @@ strong.settings-value {
 .account-menu-who .user-avatar {
   width: 36px;
   height: 36px;
-  border-radius: 10px;
   font-size: 15px;
 }
 
