@@ -3023,12 +3023,6 @@ button.side-menu-item {
 .summary .grades .faceoff-row:nth-child(3) { animation-delay: 0.16s; }
 .summary .grades .faceoff-row:nth-child(4) { animation-delay: 0.19s; }
 .summary .grades .faceoff-row:nth-child(5) { animation-delay: 0.22s; }
-.summary .grades .faceoff-row:nth-child(6) { animation-delay: 0.25s; }
-.summary .grades .faceoff-row:nth-child(7) { animation-delay: 0.28s; }
-.summary .grades .faceoff-row:nth-child(8) { animation-delay: 0.31s; }
-.summary .grades .faceoff-row:nth-child(9) { animation-delay: 0.34s; }
-.summary .grades .faceoff-row:nth-child(10) { animation-delay: 0.37s; }
-.summary .grades .faceoff-row:nth-child(n + 11) { animation-delay: 0.4s; }
 
 /* Dialogs rise and scale in, and fade out on close. Only opacity and transform animate, so the
    GPU does the work; `overlay`/`display` keep a closing dialog on screen until it has faded. */
@@ -3143,12 +3137,7 @@ button.side-menu-item {
   margin-top: 4px;
 }
 
-/* Stepping through a review: the note keeps two lines' room, and the actions are one row with
-   Next move always in its right half (the whole row when there's nothing else), so it never moves. */
-.coach.stepping .coach-detail {
-  min-height: calc(2 * 1.55em);
-}
-
+/* Stepping through a review: the title keeps to one line. */
 .coach.stepping .coach-title {
   white-space: nowrap;
   overflow: hidden;
@@ -3172,36 +3161,6 @@ button.side-menu-item {
   .coach-word {
     animation: none;
   }
-}
-
-/* Three fixed places: Explain on the left, Share or Show best in the middle (or nothing), Next move on
-   the right. A button that isn't there leaves its place empty, so the others never move. */
-.coach-actions.row {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-.coach-actions.row > .btn {
-  width: 100%;
-  min-width: 0;
-}
-
-.coach-actions.row > .coach-explain {
-  grid-column: 1;
-}
-
-.coach-actions.row > .coach-middle {
-  grid-column: 2;
-}
-
-.coach-actions.row > .coach-next {
-  grid-column: 3;
-}
-
-/* With the rook, the note keeps room for four lines, so a long line and a short one leave the buttons
-   in the same place. */
-.coach.stepping.speaking .coach-detail {
-  min-height: calc(4 * 1.55em);
 }
 
 /* Analysing it yourself: the move's verdict and what was best, in two lines over the engine's. */
@@ -3529,6 +3488,409 @@ button.side-menu-item {
 .an .explorer-move {
   flex-shrink: 0;
   min-height: 34px;
+}
+
+/* Game review on desktop, in Analysis's frame. */
+.rv-title {
+  margin: 0 0 0 2px;
+  font: 700 17px/1.4 var(--font-ui);
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+
+.an .rp-knight svg {
+  width: 22px;
+  height: 22px;
+}
+
+/* The one thing to do, level with the board's top: the puzzle pages' Next puzzle (.rp-morph.next). */
+.rv-start {
+  flex-shrink: 0;
+  height: 52px;
+  margin-bottom: 4px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.rv-go {
+  width: 180px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: var(--brand);
+  box-shadow:
+    0 0 22px color-mix(in srgb, var(--brand) 55%, transparent),
+    0 4px 12px color-mix(in srgb, var(--brand) 30%, transparent);
+  color: #ffffff;
+  font: 700 16px/1 var(--font-ui);
+  white-space: nowrap;
+}
+
+.rv-go:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.rv-go:disabled {
+  opacity: 0.5;
+  box-shadow: none;
+}
+
+.rv-go svg {
+  width: 20px;
+  height: 20px;
+}
+
+.rv-go.quiet {
+  width: 112px;
+  background: none;
+  box-shadow: inset 0 0 0 1.5px var(--border-strong);
+  color: var(--text);
+}
+
+.rv-go.quiet:hover {
+  background: var(--surface-2);
+  filter: none;
+}
+
+/* Cassie floats beside her words, glowing as on Home. */
+.rv-talk {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 18px;
+}
+
+.rv-float {
+  flex: none;
+  width: 52px;
+  height: 52px;
+}
+
+.rv .coach-face {
+  filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.45));
+}
+
+:root[data-theme='light'] .rv .coach-face {
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.24));
+}
+
+.rv-said {
+  min-width: 0;
+}
+
+.rv-said strong {
+  display: block;
+  font: 750 16px/1.25 var(--font-ui);
+}
+
+.rv-said p {
+  margin: 2px 0 0;
+  color: var(--text-2);
+  font: 500 15px/1.4 var(--font-ui);
+}
+
+/* The time left comes in a moment after the review starts: its line's room is kept. */
+.rv-progress .rv-said p {
+  min-height: 2.8em;
+}
+
+.rv-progress .review-steps {
+  margin: 0;
+  padding: 2px 18px 16px;
+}
+
+.rv .review-options {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 14px 18px 16px;
+  border: 0;
+}
+
+.rv .eval-graph {
+  --graph-bg: var(--card);
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+
+.rv .move-list {
+  padding-top: 8px;
+}
+
+/* The report: her words stay at the top and the graph under it, and the scores scroll between them. */
+.rv-report {
+  position: relative;
+  flex: 1;
+}
+
+.rv .summary {
+  --faceoff-cols: minmax(0, 1fr) 124px minmax(0, 1fr);
+  padding: 4px 18px 18px;
+}
+
+.rv .summary .faceoff-row {
+  animation: none;
+}
+
+.rv .faceoff-row {
+  column-gap: 0;
+}
+
+.rv .faceoff-name {
+  padding: 0 6px;
+  font: 600 14px/22px var(--font-ui);
+}
+
+.rv .faceoff-row.scores {
+  margin-top: 8px;
+}
+
+.rv .faceoff-score {
+  height: 66px;
+  border-radius: 14px;
+  font-size: 34px;
+}
+
+/* A slim strip: the medals' names are on hover. */
+.rv .faceoff-row.medals {
+  --medal-edge: var(--card);
+  height: 24px;
+  margin: 12px 0 -4px;
+}
+
+.rv .faceoff-row.medals .faceoff-caption {
+  font-size: 12px;
+}
+
+/* On a tall window the verdicts' rows spread into the room. */
+.rv .scroll-area {
+  display: flex;
+  flex-direction: column;
+}
+
+.rv .summary {
+  flex: 1 0 auto;
+}
+
+.rv .grades {
+  flex: 1;
+  margin: 0;
+  padding: 14px 0 0;
+  border: 0;
+}
+
+.rv .faceoff-row.grade {
+  flex: 1 0 34px;
+  height: auto;
+  max-height: 56px;
+}
+
+.rv .faceoff-row.grade.zero {
+  opacity: 1;
+}
+
+.rv .grade-label {
+  gap: 9px;
+  padding-left: 16px;
+  color: var(--text);
+  font: 600 14px/1 var(--font-ui);
+}
+
+.rv .count {
+  font: 700 15px/1 var(--font-ui);
+}
+
+.rv .count.none {
+  opacity: 0.55;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+/* Stepping: Cassie and her verdict, then one row of buttons. Her longest lines are four, and that room is kept,
+   so nothing under them moves from move to move. */
+.rv-step {
+  flex-shrink: 0;
+  padding: 14px;
+}
+
+.rv-step .coach {
+  gap: 12px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.rv-step .coach-speech {
+  gap: 16px;
+}
+
+.rv-step .coach-avatar {
+  width: 52px;
+  height: 52px;
+  margin: 2px 0 0 2px;
+}
+
+.rv-step .coach-beta {
+  bottom: -10px;
+  padding: 0 5px;
+  font-size: 9px;
+  line-height: 12px;
+}
+
+/* No bubble: her words are on the card, in its colours. */
+.rv-step .coach-bubble {
+  --text: inherit;
+  --text-2: inherit;
+  --muted: inherit;
+  --surface-3: inherit;
+  --border-strong: inherit;
+  gap: 4px;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+}
+
+.rv-step .coach-bubble::before {
+  content: none;
+}
+
+.rv-step .coach-head {
+  gap: 9px;
+  height: 30px;
+}
+
+.rv-step .coach-head > .class-icon {
+  flex: none;
+  width: 22px;
+  height: 22px;
+}
+
+.rv-step .coach-title {
+  font: 700 17px/1.2 var(--font-ui);
+  letter-spacing: 0;
+}
+
+.rv-step .eval-pill {
+  border: 0;
+  font: 600 13px/1.2 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+}
+
+.rv-step .coach-detail {
+  min-height: 80px;
+  font: 500 15px/20px var(--font-ui);
+}
+
+/* Next is always at the right end, the same size; what else there is shares the rest. */
+.rv-step .coach-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 124px;
+  gap: 8px;
+  margin: 0;
+}
+
+.rv-step .coach-more {
+  min-width: 0;
+  display: flex;
+  gap: 8px;
+}
+
+.rv-step .coach-actions .btn {
+  min-width: 0;
+  height: 42px;
+  padding: 0 10px;
+  gap: 7px;
+  border-radius: 999px;
+  font: 700 14.5px/1 var(--font-ui);
+  white-space: nowrap;
+}
+
+.rv-step .coach-more .btn {
+  flex: 1 1 0;
+  border: 0;
+  background: var(--surface-3);
+}
+
+.rv-step .coach-more .btn:hover {
+  background: var(--surface-4);
+}
+
+.rv-step .coach-more .coach-explain[aria-pressed='true'],
+.rv-step .coach-more .coach-explain[aria-pressed='true']:hover {
+  background: color-mix(in srgb, var(--link) 14%, var(--card));
+  box-shadow: inset 0 0 0 1.5px var(--link);
+}
+
+.rv-step .coach-actions .coach-next {
+  grid-column: 2;
+  border: 0;
+  background: var(--brand);
+  color: #ffffff;
+}
+
+.rv-step .coach-next:hover:not(:disabled) {
+  background: var(--brand);
+  filter: brightness(1.08);
+}
+
+.coach-middle .solid-icon {
+  width: 16px;
+  height: 16px;
+}
+
+.rv-explain {
+  flex: 1;
+}
+
+.rv-explain .explain {
+  min-height: 0;
+  padding: 10px 8px 12px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--surface-4) transparent;
+}
+
+@media (min-width: 1400px) {
+  .rv-title {
+    font-size: 18px;
+  }
+}
+
+/* Settings from Game review: Load game and New board over the tabs. */
+.options-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding: 0 20px 14px;
+}
+
+.options-actions button {
+  height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--surface-3);
+  color: var(--text);
+  font: 600 15px/1 var(--font-ui);
+}
+
+.options-actions button:hover {
+  background: var(--surface-4);
+}
+
+.options-actions svg {
+  width: 19px;
+  height: 19px;
 }
 
 /* The review's way through: back on the left, Analyse on the right. */
@@ -3902,43 +4264,13 @@ button.explain-row {
 }
 
 .review-step-count {
+  flex-shrink: 0;
   margin-left: auto;
+  white-space: nowrap;
   font-family: var(--font-mono);
   font-size: 12.5px;
   font-weight: 400;
   color: var(--muted);
-}
-
-/* The report's costliest error: one click steps through to it. */
-.turning-point {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 0 14px;
-  padding: 9px 12px;
-  border: 1px solid color-mix(in srgb, var(--danger) 40%, transparent);
-  border-radius: 10px;
-  background: color-mix(in srgb, var(--danger) 10%, transparent);
-  color: var(--text);
-  font: inherit;
-  font-size: 14px;
-  text-align: left;
-  cursor: pointer;
-}
-
-.turning-point:hover {
-  background: color-mix(in srgb, var(--danger) 16%, transparent);
-}
-
-.turning-point-label {
-  color: var(--muted);
-}
-
-.turning-point svg:last-child {
-  width: 16px;
-  height: 16px;
-  margin-left: auto;
-  fill: var(--muted);
 }
 
 /* ═══════════════ Review summary: the face-off ═══════════════
@@ -4339,7 +4671,7 @@ button.explain-row {
   overflow: hidden;
   background: var(--surface);
   border: 1px solid var(--border);
-  cursor: crosshair;
+  cursor: pointer;
   touch-action: none;
   user-select: none;
 }
@@ -4350,46 +4682,59 @@ button.explain-row {
   height: 100%;
 }
 
-.eval-graph-stop {
+.eval-graph-stop.white {
+  stop-color: var(--link);
+}
+
+.eval-graph-stop.black {
   stop-color: var(--text);
 }
 
 .eval-graph-line {
   fill: none;
-  stroke: var(--text);
-  stroke-width: 1.6px;
+  stroke: var(--link);
+  stroke-width: 2px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.eval-graph-line.black {
+  stroke: color-mix(in srgb, var(--text) 55%, transparent);
 }
 
 .eval-graph-mid {
-  stroke: var(--guide);
-  stroke-width: 1px;
-  vector-effect: non-scaling-stroke;
-  stroke-dasharray: 3 4;
-}
-
-.eval-graph-cursor {
-  stroke: var(--text);
-  stroke-opacity: 0.45;
-  stroke-width: 1.5px;
-}
-
-.eval-graph-hover {
   stroke: var(--guide-strong);
-  stroke-width: 1px;
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 5 5;
 }
 
-.eval-graph-dot {
+/* The move on the board: drag it, or press anywhere. It's behind the badges. */
+.eval-graph-handle {
   position: absolute;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
+  top: 6px;
+  bottom: 6px;
+  width: 8px;
+  margin-left: -4px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--text) 30%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 45%, transparent);
+  pointer-events: none;
+}
+
+/* Edged in the card's colour, so badges that overlap stay apart. */
+.eval-graph-badge {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
   transform: translate(-50%, -50%);
-  box-shadow: 0 0 0 2px var(--surface);
+  box-shadow: 0 0 0 1.5px var(--graph-bg, var(--surface));
   pointer-events: none;
   transition: transform 0.15s;
 }
 
-.eval-graph-dot.current {
+.eval-graph-badge.current {
   transform: translate(-50%, -50%) scale(1.5);
 }
 
@@ -7897,6 +8242,29 @@ button.explain-row {
 .scroll-handle:hover,
 .scroll-handle.held {
   background: color-mix(in srgb, var(--text) 42%, transparent);
+}
+
+/* In a card's right margin, always there (ScrollArea.tsx). */
+.scroll-handle.inside {
+  position: absolute;
+  right: 6px;
+}
+
+.scroll-area {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+  outline: none;
+}
+
+.scroll-area:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--link);
+}
+
+/* More below: the foot fades until you reach the end. */
+.scroll-area.more {
+  mask-image: linear-gradient(#000 calc(100% - 36px), transparent);
 }
 
 /* Fix your mistakes on the Puzzles page (HomeArt.tsx, FixMark): the review's Blunder mark, a green tick on its corner

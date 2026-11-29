@@ -248,29 +248,17 @@ export function gameQuip(
   result: string | undefined,
   termination: string | undefined,
   you: Color | null,
-  moments: GameMoments = {},
+  /** The player's own legendary move (watching, either side's), in SAN. */
+  legendary?: string,
 ): { line: string; mood: RookMood } {
   const told = gameLine(result, termination, you)
-  // One fact worth keeping, said as the coach would: the player's legendary move, else where it turned.
-  const { legendary, turning } = moments
-  const more = legendary
-    ? `And ${legendary} was legendary!`
-    : turning
-      ? you === null
-        ? `${turning.san} was the turning point.`
-        : turning.mine
-          ? `It slipped at ${turning.san}.`
-          : `Their ${turning.san} was the turning point.`
-      : ''
-  return { line: more ? `${told.line} ${more}` : told.line, mood: told.mood }
+  return { line: legendary ? `${told.line} And ${legendary} was legendary!` : told.line, mood: told.mood }
 }
 
-/** The game's big moments, for the coach's word on it (SAN, no move numbers). */
-export interface GameMoments {
-  /** The player's own legendary move (watching, either side's). */
-  legendary?: string
-  /** The costliest real error, and whose it was. */
-  turning?: { san: string; mine: boolean }
+/** The coach's word split for a bold first line: its first sentence, then the rest ("They resigned", "Well played!"). */
+export function splitQuip(line: string): { title: string; rest: string } {
+  const end = line.indexOf('. ')
+  return end < 0 ? { title: line.replace(/\.$/, ''), rest: '' } : { title: line.slice(0, end), rest: line.slice(end + 2) }
 }
 
 function gameLine(result: string | undefined, termination: string | undefined, you: Color | null): { line: string; mood: RookMood } {

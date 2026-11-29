@@ -478,6 +478,25 @@ as tall as the board: the opening's name, Masters or Lichess, then the moves. Le
 Play it out (Cassie's face) and Flip, then the five move buttons in a pill, as in puzzles. The icons are solid, each 20px
 on its longer side (Share is a forward arrow); the chevrons and Back are heavy lines. No stripes or hairlines.
 
+**Game review** (desktop): Analysis's frame. Until you step through it there's only the settings nut, with the one thing
+to do level with the board's top at the right, the puzzle pages' main-blue pill with its glow (Review game, Start review
+or Load game; Cancel is outlined). Cassie's head floats, glowing, beside her words: a bold first line and the rest under
+it. While it reviews she says about how long is left. The report is one card: her words stay at its top, and under them
+each side's name, accuracy (66px tiles), its medals in a slim strip (24px) and the five verdicts (34px rows, taller on
+a tall window), every number under its player. They scroll, with a fade at the foot and a handle that stays in the
+card's right margin; the graph is a card of its own under it (124px). Stepping: Back and the title, then Analyse (the
+knight), Play it out, Flip and the nut; a card with Cassie, the verdict and room for four lines of her words, then
+Explain and the better move (or Share) as pills, with Next in the main blue always at the right end; the moves over the
+graph (84px), or Explain in their place; Share and the five move buttons level with the player below the board. Its Settings have Load game and
+New board over the tabs.
+
+**Verdicts**: five, each with its badge: Legendary, Clutch, Bad, Oversight and Blunder. Every other move has no badge,
+colour or word.
+
+**Eval graph**: straight lines from move to move, {colors.link} while White is ahead and grey while Black is, shaded to a
+dashed middle. Verdict badges sit on it at 16px (1.5 times that on the open move), edged in the card's colour; where
+they overlap, Blunder is on top, then Legendary, Oversight, Bad and Clutch. The open move has an 8px handle behind them.
+
 **Big italic numbers**: Sprint's modes and the daily goal dialog's stepper ("**5** reviews a day") set their number in
 the display font's italic, 800, with its words in the same italic, 700. The italic is used only there and for
 players' initials.

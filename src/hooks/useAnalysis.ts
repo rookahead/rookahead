@@ -153,13 +153,14 @@ export interface ReviewState {
   total: number
   /** Results keyed by FEN. */
   evals: Record<string, PositionEval>
-  /** Reading the opening's evals from Lichess's cloud (cloudEval.ts), before the engine starts. */
-  fromCloud?: boolean
   /**
    * After the first pass: the positions being searched deeper (backup.ts), so far and in all, when the
    * double-checks began and when the last one finished (ms), for a time-left estimate.
    */
   checking?: { done: number; total: number; since: number; at?: number }
+  /** When the engine began, and when the last position came in (ms), for the first pass's time left. */
+  began?: number
+  at?: number
   /**
    * How far the review has got, 0 to 1, for a progress bar: every move searched takes the first 80%,
    * the double-checks the rest. It never goes back, though a later round of double-checks adds to their total.
@@ -167,17 +168,59 @@ export interface ReviewState {
   share?: number
 }
 
+/** How long the double-checks take next to the first pass: 1.2 and 3.2 times as long in the games timed. */
+const CHECKS_PER_SEARCH = 2
+/** Fewer positions (or double-checks: the slowest go first) than this say too little about the rest. */
+const ENOUGH_SEARCHED = 5
+const ENOUGH_CHECKED = 4
+
 /**
- * About how long the double-checks have left, in words ("about 40 s left"), from how long the finished
- * ones took. The slowest go first, so it errs long. Null until one has finished.
+ * About when a review will be done (ms). The first pass goes by its own pace with room for the double-checks,
+ * which then go by theirs once a few are done. Null before there's enough to go by.
  */
-export function checkingLeft(checking: ReviewState['checking'], now: number): string | null {
-  if (!checking?.at || !checking.done || checking.done >= checking.total) return null
-  const each = (checking.at - checking.since) / checking.done
-  const left = (each * (checking.total - checking.done) - (now - checking.at)) / 1000
-  if (left < 10) return 'a few seconds left'
-  if (left < 60) return `about ${Math.ceil(left / 5) * 5} s left`
-  return `about ${Math.round(left / 60)} min left`
+export function reviewDoneAt({ progress, total, began, at, checking }: Omit<ReviewState, 'status' | 'evals'>): number | null {
+  if (!began || !at) return null
+  if (!checking) return progress < ENOUGH_SEARCHED ? null : began + ((at - began) / progress) * total * (1 + CHECKS_PER_SEARCH)
+  if (checking.at && checking.done >= ENOUGH_CHECKED) return checking.at + ((checking.at - checking.since) / checking.done) * (checking.total - checking.done)
+  return checking.since + (checking.since - began) * CHECKS_PER_SEARCH
+}
+
+/** The time left as the coach says it ("About 40 seconds left."). One double-check can take far longer than the rest. */
+export function timeLeft(ms: number): string {
+  const seconds = ms / 1000
+  if (seconds < -5) return 'Still on a tricky position.'
+  if (seconds < 10) return 'Almost done.'
+  if (seconds <= 50) return `About ${Math.ceil(seconds / 10) * 10} seconds left.`
+  if (seconds < 90) return 'About a minute left.'
+  return `About ${Math.round(seconds / 60)} minutes left.`
+}
+
+/** How far a new estimate has to be from the one being counted down to before it takes over (ms). */
+const ESTIMATE_SLACK = 12_000
+
+/** A running review's time left, in the coach's words, counted down steadily. Null until there's enough to go by. */
+export function useTimeLeft(review: ReviewState): string | null {
+  const latest = useRef(review)
+  useEffect(() => {
+    latest.current = review
+  }, [review])
+  const [words, setWords] = useState<string | null>(null)
+  const running = review.status === 'running'
+  useEffect(() => {
+    if (!running) return
+    let doneAt: number | null = null
+    const timer = setInterval(() => {
+      const estimate = reviewDoneAt(latest.current)
+      if (estimate === null) return
+      if (doneAt === null || Math.abs(estimate - doneAt) > ESTIMATE_SLACK) doneAt = estimate
+      setWords(timeLeft(doneAt - Date.now()))
+    }, 1000)
+    return () => {
+      clearInterval(timer)
+      setWords(null)
+    }
+  }, [running])
+  return words
 }
 
 /** `state` with its progress share brought up to date (never lower than before). */
@@ -338,7 +381,7 @@ export async function searchGame(
     const first = !done.has(fen)
     done.add(fen)
     if (entry) evals[fen] = entry
-    update((s) => withShare({ ...s, progress: s.progress + (first ? 1 : 0), evals: entry ? { ...s.evals, [fen]: entry } : s.evals }))
+    update((s) => withShare({ ...s, progress: s.progress + (first ? 1 : 0), at: Date.now(), evals: entry ? { ...s.evals, [fen]: entry } : s.evals }))
   }
 
   // The opening from Lichess's cloud (searched far deeper than a review can) and the engine at the
@@ -351,9 +394,8 @@ export async function searchGame(
         line.map((n) => n.fen),
         cloudCtrl.signal,
         (fen, entry) => live() && found(fen, entry),
-      ).then(() => live() && update((s) => ({ ...s, fromCloud: undefined })))
+      )
     : null
-  if (fromCloud) update((s) => ({ ...s, fromCloud: true }))
   await pool(
     line.map((n) => n.fen).reverse(),
     async (eng, fen) => {
@@ -429,7 +471,7 @@ export function useGameReview({ engine, ready, depth, strength, cloud }: ReviewO
       const id = runId.current
       const ctrl = new AbortController()
       controller.current = ctrl
-      setState({ status: 'running', progress: 0, total: line.length, evals: {} })
+      setState({ status: 'running', progress: 0, total: line.length, evals: {}, began: Date.now() })
 
       // Helpers search on one thread anyway, so they use the build without shared memory: the threaded
       // one reserves 2 GB apiece up front, more than phones will give a page.

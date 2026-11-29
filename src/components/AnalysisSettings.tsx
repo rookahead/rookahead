@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { autoThreads, FULL_ENGINE_AVAILABLE, type EngineStatus } from '../engine/Engine'
 import type { Settings } from '../lib/settings'
 import { BoardOptions } from './BoardOptions'
+import { SolidIcon } from './NavIcons'
 import { OptionRow, Segmented, SwitchRow } from './controls'
 import { SettingsDialog } from './SettingsDialog'
 import { Tabs } from './Tabs'
@@ -19,6 +20,9 @@ interface Props {
   board?: boolean
   /** Just Stockfish's settings (the gear on the engine's strip), or everything but (the board's menu). */
   part?: 'engine' | 'view'
+  /** Game review's: over the tabs, on every one. Each closes the settings. */
+  onLoadGame?: () => void
+  onNewBoard?: () => void
 }
 
 const TABS: { id: AnalysisSettingsTab; label: string; icon: ReactNode }[] = [
@@ -140,7 +144,7 @@ function DisplayTab({ settings, onChange }: Pick<Props, 'settings' | 'onChange'>
 }
 
 /** Analysis settings, Chess.com style: Engine, Display and Board tabs. Changes apply as you make them. */
-export function AnalysisSettings({ settings, status, onChange, onClose, initialTab = 'engine', board, part }: Props) {
+export function AnalysisSettings({ settings, status, onChange, onClose, initialTab = 'engine', board, part, onLoadGame, onNewBoard }: Props) {
   const tabs = part === 'view' ? TABS.filter((t) => t.id !== 'engine') : TABS
   const [tab, setTab] = useState<AnalysisSettingsTab>(part === 'engine' ? 'engine' : part === 'view' && initialTab === 'engine' ? 'display' : initialTab)
   if (part === 'engine')
@@ -150,7 +154,27 @@ export function AnalysisSettings({ settings, status, onChange, onClose, initialT
       </SettingsDialog>
     )
   return (
-    <SettingsDialog title="Settings" onClose={onClose} top={<Tabs label="Settings" value={tab} onSelect={setTab} items={tabs} />}>
+    <SettingsDialog
+      title="Settings"
+      onClose={onClose}
+      top={
+        <>
+          {onLoadGame && onNewBoard && (
+            <div className="options-actions">
+              <button onClick={onLoadGame}>
+                <SolidIcon name="load" />
+                Load game
+              </button>
+              <button onClick={onNewBoard}>
+                <SolidIcon name="newBoard" />
+                New board
+              </button>
+            </div>
+          )}
+          <Tabs label="Settings" value={tab} onSelect={setTab} items={tabs} />
+        </>
+      }
+    >
       {tab === 'engine' && <EngineTab settings={settings} status={status} onChange={onChange} board={board} />}
       {tab === 'display' && <DisplayTab settings={settings} onChange={onChange} />}
       {tab === 'board' && <BoardOptions settings={settings} onChange={onChange} preview />}

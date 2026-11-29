@@ -1,8 +1,9 @@
-import { memo, useMemo, useRef, useState } from 'react'
+import { Fragment, memo, useId, useMemo, useRef } from 'react'
 import type { PositionEval } from '../hooks/useAnalysis'
-import { CLASS_INFO, NOTABLE, type GameReport } from '../lib/classify'
+import { shownVerdict, type GameReport, type MoveClass } from '../lib/classify'
 import { winPercent } from '../lib/evaluation'
 import type { MoveNode } from '../lib/tree'
+import { ClassIcon } from './ClassIcon'
 
 interface Props {
   line: MoveNode[]
@@ -21,13 +22,15 @@ interface Props {
 
 const W = 1000
 const H = 100
-/** Pixels kept clear above 100% and below 0%, so the line and the (enlarged) dots never touch the edge. */
-const EDGE = 10
+/** Pixels kept clear above 100% and below 0%, so the line and the (enlarged) badges never touch the edge. */
+const EDGE = 14
+/** Where badges overlap, the one that matters more is on top. */
+const ABOVE: Partial<Record<MoveClass, number>> = { great: 1, inaccuracy: 2, mistake: 2, miss: 3, brilliant: 4, blunder: 5 }
 
 /** Plot y for a win percentage, keeping `pad` viewBox units clear at the top and bottom. */
 const plotY = (win: number, pad: number) => pad + (1 - win / 100) * (H - 2 * pad)
 
-/** Catmull-Rom spline through the points, as cubic Béziers: a smooth curve that still hits every eval. */
+/** Catmull-Rom spline through the points, as cubic Béziers: the stand-in curve's. */
 function smoothPath(pts: [number, number][], pad: number) {
   if (pts.length < 2) return pts.length ? `M${pts[0][0]},${pts[0][1]}` : ''
   let d = `M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`
@@ -45,13 +48,15 @@ function smoothPath(pts: [number, number][], pad: number) {
   return d
 }
 
-/** White's winning chances over the main line: the light area is White's share. */
+/**
+ * White's winning chances over the main line, straight from move to move: blue while White is ahead and grey while
+ * Black is, shaded to the middle, with each verdict's badge on its move and a handle on the one on the board.
+ */
 // Memoised: the parent re-renders with every engine update, which leaves the graph unchanged.
 export const EvalGraph = memo(function EvalGraph({ line, evals, currentIndex, onSelect, report, height = 84, progress = null }: Props) {
-  const [hover, setHover] = useState<number | null>(null)
+  const ids = useId()
   const ref = useRef<HTMLDivElement>(null)
   const n = Math.max(line.length - 1, 1)
-  const x = (i: number) => (i / n) * W
   // The SVG stretches to `height`, so a fixed pixel margin is a fraction of the viewBox.
   const pad = Math.min(H / 4, (EDGE / height) * H)
 
@@ -69,9 +74,9 @@ export const EvalGraph = memo(function EvalGraph({ line, evals, currentIndex, on
       }
     }
     if (run.length) runs.push(run)
-    const paths = runs.map((r) => smoothPath(r, pad))
+    const paths = runs.map((r) => `M${r.map(([px, py]) => `${px.toFixed(1)},${py.toFixed(2)}`).join('L')}`)
     return {
-      area: runs.map((r, i) => `${paths[i]}L${r[r.length - 1][0]},${H}L${r[0][0]},${H}Z`).join(''),
+      area: runs.map((r, i) => `${paths[i]}L${r[r.length - 1][0]},${H / 2}L${r[0][0]},${H / 2}Z`).join(''),
       stroke: paths.join(''),
       known: runs.reduce((sum, r) => sum + r.length, 0),
     }
@@ -90,13 +95,12 @@ export const EvalGraph = memo(function EvalGraph({ line, evals, currentIndex, on
     return { stroke: path, area: `${path}L${W},${H}L0,${H}Z` }
   }, [pending, n, pad])
 
-  // Coloured dots for the moves worth looking at.
-  const dots = useMemo(() => {
+  const badges = useMemo(() => {
     if (!report) return []
     return line.flatMap((node, i) => {
-      const r = report.moves[node.id]
+      const cls = shownVerdict(report.moves[node.id]?.cls)
       const e = evals[node.fen]
-      return r && e && NOTABLE.has(r.cls) ? [{ i, cls: r.cls, top: (plotY(winPercent(e.score), pad) / H) * 100 }] : []
+      return cls && e ? [{ i, cls, top: (plotY(winPercent(e.score), pad) / H) * 100 }] : []
     })
   }, [line, report, evals, pad])
 
@@ -124,11 +128,8 @@ export const EvalGraph = memo(function EvalGraph({ line, evals, currentIndex, on
         select(indexAt(e.clientX))
       }}
       onPointerMove={(e) => {
-        const i = indexAt(e.clientX)
-        setHover(i)
-        if (e.currentTarget.hasPointerCapture(e.pointerId)) select(i)
+        if (e.currentTarget.hasPointerCapture(e.pointerId)) select(indexAt(e.clientX))
       }}
-      onPointerLeave={() => setHover(null)}
       role="img"
       aria-label="Evaluation graph across the game. Click or drag to jump to a move."
     >
@@ -146,28 +147,46 @@ export const EvalGraph = memo(function EvalGraph({ line, evals, currentIndex, on
       ) : (
       <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none">
         <defs>
-          <linearGradient id="eval-graph-fill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" className="eval-graph-stop" stopOpacity="0.32" />
-            <stop offset="1" className="eval-graph-stop" stopOpacity="0.04" />
-          </linearGradient>
+          {/* Above the middle and below it, each shaded most at its far edge. */}
+          {(['white', 'black'] as const).map((side, below) => (
+            <Fragment key={side}>
+              <linearGradient id={`${ids}${side}`} gradientUnits="userSpaceOnUse" x1="0" x2="0" y1={below ? H - pad : pad} y2={H / 2}>
+                <stop offset="0" className={`eval-graph-stop ${side}`} stopOpacity="0.42" />
+                <stop offset="1" className={`eval-graph-stop ${side}`} stopOpacity="0.04" />
+              </linearGradient>
+              <clipPath id={`${ids}${side}-half`}>
+                <rect x={-10} width={W + 20} y={below ? H / 2 : 0} height={H / 2} />
+              </clipPath>
+            </Fragment>
+          ))}
         </defs>
-        <path d={area} className="eval-graph-area" fill="url(#eval-graph-fill)" />
+        {(['white', 'black'] as const).map((side) => (
+          <path key={side} d={area} fill={`url(#${ids}${side})`} clipPath={`url(#${ids}${side}-half)`} />
+        ))}
         {known > 0 && <line x1={0} x2={W} y1={H / 2} y2={H / 2} className="eval-graph-mid" />}
-        <path d={stroke} className="eval-graph-line" vectorEffect="non-scaling-stroke" />
-        {currentIndex !== null && currentIndex < line.length && (
-          <line x1={x(currentIndex)} x2={x(currentIndex)} y1={0} y2={H} className="eval-graph-cursor" vectorEffect="non-scaling-stroke" />
-        )}
-        {hover !== null && <line x1={x(hover)} x2={x(hover)} y1={0} y2={H} className="eval-graph-hover" vectorEffect="non-scaling-stroke" />}
+        {/* White's half last: a level game's line is drawn in it. */}
+        {(['black', 'white'] as const).map((side) => (
+          <g key={side} clipPath={`url(#${ids}${side}-half)`}>
+            <path d={stroke} className={`eval-graph-line ${side}`} vectorEffect="non-scaling-stroke" />
+          </g>
+        ))}
       </svg>
       )}
-      {/* Dots are HTML so they stay round while the SVG stretches. */}
-      {progress === null && dots.map(({ i, cls, top }) => (
-        <span
-          key={i}
-          className={`eval-graph-dot ${i === currentIndex ? 'current' : ''}`}
-          style={{ left: `clamp(${EDGE}px, ${(i / n) * 100}%, calc(100% - ${EDGE}px))`, top: `${top}%`, background: CLASS_INFO[cls].color }}
-        />
-      ))}
+      {progress === null && known > 0 && currentIndex !== null && currentIndex < line.length && (
+        <span className="eval-graph-handle" style={{ left: `clamp(6px, ${(currentIndex / n) * 100}%, calc(100% - 6px))` }} aria-hidden />
+      )}
+      {/* The badges are HTML so they keep their shape while the SVG stretches. */}
+      {progress === null &&
+        badges.map(({ i, cls, top }) => (
+          <span
+            key={i}
+            className={`eval-graph-badge ${i === currentIndex ? 'current' : ''}`}
+            style={{ left: `clamp(${EDGE}px, ${(i / n) * 100}%, calc(100% - ${EDGE}px))`, top: `${top}%`, zIndex: i === currentIndex ? 9 : ABOVE[cls] }}
+            aria-hidden
+          >
+            <ClassIcon cls={cls} size={16} />
+          </span>
+        ))}
       {known === 0 && progress === null && <span className="eval-graph-empty">The evaluation graph appears once the game is reviewed</span>}
     </div>
   )

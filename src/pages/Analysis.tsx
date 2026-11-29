@@ -4,8 +4,9 @@ import { Chess, DEFAULT_POSITION } from 'chess.js'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Board } from '../components/Board'
 import { ClassIcon } from '../components/ClassIcon'
-import { FlipIcon, LoadIcon, NavIcon, NewBoardIcon, ShareIcon, SolidIcon, SoundIcon } from '../components/NavIcons'
+import { NavIcon, SolidIcon } from '../components/NavIcons'
 import { CoachCard } from '../components/CoachCard'
+import { CoachFace } from '../components/CoachFace'
 import { ReviewCoachCard } from '../components/ReviewCoachCard'
 import { RookCoach } from '../components/RookCoach'
 import { RookMark } from '../components/RookLogo'
@@ -18,7 +19,6 @@ import { EvalGraph } from '../components/EvalGraph'
 import { MovePreview, type Preview } from '../components/MovePreview'
 import { ExplainPanel } from '../components/ExplainPanel'
 import { BoardMenu } from '../components/BoardMenu'
-import { PuzzleIcon } from '../components/PuzzleIcons'
 import { CassieFace } from './puzzles/shared'
 import { Gear } from '../components/UserCard'
 import { GameInfo } from '../components/GameInfo'
@@ -30,25 +30,28 @@ import { clocksAt, formatClockFace, timeSpent } from '../lib/clocks'
 import { canPlayOut, playItOut } from '../lib/practice'
 import { ReviewSummary } from '../components/ReviewSummary'
 import { San } from '../components/San'
+import { ScrollArea } from '../components/ScrollArea'
 import { ShareBanner } from '../components/ShareBanner'
 import { ShareDialog } from '../components/ShareDialog'
+import { NavItemIcon } from '../components/Sidebar'
 import { TAB_ICONS } from '../components/Tabs'
 import { PageHeader } from '../components/PageHeader'
 import { ReportDialog } from '../components/ReportDialog'
 import type { AnalysisResult, EngineStatus, StockfishEngine } from '../engine/Engine'
-import { checkingLeft, depthOfReview, terminalState, useGameReview, useLiveAnalysis, useSideLineReview, type PositionEval } from '../hooks/useAnalysis'
+import { depthOfReview, terminalState, useGameReview, useLiveAnalysis, useSideLineReview, useTimeLeft, type PositionEval } from '../hooks/useAnalysis'
 import { useMediaQuery } from '../hooks/useMediaQuery'
 import { useMoveSounds, useSteppedForward } from '../hooks/useMoveSounds'
 import { endMarks } from '../lib/gameEnd'
 import { setBoardResizing } from '../lib/pixelGrid'
 import { explainMove, lineText, nullMoveFen, playSteps, takeFen, type ExplainInput, type Explanation } from '../lib/explain'
 import { openingFromEcoUrl } from '../lib/chesscom'
-import { CLASS_INFO, classifyGame, withClasses, type GameReport, type MoveClass, type MoveReview } from '../lib/classify'
-import { coachMood, gameQuip, type RookMood } from '../lib/coach'
+import { CLASS_INFO, classifyGame, shownVerdict, withClasses, type GameReport, type MoveClass, type MoveReview } from '../lib/classify'
+import { coachMood, gameQuip, splitQuip, type RookMood } from '../lib/coach'
 import { moveDetail, moveHeadline } from '../lib/commentary'
 import { formatScore, type Color } from '../lib/evaluation'
 import { materialState } from '../lib/material'
 import { reviewMedals } from '../lib/medals'
+import { KNIGHT } from '../lib/nav'
 import { loadOpeningBook, newOpeningAt, openingOf, type OpeningBook } from '../lib/openings'
 import { finishedReview } from '../lib/regrade'
 import { gameKey, saveReview } from '../lib/reviewCache'
@@ -59,7 +62,7 @@ import { useImmersive } from '../lib/immersive'
 import { sendVerdictReport } from '../lib/reports'
 import { navigate } from '../lib/router'
 import { readSession, writeSession, type Session } from '../lib/session'
-import { DEFAULT_SETTINGS, type Settings } from '../lib/settings'
+import type { Settings } from '../lib/settings'
 import { clampPly, decodeShare, encodeShare, fromSharedGame, parseShareHash, toSharedGame, type ShareError } from '../lib/share'
 import {
   addLine,
@@ -200,15 +203,7 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
     cloud: settings.cloudEvals,
   })
   const reviewing = review.status === 'running'
-  // A clock for the double-checks' time left, ticking only while they run.
-  const [now, setNow] = useState(Date.now)
-  const checkingNow = reviewing && Boolean(review.checking)
-  useEffect(() => {
-    if (!checkingNow) return
-    setNow(Date.now())
-    const timer = setInterval(() => setNow(Date.now()), 1000)
-    return () => clearInterval(timer)
-  }, [checkingNow])
+  const timeLeft = useTimeLeft(review)
   // Analysis stays mounted, so this review can still be running on another page: a batch waits for it.
   useEffect(() => {
     holdBatch('review', reviewing)
@@ -412,7 +407,6 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
   const [cameFrom] = useState(() => readSession()?.from ?? null)
   const toPlay = !backTo && cameFrom?.startsWith('/play') ? cameFrom : null
   const canAnalyse = !plainBoard && !blank && tab !== 'analysis'
-  const pageTitle = tab === 'analysis' || blank ? 'Analysis' : 'Game review'
   // Stepping through the review: the board shows what was better, not the live engine's lines.
   const reviewArrows = tab === 'review' && reviewed
 
@@ -700,7 +694,6 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
     return () => window.removeEventListener('keydown', onKey)
   }, [active, canNavigateMoves, goPrev, goNext, goStart, goEnd, flip])
 
-  const muted = settings.soundVolume === 0
   const material = useMemo(() => materialState(node.fen), [node.fen])
   const turn: Color = node.fen.split(' ')[1] === 'b' ? 'black' : 'white'
   const result = headers.Result && headers.Result !== '*' ? headers.Result : undefined
@@ -750,11 +743,11 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
 
   // ── Review tab content ──
   const stepCoach = () => {
-    // Phones have the big Next under the thumb instead. On desktop it's the right half of the coach's
-    // actions on every card, the first one too, so it never moves.
+    // Phones have the big Next under the thumb instead. On desktop it's at the right end of the coach's
+    // buttons on every card, the first one too, so it never moves.
     const next = !phone && (
-      <button className="btn primary coach-next" onClick={goNext} disabled={!node.children.length}>
-        Next move
+      <button className="btn coach-next" onClick={goNext} disabled={!node.children.length}>
+        Next
         <NavIcon name="next" />
       </button>
     )
@@ -762,10 +755,10 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
     // The coach's face: the move's moment for a beat, then its normal face. The player's own moves are
     // the ones on the side the board is shown from.
     const mine = !parent ? true : you ? turnAt(parent.fen) === you : null
-    const face = (mood: RookMood) => <RookCoach mood={mood} moodKey={node.id} />
+    const face = (mood: RookMood) => (phone ? <RookCoach mood={mood} moodKey={node.id} /> : <CoachFace happy={mood === 'proud'} moodKey={node.id} />)
     if (!parent || !node.san) {
       return (
-        <CoachCard avatar={face('neutral')} textKey={node.id} title="Let’s go through the game" detail="Step through with Next or the arrow keys. Every move gets a verdict." stepping={!phone}>
+        <CoachCard avatar={face('neutral')} textKey={node.id} title="Let’s go through the game" detail="Step through with Next or the arrow keys. The moves that matter are marked." stepping={!phone}>
           {next}
         </CoachCard>
       )
@@ -787,21 +780,11 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
     }
     const bestSan = currentReview.bestMove ? pvToSan(parent.fen, [currentReview.bestMove])[0] : undefined
     const showBest = currentReview.bestMove && !['best', 'book', 'brilliant', 'great', 'forced'].includes(currentReview.cls)
-    return (
-      <ReviewCoachCard
-        commentary={coachInput ? { input: coachInput, you, opening: newOpening } : null}
-        avatar={face(coachMood(currentReview.cls, mine, node.san.includes('#')))}
-        textKey={node.id}
-        icon={<ClassIcon cls={currentReview.cls} size={26} />}
-        kicker={moveNumberLabel(node.ply)}
-        title={moveHeadline(node.san, currentReview)}
-        detail={moveDetail(currentReview, bestSan)}
-        score={currentReview.score}
-        // A forced move has nothing to disagree with.
-        onReport={ACCOUNTS_ENABLED && currentReview.cls !== 'forced' ? () => setReporting(node.id) : undefined}
-        reported={reported.has(`${node.id}:${currentReview.cls}`)}
-        stepping={!phone}
-      >
+    const verdict = shownVerdict(currentReview.cls)
+    // Explain, then Share for a move worth showing off or Show best for one that wasn't. On desktop the two
+    // share the room left of Next, so there's never a gap.
+    const actions = (
+      <>
         <button
           className="btn ghost coach-explain"
           aria-pressed={explaining}
@@ -816,11 +799,9 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
           </svg>
           Explain
         </button>
-        {/* The middle slot: Share for a move worth showing off, Show best for one that wasn't best,
-            nothing otherwise. Explain and Next keep their places, so no button ever moves. */}
         {currentReview.cls === 'brilliant' || currentReview.cls === 'great' ? (
           <button className="btn ghost coach-middle" onClick={() => setShareOpen(true)}>
-            <ShareIcon />
+            <SolidIcon name="share" />
             Share
           </button>
         ) : (
@@ -830,6 +811,24 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
             </button>
           )
         )}
+      </>
+    )
+    return (
+      <ReviewCoachCard
+        commentary={coachInput ? { input: coachInput, you, opening: newOpening } : null}
+        avatar={face(coachMood(currentReview.cls, mine, node.san.includes('#')))}
+        textKey={node.id}
+        icon={verdict && <ClassIcon cls={verdict} size={26} />}
+        kicker={moveNumberLabel(node.ply)}
+        title={moveHeadline(node.san, currentReview)}
+        detail={moveDetail(currentReview, bestSan)}
+        score={currentReview.score}
+        // A forced move has nothing to disagree with.
+        onReport={ACCOUNTS_ENABLED && currentReview.cls !== 'forced' ? () => setReporting(node.id) : undefined}
+        reported={reported.has(`${node.id}:${currentReview.cls}`)}
+        stepping={!phone}
+      >
+        {phone ? actions : <span className="coach-more">{actions}</span>}
         {next}
       </ReviewCoachCard>
     )
@@ -841,6 +840,7 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
   const verdictLines = (() => {
     const parent = node.parentId ? tree.nodes[node.parentId] : null
     if (!currentReview || !parent || !node.san) return null
+    const verdict = shownVerdict(currentReview.cls)
     const pill = (score: Parameters<typeof formatScore>[0]) => phone && <span className="eval-pill">{formatScore(score)}</span>
     const before = review.evals[parent.fen] ?? side.evals[parent.fen]
     const best = currentReview.bestMove
@@ -861,8 +861,8 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
       <div className="move-verdicts">
         <div className="move-verdict">
           {pill(currentReview.score)}
-          <ClassIcon cls={currentReview.cls} size={20} />
-          <span className="move-verdict-text" style={{ color: CLASS_INFO[currentReview.cls].color }}>
+          {verdict && <ClassIcon cls={verdict} size={20} />}
+          <span className="move-verdict-text" style={verdict && { color: CLASS_INFO[verdict].color }}>
             {moveHeadline(node.san, currentReview)}
           </span>
         </div>
@@ -897,8 +897,8 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
       title={line.length > 1 ? 'Ready when you are' : 'Nothing to review yet'}
       detail={
         line.length > 1
-          ? `Stockfish 19 will grade every move — Legendary to Blunder — and work out each side’s accuracy.`
-          : 'Load a game or play some moves on the board first.'
+          ? READY_LINE
+          : EMPTY_LINE
       }
     >
       {line.length > 1 ? (
@@ -912,90 +912,117 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
       )}
     </CoachCard>
   )
-  const progressCard = () => {
+  // How long it has left, in the coach's words, then what comes after.
+  const progressLine = [timeLeft, 'I’ll show you the report when I’m done.'].filter(Boolean).join(' ')
+  const reviewSteps = () => {
     const { checking } = review
-    const left = checkingLeft(checking, now)
     return (
-      <CoachCard title="Reviewing the game" detail="The verdicts show once every move is checked, so none of them change on you.">
-        <ol className="review-steps">
-          <li className={checking ? 'done' : 'now'}>
-            <span className="review-step-mark" aria-hidden />
-            {checking ? 'Every move searched' : review.fromCloud ? 'Searching every move, with Lichess’s evals for the opening' : 'Searching every move'}
-            <span className="review-step-count">{checking ? `${review.total} of ${review.total}` : `${review.progress} of ${review.total}`}</span>
-          </li>
-          <li className={checking ? 'now' : 'later'}>
-            <span className="review-step-mark" aria-hidden />
-            Double-checking the sharp moments
-            <span className="review-step-count">{checking ? `${checking.done} of ${checking.total}${left ? ` · ${left}` : ''}` : ''}</span>
-          </li>
-        </ol>
-        <div className="review-progress">
-          {/* On desktop the graph below is the progress bar. */}
-          {phone ? (
-            <div className="progress">
-              <div className="progress-fill" style={{ width: `${reviewProgress * 100}%` }} />
-            </div>
-          ) : (
-            <span />
-          )}
-          <button className="btn ghost small" onClick={cancelReview}>
-            Cancel
-          </button>
-        </div>
-      </CoachCard>
+      <ol className="review-steps">
+        <li className={checking ? 'done' : 'now'}>
+          <span className="review-step-mark" aria-hidden />
+          {checking ? 'Moves analysed' : 'Analysing moves'}
+          <span className="review-step-count">{checking ? `${review.total} of ${review.total}` : `${review.progress} of ${review.total}`}</span>
+        </li>
+        <li className={checking ? 'now' : 'later'}>
+          <span className="review-step-mark" aria-hidden />
+          Double-checking the sharp moments
+          <span className="review-step-count">{checking ? `${checking.done} of ${checking.total}` : ''}</span>
+        </li>
+      </ol>
     )
   }
-  // The costliest real error, one click from stepping through to it.
-  const turningPoint = useMemo(() => {
-    if (!report) return null
-    return Object.values(report.moves)
-      .filter((m) => m.cls === 'blunder' || m.cls === 'mistake' || m.cls === 'miss')
-      .sort((a, b) => b.loss - a.loss)[0] ?? null
-  }, [report])
+  const progressCard = () => (
+    <CoachCard title="Reviewing the game" detail={progressLine}>
+      {reviewSteps()}
+      <div className="review-progress">
+        <div className="progress">
+          <div className="progress-fill" style={{ width: `${reviewProgress * 100}%` }} />
+        </div>
+        <button className="btn ghost small" onClick={cancelReview}>
+          Cancel
+        </button>
+      </div>
+    </CoachCard>
+  )
+  const reviewOptions = (
+    <div className="review-options">
+      <div className="setting">
+        <div className="setting-label">
+          Review depth
+          <span className="hint">How hard Stockfish looks at each move. Deeper is more exact, and slower.</span>
+        </div>
+        <Segmented
+          label="Review depth"
+          value={settings.reviewDepth}
+          options={[
+            [12, 'Fast · 12'],
+            [16, 'Standard · 16'],
+            [20, 'Deep · 20'],
+          ]}
+          onChange={(reviewDepth) => updateSettings({ reviewDepth })}
+        />
+      </div>
+      <SwitchRow
+        label="Review games automatically"
+        hint="Start as soon as a game is loaded."
+        checked={settings.autoReview}
+        onChange={(autoReview) => updateSettings({ autoReview })}
+      />
+      <SwitchRow
+        label="Lichess cloud evals"
+        hint="Deeper evals for openings and famous games, from lichess.org. Sends the positions, never your name."
+        checked={settings.cloudEvals}
+        onChange={(cloudEvals) => updateSettings({ cloudEvals })}
+      />
+    </div>
+  )
+  // The coach's word on the game, with the player's legendary move.
+  const legendary = reviewed && report && Object.values(report.moves).find((m) => m.cls === 'brilliant' && (!you || m.color === you))
+  const quip = gameQuip(headers.Result, headers.Termination, you, legendary ? tree.nodes[legendary.nodeId]?.san : undefined)
+  const scores = () => <ReviewSummary report={report!} headers={headers} medals={reviewMedals(line, report!, headers.Result === '1/2-1/2')} medalSize={phone ? 28 : 20} />
+  const explainPanel = () =>
+    currentReview &&
+    node.san && (
+      <ExplainPanel
+        title={shownVerdict(currentReview.cls) ? `Why ${moveHeadline(node.san, currentReview)}` : `Why ${node.san}?`}
+        explanation={explanation}
+        bestText={currentReview.bestMove && parentFen ? lineText(parentFen, pvToSan(parentFen, [currentReview.bestMove])) : undefined}
+        active={explainRow}
+        onPick={(i) => {
+          setExplainRow(i)
+          setExplainPlay(null)
+        }}
+        onPlay={(i) => {
+          const row = explanation?.rows[i]
+          setExplainRow(i)
+          setExplainPlay(row?.play ? { steps: playSteps(row.play), at: 0 } : null)
+        }}
+        onShowLine={(i) => {
+          const shown = explanation?.lines[i]
+          if (!shown) return
+          const from = shown.from === 'after' ? node.id : node.parentId
+          if (from) showLineFrom(from, shown.uci)
+        }}
+        onClose={() => setExplainId(null)}
+        onPreview={canHover ? setPreview : undefined}
+      />
+    )
 
+  // ── Phones: the review's parts, one at a time under the board ──
   let summaryBody: React.ReactNode
-  if (review.status === 'running') {
+  if (reviewing) {
     summaryBody = (
       <>
         {progressCard()}
-        {phone ? (
-          <MoveStrip tree={tree} currentId={node.id} onSelect={setCurrentId} report={null} />
-        ) : (
-          <>
-            <EvalGraph line={line} evals={review.evals} currentIndex={currentIndex} onSelect={setCurrentId} report={null} height={96} progress={reviewProgress} />
-            <MoveList tree={tree} currentId={node.id} onSelect={setCurrentId} result={result} report={null} times={spent} />
-          </>
-        )}
+        <MoveStrip tree={tree} currentId={node.id} onSelect={setCurrentId} report={null} />
       </>
     )
   } else if (reviewed) {
-    // The coach's word on the game, with its big moment: the player's legendary move, else the turning point.
-    const legendary = report && Object.values(report.moves).find((m) => m.cls === 'brilliant' && (!you || m.color === you))
-    const quip = gameQuip(headers.Result, headers.Termination, you, {
-      legendary: legendary ? tree.nodes[legendary.nodeId]?.san : undefined,
-      turning: turningPoint && tree.nodes[turningPoint.nodeId]?.san ? { san: tree.nodes[turningPoint.nodeId].san!, mine: turningPoint.color === orientation } : undefined,
-    })
     summaryBody = (
       <>
         <CoachCard avatar={<RookCoach mood={quip.mood} moodKey="summary" />} detail={quip.line} />
         <EvalGraph line={line} evals={review.evals} currentIndex={currentIndex} onSelect={setCurrentId} report={report} height={96} />
-        <ReviewSummary report={report!} headers={headers} medals={reviewMedals(line, report!, headers.Result === '1/2-1/2')} />
-        {turningPoint && tree.nodes[turningPoint.nodeId] && (
-          <button
-            className="turning-point"
-            onClick={() => {
-              setTab('review')
-              setCurrentId(turningPoint.nodeId)
-            }}
-          >
-            <ClassIcon cls={turningPoint.cls} size={18} />
-            <span className="turning-point-label">Turning point</span>
-            <span className="turning-point-move">
-              {moveNumberLabel(turningPoint.ply)} {tree.nodes[turningPoint.nodeId].san}, {withArticle(CLASS_INFO[turningPoint.cls].label.toLowerCase())}
-            </span>
-            <NavIcon name="next" />
-          </button>
-        )}
+        {scores()}
         <div className="summary-cta">
           <button className="btn primary big" onClick={startStepping}>
             Start review
@@ -1007,84 +1034,21 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
     summaryBody = (
       <>
         {readyCard}
-        <div className="review-options">
-          <div className="setting">
-            <div className="setting-label">
-              Review depth
-              <span className="hint">How hard Stockfish looks at each move. Deeper is more exact, and slower.</span>
-            </div>
-            <Segmented
-              label="Review depth"
-              value={settings.reviewDepth}
-              options={[
-                [12, 'Fast · 12'],
-                [16, 'Standard · 16'],
-                [20, 'Deep · 20'],
-              ]}
-              onChange={(reviewDepth) => updateSettings({ reviewDepth })}
-            />
-          </div>
-          <SwitchRow
-            label="Review games automatically"
-            hint="Start as soon as a game is loaded."
-            checked={settings.autoReview}
-            onChange={(autoReview) => updateSettings({ autoReview })}
-          />
-          <SwitchRow
-            label="Lichess cloud evals"
-            hint="Deeper evals for openings and famous games, from lichess.org. Sends the positions, never your name."
-            checked={settings.cloudEvals}
-            onChange={(cloudEvals) => updateSettings({ cloudEvals })}
-          />
-        </div>
+        {reviewOptions}
         {gameInfo}
       </>
     )
   }
-
-  // ── Review tab: step through the verdicts ──
-  let reviewBody: React.ReactNode
-  if (reviewed) {
-    reviewBody = (
-      <>
-        {stepCoach()}
-        {explaining && currentReview && node.san ? (
-          <ExplainPanel
-            title={`Why ${moveHeadline(node.san, currentReview)}`}
-            explanation={explanation}
-            bestText={currentReview.bestMove && parentFen ? lineText(parentFen, pvToSan(parentFen, [currentReview.bestMove])) : undefined}
-            active={explainRow}
-            onPick={(i) => {
-              setExplainRow(i)
-              setExplainPlay(null)
-            }}
-            onPlay={(i) => {
-              const row = explanation?.rows[i]
-              setExplainRow(i)
-              setExplainPlay(row?.play ? { steps: playSteps(row.play), at: 0 } : null)
-            }}
-            onShowLine={(i) => {
-              const shown = explanation?.lines[i]
-              if (!shown) return
-              const from = shown.from === 'after' ? node.id : node.parentId
-              if (from) showLineFrom(from, shown.uci)
-            }}
-            onClose={() => setExplainId(null)}
-            onPreview={canHover ? setPreview : undefined}
-          />
-        ) : phone ? null : (
-          <>
-            <MoveList tree={tree} currentId={node.id} onSelect={setCurrentId} result={result} report={listReport} times={spent} />
-            <EvalGraph line={line} evals={review.evals} currentIndex={currentIndex} onSelect={setCurrentId} report={report} height={72} />
-          </>
-        )}
-      </>
-    )
-  } else if (review.status === 'running') {
-    reviewBody = progressCard()
-  } else {
-    reviewBody = readyCard
-  }
+  const reviewBody = reviewed ? (
+    <>
+      {stepCoach()}
+      {explaining && explainPanel()}
+    </>
+  ) : reviewing ? (
+    progressCard()
+  ) : (
+    readyCard
+  )
 
   /** Drag the corner handle: the corner keeps as close to the pointer as it can. The board is centred, so
    *  as it grows its corner moves half as far sideways as down: the drag is measured along that path.
@@ -1163,17 +1127,44 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
       <NavIcon name={name} />
     </button>
   )
+  const moveSteps = () => (
+    <nav className="rp-steps an-end" aria-label="Move navigation">
+      {navButton('first', 'First move', '↑', goStart, !node.parentId)}
+      {navButton('prev', 'Previous move', '←', goPrev, !node.parentId)}
+      <button className="icon-btn rp-step" onClick={() => setPlaying((p) => !p)} disabled={!playing && !node.children.length} aria-label={playing ? 'Pause' : 'Play'} title="Play through (Space)">
+        <NavIcon name={playing ? 'pause' : 'play'} />
+      </button>
+      {navButton('next', 'Next move', '→', goNext, !node.children.length)}
+      {navButton('last', 'Last move', '↓', goEnd, !node.children.length)}
+    </nav>
+  )
   const backAction = backTo ? { label: `Back to the ${backTo}`, go: goBack } : toPlay ? { label: 'Back to Play', go: () => navigate(toPlay) } : null
+  const backButton = backAction && (
+    <button className="icon-btn rp-round an-back" onClick={backAction.go} aria-label={backAction.label} title={backAction.label}>
+      <NavIcon name="back" />
+    </button>
+  )
+  const settingsButton = (
+    <button className="icon-btn rp-round an-nut" onClick={() => setOptionsOpen(true)} aria-label="Settings" title="Settings">
+      <Gear />
+    </button>
+  )
+  const boardButtons = (
+    <>
+      <button className="icon-btn rp-round an-cassie" onClick={() => playItOut(node.fen, orientation)} disabled={!canPlayOut(node.fen)} aria-label="Play it out" title="Play it out: play this position on against Cassie, from the side at the bottom">
+        <CassieFace />
+      </button>
+      <button className="icon-btn rp-round" onClick={flip} aria-label="Flip board" title="Flip board (F)">
+        <SolidIcon name="flip" />
+      </button>
+    </>
+  )
   // Desktop's Analysis: no panel. The tabs and actions are level with the player above the board, the cards with
   // the board, and the move buttons with the player below it.
   const analysisPanel = () => (
     <div className="an">
       <div className="an-top">
-        {backAction && (
-          <button className="icon-btn rp-round an-back" onClick={backAction.go} aria-label={backAction.label} title={backAction.label}>
-            <NavIcon name="back" />
-          </button>
-        )}
+        {backButton}
         <h1 className="sr-only">Analysis</h1>
         <div className="an-tabs" role="tablist" aria-label="Analysis">
           {(['moves', 'openings'] as const).map((v) => (
@@ -1191,9 +1182,7 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
         <button className="icon-btn rp-round" onClick={() => setLoadOpen(true)} aria-label="Load game" title="Load game">
           <SolidIcon name="load" />
         </button>
-        <button className="icon-btn rp-round an-nut" onClick={() => setOptionsOpen(true)} aria-label="Settings" title="Settings">
-          <Gear />
-        </button>
+        {settingsButton}
       </div>
 
       {view === 'moves' ? (
@@ -1225,24 +1214,119 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
       )}
 
       <div className="an-foot">
-        <button className="icon-btn rp-round an-cassie" onClick={() => playItOut(node.fen, orientation)} disabled={!canPlayOut(node.fen)} aria-label="Play it out" title="Play it out: play this position on against Cassie, from the side at the bottom">
-          <CassieFace />
-        </button>
-        <button className="icon-btn rp-round" onClick={flip} aria-label="Flip board" title="Flip board (F)">
-          <SolidIcon name="flip" />
-        </button>
-        <nav className="rp-steps an-end" aria-label="Move navigation">
-          {navButton('first', 'First move', '↑', goStart, !node.parentId)}
-          {navButton('prev', 'Previous move', '←', goPrev, !node.parentId)}
-          <button className="icon-btn rp-step" onClick={() => setPlaying((p) => !p)} disabled={!playing && !node.children.length} aria-label={playing ? 'Pause' : 'Play'} title="Play through (Space)">
-            <NavIcon name={playing ? 'pause' : 'play'} />
-          </button>
-          {navButton('next', 'Next move', '→', goNext, !node.children.length)}
-          {navButton('last', 'Last move', '↓', goEnd, !node.children.length)}
-        </nav>
+        {boardButtons}
+        {moveSteps()}
       </div>
     </div>
   )
+
+  /** Cassie's face floating beside her words. */
+  const talk = (title: string, words: string, happy = false) => (
+    <div className="rv-talk" role="status">
+      <span className="rv-float">
+        <CoachFace happy={happy} moodKey={title} />
+      </span>
+      <div className="rv-said">
+        <strong>{title}</strong>
+        {words && <p>{words}</p>}
+      </div>
+    </div>
+  )
+  const mainButton = (label: string, go: () => void, disabled = false) => (
+    <button className="rv-go" onClick={go} disabled={disabled}>
+      {label}
+      <NavIcon name="next" />
+    </button>
+  )
+  // Desktop's Game review, laid out as Analysis is. Until you step through it there's only settings, and the one
+  // thing to do is level with the board's top, as on the puzzle pages.
+  const reviewPanel = () => {
+    if (tab === 'review' && reviewed)
+      return (
+        <div className="an rv">
+          <div className="an-top">
+            {backButton}
+            <h1 className="rv-title">Game review</h1>
+            <button className="icon-btn rp-round rp-knight an-end" onClick={() => setTab('analysis')} aria-label="Analyse it yourself" title="Analyse it yourself">
+              <NavItemIcon item={KNIGHT} />
+            </button>
+            {boardButtons}
+            {settingsButton}
+          </div>
+          <div className="an-cards">
+            <section className="an-card rv-step">{stepCoach()}</section>
+            {explaining ? (
+              <section className="an-card rv-explain">{explainPanel()}</section>
+            ) : (
+              <section className="an-card an-moves">
+                <MoveList tree={tree} currentId={node.id} onSelect={setCurrentId} result={result} report={listReport} times={spent} />
+                <EvalGraph line={line} evals={review.evals} currentIndex={currentIndex} onSelect={setCurrentId} report={report} height={84} />
+              </section>
+            )}
+          </div>
+          <div className="an-foot">
+            <button className="icon-btn rp-round" onClick={() => setShareOpen(true)} disabled={line.length < 2} aria-label="Share game" title="Share game">
+              <SolidIcon name="share" />
+            </button>
+            {moveSteps()}
+          </div>
+        </div>
+      )
+    const said = splitQuip(quip.line)
+    return (
+      <div className="an rv">
+        <div className="an-top">
+          {backButton}
+          <h1 className="sr-only">Game review</h1>
+          <span className="an-end" />
+          {settingsButton}
+        </div>
+        <div className="rv-start">
+          {reviewing ? (
+            <button className="rv-go quiet" onClick={cancelReview}>
+              Cancel
+            </button>
+          ) : reviewed ? (
+            mainButton('Start review', startStepping)
+          ) : line.length > 1 ? (
+            mainButton('Review game', runReview, !ready)
+          ) : (
+            mainButton('Load game', () => setLoadOpen(true))
+          )}
+        </div>
+        {reviewing ? (
+          <div className="an-cards">
+            <section className="an-card rv-progress">
+              {talk('Reviewing the game', progressLine)}
+              {reviewSteps()}
+            </section>
+            {/* The graph is the progress bar. */}
+            <section className="an-card an-moves">
+              <EvalGraph line={line} evals={review.evals} currentIndex={currentIndex} onSelect={setCurrentId} report={null} height={76} progress={reviewProgress} />
+              <MoveList tree={tree} currentId={node.id} onSelect={setCurrentId} result={result} report={null} times={spent} />
+            </section>
+          </div>
+        ) : reviewed ? (
+          <div className="an-cards">
+            <section className="an-card rv-report">
+              {talk(said.title, said.rest, quip.mood === 'proud' || quip.mood === 'pleased')}
+              <ScrollArea label="Scores and verdicts">{scores()}</ScrollArea>
+            </section>
+            <section className="an-card">
+              <EvalGraph line={line} evals={review.evals} currentIndex={currentIndex} onSelect={setCurrentId} report={report} height={124} />
+            </section>
+          </div>
+        ) : (
+          <div className="an-cards">
+            <section className="an-card">{line.length > 1 ? talk('Ready when you are', READY_LINE) : talk('Nothing to review yet', EMPTY_LINE)}</section>
+            <section className="an-card">{reviewOptions}</section>
+          </div>
+        )}
+        {/* Nothing level with the player below the board, so the cards end where the board does. */}
+        <div className="an-foot" />
+      </div>
+    )
+  }
 
   // The number by the board matches the coach's while stepping, not the live engine's first look.
   const rowScore = tab === 'review' && currentReview ? currentReview.score : engineOn || reviewEval ? score : null
@@ -1297,7 +1381,7 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
               theme={settings.boardTheme}
               coordinates={settings.coordinates}
               onMove={playMove}
-              annotation={settings.classOnBoard && !explainView ? currentReview?.cls : undefined}
+              annotation={settings.classOnBoard && !explainView ? shownVerdict(currentReview?.cls) : undefined}
               // Showing an Explain row's own position: look, don't touch.
               locked={Boolean(explainView)}
               ends={ends}
@@ -1309,47 +1393,8 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
 
           <aside className="panel">
             {banner && <ShareBanner kind={banner} onLoadGame={() => setLoadOpen(true)} onClose={() => setBanner(null)} />}
-            {!phone && tab === 'analysis' ? analysisPanel() : <div className="panel-card">
-              {!phone && (
-                <div className="panel-top">
-                  <div className="panel-top-side">
-                    {backTo ? (
-                      <button className="icon-btn" onClick={goBack} aria-label={`Back to the ${backTo}`} title={`Back to the ${backTo}`}>
-                        <svg className="line-icon" viewBox="0 0 24 24" aria-hidden>
-                          <path d="M19 12H5M11 6l-6 6 6 6" />
-                        </svg>
-                      </button>
-                    ) : (
-                      toPlay && (
-                        <button className="icon-btn" onClick={() => navigate(toPlay)} aria-label="Back to Play" title="Back to Play">
-                          <svg className="line-icon" viewBox="0 0 24 24" aria-hidden>
-                            <path d="M19 12H5M11 6l-6 6 6 6" />
-                          </svg>
-                        </button>
-                      )
-                    )}
-                  </div>
-                  <h1 className="panel-title">
-                    <svg className="line-icon panel-title-icon" viewBox="0 0 24 24" aria-hidden>
-                      {pageTitle === 'Analysis' ? TAB_ICONS.analysis : TAB_ICONS.review}
-                    </svg>
-                    {pageTitle}
-                  </h1>
-                  <div className="panel-top-side end">
-                    {canAnalyse && (
-                      <button className="icon-btn" onClick={() => setTab('analysis')} aria-label="Analyse it yourself" title="Analyse it yourself">
-                        <svg className="line-icon" viewBox="0 0 24 24" aria-hidden>
-                          {TAB_ICONS.analysis}
-                        </svg>
-                      </button>
-                    )}
-                    <button className="icon-btn" onClick={() => setOptionsOpen(true)} aria-label="Settings" title="Settings">
-                      <Gear />
-                    </button>
-                  </div>
-                </div>
-              )}
-              {phone && !plainBoard && (backTo || canAnalyse) && (
+            {!phone ? tab === 'analysis' ? analysisPanel() : reviewPanel() : <div className="panel-card">
+              {!plainBoard && (backTo || canAnalyse) && (
                 <header className="panel-header">
                   <ViewNav back={backTo ? capitalise(backTo) : undefined} onBack={goBack} onAnalyse={canAnalyse ? () => setTab('analysis') : undefined} />
                 </header>
@@ -1400,36 +1445,6 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
                   <NavIcon name="last" />
                 </button>
               </nav>}
-              {/* Desktop: the board's other actions, quiet at the foot, as on Play. Phones keep them in the
-                  header's menu: there the board is sized to fill the height above the move controls. */}
-              {!phone && (
-                <div className="panel-strip">
-                  <button className="icon-btn" onClick={() => setShareOpen(true)} disabled={line.length < 2} aria-label="Share game" title="Share game">
-                    <ShareIcon />
-                  </button>
-                  <button className="icon-btn" onClick={newBoard} aria-label="New board" title="New board">
-                    <NewBoardIcon />
-                  </button>
-                  <button className="icon-btn" onClick={() => setLoadOpen(true)} aria-label="Load game" title="Load game">
-                    <LoadIcon />
-                  </button>
-                  <button className="icon-btn strip-label" onClick={() => playItOut(node.fen, orientation)} disabled={!canPlayOut(node.fen)} title="Play this position on against Cassie, from the side at the bottom">
-                    <PuzzleIcon name="playout" />
-                    Play it out
-                  </button>
-                  <button
-                    className="icon-btn panel-strip-end"
-                    onClick={() => updateSettings({ soundVolume: muted ? DEFAULT_SETTINGS.soundVolume : 0 })}
-                    aria-label={muted ? 'Sounds on' : 'Sounds off'}
-                    title={muted ? 'Sounds on' : 'Sounds off'}
-                  >
-                    <SoundIcon muted={muted} />
-                  </button>
-                  <button className="icon-btn" onClick={flip} aria-label="Flip board" title="Flip board (F)">
-                    <FlipIcon />
-                  </button>
-                </div>
-              )}
             </div>}
           </aside>
 
@@ -1489,6 +1504,18 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
           board={plainBoard}
           // Analysing, it opens on Stockfish's settings; reviewing, on how things look.
           initialTab={tab === 'analysis' ? 'engine' : 'display'}
+          // Desktop's Analysis has its own buttons for these, and phones the board's menu.
+          {...(!phone &&
+            tab !== 'analysis' && {
+              onLoadGame: () => {
+                setOptionsOpen(false)
+                setLoadOpen(true)
+              },
+              onNewBoard: () => {
+                setOptionsOpen(false)
+                newBoard()
+              },
+            })}
         />
       )}
 
@@ -1511,14 +1538,14 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
 }
 
 
-/** "a blunder", "an oversight". */
+/** The coach's words before a review. */
+const READY_LINE = 'I’ll mark the moves that matter and work out each side’s accuracy.'
+const EMPTY_LINE = 'Load a game or play some moves on the board first.'
 /** Verdicts Explain tells by what went wrong (the rest, by what the move does). */
 const WRONG: readonly MoveClass[] = ['inaccuracy', 'mistake', 'blunder', 'miss']
 /** Lines the review saved shorter than this are searched again for Explain. */
 const EXPLAIN_PLIES = 6
 const NO_EVALS: Record<string, PositionEval> = {}
-
-const withArticle = (word: string) => `${/^[aeiou]/i.test(word) ? 'an' : 'a'} ${word}`
 
 /** The review's way through: back to where you came from on the left, and the board to analyse
  *  yourself on the right. */

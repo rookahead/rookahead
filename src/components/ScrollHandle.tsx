@@ -9,9 +9,10 @@ const MIN_H = 32
 
 /**
  * A thin handle beside a column that scrolls by itself: it shows only while the column moves (or while you hold or
- * point at it), then fades. Drag it to scroll. It draws nothing when the column fits.
+ * point at it), then fades. Drag it to scroll. It draws nothing when the column fits. `inside` a card (which it's
+ * placed in, see ScrollArea), it stays there, so it's clear there's more.
  */
-export function ScrollHandle({ target }: { target: RefObject<HTMLElement | null> }) {
+export function ScrollHandle({ target, inside = false }: { target: RefObject<HTMLElement | null>; inside?: boolean }) {
   const thumb = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const el = target.current
@@ -21,13 +22,16 @@ export function ScrollHandle({ target }: { target: RefObject<HTMLElement | null>
     let held = false
     let startY = 0
     let startTop = 0
+    // Inside a card it stops short of the rounded corner.
+    const trackOf = (height: number) => height - (inside ? 8 : 0)
     const place = () => {
       const box = el.getBoundingClientRect()
       const room = el.scrollHeight - el.clientHeight
       if (room <= 1) return false
-      const h = Math.max(MIN_H, (el.clientHeight / el.scrollHeight) * box.height)
-      t.style.left = `${box.right + GAP}px`
-      t.style.top = `${box.top + (el.scrollTop / room) * (box.height - h)}px`
+      const track = trackOf(box.height)
+      const h = Math.max(MIN_H, (el.clientHeight / el.scrollHeight) * track)
+      if (!inside) t.style.left = `${box.right + GAP}px`
+      t.style.top = `${(inside ? el.offsetTop : box.top) + (el.scrollTop / room) * (track - h)}px`
       t.style.height = `${h}px`
       return true
     }
@@ -35,7 +39,7 @@ export function ScrollHandle({ target }: { target: RefObject<HTMLElement | null>
       clearTimeout(hide)
       if (!place()) return t.classList.remove('on')
       t.classList.add('on')
-      if (!held && !t.matches(':hover')) hide = window.setTimeout(() => t.classList.remove('on'), LINGER_MS)
+      if (!inside && !held && !t.matches(':hover')) hide = window.setTimeout(() => t.classList.remove('on'), LINGER_MS)
     }
     const follow = () => t.classList.contains('on') && place()
     const down = (e: PointerEvent) => {
@@ -49,7 +53,7 @@ export function ScrollHandle({ target }: { target: RefObject<HTMLElement | null>
     }
     const move = (e: PointerEvent) => {
       if (!held) return
-      const track = el.getBoundingClientRect().height - t.offsetHeight
+      const track = trackOf(el.getBoundingClientRect().height) - t.offsetHeight
       el.scrollTop = startTop + ((e.clientY - startY) * (el.scrollHeight - el.clientHeight)) / Math.max(1, track)
     }
     const up = () => {
@@ -58,6 +62,9 @@ export function ScrollHandle({ target }: { target: RefObject<HTMLElement | null>
       show()
     }
     const enter = () => clearTimeout(hide)
+    // Always there: placed again whenever the room or what's in it changes.
+    const sizes = inside ? new ResizeObserver(show) : null
+    if (sizes) for (const part of [el, ...el.children]) sizes.observe(part)
     el.addEventListener('scroll', show, { passive: true })
     window.addEventListener('scroll', follow, { passive: true })
     window.addEventListener('resize', follow)
@@ -69,6 +76,7 @@ export function ScrollHandle({ target }: { target: RefObject<HTMLElement | null>
     t.addEventListener('pointerleave', show)
     return () => {
       clearTimeout(hide)
+      sizes?.disconnect()
       el.removeEventListener('scroll', show)
       window.removeEventListener('scroll', follow)
       window.removeEventListener('resize', follow)
@@ -79,6 +87,6 @@ export function ScrollHandle({ target }: { target: RefObject<HTMLElement | null>
       t.removeEventListener('pointerenter', enter)
       t.removeEventListener('pointerleave', show)
     }
-  }, [target])
-  return <div ref={thumb} className="scroll-handle" aria-hidden />
+  }, [target, inside])
+  return <div ref={thumb} className={`scroll-handle ${inside ? 'inside' : ''}`} aria-hidden />
 }

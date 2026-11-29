@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { coachLine, coachMood, gameQuip } from './coach'
+import { coachLine, coachMood, gameQuip, splitQuip } from './coach'
 import type { ExplainInput } from './explain'
 
 // Every line here is from one real game (MelonLord-009 – DarkBiishopOnFire, 2026), seen as White.
@@ -127,12 +127,13 @@ describe('the coach’s word on the game', () => {
     expect(gameQuip('1/2-1/2', 'Game drawn by agreement', 'white').mood).toBe('thinking')
     expect(gameQuip(undefined, undefined, 'white').mood).toBe('neutral')
   })
-  it('adds the game’s big moment: the player’s legendary move, else where it turned', () => {
-    expect(gameQuip('1-0', 'MelonLord-009 won by checkmate', 'white', { legendary: 'Bxf7+', turning: { san: 'Bc5', mine: false } }).line).toBe(
-      'Checkmate, and a pretty one. Nice job! And Bxf7+ was legendary!',
-    )
-    expect(gameQuip('1-0', 'X won by resignation', 'white', { turning: { san: 'Bc5', mine: false } }).line).toBe('They resigned. Well played! Their Bc5 was the turning point.')
-    expect(gameQuip('0-1', 'X won by checkmate', 'white', { turning: { san: 'Qxg4', mine: true } }).line).toBe('Checkmated, ouch. Let’s see where it went wrong. It slipped at Qxg4.')
+  it('adds the player’s legendary move', () => {
+    expect(gameQuip('1-0', 'MelonLord-009 won by checkmate', 'white', 'Bxf7+').line).toBe('Checkmate, and a pretty one. Nice job! And Bxf7+ was legendary!')
+  })
+  it('splits into a bold first sentence and the rest', () => {
+    expect(splitQuip('They resigned. Well played!')).toEqual({ title: 'They resigned', rest: 'Well played!' })
+    expect(splitQuip('White wins. Let’s see how. And Nxb5 was legendary!')).toEqual({ title: 'White wins', rest: 'Let’s see how. And Nxb5 was legendary!' })
+    expect(splitQuip('Let’s go through the game.')).toEqual({ title: 'Let’s go through the game', rest: '' })
   })
 })
 
@@ -147,6 +148,6 @@ describe('the coach line for a game the player watched', () => {
     expect(coachMood('blunder', null)).toBe('shocked')
     expect(coachMood('best', null)).toBe('neutral')
     expect(gameQuip('1-0', 'Morphy won by checkmate', null)).toEqual({ line: 'White wins by checkmate. Let’s see how.', mood: 'pleased' })
-    expect(gameQuip('0-1', 'X won by resignation', null, { turning: { san: 'Qxg4', mine: false } }).line).toBe('White resigned. Let’s see why. Qxg4 was the turning point.')
+    expect(gameQuip('0-1', 'X won by resignation', null).line).toBe('White resigned. Let’s see why.')
   })
 })

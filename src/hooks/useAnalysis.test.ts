@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { AnalysisResult, AnalyzeRequest, StockfishEngine } from '../engine/Engine'
 import { mainline, treeFromPgn } from '../lib/tree'
-import { checkingLeft, depthOfReview, extraReviewEngines, searchGame, type PositionEval } from './useAnalysis'
+import { depthOfReview, extraReviewEngines, reviewDoneAt, searchGame, timeLeft, type PositionEval } from './useAnalysis'
 
 const at = (depth: number, pv = ['e2e4']): PositionEval => ({ score: { type: 'cp', value: 0 }, bestMove: pv[0] ?? null, pv, depth })
 
@@ -97,17 +97,33 @@ describe('how many extra engines a review starts', () => {
   })
 })
 
-describe('checkingLeft', () => {
-  it('waits for the first double-check to finish', () => {
-    expect(checkingLeft(undefined, 0)).toBeNull()
-    expect(checkingLeft({ done: 0, total: 14, since: 0 }, 9000)).toBeNull()
+describe('a review’s time left', () => {
+  const doneAt = (state: Omit<Parameters<typeof reviewDoneAt>[0], 'total' | 'began'>) => reviewDoneAt({ total: 60, began: 1000, ...state })
+
+  it('waits until there is enough to go by', () => {
+    expect(reviewDoneAt({ progress: 0, total: 60 })).toBeNull()
+    expect(doneAt({ progress: 4, at: 3000 })).toBeNull()
   })
 
-  it('goes by how long the finished ones took, counting down between them', () => {
-    // 2 of 14 done in 16 s: 8 s each, 12 left.
-    expect(checkingLeft({ done: 2, total: 14, since: 0, at: 16000 }, 16000)).toBe('about 2 min left')
-    expect(checkingLeft({ done: 10, total: 14, since: 0, at: 30000 }, 30000)).toBe('about 15 s left')
-    expect(checkingLeft({ done: 10, total: 14, since: 0, at: 30000 }, 33000)).toBe('a few seconds left')
-    expect(checkingLeft({ done: 14, total: 14, since: 0, at: 40000 }, 40000)).toBeNull()
+  it('leaves room for the double-checks during the first pass', () => {
+    // 15 of 60 in 5 s: a 20 s pass and about 40 s of double-checks.
+    expect(doneAt({ progress: 15, at: 6000 })).toBe(61000)
+    expect(doneAt({ progress: 60, at: 21000 })).toBe(61000)
+  })
+
+  it('goes by the double-checks once a few are done', () => {
+    const checking = (done: number, at: number) => ({ progress: 60, at: 21000, checking: { done, total: 14, since: 21000, at } })
+    // The first ones are the slowest: not gone by yet.
+    expect(doneAt(checking(1, 29000))).toBe(61000)
+    // 10 of 14 done in 30 s: 3 s each, 4 left.
+    expect(doneAt(checking(10, 51000))).toBe(63000)
+  })
+
+  it('says it roughly, with no number near the end or past it', () => {
+    expect(timeLeft(200_000)).toBe('About 3 minutes left.')
+    expect(timeLeft(60_000)).toBe('About a minute left.')
+    expect(timeLeft(32_000)).toBe('About 40 seconds left.')
+    expect(timeLeft(9000)).toBe('Almost done.')
+    expect(timeLeft(-6000)).toBe('Still on a tricky position.')
   })
 })
