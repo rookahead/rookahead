@@ -4,7 +4,7 @@ import { lichessNow, lichessTokenRefused } from './lichessAuth'
 
 // Online play through Lichess's Board API (https://lichess.org/api#tag/Board): a game against a real player,
 // found and played on lichess.org with your Lichess account, shown on Rookahead's board. Lichess pairs board
-// players only at rapid and classical speeds. Engine help is forbidden, so nothing here asks the engine.
+// players only at rapid and classical speeds; a game with a friend can be blitz too, but never bullet. Engine help is forbidden, so nothing here asks the engine.
 
 const API = 'https://lichess.org/api'
 
@@ -13,6 +13,10 @@ export const ONLINE_CLOCKS = [
   { group: 'Rapid', clocks: ['10+0', '10+5', '15+10'] },
   { group: 'Classical', clocks: ['30+0', '30+20'] },
 ] as const
+/** A friend can be challenged to blitz as well. */
+export const FRIEND_CLOCKS = [{ group: 'Blitz', clocks: ['3+0', '3+2', '5+0', '5+3'] }, ...ONLINE_CLOCKS] as const
+export type FriendClock = (typeof FRIEND_CLOCKS)[number]['clocks'][number]
+export const isFriendClock = (v: unknown): v is FriendClock => FRIEND_CLOCKS.some((g) => (g.clocks as readonly string[]).includes(v as string))
 export type OnlineClock = (typeof ONLINE_CLOCKS)[number]['clocks'][number]
 export const isOnlineClock = (v: unknown): v is OnlineClock => ONLINE_CLOCKS.some((g) => (g.clocks as readonly string[]).includes(v as string))
 
@@ -356,7 +360,7 @@ export interface IncomingChallenge {
   /** Its clock, "10+5" (null for no clock or days a move), and whether it's rated. */
   clock: string | null
   rated: boolean
-  /** A game Rookahead's board can play: standard chess at rapid or classical (Lichess's rule for apps). */
+  /** A game Rookahead's board can play: standard chess, blitz or slower (Lichess's rule for a challenge on an app). */
   playable: boolean
 }
 
@@ -372,7 +376,7 @@ export function incomingFrom(c: Record<string, unknown>): IncomingChallenge {
     rematchOf: typeof c.rematchOf === 'string' ? c.rematchOf : null,
     clock,
     rated: c.rated === true,
-    playable: (variant === undefined || variant === 'standard') && ['rapid', 'classical'].includes(c.speed as string),
+    playable: (variant === undefined || variant === 'standard') && ['blitz', 'rapid', 'classical'].includes(c.speed as string),
   }
 }
 
@@ -436,7 +440,7 @@ export async function challenge(
  * keeps it open until they answer. Resolves with the game once it starts, 'declined', 'failed' (Lichess turned it
  * down: no such player, or they don't take challenges), or null when you called it off with `signal`.
  */
-export async function challengeFriend(username: string, clock: OnlineClock, rated: boolean, color: Side | 'random', signal: AbortSignal): Promise<StartedGame | 'declined' | 'failed' | null> {
+export async function challengeFriend(username: string, clock: FriendClock, rated: boolean, color: Side | 'random', signal: AbortSignal): Promise<StartedGame | 'declined' | 'failed' | null> {
   const [minutes, increment] = clock.split('+').map(Number)
   const stop = new AbortController()
   const end = () => stop.abort()
@@ -498,11 +502,16 @@ export interface PlayerFacts {
   marked: boolean
 }
 
-/** Rapid or classical, from the game's clock (Lichess's own split: 25 minutes estimated, 40 moves). */
-export const speedOf = (initialMs: number, incrementMs: number): 'rapid' | 'classical' => (initialMs / 1000 + (40 * incrementMs) / 1000 >= 1500 ? 'classical' : 'rapid')
+export type OnlineSpeed = 'blitz' | 'rapid' | 'classical'
+
+/** A game's speed from its clock: Lichess's own split, by how long 40 moves would take (under 8 minutes, under 25). */
+export function speedOf(initialMs: number, incrementMs: number): OnlineSpeed {
+  const seconds = (initialMs + 40 * incrementMs) / 1000
+  return seconds >= 1500 ? 'classical' : seconds >= 480 ? 'rapid' : 'blitz'
+}
 
 /** A player's public Lichess account (no sign-in needed); null when it can't be read. */
-export async function playerFacts(name: string, speed: 'rapid' | 'classical'): Promise<PlayerFacts | null> {
+export async function playerFacts(name: string, speed: OnlineSpeed): Promise<PlayerFacts | null> {
   try {
     const res = await fetch(`${API}/user/${encodeURIComponent(name)}`)
     if (!res.ok) return null
@@ -530,10 +539,11 @@ export async function playerFacts(name: string, speed: 'rapid' | 'classical'): P
 export const NEW_ACCOUNT_DAYS = 30
 
 /**
- * How long Lichess waits for each side's first move before it calls the game off, ms: 30 s in rapid, 35 s in
+ * How long Lichess waits for each side's first move before it calls the game off, ms: 25 s in blitz, 30 s in rapid, 35 s in
  * classical (lila's Game.timeForFirstMove, outside tournaments).
  */
-export const firstMoveMs = (initialMs: number, incrementMs: number) => (speedOf(initialMs, incrementMs) === 'classical' ? 35000 : 30000)
+const FIRST_MOVE_MS: Record<OnlineSpeed, number> = { blitz: 25000, rapid: 30000, classical: 35000 }
+export const firstMoveMs = (initialMs: number, incrementMs: number) => FIRST_MOVE_MS[speedOf(initialMs, incrementMs)]
 
 /** The game you're playing, kept so a reload goes back to it. */
 const LIVE_KEY = 'rookahead.online'

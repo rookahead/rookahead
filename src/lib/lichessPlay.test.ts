@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { endParts, incomingFrom, onlineHeaders, type OnlineGame } from './lichessPlay'
+import { endParts, firstMoveMs, incomingFrom, onlineHeaders, speedOf, type OnlineGame } from './lichessPlay'
 
 const base = { id: 'abcd1234', direction: 'in', challenger: { name: 'Friend' }, rated: true, variant: { key: 'standard' } }
 
@@ -15,14 +15,29 @@ describe('incomingFrom', () => {
     })
   })
 
-  it('marks blitz, variants and days-a-move games as not playable here', () => {
-    expect(incomingFrom({ ...base, speed: 'blitz', timeControl: { type: 'clock', limit: 180, increment: 2 } }).playable).toBe(false)
+  it('can play a blitz challenge too', () => {
+    expect(incomingFrom({ ...base, speed: 'blitz', timeControl: { type: 'clock', limit: 180, increment: 2 } })).toMatchObject({ clock: '3+2', playable: true })
+  })
+
+  it('marks bullet, variants and days-a-move games as not playable here', () => {
+    expect(incomingFrom({ ...base, speed: 'bullet', timeControl: { type: 'clock', limit: 60, increment: 0 } }).playable).toBe(false)
     expect(incomingFrom({ ...base, speed: 'rapid', variant: { key: 'chess960' }, timeControl: { type: 'clock', limit: 600, increment: 0 } }).playable).toBe(false)
     expect(incomingFrom({ ...base, speed: 'correspondence', timeControl: { type: 'correspondence', daysPerTurn: 3 } })).toMatchObject({ clock: null, playable: false })
   })
 
   it('keeps a rematch apart', () => {
     expect(incomingFrom({ ...base, rematchOf: 'game0001', speed: 'rapid' }).rematchOf).toBe('game0001')
+  })
+})
+
+describe('speedOf', () => {
+  it('splits the speeds as Lichess does, with their time for the first move', () => {
+    const at = (minutes: number, increment: number) => [speedOf(minutes * 60_000, increment * 1000), firstMoveMs(minutes * 60_000, increment * 1000)]
+    expect(at(3, 0)).toEqual(['blitz', 25000])
+    expect(at(5, 3)).toEqual(['blitz', 25000])
+    expect(at(10, 0)).toEqual(['rapid', 30000])
+    expect(at(15, 10)).toEqual(['rapid', 30000])
+    expect(at(30, 0)).toEqual(['classical', 35000])
   })
 })
 

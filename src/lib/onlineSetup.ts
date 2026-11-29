@@ -1,16 +1,17 @@
 // The online game you last set up (its time, rated or not, the friend and your side), kept between visits so
 // Play and Home's Play card offer the same one, and Home's way of asking Play to look for an opponent.
-import { isOnlineClock, type OnlineClock, type Side } from './lichessPlay'
+import { isFriendClock, isOnlineClock, type FriendClock, type OnlineClock, type Side } from './lichessPlay'
 
 export interface OnlineSetup {
   clock: OnlineClock
   rated: boolean
-  /** Play a friend: their Lichess username, and your side. */
+  /** Play a friend: the time (its own, as it can be blitz and a search can't), their Lichess username, and your side. */
+  friendClock: FriendClock
   friend: string
   color: Side | 'random'
 }
 
-export const DEFAULT_ONLINE: OnlineSetup = { clock: '10+0', rated: true, friend: '', color: 'random' }
+export const DEFAULT_ONLINE: OnlineSetup = { clock: '10+0', rated: true, friendClock: '10+0', friend: '', color: 'random' }
 
 const KEY = 'rookahead.onlineSetup'
 const defaultStorage = (): Storage | undefined => (typeof localStorage === 'undefined' ? undefined : localStorage)
@@ -18,8 +19,11 @@ const defaultStorage = (): Storage | undefined => (typeof localStorage === 'unde
 export function loadOnlineSetup(storage = defaultStorage()): OnlineSetup {
   try {
     const raw = JSON.parse(storage?.getItem(KEY) ?? 'null')
+    const clock = isOnlineClock(raw?.clock) ? raw.clock : DEFAULT_ONLINE.clock
     return {
-      clock: isOnlineClock(raw?.clock) ? raw.clock : DEFAULT_ONLINE.clock,
+      clock,
+      // A setup from before friends had their own time keeps the one it had.
+      friendClock: isFriendClock(raw?.friendClock) ? raw.friendClock : clock,
       rated: raw?.rated !== false,
       friend: typeof raw?.friend === 'string' ? raw.friend : '',
       color: raw?.color === 'white' || raw?.color === 'black' ? raw.color : 'random',

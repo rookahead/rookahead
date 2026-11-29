@@ -44,11 +44,13 @@ import {
   challengeFriend,
   declineChallenge,
   loadLiveOnline,
+  FRIEND_CLOCKS,
   ONLINE_CLOCKS,
   saveLiveOnline,
   seek,
   watchEvents,
   type IncomingChallenge,
+  type FriendClock,
   type OnlineClock,
   type Side,
   type StartedGame,
@@ -205,7 +207,7 @@ export function PlayPage({ active, settings, updateSettings, onOpenAnalysis }: P
     setOnlineNote(null)
     const ctrl = new AbortController()
     setSearching({ since: Date.now(), ctrl, friend })
-    const found = await challengeFriend(friend, s.clock, s.rated, s.color, ctrl.signal)
+    const found = await challengeFriend(friend, s.friendClock, s.rated, s.color, ctrl.signal)
     setSearching((was) => (was?.ctrl === ctrl ? null : was))
     if (found === 'declined') setOnlineNote(`${friend} declined the challenge.`)
     else if (found === 'failed') setOnlineNote(`Lichess didn’t send it. Check the username, and that ${friend} takes challenges.`)
@@ -395,7 +397,9 @@ const meta = (g: LiveGame) => ({ color: g.color, level: g.setup.level, clock: g.
 
 const COMPUTER_CLOCKS: ClockGroup[] = CLOCK_GROUPS.map((g) => ({ name: g.name, speed: g.name.toLowerCase() as Speed, clocks: g.settings.map((value) => ({ value, label: clockLabel(value) })) }))
 const NO_CLOCK: ClockGroup = { name: 'No clock', speed: 'untimed', clocks: [{ value: 'none', label: 'Untimed' }] }
-const ONLINE_CLOCK_GROUPS: ClockGroup[] = ONLINE_CLOCKS.map((g) => ({ name: g.group, speed: g.group.toLowerCase() as Speed, clocks: g.clocks.map((value) => ({ value, label: value })) }))
+const onlineGroup = (g: { group: string; clocks: readonly string[] }): ClockGroup => ({ name: g.group, speed: g.group.toLowerCase() as Speed, clocks: g.clocks.map((value) => ({ value, label: value })) })
+const ONLINE_CLOCK_GROUPS = ONLINE_CLOCKS.map(onlineGroup)
+const FRIEND_CLOCK_GROUPS = FRIEND_CLOCKS.map(onlineGroup)
 
 // A setup's title: on a phone's page bar, and on desktop.
 const WAY_TITLES: Record<Exclude<PlayView, 'hub'>, string> = { online: 'New game', computer: 'New game', friend: 'Play a friend' }
@@ -500,14 +504,15 @@ function SetupView({
   const level = levelInfo(setup.level)
   const side = isComputer ? setup.color : isFriend ? online.color : 'random'
   const orientation: Color = side === 'black' ? 'black' : 'white'
-  const groups = isComputer ? COMPUTER_CLOCKS : ONLINE_CLOCK_GROUPS
-  const clock: string = isComputer ? setup.clock : online.clock
+  const groups = isComputer ? COMPUTER_CLOCKS : isFriend ? FRIEND_CLOCK_GROUPS : ONLINE_CLOCK_GROUPS
+  const clock: string = isComputer ? setup.clock : isFriend ? online.friendClock : online.clock
   const chosen = groups.flatMap((g) => g.clocks.map((c) => ({ ...c, group: g.name }))).find((c) => c.value === clock)
   // Both clocks start on the time picked: online times are minutes, the computer's are seconds.
   const seconds = view === 'hub' || clock === 'none' ? null : Number(clock.split('+')[0]) * (isComputer ? 1 : 60)
   const face = seconds == null ? undefined : <span className="player-clock">{formatClockFace(seconds)}</span>
   const pick = (value: string) => {
     if (isComputer) onChange({ ...setup, clock: value as ClockSetting })
+    else if (isFriend) onOnline({ ...online, friendClock: value as FriendClock })
     else onOnline({ ...online, clock: value as OnlineClock })
     setPicking(false)
   }
@@ -515,7 +520,7 @@ function SetupView({
   const picker = <ClockPicker groups={groups} value={clock} onPick={pick} untimed={isComputer} disabled={busyNow} />
   // (`now` can be from before the search began, until its first tick.)
   const waited = searching == null ? 0 : Math.max(0, Math.floor((now - searching) / 1000))
-  const onlineRule = 'Lichess lets apps like Rookahead play rapid and classical only.'
+  const onlineRule = isFriend ? 'Lichess doesn’t let apps like Rookahead play bullet.' : 'Lichess lets apps like Rookahead play rapid and classical only, or blitz with a friend.'
   const playersOnline = useLichessOnline(active && view === 'online' && !phone)
   const timeRule = isComputer ? 'Minutes each + seconds added a move.' : `Minutes each + seconds added a move. ${onlineRule}`
   const friendName = online.friend.trim()
@@ -627,7 +632,7 @@ function SetupView({
         {challenger.playable ? (
           <span className="muted">{[challenger.clock ?? 'No clock', challenger.rated ? 'Rated' : 'Casual'].join(' · ')}</span>
         ) : (
-          <span className="muted">To a game Rookahead can’t play here. {onlineRule}</span>
+          <span className="muted">Rookahead can’t play this one: it takes standard chess, blitz or slower.</span>
         )}
       </p>
       <div className="setup-challenge-actions">
@@ -666,7 +671,7 @@ function SetupView({
       </span>
       <div className="setup-search-lines" role="status">
         <h3>{waitingFor ? `Waiting for ${waitingFor}` : `Looking for a ${online.clock} game`}</h3>
-        <p className="muted">{waitingFor ? `${online.clock} · ${searchFor}` : searchFor}</p>
+        <p className="muted">{waitingFor ? `${clock} · ${searchFor}` : searchFor}</p>
       </div>
       <span className="setup-search-time" role="timer" aria-label="Time waited">
         {Math.floor(waited / 60)}:{String(waited % 60).padStart(2, '0')}

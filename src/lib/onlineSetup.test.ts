@@ -18,19 +18,21 @@ function memoryStorage(): Storage {
 describe('the online setup', () => {
   it('starts as a rated 10+0 game against anyone', () => {
     expect(loadOnlineSetup(memoryStorage())).toEqual(DEFAULT_ONLINE)
-    expect(DEFAULT_ONLINE).toEqual({ clock: '10+0', rated: true, friend: '', color: 'random' })
+    expect(DEFAULT_ONLINE).toEqual({ clock: '10+0', rated: true, friendClock: '10+0', friend: '', color: 'random' })
   })
 
   it('comes back as it was saved', () => {
     const storage = memoryStorage()
-    saveOnlineSetup({ clock: '15+10', rated: false, friend: 'mira', color: 'black' }, storage)
-    expect(loadOnlineSetup(storage)).toEqual({ clock: '15+10', rated: false, friend: 'mira', color: 'black' })
+    saveOnlineSetup({ clock: '15+10', rated: false, friendClock: '3+2', friend: 'mira', color: 'black' }, storage)
+    expect(loadOnlineSetup(storage)).toEqual({ clock: '15+10', rated: false, friendClock: '3+2', friend: 'mira', color: 'black' })
   })
 
   it('keeps what it can of a setup it can’t read', () => {
     const storage = memoryStorage()
     storage.setItem('rookahead.onlineSetup', JSON.stringify({ clock: '3+0', rated: false, friend: 7, color: 'green' }))
-    expect(loadOnlineSetup(storage)).toEqual({ clock: '10+0', rated: false, friend: '', color: 'random' })
+    expect(loadOnlineSetup(storage)).toEqual({ clock: '10+0', rated: false, friendClock: '10+0', friend: '', color: 'random' })
+    storage.setItem('rookahead.onlineSetup', JSON.stringify({ clock: '15+10' }))
+    expect(loadOnlineSetup(storage).friendClock).toBe('15+10')
     storage.setItem('rookahead.onlineSetup', '{')
     expect(loadOnlineSetup(storage)).toEqual(DEFAULT_ONLINE)
   })
