@@ -543,7 +543,8 @@ function TypesMenu({ anchor, types, onChange, onClose }: { anchor: HTMLElement; 
 
 /**
  * Each puzzle of the run under the board, as Rated's last twenty: its rating, in the main blue for a solve and red for a
- * miss; the one on the board waits as an empty pill (`playing`). Once the run is over each opens its puzzle on Lichess.
+ * miss; the one on the board waits as an empty pill (`playing`). Each opens its puzzle on Lichess in a new tab, during
+ * the run too (the clock keeps running).
  */
 function SprintPills({ history, playing = false }: { history: RunEntry[]; playing?: boolean }) {
   if (!history.length && !playing) return null
@@ -551,13 +552,9 @@ function SprintPills({ history, playing = false }: { history: RunEntry[]; playin
     <ol className="rp-recent sp-pills" aria-label="This run">
       {history.map((e, i) => (
         <li key={i} className={e.solved ? 'won' : 'lost'}>
-          {playing ? (
-            <span title={e.solved ? 'Solved' : 'Missed'}>{e.rating}</span>
-          ) : (
-            <a href={`https://lichess.org/training/${e.id}`} target="_blank" rel="noreferrer" title={`${e.solved ? 'Solved' : 'Missed'} · Puzzle ${e.id} on Lichess`}>
-              {e.rating}
-            </a>
-          )}
+          <a href={`https://lichess.org/training/${e.id}`} target="_blank" rel="noreferrer" title={`${e.solved ? 'Solved' : 'Missed'} · Puzzle ${e.id} on Lichess`}>
+            {e.rating}
+          </a>
         </li>
       ))}
       {playing && <li className="now" aria-label="This puzzle" />}

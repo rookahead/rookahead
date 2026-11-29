@@ -439,9 +439,9 @@ types and Each run are in the settings button's menu. During a run: End run wher
 card shows puzzles solved with the clock big at its right (none in Survival), Daily's hearts (three; a miss costs one,
 "Last heart" at the end), the time as a bar in the main blue (red under 20 seconds), and the puzzle's number and rating
 with your best. Under the board each puzzle of the run is a pill with its rating, white on the main blue for a solve and
-red for a miss; the one on the board waits as the lilac pill. Once it's over: "New best" or "Run over" from the coach,
+red for a miss, and opens its puzzle on Lichess in a new tab, during the run too; the one on the board waits as the lilac pill. Once it's over: "New best" or "Run over" from the coach,
 Play again (or Next: a type) in the pill, the card with puzzles solved (a New best chip), the mode and types, the hardest
-solved, then the mode cards again; the pills open their puzzles on Lichess.
+solved, then the mode cards again.
 
 **Fix your mistakes page**: the Rated page's layout (no settings button). Your move plays first with its verdict on
 the board; Why? (outlined) sits at the row's left and Find a better move in the main blue at its right end. Why? plays
