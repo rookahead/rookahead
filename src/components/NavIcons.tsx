@@ -67,3 +67,42 @@ export function LoadIcon() {
     </svg>
   )
 }
+
+// The same signs, solid (index.css, .solid-icon): Analysis's round buttons. A part marked .thick is a heavy line.
+const SOLID = {
+  share: <path d="M13.5 4.2v4C7 8.8 3.6 12.6 2.8 19c2.6-3.3 5.9-4.8 10.7-4.8v4.1l7.8-7.05z" />,
+  newBoard: (
+    <>
+      <path fillRule="evenodd" d="M5 2.5h10A2.5 2.5 0 0 1 17.5 5v6.5a6.5 6.5 0 0 0-6 6H5A2.5 2.5 0 0 1 2.5 15V5A2.5 2.5 0 0 1 5 2.5zM10.6 4.8v4.6h4.6V4.8zM4.8 10.6v4.6h4.6v-4.6z" />
+      <path className="thick" d="M18 14.5v7M14.5 18h7" />
+    </>
+  ),
+  load: (
+    <>
+      <path d="M2.5 16V6a2 2 0 0 1 2-2h4.3l2 2H17a2 2 0 0 1 2 2v1H8a3.4 3.4 0 0 0-3.2 2.3z" />
+      <path d="M8.1 10.6h12.4a1.2 1.2 0 0 1 1.1 1.6l-2.2 6.5a2 2 0 0 1-1.9 1.3H4.4a1 1 0 0 1-.95-1.3l2.75-6.8a2 2 0 0 1 1.9-1.3z" />
+    </>
+  ),
+  flip: (
+    <>
+      <path className="thick" d="M5 13.5V9.2a3.7 3.7 0 0 1 3.7-3.7H14M19 10.5v4.3a3.7 3.7 0 0 1-3.7 3.7H10" />
+      <path d="M13.5 1.6v7.8l5.6-3.9zM10.5 14.6v7.8l-5.6-3.9z" />
+    </>
+  ),
+}
+
+// Each drawing's own square, just as wide as its longer side, so they all come out the same size and centred.
+const SOLID_BOX: Record<keyof typeof SOLID, string> = {
+  share: '2.8 2.35 18.5 18.5',
+  newBoard: '2.5 2.5 20.3 20.3',
+  load: '2.5 2.4 19.2 19.2',
+  flip: '1.6 1.6 20.8 20.8',
+}
+
+export function SolidIcon({ name }: { name: keyof typeof SOLID }) {
+  return (
+    <svg className="solid-icon" viewBox={SOLID_BOX[name]} aria-hidden>
+      {SOLID[name]}
+    </svg>
+  )
+}

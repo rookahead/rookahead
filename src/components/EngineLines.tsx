@@ -23,6 +23,8 @@ interface Props {
   onOpenSettings?: () => void
   /** Pointing at a move: a preview of the position after it (null when the pointer leaves). */
   onPreview?: (preview: Preview | null) => void
+  /** One small line (a tiny switch, its name and the depth) over the lines: Analysis on desktop. */
+  compact?: boolean
 }
 
 function formatNps(nps?: number) {
@@ -89,7 +91,7 @@ const Line = memo(function Line({ fen, line, onPlayLine, onPreview }: LineProps)
   )
 }, sameLine)
 
-export function EngineLines({ fen, status, enabled, onToggle, result, searching, maxLines, terminal, reviewing, onPlayLine, onOpenSettings, onPreview }: Props) {
+export function EngineLines({ fen, status, enabled, onToggle, result, searching, maxLines, terminal, reviewing, onPlayLine, onOpenSettings, onPreview, compact }: Props) {
   const loading = status?.state === 'loading'
   const name = status?.name?.replace(/\s*(WASM|Lite|Multithreaded).*$/i, '') || 'Stockfish 19'
   let body: React.ReactNode
@@ -131,6 +133,23 @@ export function EngineLines({ fen, status, enabled, onToggle, result, searching,
     )
   }
 
+  const meta = `${status?.multiThreaded ? `${status.threads} threads` : 'single thread'}${status?.name?.includes('Lite') ? ' · lite' : ' · NNUE'}`
+
+  if (compact)
+    return (
+      <>
+        <div className="an-engine-name">
+          <label className="switch" title="Toggle engine (L)">
+            <input type="checkbox" checked={enabled} onChange={onToggle} aria-label={name} />
+            <span className="switch-track" />
+          </label>
+          <span title={meta}>{name}</span>
+          {result && enabled && !terminal && <span className={`depth ${searching ? 'searching' : ''}`}>depth {result.depth}</span>}
+        </div>
+        {body}
+      </>
+    )
+
   return (
     <section className="engine-panel">
       <header className="engine-header">
@@ -140,10 +159,7 @@ export function EngineLines({ fen, status, enabled, onToggle, result, searching,
         </label>
         <div className="engine-title">
           <span className="engine-name">{name}</span>
-          <span className="engine-meta">
-            {status?.multiThreaded ? `${status.threads} threads` : 'single thread'}
-            {status?.name?.includes('Lite') ? ' · lite' : ' · NNUE'}
-          </span>
+          <span className="engine-meta">{meta}</span>
         </div>
         <div className="engine-stats">
           {result && enabled && !terminal && (

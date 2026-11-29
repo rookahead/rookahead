@@ -28,13 +28,16 @@ interface Props {
   fen: string
   onPlay: (uci: string) => void
   onPreview?: (preview: Preview | null) => void
+  /** In a tab of its own (Analysis on desktop): always on while it's open, under the opening's name. */
+  opening?: string
 }
 
 /**
  * Lichess's opening explorer beside the engine: the moves played from this position, how often, and how those
  * games ended, from masters or from rated games on Lichess. Needs your Lichess connection; a move plays on the board.
  */
-export function Explorer({ fen, onPlay, onPreview }: Props) {
+export function Explorer({ fen, onPlay, onPreview, opening }: Props) {
+  const ownTab = opening !== undefined
   const { link, busy, error } = useLichess()
   const [saved, setSaved] = useState(load)
   const save = (patch: Partial<Saved>) =>
@@ -51,7 +54,7 @@ export function Explorer({ fen, onPlay, onPreview }: Props) {
   // Asking again after Lichess didn't answer.
   const [retry, setRetry] = useState(0)
   const key = `${saved.source} ${fen} ${retry}`
-  const live = Boolean(link) && saved.on
+  const live = Boolean(link) && (ownTab || saved.on)
 
   useEffect(() => {
     if (!live) return
@@ -87,7 +90,7 @@ export function Explorer({ fen, onPlay, onPreview }: Props) {
         {error && <p className="form-error">{error}</p>}
       </div>
     )
-  else if (!saved.on) body = <div className="engine-empty">Explorer is off</div>
+  else if (!live) body = <div className="engine-empty">Explorer is off</div>
   else if (!current)
     body = (
       <div className="explorer-moves">
@@ -157,16 +160,16 @@ export function Explorer({ fen, onPlay, onPreview }: Props) {
   return (
     <section className="engine-panel explorer-panel">
       <header className="engine-header">
-        {link && (
+        {link && !ownTab && (
           <label className="switch" title="Explorer on or off">
             <input type="checkbox" checked={saved.on} onChange={() => save({ on: !saved.on })} />
             <span className="switch-track" />
           </label>
         )}
         <div className="engine-title">
-          <span className="engine-name">Opening explorer</span>
+          <span className="engine-name">{ownTab ? opening : 'Opening explorer'}</span>
           <span className="engine-meta">
-            {result?.opening ? `${result.opening.eco} · ${result.opening.name}` : link ? (saved.source === 'masters' ? 'Masters’ games' : 'Lichess, rated 1600+') : 'From Lichess'}
+            {result?.opening && !ownTab ? `${result.opening.eco} · ${result.opening.name}` : link ? (saved.source === 'masters' ? 'Masters’ games' : 'Lichess, rated 1600+') : 'From Lichess'}
           </span>
         </div>
         {link && (

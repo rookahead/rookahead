@@ -467,6 +467,17 @@ themes: the tactics, mates and deeper ideas you've met in rated puzzles (three o
 card with "5 of 12 solved · 42%" and a bar in the goal green; the weakest's bar is red and it says Practise this. It
 shows only once there's something to show. Then every theme in its group, as before.
 
+**Analysis page** (desktop): no panel and no title bar. Level with the player above the board: Analysis and Openings as
+plain words (18px, the open one in the text colour, the other muted), then Share, New board, Load game and the settings
+nut as round ringed buttons (44px; 40px on narrow windows), with a round Back before the words when there's somewhere
+to go back to. Level with the board, flat cards. Analysis has two: the move's verdict with room for a second line
+(what was best, and how it goes on) whether or not there is one, a tiny switch (24 × 14px; L does the same), "Stockfish 19"
+and the depth as one small line, then the engine's lines; under it the opening's name over the moves. The first card
+keeps its height with its lines in, loading, off or at mate; a line still loading is a still bar. Openings is one card
+as tall as the board: the opening's name, Masters or Lichess, then the moves. Level with the player below the board:
+Play it out (Cassie's face) and Flip, then the five move buttons in a pill, as in puzzles. The icons are solid, each 20px
+on its longer side (Share is a forward arrow); the chevrons and Back are heavy lines. No stripes or hairlines.
+
 **Big italic numbers**: Sprint's modes and the daily goal dialog's stepper ("**5** reviews a day") set their number in
 the display font's italic, 800, with its words in the same italic, 700. It's the one place the italic is used.
 
@@ -486,6 +497,7 @@ Nothing moves when a page arrives: the first frame is the final frame. Everythin
   A white label with deep green words (#00552a) just off the square says Clean sweep (4 or more of your moves),
   Mate found or Puzzle solved. The coach's Solved is the goal green, like the XP bar.
 - A wrong puzzle move gets a round ✗, half a square wide and centred on the square's corner: white on #d81f2a, flat, its lines as thick as its thin white border. A right one gets no mark.
+- A move's verdict badge pops in on its square; nothing spreads out around the piece.
 - With reduced motion, all of it is instant.
 
 ## Do's and Don'ts

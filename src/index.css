@@ -3250,6 +3250,297 @@ button.side-menu-item {
   color: var(--muted);
 }
 
+/* For screen readers only. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Analysis on desktop: tabs and round buttons level with the player bars, flat cards level with the board. */
+.an {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  --an-round: 40px;
+}
+
+.an-top,
+.an-foot {
+  flex-shrink: 0;
+  height: var(--player-h);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.an-end {
+  margin-left: auto;
+}
+
+.an .rp-round {
+  flex-shrink: 0;
+  width: var(--an-round);
+  height: var(--an-round);
+  color: var(--text);
+}
+
+/* Every icon is 20px on its longer side; the nut, Cassie and Back have room round them in their own squares. */
+.an .rp-round svg {
+  width: 20px;
+  height: 20px;
+}
+
+.an .an-nut svg {
+  width: 26.6px;
+  height: 26.6px;
+}
+
+.an .an-back svg {
+  width: 30px;
+  height: 30px;
+}
+
+.an .an-cassie svg {
+  width: 23px;
+  height: 23px;
+  fill: currentColor;
+  stroke: none;
+}
+
+/* Solid icons; the chevrons and Back can't be filled (Next would be Play's triangle), so they're heavier. */
+.solid-icon * {
+  fill: currentColor;
+  stroke: none;
+}
+
+.solid-icon .thick {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.an .line-icon * {
+  stroke-width: 2.6;
+}
+
+.an .an-back .line-icon * {
+  stroke-width: 2.1;
+}
+
+.an .rp-steps {
+  gap: 4px;
+}
+
+.an .rp-step {
+  width: 40px;
+  height: 40px;
+}
+
+.an-tabs {
+  display: flex;
+  gap: 16px;
+  padding: 0 2px;
+}
+
+.an-tab {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: 700 17px/1.4 var(--font-ui);
+  white-space: nowrap;
+}
+
+.an-tab:hover,
+.an-tab[aria-selected='true'] {
+  color: var(--text);
+}
+
+@media (min-width: 1400px) {
+  .an {
+    --an-round: 44px;
+  }
+
+  .an-top,
+  .an-foot {
+    gap: 8px;
+  }
+
+  .an-tab {
+    font-size: 18px;
+  }
+}
+
+.an-cards {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.an-card {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border-radius: 16px;
+  background: var(--card);
+  overflow: hidden;
+}
+
+/* As tall with its lines in, loading, off or at mate: the moves under it never shift. */
+.an-engine {
+  flex-shrink: 0;
+  height: calc(112px + var(--engine-rows) * 32px);
+  padding: 12px 12px 8px;
+}
+
+/* Room for the move's verdict and what was best instead, whether or not there's a second line. */
+.an-verdicts {
+  flex-shrink: 0;
+  height: 62px;
+  padding: 0 2px;
+}
+
+.an .move-verdicts {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.an .move-verdict-line {
+  font-family: var(--font-ui);
+}
+
+.an-engine-name {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 26px;
+  padding: 0 2px;
+  font: 500 12px/1 var(--font-ui);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.an-engine-name .depth {
+  margin-left: auto;
+}
+
+.an-engine-name .switch-track {
+  width: 24px;
+  height: 14px;
+}
+
+.an-engine-name .switch-track::after {
+  top: 2px;
+  left: 2px;
+  width: 10px;
+  height: 10px;
+}
+
+.an-engine-name .switch input:checked + .switch-track::after {
+  transform: translateX(10px);
+}
+
+.an .engine-lines {
+  gap: 0;
+  padding: 0;
+}
+
+.an-engine .engine-line {
+  height: 32px;
+  padding: 0;
+  background: none;
+}
+
+/* Moves with a number and moves without stand on one line. */
+.an .engine-pv {
+  align-items: baseline;
+}
+
+/* A line that isn't in yet: a still bar, the same height. */
+.an .engine-line.skeleton::after {
+  height: 12px;
+  background: var(--surface-3);
+  animation: none;
+}
+
+.an-moves,
+.an-openings {
+  flex: 1;
+}
+
+.an-opening {
+  flex-shrink: 0;
+  height: 40px;
+  margin: 0;
+  padding: 0 16px;
+  overflow: hidden;
+  color: var(--muted);
+  font: 500 13px/40px var(--font-ui);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.an .move-list {
+  min-height: 0;
+  padding: 0 8px 8px;
+}
+
+.an .move-row:nth-of-type(even) {
+  background: none;
+}
+
+.an .variation-actions {
+  flex-shrink: 0;
+  padding: 8px 14px;
+}
+
+.an .explorer-panel {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+
+.an .explorer-panel .engine-header {
+  flex-shrink: 0;
+  flex-wrap: nowrap;
+  padding: 12px 12px 8px 16px;
+  border: 0;
+}
+
+.an .explorer-panel .engine-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.an .explorer-moves {
+  overflow-y: auto;
+  padding: 0 8px 8px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--surface-4) transparent;
+}
+
+.an .explorer-move {
+  flex-shrink: 0;
+  min-height: 34px;
+}
+
 /* The review's way through: back on the left, Analyse on the right. */
 .view-nav {
   flex: 1;
