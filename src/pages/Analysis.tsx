@@ -9,7 +9,6 @@ import { CoachCard } from '../components/CoachCard'
 import { CoachFace } from '../components/CoachFace'
 import { ReviewCoachCard } from '../components/ReviewCoachCard'
 import { RookCoach } from '../components/RookCoach'
-import { RookMark } from '../components/RookLogo'
 import { Segmented, SwitchRow } from '../components/controls'
 import { AnalysisSettings } from '../components/AnalysisSettings'
 import { EngineLines } from '../components/EngineLines'
@@ -714,8 +713,8 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
       color={c}
       name={headers[c === 'white' ? 'White' : 'Black'] || (c === 'white' ? 'White' : 'Black')}
       rating={headers[c === 'white' ? 'WhiteElo' : 'BlackElo']}
-      // A game against Rookahead's computer keeps the rook it had on Play.
-      avatar={/^(Rookahead|Coach) Level \d/.test(headers[c === 'white' ? 'White' : 'Black'] ?? '') ? <RookMark /> : undefined}
+      // Cassie keeps the face she had on Play (older games have her earlier names).
+      face={/^(Cassie|Rookahead|Coach) Level \d/.test(headers[c === 'white' ? 'White' : 'Black'] ?? '') ? <CoachFace happy={false} moodKey="player" /> : undefined}
       result={resultFor(c)?.replace('1/2', '½')}
       captured={material.captured[c]}
       advantage={material.advantage[c]}

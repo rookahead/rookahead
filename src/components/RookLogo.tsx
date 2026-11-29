@@ -10,12 +10,3 @@ export function RookLogo() {
     </span>
   )
 }
-
-/** The computer's picture in a player bar: the Rookahead rook, where a person's initial would be. */
-export function RookMark() {
-  return (
-    <svg className="player-avatar-mark" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
-      <path d={ROOK} />
-    </svg>
-  )
-}
