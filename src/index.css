@@ -3301,6 +3301,10 @@ button.side-menu-item {
 }
 
 /* Solid icons; the chevrons and Back can't be filled (Next would be Play's triangle), so they're heavier. */
+.solid-icon {
+  overflow: visible;
+}
+
 .solid-icon * {
   fill: currentColor;
   stroke: none;

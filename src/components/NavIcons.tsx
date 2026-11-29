@@ -91,10 +91,11 @@ const SOLID = {
   ),
 }
 
-// Each drawing's own square, just as wide as its longer side, so they all come out the same size and centred.
+// Each drawing's own square, just as wide as its longer side, so they all come out the same size and centred. The
+// new board's is moved up and left: its corner and its plus then end just as far from the round button's edge.
 const SOLID_BOX: Record<keyof typeof SOLID, string> = {
   share: '2.8 2.35 18.5 18.5',
-  newBoard: '2.5 2.5 20.3 20.3',
+  newBoard: '1.9 1.9 20.3 20.3',
   load: '2.5 2.4 19.2 19.2',
   flip: '1.6 1.6 20.8 20.8',
 }
