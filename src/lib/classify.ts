@@ -24,43 +24,37 @@ export type MoveClass =
   | 'blunder'
   | 'forced'
 
-/** Display order, best first (used for the summary table). */
-/**
- * The verdicts people see, in the summary's order. Bad is two grades, a slip and a mistake. The other grades
- * (best, book and so on) aren't shown: they're for the coach's words.
- */
-export const VERDICTS: { cls: MoveClass; grades: MoveClass[] }[] = [
-  { cls: 'brilliant', grades: ['brilliant'] },
-  { cls: 'great', grades: ['great'] },
-  { cls: 'mistake', grades: ['inaccuracy', 'mistake'] },
-  { cls: 'miss', grades: ['miss'] },
-  { cls: 'blunder', grades: ['blunder'] },
-]
+/** The summary's verdicts, best first. Forced isn't one: it says nothing about how you played. */
+export const VERDICTS: MoveClass[] = ['brilliant', 'great', 'best', 'excellent', 'good', 'book', 'inaccuracy', 'mistake', 'miss', 'blunder']
 
 /**
- * Rookahead's own names and colours. Internal ids (and the share-link codes) keep the old names;
- * only these labels and colours are shown. Mid-tone colours: readable as text on light and dark,
- * and dark enough for white marks on the badges.
+ * Rookahead's own names and badge colours. Internal ids (and the share-link codes) keep the old names; only these
+ * are shown. `words` is the colour for dark backgrounds, where a badge's own can be too dark to read; on the page,
+ * words take verdictColor instead, which follows the theme.
  */
-export const CLASS_INFO: Record<MoveClass, { label: string; color: string }> = {
-  brilliant: { label: 'Legendary', color: '#8b5cf6' },
-  great: { label: 'Clutch', color: '#2f80ed' },
-  best: { label: 'Best', color: '#4f9a3c' },
-  excellent: { label: 'Strong', color: '#4f9a3c' },
-  good: { label: 'Solid', color: '#7a9a68' },
-  book: { label: 'Theory', color: '#a98a62' },
-  inaccuracy: { label: 'Bad', color: '#d9711f' },
-  mistake: { label: 'Bad', color: '#d9711f' },
-  miss: { label: 'Oversight', color: '#cf4b63' },
-  blunder: { label: 'Blunder', color: '#c7372f' },
-  forced: { label: 'Forced', color: '#5b5f68' },
+export const CLASS_INFO: Record<MoveClass, { label: string; color: string; words: string }> = {
+  brilliant: { label: 'Legendary', color: '#8b5cf6', words: '#a584fa' },
+  great: { label: 'Clutch', color: '#3c6bd7', words: '#7fa0f0' },
+  best: { label: 'Best', color: '#4f9a3c', words: '#4f9a3c' },
+  excellent: { label: 'Strong', color: '#4f9a3c', words: '#4f9a3c' },
+  good: { label: 'Solid', color: '#7a9a68', words: '#7a9a68' },
+  book: { label: 'Theory', color: '#a98a62', words: '#a98a62' },
+  inaccuracy: { label: 'Slip', color: '#f5ac1d', words: '#f5ac1d' },
+  mistake: { label: 'Mistake', color: '#f48b7c', words: '#f9a598' },
+  miss: { label: 'Miss', color: '#e4574a', words: '#f0695c' },
+  blunder: { label: 'Blunder', color: '#cb3026', words: '#dc3b30' },
+  forced: { label: 'Forced', color: '#5b5f68', words: '#8d929c' },
 }
 
-/** The grades shown as a verdict, with its badge: on the board, in the move list, on the graph and in shared images. */
-export const NOTABLE: ReadonlySet<MoveClass> = new Set(VERDICTS.flatMap((v) => v.grades))
+/** A verdict's colour for words on the page, in either theme (index.css, --verdict-*). */
+export const verdictColor = (cls: MoveClass) => `var(--verdict-${cls})`
 
-/** `cls` if it's shown as a verdict. */
-export const shownVerdict = (cls: MoveClass | undefined): MoveClass | undefined => (cls && NOTABLE.has(cls) ? cls : undefined)
+/** The badges with a black mark (yellow and the reds); the others' marks are white. */
+export const DARK_MARKS: ReadonlySet<MoveClass> = new Set(['inaccuracy', 'mistake', 'miss', 'blunder'])
+export const MARK_INK = '#140c0a'
+
+/** The verdicts that matter most: the only ones on the graph, and the ones that colour a move in the list. */
+export const NOTABLE: ReadonlySet<MoveClass> = new Set(['brilliant', 'great', 'inaccuracy', 'mistake', 'miss', 'blunder'])
 
 /**
  * Expected-point loss bands for every move other than the engine's own (docs/rulebook.md):

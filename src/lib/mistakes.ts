@@ -1,4 +1,4 @@
-// "Learn from your mistakes": your Errors, Oversights and Blunders from reviewed games, as
+// "Learn from your mistakes": your Mistakes, Misses and Blunders from reviewed games, as
 // find-the-better-move puzzles. Built from the review cache, so nothing is analysed again.
 import { Chess } from 'chess.js'
 import { LOSS_BANDS, type MoveClass } from './classify'

@@ -1,6 +1,6 @@
 import { Fragment, memo, useId, useMemo, useRef } from 'react'
 import type { PositionEval } from '../hooks/useAnalysis'
-import { shownVerdict, type GameReport, type MoveClass } from '../lib/classify'
+import { NOTABLE, type GameReport, type MoveClass } from '../lib/classify'
 import { winPercent } from '../lib/evaluation'
 import type { MoveNode } from '../lib/tree'
 import { ClassIcon } from './ClassIcon'
@@ -25,7 +25,7 @@ const H = 100
 /** Pixels kept clear above 100% and below 0%, so the line and the (enlarged) badges never touch the edge. */
 const EDGE = 14
 /** Where badges overlap, the one that matters more is on top. */
-const ABOVE: Partial<Record<MoveClass, number>> = { great: 1, inaccuracy: 2, mistake: 2, miss: 3, brilliant: 4, blunder: 5 }
+const ABOVE: Partial<Record<MoveClass, number>> = { great: 1, inaccuracy: 2, mistake: 3, miss: 4, brilliant: 5, blunder: 6 }
 
 /** Plot y for a win percentage, keeping `pad` viewBox units clear at the top and bottom. */
 const plotY = (win: number, pad: number) => pad + (1 - win / 100) * (H - 2 * pad)
@@ -98,9 +98,9 @@ export const EvalGraph = memo(function EvalGraph({ line, evals, currentIndex, on
   const badges = useMemo(() => {
     if (!report) return []
     return line.flatMap((node, i) => {
-      const cls = shownVerdict(report.moves[node.id]?.cls)
+      const cls = report.moves[node.id]?.cls
       const e = evals[node.fen]
-      return cls && e ? [{ i, cls, top: (plotY(winPercent(e.score), pad) / H) * 100 }] : []
+      return cls && NOTABLE.has(cls) && e ? [{ i, cls, top: (plotY(winPercent(e.score), pad) / H) * 100 }] : []
     })
   }, [line, report, evals, pad])
 

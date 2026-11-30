@@ -160,10 +160,10 @@ export function drawFrame(canvas: HTMLCanvasElement, spec: FrameSpec, width: num
   )
   const badge = spec.cls && spec.lastMove && assets.badges[spec.cls]
   if (badge && spec.lastMove) {
-    const size = sq * 0.4
+    const size = sq * 0.5
     const o = squareOrigin(spec.lastMove[1], spec.orientation, sq)
-    const x = Math.min(o.x + sq - size * 0.7, width - size - 2)
-    const y = by + Math.max(o.y - size * 0.3, -L.bar * 0.2)
+    const x = Math.min(o.x + sq - size * 0.55, width - size - 2)
+    const y = by + Math.max(o.y - size * 0.45, -L.bar * 0.2)
     ctx.save()
     ctx.shadowColor = 'rgba(0, 0, 0, 0.45)'
     ctx.shadowBlur = size * 0.2
@@ -202,7 +202,7 @@ export function drawFrame(canvas: HTMLCanvasElement, spec: FrameSpec, width: num
     const size = L.footer * 0.46
     const x = pad + ctx.measureText(caption).width + pad * 0.7
     ctx.drawImage(icon, x, cy - size / 2, size, size)
-    ctx.fillStyle = CLASS_INFO[spec.verdict].color
+    ctx.fillStyle = CLASS_INFO[spec.verdict].words
     ctx.fillText(fit(ctx, CLASS_INFO[spec.verdict].label, pad + room - x - size - pad * 0.35), x + size + pad * 0.35, cy + 1)
   }
 }

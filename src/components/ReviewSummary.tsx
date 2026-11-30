@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { CLASS_INFO, VERDICTS, type GameReport } from '../lib/classify'
+import { CLASS_INFO, verdictColor, VERDICTS, type GameReport } from '../lib/classify'
 import type { Color } from '../lib/evaluation'
 import { MEDALS, type Medal } from '../lib/medals'
 import type { PgnHeaders } from '../lib/tree'
@@ -82,9 +82,9 @@ export function ReviewSummary({ report, headers, medals, medalSize = 28 }: Props
       )}
 
       <div className="grades">
-        {VERDICTS.map(({ cls, grades }) => {
-          const [w, b] = (['white', 'black'] as const).map((c) => grades.reduce((sum, grade) => sum + report.counts[c][grade], 0))
-          const color = CLASS_INFO[cls].color
+        {VERDICTS.map((cls) => {
+          const [w, b] = (['white', 'black'] as const).map((c) => report.counts[c][cls])
+          const color = verdictColor(cls)
           return (
             <div key={cls} className={`faceoff-row grade ${w + b === 0 ? 'zero' : ''}`} role="row">
               <span className={`count ${w ? '' : 'none'}`} role="cell" style={w ? { color } : undefined}>

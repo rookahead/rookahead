@@ -689,7 +689,14 @@ export function Board({ fen, orientation, lastMove, shapes, theme, coordinates, 
                 key={`${fen}|${verdict}`}
                 label={CLASS_INFO[verdict].label}
                 tone={CLASS_INFO[verdict].color}
-                glyph={<ClassMark cls={verdict} />}
+                glyph={
+                  <>
+                    <rect x="3" y="3" width="94" height="94" rx="17" fill="none" stroke="#fff" strokeWidth="6" />
+                    <ClassMark cls={verdict} />
+                  </>
+                }
+                // On a white label, whatever the page's theme.
+                verdict={{ words: `var(--verdict-${verdict}-on-white)` }}
                 topRow={at.top === 0}
                 rightEdge={at.left === 87.5}
                 settleAfter={slideMs + VERDICT_INTRO_MS}

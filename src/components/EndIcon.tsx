@@ -42,8 +42,9 @@ function Mark({ kind }: { kind: EndKind }) {
 
 const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
-/** The badge's corner radius, as a share of its width (ClassIcon's rx 28 on a 92-wide square). */
+/** The badge's corner radius, as a share of its width (verdicts have their own, ClassIcon's). */
 const BADGE_ROUND = 0.3
+const VERDICT_ROUND = 0.2
 const MORPH_MS = 240
 /** The label's text goes first, so the pill shrinks empty (scaled text would smear). */
 const TEXT_OUT_MS = 90
@@ -68,8 +69,10 @@ interface MorphProps {
   label: string
   /** The badge's colour, and the label's. */
   tone: string
-  /** The badge's white mark, drawn on a 100×100 square. */
+  /** The badge's mark, drawn on a 100×100 square. */
   glyph: ReactNode
+  /** A verdict's badge: as big and as round as ClassIcon, its label (on white) in `words`. */
+  verdict?: { words: string }
   /** The square is on the board's top row: the label sits inside it rather than over its edge. */
   topRow: boolean
   /** The square is on the board's right-hand file: the label keeps to the board. */
@@ -83,7 +86,8 @@ interface MorphProps {
  * badge's colour, its text fading out and the mark fading in. (FLIP: the pill is measured, the element becomes the
  * badge, then it's animated from the pill's box.) For how a game ended, and for a move's verdict.
  */
-export function MorphChip({ label, tone, glyph, topRow, rightEdge, settleAfter }: MorphProps) {
+export function MorphChip({ label, tone, glyph, verdict, topRow, rightEdge, settleAfter }: MorphProps) {
+  const round = verdict ? VERDICT_ROUND : BADGE_ROUND
   const chip = useRef<HTMLDivElement>(null)
   const text = useRef<HTMLSpanElement>(null)
   const mark = useRef<SVGSVGElement>(null)
@@ -120,16 +124,16 @@ export function MorphChip({ label, tone, glyph, topRow, rightEdge, settleAfter }
           borderRadius: `${r / sx}px / ${r / sy}px`,
           backgroundColor: '#ffffff',
         },
-        { transformOrigin: '0 0', transform: 'none', borderRadius: `${last.width * BADGE_ROUND}px`, backgroundColor: tone },
+        { transformOrigin: '0 0', transform: 'none', borderRadius: `${last.width * round}px`, backgroundColor: tone },
       ],
       { duration: MORPH_MS, easing: ease },
     )
     mark.current?.animate([{ opacity: 0, scale: '0.5' }, { opacity: 1, scale: '1' }], { duration: MORPH_MS * 0.6, delay: MORPH_MS * 0.4, easing: ease, fill: 'backwards' })
-  }, [settled, tone])
+  }, [settled, tone, round])
 
   const place = settled ? 'badge' : `pill${topRow ? ' top-row' : ''}${rightEdge ? ' edge-right' : ''}`
   return (
-    <div ref={chip} className={`board-end-chip ${place}`} style={{ '--tone': tone } as CSSProperties}>
+    <div ref={chip} className={`board-end-chip ${place}${verdict ? ' verdict' : ''}`} style={{ '--tone': settled || !verdict ? tone : verdict.words } as CSSProperties}>
       {!settled && (
         <span ref={text} className="board-end-text">
           {label}

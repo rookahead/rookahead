@@ -1,22 +1,26 @@
 import type { MoveClass, MoveReview } from './classify'
 
-/** Each verdict in words: "b5 is a bad move". */
-const WORDS: Partial<Record<MoveClass, string>> = {
+/** Each verdict in words: "b5 is a mistake". */
+const WORDS: Record<MoveClass, string> = {
   brilliant: 'legendary!',
   great: 'clutch!',
-  inaccuracy: 'a bad move',
-  mistake: 'a bad move',
-  miss: 'an oversight',
+  best: 'best',
+  excellent: 'strong',
+  good: 'solid',
+  book: 'theory',
+  inaccuracy: 'a slip',
+  mistake: 'a mistake',
+  miss: 'a miss',
   blunder: 'a blunder',
+  forced: 'forced',
 }
 
-/** A verdict in words, "a blunder"; "" for a grade that isn't shown. */
-export const verdictWords = (cls: MoveClass): string => WORDS[cls] ?? ''
+/** A verdict in words, "a blunder". */
+export const verdictWords = (cls: MoveClass): string => WORDS[cls]
 
-/** One-line verdict for a classified move, e.g. "Nxe5 is a blunder"; only the move when it has no verdict. */
+/** One-line verdict for a classified move, e.g. "Nxe5 is a blunder". */
 export function moveHeadline(san: string, review: MoveReview): string {
-  const words = verdictWords(review.cls)
-  return words ? `${san} is ${words}` : san
+  return `${san} is ${verdictWords(review.cls)}`
 }
 
 /** A second sentence giving context, when there's something useful to say. */

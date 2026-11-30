@@ -27,7 +27,7 @@
 
 ## What it does
 
-- **Game review.** Bring in your games by Chess.com or Lichess username, or paste a PGN. The moves that matter get one of five verdicts (Legendary, Clutch, Bad, Oversight or Blunder), plus each side's accuracy and an eval graph with every verdict on it.
+- **Game review.** Bring in your games by Chess.com or Lichess username, or paste a PGN. Every move gets a verdict, from Legendary and Clutch down to Mistake, Miss and Blunder, plus each side's accuracy and an eval graph with the ones that matter most on it.
 - **Explain.** Ask why a move was good or bad: the threat, what the move does, how it loses, and the better line, played out on the board.
 - **On your own device.** Stockfish 19 runs in your browser, multi-threaded, with the full NNUE network. Your games are never uploaded, which is why it can be free and unlimited.
 - **Puzzles.** Rated puzzles, Puzzle Sprint, a daily puzzle, and puzzles made from the mistakes in your own games.

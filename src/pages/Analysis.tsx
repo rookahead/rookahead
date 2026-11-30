@@ -44,7 +44,7 @@ import { endMarks } from '../lib/gameEnd'
 import { setBoardResizing } from '../lib/pixelGrid'
 import { explainMove, lineText, nullMoveFen, playSteps, takeFen, type ExplainInput, type Explanation } from '../lib/explain'
 import { openingFromEcoUrl } from '../lib/chesscom'
-import { CLASS_INFO, classifyGame, shownVerdict, withClasses, type GameReport, type MoveClass, type MoveReview } from '../lib/classify'
+import { classifyGame, verdictColor, withClasses, type GameReport, type MoveClass, type MoveReview } from '../lib/classify'
 import { coachMood, gameQuip, splitQuip, type RookMood } from '../lib/coach'
 import { moveDetail, moveHeadline } from '../lib/commentary'
 import { formatScore, type Color } from '../lib/evaluation'
@@ -782,7 +782,6 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
     }
     const bestSan = currentReview.bestMove ? pvToSan(parent.fen, [currentReview.bestMove])[0] : undefined
     const showBest = currentReview.bestMove && !['best', 'book', 'brilliant', 'great', 'forced'].includes(currentReview.cls)
-    const verdict = shownVerdict(currentReview.cls)
     // Explain, then Share for a move worth showing off or Show best for one that wasn't. On desktop the two
     // share the room left of Next, so there's never a gap.
     const actions = (
@@ -820,7 +819,7 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
         commentary={coachInput ? { input: coachInput, you, opening: newOpening } : null}
         avatar={face(coachMood(currentReview.cls, mine, node.san.includes('#')))}
         textKey={node.id}
-        icon={verdict && <ClassIcon cls={verdict} size={26} />}
+        icon={<ClassIcon cls={currentReview.cls} size={26} />}
         kicker={moveNumberLabel(node.ply)}
         title={moveHeadline(node.san, currentReview)}
         detail={moveDetail(currentReview, bestSan)}
@@ -842,7 +841,6 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
   const verdictLines = (() => {
     const parent = node.parentId ? tree.nodes[node.parentId] : null
     if (!currentReview || !parent || !node.san) return null
-    const verdict = shownVerdict(currentReview.cls)
     const pill = (score: Parameters<typeof formatScore>[0]) => phone && <span className="eval-pill">{formatScore(score)}</span>
     const before = review.evals[parent.fen] ?? side.evals[parent.fen]
     const best = currentReview.bestMove
@@ -863,8 +861,8 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
       <div className="move-verdicts">
         <div className="move-verdict">
           {pill(currentReview.score)}
-          {verdict && <ClassIcon cls={verdict} size={20} />}
-          <span className="move-verdict-text" style={verdict && { color: CLASS_INFO[verdict].color }}>
+          <ClassIcon cls={currentReview.cls} size={20} />
+          <span className="move-verdict-text" style={{ color: verdictColor(currentReview.cls) }}>
             {moveHeadline(node.san, currentReview)}
           </span>
         </div>
@@ -872,7 +870,7 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
           <div className="move-verdict">
             {pill(before.score)}
             <ClassIcon cls="best" size={20} />
-            <span className="move-verdict-text" style={{ color: CLASS_INFO.best.color }}>
+            <span className="move-verdict-text" style={{ color: verdictColor('best') }}>
               {bestSan} is best
             </span>
             {onward && <span className="move-verdict-line">{onward}</span>}
@@ -986,7 +984,7 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
     currentReview &&
     node.san && (
       <ExplainPanel
-        title={shownVerdict(currentReview.cls) ? `Why ${moveHeadline(node.san, currentReview)}` : `Why ${node.san}?`}
+        title={`Why ${moveHeadline(node.san, currentReview)}`}
         explanation={explanation}
         bestText={currentReview.bestMove && parentFen ? lineText(parentFen, pvToSan(parentFen, [currentReview.bestMove])) : undefined}
         active={explainRow}
@@ -1383,7 +1381,7 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
               theme={settings.boardTheme}
               coordinates={settings.coordinates}
               onMove={playMove}
-              annotation={settings.classOnBoard && !explainView ? shownVerdict(currentReview?.cls) : undefined}
+              annotation={settings.classOnBoard && !explainView ? currentReview?.cls : undefined}
               // Showing an Explain row's own position: look, don't touch.
               locked={Boolean(explainView)}
               ends={ends}

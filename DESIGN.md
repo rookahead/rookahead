@@ -24,7 +24,7 @@ colors:
   win: "#7fc35f"
   loss: "#e5735f"
   legendary: "#8b5cf6"
-  blunder: "#c7372f"
+  blunder: "#cb3026"
   streak: "#ff9a4d"
   heart: "#db61a2"
 typography:
@@ -485,7 +485,7 @@ into the corners is 15px and the handshake 18.5px (NavIcons.tsx; the same on Gam
 to do level with the board's top at the right, the puzzle pages' main-blue pill with its glow (Review game, Start review
 or Load game; Cancel is outlined). Cassie's head floats, glowing, beside her words: a bold first line and the rest under
 it. While it reviews she says about how long is left. The report is one card: her words stay at its top, and under them
-each side's name, accuracy (66px tiles), its medals in a slim strip (24px) and the five verdicts (34px rows, taller on
+each side's name, accuracy (66px tiles), its medals in a slim strip (24px) and the ten verdicts (34px rows, taller on
 a tall window), every number under its player. They scroll, with a fade at the foot and a handle that stays in the
 card's right margin; the graph is a card of its own under it (124px). Stepping: Back and the title, then Analyse (the
 knight), Play it out, Flip and the nut; a card with Cassie, the verdict and room for four lines of her words, then
@@ -493,12 +493,19 @@ Explain and the better move (or Share) as pills, with Next in the main blue alwa
 graph (84px), or Explain in their place; Share and the five move buttons level with the player below the board. Its Settings have Load game and
 New board over the tabs.
 
-**Verdicts**: five, each with its badge: Legendary, Clutch, Bad, Oversight and Blunder. Every other move has no badge,
-colour or word.
+**Verdicts**: eleven, each with its badge: a rounded square (rx 17 of 100) with a white edge and a mark half its height
+(15% bigger under 24px), centred by its own pixels. Legendary `!!` (#8b5cf6), Clutch `!` (#3c6bd7, the board's blue), Best
+a star and Strong a thumbs-up (#4f9a3c), Solid a tick (#7a9a68), Theory a book with a bookmark (#a98a62) and Forced an
+arrow (#5b5f68) in white; Slip `?!` (#f5ac1d), Mistake `?` (#f48b7c), Miss `X` (#e4574a) and Blunder `??` (#cb3026) in
+black (#140c0a). `!`, `?` and `X` are Saira Extra Condensed Black's, leaning 10°; the pictures are cut as sharply. Words
+take the verdict's own colour for the theme (--verdict-*), as the badge's can be too light or too dark to read. On the
+board a badge is half a square, 45% of it past the square's corner (inside it on the top rank and right-hand file), for
+every verdict. The summary has all but Forced; the move list Legendary, Clutch, Slip, Mistake, Miss, Blunder, Best and
+Theory, where only the first six colour the move (phones' strip: all of those but Theory); the graph only those six.
 
 **Eval graph**: straight lines from move to move, {colors.link} while White is ahead and grey while Black is, shaded to a
 dashed middle. Verdict badges sit on it at 16px (1.5 times that on the open move), edged in the card's colour; where
-they overlap, Blunder is on top, then Legendary, Oversight, Bad and Clutch. The open move has an 8px handle behind them.
+they overlap, Blunder is on top, then Legendary, Miss, Mistake, Slip and Clutch. The open move has an 8px handle behind them.
 
 **Big italic numbers**: Sprint's modes and the daily goal dialog's stepper ("**5** reviews a day") set their number in
 the display font's italic, 800, with its words in the same italic, 700. The italic is used only there and for

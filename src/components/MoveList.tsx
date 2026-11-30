@@ -1,5 +1,5 @@
 import { Fragment, memo, useEffect, useMemo, useRef, type ReactNode } from 'react'
-import { CLASS_INFO, shownVerdict, type GameReport } from '../lib/classify'
+import { CLASS_INFO, NOTABLE, verdictColor, type GameReport, type MoveClass } from '../lib/classify'
 import { ROOT_ID, type GameTree, type MoveNode } from '../lib/tree'
 import { formatSpent } from '../lib/clocks'
 import { ClassIcon } from './ClassIcon'
@@ -39,6 +39,9 @@ const MoveTime = memo(function MoveTime({ seconds, longest, side }: { seconds: n
   )
 })
 
+/** The badges in the list: the ones that matter most, Best and Theory. */
+const LIST_BADGES = new Set<MoveClass>([...NOTABLE, 'best', 'book'])
+
 interface MoveButtonProps {
   node: MoveNode
   current: boolean
@@ -48,18 +51,18 @@ interface MoveButtonProps {
 
 // Memoised: stepping through the game changes which move is current, and only two buttons differ.
 const MoveButton = memo(function MoveButton({ node, current, onSelect, report }: MoveButtonProps) {
-  const verdict = shownVerdict(report?.moves[node.id]?.cls)
+  const verdict = report?.moves[node.id]?.cls
   return (
     <button
       className={`move ${current ? 'current' : ''}`}
       data-current={current || undefined}
-      style={verdict && { color: CLASS_INFO[verdict].color }}
+      style={verdict && NOTABLE.has(verdict) ? { color: verdictColor(verdict) } : undefined}
       title={verdict && CLASS_INFO[verdict].label}
       // Don't take focus on click, so arrow-key navigation afterwards doesn't leave a focus ring behind.
       onMouseDown={(e) => e.preventDefault()}
       onClick={() => onSelect(node.id)}
     >
-      {verdict && <ClassIcon cls={verdict} size={15} />}
+      {verdict && LIST_BADGES.has(verdict) && <ClassIcon cls={verdict} size={15} />}
       <San san={node.san!} />
     </button>
   )

@@ -44,6 +44,29 @@
   /* A met goal's ring: a fresh, bright green (the win green is softer, for text). */
   --goal-done: #2ee87a;
   --danger: #ef6b5f;
+  /* Verdicts in words (classify.ts, verdictColor; the badges have their own colours): on the page, and on white. */
+  --verdict-brilliant-on-white: #7c4df0;
+  --verdict-great-on-white: #3c6bd7;
+  --verdict-best-on-white: #3d7f2c;
+  --verdict-excellent-on-white: #3d7f2c;
+  --verdict-good-on-white: #5c7a4b;
+  --verdict-book-on-white: #86693f;
+  --verdict-inaccuracy-on-white: #9a6200;
+  --verdict-mistake-on-white: #c9503f;
+  --verdict-miss-on-white: #b93026;
+  --verdict-blunder-on-white: #8f1912;
+  --verdict-forced-on-white: #5b5f68;
+  --verdict-brilliant: #a584fa;
+  --verdict-great: #7fa0f0;
+  --verdict-best: #4f9a3c;
+  --verdict-excellent: #4f9a3c;
+  --verdict-good: #7a9a68;
+  --verdict-book: #a98a62;
+  --verdict-inaccuracy: #f5ac1d;
+  --verdict-mistake: #f9a598;
+  --verdict-miss: #f0695c;
+  --verdict-blunder: #dc3b30;
+  --verdict-forced: #8d929c;
   --white-piece: #f2f2f3;
   --black-piece: #111113;
   --bar-light: #ececee;
@@ -137,6 +160,17 @@
   --win: #4c9a2a;
   --goal-done: #12a84f;
   --danger: #d4433a;
+  --verdict-brilliant: var(--verdict-brilliant-on-white);
+  --verdict-great: var(--verdict-great-on-white);
+  --verdict-best: var(--verdict-best-on-white);
+  --verdict-excellent: var(--verdict-excellent-on-white);
+  --verdict-good: var(--verdict-good-on-white);
+  --verdict-book: var(--verdict-book-on-white);
+  --verdict-inaccuracy: var(--verdict-inaccuracy-on-white);
+  --verdict-mistake: var(--verdict-mistake-on-white);
+  --verdict-miss: var(--verdict-miss-on-white);
+  --verdict-blunder: var(--verdict-blunder-on-white);
+  --verdict-forced: var(--verdict-forced-on-white);
   --warn: #a2700f;
   --streak: #e2620b;
   --heart: #bf3989;
@@ -2129,8 +2163,8 @@ button.side-menu-item {
 
 .board-badge {
   /* How far a badge overhangs its square's right and top edges. */
-  --badge-x: 35%;
-  --badge-y: -35%;
+  --badge-x: 45%;
+  --badge-y: -45%;
   position: absolute;
   width: 12.5%;
   height: 12.5%;
@@ -2142,8 +2176,8 @@ button.side-menu-item {
   position: absolute;
   top: 0;
   right: 0;
-  width: 40%;
-  height: 40%;
+  width: 50%;
+  height: 50%;
   transform: translate(var(--badge-x), var(--badge-y));
   filter: drop-shadow(0 0 0 var(--bg)) drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5));
   /* Pops in as the piece lands, not while it's still sliding over. */
@@ -2383,6 +2417,13 @@ button.side-menu-item {
   background: var(--tone);
   overflow: hidden;
   filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5));
+}
+
+/* A verdict's is ClassIcon's size and shape. */
+.board-end-chip.badge.verdict {
+  width: 50%;
+  height: 50%;
+  border-radius: 20%;
 }
 
 .board-end-glyph {
@@ -2987,6 +3028,11 @@ button.side-menu-item {
 .summary .grades .faceoff-row:nth-child(3) { animation-delay: 0.16s; }
 .summary .grades .faceoff-row:nth-child(4) { animation-delay: 0.19s; }
 .summary .grades .faceoff-row:nth-child(5) { animation-delay: 0.22s; }
+.summary .grades .faceoff-row:nth-child(6) { animation-delay: 0.25s; }
+.summary .grades .faceoff-row:nth-child(7) { animation-delay: 0.28s; }
+.summary .grades .faceoff-row:nth-child(8) { animation-delay: 0.31s; }
+.summary .grades .faceoff-row:nth-child(9) { animation-delay: 0.34s; }
+.summary .grades .faceoff-row:nth-child(10) { animation-delay: 0.37s; }
 
 /* Dialogs rise and scale in, and fade out on close. Only opacity and transform animate, so the
    GPU does the work; `overlay`/`display` keep a closing dialog on screen until it has faded. */
@@ -4550,7 +4596,7 @@ button.side-menu-item {
 }
 
 /* The bubble is narrower than the card: a smaller title, and no move number in front of it (the move
-   list and the board show which move it is), so "dxe5 is an oversight" keeps its line. */
+   list and the board show which move it is), so "dxe5 is a mistake" keeps its line. */
 .coach-bubble .coach-title {
   font-size: 19px;
 }

@@ -1,7 +1,7 @@
 /// <reference types="node" />
 import { describe, expect, it } from 'vitest'
 import { Chess } from 'chess.js'
-import { CLASS_INFO, classifyGame, gameAccuracy, isSacrifice, materialBalance, moveAccuracy, sacrifice, shownVerdict, VERDICTS, withClasses, type ReviewedPosition } from './classify'
+import { CLASS_INFO, classifyGame, gameAccuracy, isSacrifice, materialBalance, moveAccuracy, sacrifice, NOTABLE, VERDICTS, withClasses, type MoveClass, type ReviewedPosition } from './classify'
 import { moveDetail, moveHeadline } from './commentary'
 import { materialState } from './material'
 import { makeBook, openingOf } from './openings'
@@ -9,6 +9,7 @@ import { addLine, createTree, mainline, ROOT_ID, treeFromPgn } from './tree'
 import { backUp, type DeepLine } from './backup'
 import type { PositionEval } from '../hooks/useAnalysis'
 import centerGame from './fixtures/backup-melonlord-center-game.json'
+import MARKS from '../verdictMarks.json'
 import type { Score } from './uci'
 
 const cp = (value: number): Score => ({ type: 'cp', value })
@@ -697,21 +698,28 @@ describe('commentary', () => {
     const headline = (cls: Parameters<typeof moveHeadline>[1]['cls']) => moveHeadline('Nf3', { ...base, cls })
     expect(headline('brilliant')).toBe('Nf3 is legendary!')
     expect(headline('great')).toBe('Nf3 is clutch!')
-    expect(headline('inaccuracy')).toBe('Nf3 is a bad move')
-    expect(headline('mistake')).toBe('Nf3 is a bad move')
-    expect(headline('miss')).toBe('Nf3 is an oversight')
+    expect(headline('best')).toBe('Nf3 is best')
+    expect(headline('excellent')).toBe('Nf3 is strong')
+    expect(headline('good')).toBe('Nf3 is solid')
+    expect(headline('book')).toBe('Nf3 is theory')
+    expect(headline('inaccuracy')).toBe('Nf3 is a slip')
+    expect(headline('mistake')).toBe('Nf3 is a mistake')
+    expect(headline('miss')).toBe('Nf3 is a miss')
     expect(headline('blunder')).toBe('Nf3 is a blunder')
-    for (const cls of ['best', 'excellent', 'good', 'book', 'forced'] as const) expect(headline(cls)).toBe('Nf3')
+    expect(headline('forced')).toBe('Nf3 is forced')
   })
 })
 
 describe('the verdicts shown', () => {
-  it('are five, and a slip and a mistake are both Bad', () => {
-    expect(VERDICTS.map((v) => CLASS_INFO[v.cls].label)).toEqual(['Legendary', 'Clutch', 'Bad', 'Oversight', 'Blunder'])
-    expect(CLASS_INFO.inaccuracy).toEqual(CLASS_INFO.mistake)
-    for (const { grades } of VERDICTS) for (const grade of grades) expect(shownVerdict(grade)).toBe(grade)
-    for (const grade of ['best', 'excellent', 'good', 'book', 'forced'] as const) expect(shownVerdict(grade)).toBeUndefined()
-    expect(shownVerdict(undefined)).toBeUndefined()
+  const labels = (list: Iterable<MoveClass>) => [...list].map((cls) => CLASS_INFO[cls].label)
+  it('are all of them but Forced in the summary, best first', () => {
+    expect(labels(VERDICTS)).toEqual(['Legendary', 'Clutch', 'Best', 'Strong', 'Solid', 'Theory', 'Slip', 'Mistake', 'Miss', 'Blunder'])
+  })
+  it('are the six that matter on the graph', () => {
+    expect(labels(NOTABLE)).toEqual(['Legendary', 'Clutch', 'Slip', 'Mistake', 'Miss', 'Blunder'])
+  })
+  it('each have a mark to draw', () => {
+    expect(Object.keys(MARKS).sort()).toEqual(Object.keys(CLASS_INFO).sort())
   })
 })
 

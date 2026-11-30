@@ -4,7 +4,7 @@
 // posted: never change how version 1 decodes; add a new version instead.
 import { Chess } from 'chess.js'
 import type { PositionEval } from '../hooks/useAnalysis'
-import { CLASS_INFO, shownVerdict, type GameReport, type MoveClass } from './classify'
+import { CLASS_INFO, type GameReport, type MoveClass } from './classify'
 import type { Color } from './evaluation'
 import { addLine, createTree, mainline, moveNumberLabel, ROOT_ID, type GameTree, type MoveNode, type PgnHeaders } from './tree'
 import type { Score } from './uci'
@@ -362,7 +362,7 @@ export function fromSharedGame(shared: SharedGame): {
   return { tree, headers, orientation: shared.orientation, evals, classes }
 }
 
-const ANNOTATIONS: Partial<Record<MoveClass, string>> = { brilliant: '!!', great: '!', inaccuracy: '?', mistake: '?', miss: '?', blunder: '??' }
+const ANNOTATIONS: Partial<Record<MoveClass, string>> = { brilliant: '!!', great: '!', inaccuracy: '?!', mistake: '?', miss: '?', blunder: '??' }
 const players = (headers: PgnHeaders) => `${headers.White || 'White'} vs ${headers.Black || 'Black'}`
 
 /** "10. Nxb5!!" — `ply` is the node's ply (1 = White's first move from the standard start). */
@@ -373,7 +373,6 @@ export function moveLabel(ply: number, san: string, cls?: MoveClass): string {
 /** "20… Nxc4!! Brilliant · Hikaru vs Bortnyk, reviewed on Rookahead" */
 export function momentShareText(ply: number, san: string, cls: MoveClass | undefined, headers: PgnHeaders): string {
   if (!cls) return `${moveLabel(ply, san)} · ${players(headers)}, on Rookahead`
-  if (!shownVerdict(cls)) return `${moveLabel(ply, san)} · ${players(headers)}, reviewed on Rookahead`
   return `${moveLabel(ply, san, cls)} ${CLASS_INFO[cls].label} · ${players(headers)}, reviewed on Rookahead`
 }
 

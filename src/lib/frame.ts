@@ -1,5 +1,5 @@
 // Layout for board images and GIF frames: player bar, board, player bar, footer caption.
-import { shownVerdict, type GameReport, type MoveClass } from './classify'
+import type { GameReport, MoveClass } from './classify'
 import type { Color } from './evaluation'
 import { moveLabel } from './share'
 import type { MoveNode, PgnHeaders } from './tree'
@@ -41,7 +41,7 @@ export function frameFor(
   badge: (cls: MoveClass) => boolean = () => true,
 ): FrameSpec {
   const player = (c: Color) => ({ name: headers[c === 'white' ? 'White' : 'Black'] || (c === 'white' ? 'White' : 'Black'), rating: headers[c === 'white' ? 'WhiteElo' : 'BlackElo'] })
-  const cls = shownVerdict(report?.moves[node.id]?.cls)
+  const cls = report?.moves[node.id]?.cls
   return {
     fen: node.fen,
     orientation,

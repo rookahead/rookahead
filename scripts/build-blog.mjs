@@ -29,15 +29,15 @@ const PUBLIC = path.join(root, 'public')
 // The verdict colours (src/lib/classify.ts). The boards' own colours come from the app (themeCss below).
 const VERDICTS = {
   brilliant: ['Legendary', '#8b5cf6'],
-  great: ['Clutch', '#2f80ed'],
+  great: ['Clutch', '#3c6bd7'],
   best: ['Best', '#4f9a3c'],
   excellent: ['Strong', '#4f9a3c'],
   good: ['Solid', '#7a9a68'],
   book: ['Theory', '#a98a62'],
-  inaccuracy: ['Slip', '#c99a16'],
-  mistake: ['Mistake', '#d9711f'],
-  miss: ['Oversight', '#cf4b63'],
-  blunder: ['Blunder', '#c7372f'],
+  inaccuracy: ['Slip', '#f5ac1d'],
+  mistake: ['Mistake', '#f48b7c'],
+  miss: ['Miss', '#e4574a'],
+  blunder: ['Blunder', '#cb3026'],
   forced: ['Forced', '#5b5f68'],
 }
 
@@ -62,33 +62,24 @@ const pieceDefs = (used) =>
     .map((id) => `<symbol id="pc-${id}" viewBox="0 0 45 45">${PIECES[id]}</symbol>`)
     .join('')}</defs></svg>`
 
-// ── Verdict badges: the app's ClassIcon marks (src/components/ClassIcon.tsx) ────────────────────
+// ── Verdict badges: the app's (src/components/ClassIcon.tsx), from the same shapes ──────────────
 
-const LINE = 'fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"'
-const bang = (cx, s = 1) => `<path d="M${cx} ${50 - 25 * s}V${50 + 6 * s}" ${LINE} stroke-width="${12.5 * s}"/><circle cx="${cx}" cy="${50 + 24 * s}" r="${7.2 * s}" fill="#fff"/>`
-function query(cx, s = 1) {
-  const p = (x, y) => `${+(cx + (x - 50) * s).toFixed(2)} ${+(50 + (y - 50) * s).toFixed(2)}`
-  const d = `M${p(36.5, 38)}C${p(36.5, 29.5)} ${p(42.5, 24.5)} ${p(50.5, 24.5)}C${p(58.5, 24.5)} ${p(64, 29.5)} ${p(64, 36.5)}C${p(64, 43)} ${p(59.5, 46)} ${p(55.5, 48.5)}C${p(52, 50.8)} ${p(50.5, 53.5)} ${p(50.5, 58)}`
-  return `<path d="${d}" ${LINE} stroke-width="${11 * s}"/><circle cx="${cx + 0.5 * s}" cy="${50 + 24.5 * s}" r="${7 * s}" fill="#fff"/>`
-}
-const SOLID = 'fill="#fff" stroke="#fff" stroke-linejoin="round"'
-const MARKS = {
-  brilliant: bang(36, 0.88) + bang(57, 0.88) + '<path d="M77 14Q78.6 22.4 87 24Q78.6 25.6 77 34Q75.4 25.6 67 24Q75.4 22.4 77 14Z" fill="#fff"/>',
-  great: bang(50),
-  best: `<path d="M50 23l8.2 16.8 18.5 2.7-13.4 13 3.2 18.4L50 65.2l-16.5 8.7 3.2-18.4-13.4-13 18.5-2.7z" ${SOLID} stroke-width="4"/>`,
-  excellent: `<path d="M28 50h9v24h-9zM43 50l9-19c2.5-5 9.5-3.5 9 2l-1.5 12H71c4 0 7 3.6 6 7.6l-3.6 14.6A6 6 0 0 1 67.6 72H43z" ${SOLID} stroke-width="3"/>`,
-  good: `<path d="M29 52l14 14 28-30" ${LINE} stroke-width="11"/>`,
-  book: `<path d="M50 33C43 28 32 27 24 30V70C32 67 43 68 50 73C57 68 68 67 76 70V30C68 27 57 28 50 33ZM50 33V73" ${LINE} stroke-width="7.5"/>`,
-  inaccuracy: query(37, 0.8) + bang(66, 0.8),
-  mistake: query(50),
-  miss: `<path d="M21 50C31 34 69 34 79 50C69 66 31 66 21 50Z" ${LINE} stroke-width="8.5"/><circle cx="50" cy="50" r="8" fill="#fff"/><path d="M27 77L73 23" stroke="${VERDICTS.miss[1]}" stroke-width="20" stroke-linecap="round"/><path d="M27 77L73 23" ${LINE} stroke-width="9"/>`,
-  blunder: query(33, 0.8) + query(66, 0.8),
-  forced: `<path d="M29 50H69M55 35L70 50 55 65" ${LINE} stroke-width="10.5"/>`,
+const MARKS = JSON.parse(fs.readFileSync(path.join(root, 'src/verdictMarks.json'), 'utf8'))
+const DARK_MARKS = new Set(['inaccuracy', 'mistake', 'miss', 'blunder'])
+
+/** A badge's square and its mark, on 100×100; `small` (under 24px): a bolder edge and a bigger mark. */
+function badgeShapes(cls, small) {
+  const ink = DARK_MARKS.has(cls) ? '#140c0a' : '#fff'
+  const { d, line } = MARKS[cls]
+  const edge = small ? 8 : 6
+  const inset = edge / 2 + 1
+  const mark = line ? `<path d="${d}" fill="none" stroke="${ink}" stroke-width="${line}"/>` : `<path d="${d}" fill="${ink}" fill-rule="evenodd"/>`
+  return `<rect x="${inset}" y="${inset}" width="${100 - 2 * inset}" height="${100 - 2 * inset}" rx="17" fill="${VERDICTS[cls][1]}" stroke="#fff" stroke-width="${edge}"/>${small ? `<g transform="translate(50 50) scale(1.15) translate(-50 -50)">${mark}</g>` : mark}`
 }
 
 /** An inline badge for prose: [[brilliant]] in a post becomes the Legendary mark. */
 const badge = (cls, size = 18) =>
-  `<svg class="badge" width="${size}" height="${size}" viewBox="0 0 100 100" role="img" aria-label="${VERDICTS[cls][0]}"><rect x="4" y="4" width="92" height="92" rx="28" fill="${VERDICTS[cls][1]}"/>${MARKS[cls]}</svg>`
+  `<svg class="badge" width="${size}" height="${size}" viewBox="0 0 100 100" role="img" aria-label="${VERDICTS[cls][0]}">${badgeShapes(cls, size < 24)}</svg>`
 
 // ── Board diagrams ──────────────────────────────────────────────────────────────────────────────
 
@@ -172,11 +163,11 @@ function boardSvg(spec, used, inline, { bare = false } = {}) {
   // Badges sit on the square's top-right corner, tucked inside on the board's edges like the app's.
   for (const b of opts.badges) {
     const [x, y] = xy(b.sq)
-    const size = 44
+    const size = 50
     const bx = Math.min(x + S - size / 2, 8 * S - size)
     const by = Math.max(y - size / 2, 0)
     parts.push(
-      `<svg x="${bx}" y="${by}" width="${size}" height="${size}" viewBox="0 0 100 100"><rect x="4" y="4" width="92" height="92" rx="28" fill="${VERDICTS[b.cls][1]}"/>${MARKS[b.cls]}</svg>`,
+      `<svg x="${bx}" y="${by}" width="${size}" height="${size}" viewBox="0 0 100 100">${badgeShapes(b.cls, false)}</svg>`,
     )
   }
 
