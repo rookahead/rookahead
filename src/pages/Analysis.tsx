@@ -4,7 +4,7 @@ import { Chess, DEFAULT_POSITION } from 'chess.js'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Board } from '../components/Board'
 import { ClassIcon } from '../components/ClassIcon'
-import { NavIcon, SolidIcon } from '../components/NavIcons'
+import { NavIcon, PencilIcon, SolidIcon } from '../components/NavIcons'
 import { CoachCard } from '../components/CoachCard'
 import { CoachFace } from '../components/CoachFace'
 import { ReportCards } from '../components/ReportCards'
@@ -34,6 +34,7 @@ import { ShareBanner } from '../components/ShareBanner'
 import { ShareDialog } from '../components/ShareDialog'
 import { NavItemIcon } from '../components/Sidebar'
 import { TAB_ICONS } from '../components/Tabs'
+import { ToolFan } from '../components/ToolFan'
 import { PageHeader } from '../components/PageHeader'
 import { ReportDialog } from '../components/ReportDialog'
 import type { AnalysisResult, EngineStatus, StockfishEngine } from '../engine/Engine'
@@ -1173,16 +1174,15 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
             </button>
           ))}
         </div>
-        <button className="icon-btn rp-round an-end" onClick={() => setShareOpen(true)} disabled={line.length < 2} aria-label="Share game" title="Share game">
-          <SolidIcon name="share" />
-        </button>
-        <button className="icon-btn rp-round" onClick={newBoard} aria-label="New board" title="New board">
-          <SolidIcon name="newBoard" />
-        </button>
-        <button className="icon-btn rp-round" onClick={() => setLoadOpen(true)} aria-label="Load game" title="Load game">
-          <SolidIcon name="load" />
-        </button>
-        {settingsButton}
+        <ToolFan
+          tools={[
+            { label: 'Share game', icon: <SolidIcon name="share" />, onClick: () => setShareOpen(true), disabled: line.length < 2 },
+            { label: 'New board', icon: <SolidIcon name="newBoard" />, onClick: newBoard },
+            { label: 'Board editor', icon: <PencilIcon />, onClick: () => navigate('/editor') },
+            { label: 'Load game', icon: <SolidIcon name="load" />, onClick: () => setLoadOpen(true) },
+          ]}
+          onSettings={() => setOptionsOpen(true)}
+        />
       </div>
 
       {view === 'moves' ? (

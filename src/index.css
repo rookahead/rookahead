@@ -3304,6 +3304,96 @@ button.side-menu-item {
   height: 40px;
 }
 
+/* The header's round buttons (ToolFan.tsx). Without room for them all they go behind the nut, and fan out to its left
+   together, each as far as it has to go, so none passes another; the tabs they'd cover fade meanwhile. */
+.tool-fan {
+  position: relative;
+  z-index: 40;
+  flex: none;
+  display: inline-flex;
+  gap: inherit;
+}
+
+.tool-fan-item {
+  display: inline-flex;
+}
+
+.an-top > * {
+  transition: opacity 0.12s;
+}
+
+.an-top:has(> .tool-fan.out) > .an-tabs {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.tool-fan.folded .rp-round {
+  background: var(--bg);
+}
+
+.tool-fan.folded .rp-round:hover:not(:disabled),
+.tool-fan.out > .an-nut {
+  background: color-mix(in srgb, var(--text) 13%, var(--bg));
+}
+
+.tool-fan.folded > .an-nut {
+  position: relative;
+  z-index: 12;
+}
+
+.tool-fan.folded > .an-nut svg {
+  transition: rotate 0.32s cubic-bezier(0.3, 0.8, 0.2, 1);
+}
+
+.tool-fan.out > .an-nut svg {
+  rotate: 60deg;
+}
+
+/* The gaps between them count as them, so crossing one doesn't close them. */
+.tool-fan.out::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: calc((var(--count) + 1) * (var(--an-round) + 8px));
+  height: 100%;
+}
+
+.tool-fan.folded > .tool-fan-item {
+  position: absolute;
+  inset: 0;
+  z-index: calc(10 - var(--n));
+  opacity: 0;
+  visibility: hidden;
+  scale: 0.45;
+  translate: 0 0;
+  transition:
+    translate 0.17s cubic-bezier(0.4, 0, 0.7, 0.4),
+    scale 0.17s ease-in,
+    opacity 0.12s ease-in 0.05s,
+    visibility 0s 0.17s;
+}
+
+.tool-fan.out > .tool-fan-item {
+  opacity: 1;
+  visibility: visible;
+  scale: 1;
+  translate: calc(var(--n) * (var(--an-round) + 6px) * -1) 0;
+  transition:
+    translate 0.34s cubic-bezier(0.3, 1.35, 0.5, 1),
+    scale 0.28s cubic-bezier(0.3, 1.2, 0.5, 1),
+    opacity 0.1s,
+    visibility 0s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .an-top > *,
+  .tool-fan .tool-fan-item,
+  .tool-fan .an-nut svg {
+    transition: none !important;
+  }
+}
+
 .an-tabs {
   display: flex;
   gap: 16px;
