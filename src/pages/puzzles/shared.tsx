@@ -7,11 +7,12 @@ import { COACH_EYE_Y, COACH_EYES, COACH_HEAD, RookCoach } from '../../components
 import { useMoveSounds } from '../../hooks/useMoveSounds'
 import type { RookMood } from '../../lib/coach'
 import { formatScore, type Color } from '../../lib/evaluation'
-import { playerColor, revealSolution, startSolve, tryMove, type Puzzle } from '../../lib/puzzles'
+import { puzzleSession } from '../../lib/puzzleAnalysis'
+import { revealSolution, startSolve, tryMove, type Puzzle } from '../../lib/puzzles'
 import type { PuzzleProgress } from '../../lib/puzzleStore'
 import { writeSession } from '../../lib/session'
 import type { Settings } from '../../lib/settings'
-import { addLine, createTree, mainline, mainlineToPgn, ROOT_ID, type GameTree } from '../../lib/tree'
+import { addLine, createTree, mainline, ROOT_ID, type GameTree } from '../../lib/tree'
 import type { Score } from '../../lib/uci'
 
 export type Update = (change: (p: PuzzleProgress) => PuzzleProgress) => void
@@ -44,16 +45,7 @@ export function walk(fen: string, moves: string[]): { fens: string[]; tree: Game
 
 /** Opens a puzzle in Analysis: its start position with the moves played so far. */
 export function analysePuzzle(puzzle: Puzzle, played: string[], onOpenAnalysis: () => void) {
-  const { tree } = addLine(createTree(puzzle.fen), ROOT_ID, played)
-  // The side you played is "You"; the board faces it.
-  const you = playerColor(puzzle)
-  const pgn = mainlineToPgn(tree, {
-    Event: 'Lichess puzzle',
-    Site: `https://lichess.org/training/${puzzle.id}`,
-    White: you === 'white' ? 'You (White)' : 'White',
-    Black: you === 'black' ? 'You (Black)' : 'Black',
-  })
-  writeSession({ pgn, orientation: you, currentPly: Math.min(1, played.length), evals: {} })
+  writeSession(puzzleSession(puzzle, played))
   onOpenAnalysis()
 }
 

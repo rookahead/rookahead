@@ -60,6 +60,7 @@ import { holdBatch } from '../lib/batchReview'
 import { useImmersive } from '../lib/immersive'
 import { sendVerdictReport } from '../lib/reports'
 import { navigate } from '../lib/router'
+import { PUZZLE_EVENT } from '../lib/puzzleAnalysis'
 import { readSession, writeSession, type Session } from '../lib/session'
 import type { Settings } from '../lib/settings'
 import { clampPly, decodeShare, encodeShare, fromSharedGame, parseShareHash, toSharedGame, type ShareError } from '../lib/share'
@@ -456,12 +457,14 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
       currentPly: isMainline(tree, node.id) ? node.ply - line[0].ply : 0,
       evals: review.evals,
       classes: sharedClasses ? line.slice(1).map((n) => sharedClasses[n.id] ?? null) : undefined,
+      // A puzzle has no game to review: a refresh finds it on the engine again.
+      engine: (tab === 'analysis' && headers.Event === PUZZLE_EVENT) || undefined,
       // When the game was last worked on: Game review from the menu reopens it only while it's recent.
       seenAt: Date.now(),
     }
     const timer = setTimeout(flushSession, 400)
     return () => clearTimeout(timer)
-  }, [sessionPgn, tree, orientation, watching, scratch, node, line, review.evals, sharedClasses, flushSession])
+  }, [sessionPgn, tree, orientation, watching, scratch, node, line, review.evals, sharedClasses, tab, headers, flushSession])
 
   // Remember each finished review, so the home page can show its accuracy and reopen it instantly.
   // Not a game the player only watched: its moves aren't theirs to drill as mistakes.

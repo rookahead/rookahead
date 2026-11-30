@@ -18,7 +18,7 @@ export interface Session {
   classes?: (MoveClass | null)[]
   /** Start a review on arrival (a game picked on the home page). Cleared once read. */
   review?: boolean
-  /** Open on the engine rather than the review (a position loaded on another page). Cleared once read. */
+  /** Open on the engine rather than the review (a position loaded on another page). Cleared once read, but kept for a puzzle. */
   engine?: boolean
   /** When the game was last worked on (ms): Game review reopens it only while it's recent. */
   seenAt?: number
