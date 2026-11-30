@@ -389,8 +389,8 @@ name (rating), when · the result, the !! badge; the move; its board. The board 
 **Time choices**: segmented rectangles (30px tall, radius 9px), the picked one filled with the card's text colour.
 
 **Sidebar**: at the top the logo (a 34px black-and-white tile, 2px in from the bars' left edge) and beside it the name in two lines: ROOK (R and K
-dimmed, the O's solid eyes with pupils looking ahead) over AHEAD in white, set 9px to the right; 12px capitals, the two lines (28px) a little shorter than the tile. Then Home, Play, Puzzles, Tools (a menu: Analysis board, Board editor,
-Import a game), Game review (the game you were just on, or Load a game; a soft wash of the board's light square, its word and icon
+dimmed, the O's solid eyes with pupils looking ahead) over AHEAD in white, set 9px to the right; 12px capitals, the two lines (28px) a little shorter than the tile. Then Home, Play, Puzzles, Study (our rook in a graduation cap; a menu: Analysis
+board, and Bootcamp with its tent), Game review (the game you were just on, or Load a game; a soft wash of the board's light square, its word and icon
 in that blue, and a pill of it at the row's end counting this week's games not reviewed yet, up to 99+; in light, the
 Play online card's pale blue under navy words, with a navy count). At the foot, the pink
 Support button, Search, a row of icons (theme, sound, settings, Community, Blog, Collapse) and your card. Home has no
@@ -470,8 +470,10 @@ card with "5 of 12 solved · 42%" and a bar in the goal green; the weakest's bar
 shows only once there's something to show. Then every theme in its group, as before.
 
 **Analysis page** (desktop): no panel and no title bar. Level with the player above the board: Analysis and Openings as
-plain words (18px, the open one in the text colour, the other muted), then Share, New board, Load game and the settings
-nut as round ringed buttons (44px; 40px on narrow windows), with a round Back before the words when there's somewhere
+plain words (18px, the open one in the text colour, the other muted), then Share, New board, Board editor, Load game and
+the settings nut as round ringed buttons (44px; 40px on narrow windows). Only when they don't all fit, the others go behind
+the nut: pointing at it or clicking it fans them out to its left together (0.34s, the nut turning 60°) while the tabs
+fade, and the nut is then Settings. With a round Back before the words when there's somewhere
 to go back to. Level with the board, flat cards. Analysis has two: the move's verdict with room for a second line
 (what was best, and how it goes on) whether or not there is one, a tiny switch (24 × 14px; L does the same), "Stockfish 19"
 and the depth as one small line, then the engine's lines; under it the opening's name over the moves. The first card
@@ -495,6 +497,18 @@ knight), Play it out, Flip and the nut; a card with Cassie, the verdict and room
 Explain and the better move (or Share) as pills, with Next in the main blue always at the right end; the moves over the
 graph (84px), or Explain in their place; Share and the five move buttons level with the player below the board. Its Settings have Load game and
 New board over the tabs.
+
+**Bootcamp** (desktop): the analysis page's layout. Before one, a board at rest, Start (or Join) as the main-blue pill
+level with its top, and a card with your name and three lines on how it works. Starting one takes an account (signed out,
+the pill is Sign up, with Log in as words in the card); joining doesn't. Its invite's field and both buttons are main
+blue. In one, the host has Back, the Analysis, Games and Openings tabs and the nut, with Share, New board, Set up
+position and Load game behind it (there's no room for them). Over the other cards, on every tab, the seats: eight 36px circles in a row with an
+initial (the display italic) and a name, whoever has the board ringed in the main blue, empty ones outlined, and a
+main-blue + for Invite in the first (host only). Under them, who has the board and one quiet pill (Take it back, Give it
+back). A guest's seat opens a small menu for the host: pass them the board, or remove them. Games lists what's lined up
+("On the board" in the link blue; Rename and Remove as words on the row you point at) over three tiles: Load game, Set up
+position, New board. A guest has the host's name for a title, the seats and their own engine, off at first: until it's
+on, no eval bar (its room stays), arrows or verdicts. Arrows drawn by whoever has the board show for everyone.
 
 **Verdicts**: eleven, each with its badge: a rounded square (rx 17 of 100) with a white edge and a mark half its height
 (15% bigger under 24px), centred by its own pixels. Legendary `!!` (#8b5cf6), Clutch `!` (#3c6bd7, the board's blue), Best

@@ -169,7 +169,7 @@ export function Sidebar({ route, rail, footer, onGameReview }: Props) {
               )}
             </Link>
           ) : item.menu ? (
-            // No page of its own (Tools): a click opens its menu at once, as pointing at it does after a moment.
+            // No page of its own (Study): a click opens its menu at once, as pointing at it does after a moment.
             <button
               key={item.id}
               className={`sidebar-item ${here ? 'active' : ''}`}
@@ -203,24 +203,10 @@ export function Sidebar({ route, rail, footer, onGameReview }: Props) {
               </>
             )
             const leave = (e: FocusEvent<HTMLElement>) => !e.currentTarget.parentElement?.contains(e.relatedTarget) && setMenu(null)
-            return m.path ? (
+            return (
               <Link key={m.label} to={m.path} role="menuitem" className="side-menu-item" onClick={() => setMenu(null)} onBlur={leave}>
                 {words}
               </Link>
-            ) : (
-              // A dialog over this page rather than a page: App.tsx opens it.
-              <button
-                key={m.label}
-                role="menuitem"
-                className="side-menu-item"
-                onClick={() => {
-                  setMenu(null)
-                  if (m.event) window.dispatchEvent(new Event(m.event))
-                }}
-                onBlur={leave}
-              >
-                {words}
-              </button>
             )
           })}
         </div>

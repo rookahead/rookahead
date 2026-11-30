@@ -69,13 +69,15 @@ interface Props {
   settings: Settings
   /** The position is in the session: show it in Analysis. */
   onOpenAnalysis: () => void
+  /** For another page (a bootcamp): the position goes back to it instead, or nothing does. */
+  give?: { label: string; to: (fen: string) => void; cancel: () => void }
 }
 
 /**
- * The board editor (Tools → Board editor): set up any position piece by piece, say who's to move and who can
+ * The board editor (from the analysis board, or a bootcamp's games): set up any position piece by piece, say who's to move and who can
  * still castle, and open it on the analysis board. Its FEN is always there to copy, or to paste one in.
  */
-export function EditorPage({ settings, onOpenAnalysis }: Props) {
+export function EditorPage({ settings, onOpenAnalysis, give }: Props) {
   const { palette } = useBoardPrefs()
   const el = useRef<HTMLDivElement>(null)
   const api = useRef<Api | null>(null)
@@ -162,6 +164,7 @@ export function EditorPage({ settings, onOpenAnalysis }: Props) {
 
   const analyse = () => {
     if (wrong) return
+    if (give) return give.to(fen)
     if (!writePosition(fen)) onOpenAnalysis()
   }
 
@@ -264,8 +267,13 @@ export function EditorPage({ settings, onOpenAnalysis }: Props) {
 
           {wrong && <p className="editor-wrong">{wrong}</p>}
           <button className="btn primary big" disabled={Boolean(wrong)} onClick={analyse}>
-            Analyse this position
+            {give ? give.label : 'Analyse this position'}
           </button>
+          {give && (
+            <button className="btn ghost" onClick={give.cancel}>
+              Cancel
+            </button>
+          )}
         </aside>
       </main>
     </div>

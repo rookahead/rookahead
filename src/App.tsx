@@ -18,13 +18,14 @@ import { listenForReturns, setBarIcons } from './lib/nativeApp'
 import { BoardPrefsContext } from './lib/boardPrefs'
 import { regradeStale } from './lib/regrade'
 import { titleFor } from './lib/pageMeta'
-import { IMPORT_GAME_EVENT, slidesByHand, tabSlide } from './lib/nav'
+import { slidesByHand, tabSlide } from './lib/nav'
 import { navigate, playerName, routeFor, scrollLeftAt, settingsSection, usePathname, useRoute, type Route } from './lib/router'
 import { recentGame } from './lib/session'
 import { useSettings } from './lib/settings'
 import { useStoreVersion } from './lib/syncBus'
 import { AnalysisPage } from './pages/Analysis'
 import { AuthPage } from './pages/Auth'
+import { BootcampPage } from './pages/Bootcamp'
 import { BlogPage } from './pages/Blog'
 import { EditorPage } from './pages/Editor'
 import { HomePage } from './pages/Home'
@@ -109,7 +110,7 @@ export default function App() {
   // /board (Analyze) is the same page, opened on a clean board.
   const onBoard = route === 'analysis' || route === 'board'
   // Reviewing many games waits while a page needs the device for its own engine.
-  const needsEngine = onBoard || route === 'play' || /^\/puzzles\/mistakes/.test(pathname)
+  const needsEngine = onBoard || route === 'play' || route === 'bootcamp' || /^\/puzzles\/mistakes/.test(pathname)
   useEffect(() => holdBatch('page', needsEngine), [needsEngine])
   const [analysisMounted, setAnalysisMounted] = useState(onBoard)
   const [analysisKey, setAnalysisKey] = useState(0)
@@ -117,6 +118,9 @@ export default function App() {
   // Play also stays mounted once visited, so a game keeps going (and the computer keeps moving) elsewhere.
   const [playMounted, setPlayMounted] = useState(route === 'play')
   if (route === 'play' && !playMounted) setPlayMounted(true)
+  // And Bootcamp: its host's page is what keeps it going for everyone.
+  const [bootcampMounted, setBootcampMounted] = useState(route === 'bootcamp')
+  if (route === 'bootcamp' && !bootcampMounted) setBootcampMounted(true)
 
   // Home and My games read your whole history to draw, so they stay mounted too: going back to one just shows it.
   const [homeMounted, setHomeMounted] = useState(route === 'home')
@@ -283,13 +287,8 @@ export default function App() {
 
   // Game review from the sidebar: the game you were just on (its review running, or worked on in the last half
   // hour) opens as you left it. Otherwise Load a game opens here, over this page, and only a game loaded there goes
-  // to the review; dismissed, you stay where you were. Tools → Import a game opens the same dialog.
+  // to the review; dismissed, you stay where you were.
   const [gameReviewLoad, setGameReviewLoad] = useState(false)
-  useEffect(() => {
-    const open = () => setGameReviewLoad(true)
-    window.addEventListener(IMPORT_GAME_EVENT, open)
-    return () => window.removeEventListener(IMPORT_GAME_EVENT, open)
-  }, [])
   const onGameReview = () => {
     if (heldBy('review') || recentGame()) return false
     setGameReviewLoad(true)
@@ -356,6 +355,11 @@ export default function App() {
             {playMounted && (
               <div className="page-host" hidden={appRoute !== 'play'}>
                 <PlayPage active={route === 'play'} settings={settings} updateSettings={updateSettings} onOpenAnalysis={openAnalysis} />
+              </div>
+            )}
+            {bootcampMounted && (
+              <div className="analysis-host" hidden={appRoute !== 'bootcamp'}>
+                <BootcampPage settings={settings} updateSettings={updateSettings} engine={engine} status={status} active={route === 'bootcamp'} />
               </div>
             )}
             {analysisMounted && (

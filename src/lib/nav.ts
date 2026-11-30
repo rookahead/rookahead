@@ -1,6 +1,6 @@
 import type { Route } from './router'
 
-// The app's sections, for the sidebar. `path: null` = no page: its menu (Tools), or not built yet ("Soon"). Your profile opens from the user card at its foot.
+// The app's sections, for the sidebar. `path: null` = no page: its menu (Study), or not built yet ("Soon"). Your profile opens from the user card at its foot.
 export interface NavItem {
   id: 'home' | 'play' | 'puzzles' | 'analysis' | 'board' | 'games' | 'legendary'
   label: string
@@ -11,7 +11,7 @@ export interface NavItem {
   grid?: number
   /** Lines (with a width) and shapes taken out of the icon, where even-odd can't: they cross its edge. */
   cuts?: { d: string; width?: number }[]
-  /** Other pages that light it up (Tools: the board editor too). */
+  /** Other pages that light it up (Study: the board editor too). */
   also?: Route[]
   /** Its own pages, shown beside it when it's pointed at (desktop): straight to one way to play, or one puzzle mode. */
   menu?: NavShortcut[]
@@ -19,9 +19,7 @@ export interface NavItem {
 
 export interface NavShortcut {
   label: string
-  /** Where it goes; or, without one, the event it sends (a dialog that opens over the page). */
-  path?: string
-  event?: string
+  path: string
   /** Its solid icon, as the sidebar's own. */
   solid: Pick<NavItem, 'icon' | 'grid' | 'cuts'>
 }
@@ -38,16 +36,14 @@ const CALENDAR = ph('M208,32H184V24a8,8,0,0,0-16,0v8H88V24a8,8,0,0,0-16,0v8H48A1
 const BOLT = ph('M213.85,125.46l-112,120a8,8,0,0,1-13.69-7l14.66-73.33L45.19,143.49a8,8,0,0,1-3-13l112-120a8,8,0,0,1,13.69,7L153.18,90.9l57.63,21.61a8,8,0,0,1,3,12.95Z')
 const WARNING = ph('M236.8,188.09,149.35,36.22h0a24.76,24.76,0,0,0-42.7,0L19.2,188.09a23.51,23.51,0,0,0,0,23.72A24.35,24.35,0,0,0,40.55,224h174.9a24.35,24.35,0,0,0,21.33-12.19A23.51,23.51,0,0,0,236.8,188.09ZM120,104a8,8,0,0,1,16,0v40a8,8,0,0,1-16,0Zm8,88a12,12,0,1,1,12-12A12,12,0,0,1,128,192Z')
 const SQUARES = ph('M120,56v48a16,16,0,0,1-16,16H56a16,16,0,0,1-16-16V56A16,16,0,0,1,56,40h48A16,16,0,0,1,120,56Zm80-16H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,200,40Zm-96,96H56a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,104,136Zm96,0H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,200,136Z')
-const PENCIL = ph('M227.31,73.37,182.63,28.68a16,16,0,0,0-22.63,0L36.69,152A15.86,15.86,0,0,0,32,163.31V208a16,16,0,0,0,16,16H92.69A15.86,15.86,0,0,0,104,219.31L227.31,96a16,16,0,0,0,0-22.63ZM192,108.68,147.31,64l24-24L216,84.68Z')
-const TRAY_IN = ph('M208,32H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM90.34,114.34a8,8,0,0,1,11.32,0L120,132.69V72a8,8,0,0,1,16,0v60.69l18.34-18.35a8,8,0,0,1,11.32,11.32l-32,32a8,8,0,0,1-11.32,0l-32-32A8,8,0,0,1,90.34,114.34ZM208,208H48V168H76.69L96,187.32A15.89,15.89,0,0,0,107.31,192h41.38A15.86,15.86,0,0,0,160,187.31L179.31,168H208v40Z')
 const TEACHER = ph('M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H53.39a8,8,0,0,0,7.23-4.57,48,48,0,0,1,86.76,0,8,8,0,0,0,7.23,4.57H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40ZM104,168a32,32,0,1,1,32-32A32,32,0,0,1,104,168Zm112,32H159.43a63.93,63.93,0,0,0-13.16-16H192a8,8,0,0,0,8-8V80a8,8,0,0,0-8-8H64a8,8,0,0,0-8,8v96a8,8,0,0,0,6,7.75A63.72,63.72,0,0,0,48.57,200H40V56H216Z')
 /** Cassie: a rook with two eyes, as she looks on Play. */
 export const CASSIE: Pick<NavItem, 'icon'> = {
   icon: 'M5 3H8V5.2H10.5V3H13.5V5.2H16V3H19V21H5ZM7.7 13.4A2 1.5 0 0 0 11.7 13.4A2 1.5 0 0 0 7.7 13.4ZM12.3 13.4A2 1.5 0 0 0 16.3 13.4A2 1.5 0 0 0 12.3 13.4Z',
 }
 
-/** Tools → Import a game: the Load a game dialog, over the page you're on (App.tsx). */
-export const IMPORT_GAME_EVENT = 'rookahead:import-game'
+/** Bootcamp's icon: a tent with a flag on it. */
+export const TENT: Pick<NavItem, 'icon'> = { icon: 'M11.2 1.8H17L15.4 3.6L17 5.4H12.8V7L22.6 21H1.4L11.2 7ZM12 12.2L7.6 18.8H16.4Z' }
 
 /** The Analysis board's icon: a knight in a monocle, studying the position. */
 export const KNIGHT: Pick<NavItem, 'icon' | 'cuts'> = {
@@ -96,19 +92,17 @@ export const NAV_ITEMS: NavItem[] = [
       { label: 'Puzzle themes', path: '/puzzles/themes', solid: SQUARES },
     ],
   },
-  // Tools: a menu of its own, no page (clicking it opens the menu). Lit up on the pages it holds. A wrench whose
-  // head is a rook's battlements: our rook, made into a tool.
+  // Study: a menu of its own, no page (clicking it opens the menu). Lit up on the pages it holds, and the board editor
+  // (opened from them). Our rook in a graduation cap.
   {
     id: 'board',
-    label: 'Tools',
+    label: 'Study',
     path: null,
-    icon: 'M16.67 1.96L22.04 7.33A1.6 1.6 0 0 1 22.04 9.6L18.36 13.27A1.6 1.6 0 0 1 16.1 13.27L14.69 11.86L7.05 19.5A1.8 1.8 0 0 1 4.5 16.95L12.14 9.31L10.73 7.9A1.6 1.6 0 0 1 10.73 5.64L14.4 1.96A1.6 1.6 0 0 1 16.67 1.96Z',
-    cuts: [{ d: 'M18.65 1.68L19.92 2.95L16.95 5.92L15.68 4.65Z' }, { d: 'M21.05 4.08L22.32 5.35L19.35 8.32L18.08 7.05Z' }],
-    also: ['editor'],
+    icon: 'M12 1.6L23 6.2L12 10.8L1 6.2ZM20.2 8.4L21.8 7.7V13.4H20.2ZM6.4 9.7L12 12.1L17.6 9.7V13.6H15.4C15.4 16.2 16.3 17.6 18.6 18.6V22H5.4V18.6C7.7 17.6 8.6 16.2 8.6 13.6H6.4Z',
+    also: ['bootcamp', 'editor'],
     menu: [
       { label: 'Analysis board', path: '/board', solid: KNIGHT },
-      { label: 'Board editor', path: '/editor', solid: PENCIL },
-      { label: 'Import a game', event: IMPORT_GAME_EVENT, solid: TRAY_IN },
+      { label: 'Bootcamp', path: '/bootcamp', solid: TENT },
     ],
   },
   // Rookahead's main thing, one click from any page. The coach's speech bubble, a verdict's star cut out of it.

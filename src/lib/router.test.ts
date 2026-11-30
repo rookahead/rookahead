@@ -1,5 +1,13 @@
 import { describe, expect, it, vi } from 'vitest'
-import { afterSignIn, navigate, onReselect, playView, puzzleTab, puzzleTheme, routeFor, settingsSection } from './router'
+import { afterSignIn, bootcampCode, navigate, onReselect, playView, puzzleTab, puzzleTheme, routeFor, settingsSection } from './router'
+
+describe('bootcampCode', () => {
+  it('is the code in an invite, when it’s a whole one', () => {
+    expect(bootcampCode('/bootcamp/abcdefgh234567ab')).toBe('abcdefgh234567ab')
+    expect(bootcampCode('/bootcamp/abcdefgh234567ab/')).toBe('abcdefgh234567ab')
+    for (const p of ['/bootcamp', '/bootcamp/', '/bootcamp/short', '/bootcamp/ABCDEFGH234567AB', '/bootcamp/abcdefgh234567abc', '/board']) expect(bootcampCode(p)).toBeNull()
+  })
+})
 
 describe('routeFor', () => {
   it('maps paths to pages', () => {
@@ -19,6 +27,9 @@ describe('routeFor', () => {
     expect(routeFor('/legendary')).toBe('legendary')
     expect(routeFor('/legendary/')).toBe('legendary')
     expect(routeFor('/board')).toBe('board')
+    expect(routeFor('/bootcamp')).toBe('bootcamp')
+    expect(routeFor('/bootcamp/abcdefgh234567ab')).toBe('bootcamp')
+    expect(routeFor('/bootcamp/a/b')).toBe('home')
     expect(routeFor('/puzzles')).toBe('puzzles')
     expect(routeFor('/puzzles/daily')).toBe('puzzles')
     expect(routeFor('/puzzles/mistakes/')).toBe('puzzles')

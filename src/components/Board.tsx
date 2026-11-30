@@ -119,6 +119,9 @@ interface Props {
   legendary?: boolean
   /** This move solved the puzzle: its piece rocks, or on mate the king falls and the squares it can't reach go red. */
   finish?: boolean
+  /** Arrows and circles drawn by hand, kept by the page (Bootcamp shares them); without `onDraw` nobody can draw here. */
+  drawn?: DrawShape[]
+  onDraw?: (shapes: DrawShape[]) => void
 }
 
 /** Positions arriving closer together than this are someone tapping through the moves. */
@@ -260,7 +263,7 @@ function gainSide([from, to]: [Square, Square], orientation: Color) {
   return `${over ? 'over' : 'under'} ${at.left === 0 ? 'edge-left' : at.left === 87.5 ? 'edge-right' : ''}`
 }
 
-export function Board({ fen, orientation, lastMove, shapes, theme, coordinates, onMove, annotation, viewOnly = false, locked = false, premove, autoQueen = false, wrong = false, gain, gainWords, onGain, ends, verdict, legendary = false, finish = false }: Props) {
+export function Board({ fen, orientation, lastMove, shapes, theme, coordinates, onMove, annotation, viewOnly = false, locked = false, premove, autoQueen = false, wrong = false, gain, gainWords, onGain, ends, verdict, legendary = false, finish = false, drawn, onDraw }: Props) {
   const el = useRef<HTMLDivElement>(null)
   const root = useRef<HTMLDivElement>(null)
   const api = useRef<Api | null>(null)
@@ -411,9 +414,17 @@ export function Board({ fen, orientation, lastMove, shapes, theme, coordinates, 
     setBadgeShown((b) => (b?.key === badgeKey ? b : { key: badgeKey, timing }))
   }, [fen, badgeKey, celebrate])
 
+  // Drawn by hand and kept by the page: every update below would clear them, so it carries them.
+  const drawnKey = drawn && JSON.stringify(drawn)
+  const drawnNow = useRef(drawnKey)
+  useLayoutEffect(() => {
+    drawnNow.current = drawnKey
+  })
+
   // Before paint (as is the mount above), so a new board's first frame already shows its position.
   useLayoutEffect(() => {
     api.current?.set({
+      ...(drawnNow.current !== undefined && { drawable: { shapes: JSON.parse(drawnNow.current) as DrawShape[] } }),
       fen,
       viewOnly,
       orientation,
@@ -485,6 +496,17 @@ export function Board({ fen, orientation, lastMove, shapes, theme, coordinates, 
   useEffect(() => {
     api.current?.setAutoShapes(JSON.parse(shapesKey))
   }, [shapesKey])
+
+  const onDrawRef = useRef(onDraw)
+  useEffect(() => {
+    onDrawRef.current = onDraw
+  })
+  const canDraw = Boolean(onDraw)
+  useEffect(() => {
+    if (drawnKey === undefined) return
+    api.current?.set({ drawable: { enabled: canDraw, onChange: (shapes) => onDrawRef.current?.(shapes) } })
+    api.current?.setShapes(JSON.parse(drawnKey))
+  }, [drawnKey, canDraw])
 
   // A new board or colour theme can change the arrows' colour: redrawn in the new one.
   useEffect(() => {

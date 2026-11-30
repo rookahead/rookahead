@@ -1294,18 +1294,6 @@ svg {
   font-weight: 600;
 }
 
-/* Import a game opens a dialog, so it's a button: dressed like the links. */
-button.side-menu-item {
-  width: 100%;
-  border: 0;
-  background: none;
-  font-family: var(--font-ui);
-  font-size: 16px;
-  font-weight: 600;
-  text-align: left;
-  cursor: pointer;
-}
-
 .side-menu-item:hover,
 .side-menu-item:focus-visible {
   background: var(--surface-3);
@@ -5197,6 +5185,475 @@ button.explain-row {
   padding: 14px;
   border-top: 0;
   background: linear-gradient(180deg, transparent, var(--surface) 18px);
+}
+
+/* ═══════════════ Bootcamp (pages/Bootcamp.tsx) ═══════════════
+   The analysis page's layout, with everyone's seats in a card over the rest. */
+.bc-room:not([hidden]) {
+  display: contents;
+}
+
+.bc-note {
+  margin: 48px auto;
+  padding: 0 24px;
+  max-width: 340px;
+  text-align: center;
+  color: var(--text-2);
+  font: 500 16px/1.45 var(--font-ui);
+}
+
+/* No engine, no eval bar; its room stays, so the board doesn't move. */
+.bc-no-eval > .eval-bar {
+  visibility: hidden;
+}
+
+.bc-title {
+  margin: 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 700 18px/1.3 var(--font-ui);
+}
+
+.an-card.bc-seats {
+  position: relative;
+  z-index: 5;
+  flex-shrink: 0;
+  overflow: visible;
+  padding: 14px 12px 12px;
+}
+
+.bc-row {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+}
+
+.bc-seat {
+  min-width: 0;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 7px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: 600 12.5px/1.25 var(--font-ui);
+}
+
+.bc-seat > span:last-child:not(.bc-face) {
+  max-width: 100%;
+  min-height: 1.25em;
+  padding: 0 1px;
+  box-sizing: border-box;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bc-face {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--surface-4);
+  color: var(--text);
+  font: italic 800 17px/1 var(--font-display);
+}
+
+.bc-face.empty {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px var(--border-strong);
+}
+
+button.bc-seat:hover .bc-face,
+.bc-seat.open .bc-face {
+  background: color-mix(in srgb, var(--text) 26%, var(--card));
+}
+
+/* Whoever has the board. */
+.bc-seat.mover {
+  color: var(--text);
+}
+
+.bc-seat.mover .bc-face {
+  box-shadow:
+    0 0 0 2.5px var(--card),
+    0 0 0 5px var(--brand);
+}
+
+.bc-seat.invite {
+  color: var(--link);
+}
+
+.bc-seat.invite .bc-face,
+button.bc-seat.invite:hover .bc-face {
+  background: var(--brand);
+  color: var(--brand-ink);
+}
+
+.bc-seat.invite svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.8;
+  stroke-linecap: round;
+}
+
+.bc-now {
+  min-height: 32px;
+  margin: 11px 4px 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-2);
+  font: 500 14.5px/1.3 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+}
+
+.bc-now > span {
+  min-width: 0;
+}
+
+.bc-now b {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.bc-now button {
+  flex: none;
+  height: 32px;
+  margin-left: auto;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--surface-4);
+  color: var(--text);
+  font: 650 13.5px/1 var(--font-ui);
+}
+
+.bc-now button:hover {
+  background: color-mix(in srgb, var(--text) 20%, var(--card));
+}
+
+/* Under its seat, kept inside the card. */
+.bc-menu {
+  position: absolute;
+  z-index: 30;
+  top: 84px;
+  left: min(calc(12px + var(--seat) * (100% - 24px) / 8), calc(100% - 232px));
+  width: 220px;
+  box-sizing: border-box;
+  padding: 6px;
+  display: grid;
+  gap: 2px;
+  border-radius: 12px;
+  background: var(--surface-4);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.4);
+}
+
+.bc-menu button {
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--text);
+  text-align: left;
+  font: 600 14.5px/1.25 var(--font-ui);
+  overflow-wrap: anywhere;
+}
+
+.bc-menu button:hover {
+  background: color-mix(in srgb, var(--text) 10%, transparent);
+}
+
+.bc-menu .out {
+  color: var(--danger);
+}
+
+/* A guest's own engine: only its switch, until it's on. */
+.bc-engine {
+  flex-shrink: 0;
+  padding: 12px 12px 10px;
+}
+
+/* As tall with its lines in as while they load. */
+.bc-engine.on .engine-lines {
+  min-height: calc(var(--engine-rows) * 32px);
+}
+
+.bc-engine > p {
+  margin: 6px 2px 0;
+  color: var(--muted);
+  font: 500 13.5px/1.4 var(--font-ui);
+}
+
+.bc-engine:not(.on) .engine-lines,
+.bc-engine:not(.on) .engine-empty,
+.bc-engine:not(.on) .depth {
+  display: none;
+}
+
+/* Games */
+.bc-games {
+  position: relative;
+  flex: 1;
+}
+
+.bc-list {
+  padding: 8px 14px 4px 8px;
+  display: grid;
+  gap: 2px;
+}
+
+.bc-game {
+  min-height: 57px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-right: 12px;
+  border-radius: 10px;
+}
+
+.bc-game:hover {
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+}
+
+.bc-game.on {
+  background: color-mix(in srgb, var(--text) 9%, transparent);
+}
+
+.bc-pick,
+.bc-naming {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  padding: 9px 0 9px 10px;
+}
+
+.bc-pick {
+  border: 0;
+  background: none;
+  color: var(--text);
+  text-align: left;
+}
+
+.bc-pick:disabled {
+  cursor: default;
+}
+
+.bc-pick > span:last-child {
+  min-width: 0;
+}
+
+.bc-pick b,
+.bc-pick small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bc-pick b {
+  font: 650 15px/1.3 var(--font-ui);
+}
+
+.bc-pick small {
+  color: var(--muted);
+  font: 500 13px/1.35 var(--font-ui);
+}
+
+.bc-n {
+  flex: none;
+  width: 22px;
+  text-align: center;
+  color: var(--muted);
+  font: italic 800 17px/1 var(--font-display);
+}
+
+.bc-live {
+  flex: none;
+  color: var(--link);
+  font: 650 13px/1 var(--font-ui);
+}
+
+/* On the row under the pointer (or the keyboard), in place of "On the board". */
+.bc-acts {
+  display: none;
+  gap: 12px;
+}
+
+.bc-acts button {
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: 600 13px/1 var(--font-ui);
+}
+
+.bc-acts button:hover {
+  color: var(--text);
+}
+
+.bc-game:hover .bc-acts,
+.bc-game:focus-within .bc-acts {
+  display: flex;
+}
+
+.bc-game:hover:has(.bc-acts) .bc-live,
+.bc-game:focus-within:has(.bc-acts) .bc-live {
+  display: none;
+}
+
+.bc-add {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding: 10px 12px 12px;
+}
+
+.bc-add button {
+  height: 64px;
+  padding: 0 4px;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 7px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--surface-4);
+  color: var(--text);
+  font: 600 13.5px/1 var(--font-ui);
+}
+
+.bc-add button:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--text) 20%, var(--card));
+}
+
+.bc-add button:disabled {
+  opacity: 0.4;
+}
+
+.bc-add svg {
+  width: 19px;
+  height: 19px;
+}
+
+/* Before and after */
+.bc-front {
+  padding: 16px;
+  gap: 14px;
+  overflow-y: auto;
+  color: var(--text-2);
+  font: 500 15px/1.45 var(--font-ui);
+}
+
+.bc-front > p {
+  margin: 0;
+}
+
+.bc-front strong {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.bc-front .play-field {
+  margin: 0;
+  color: var(--text);
+}
+
+.bc-front .input {
+  box-sizing: border-box;
+}
+
+.bc-steps {
+  margin: 2px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 12px;
+}
+
+.bc-steps li {
+  display: grid;
+  grid-template-columns: 22px 1fr;
+  gap: 11px;
+}
+
+.bc-steps svg {
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  color: var(--text);
+}
+
+.bc-steps svg .icon-solid {
+  fill: currentColor;
+  stroke: none;
+}
+
+.bc-invite p {
+  margin: 0;
+  padding: 0 20px 14px;
+  color: var(--text-2);
+  font: 500 15px/1.45 var(--font-ui);
+}
+
+.bc-link {
+  display: flex;
+  gap: 8px;
+  padding: 0 20px 4px;
+}
+
+.bc-invite .confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.bc-link .input {
+  flex: 1;
+  min-width: 0;
+}
+
+.bc-link .input,
+.bc-link .input:focus {
+  border-color: var(--brand);
+}
+
+.bc-link .input::selection {
+  background: var(--brand);
+  color: var(--brand-ink);
+}
+
+.bc-blue {
+  background: var(--brand);
+  color: var(--brand-ink);
+}
+
+.bc-blue:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.bc-login {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--link);
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.bc-login:hover {
+  text-decoration: underline;
 }
 
 /* ═══════════════ Classification icon ═══════════════ */

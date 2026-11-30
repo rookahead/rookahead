@@ -4,7 +4,7 @@ import { flushSync } from 'react-dom'
 import { startViewTransition } from '../hooks/useSettled'
 import { slidesByHand, tabSlide } from './nav'
 
-export type Route = 'home' | 'analysis' | 'board' | 'editor' | 'games' | 'legendary' | 'play' | 'puzzles' | 'settings' | 'you' | 'blog' | 'auth' | 'player'
+export type Route = 'home' | 'analysis' | 'board' | 'bootcamp' | 'editor' | 'games' | 'legendary' | 'play' | 'puzzles' | 'settings' | 'you' | 'blog' | 'auth' | 'player'
 export type PuzzleTab = 'rated' | 'sprint' | 'daily' | 'mistakes' | 'themes'
 export type SettingsSection = 'profile' | 'linked' | 'board' | 'appearance' | 'account'
 
@@ -19,6 +19,7 @@ export function routeFor(pathname: string): Route {
   // Someone's public profile: rookahead.com/@name.
   if (playerName(pathname)) return 'player'
   if (/^\/board\/?$/.test(pathname)) return 'board'
+  if (/^\/bootcamp(\/[a-z2-7]+)?\/?$/.test(pathname)) return 'bootcamp'
   if (/^\/editor\/?$/.test(pathname)) return 'editor'
   if (/^\/puzzles(\/(rated|sprint|daily|mistakes|themes(\/[A-Za-z0-9]+)?))?\/?$/.test(pathname)) return 'puzzles'
   if (/^\/you\/?$/.test(pathname)) return 'you'
@@ -35,6 +36,9 @@ export function playerName(pathname: string): string | null {
   const m = /^\/(?:@|%40)([A-Za-z0-9][A-Za-z0-9_-]{2,19})\/?$/.exec(pathname)
   return m ? m[1] : null
 }
+
+/** The code in a bootcamp's address (/bootcamp/<code>), or null. */
+export const bootcampCode = (pathname: string): string | null => /^\/bootcamp\/([a-z2-7]{16})\/?$/.exec(pathname)?.[1] ?? null
 
 export type PlayView = 'hub' | 'online' | 'computer' | 'friend'
 

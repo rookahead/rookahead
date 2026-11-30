@@ -42,6 +42,10 @@ export const PAGE_META: Record<string, PageMeta> = {
     title: 'Chess board editor · Rookahead',
     description: 'Set up any chess position: drag pieces on and off the board, choose who is to move and castling, copy the FEN, then analyse it free with Stockfish 19.',
   },
+  '/bootcamp': {
+    title: 'Bootcamp: study chess together · Rookahead',
+    description: 'One live chess board for up to 8 people: a coach and students, or friends. Share a link and pass the board to anyone. Free, with no account to join.',
+  },
   '/board': {
     title: 'Chess analysis board · Rookahead',
     description: 'A free chess analysis board with Stockfish 19 in your browser. Set up any position, paste a PGN or FEN, and explore lines with the engine.',
@@ -56,6 +60,7 @@ export function titleFor(pathname: string): string {
   if (/^\/play\//.test(path)) return PAGE_META['/play'].title
   if (/^\/settings/.test(path)) return 'Settings · Rookahead'
   if (/^\/(analysis|r)$/.test(path)) return 'Game review · Rookahead'
+  if (/^\/bootcamp\//.test(path)) return 'Bootcamp · Rookahead'
   if (path === '/you') return 'You · Rookahead'
   if (/^\/profile(\/(games|stats|friends))?$/.test(path)) return 'Profile · Rookahead'
   const player = /^\/(?:@|%40)([A-Za-z0-9_-]+)$/.exec(path)

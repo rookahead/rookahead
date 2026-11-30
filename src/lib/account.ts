@@ -168,6 +168,8 @@ export function client(): Promise<SupabaseClient> {
   clientPromise ??= import('@supabase/supabase-js').then(({ createClient }) => {
     const c = createClient(SUPABASE_URL!, SUPABASE_KEY!, {
       auth: { flowType: 'pkce', storageKey: AUTH_KEY, detectSessionInUrl: true, persistSession: true, autoRefreshToken: true },
+      // Bootcamp: its heartbeat runs in a worker, as browsers slow a background tab's timers until it's cut off.
+      realtime: { worker: true },
     })
     // Supabase asks that nothing awaits inside this callback, so the work runs just after it.
     c.auth.onAuthStateChange((_event, session) => {
@@ -175,6 +177,8 @@ export function client(): Promise<SupabaseClient> {
     })
     return c
   })
+  // Couldn't be fetched (offline, say): the next one to ask tries again.
+  clientPromise.catch(() => (clientPromise = null))
   return clientPromise
 }
 
