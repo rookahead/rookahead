@@ -1,18 +1,18 @@
 ---
 title: Privacy
 description: What Rookahead does and doesn't collect: optional accounts, games analysed on your device, cookieless analytics.
-updated: 2026-11-09
+updated: 2026-11-30
 ---
 
 <div class="note">
 
-**In short:** You can use all of Rookahead without an account. If you make one, we keep your email, your name and your progress so it follows you to other devices, plus a simple log of when you use the app. Games are analysed on your own device. Visits are counted without cookies.
+**In short:** You can use almost all of Rookahead without an account: only friends, public profiles and starting a bootcamp need one. If you make one, we keep your email, your name and your progress so it follows you to other devices, plus a simple log of when you use the app. Games are analysed on your own device. Visits are counted without cookies.
 
 </div>
 
 ## Accounts are optional
 
-Everything works without signing up, and then we have no personal information about you at all. If you do sign up, your account holds:
+Reviews, puzzles, the analysis board and playing all work without signing up, and so does joining a bootcamp. Then we keep no personal information about you at all. Friends, public profiles and starting a bootcamp need an account. If you do sign up, your account holds:
 
 - your email address and your username, used only for your account (we never send newsletters or share them);
 - if you sign in with Google, the name and profile picture link Google gives us;
@@ -31,9 +31,13 @@ Anyone can report a public profile's name or photo. A report holds the username,
 
 With an account you can add friends by their Rookahead username; you're friends once they accept, and either of you can remove it at any time. Friends see each other's username, photo, Lichess username (if you've connected Lichess) and when you last opened Rookahead. Games you send a friend, with your note, are stored for the two of you and deleted when either of you removes them or deletes their account. Nobody else can see your friends or the games you send.
 
+## Bootcamps
+
+A bootcamp is a live board shared by up to 8 people. While it's on, the name each person types, who has the board, and the positions, moves and drawings on it are sent through Supabase to everyone there. We don't save any of it, and the people there don't see your email or account, only the name you type. Anyone with the link can follow while it's on, so share it only with people you want there. Each person's engine runs on their own device, and nobody else sees it. Your browser remembers the name you typed, and keeps the bootcamp in that tab so a refresh brings you back.
+
 ## Your games are analysed on your device
 
-The chess engine runs in your browser. Games you load or play are analysed on your computer or phone. Without an account nothing is logged, and your settings, progress and the game you're working on are saved only in your browser's storage, so they survive a refresh; clearing your browser's site data removes them. With an account, the progress listed above is also copied to your account.
+The chess engine runs in your browser. Games you load or play are analysed on your computer or phone. Without an account nothing is logged, and your settings, progress and the games you're working on are saved only in your browser's storage, so they survive a refresh; clearing your browser's site data removes them. With an account, the progress listed above is also copied to your account.
 
 ## Importing from Chess.com and Lichess
 
