@@ -1,37 +1,47 @@
-import { useState } from 'react'
-import { PencilIcon, SolidIcon } from '../../components/NavIcons'
+import { useEffect, useRef, useState } from 'react'
+import { PlusIcon } from '../../components/NavIcons'
 import { ScrollArea } from '../../components/ScrollArea'
-import { mainline, turnAt } from '../../lib/tree'
-import type { LessonGame } from './useHost'
+import { turnAt } from '../../lib/tree'
 
 const NAME_MAX = 60
 
+export interface ListedGame<Id> {
+  id: Id
+  name: string
+  start: string
+  /** The main line's length in half-moves. */
+  plies: number
+}
+
 /** "44 moves", or "Position, White to move" for one with none yet. */
-function about({ tree }: LessonGame): string {
-  const line = mainline(tree)
-  const plies = line.length - 1
-  if (!plies) return `Position, ${turnAt(line[0].fen) === 'white' ? 'White' : 'Black'} to move`
+function about({ plies, start }: ListedGame<unknown>): string {
+  if (!plies) return `Position, ${turnAt(start) === 'white' ? 'White' : 'Black'} to move`
   const moves = Math.ceil(plies / 2)
   return moves === 1 ? '1 move' : `${moves} moves`
 }
 
-interface Props {
-  games: LessonGame[]
-  current: number
-  /** Someone else has the board: they can be looked through, not changed. */
-  locked: boolean
-  onOpen: (id: number) => void
-  onRename: (id: number, name: string) => void
-  onRemove: (id: number) => void
-  onLoad: () => void
-  onSetUp: () => void
-  onNew: () => void
+interface Props<Id> {
+  games: ListedGame<Id>[]
+  current: Id | null
+  /** Scrolled to as the list opens: one just added, say. Otherwise the one on the board is. */
+  reveal?: Id | null
+  /** Someone else has the board: the one on it has to stay there. */
+  locked?: boolean
+  onOpen: (id: Id) => void
+  onRename: (id: Id, name: string) => void
+  onRemove: (id: Id) => void
+  onAdd: () => void
 }
 
-/** The games and positions lined up for the bootcamp: a click puts one on everyone's board, as it was left. */
-export function Games({ games, current, locked, onOpen, onRename, onRemove, onLoad, onSetUp, onNew }: Props) {
-  const [naming, setNaming] = useState<number | null>(null)
-  const done = (id: number, raw: string) => {
+/** The games lined up (for a bootcamp, or on the Analysis board): a click puts one on the board, as it was left. */
+export function GamesList<Id extends string | number>({ games, current, reveal, locked = false, onOpen, onRename, onRemove, onAdd }: Props<Id>) {
+  const [naming, setNaming] = useState<Id | null>(null)
+  const list = useRef<HTMLDivElement>(null)
+  const [first] = useState(() => games.findIndex((g) => g.id === (reveal ?? current)))
+  useEffect(() => {
+    list.current?.children[first]?.scrollIntoView({ block: 'nearest' })
+  }, [first])
+  const done = (id: Id, raw: string) => {
     const name = raw.trim().slice(0, NAME_MAX)
     if (name) onRename(id, name)
     setNaming(null)
@@ -39,7 +49,7 @@ export function Games({ games, current, locked, onOpen, onRename, onRemove, onLo
   return (
     <section className="an-card bc-games" aria-label="Games">
       <ScrollArea label="Games">
-        <div className="bc-list">
+        <div ref={list} className="bc-list">
           {games.map((g, i) => (
             <div key={g.id} className={`bc-game ${g.id === current ? 'on' : ''}`}>
               {naming === g.id ? (
@@ -73,12 +83,10 @@ export function Games({ games, current, locked, onOpen, onRename, onRemove, onLo
                     </span>
                   </button>
                   {g.id === current && <span className="bc-live">On the board</span>}
-                  {!locked && (
-                    <span className="bc-acts">
-                      <button onClick={() => setNaming(g.id)}>Rename</button>
-                      {games.length > 1 && <button onClick={() => onRemove(g.id)}>Remove</button>}
-                    </span>
-                  )}
+                  <span className="bc-acts">
+                    <button onClick={() => setNaming(g.id)}>Rename</button>
+                    {games.length > 1 && !(locked && g.id === current) && <button onClick={() => onRemove(g.id)}>Remove</button>}
+                  </span>
                 </>
               )}
             </div>
@@ -86,17 +94,9 @@ export function Games({ games, current, locked, onOpen, onRename, onRemove, onLo
         </div>
       </ScrollArea>
       <div className="bc-add">
-        <button disabled={locked} onClick={onLoad}>
-          <SolidIcon name="load" />
-          Load game
-        </button>
-        <button disabled={locked} onClick={onSetUp}>
-          <PencilIcon />
-          Set up position
-        </button>
-        <button disabled={locked} onClick={onNew}>
-          <SolidIcon name="newBoard" />
-          New board
+        <button onClick={onAdd}>
+          <PlusIcon />
+          Add game
         </button>
       </div>
     </section>

@@ -5213,7 +5213,15 @@ button.explain-row {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font: 700 18px/1.3 var(--font-ui);
+  padding: 0 2px;
+  font: 700 17px/1.4 var(--font-ui);
+  letter-spacing: normal;
+}
+
+@media (min-width: 1400px) {
+  .bc-title {
+    font-size: 18px;
+  }
 }
 
 .an-card.bc-seats {
@@ -5514,37 +5522,31 @@ button.bc-seat.invite:hover .bc-face {
 
 .bc-add {
   flex: none;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
   padding: 10px 12px 12px;
 }
 
 .bc-add button {
-  height: 64px;
-  padding: 0 4px;
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: 7px;
+  width: 100%;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   border: 0;
   border-radius: 10px;
   background: var(--surface-4);
   color: var(--text);
-  font: 600 13.5px/1 var(--font-ui);
+  font: 600 15px/1 var(--font-ui);
 }
 
-.bc-add button:hover:not(:disabled) {
+.bc-add button:hover {
   background: color-mix(in srgb, var(--text) 20%, var(--card));
 }
 
-.bc-add button:disabled {
-  opacity: 0.4;
-}
-
 .bc-add svg {
-  width: 19px;
-  height: 19px;
+  width: 18px;
+  height: 18px;
+  stroke-width: 2.4;
 }
 
 /* Before and after */
@@ -5554,6 +5556,13 @@ button.bc-seat.invite:hover .bc-face {
   overflow-y: auto;
   color: var(--text-2);
   font: 500 15px/1.45 var(--font-ui);
+}
+
+.bc-front > h1 {
+  margin: 0 0 -4px;
+  color: var(--text);
+  font: 600 26px/1.15 var(--font-display);
+  letter-spacing: -0.02em;
 }
 
 .bc-front > p {
@@ -5608,19 +5617,15 @@ button.bc-seat.invite:hover .bc-face {
 }
 
 .bc-link {
-  display: flex;
-  gap: 8px;
-  padding: 0 20px 4px;
-}
-
-.bc-invite .confirm-actions {
-  display: flex;
-  justify-content: flex-end;
+  position: relative;
+  margin: 0 20px 20px;
 }
 
 .bc-link .input {
-  flex: 1;
-  min-width: 0;
+  width: 100%;
+  height: 52px;
+  padding: 0 122px 0 18px;
+  border-radius: 999px;
 }
 
 .bc-link .input,
@@ -5633,12 +5638,21 @@ button.bc-seat.invite:hover .bc-face {
   color: var(--brand-ink);
 }
 
-.bc-blue {
+.bc-link button {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  min-width: 78px;
+  height: 40px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
   background: var(--brand);
   color: var(--brand-ink);
+  font: 700 15px/1 var(--font-ui);
 }
 
-.bc-blue:hover:not(:disabled) {
+.bc-link button:hover {
   filter: brightness(1.08);
 }
 
@@ -5654,6 +5668,444 @@ button.bc-seat.invite:hover .bc-face {
 
 .bc-login:hover {
   text-decoration: underline;
+}
+
+/* ═══════════════ Adding games (pages/addGame) ═══════════════ */
+.ag-fill,
+.ag-moves {
+  flex: 1;
+}
+
+.ag-sites {
+  flex: none;
+}
+
+/* In a short window it scrolls, rather than losing its foot. */
+.ag-pad {
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--surface-4) transparent;
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  padding: 16px;
+}
+
+.ag-list {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  padding: 8px;
+}
+
+.ag-fill > .ag-pad + .scroll-area > .ag-list {
+  padding-top: 0;
+}
+
+.ag-item {
+  min-width: 0;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 12px 0 14px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--text);
+  font: 600 16px/1 var(--font-ui);
+  text-align: left;
+}
+
+.ag-item:hover,
+.ag-item:focus-visible {
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+}
+
+.ag-item > svg:first-child {
+  width: 22px;
+  height: 22px;
+  fill: currentColor;
+  stroke: none;
+}
+
+.ag-item > svg:last-child {
+  width: 18px;
+  height: 18px;
+  margin-left: auto;
+  color: var(--muted);
+}
+
+.ag-label {
+  display: block;
+  margin: 0 0 8px;
+  color: var(--text);
+  font: 600 14.5px/1.2 var(--font-ui);
+}
+
+.ag-note {
+  margin: 0;
+  color: var(--muted);
+  font: 500 14px/1.45 var(--font-ui);
+}
+
+.ag-under {
+  flex: none;
+  padding: 2px 4px;
+}
+
+.ag-says {
+  padding: 16px;
+}
+
+.ag-list > .ag-note {
+  padding: 10px 14px;
+}
+
+.ag-pad .input {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.ag-pad .segmented {
+  gap: 4px;
+  padding: 4px;
+  border: 0;
+  border-radius: 10px;
+}
+
+.ag-pad .segmented button {
+  height: 32px;
+  padding: 0 6px;
+  border-radius: 7px;
+  font: 600 14px/1 var(--font-ui);
+}
+
+/* As tall with words in it as with a field. */
+.ag-row-in {
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+
+.ag-row-in .input {
+  flex: 1;
+  min-width: 0;
+}
+
+.ag-find {
+  flex: none;
+  height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--surface-4);
+  color: var(--text);
+  font: 600 14.5px/1 var(--font-ui);
+}
+
+.ag-find:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--text) 20%, var(--card));
+}
+
+.ag-find:disabled {
+  opacity: 0.5;
+}
+
+.ag-list .game-row {
+  grid-template-columns: 30px minmax(0, 1fr) auto;
+}
+
+.ag-list .game-row:disabled {
+  background: none;
+  cursor: default;
+}
+
+.ag-added {
+  color: var(--link);
+  font: 600 14px/1 var(--font-ui);
+}
+
+.ag-text {
+  height: 190px;
+  padding: 10px 12px;
+  resize: none;
+  font: 500 12.5px/1.5 var(--font-mono);
+}
+
+.ag-moves {
+  padding-top: 8px;
+}
+
+/* Add, which becomes how many are in, Add another and Done. */
+.ag-adds {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.ag-adds > .ag-count {
+  margin-right: auto;
+  padding-left: 4px;
+  color: var(--text);
+  font: 650 15px/1.2 var(--font-ui);
+  white-space: nowrap;
+}
+
+.ag-adds .rv-go {
+  flex: none;
+  height: 52px;
+}
+
+.ag-adds > .rv-go {
+  transition:
+    width 0.3s cubic-bezier(0.3, 0.8, 0.2, 1),
+    scale 0.12s ease-out;
+}
+
+.ag-adds.done > .rv-go {
+  width: 104px;
+}
+
+.ag-again {
+  flex: none;
+  width: 0;
+  margin-right: 0;
+  display: flex;
+  justify-content: flex-end;
+  opacity: 0;
+  visibility: hidden;
+  scale: 0.8;
+  transform-origin: right;
+  transition:
+    width 0.3s cubic-bezier(0.3, 0.8, 0.2, 1),
+    margin 0.3s cubic-bezier(0.3, 0.8, 0.2, 1),
+    scale 0.3s cubic-bezier(0.3, 0.8, 0.2, 1),
+    opacity 0.2s,
+    visibility 0s 0.3s;
+}
+
+.ag-again .rv-go.quiet {
+  width: 132px;
+}
+
+.ag-adds.done > .ag-again {
+  width: 132px;
+  margin-right: 8px;
+  opacity: 1;
+  visibility: visible;
+  scale: 1;
+  transition-delay: 0s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ag-adds > .rv-go,
+  .ag-again {
+    transition: none;
+  }
+}
+
+/* Setting a position up: the pieces in two rows, each with a tool at its end. */
+.su-pieces {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+}
+
+.su-pieces button {
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  padding: 5px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--surface-3);
+  color: var(--text);
+}
+
+.su-pieces button:hover {
+  background: var(--surface-4);
+}
+
+/* Mid-grey, so both colours of piece stand out on it. */
+.su-pieces .su-piece {
+  background: color-mix(in srgb, var(--text) 42%, var(--card));
+  cursor: grab;
+  touch-action: none;
+}
+
+.su-pieces .su-piece:hover {
+  background: color-mix(in srgb, var(--text) 52%, var(--card));
+}
+
+:root[data-theme='light'] .su-pieces .su-piece {
+  background: color-mix(in srgb, var(--text) 22%, var(--card));
+}
+
+.su-pieces button[aria-pressed='true'] {
+  box-shadow: 0 0 0 3px var(--brand);
+}
+
+.su-pieces button > svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.su-two {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+}
+
+/* A phone's: room for all four. */
+@media (max-width: 480px) {
+  .su-two {
+    grid-template-columns: minmax(0, 1fr) 176px;
+    gap: 12px;
+  }
+}
+
+.su-castles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 12px;
+  font: 500 14px/1.15 var(--font-ui);
+}
+
+.su-castles label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.su-castles label.off {
+  color: var(--muted);
+}
+
+.su-castles input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--brand);
+}
+
+.su-select {
+  width: 100%;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--text);
+  font: 500 14px/1.3 var(--font-ui);
+  text-align: left;
+}
+
+.su-select:disabled {
+  color: var(--muted);
+  opacity: 1;
+}
+
+.su-select span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.su-select svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--muted);
+}
+
+.su-copy {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 10px;
+  background: var(--surface-4);
+  color: var(--text);
+}
+
+.su-copy:hover {
+  background: color-mix(in srgb, var(--text) 20%, var(--card));
+}
+
+.su-copy svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.su-words {
+  display: flex;
+  gap: 18px;
+}
+
+.su-words button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--link);
+  font: 600 14px/1.2 var(--font-ui);
+}
+
+.su-words button:hover {
+  text-decoration: underline;
+}
+
+.su-wrong {
+  min-height: 1.35em;
+  margin: -6px 0 -4px;
+  color: var(--warn);
+  font: 500 14px/1.35 var(--font-ui);
+}
+
+.su-opening {
+  height: 44px;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.su-opening span:first-child {
+  flex: none;
+  width: 34px;
+  color: var(--muted);
+  font: 500 13px/1 var(--font-mono);
+}
+
+.su-opening span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 1.3;
+}
+
+.su-none {
+  padding: 0 16px 16px;
 }
 
 /* ═══════════════ Classification icon ═══════════════ */
@@ -20706,7 +21158,7 @@ a.blog-card:not(.latest) .blog-card-desc {
   }
 }
 
-/* ═══════════════ Board editor (Tools → Board editor) ═══════════════
+/* ═══════════════ Board editor (/editor) ═══════════════
    The board, and beside it a panel: spare pieces, who's to move, castling, the FEN, and the way to analyse it. */
 .editor-layout {
   --board-size: min(600px, calc(100vh - 64px), calc(100vw - var(--side-w) - 420px));
@@ -20728,152 +21180,13 @@ a.blog-card:not(.latest) .blog-card-desc {
   gap: 16px;
 }
 
-.editor-title h1 {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: 26px;
-  letter-spacing: -0.02em;
-}
-
-.editor-title p {
-  margin: 6px 0 0;
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.45;
-}
-
-.editor-section {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.editor-section h2 {
-  margin: 0;
-  font-family: var(--font-mono, 'DM Mono', monospace);
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-.editor-tools {
-  display: flex;
-  gap: 8px;
-}
-
-.editor-tool {
-  flex: 1;
-  height: 36px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  border: 0;
-  border-radius: 10px;
-  background: var(--btn);
-  color: var(--text-2);
-  font: inherit;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.editor-tool svg {
-  width: 16px;
-  height: 16px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.editor-tool.active {
-  background: var(--brand);
-  color: #fff;
-}
-
-.editor-spares {
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 6px;
-}
-
-.editor-spare {
-  aspect-ratio: 1;
-  padding: 4px;
-  border: 0;
-  border-radius: 10px;
-  background: var(--card);
-  cursor: grab;
-  touch-action: none;
-}
-
-.editor-spare:hover {
-  background: var(--surface-3);
-}
-
-.editor-spare.active {
-  background: color-mix(in srgb, var(--brand) 22%, var(--card));
-  box-shadow: inset 0 0 0 2px var(--brand);
-}
-
-.editor-castles {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px 12px;
-  font-size: 14px;
-}
-
-.editor-castles label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  cursor: pointer;
-}
-
-.editor-castles label.off {
-  color: var(--muted);
-  cursor: default;
-}
-
-.editor-castles input {
-  accent-color: var(--brand);
-}
-
-.editor-fen {
-  width: 100%;
-  box-sizing: border-box;
-  height: 38px;
-  padding: 0 10px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: var(--card);
-  color: var(--text);
-  font-family: var(--font-mono, 'DM Mono', monospace);
-  font-size: 12px;
-}
-
-.editor-buttons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.editor-wrong {
-  margin: 0;
-  color: var(--warn);
-  font-size: 14px;
-}
-
 @media (max-width: 1000px) {
   .editor-layout {
     --board-size: calc(100vw - 32px);
     flex-direction: column;
     align-items: center;
-    padding: 16px;
+    /* Clear of the tab bar. */
+    padding: 16px 16px calc(var(--tabbar-h) + 24px);
   }
 
   .editor-panel {

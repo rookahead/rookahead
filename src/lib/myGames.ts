@@ -185,6 +185,15 @@ function fromPlayed(game: PlayedGame): MyGame {
   }
 }
 
+/** Games against Cassie, newest first. */
+export const gamesHere = (): MyGame[] => loadGames().map(fromPlayed)
+
+/** Any player's recent games on a site (a student's, say): shown, and not kept. */
+export async function gamesOf(site: ImportSite, user: string): Promise<MyGame[]> {
+  const name = user.trim()
+  return site === 'chesscom' ? (await chesscom.fetchRecentGames(name)).map((g) => fromChesscom(g, name)) : (await lichess.fetchRecentGames(name)).map((g) => fromLichess(g, name))
+}
+
 export interface Usernames {
   chesscom: string
   lichess: string

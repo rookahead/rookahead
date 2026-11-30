@@ -247,6 +247,16 @@ export function treeFromPgn(pgn: string): ImportedGame {
   return { tree, headers, pgn }
 }
 
+/** Where a step from `id` lands: the first or last of its line, or the move before or after. */
+export function stepFrom(tree: GameTree, id: string, to: 'first' | 'prev' | 'next' | 'last'): string {
+  let node = tree.nodes[id] ?? tree.nodes[ROOT_ID]
+  if (to === 'first') return ROOT_ID
+  if (to === 'prev') return node.parentId ?? node.id
+  if (to === 'next') return node.children[0] ?? node.id
+  while (node.children.length) node = tree.nodes[node.children[0]]
+  return node.id
+}
+
 /** The side a pasted game's player tags name, when one is a username we know. */
 export function guessSide(pgn: string, users: (string | undefined)[]): Color | null {
   const known = users.filter(Boolean).map((u) => u!.toLowerCase())

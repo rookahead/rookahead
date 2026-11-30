@@ -499,16 +499,27 @@ graph (84px), or Explain in their place; Share and the five move buttons level w
 New board over the tabs.
 
 **Bootcamp** (desktop): the analysis page's layout. Before one, a board at rest, Start (or Join) as the main-blue pill
-level with its top, and a card with your name and three lines on how it works. Starting one takes an account (signed out,
-the pill is Sign up, with Log in as words in the card); joining doesn't. Its invite's field and both buttons are main
-blue. In one, the host has Back, the Analysis, Games and Openings tabs and the nut, with Share, New board, Set up
-position and Load game behind it (there's no room for them). Over the other cards, on every tab, the seats: eight 36px circles in a row with an
+level with its top, under an empty header, and a card headed by its name (the display face, 26px) with your name and
+three lines on how it works. Starting one takes an account (signed out, the pill is Sign up, with Log in as words in the
+card); joining doesn't. Its invite is a main-blue pill-shaped field with Copy inside it, closed with the X. In one, the
+host has Back, the Analysis, Games and Openings tabs and the nut, with Share, New board, Set up position and Add game
+behind it (there's no room for them). Over the other cards, on every tab, the seats: eight 36px circles in a row with an
 initial (the display italic) and a name, whoever has the board ringed in the main blue, empty ones outlined, and a
 main-blue + for Invite in the first (host only). Under them, who has the board and one quiet pill (Take it back, Give it
-back). A guest's seat opens a small menu for the host: pass them the board, or remove them. Games lists what's lined up
-("On the board" in the link blue; Rename and Remove as words on the row you point at) over three tiles: Load game, Set up
-position, New board. A guest has the host's name for a title, the seats and their own engine, off at first: until it's
-on, no eval bar (its room stays), arrows or verdicts. Arrows drawn by whoever has the board show for everyone.
+back). A guest's seat opens a small menu for the host: pass them the board, or remove them. A guest has the host's name
+for a title, the seats and their own engine, off at first: until it's on, no eval bar (its room stays), arrows or
+verdicts. Arrows drawn by whoever has the board show for everyone. Titles in the header are set as the tabs are.
+
+**Games and Add game** (desktop; Bootcamp and the Analysis board): a numbered list ("On the board" in the link blue;
+Rename and Remove as words on the row you point at) over one wide Add game button. A click puts a game on the board as
+it was left. In a bootcamp, added games wait in the list; alone, a game opens as it's added. Add game stays beside the
+board, with Back and its name in the header: four rows (Make moves, Set up position, Your games, PGN or FEN), each with a
+page whose one action is the blue pill level with the board's top. Make moves and Set up position bring a board of their
+own, in the same place. PGN and FEN are two labelled boxes and no other words; once one's added, Add turns into Done, with
+Add another beside it and "1 game added" as plain text at the left. Set up position: the pieces in two rows of seven on
+mid-grey tiles (so both colours show), Move and Erase at their ends, the picked one ringed in the main blue; then who's to
+move, castling, en passant (only squares where it can happen), an opening from a searchable list, and the FEN with Copy.
+The board editor at /editor is the same page.
 
 **Verdicts**: eleven, each with its badge: a rounded square (rx 17 of 100) with a white edge and a mark half its height
 (15% bigger under 24px), centred by its own pixels. Legendary `!!` (#8b5cf6), Clutch `!` (#3c6bd7, the board's blue), Best

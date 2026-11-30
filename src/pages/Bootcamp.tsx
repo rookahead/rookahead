@@ -67,12 +67,14 @@ function Front({ settings, title, action, children }: Pick<RoomProps, 'settings'
       <RoomBoard settings={settings} tree={START} node={START.nodes[ROOT_ID]} orientation="white" {...nothing} />
       <aside className="panel">
         <div className="an rv">
-          <div className="an-top">
-            <h1 className="bc-title">{title}</h1>
-          </div>
+          {/* Empty, so the action stays level with the board's top: the name is the card's. */}
+          <div className="an-top" />
           <div className="rv-start">{action}</div>
           <div className="an-cards">
-            <section className="an-card bc-front">{children}</section>
+            <section className="an-card bc-front">
+              <h1>{title}</h1>
+              {children}
+            </section>
           </div>
           <div className="an-foot" />
         </div>
@@ -193,10 +195,7 @@ function Guest({ session, book, onRetry, onLeave, ...room }: GuestProps) {
     )
   const why = WHY[phase]
   return (
-    <Front settings={room.settings} title="Bootcamp" action={why.retry ? go('Try again', { onClick: onRetry }) : go('Start your own', { onClick: onLeave })}>
-      <p>
-        <strong>{why.title}</strong>
-      </p>
+    <Front settings={room.settings} title={why.title} action={why.retry ? go('Try again', { onClick: onRetry }) : go('Start your own', { onClick: onLeave })}>
       <p>{why.line}</p>
     </Front>
   )

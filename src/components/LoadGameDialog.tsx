@@ -123,7 +123,7 @@ const LICHESS: Source<lichess.LichessGame> = {
 
 const isWhite = (g: ListedGame, user: string) => g.white.username.toLowerCase() === user.toLowerCase()
 
-function relativeDate(epochSeconds: number) {
+export function relativeDate(epochSeconds: number) {
   const days = Math.floor((Date.now() / 1000 - epochSeconds) / 86400)
   if (days <= 0) return 'Today'
   if (days === 1) return 'Yesterday'

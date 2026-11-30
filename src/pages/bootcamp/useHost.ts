@@ -2,7 +2,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { connect, type Connection } from '../../lib/bootcamp/connection'
 import { dropPerson, hostOf, passBoard, receive, type Effect, type Room, type Shape, type StepTo, type View } from '../../lib/bootcamp/room'
 import type { Identity } from '../../lib/bootcamp/sealed'
-import { addMove, pathTo, ROOT_ID, type GameTree, type MoveInput, type PgnHeaders } from '../../lib/tree'
+import type { Color } from '../../lib/evaluation'
+import { nameGames, type NewGame } from '../../lib/newGames'
+import { GAMES_MAX } from '../../lib/savedGames'
+import { addMove, createTree, pathTo, ROOT_ID, stepFrom, type GameTree, type MoveInput, type PgnHeaders } from '../../lib/tree'
 
 /** A game or position lined up for the bootcamp, as it was left: its moves (tried ones too), the one on the board, what's drawn. */
 export interface LessonGame {
@@ -11,6 +14,8 @@ export interface LessonGame {
   tree: GameTree
   /** A loaded game's own, for sharing it. */
   headers?: PgnHeaders
+  /** The side it's shown from as it's opened, when it has one. */
+  orientation?: Color
   at: string
   shapes: Shape[]
 }
@@ -30,6 +35,12 @@ const AWAY_MS = 15_000
 const MOVES_MAX = 600
 const NODES_MAX = 3000
 
+function asLesson(games: NewGame[], { games: had }: HostState): LessonGame[] {
+  const id = Math.max(0, ...had.map((g) => g.id)) + 1
+  const named = nameGames(games, had.map((g) => g.name))
+  return named.map(({ name, tree, headers, orientation }, i) => ({ id: id + i, name, tree, headers, orientation, at: ROOT_ID, shapes: [] }))
+}
+
 export const currentGame = (s: HostState) => s.games.find((g) => g.id === s.current) ?? s.games[0]
 const nodeOf = (g: LessonGame) => g.tree.nodes[g.at] ?? g.tree.nodes[ROOT_ID]
 
@@ -47,15 +58,7 @@ function play(g: LessonGame, move: MoveInput): LessonGame {
   return next ? goTo({ ...g, tree: next.tree }, next.nodeId) : g
 }
 
-function step(g: LessonGame, to: StepTo): LessonGame {
-  const node = nodeOf(g)
-  if (to === 'first') return goTo(g, ROOT_ID)
-  if (to === 'prev') return goTo(g, node.parentId)
-  if (to === 'next') return goTo(g, node.children[0])
-  let end = node
-  while (end.children.length) end = g.tree.nodes[end.children[0]]
-  return goTo(g, end.id)
-}
+const step = (g: LessonGame, to: StepTo): LessonGame => goTo(g, stepFrom(g.tree, g.at, to))
 
 /**
  * Hosting: the bootcamp's people and games live here, and everyone is sent what's on the board. Guests' messages
@@ -166,7 +169,6 @@ export function useHost(me: Identity, initial: HostState, onChange: (s: HostStat
     }
   }, [me, publish, changeRoom, changeGame])
 
-  const nextId = useCallback((s: HostState) => Math.max(0, ...s.games.map((g) => g.id)) + 1, [])
   const actions = useMemo(
     () => ({
       pass: (id: string) => changeRoom((r) => passBoard(r, id)),
@@ -180,8 +182,20 @@ export function useHost(me: Identity, initial: HostState, onChange: (s: HostStat
       select: (id: string) => changeGame((g) => goTo(g, id)),
       step: (to: StepTo) => changeGame((g) => step(g, to)),
       draw: (shapes: Shape[]) => changeGame((g) => (JSON.stringify(g.shapes) === JSON.stringify(shapes) ? g : { ...g, shapes })),
-      /** A new game, straight onto the board. */
-      add: (name: string, tree: GameTree, headers?: PgnHeaders) => change((s) => ((id) => ({ ...s, games: [...s.games, { id, name, tree, headers, at: ROOT_ID, shapes: [] }], current: id }))(nextId(s))),
+      /** Adds games to the list: the one on the board stays. Gives back the first's id, or why there isn't room. */
+      add: (games: NewGame[]): { first: number } | { problem: string } => {
+        if (now.current.games.length + games.length > GAMES_MAX) return { problem: `A bootcamp can have ${GAMES_MAX} games. Remove some first.` }
+        const added = asLesson(games, now.current)
+        change((s) => ({ ...s, games: [...s.games, ...added] }))
+        return { first: added[0].id }
+      },
+      /** A clean board, straight onto everyone's. */
+      newBoard: () =>
+        change((s) => {
+          if (s.games.length >= GAMES_MAX) return s
+          const [game] = asLesson([{ kind: 'Board', tree: createTree() }], s)
+          return { ...s, games: [...s.games, game], current: game.id }
+        }),
       open: (id: number) => change((s) => (s.current === id || !s.games.some((g) => g.id === id) ? s : { ...s, current: id })),
       rename: (id: number, name: string) => change((s) => ({ ...s, games: s.games.map((g) => (g.id === id ? { ...g, name } : g)) })),
       /** There's always one; removing the one on the board opens its neighbour. */
@@ -195,7 +209,7 @@ export function useHost(me: Identity, initial: HostState, onChange: (s: HostStat
       /** Ends it for everyone. */
       end: () => link.current?.close({ t: 'end' }),
     }),
-    [change, changeGame, changeRoom, nextId],
+    [change, changeGame, changeRoom],
   )
   return { state, online, actions }
 }

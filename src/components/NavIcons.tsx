@@ -140,6 +140,12 @@ export function SolidIcon({ name }: { name: keyof typeof SOLID }) {
 }
 
 /** The board editor: Phosphor's pencil (MIT), solid, the same size to the eye as the rest. */
+export const PlusIcon = () => (
+  <svg className="line-icon" viewBox="0 0 24 24" aria-hidden>
+    <path d="M12 5v14M5 12h14" />
+  </svg>
+)
+
 export function PencilIcon() {
   return (
     <svg className="solid-icon" viewBox="-12 -12 280 280" aria-hidden>
