@@ -99,11 +99,11 @@ export function RatedScore({ progress, delta, gain, held = false }: { progress: 
 
 /**
  * Your last twenty rated puzzles, oldest first: how far each moved your rating, in the board's blue for a solve and
- * red for a miss (a tick or a cross when Rated was off). The one on the board waits at the end as an empty pill. Once
- * no rated puzzle is waiting, a pill opens its puzzle again (`onOpen`), to play without counting; `open` is the one on
- * the board.
+ * red for a miss (a tick or a cross when Rated was off). The one on the board waits at the end as an empty pill. A
+ * pill opens its puzzle again on the board (`onOpen`), to play without counting; `open` is the one on the board.
+ * Meanwhile the puzzle you hadn't finished waits, and its empty pill goes back to it (`onBack`).
  */
-export function RecentResults({ recent, playing, open, onOpen }: { recent: PuzzleProgress['recent']; playing: boolean; open?: string | null; onOpen?: (line: string) => void }) {
+export function RecentResults({ recent, playing, open, onOpen, onBack }: { recent: PuzzleProgress['recent']; playing: boolean; open?: string | null; onOpen?: (line: string) => void; onBack?: () => void }) {
   const shown = recent.slice(-(playing ? RECENT_RESULTS - 1 : RECENT_RESULTS))
   return (
     <ol className="rp-recent" aria-label="Your last twenty">
@@ -113,7 +113,7 @@ export function RecentResults({ recent, playing, open, onOpen }: { recent: Puzzl
         const line = r.line
         return (
           <li key={`${r.id}-${i}`} className={`${r.won ? 'won' : 'lost'} ${line && line === open ? 'open' : ''}`}>
-            {line && onOpen && !playing ? (
+            {line && onOpen ? (
               <button onClick={() => onOpen(line)} title={`${title} · Play it again`} aria-current={line === open || undefined}>
                 {what}
               </button>
@@ -123,7 +123,11 @@ export function RecentResults({ recent, playing, open, onOpen }: { recent: Puzzl
           </li>
         )
       })}
-      {playing && <li className="now" aria-label="This puzzle" />}
+      {playing && (
+        <li className="now" aria-label={onBack ? undefined : 'This puzzle'}>
+          {onBack && <button onClick={onBack} aria-label="Back to your puzzle" title="Back to your puzzle" />}
+        </li>
+      )}
     </ol>
   )
 }

@@ -187,8 +187,18 @@ function RatedView({ progress, update, settings, head, headerSlot, onOpenAnalysi
   useEffect(() => {
     if (seenChapter() == null) markSeen(chapterAt(progressRef.current.xp).index)
   }, [])
+  // Back from a past puzzle to the one you hadn't finished: it starts again from its first move, and still counts.
+  const backToWaiting = useCallback(() => {
+    const waiting = progressRef.current.current
+    if (!waiting || waiting.result) return false
+    setReplay(false)
+    setLine(waiting.line)
+    setOpened((n) => n + 1)
+    return true
+  }, [])
   const goNext = useCallback(() => {
     if (hopping.current) return
+    if (replay && backToWaiting()) return
     // A theme's puzzles aren't your path: the hop waits for the path (Rated, or the start page).
     if (theme) return next()
     const chapter = chapterAt(progressRef.current.xp).index
@@ -200,7 +210,7 @@ function RatedView({ progress, update, settings, head, headerSlot, onOpenAnalysi
     }
     markSeen(chapter)
     next()
-  }, [next, theme])
+  }, [next, theme, replay, backToWaiting])
   const landed = useCallback(() => {
     markSeen(chapterAt(progressRef.current.xp).index)
     hopping.current = false
@@ -233,7 +243,7 @@ function RatedView({ progress, update, settings, head, headerSlot, onOpenAnalysi
     )
   const current = progress.current?.line === line ? progress.current : undefined
   const delta = current?.delta
-  // A rated puzzle not yet over: the pills wait (opening another would leave it uncounted).
+  // A rated puzzle that hasn't counted yet: it waits while a past one is on the board.
   const waiting = Boolean(progress.current && !progress.current.result)
   const reopen = (l: string) => {
     setReplay(true)
@@ -253,17 +263,19 @@ function RatedView({ progress, update, settings, head, headerSlot, onOpenAnalysi
       counted={replay || Boolean(current?.result)}
       onResult={(won) => !replay && update(() => recordRated(progressRef.current, won))}
       onNext={goNext}
-      autoNext={progress.prefs.autoNext}
+      // A past puzzle stays on the board once solved, so you can look at it or analyse it.
+      autoNext={progress.prefs.autoNext && !replay}
       coachHint={progress.prefs.coachHint}
-      animations={progress.prefs.animations}
+      animations={progress.prefs.animations && !progress.prefs.autoNext}
       boardOverride={hop != null ? <BoardPath progress={progress} settings={settings} from={hop} onHopped={landed} /> : undefined}
       onAnalyse={(played) => analysePuzzle(puzzle, played, onOpenAnalysis)}
       points={!replay && delta != null && delta > 0 ? signed(delta) : undefined}
       solveWords={(mate) => solveWords(puzzle.moves.length / 2, mate)}
-      missNote="This puzzle now counts as a miss."
+      missNote={replay ? undefined : 'This puzzle now counts as a miss.'}
       score={(_, held) => <RatedScore progress={progress} delta={delta} gain={current?.result ? current.xp : undefined} held={held} />}
       rated={{
-        recent: <RecentResults recent={progress.recent} playing={waiting} open={replay ? line : null} onOpen={reopen} />,
+        recent: <RecentResults recent={progress.recent} playing={waiting} open={replay ? line : null} onOpen={reopen} onBack={replay ? backToWaiting : undefined} />,
+        nextLabel: replay && waiting ? 'Back to puzzle' : undefined,
         menu: (
           <>
             <label className="pref-row">

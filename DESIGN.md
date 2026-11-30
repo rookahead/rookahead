@@ -406,8 +406,9 @@ no fades.
 **Rated puzzles page**: Home's coach over the board, with whose move it is (or Solved / Missed) over its comment and
 the clock at the row's end. Under the board, your last twenty in up to two rows of small pills: the rating change,
 white on the board's blue for a solve and red for a miss (a tick or a cross when Rated is off); the puzzle on the board
-waits as an empty lilac pill. Once no rated puzzle is waiting, a pill opens its puzzle again, played without counting,
-and is ringed while it's on the board. No panel beside the board: the settings button level with the coach, ringed
+waits as an empty lilac pill. A pill opens its puzzle again on the board, played without counting (Jump to next puzzle
+waits), and is ringed while it's there; an unfinished puzzle waits, and its lilac pill, or Back to puzzle in Next
+puzzle's place, goes back to it. No panel beside the board: the settings button level with the coach, ringed
 like the round buttons, as on Play (its menu drops in from under the button and lifts back, fading, as the nut turns: Difficulty, Rated, Jump to next puzzle, Coach hint (off: the coach always says "Find the best move.", in Daily and Sprint too)); Hint as a round pill level with
 the board's top, which slides to the row's right end and widens into Next puzzle once the puzzle is over, in the main blue (#1b4ef5, in both themes) with a soft glow of it; one card with
 your rating, its change and the run in the goal green, then XP (what this puzzle earned), a thick bar with its goal-green
