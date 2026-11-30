@@ -200,7 +200,15 @@ export function TimeRows({ groups, value, onPick }: { groups: ClockGroup[]; valu
             {g.name}
           </span>
           {g.clocks.map((c) => (
-            <button key={c.value} role="radio" aria-checked={c.value === value} className={`play-pick ${c.value === value ? 'on' : ''}`} onClick={() => onPick(c.value)}>
+            <button
+              key={c.value}
+              role="radio"
+              aria-checked={c.value === value}
+              className={`play-pick ${c.value === value ? 'on' : ''}`}
+              // One on its own (Untimed) is a word: it takes two times' width.
+              style={g.clocks.length === 1 ? { gridColumn: 'span 2' } : undefined}
+              onClick={() => onPick(c.value)}
+            >
               {c.label}
             </button>
           ))}

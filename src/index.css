@@ -4384,10 +4384,6 @@ svg {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
-.play-picks.levels {
-  grid-template-columns: repeat(8, minmax(0, 1fr));
-}
-
 .play-pick,
 .play-time,
 .play-rated {
@@ -4413,11 +4409,6 @@ svg {
   border-radius: 10px;
   font: 650 15px/1 var(--font-ui);
   font-variant-numeric: tabular-nums;
-}
-
-.levels .play-pick {
-  font: 700 18px/1 var(--font-display);
-  font-variant-numeric: lining-nums tabular-nums;
 }
 
 .play-pick.on {
@@ -11879,10 +11870,6 @@ button.user-avatar.guest:hover {
   gap: 6px;
 }
 
-.level-tiles {
-  grid-template-columns: repeat(8, minmax(0, 1fr));
-}
-
 .colour-tiles {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
@@ -11925,13 +11912,6 @@ button.user-avatar.guest:hover {
 .setup-tile:disabled {
   cursor: default;
   opacity: 0.55;
-}
-
-.level-tiles .setup-tile {
-  font-family: var(--font-display);
-  font-size: 17px;
-  font-weight: 700;
-  font-variant-numeric: lining-nums tabular-nums;
 }
 
 .clock-tiles .setup-tile {
@@ -13119,7 +13099,7 @@ button.user-avatar.guest:hover {
   animation: none;
 }
 
-/* The same slide beside the board on Analysis and in a bootcamp (across.ts): everything there, or what's under the
+/* A slide beside the board on Analysis and in a bootcamp (across.ts): everything there, or what's under the
    tabs. A page kept mounted out of sight has these too, and a name can only be on one of them. */
 :root[data-across='panel'] .panel > .an,
 :root[data-across='cards'] .across-cards {

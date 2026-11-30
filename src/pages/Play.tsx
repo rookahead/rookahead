@@ -70,6 +70,7 @@ import { addLine, createTree, mainline, ROOT_ID } from '../lib/tree'
 import { CoachGameView } from './play/CoachGame'
 import { CoachSetupView } from './play/CoachSetup'
 import { OnlineGameView } from './play/OnlineGame'
+import { StepSlider } from './play/StepSlider'
 import {
   AnalyseButton,
   BackButton,
@@ -589,7 +590,6 @@ function SetupView({
       name={opponentName}
       rating={isComputer ? String(level.rating) : undefined}
       face={isComputer ? cassieFace() : undefined}
-      words={isComputer ? `I’ll play like a ${level.rating}.` : undefined}
       avatar={isFriend && friendName ? undefined : '?'}
       captured={[]}
       advantage={0}
@@ -731,6 +731,14 @@ function SetupView({
       </p>
     </div>
   )
+  const levelSlider = (
+    <StepSlider
+      label="Level"
+      steps={LEVELS.map((l) => `Level ${l.level} (${l.rating})`)}
+      value={LEVELS.findIndex((l) => l.level === level.level)}
+      onPick={(i) => onChange({ ...setup, level: LEVELS[i].level })}
+    />
+  )
   const body =
     busyNow ? (
       search
@@ -745,22 +753,11 @@ function SetupView({
             <h3 className="setup-label" id="level-label">
               Level
             </h3>
-            <span>Strength {level.rating}</span>
+            <span>
+              {level.level} ({level.rating})
+            </span>
           </div>
-          <div className="setup-tiles level-tiles" role="radiogroup" aria-labelledby="level-label">
-            {LEVELS.map((l) => (
-              <button
-                key={l.level}
-                role="radio"
-                aria-checked={l.level === setup.level}
-                aria-label={`Level ${l.level}, strength ${l.rating}`}
-                className={`setup-tile ${l.level === setup.level ? 'active' : ''}`}
-                onClick={() => onChange({ ...setup, level: l.level })}
-              >
-                {l.level}
-              </button>
-            ))}
-          </div>
+          {levelSlider}
         </div>
         {colourField(setup.color, (c) => onChange({ ...setup, color: c }))}
         {timeField}
@@ -845,23 +842,15 @@ function SetupView({
     <p>{needsText}</p>
   ) : isComputer ? (
     <>
-      {field(
-        'Level',
-        <div className="play-picks levels" role="radiogroup" aria-label="Level">
-          {LEVELS.map((l) => (
-            <button
-              key={l.level}
-              role="radio"
-              aria-checked={l.level === setup.level}
-              aria-label={`Level ${l.level}, strength ${l.rating}`}
-              className={`play-pick ${l.level === setup.level ? 'on' : ''}`}
-              onClick={() => onChange({ ...setup, level: l.level })}
-            >
-              {l.level}
-            </button>
-          ))}
-        </div>,
-      )}
+      <div className="play-field">
+        <h3 className="play-readout">
+          Level
+          <span>
+            {level.level} ({level.rating})
+          </span>
+        </h3>
+        {levelSlider}
+      </div>
       {field('You play', <SidePicker value={setup.color} onPick={(color) => onChange({ ...setup, color })} />)}
       {field('Time', times)}
     </>
@@ -895,7 +884,7 @@ function SetupView({
             <NavIcon name="back" />
           </Link>
         )}
-        <h1 className="rv-title">{DESKTOP_TITLES[way]}</h1>
+        <h1 className={way === 'computer' ? 'sr-only' : 'rv-title'}>{DESKTOP_TITLES[way]}</h1>
         <span className="an-end" />
         {nut}
       </div>

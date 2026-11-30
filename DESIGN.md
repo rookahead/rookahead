@@ -376,8 +376,8 @@ an icon for how fast it was (a bullet, a bolt, a rabbit, a turtle, a paper plane
 tooltip), when, and your accuracy once reviewed. Hairlines between rows start at the name. Pointed at, a row dims to
 70%: no fill, no movement.
 
-**`step-slider`**: a choice in steps (Coach strength), its name and rating at the heading's right
-end ("Medium (1600)"). A grey 8px track with a 4px dot at every step, both ends too, and a 26px handle: the
+**`step-slider`**: a choice in steps (Coach strength, Play Cassie's level), its name and rating at the heading's right
+end ("5 (1600)"). A grey 8px track with a 4px dot at every step, both ends too, and a 26px handle: the
 main blue with a white middle. The track is blue up to it, its dots there white. It only rests on a dot, gliding between them (0.18s). A native range input does the work.
 
 **`result-mark`**: a game's result as a 22px icon (40px on Play's result card): the rook cup in the primary blue, the
