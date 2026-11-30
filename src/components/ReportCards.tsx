@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
-import { SolidIcon } from './NavIcons'
 import { ScrollArea } from './ScrollArea'
 
 const MS = 380
@@ -106,7 +105,10 @@ export function ReportCards({ talk, graph, summary }: { talk: ReactNode; graph: 
         <div ref={sheet} className={`rv-sheet ${full ? 'full' : ''}`}>
           <ScrollArea label="Scores and verdicts">{summary}</ScrollArea>
           <button className="icon-btn rv-expand" onClick={toggle} aria-expanded={full} aria-label={label} title={full ? `${label} (Esc)` : label}>
-            <SolidIcon name={full ? 'unfocus' : 'focus'} />
+            {/* The way it grows, up and down. Focus's arrows are for the whole board. */}
+            <svg className="line-icon" viewBox="0 0 24 24" aria-hidden>
+              <path d={full ? 'M6.5 3.5 12 9l5.5-5.5M6.5 20.5 12 15l5.5 5.5' : 'M6.5 9 12 3.5 17.5 9M6.5 15l5.5 5.5 5.5-5.5'} />
+            </svg>
           </button>
         </div>
       </section>

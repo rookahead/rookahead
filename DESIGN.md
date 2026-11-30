@@ -489,8 +489,8 @@ or Load game; Cancel is outlined). Cassie's head floats, glowing, beside her wor
 it. While it reviews she says about how long is left. The report is one card: her words stay at its top, and under them
 each side's name, accuracy (66px tiles), its medals in a slim strip (24px) and the ten verdicts (34px rows, taller on
 a tall window), every number under its player. They scroll, with a fade at the foot and a handle that stays in the
-card's right margin; the graph is a card of its own under it (124px). In the scores' bottom right corner, a quiet button (Focus's
-four arrows) opens the scores and verdicts over her words and the graph, all ten rows in view for a screenshot: the sheet is
+card's right margin; the graph is a card of its own under it (124px). In the scores' bottom right corner, a quiet button (two
+chevrons, up and down, the way it grows) opens the scores and verdicts over her words and the graph, all ten rows in view for a screenshot: the sheet is
 uncovered from where it was to the whole column and each row slides to its place (0.38s); the button or Escape closes it
 the same way. Stepping: Back and the title, then Analyse (the
 knight), Play it out, Flip and the nut; a card with Cassie, the verdict and room for four lines of her words, then
