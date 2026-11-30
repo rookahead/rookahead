@@ -14,7 +14,7 @@ There's no daily limit and you don't need an account. That's possible because th
 
 Review a game and you'll see the verdict on every move, the coach's note on why, and the key moments. A Clutch move ([[great]]) is the only move in a position: anything else loses your advantage, or leaves you much worse off than the best move would. A Legendary move is a sound sacrifice. If you want to know exactly where the lines are, [How Rookahead grades a move](/blog/how-rookahead-grades-a-move) goes through it with the Opera Game.
 
-Your mistakes turn into puzzles. Every Mistake, Oversight and Blunder from the games you review comes back later as a position to solve, so you get another go at the move you missed. There are rated puzzles too, a daily puzzle that's the same for everyone, and a sprint mode.
+Your mistakes turn into puzzles. Every Mistake, Miss and Blunder from the games you review comes back later as a position to solve, so you get another go at the move you missed. There are rated puzzles too, a daily puzzle that's the same for everyone, and a sprint mode.
 
 You can play the computer at eight levels. The lower levels make the kinds of mistakes people make at that rating rather than random ones, and every game you play lands in your games list, ready to review.
 

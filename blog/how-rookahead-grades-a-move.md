@@ -76,9 +76,9 @@ caption 16.Qb8+, Legendary. The queen goes, 16…Nxb8 is forced, and 17.Rd8 is m
 
 Not every sacrifice in the game makes it. 13.Rxd7, a rook for a knight, comes out Best. Giving up the exchange has to be the only good move as well to be Legendary, and at that point White had other ways to win.
 
-## Oversight, Theory and Forced
+## Miss, Theory and Forced
 
-Oversight ([[miss]]) is for a mistake that answers a mistake. If your opponent blunders and your reply gives the gift straight back, landing you about where you were before their error, the move is an Oversight instead of a Mistake or Blunder. It's still a chance thrown away, so it gets a verdict of its own.
+Miss ([[miss]]) is for a mistake that answers a mistake. If your opponent blunders and your reply gives the gift straight back, landing you about where you were before their error, the move is a Miss instead of a Mistake or Blunder. It's still a chance thrown away, so it gets a verdict of its own.
 
 Theory ([[book]]) marks the opening moves that are in Rookahead's list of named openings, as long as every move before them was too. A book move that would be a Mistake or worse gets that verdict instead, and theory ends there. Forced ([[forced]]) is for the only legal move.
 

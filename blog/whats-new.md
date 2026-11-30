@@ -1,12 +1,19 @@
 ---
 title: What's new in Rookahead
 description: Every change to how Rookahead grades moves, and the bigger new features, newest first.
-date: 2026-11-29
+date: 2026-11-30
 cover: moves 1.e4 e5 2.Nf3 d6 3.d4 Bg4 4.dxe5 Bxf3 5.Qxf3 dxe5 6.Bc4 Nf6 7.Qb3 Qe7 8.Nc3 c6 9.Bg5 b5 10.Nxb5 | badge b5 brilliant
 order: 1
 ---
 
 This page lists every change to the verdict rules, so you can see why a move's verdict might differ from the last time you looked, along with the bigger new features. Newest first. When a rule changes, the reviews you've already saved are graded again with the new rules.
+
+## 30 November 2026
+
+- **Verdicts:** every move has its verdict back. Best, Strong, Solid, Theory and Forced are shown again, and Bad is split back into Slip and Mistake. Oversight is now called Miss. The graph still shows only Legendary, Clutch, Slip, Mistake, Miss and Blunder, so the big moments stand out. How moves are graded hasn't changed, and neither has your accuracy.
+- New verdict badges, with sharper marks and new colours: yellow for Slip, reds for Mistake, Miss and Blunder, and the board's blue for Clutch. They're bigger on the board, and they're in shared images and GIFs too.
+- In rated and themed puzzles, you can replay a past puzzle from its result under the board even before you finish the one you're on. A replay doesn't count, and your unfinished puzzle waits for you. Jump to next puzzle doesn't move you on from a replay.
+- Fixed: Analyse on a puzzle opened Game review. It now opens the analysis board, with the engine's lines and buttons to step through the moves.
 
 ## 29 November 2026
 
