@@ -53,7 +53,7 @@ export const verdictColor = (cls: MoveClass) => `var(--verdict-${cls})`
 export const DARK_MARKS: ReadonlySet<MoveClass> = new Set(['inaccuracy', 'mistake', 'miss', 'blunder'])
 export const MARK_INK = '#140c0a'
 
-/** The verdicts that matter most: the only ones on the graph, and the ones that colour a move in the list. */
+/** The verdicts that matter most: the only ones with a badge (and a colour) in the move list and on the graph. */
 export const NOTABLE: ReadonlySet<MoveClass> = new Set(['brilliant', 'great', 'inaccuracy', 'mistake', 'miss', 'blunder'])
 
 /**

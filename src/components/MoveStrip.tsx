@@ -1,11 +1,8 @@
 import { useLayoutEffect, useRef } from 'react'
-import { NOTABLE, type GameReport, type MoveClass } from '../lib/classify'
+import { NOTABLE, type GameReport } from '../lib/classify'
 import { pathTo, type GameTree } from '../lib/tree'
 import { ClassIcon } from './ClassIcon'
 import { San } from './San'
-
-/** The badges in the strip: the ones that matter most, and Best. */
-const STRIP_BADGES = new Set<MoveClass>([...NOTABLE, 'best'])
 
 interface Props {
   tree: GameTree
@@ -58,7 +55,7 @@ export function MoveStrip({ tree, currentId, onSelect, report }: Props) {
               </span>
             )}
             <San san={node.san!} />
-            {verdict && STRIP_BADGES.has(verdict) && <ClassIcon cls={verdict} size={16} />}
+            {verdict && NOTABLE.has(verdict) && <ClassIcon cls={verdict} size={16} />}
           </button>
         )
       })}

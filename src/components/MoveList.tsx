@@ -1,5 +1,5 @@
 import { Fragment, memo, useEffect, useMemo, useRef, type ReactNode } from 'react'
-import { CLASS_INFO, NOTABLE, verdictColor, type GameReport, type MoveClass } from '../lib/classify'
+import { CLASS_INFO, NOTABLE, verdictColor, type GameReport } from '../lib/classify'
 import { ROOT_ID, type GameTree, type MoveNode } from '../lib/tree'
 import { formatSpent } from '../lib/clocks'
 import { ClassIcon } from './ClassIcon'
@@ -39,9 +39,6 @@ const MoveTime = memo(function MoveTime({ seconds, longest, side }: { seconds: n
   )
 })
 
-/** The badges in the list: the ones that matter most, Best and Theory. */
-const LIST_BADGES = new Set<MoveClass>([...NOTABLE, 'best', 'book'])
-
 interface MoveButtonProps {
   node: MoveNode
   current: boolean
@@ -62,7 +59,7 @@ const MoveButton = memo(function MoveButton({ node, current, onSelect, report }:
       onMouseDown={(e) => e.preventDefault()}
       onClick={() => onSelect(node.id)}
     >
-      {verdict && LIST_BADGES.has(verdict) && <ClassIcon cls={verdict} size={15} />}
+      {verdict && NOTABLE.has(verdict) && <ClassIcon cls={verdict} size={15} />}
       <San san={node.san!} />
     </button>
   )

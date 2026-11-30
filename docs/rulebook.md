@@ -11,8 +11,7 @@ counts however obvious it is.
 ## The verdicts people see
 
 Every move gets one of the verdicts below, with its badge on the board. The summary counts all of them but Forced.
-The move list has badges for Legendary, Clutch, Slip, Mistake, Miss, Blunder, Best and Theory (a phone's strip of
-moves, all of those but Theory); the graph, only for the first six. Fix your mistakes takes Mistakes, Misses and
+The move list and the graph have badges only for Legendary, Clutch, Slip, Mistake, Miss and Blunder. Fix your mistakes takes Mistakes, Misses and
 Blunders, not Slips.
 
 ## Words used below
