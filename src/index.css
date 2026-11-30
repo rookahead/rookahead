@@ -3329,6 +3329,14 @@ svg {
   z-index: 12;
 }
 
+/* Always drawn on layers of their own: given one only while they moved, the nut's ring and icon were drawn a part
+   of a pixel off until they stopped, and it flickered. */
+.tool-fan.folded > .an-nut,
+.tool-fan.folded > .an-nut svg,
+.tool-fan.folded > .tool-fan-item {
+  will-change: transform, translate, scale, rotate;
+}
+
 .tool-fan.folded > .an-nut svg {
   transition: rotate 0.32s cubic-bezier(0.3, 0.8, 0.2, 1);
 }
@@ -5533,14 +5541,27 @@ button.bc-seat.invite:hover .bc-face {
   justify-content: center;
   gap: 8px;
   border: 0;
-  border-radius: 10px;
-  background: var(--surface-4);
-  color: var(--text);
-  font: 600 15px/1 var(--font-ui);
+  border-radius: 999px;
+  background: var(--brand);
+  color: var(--brand-ink);
+  font: 700 15.5px/1 var(--font-ui);
+  transition: scale 0.12s ease-out;
 }
 
 .bc-add button:hover {
-  background: color-mix(in srgb, var(--text) 20%, var(--card));
+  filter: brightness(1.08);
+}
+
+.bc-add button:active {
+  scale: 0.98;
+}
+
+.bc-tab {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
 .bc-add svg {
@@ -5670,14 +5691,91 @@ button.bc-seat.invite:hover .bc-face {
   text-decoration: underline;
 }
 
+/* ═══════════════ Pill tabs (components/PillTabs.tsx) ═══════════════
+   An outlined pill; the choice made is filled in the colour of the page you're on, and slides there. */
+.pill-tabs {
+  --pad: 4px;
+  position: relative;
+  flex: none;
+  height: 44px;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: repeat(var(--count), minmax(0, 1fr));
+  padding: var(--pad);
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1.5px var(--border-strong);
+}
+
+.pill-tabs-on {
+  position: absolute;
+  top: var(--pad);
+  bottom: var(--pad);
+  left: var(--pad);
+  width: calc((100% - 2 * var(--pad)) / var(--count));
+  border-radius: 999px;
+  background: #2e3b5c;
+  translate: calc(var(--at) * 100%) 0;
+  transition: translate 0.28s cubic-bezier(0.25, 0.1, 0.15, 1);
+}
+
+:root[data-theme='light'] .pill-tabs-on {
+  background: color-mix(in srgb, var(--brand) 16%, var(--card));
+}
+
+.pill-tabs button {
+  position: relative;
+  min-width: 0;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--muted);
+  font: 650 15px/1 var(--font-ui);
+  white-space: nowrap;
+  transition: color 0.2s;
+}
+
+.pill-tabs button:hover {
+  color: var(--text);
+}
+
+.pill-tabs button[aria-checked='true'] {
+  color: #ffffff;
+}
+
+:root[data-theme='light'] .pill-tabs button[aria-checked='true'] {
+  color: var(--text);
+}
+
+.pill-tabs.small {
+  --pad: 3px;
+  height: 34px;
+}
+
+.pill-tabs.small button {
+  padding: 0 12px;
+  font-size: 13.5px;
+}
+
+.ag-pad .pill-tabs {
+  height: 40px;
+}
+
+.ag-pad .pill-tabs button {
+  padding: 0 4px;
+  font-size: 14px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pill-tabs-on {
+    transition: none;
+  }
+}
+
 /* ═══════════════ Adding games (pages/addGame) ═══════════════ */
 .ag-fill,
 .ag-moves {
   flex: 1;
-}
-
-.ag-sites {
-  flex: none;
 }
 
 /* In a short window it scrolls, rather than losing its foot. */
@@ -5768,23 +5866,19 @@ button.bc-seat.invite:hover .bc-face {
   box-sizing: border-box;
 }
 
-.ag-pad .segmented {
-  gap: 4px;
-  padding: 4px;
-  border: 0;
-  border-radius: 10px;
+.ag-search {
+  flex: none;
+  display: flex;
+  gap: 8px;
+  padding: 12px 12px 4px;
 }
 
-.ag-pad .segmented button {
-  height: 32px;
-  padding: 0 6px;
-  border-radius: 7px;
-  font: 600 14px/1 var(--font-ui);
+.ag-search .input {
+  flex: 1;
+  min-width: 0;
 }
 
-/* As tall with words in it as with a field. */
 .ag-row-in {
-  min-height: 40px;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -12640,6 +12734,51 @@ button.user-avatar.guest:hover {
   animation: page-in 0.34s cubic-bezier(0.22, 1, 0.36, 1) 0.04s both;
 }
 
+/* The same slide beside the board on Analysis and in a bootcamp (across.ts): everything there, or what's under the
+   tabs. A page kept mounted out of sight has these too, and a name can only be on one of them. */
+:root[data-across='panel'] .panel > .an,
+:root[data-across='cards'] .across-cards {
+  view-transition-name: across;
+}
+
+:root[data-across] [hidden] :is(.an, .across-cards) {
+  view-transition-name: none;
+}
+
+/* Only that is a picture meanwhile: the rest of the page, the board with it, stays live and takes clicks. */
+:root[data-across] {
+  view-transition-name: none;
+}
+
+::view-transition-group(across) {
+  overflow: clip;
+  animation: none;
+}
+
+::view-transition-old(across),
+::view-transition-new(across) {
+  mix-blend-mode: normal;
+  animation-duration: 0.28s;
+  animation-timing-function: cubic-bezier(0.25, 0.1, 0.15, 1);
+  animation-fill-mode: both;
+}
+
+:root[data-way='forward']::view-transition-old(across) {
+  animation-name: slide-to-left;
+}
+
+:root[data-way='forward']::view-transition-new(across) {
+  animation-name: slide-from-right;
+}
+
+:root[data-way='back']::view-transition-old(across) {
+  animation-name: slide-to-right;
+}
+
+:root[data-way='back']::view-transition-new(across) {
+  animation-name: slide-from-left;
+}
+
 @keyframes slide-to-left {
   to {
     transform: translateX(-100%);
@@ -18188,11 +18327,6 @@ strong.settings-value {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.explorer-source button {
-  padding: 4px 10px;
-  font-size: 12.5px;
 }
 
 .explorer-connect {

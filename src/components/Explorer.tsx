@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { PillTabs } from './PillTabs'
 import { explore, total, type ExplorerAnswer, type ExplorerSource } from '../lib/explorer'
 import { connectLichess, useLichess } from '../lib/lichessAuth'
 import { previewAt, type Preview } from './MovePreview'
@@ -173,13 +174,16 @@ export function Explorer({ fen, onPlay, onPreview, opening }: Props) {
           </span>
         </div>
         {link && (
-          <div className="segmented explorer-source" role="radiogroup" aria-label="Whose games">
-            {(['masters', 'lichess'] as const).map((s) => (
-              <button key={s} role="radio" aria-checked={saved.source === s} className={saved.source === s ? 'active' : ''} onClick={() => save({ source: s })}>
-                {s === 'masters' ? 'Masters' : 'Lichess'}
-              </button>
-            ))}
-          </div>
+          <PillTabs
+            small
+            label="Whose games"
+            value={saved.source}
+            options={[
+              ['masters', 'Masters'],
+              ['lichess', 'Lichess'],
+            ]}
+            onChange={(source) => save({ source })}
+          />
         )}
       </header>
       {body}

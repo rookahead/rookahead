@@ -24,6 +24,8 @@ export interface SavedGame {
   watching?: boolean
   /** Moves made on a clean board rather than a loaded game. */
   board?: boolean
+  /** What it was when it was added (newGames.ts, sourceOf), so it isn't added again. */
+  from?: string
   /** When it was last worked on (ms). */
   seenAt: number
 }

@@ -3,7 +3,7 @@ import { connect, type Connection } from '../../lib/bootcamp/connection'
 import { dropPerson, hostOf, passBoard, receive, type Effect, type Room, type Shape, type StepTo, type View } from '../../lib/bootcamp/room'
 import type { Identity } from '../../lib/bootcamp/sealed'
 import type { Color } from '../../lib/evaluation'
-import { nameGames, type NewGame } from '../../lib/newGames'
+import { nameGames, onlyNew, sourceOf, type AddResult, type NewGame } from '../../lib/newGames'
 import { GAMES_MAX } from '../../lib/savedGames'
 import { addMove, createTree, pathTo, ROOT_ID, stepFrom, type GameTree, type MoveInput, type PgnHeaders } from '../../lib/tree'
 
@@ -14,6 +14,8 @@ export interface LessonGame {
   tree: GameTree
   /** A loaded game's own, for sharing it. */
   headers?: PgnHeaders
+  /** What it was when it was added (newGames.ts, sourceOf); a clean board has none. */
+  from?: string
   /** The side it's shown from as it's opened, when it has one. */
   orientation?: Color
   at: string
@@ -38,7 +40,7 @@ const NODES_MAX = 3000
 function asLesson(games: NewGame[], { games: had }: HostState): LessonGame[] {
   const id = Math.max(0, ...had.map((g) => g.id)) + 1
   const named = nameGames(games, had.map((g) => g.name))
-  return named.map(({ name, tree, headers, orientation }, i) => ({ id: id + i, name, tree, headers, orientation, at: ROOT_ID, shapes: [] }))
+  return named.map((g, i) => ({ id: id + i, name: g.name, tree: g.tree, headers: g.headers, orientation: g.orientation, from: g.kind === 'Board' ? undefined : sourceOf(g), at: ROOT_ID, shapes: [] }))
 }
 
 export const currentGame = (s: HostState) => s.games.find((g) => g.id === s.current) ?? s.games[0]
@@ -182,12 +184,14 @@ export function useHost(me: Identity, initial: HostState, onChange: (s: HostStat
       select: (id: string) => changeGame((g) => goTo(g, id)),
       step: (to: StepTo) => changeGame((g) => step(g, to)),
       draw: (shapes: Shape[]) => changeGame((g) => (JSON.stringify(g.shapes) === JSON.stringify(shapes) ? g : { ...g, shapes })),
-      /** Adds games to the list: the one on the board stays. Gives back the first's id, or why there isn't room. */
-      add: (games: NewGame[]): { first: number } | { problem: string } => {
-        if (now.current.games.length + games.length > GAMES_MAX) return { problem: `A bootcamp can have ${GAMES_MAX} games. Remove some first.` }
-        const added = asLesson(games, now.current)
+      /** Adds the games that aren't in the list yet: the one on the board stays. */
+      add: (games: NewGame[]): AddResult<number> => {
+        const { fresh, had } = onlyNew(games, now.current.games)
+        if (!fresh.length && had !== null) return { had }
+        if (now.current.games.length + fresh.length > GAMES_MAX) return { problem: `A bootcamp can have ${GAMES_MAX} games. Remove some first.` }
+        const added = asLesson(fresh, now.current)
         change((s) => ({ ...s, games: [...s.games, ...added] }))
-        return { first: added[0].id }
+        return { first: added[0].id, added: added.length }
       },
       /** A clean board, straight onto everyone's. */
       newBoard: () =>

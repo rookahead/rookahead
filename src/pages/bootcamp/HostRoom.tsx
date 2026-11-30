@@ -5,10 +5,11 @@ import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { Explorer } from '../../components/Explorer'
 import { MoveList } from '../../components/MoveList'
 import { MovePreview, type Preview } from '../../components/MovePreview'
-import { PencilIcon, PlusIcon, SolidIcon } from '../../components/NavIcons'
+import { PencilIcon, SolidIcon } from '../../components/NavIcons'
 import { ShareDialog } from '../../components/ShareDialog'
 import { ToolFan } from '../../components/ToolFan'
 import type { Identity } from '../../lib/bootcamp/sealed'
+import { across, useTabsAcross } from '../../lib/across'
 import { verdictColor } from '../../lib/classify'
 import { moveHeadline } from '../../lib/commentary'
 import type { Color } from '../../lib/evaluation'
@@ -28,6 +29,8 @@ const TABS: [Tab, string][] = [
   ['games', 'Games'],
   ['openings', 'Openings'],
 ]
+
+const TAB_ORDER = TABS.map(([id]) => id)
 
 /** The address people join at. */
 export const inviteLink = (code: string) => `${location.origin}/bootcamp/${code}`
@@ -85,7 +88,7 @@ export function HostRoom({ me, initial, book, fresh, onChange, onEnd, ...room }:
   const game = currentGame(state)
   const node = game.tree.nodes[game.at] ?? game.tree.nodes[ROOT_ID]
 
-  const [tab, setTab] = useState<Tab>('analysis')
+  const [tab, goTab, setTab] = useTabsAcross<Tab>(TAB_ORDER, 'analysis')
   const [orientation, setOrientation] = useState<Color>('white')
   const [engineOn, setEngineOn] = useState(true)
   const [inviting, setInviting] = useState(fresh)
@@ -141,11 +144,13 @@ export function HostRoom({ me, initial, book, fresh, onChange, onEnd, ...room }:
             orientation={orientation}
             onFlip={flip}
             onAdd={actions.add}
-            onAdded={(first) => {
-              setAdded(first)
-              setAdding(null)
-              setTab('games')
-            }}
+            onAdded={(first) =>
+              across('panel', 'back', () => {
+                setAdded(first)
+                setAdding(null)
+                setTab('games')
+              })
+            }
           />
         ) : (
           <aside className="panel">
@@ -155,7 +160,7 @@ export function HostRoom({ me, initial, book, fresh, onChange, onEnd, ...room }:
                 <h1 className="sr-only">Bootcamp</h1>
                 <div className="an-tabs" role="tablist" aria-label="Bootcamp">
                   {TABS.map(([id, label]) => (
-                    <button key={id} role="tab" aria-selected={tab === id} className="an-tab" onMouseDown={(e) => e.preventDefault()} onClick={() => setTab(id)}>
+                    <button key={id} role="tab" aria-selected={tab === id} className="an-tab" onMouseDown={(e) => e.preventDefault()} onClick={() => goTab(id)}>
                       {label}
                     </button>
                   ))}
@@ -164,8 +169,7 @@ export function HostRoom({ me, initial, book, fresh, onChange, onEnd, ...room }:
                   tools={[
                     { label: 'Share game', icon: <SolidIcon name="share" />, onClick: () => setSharing(true), disabled: line.length < 2 },
                     { label: 'New board', icon: <SolidIcon name="newBoard" />, onClick: actions.newBoard, disabled: !mine || state.games.length >= GAMES_MAX },
-                    { label: 'Set up position', icon: <PencilIcon />, onClick: () => setAdding({ view: 'setup', direct: true }) },
-                    { label: 'Add game', icon: <PlusIcon />, onClick: () => setAdding({ view: 'ways' }) },
+                    { label: 'Set up position', icon: <PencilIcon />, onClick: () => across('panel', 'forward', () => setAdding({ view: 'setup', direct: true })) },
                   ]}
                   onSettings={() => setSettingsOpen(true)}
                 />
@@ -191,54 +195,56 @@ export function HostRoom({ me, initial, book, fresh, onChange, onEnd, ...room }:
                   )}
                 </Seats>
 
-                {tab === 'analysis' && (
-                  <>
-                    <section className="an-card an-engine" style={{ '--engine-rows': settings.lines } as React.CSSProperties}>
-                      <div className="an-verdicts">
-                        <div className="move-verdict">
-                          {engine.review && node.san ? (
-                            <>
-                              <ClassIcon cls={engine.review.cls} size={20} />
-                              <span className="move-verdict-text" style={{ color: verdictColor(engine.review.cls) }}>
-                                {moveHeadline(node.san, engine.review)}
-                              </span>
-                            </>
-                          ) : (
-                            <span className="move-verdict-text">{engine.terminal ? engine.terminal.label : `${turnAt(node.fen) === 'white' ? 'White' : 'Black'} to move`}</span>
-                          )}
+                <div className="bc-tab across-cards">
+                  {tab === 'analysis' && (
+                    <>
+                      <section className="an-card an-engine" style={{ '--engine-rows': settings.lines } as React.CSSProperties}>
+                        <div className="an-verdicts">
+                          <div className="move-verdict">
+                            {engine.review && node.san ? (
+                              <>
+                                <ClassIcon cls={engine.review.cls} size={20} />
+                                <span className="move-verdict-text" style={{ color: verdictColor(engine.review.cls) }}>
+                                  {moveHeadline(node.san, engine.review)}
+                                </span>
+                              </>
+                            ) : (
+                              <span className="move-verdict-text">{engine.terminal ? engine.terminal.label : `${turnAt(node.fen) === 'white' ? 'White' : 'Black'} to move`}</span>
+                            )}
+                          </div>
                         </div>
-                      </div>
-                      {engine.lines(() => setEngineOn((on) => !on), playLine, setPreview)}
+                        {engine.lines(() => setEngineOn((on) => !on), playLine, setPreview)}
+                      </section>
+                      <section className="an-card an-moves">
+                        <p className="an-opening" title={opening}>
+                          {opening}
+                        </p>
+                        <MoveList tree={game.tree} currentId={node.id} onSelect={mine ? actions.select : () => {}} report={{ moves: engine.moves }} emptyText="Make a move on the board, or load a game in Games." />
+                      </section>
+                    </>
+                  )}
+                  {tab === 'games' && (
+                    <GamesList
+                      games={listed}
+                      current={game.id}
+                      reveal={added}
+                      locked={!mine}
+                      onOpen={(id) => {
+                        const side = state.games.find((g) => g.id === id)?.orientation
+                        if (side && id !== game.id) setOrientation(side)
+                        actions.open(id)
+                      }}
+                      onRename={actions.rename}
+                      onRemove={actions.removeGame}
+                      onAdd={() => across('panel', 'forward', () => setAdding({ view: 'ways' }))}
+                    />
+                  )}
+                  {tab === 'openings' && (
+                    <section className="an-card an-openings">
+                      <Explorer fen={node.fen} opening={opening} onPlay={(uci) => playLine([uci], 1)} onPreview={setPreview} />
                     </section>
-                    <section className="an-card an-moves">
-                      <p className="an-opening" title={opening}>
-                        {opening}
-                      </p>
-                      <MoveList tree={game.tree} currentId={node.id} onSelect={mine ? actions.select : () => {}} report={{ moves: engine.moves }} emptyText="Make a move on the board, or load a game in Games." />
-                    </section>
-                  </>
-                )}
-                {tab === 'games' && (
-                  <GamesList
-                    games={listed}
-                    current={game.id}
-                    reveal={added}
-                    locked={!mine}
-                    onOpen={(id) => {
-                      const side = state.games.find((g) => g.id === id)?.orientation
-                      if (side && id !== game.id) setOrientation(side)
-                      actions.open(id)
-                    }}
-                    onRename={actions.rename}
-                    onRemove={actions.removeGame}
-                    onAdd={() => setAdding({ view: 'ways' })}
-                  />
-                )}
-                {tab === 'openings' && (
-                  <section className="an-card an-openings">
-                    <Explorer fen={node.fen} opening={opening} onPlay={(uci) => playLine([uci], 1)} onPreview={setPreview} />
-                  </section>
-                )}
+                  )}
+                </div>
               </div>
 
               <div className="an-foot">

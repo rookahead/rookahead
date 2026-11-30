@@ -470,7 +470,7 @@ card with "5 of 12 solved · 42%" and a bar in the goal green; the weakest's bar
 shows only once there's something to show. Then every theme in its group, as before.
 
 **Analysis page** (desktop): no panel and no title bar. Level with the player above the board: Analysis, Games and Openings
-as plain words (18px, the open one in the text colour, the others muted), then Share, New board, Board editor, Add game
+as plain words (18px, the open one in the text colour, the others muted), then Share, New board, Board editor, Load game
 and the settings nut as round ringed buttons (44px; 40px on narrow windows). Only when they don't all fit (with three
 words, they don't), the others go behind the nut: pointing at it or clicking it fans them out to its left together (0.34s, the nut turning 60°) while the tabs
 fade, and the nut is then Settings. With a round Back before the words when there's somewhere
@@ -502,8 +502,8 @@ New board over the tabs.
 level with its top, under an empty header, and a card headed by its name (the display face, 26px) with your name and
 three lines on how it works. Starting one takes an account (signed out, the pill is Sign up, with Log in as words in the
 card); joining doesn't. Its invite is a main-blue pill-shaped field with Copy inside it, closed with the X. In one, the
-host has Back, the Analysis, Games and Openings tabs and the nut, with Share, New board, Set up position and Add game
-behind it (there's no room for them). Over the other cards, on every tab, the seats: eight 36px circles in a row with an
+host has Back, the Analysis, Games and Openings tabs and the nut, with Share, New board and Set up position behind
+it (there's no room for them). Over the other cards, on every tab, the seats: eight 36px circles in a row with an
 initial (the display italic) and a name, whoever has the board ringed in the main blue, empty ones outlined, and a
 main-blue + for Invite in the first (host only). Under them, who has the board and one quiet pill (Take it back, Give it
 back). A guest's seat opens a small menu for the host: pass them the board, or remove them. A guest has the host's name
@@ -511,15 +511,21 @@ for a title, the seats and their own engine, off at first: until it's on, no eva
 verdicts. Arrows drawn by whoever has the board show for everyone. Titles in the header are set as the tabs are.
 
 **Games and Add game** (desktop; Bootcamp and the Analysis board): a numbered list ("On the board" in the link blue;
-Rename and Remove as words on the row you point at) over one wide Add game button. A click puts a game on the board as
+Rename and Remove as words on the row you point at) over one wide Add game button, a main-blue pill: the only way to add. A click puts a game on the board as
 it was left. In a bootcamp, added games wait in the list; alone, a game opens as it's added. Add game stays beside the
 board, with Back and its name in the header: four rows (Make moves, Set up position, Your games, PGN or FEN), each with a
 page whose one action is the blue pill level with the board's top. Make moves and Set up position bring a board of their
 own, in the same place. PGN and FEN are two labelled boxes and no other words; once one's added, Add turns into Done, with
-Add another beside it and "1 game added" as plain text at the left. Set up position: the pieces in two rows of seven on
+Add another beside it (it adds what's in the boxes, and stays) and "1 game added" as plain text at the left. A game
+that's in the list isn't added again. Your games has pill tabs (Rookahead, with Cassie and online together, Chess.com,
+Lichess) over one card, each row starting with the result's own mark (the cup, the knocked-out rook, the handshake). Set up position: the pieces in two rows of seven on
 mid-grey tiles (so both colours show), Move and Erase at their ends, the picked one ringed in the main blue; then who's to
 move, castling, en passant (only squares where it can happen), an opening from a searchable list, and the FEN with Copy.
 The board editor at /editor is the same page.
+
+**Pill tabs** (PillTabs.tsx): a 44px outlined pill (34px small), its choice filled in the page-you're-on navy (#2e3b5c;
+light: main blue at 16% on the card), which slides to the next choice (0.28s). Masters and Lichess in Openings, who's to
+move, and where your games are from.
 
 **Verdicts**: eleven, each with its badge: a rounded square (rx 17 of 100) with a white edge and a mark half its height
 (15% bigger under 24px), centred by its own pixels. Legendary `!!` (#8b5cf6), Clutch `!` (#3c6bd7, the board's blue), Best
@@ -586,6 +592,9 @@ Nothing moves when a page arrives: the first frame is the final frame. Everythin
 - A wrong puzzle move gets a round ✗, half a square wide and centred on the square's corner: white on #d81f2a, flat, its lines as thick as its thin white border. A right one gets no mark.
 - A move's verdict badge pops in on its square; nothing spreads out around the piece, and the move's squares keep the
   last move's colour (the badge alone says the verdict), in shared pictures and GIFs too.
+- Beside the board on Analysis and in a bootcamp, what changes slides across as Play's setup does (0.28s; in from the
+  right going forward, back out to it going back): under the tabs, just the cards; into Add game and its pages, all of it.
+  The board doesn't move, and stays live.
 - Looking for an opponent: over the board a pawn works its way up to a king, then round again (knight, bishop, rook and
   queen between), 1.46s each. The body crouches on its foot, stretches up as its outline flows into the next piece's,
   then lands and settles, its foot still. Plain white, no lines or edge, in one square of the board; it never folds over itself.

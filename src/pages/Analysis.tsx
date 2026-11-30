@@ -4,7 +4,7 @@ import { Chess, DEFAULT_POSITION } from 'chess.js'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Board } from '../components/Board'
 import { ClassIcon } from '../components/ClassIcon'
-import { NavIcon, PencilIcon, PlusIcon, SolidIcon } from '../components/NavIcons'
+import { NavIcon, PencilIcon, SolidIcon } from '../components/NavIcons'
 import { CoachCard } from '../components/CoachCard'
 import { CoachFace } from '../components/CoachFace'
 import { ReportCards } from '../components/ReportCards'
@@ -37,7 +37,8 @@ import { TAB_ICONS } from '../components/Tabs'
 import { ToolFan } from '../components/ToolFan'
 import { AddGame, ownBoard, type Adding } from './addGame/AddGame'
 import { GamesList } from './addGame/GamesList'
-import { nameGames, nextName, type NewGame } from '../lib/newGames'
+import { across, useTabsAcross } from '../lib/across'
+import { nameGames, nextName, onlyNew, sourceOf, type AddResult, type NewGame } from '../lib/newGames'
 import { addSaved, GAMES_MAX, packGame, removeSaved, sameGame, savedGames, unpackGame, updateSaved, useSavedGames, type OpenGame } from '../lib/savedGames'
 import { PageHeader } from '../components/PageHeader'
 import { ReportDialog } from '../components/ReportDialog'
@@ -94,6 +95,9 @@ interface Game {
   tree: GameTree
   headers: PgnHeaders
 }
+
+/** Desktop's Analysis, in the tabs' order. */
+const VIEWS = ['moves', 'games', 'openings'] as const
 
 /** The id of a clean board that isn't saved yet. */
 const DRAFT = ''
@@ -178,7 +182,7 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
   // A phone's Analyze tab is a plain board with the engine: no Summary or Review (a game loaded there opens as a review).
   const plainBoard = phone && blank
   /** Desktop's Analysis: the engine and the moves, or the opening explorer. */
-  const [view, setView] = useState<'moves' | 'games' | 'openings'>('moves')
+  const [view, goView, setView] = useTabsAcross<(typeof VIEWS)[number]>(VIEWS, 'moves')
   // The Analysis board's games (desktop), and which of them is on the board. A clean board is a draft until its first
   // move: in the list from the start, two tabs could be on the same one. Null for anything else (a review, say).
   const listing = blank && !phone
@@ -682,19 +686,21 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
     }
     if (id !== DRAFT) removeSaved(id)
   }
-  const addGames = (games: NewGame[]): { first: string | null } | { problem: string } => {
+  const addGames = (games: NewGame[]): AddResult<string | null> => {
     // A position set up from a game being reviewed replaces it, as loading one does.
     if (!listing) {
       const problem = loadGame({ kind: 'fen', fen: games[0].tree.nodes[ROOT_ID].fen })
-      return problem ? { problem } : { first: null }
+      return problem ? { problem } : { first: null, added: 1 }
     }
     flushGame()
-    const named = nameGames(games, saved.map((g) => g.name))
+    const { fresh, had } = onlyNew(games, savedGames())
+    if (!fresh.length && had !== null) return { had }
+    const named = nameGames(fresh, saved.map((g) => g.name))
     const ids = addSaved(
-      named.map((g) => ({ ...packGame({ tree: g.tree, at: ROOT_ID, headers: g.headers, orientation: g.orientation ?? 'white', watching: g.watching }), name: g.name })),
+      named.map((g) => ({ ...packGame({ tree: g.tree, at: ROOT_ID, headers: g.headers, orientation: g.orientation ?? 'white', watching: g.watching }), name: g.name, from: sourceOf(g) })),
       savedId,
     )
-    return ids ? { first: ids[0] } : { problem: `Your list can have ${GAMES_MAX} games. Remove some first.` }
+    return ids ? { first: ids[0], added: ids.length } : { problem: `Your list can have ${GAMES_MAX} games. Remove some first.` }
   }
 
   const newBoard = () => {
@@ -718,6 +724,8 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
       newBoard()
     } else if (!blank) {
       detach()
+      // It has no Games.
+      if (view === 'games') setView('moves')
       // Game review, opened with a game from the list still on the board: it's there to be reviewed.
       if (wasBlank.current && !phone && !scratch && line.length > 1) setTab('summary')
     }
@@ -1295,8 +1303,8 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
         {backButton}
         <h1 className="sr-only">Analysis</h1>
         <div className="an-tabs" role="tablist" aria-label="Analysis">
-          {(listing ? (['moves', 'games', 'openings'] as const) : (['moves', 'openings'] as const)).map((v) => (
-            <button key={v} role="tab" aria-selected={shownView === v} className="an-tab" onMouseDown={(e) => e.preventDefault()} onClick={() => setView(v)}>
+          {VIEWS.filter((v) => listing || v !== 'games').map((v) => (
+            <button key={v} role="tab" aria-selected={shownView === v} className="an-tab" onMouseDown={(e) => e.preventDefault()} onClick={() => goView(v)}>
               {v === 'moves' ? 'Analysis' : v === 'games' ? 'Games' : 'Openings'}
             </button>
           ))}
@@ -1305,26 +1313,26 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
           tools={[
             { label: 'Share game', icon: <SolidIcon name="share" />, onClick: () => setShareOpen(true), disabled: line.length < 2 },
             { label: 'New board', icon: <SolidIcon name="newBoard" />, onClick: newBoard },
-            { label: 'Board editor', icon: <PencilIcon />, onClick: () => setAdding({ view: 'setup', direct: true }) },
-            listing ? { label: 'Add game', icon: <PlusIcon />, onClick: () => setAdding({ view: 'ways' }) } : { label: 'Load game', icon: <SolidIcon name="load" />, onClick: () => setLoadOpen(true) },
+            { label: 'Board editor', icon: <PencilIcon />, onClick: () => across('panel', 'forward', () => setAdding({ view: 'setup', direct: true })) },
+            { label: 'Load game', icon: <SolidIcon name="load" />, onClick: () => setLoadOpen(true) },
           ]}
           onSettings={() => setOptionsOpen(true)}
         />
       </div>
 
       {shownView === 'games' ? (
-        <div className="an-cards">
+        <div className="an-cards across-cards">
           <GamesList
             games={savedId === DRAFT ? [...saved, { id: DRAFT, name: nextName('Board', saved.map((g) => g.name)), start: line[0].fen, plies: line.length - 1 }] : saved}
             current={savedId}
             onOpen={(id) => id !== savedId && openSaved(id)}
             onRename={(id, name) => (id === DRAFT ? keepDraft(name) : updateSaved(id, { name }))}
             onRemove={removeGame}
-            onAdd={() => setAdding({ view: 'ways' })}
+            onAdd={() => across('panel', 'forward', () => setAdding({ view: 'ways' }))}
           />
         </div>
       ) : shownView === 'moves' ? (
-        <div className="an-cards">
+        <div className="an-cards across-cards">
           <section className="an-card an-engine" style={{ '--engine-rows': lines } as React.CSSProperties}>
             <div className="an-verdicts">
               {verdictLines ?? (
@@ -1344,7 +1352,7 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
           </section>
         </div>
       ) : (
-        <div className="an-cards">
+        <div className="an-cards across-cards">
           <section className="an-card an-openings">
             <Explorer fen={node.fen} opening={openingName} onPlay={(uci) => playLine([uci], 1)} onPreview={canHover ? setPreview : undefined} />
           </section>
@@ -1537,11 +1545,13 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
             onFlip={flip}
             solo
             onAdd={addGames}
-            onAdded={(first) => {
-              if (first) openSaved(first)
-              setAdding(null)
-              setView('moves')
-            }}
+            onAdded={(first) =>
+              across('panel', 'back', () => {
+                if (first) openSaved(first)
+                setAdding(null)
+                setView('moves')
+              })
+            }
           />
         ) : (
           <aside className="panel">

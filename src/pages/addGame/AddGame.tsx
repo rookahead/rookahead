@@ -1,12 +1,15 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
-import { Segmented } from '../../components/controls'
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { relativeDate } from '../../components/LoadGameDialog'
 import { MoveList } from '../../components/MoveList'
 import { NavIcon, PencilIcon, SolidIcon } from '../../components/NavIcons'
+import { PillTabs } from '../../components/PillTabs'
+import { ResultMark } from '../../components/ResultMark'
 import { ScrollArea } from '../../components/ScrollArea'
+import { useMyGames } from '../../hooks/useMyGames'
+import { across, useTabsAcross } from '../../lib/across'
 import type { Color } from '../../lib/evaluation'
-import { gamesHere, gamesOf, SOURCE_LABEL, type GameSource, type ImportSite, type MyGame } from '../../lib/myGames'
-import { gameFromFen, gameFromPgn, readFen, readPgn, type NewGame } from '../../lib/newGames'
+import { gamesOf, SOURCE_LABEL, type GameSource, type ImportSite, type MyGame } from '../../lib/myGames'
+import { gameFromFen, gameFromPgn, readFen, readPgn, type AddResult, type NewGame } from '../../lib/newGames'
 import type { OpeningBook } from '../../lib/openings'
 import type { Settings } from '../../lib/settings'
 import { readSetup, START, type Setup } from '../../lib/setup'
@@ -21,6 +24,8 @@ export interface Adding {
   view: AddView
   direct?: boolean
 }
+
+const depth = (a: Adding | null) => (!a ? 0 : a.direct || a.view === 'ways' ? 1 : 2)
 
 /** Making moves or setting up: the board is this page's own, not the one behind it. */
 export const ownBoard = (a: Adding | null) => a?.view === 'moves' || a?.view === 'setup'
@@ -37,6 +42,8 @@ const WAYS: { to: Exclude<AddView, 'ways'>; label: string; picture: ReactNode }[
   { to: 'paste', label: 'PGN or FEN', picture: icon('M5 2H14.2L19.5 7.3V22H5ZM8.2 11V13H16.3V11ZM8.2 15.5V17.5H16.3V15.5Z') },
 ]
 
+const HAD = 'That’s already in the list.'
+
 const fromFen = (fen: string) => readSetup(fen) ?? readSetup(`${START} w KQkq -`)!
 
 interface Props<Id> {
@@ -51,8 +58,8 @@ interface Props<Id> {
   onFlip: () => void
   /** Nobody else is on this board: a game opens as it's added, and a position can be played on against Cassie. */
   solo?: boolean
-  /** Adds them to the list, giving back the first's id, or says why not. */
-  onAdd: (games: NewGame[]) => { first: Id } | { problem: string }
+  /** Adds the ones that aren't in the list yet. */
+  onAdd: (games: NewGame[]) => AddResult<Id>
   /** Done adding: the first of what was added. */
   onAdded: (first: Id) => void
 }
@@ -73,11 +80,11 @@ export function AddGame<Id>({ adding, onAdding, settings, book, active, fen, ori
   const go = (to: Adding | null) => {
     setError(null)
     if (to?.view === 'setup') setSetup((was) => was ?? fromFen(fen))
-    onAdding(to)
+    across('panel', depth(to) > depth(adding) ? 'forward' : 'back', () => onAdding(to))
   }
   const back = () => go(direct || view === 'ways' ? null : { view: 'ways' })
-  /** Adds them: the first's id, or null with the reason shown. */
-  const add = (games: () => NewGame[]): { first: Id } | null => {
+  /** Adds them; null, with the reason shown, when they can't be read or there's no room. */
+  const add = (games: () => NewGame[]): Exclude<AddResult<Id>, { problem: string }> | null => {
     try {
       const result = onAdd(games())
       setError('problem' in result ? result.problem : null)
@@ -89,7 +96,24 @@ export function AddGame<Id>({ adding, onAdding, settings, book, active, fen, ori
   }
   const addAndClose = (games: () => NewGame[]) => {
     const result = add(games)
-    if (result) onAdded(result.first)
+    if (!result) return
+    if ('first' in result) onAdded(result.first)
+    // Alone, the one that's there already opens.
+    else if (solo) onAdded(result.had)
+    else setError(HAD)
+  }
+  /** Adds what's in the boxes; whether there's nothing left there to add. */
+  const addPasted = (done = false): Pasted<Id> | null => {
+    const { pgn, fen: position, count, first } = pasted
+    const result = add(() => [...(pgn.trim() ? [readPgn(pgn, [settings.chesscomUser, settings.lichessUser])] : []), ...(position.trim() ? [readFen(position)] : [])])
+    if (!result) return null
+    if ('had' in result) {
+      if (!done) setError(HAD)
+      return done ? pasted : null
+    }
+    const next = { pgn: '', fen: '', count: count + result.added, first: first ?? result.first }
+    setPasted(next)
+    return next
   }
   const flipSide = () => setSide((s) => (s === 'white' ? 'black' : 'white'))
   const flip = (onClick: () => void) => (
@@ -130,7 +154,7 @@ export function AddGame<Id>({ adding, onAdding, settings, book, active, fen, ori
           solo={solo}
           onPick={(g, watching) => {
             const result = add(() => [{ ...gameFromPgn(g.pgn), orientation: g.color, watching }])
-            if (result && solo) onAdded(result.first)
+            if (result && solo) onAdded('first' in result ? result.first : result.had)
             return Boolean(result)
           }}
         />
@@ -148,17 +172,12 @@ export function AddGame<Id>({ adding, onAdding, settings, book, active, fen, ori
           setPasted({ ...pasted, ...text })
           setError(null)
         }}
-        onAdd={() => {
-          const games = () => [...(pasted.pgn.trim() ? [readPgn(pasted.pgn, [settings.chesscomUser, settings.lichessUser])] : []), ...(pasted.fen.trim() ? [readFen(pasted.fen)] : [])]
-          let added = 0
-          const result = add(() => {
-            const all = games()
-            added = all.length
-            return all
-          })
-          if (result) setPasted({ pgn: '', fen: '', count: pasted.count + added, first: pasted.first ?? result.first })
+        onAdd={() => addPasted()}
+        // Something still in a box is added too, rather than lost.
+        onDone={() => {
+          const all = pasted.pgn.trim() || pasted.fen.trim() ? addPasted(true) : pasted
+          if (all && all.first !== null) onAdded(all.first)
         }}
-        onDone={() => pasted.first !== null && onAdded(pasted.first)}
       />
     )
   return (
@@ -195,33 +214,36 @@ interface PasteProps extends Omit<Pasted<unknown>, 'first'> {
   onDone: () => void
 }
 
-/**
- * A PGN or a FEN, one at a time. Once one's added the boxes are empty again and Add has become how many there are,
- * Add another and Done; something in a box makes it Add again.
- */
+/** A PGN or a FEN, one at a time. Once one's in, Add has become how many there are, Add another and Done. */
 function Paste({ pgn, fen, count, error, foot, onBack, onText, onAdd, onDone }: PasteProps) {
   const box = useRef<HTMLTextAreaElement>(null)
   const filled = Boolean(pgn.trim() || fen.trim())
-  const done = count > 0 && !filled
+  const some = count > 0
   return (
     <AddPanel
       title="PGN or FEN"
       onBack={onBack}
       foot={foot}
       action={
-        <div className={`ag-adds ${done ? 'done' : ''}`}>
+        <div className={`ag-adds ${some ? 'done' : ''}`}>
           <span className="ag-count" role="status">
-            {count > 0 && `${count} ${count === 1 ? 'game' : 'games'} added`}
+            {some && `${count} ${count === 1 ? 'game' : 'games'} added`}
           </span>
-          <span className="ag-again" inert={!done}>
-            <button className="rv-go quiet" onClick={() => box.current?.focus()}>
+          <span className="ag-again" inert={!some}>
+            <button
+              className="rv-go quiet"
+              onClick={() => {
+                if (filled) onAdd()
+                box.current?.focus()
+              }}
+            >
               Add another
             </button>
           </span>
           {/* One button, so it turns from one into the other. The second click of a double click isn't for what it's become. */}
-          <button className="rv-go" disabled={!done && !filled} onClick={(e) => e.detail < 2 && (done ? onDone() : onAdd())}>
-            {done ? 'Done' : 'Add'}
-            {!done && <NavIcon name="next" />}
+          <button className="rv-go" disabled={!some && !filled} onClick={(e) => e.detail < 2 && (some ? onDone() : onAdd())}>
+            {some ? 'Done' : 'Add'}
+            {!some && <NavIcon name="next" />}
           </button>
         </div>
       }
@@ -305,6 +327,7 @@ function MakeMoves({ settings, active, solo, error, made, onMade, orientation, o
   )
 }
 
+const WON = { win: 'Won', loss: 'Lost', draw: 'Drew' }
 const SITES: GameSource[] = ['rookahead', 'chesscom', 'lichess']
 const NOTHING: Record<ImportSite, string> = { chesscom: 'No standard games in the last few months.', lichess: 'No standard games yet.' }
 /** Looked up this visit. Never saved as your own username: it can be a student's. */
@@ -327,11 +350,12 @@ interface YourGamesProps {
 /** Games played here, or any player's from Chess.com or Lichess. */
 function YourGames({ settings, solo, onPick }: YourGamesProps) {
   const own: Record<ImportSite, string> = { chesscom: settings.chesscomUser, lichess: settings.lichessUser }
-  const [site, setSite] = useState<GameSource>('rookahead')
+  const [site, goSite] = useTabsAcross<GameSource>(SITES, 'rookahead')
   const [names, setNames] = useState<Record<ImportSite, string>>({ chesscom: lookedUp.chesscom ?? own.chesscom, lichess: lookedUp.lichess ?? own.lichess })
   const [searches, setSearches] = useState<Partial<Record<ImportSite, Search>>>({})
   const [added, setAdded] = useState<ReadonlySet<string>>(() => new Set())
-  const here = useMemo(() => gamesHere(), [])
+  // Against Cassie, and online (those are played on Lichess).
+  const played = useMyGames({ chesscom: '', lichess: own.lichess })
   // A slow answer never replaces a later search's.
   const latest = useRef<Partial<Record<ImportSite, number>>>({})
   const gone = useRef(false)
@@ -358,55 +382,49 @@ function YourGames({ settings, solo, onPick }: YourGamesProps) {
     }
   }
   const choose = (to: GameSource) => {
-    setSite(to)
+    goSite(to)
     if (to !== 'rookahead' && !searches[to]) void find(to, names[to])
   }
 
-  const search: Search | undefined = site === 'rookahead' ? { user: '', games: here } : searches[site]
+  const search: Search | undefined = site === 'rookahead' ? { user: '', games: played.loading && !played.games.length ? null : played.games } : searches[site]
   const says = !search
-    ? 'Type a username to find their games.'
+    ? ''
     : !search.games
       ? 'Loading…'
-      : (search.error ?? (search.games.length ? null : site === 'rookahead' ? 'You haven’t played Cassie yet.' : NOTHING[site]))
+      : (search.error ?? (search.games.length ? null : site === 'rookahead' ? 'No games yet.' : NOTHING[site]))
   const pick = (g: MyGame) => {
     const mine = site === 'rookahead' || !own[site] || own[site].trim().toLowerCase() === search?.user.toLowerCase()
     if (onPick(g, !mine)) setAdded((a) => new Set(a).add(`${site} ${g.key}`))
   }
   return (
     <>
-      <section className="an-card ag-sites">
-        <div className="ag-pad">
-          <Segmented label="Where they were played" value={site} options={SITES.map((s): [GameSource, string] => [s, SOURCE_LABEL[s]])} onChange={choose} />
-          {site === 'rookahead' ? (
-            <p className="ag-note ag-row-in">Your games against Cassie. Online games are under Lichess.</p>
-          ) : (
-            <form
-              className="ag-row-in"
-              onSubmit={(e: FormEvent) => {
-                e.preventDefault()
-                void find(site, names[site])
-              }}
-            >
-              <input
-                key={site}
-                className="input"
-                placeholder={`${SOURCE_LABEL[site]} username`}
-                aria-label={`${SOURCE_LABEL[site]} username`}
-                value={names[site]}
-                onChange={(e) => setNames({ ...names, [site]: e.target.value })}
-                autoComplete="off"
-                autoCapitalize="none"
-                spellCheck={false}
-              />
-              <button className="ag-find" disabled={!names[site].trim()}>
-                Get games
-              </button>
-            </form>
-          )}
-        </div>
-      </section>
-      <section className="an-card ag-fill" aria-busy={search?.games === null}>
-        {says ? (
+      <PillTabs label="Where they were played" value={site} options={SITES.map((s): [GameSource, string] => [s, SOURCE_LABEL[s]])} onChange={choose} />
+      <section className="an-card ag-fill across-cards" aria-busy={search?.games === null}>
+        {site !== 'rookahead' && (
+          <form
+            className="ag-search"
+            onSubmit={(e: FormEvent) => {
+              e.preventDefault()
+              void find(site, names[site])
+            }}
+          >
+            <input
+              key={site}
+              className="input"
+              placeholder={`${SOURCE_LABEL[site]} username`}
+              aria-label={`${SOURCE_LABEL[site]} username`}
+              value={names[site]}
+              onChange={(e) => setNames({ ...names, [site]: e.target.value })}
+              autoComplete="off"
+              autoCapitalize="none"
+              spellCheck={false}
+            />
+            <button className="ag-find" disabled={!names[site].trim()}>
+              Get games
+            </button>
+          </form>
+        )}
+        {says !== null ? (
           <p className="ag-note ag-says" role="status">
             {says}
           </p>
@@ -418,7 +436,8 @@ function YourGames({ settings, solo, onPick }: YourGamesProps) {
                 const done = !solo && added.has(`${site} ${g.key}`)
                 return (
                   <button key={g.key} className="game-row" disabled={done} onClick={() => pick(g)}>
-                    <span className={`outcome ${g.result}`}>{g.result === 'win' ? 'W' : g.result === 'loss' ? 'L' : 'D'}</span>
+                    <ResultMark result={g.result} />
+                    <span className="sr-only">{WON[g.result]}</span>
                     <span className="game-players">
                       <span className="game-opponent">
                         <span className={`dot ${g.color === 'white' ? 'black' : 'white'}`} />

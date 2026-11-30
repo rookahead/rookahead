@@ -3,6 +3,7 @@ import { NavIcon } from '../components/NavIcons'
 import { PageHeader } from '../components/PageHeader'
 import { useMediaQuery } from '../hooks/useMediaQuery'
 import { accountNow, ACCOUNTS_ENABLED, openAccountPage, preloadAccounts, useAccount } from '../lib/account'
+import { across } from '../lib/across'
 import { cleanName, createRoom } from '../lib/bootcamp/room'
 import { createIdentity, loadIdentity, saveIdentity, type Identity } from '../lib/bootcamp/sealed'
 import { TENT, type NavItem } from '../lib/nav'
@@ -23,7 +24,7 @@ const GUEST_KEY = 'rookahead.bootcamp.guest'
 const NAME_KEY = 'rookahead.bootcamp.name'
 const SAVE_MS = 300
 
-type Session = { as: 'host'; me: Identity; state: HostState; fresh: boolean } | { as: 'guest'; me: Identity; code: string; name: string }
+type Session = { as: 'host'; me: Identity; state: HostState; fresh: boolean } | { as: 'guest'; me: Identity; code: string; name: string; fresh: boolean }
 
 const read = (store: 'sessionStorage' | 'localStorage', key: string): string | null => {
   try {
@@ -50,7 +51,7 @@ async function loadSession(code: string | null): Promise<Session | null> {
     if (host && me && host.state.room.people[0].id === me.id && host.state.games.length && (!code || code === me.id)) return { as: 'host', me, state: host.state, fresh: false }
     const guest = JSON.parse(read('sessionStorage', GUEST_KEY) ?? 'null') as { identity: unknown; code: string; name: string } | null
     const them = guest && code === guest.code && (await loadIdentity(guest.identity))
-    if (guest && them) return { as: 'guest', me: them, code: guest.code, name: cleanName(guest.name) }
+    if (guest && them) return { as: 'guest', me: them, code: guest.code, name: cleanName(guest.name), fresh: false }
   } catch {
     // Not one of ours: start afresh.
   }
@@ -169,11 +170,17 @@ function Guest({ session, book, onRetry, onLeave, ...room }: GuestProps) {
   const guest = useGuest(session.code, session.me, session.name)
   const { phase } = guest
   const over = phase === 'out' || phase === 'ended'
+  // Just joined, the room slides in once it's here; after a refresh it's simply there.
+  const here = phase === 'in' && Boolean(guest.room)
+  const [entered, setEntered] = useState(!session.fresh)
+  useEffect(() => {
+    if (here && !entered) across('panel', 'forward', () => setEntered(true))
+  }, [here, entered])
   // Nothing to come back to.
   useEffect(() => {
     if (over) write('sessionStorage', GUEST_KEY, null)
   }, [over])
-  if (phase === 'in' && guest.room)
+  if (phase === 'in' && guest.room && entered)
     return (
       <GuestRoom
         me={session.me.id}
@@ -273,8 +280,8 @@ export function BootcampPage(room: RoomProps) {
     const me = await createIdentity()
     if (code) {
       write('sessionStorage', GUEST_KEY, JSON.stringify({ identity: await saveIdentity(me), code, name }))
-      setSession({ as: 'guest', me, code, name })
-    } else setSession({ as: 'host', me, fresh: true, state: { room: createRoom(me.id, name), games: [{ id: 1, name: 'Board 1', tree: createTree(), at: ROOT_ID, shapes: [] }], current: 1 } })
+      setSession({ as: 'guest', me, code, name, fresh: true })
+    } else across('panel', 'forward', () => setSession({ as: 'host', me, fresh: true, state: { room: createRoom(me.id, name), games: [{ id: 1, name: 'Board 1', tree: createTree(), at: ROOT_ID, shapes: [] }], current: 1 } }))
     setBusy(false)
   }
   const leave = (key: string) => {
@@ -282,8 +289,11 @@ export function BootcampPage(room: RoomProps) {
     save.current.flush = () => {}
     identity.current = null
     write('sessionStorage', key, null)
-    setSession(null)
-    if (active) navigate('/bootcamp', { replace: true })
+    // Together: with the address changed first, the bootcamp still there would change it back.
+    across('panel', 'back', () => {
+      setSession(null)
+      if (active) navigate('/bootcamp', { replace: true })
+    })
   }
 
   const note = !ACCOUNTS_ENABLED ? 'Bootcamp isn’t set up on this site.' : !narrow ? null : session ? 'Your bootcamp is still on. Make this window wider to see it.' : 'Bootcamp is on computers for now. Open this page on one to start or join.'

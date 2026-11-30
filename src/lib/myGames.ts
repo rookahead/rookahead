@@ -185,9 +185,6 @@ function fromPlayed(game: PlayedGame): MyGame {
   }
 }
 
-/** Games against Cassie, newest first. */
-export const gamesHere = (): MyGame[] => loadGames().map(fromPlayed)
-
 /** Any player's recent games on a site (a student's, say): shown, and not kept. */
 export async function gamesOf(site: ImportSite, user: string): Promise<MyGame[]> {
   const name = user.trim()

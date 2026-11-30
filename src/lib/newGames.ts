@@ -1,7 +1,8 @@
 // Games on their way into a list (the Analysis board's, or a bootcamp's): made, set up, or pasted.
 import { DEFAULT_POSITION, validateFen } from 'chess.js'
 import type { Color } from './evaluation'
-import { createTree, guessSide, treeFromPgn, type GameTree, type PgnHeaders } from './tree'
+import { gameKey } from './reviewCache'
+import { createTree, guessSide, mainline, treeFromPgn, type GameTree, type PgnHeaders } from './tree'
 
 export interface NewGame {
   /** Without one it's numbered in its list: "Game 3". */
@@ -12,6 +13,27 @@ export interface NewGame {
   orientation?: Color
   /** Neither player is you. */
   watching?: boolean
+}
+
+/** What adding games came to: the first one's id and how many, or the id of the one that's in the list already, or why not. */
+export type AddResult<Id> = { first: Id; added: number } | { had: Id } | { problem: string }
+
+/** What a game was when it was added, however it's been changed since: its link, or its moves. */
+export const sourceOf = (g: NewGame): string => gameKey(g.headers ?? {}, mainline(g.tree))
+
+/** The games a list doesn't have yet, each once, and the first it has (its id). */
+export function onlyNew<Id>(games: NewGame[], list: { id: Id; from?: string }[]): { fresh: NewGame[]; had: Id | null } {
+  const seen = new Set<string>()
+  let had: Id | null = null
+  const fresh = games.filter((g) => {
+    const from = sourceOf(g)
+    const same = list.find((l) => l.from === from)
+    if (same) had ??= same.id
+    if (same || seen.has(from)) return false
+    seen.add(from)
+    return true
+  })
+  return { fresh, had }
 }
 
 /** "Game 3", after the highest number its kind has in the list. */

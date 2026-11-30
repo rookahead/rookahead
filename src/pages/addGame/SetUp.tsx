@@ -4,12 +4,13 @@ import { dragNewPiece } from '@lichess-org/chessground/drag'
 import type { Key, Piece, Role } from '@lichess-org/chessground/types'
 import { useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from 'react'
 import { boardColors, boardImage } from '../../components/Board'
-import { Segmented } from '../../components/controls'
 import { EvalBar } from '../../components/EvalBar'
 import { NavIcon, SolidIcon } from '../../components/NavIcons'
 import { PieceIcon } from '../../components/PieceIcon'
+import { PillTabs } from '../../components/PillTabs'
 import { PlayerBar } from '../../components/PlayerBar'
 import { ScrollArea } from '../../components/ScrollArea'
+import { across } from '../../lib/across'
 import { useBoardPrefs } from '../../lib/boardPrefs'
 import type { Color } from '../../lib/evaluation'
 import { searchOpenings, type OpeningBook } from '../../lib/openings'
@@ -171,7 +172,7 @@ export function useSetUp({ settings, value, onChange, orientation, book, onOpeni
         <div className="su-two">
           <div>
             <span className="ag-label">To move</span>
-            <Segmented
+            <PillTabs
               label="To move"
               value={value.turn}
               options={[
@@ -301,7 +302,7 @@ interface Props extends Omit<EditorProps, 'onOpenings'> {
 export function SetUp({ active, title, label, error, cassie = false, onFlip, onBack, onDone, ...editor }: Props) {
   const { settings, orientation, book, value, onChange } = editor
   const [picking, setPicking] = useState(false)
-  const { board, card, fen, wrong, opening } = useSetUp({ ...editor, onOpenings: () => setPicking(true) })
+  const { board, card, fen, wrong, opening } = useSetUp({ ...editor, onOpenings: () => across('panel', 'forward', () => setPicking(true)) })
   useRoomKeys(active, onFlip)
   const player = (c: Color) => <PlayerBar color={c} name={c === 'white' ? 'White' : 'Black'} captured={NONE} advantage={0} />
   const foot: ReactNode = (
@@ -333,13 +334,15 @@ export function SetUp({ active, title, label, error, cassie = false, onFlip, onB
         {player(orientation)}
       </section>
       {picking && book ? (
-        <AddPanel title="Openings" onBack={() => setPicking(false)} foot={foot}>
+        <AddPanel title="Openings" onBack={() => across('panel', 'back', () => setPicking(false))} foot={foot}>
           <Openings
             book={book}
-            onPick={(picked) => {
-              onChange(readSetup(picked, value) ?? value)
-              setPicking(false)
-            }}
+            onPick={(picked) =>
+              across('panel', 'back', () => {
+                onChange(readSetup(picked, value) ?? value)
+                setPicking(false)
+              })
+            }
           />
         </AddPanel>
       ) : (
