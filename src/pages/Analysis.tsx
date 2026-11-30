@@ -7,6 +7,7 @@ import { ClassIcon } from '../components/ClassIcon'
 import { NavIcon, SolidIcon } from '../components/NavIcons'
 import { CoachCard } from '../components/CoachCard'
 import { CoachFace } from '../components/CoachFace'
+import { ReportCards } from '../components/ReportCards'
 import { ReviewCoachCard } from '../components/ReviewCoachCard'
 import { RookCoach } from '../components/RookCoach'
 import { Segmented, SwitchRow } from '../components/controls'
@@ -29,7 +30,6 @@ import { clocksAt, formatClockFace, timeSpent } from '../lib/clocks'
 import { canPlayOut, playItOut } from '../lib/practice'
 import { ReviewSummary } from '../components/ReviewSummary'
 import { San } from '../components/San'
-import { ScrollArea } from '../components/ScrollArea'
 import { ShareBanner } from '../components/ShareBanner'
 import { ShareDialog } from '../components/ShareDialog'
 import { NavItemIcon } from '../components/Sidebar'
@@ -1307,15 +1307,11 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
             </section>
           </div>
         ) : reviewed ? (
-          <div className="an-cards">
-            <section className="an-card rv-report">
-              {talk(said.title, said.rest, quip.mood === 'proud' || quip.mood === 'pleased')}
-              <ScrollArea label="Scores and verdicts">{scores()}</ScrollArea>
-            </section>
-            <section className="an-card">
-              <EvalGraph line={line} evals={review.evals} currentIndex={currentIndex} onSelect={setCurrentId} report={report} height={124} />
-            </section>
-          </div>
+          <ReportCards
+            talk={talk(said.title, said.rest, quip.mood === 'proud' || quip.mood === 'pleased')}
+            graph={<EvalGraph line={line} evals={review.evals} currentIndex={currentIndex} onSelect={setCurrentId} report={report} height={124} />}
+            summary={scores()}
+          />
         ) : (
           <div className="an-cards">
             <section className="an-card">{line.length > 1 ? talk('Ready when you are', READY_LINE) : talk('Nothing to review yet', EMPTY_LINE)}</section>

@@ -487,7 +487,10 @@ or Load game; Cancel is outlined). Cassie's head floats, glowing, beside her wor
 it. While it reviews she says about how long is left. The report is one card: her words stay at its top, and under them
 each side's name, accuracy (66px tiles), its medals in a slim strip (24px) and the ten verdicts (34px rows, taller on
 a tall window), every number under its player. They scroll, with a fade at the foot and a handle that stays in the
-card's right margin; the graph is a card of its own under it (124px). Stepping: Back and the title, then Analyse (the
+card's right margin; the graph is a card of its own under it (124px). In the scores' bottom right corner, a quiet button (Focus's
+four arrows) opens the scores and verdicts over her words and the graph, all ten rows in view for a screenshot: the sheet is
+uncovered from where it was to the whole column and each row slides to its place (0.38s); the button or Escape closes it
+the same way. Stepping: Back and the title, then Analyse (the
 knight), Play it out, Flip and the nut; a card with Cassie, the verdict and room for four lines of her words, then
 Explain and the better move (or Share) as pills, with Next in the main blue always at the right end; the moves over the
 graph (84px), or Explain in their place; Share and the five move buttons level with the player below the board. Its Settings have Load game and
@@ -500,8 +503,8 @@ arrow (#5b5f68) in white; Slip `?!` (#f5ac1d), Mistake `?` (#f48b7c), Miss `X` (
 black (#140c0a). `!`, `?` and `X` are Saira Extra Condensed Black's, leaning 10°; the pictures are cut as sharply. Words
 take the verdict's own colour for the theme (--verdict-*), as the badge's can be too light or too dark to read. On the
 board a badge is half a square, 45% of it past the square's corner (inside it on the top rank and right-hand file), for
-every verdict. The summary has all but Forced; the move list Legendary, Clutch, Slip, Mistake, Miss, Blunder, Best and
-Theory, where only the first six colour the move (phones' strip: all of those but Theory); the graph only those six.
+every verdict. The summary has all but Forced; the move list (and phones' strip) and the graph only Legendary, Clutch, Slip,
+Mistake, Miss and Blunder, which also colour the move in the list.
 
 **Eval graph**: straight lines from move to move, {colors.link} while White is ahead and grey while Black is, shaded to a
 dashed middle. Verdict badges sit on it at 16px (1.5 times that on the open move), edged in the card's colour; where

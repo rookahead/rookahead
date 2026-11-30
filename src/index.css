@@ -4258,9 +4258,68 @@ button.side-menu-item {
 }
 
 /* The report: her words stay at the top and the graph under it, and the scores scroll between them. */
+.rv-cards {
+  position: relative;
+}
+
 .rv-report {
+  flex: 1;
+}
+
+.rv-sheet {
   position: relative;
   flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--card);
+}
+
+/* Opened (ReportCards.tsx): over her words and the graph, every verdict in view. */
+.rv-sheet.full {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.rv-sheet[data-moving] .scroll-handle {
+  display: none;
+}
+
+.rv-sheet[data-moving] .scroll-area {
+  mask-image: none;
+}
+
+.rv-sheet.full .summary {
+  padding-top: 14px;
+}
+
+.rv-sheet.full .grades {
+  flex: 1 0 auto;
+  display: grid;
+  grid-auto-rows: minmax(24px, 1fr);
+}
+
+.rv-sheet.full .faceoff-row.grade {
+  max-height: none;
+}
+
+/* In the corner, clear of the scroll handle and of Black's numbers. */
+.rv-expand {
+  position: absolute;
+  right: 16px;
+  bottom: 8px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  color: var(--muted);
+}
+
+.rv-expand svg {
+  width: 17px;
+  height: 17px;
 }
 
 .rv .summary {
