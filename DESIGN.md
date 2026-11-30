@@ -469,10 +469,10 @@ themes: the tactics, mates and deeper ideas you've met in rated puzzles (three o
 card with "5 of 12 solved · 42%" and a bar in the goal green; the weakest's bar is red and it says Practise this. It
 shows only once there's something to show. Then every theme in its group, as before.
 
-**Analysis page** (desktop): no panel and no title bar. Level with the player above the board: Analysis and Openings as
-plain words (18px, the open one in the text colour, the other muted), then Share, New board, Board editor, Load game and
-the settings nut as round ringed buttons (44px; 40px on narrow windows). Only when they don't all fit, the others go behind
-the nut: pointing at it or clicking it fans them out to its left together (0.34s, the nut turning 60°) while the tabs
+**Analysis page** (desktop): no panel and no title bar. Level with the player above the board: Analysis, Games and Openings
+as plain words (18px, the open one in the text colour, the others muted), then Share, New board, Board editor, Add game
+and the settings nut as round ringed buttons (44px; 40px on narrow windows). Only when they don't all fit (with three
+words, they don't), the others go behind the nut: pointing at it or clicking it fans them out to its left together (0.34s, the nut turning 60°) while the tabs
 fade, and the nut is then Settings. With a round Back before the words when there's somewhere
 to go back to. Level with the board, flat cards. Analysis has two: the move's verdict with room for a second line
 (what was best, and how it goes on) whether or not there is one, a tiny switch (24 × 14px; L does the same), "Stockfish 19"

@@ -4,7 +4,7 @@ import { Chess, DEFAULT_POSITION } from 'chess.js'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Board } from '../components/Board'
 import { ClassIcon } from '../components/ClassIcon'
-import { NavIcon, PencilIcon, SolidIcon } from '../components/NavIcons'
+import { NavIcon, PencilIcon, PlusIcon, SolidIcon } from '../components/NavIcons'
 import { CoachCard } from '../components/CoachCard'
 import { CoachFace } from '../components/CoachFace'
 import { ReportCards } from '../components/ReportCards'
@@ -35,6 +35,10 @@ import { ShareDialog } from '../components/ShareDialog'
 import { NavItemIcon } from '../components/Sidebar'
 import { TAB_ICONS } from '../components/Tabs'
 import { ToolFan } from '../components/ToolFan'
+import { AddGame, ownBoard, type Adding } from './addGame/AddGame'
+import { GamesList } from './addGame/GamesList'
+import { nameGames, nextName, type NewGame } from '../lib/newGames'
+import { addSaved, GAMES_MAX, packGame, removeSaved, sameGame, savedGames, unpackGame, updateSaved, useSavedGames, type OpenGame } from '../lib/savedGames'
 import { PageHeader } from '../components/PageHeader'
 import { ReportDialog } from '../components/ReportDialog'
 import type { AnalysisResult, EngineStatus, StockfishEngine } from '../engine/Engine'
@@ -90,6 +94,9 @@ interface Game {
   tree: GameTree
   headers: PgnHeaders
 }
+
+/** The id of a clean board that isn't saved yet. */
+const DRAFT = ''
 
 type Tab = 'summary' | 'review' | 'analysis'
 
@@ -171,7 +178,15 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
   // A phone's Analyze tab is a plain board with the engine: no Summary or Review (a game loaded there opens as a review).
   const plainBoard = phone && blank
   /** Desktop's Analysis: the engine and the moves, or the opening explorer. */
-  const [view, setView] = useState<'moves' | 'openings'>('moves')
+  const [view, setView] = useState<'moves' | 'games' | 'openings'>('moves')
+  // The Analysis board's games (desktop), and which of them is on the board. A clean board is a draft until its first
+  // move: in the list from the start, two tabs could be on the same one. Null for anything else (a review, say).
+  const listing = blank && !phone
+  const saved = useSavedGames()
+  const [savedId, setSavedId] = useState<string | null>(null)
+  const [addingNow, setAdding] = useState<Adding | null>(null)
+  // Adding is for Analysis: not for a phone (the window narrowed), nor a game being reviewed.
+  const adding = !phone && chosenTab === 'analysis' ? addingNow : null
   const tab: Tab = plainBoard ? 'analysis' : chosenTab
   // The summary's Start review button opens the coach; move controls belong to that view.
   const canNavigateMoves = tab !== 'summary'
@@ -368,7 +383,7 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
     multiPv: lines,
     depth: settings.liveDepth,
     // Dialogs pause the live engine: it frees the CPU for their animations and they don't need it.
-    paused: reviewing || side.pending || explainSearch.pending || takeSearch.pending || loadOpen || shareOpen || !active,
+    paused: reviewing || side.pending || explainSearch.pending || takeSearch.pending || loadOpen || shareOpen || ownBoard(adding) || !active,
   })
 
   // The live engine's lines as soon as they come (tens of milliseconds after a move), deepening in place
@@ -546,6 +561,51 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
 
   const playLine = useCallback((pv: string[], count: number) => playLineFrom(node.id, pv.slice(0, count)), [playLineFrom, node.id])
 
+  // The open game is saved to the list a moment after each change, and at once before another takes its place. What's
+  // waiting says which game it is, so one game's moves can't be saved as another's.
+  const pendingGame = useRef<{ id: string; game: OpenGame } | null>(null)
+  /** The open game's last save as this tab knows it: any other is another tab's. */
+  const ourSave = useRef(0)
+  const flushGame = useCallback(() => {
+    const p = pendingGame.current
+    pendingGame.current = null
+    const was = p && savedGames().find((g) => g.id === p.id)
+    if (!was) return
+    const next = packGame(p.game)
+    if (sameGame(was, next)) return
+    ourSave.current = next.seenAt
+    updateSaved(p.id, next)
+  }, [])
+  useEffect(() => {
+    window.addEventListener('pagehide', flushGame)
+    return () => {
+      window.removeEventListener('pagehide', flushGame)
+      flushGame()
+    }
+  }, [flushGame])
+  useEffect(() => {
+    if (!blank || !savedId) return
+    pendingGame.current = { id: savedId, game: { tree, at: node.id, headers, orientation, watching, board: scratch } }
+    const timer = setTimeout(flushGame, 400)
+    return () => clearTimeout(timer)
+  }, [blank, savedId, tree, node.id, headers, orientation, watching, scratch, flushGame])
+  /** Puts the draft in the list (when there's room). */
+  const keepDraft = (name = nextName('Board', savedGames().map((g) => g.name))) => {
+    const packed = packGame({ tree, at: node.id, headers, orientation, watching, board: scratch })
+    const ids = addSaved([{ ...packed, name }])
+    if (!ids) return
+    ourSave.current = packed.seenAt
+    setSavedId(ids[0])
+  }
+  useEffect(() => {
+    if (listing && savedId === DRAFT && tree.nodes[ROOT_ID].children.length) keepDraft()
+  }, [listing, savedId, tree])
+  /** Whatever comes next on the board isn't the saved game that's on it. */
+  const detach = useCallback(() => {
+    flushGame()
+    setSavedId(null)
+  }, [flushGame])
+
   const loadGame = useCallback(
     (req: LoadRequest): string | null => {
       try {
@@ -556,6 +616,7 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
         } else {
           next = { tree: createTree(req.fen), headers: req.fen === DEFAULT_POSITION ? {} : { SetUp: '1', FEN: req.fen } }
         }
+        detach()
         resetReview()
         setSharedClasses(null)
         setBanner(null)
@@ -579,10 +640,66 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
         return loadError(err)
       }
     },
-    [resetReview, settings.autoReview],
+    [detach, resetReview, settings.autoReview],
   )
 
+  /** Opens one of the saved games as it was left. */
+  const openSaved = (id: string) => {
+    flushGame()
+    const found = savedGames().find((g) => g.id === id)
+    if (!found) return
+    let next: OpenGame
+    try {
+      next = unpackGame(found)
+    } catch {
+      return
+    }
+    resetReview()
+    setSharedClasses(null)
+    setBanner(null)
+    setPlaying(false)
+    setGame({ tree: next.tree, headers: next.headers ?? {} })
+    setCurrentId(next.at)
+    setOrientation(next.orientation)
+    setWatching(Boolean(next.watching))
+    setScratch(Boolean(next.board))
+    setTab('analysis')
+    ourSave.current = found.seenAt
+    setSavedId(id)
+  }
+  // Changed in another tab: shown here too, or the next move here would save over it.
+  useEffect(() => {
+    const open = blank && saved.find((g) => g.id === savedId)
+    if (open && open.seenAt !== ourSave.current && !pendingGame.current) openSaved(open.id)
+  }, [blank, saved, savedId])
+  const removeGame = (id: string) => {
+    const at = id === DRAFT ? saved.length : saved.findIndex((g) => g.id === id)
+    if (id === savedId) {
+      // Nothing more of it to save; its neighbour opens.
+      pendingGame.current = null
+      const next = saved[at + 1] ?? saved[at - 1]
+      if (next) openSaved(next.id)
+    }
+    if (id !== DRAFT) removeSaved(id)
+  }
+  const addGames = (games: NewGame[]): { first: string | null } | { problem: string } => {
+    // A position set up from a game being reviewed replaces it, as loading one does.
+    if (!listing) {
+      const problem = loadGame({ kind: 'fen', fen: games[0].tree.nodes[ROOT_ID].fen })
+      return problem ? { problem } : { first: null }
+    }
+    flushGame()
+    const named = nameGames(games, saved.map((g) => g.name))
+    const ids = addSaved(
+      named.map((g) => ({ ...packGame({ tree: g.tree, at: ROOT_ID, headers: g.headers, orientation: g.orientation ?? 'white', watching: g.watching }), name: g.name })),
+      savedId,
+    )
+    return ids ? { first: ids[0] } : { problem: `Your list can have ${GAMES_MAX} games. Remove some first.` }
+  }
+
   const newBoard = () => {
+    detach()
+    setSavedId(DRAFT)
     setWatching(false)
     setScratch(true)
     resetReview()
@@ -596,7 +713,14 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
   // Analyze clears the board each time it's opened (not on every render while it's showing).
   const wasBlank = useRef(false)
   useEffect(() => {
-    if (blank && !wasBlank.current) newBoard()
+    if (blank && !wasBlank.current) {
+      setAdding(null)
+      newBoard()
+    } else if (!blank) {
+      detach()
+      // Game review, opened with a game from the list still on the board: it's there to be reviewed.
+      if (wasBlank.current && !phone && !scratch && line.length > 1) setTab('summary')
+    }
     wasBlank.current = blank
   }, [blank])
 
@@ -608,6 +732,7 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
     void decodeShare(shareLink.token).then((shared) => {
       // An unknown version keeps its address, so the refresh it asks for (fetching the new app) opens it.
       if (!('error' in shared && shared.error === 'newer-version')) history.replaceState(history.state, '', '/analysis')
+      detach()
       resetReview()
       setPlaying(false)
       if ('error' in shared) {
@@ -638,7 +763,7 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
         setPendingReview(review)
       }
     })
-  }, [shareLink, resetReview, hydrateReview, settings.autoReview])
+  }, [shareLink, detach, resetReview, hydrateReview, settings.autoReview])
 
   /** The share-link token for the main line (and its review, when finished). */
   const makeShareToken = () => {
@@ -668,9 +793,10 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
     return () => clearTimeout(timer)
   }, [playing, node, canNavigateMoves])
 
-  // Keyboard navigation (only while this page is showing).
+  // Keyboard navigation (only while this page is showing, and not while adding a game to it).
+  const keys = active && !adding
   useEffect(() => {
-    if (!active) return
+    if (!keys) return
     const onKey = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement
       if (target.closest('input, textarea, select, dialog[open]') || e.metaKey || e.ctrlKey || e.altKey) return
@@ -695,7 +821,7 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [active, canNavigateMoves, goPrev, goNext, goStart, goEnd, flip])
+  }, [keys, canNavigateMoves, goPrev, goNext, goStart, goEnd, flip])
 
   const material = useMemo(() => materialState(node.fen), [node.fen])
   const turn: Color = node.fen.split(' ')[1] === 'b' ? 'black' : 'white'
@@ -1162,15 +1288,16 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
   )
   // Desktop's Analysis: no panel. The tabs and actions are level with the player above the board, the cards with
   // the board, and the move buttons with the player below it.
+  const shownView = view === 'games' && !listing ? 'moves' : view
   const analysisPanel = () => (
     <div className="an">
       <div className="an-top">
         {backButton}
         <h1 className="sr-only">Analysis</h1>
         <div className="an-tabs" role="tablist" aria-label="Analysis">
-          {(['moves', 'openings'] as const).map((v) => (
-            <button key={v} role="tab" aria-selected={view === v} className="an-tab" onMouseDown={(e) => e.preventDefault()} onClick={() => setView(v)}>
-              {v === 'moves' ? 'Analysis' : 'Openings'}
+          {(listing ? (['moves', 'games', 'openings'] as const) : (['moves', 'openings'] as const)).map((v) => (
+            <button key={v} role="tab" aria-selected={shownView === v} className="an-tab" onMouseDown={(e) => e.preventDefault()} onClick={() => setView(v)}>
+              {v === 'moves' ? 'Analysis' : v === 'games' ? 'Games' : 'Openings'}
             </button>
           ))}
         </div>
@@ -1178,14 +1305,25 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
           tools={[
             { label: 'Share game', icon: <SolidIcon name="share" />, onClick: () => setShareOpen(true), disabled: line.length < 2 },
             { label: 'New board', icon: <SolidIcon name="newBoard" />, onClick: newBoard },
-            { label: 'Board editor', icon: <PencilIcon />, onClick: () => navigate('/editor') },
-            { label: 'Load game', icon: <SolidIcon name="load" />, onClick: () => setLoadOpen(true) },
+            { label: 'Board editor', icon: <PencilIcon />, onClick: () => setAdding({ view: 'setup', direct: true }) },
+            listing ? { label: 'Add game', icon: <PlusIcon />, onClick: () => setAdding({ view: 'ways' }) } : { label: 'Load game', icon: <SolidIcon name="load" />, onClick: () => setLoadOpen(true) },
           ]}
           onSettings={() => setOptionsOpen(true)}
         />
       </div>
 
-      {view === 'moves' ? (
+      {shownView === 'games' ? (
+        <div className="an-cards">
+          <GamesList
+            games={savedId === DRAFT ? [...saved, { id: DRAFT, name: nextName('Board', saved.map((g) => g.name)), start: line[0].fen, plies: line.length - 1 }] : saved}
+            current={savedId}
+            onOpen={(id) => id !== savedId && openSaved(id)}
+            onRename={(id, name) => (id === DRAFT ? keepDraft(name) : updateSaved(id, { name }))}
+            onRemove={removeGame}
+            onAdd={() => setAdding({ view: 'ways' })}
+          />
+        </div>
+      ) : shownView === 'moves' ? (
         <div className="an-cards">
           <section className="an-card an-engine" style={{ '--engine-rows': lines } as React.CSSProperties}>
             <div className="an-verdicts">
@@ -1355,7 +1493,7 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
         className={`layout ${boardSize ? 'sized' : ''}`}
         style={boardSize ? ({ '--board-user': `${boardSize}px` } as React.CSSProperties) : undefined}
       >
-        <section className="board-column">
+        {!ownBoard(adding) && <section className="board-column">
           {engineOnTop ? engineLines : pinned && <MoveStrip tree={tree} currentId={node.id} onSelect={setCurrentId} report={listReport} />}
           {player(orientation === 'white' ? 'black' : 'white', pinned && rowScore ? <span className="player-eval">{chipText(rowScore)}</span> : undefined)}
           {phone && <EvalBar horizontal score={score} orientation={orientation} active={engineOn || Boolean(reviewEval)} theme={settings.boardTheme} />}
@@ -1385,8 +1523,27 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
             />
           </div>
           {player(orientation)}
-        </section>
+        </section>}
 
+        {adding ? (
+          <AddGame
+            adding={adding}
+            onAdding={setAdding}
+            settings={settings}
+            book={book}
+            active={active}
+            fen={node.fen}
+            orientation={orientation}
+            onFlip={flip}
+            solo
+            onAdd={addGames}
+            onAdded={(first) => {
+              if (first) openSaved(first)
+              setAdding(null)
+              setView('moves')
+            }}
+          />
+        ) : (
           <aside className="panel">
             {banner && <ShareBanner kind={banner} onLoadGame={() => setLoadOpen(true)} onClose={() => setBanner(null)} />}
             {!phone ? tab === 'analysis' ? analysisPanel() : reviewPanel() : <div className="panel-card">
@@ -1443,7 +1600,7 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
               </nav>}
             </div>}
           </aside>
-
+        )}
       </main>
 
       <MovePreview preview={preview} orientation={orientation} theme={settings.boardTheme} />
