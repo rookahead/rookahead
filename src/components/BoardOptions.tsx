@@ -4,7 +4,8 @@ import { SET_KNIGHTS } from '../pieceSets'
 import { LAST_MOVE_COLORS, tintOf, tintParts, type BoardTheme, type LastMoveColor, type PieceSet, type Settings } from '../lib/settings'
 import { playSound } from '../lib/sound'
 import { Board, boardColors, BOARD_THEMES, lastMoveTint } from './Board'
-import { OptionRow, Segmented, SwitchRow } from './controls'
+import { OptionRow, SwitchRow } from './controls'
+import { PillTabs } from './PillTabs'
 
 interface Props {
   settings: Settings
@@ -141,7 +142,7 @@ export function BoardOptions({ settings, onChange, preview, play }: Props) {
       <SwitchRow label="Move effects" hint="The board shakes when you step onto a Legendary move." checked={settings.moveEffects} onChange={(moveEffects) => onChange({ moveEffects })} />
 
       <OptionRow label="Piece animation">
-        <Segmented
+        <PillTabs
           label="Piece animation"
           value={settings.animation}
           options={[
@@ -155,7 +156,7 @@ export function BoardOptions({ settings, onChange, preview, play }: Props) {
       </OptionRow>
 
       <OptionRow label="Move sounds" hint="Pick one to hear it.">
-        <Segmented
+        <PillTabs
           label="Move sounds"
           value={settings.soundVolume}
           options={[
@@ -172,7 +173,7 @@ export function BoardOptions({ settings, onChange, preview, play }: Props) {
       </OptionRow>
 
       <OptionRow label="Move notation" hint="How moves are written in the move list.">
-        <Segmented
+        <PillTabs
           label="Move notation"
           value={settings.notation}
           options={[

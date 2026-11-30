@@ -3,7 +3,8 @@ import { autoThreads, FULL_ENGINE_AVAILABLE, type EngineStatus } from '../engine
 import type { Settings } from '../lib/settings'
 import { BoardOptions } from './BoardOptions'
 import { SolidIcon } from './NavIcons'
-import { OptionRow, Segmented, SwitchRow } from './controls'
+import { OptionRow, SwitchRow } from './controls'
+import { PillTabs } from './PillTabs'
 import { SettingsDialog } from './SettingsDialog'
 import { Tabs } from './Tabs'
 
@@ -72,7 +73,7 @@ function EngineTab({ settings, status, onChange, board }: Omit<Props, 'onClose' 
       {FULL_ENGINE_AVAILABLE && (
         <div className="options-block">
           <OptionRow label="Engine" hint={settings.engine === 'full' ? 'Strongest. A one-time ~100 MB download.' : '2 MB, starts instantly. Full is stronger.'}>
-            <Segmented
+            <PillTabs
               label="Engine"
               value={settings.engine}
               options={[
@@ -86,7 +87,7 @@ function EngineTab({ settings, status, onChange, board }: Omit<Props, 'onClose' 
         </div>
       )}
       <OptionRow label="Lines" hint="Best moves shown side by side.">
-        <Segmented
+        <PillTabs
           label="Lines"
           value={board ? settings.boardLines : settings.lines}
           options={[1, 2, 3, 4, 5].map((n) => [n, String(n)] as [number, string])}
@@ -94,7 +95,7 @@ function EngineTab({ settings, status, onChange, board }: Omit<Props, 'onClose' 
         />
       </OptionRow>
       <OptionRow label="Depth" hint="The engine stops here: higher is slower, more exact.">
-        <Segmented
+        <PillTabs
           label="Depth"
           value={settings.liveDepth}
           options={[
@@ -109,7 +110,7 @@ function EngineTab({ settings, status, onChange, board }: Omit<Props, 'onClose' 
       </OptionRow>
       {isolated ? (
         <OptionRow label="Threads" hint="CPU cores Stockfish uses. Changing it restarts the engine.">
-          <Segmented label="Threads" value={settings.threads} options={threadOptions()} onChange={(threads) => onChange({ threads })} />
+          <PillTabs label="Threads" value={settings.threads} options={threadOptions()} onChange={(threads) => onChange({ threads })} />
         </OptionRow>
       ) : (
         <p className="hint warn">Running single-threaded: the page isn’t cross-origin isolated, so multi-threading is unavailable.</p>
@@ -117,7 +118,7 @@ function EngineTab({ settings, status, onChange, board }: Omit<Props, 'onClose' 
 
       <h3 className="options-heading">Game review</h3>
       <OptionRow label="Review depth" hint="How hard Stockfish looks at each move.">
-        <Segmented
+        <PillTabs
           label="Review depth"
           value={settings.reviewDepth}
           options={[

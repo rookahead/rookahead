@@ -1,9 +1,11 @@
 import { useState, type ReactNode } from 'react'
 import { boardColors } from '../components/Board'
 import { ConfirmDialog } from '../components/ConfirmDialog'
+import { PillTabs } from '../components/PillTabs'
 import { Link } from '../components/Link'
 import { PageHeader } from '../components/PageHeader'
-import { ACCOUNTS_ENABLED, hasUnsynced, logOut, openAccountPage, useAccount } from '../lib/account'
+import { logOutWarnings } from '../lib/logOutWarnings'
+import { ACCOUNTS_ENABLED, logOut, openAccountPage, useAccount } from '../lib/account'
 import { useInstall } from '../lib/install'
 import { DISCORD_URL, YOUTUBE_URL } from '../lib/links'
 import { DEFAULT_SETTINGS, type Appearance, type Settings } from '../lib/settings'
@@ -25,7 +27,7 @@ export function YouPage({ settings, updateSettings }: Props) {
   const { status, account } = useAccount()
   const install = useInstall()
   const [iosHelp, setIosHelp] = useState(false)
-  const [confirmLogOut, setConfirmLogOut] = useState(false)
+  const [warnings, setWarnings] = useState<string[]>([])
   const [leaving, setLeaving] = useState(false)
   const signedIn = status === 'signed-in' && account
   const muted = settings.soundVolume === 0
@@ -72,19 +74,16 @@ export function YouPage({ settings, updateSettings }: Props) {
         <section className="home-card you-list" aria-label="Quick settings">
           <div className="you-row">
             <span className="you-row-label">Theme</span>
-            <div className="segmented you-theme" role="radiogroup" aria-label="Theme">
-              {(
-                [
-                  ['dark', 'Dark'],
-                  ['light', 'Light'],
-                  ['system', 'Auto'],
-                ] as [Appearance, string][]
-              ).map(([v, text]) => (
-                <button key={v} role="radio" aria-checked={settings.appearance === v} className={settings.appearance === v ? 'active' : ''} onClick={() => updateSettings({ appearance: v })}>
-                  {text}
-                </button>
-              ))}
-            </div>
+            <PillTabs<Appearance>
+              label="Theme"
+              value={settings.appearance}
+              options={[
+                ['dark', 'Dark'],
+                ['light', 'Light'],
+                ['system', 'Auto'],
+              ]}
+              onChange={(appearance) => updateSettings({ appearance })}
+            />
           </div>
           <label className="you-row">
             <span className="you-row-label">Move sounds</span>
@@ -142,7 +141,11 @@ export function YouPage({ settings, updateSettings }: Props) {
         )}
 
         {signedIn && (
-          <button className="btn ghost you-logout" disabled={leaving} onClick={() => (hasUnsynced() ? setConfirmLogOut(true) : void leave())}>
+          <button className="btn ghost you-logout" disabled={leaving} onClick={() => {
+              const lost = logOutWarnings()
+              if (lost.length) setWarnings(lost)
+              else void leave()
+            }}>
             {leaving ? 'Logging out…' : 'Log out'}
           </button>
         )}
@@ -158,9 +161,11 @@ export function YouPage({ settings, updateSettings }: Props) {
         </nav>
       </main>
 
-      {confirmLogOut && (
-        <ConfirmDialog title="Log out now?" confirm="Log out anyway" danger onConfirm={() => void leave()} onClose={() => setConfirmLogOut(false)}>
-          Some changes haven’t reached your account yet (you seem to be offline). Logging out now loses them.
+      {warnings.length > 0 && (
+        <ConfirmDialog title="Log out now?" confirm="Log out anyway" danger onConfirm={() => void leave()} onClose={() => setWarnings([])}>
+          {warnings.map((w) => (
+            <p key={w}>{w}</p>
+          ))}
         </ConfirmDialog>
       )}
     </div>

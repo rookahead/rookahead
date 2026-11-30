@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { deleteAccount, hasUnsynced, logOut, PASSWORD_MIN, setPassword, useAccount } from '../../lib/account'
+import { logOutWarnings } from '../../lib/logOutWarnings'
+import { deleteAccount, logOut, PASSWORD_MIN, setPassword, useAccount } from '../../lib/account'
 import { PasswordField } from '../auth/fields'
 import { Row, Section } from './shared'
 
@@ -82,13 +83,15 @@ export function AccountSection() {
       )}
 
       <Row label="Log out" hint="Logs out on this device. Your games, reviews and puzzles stay in your account.">
-        <button className="btn ghost small" disabled={busy} onClick={() => (hasUnsynced() ? setConfirming('logout') : void run(logOut))}>
+        <button className="btn ghost small" disabled={busy} onClick={() => (logOutWarnings().length ? setConfirming('logout') : void run(logOut))}>
           Log out
         </button>
       </Row>
       {confirming === 'logout' && (
         <div className="account-confirm">
-          <p>Some changes haven’t reached your account yet (you seem to be offline). Logging out now loses them.</p>
+          {logOutWarnings().map((w) => (
+            <p key={w}>{w}</p>
+          ))}
           <div className="account-confirm-actions">
             <button className="btn small ghost" onClick={() => setConfirming(null)}>
               Cancel

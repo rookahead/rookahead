@@ -4,7 +4,7 @@ import type { MyGame } from '../lib/myGames'
 import type { CachedReview } from '../lib/reviewCache'
 import type { Settings } from '../lib/settings'
 import { ConfirmDialog } from './ConfirmDialog'
-import { Segmented } from './controls'
+import { PillTabs } from './PillTabs'
 import { IconTile } from './IconTile'
 
 const RANGES: [BatchRange, string][] = [
@@ -40,7 +40,7 @@ export function ReviewGamesDialog({ games, reviews, settings, onClose }: Props) 
       onClose={onClose}
     >
       <div className="batch-range">
-        <Segmented value={range} options={RANGES} onChange={setRange} label="Which games" />
+        <PillTabs value={range} options={RANGES} onChange={setRange} label="Which games" />
       </div>
       <p className="batch-count">
         <strong>{todo.length ? plural(todo.length, 'game') + ' to review' : 'Nothing to review here'}</strong>

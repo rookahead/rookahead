@@ -4,6 +4,7 @@ import { PageHeader } from '../components/PageHeader'
 import { useMediaQuery } from '../hooks/useMediaQuery'
 import { accountNow, ACCOUNTS_ENABLED, openAccountPage, preloadAccounts, useAccount } from '../lib/account'
 import { across } from '../lib/across'
+import { setHosting } from '../lib/bootcamp/hosting'
 import { cleanName, createRoom } from '../lib/bootcamp/room'
 import { createIdentity, loadIdentity, saveIdentity, type Identity } from '../lib/bootcamp/sealed'
 import { TENT, type NavItem } from '../lib/nav'
@@ -24,7 +25,8 @@ const GUEST_KEY = 'rookahead.bootcamp.guest'
 const NAME_KEY = 'rookahead.bootcamp.name'
 const SAVE_MS = 300
 
-type Session = { as: 'host'; me: Identity; state: HostState; fresh: boolean } | { as: 'guest'; me: Identity; code: string; name: string; fresh: boolean }
+/** `owner` is the account that started it: without it, it's over. */
+type Session = { as: 'host'; me: Identity; owner: string | null; state: HostState; fresh: boolean } | { as: 'guest'; me: Identity; code: string; name: string; fresh: boolean }
 
 const read = (store: 'sessionStorage' | 'localStorage', key: string): string | null => {
   try {
@@ -46,9 +48,9 @@ function write(store: 'sessionStorage' | 'localStorage', key: string, value: str
 /** The bootcamp this tab was in: the one at `code`, or (at plain /bootcamp) the one it was hosting. */
 async function loadSession(code: string | null): Promise<Session | null> {
   try {
-    const host = JSON.parse(read('sessionStorage', HOST_KEY) ?? 'null') as { identity: unknown; state: HostState } | null
+    const host = JSON.parse(read('sessionStorage', HOST_KEY) ?? 'null') as { identity: unknown; owner?: string; state: HostState } | null
     const me = host && (await loadIdentity(host.identity))
-    if (host && me && host.state.room.people[0].id === me.id && host.state.games.length && (!code || code === me.id)) return { as: 'host', me, state: host.state, fresh: false }
+    if (host && me && host.state.room.people[0].id === me.id && host.state.games.length && (!code || code === me.id)) return { as: 'host', me, owner: host.owner ?? null, state: host.state, fresh: false }
     const guest = JSON.parse(read('sessionStorage', GUEST_KEY) ?? 'null') as { identity: unknown; code: string; name: string } | null
     const them = guest && code === guest.code && (await loadIdentity(guest.identity))
     if (guest && them) return { as: 'guest', me: them, code: guest.code, name: cleanName(guest.name), fresh: false }
@@ -174,8 +176,8 @@ function Guest({ session, book, onRetry, onLeave, ...room }: GuestProps) {
   const here = phase === 'in' && Boolean(guest.room)
   const [entered, setEntered] = useState(!session.fresh)
   useEffect(() => {
-    if (here && !entered) across('panel', 'forward', () => setEntered(true))
-  }, [here, entered])
+    if (here && !entered) across('panel', 'forward', () => setEntered(true), room.active)
+  }, [here, entered, room.active])
   // Nothing to come back to.
   useEffect(() => {
     if (over) write('sessionStorage', GUEST_KEY, null)
@@ -250,11 +252,11 @@ export function BootcampPage(room: RoomProps) {
     window.addEventListener('pagehide', flush)
     return () => window.removeEventListener('pagehide', flush)
   }, [])
-  const keep = useCallback((identity: unknown, state: HostState) => {
+  const keep = useCallback((identity: unknown, owner: string | null, state: HostState) => {
     const flush = () => {
       clearTimeout(save.current.timer)
       save.current.flush = () => {}
-      write('sessionStorage', HOST_KEY, JSON.stringify({ identity, state }))
+      write('sessionStorage', HOST_KEY, JSON.stringify({ identity, owner, state }))
     }
     clearTimeout(save.current.timer)
     save.current = { timer: window.setTimeout(flush, SAVE_MS), flush }
@@ -266,13 +268,22 @@ export function BootcampPage(room: RoomProps) {
     void saveIdentity(session.me).then((saved) => {
       if (gone) return
       identity.current = saved
-      if (session.fresh) keep(saved, session.state)
+      if (session.fresh) keep(saved, session.owner, session.state)
     })
     return () => {
       gone = true
     }
   }, [session, keep])
-  const onHostChange = useCallback((state: HostState) => identity.current && keep(identity.current, state), [keep])
+  const owner = session?.as === 'host' ? session.owner : null
+  const onHostChange = useCallback((state: HostState) => identity.current && keep(identity.current, owner, state), [keep, owner])
+  // Logged out, or logged in as someone else, here or in another tab.
+  const { status, account } = useAccount()
+  const over = status === 'guest' || (status === 'signed-in' && owner !== null && account?.id !== owner)
+  const hosting = session?.as === 'host'
+  useEffect(() => {
+    setHosting(hosting)
+    return () => setHosting(false)
+  }, [hosting])
 
   const start = async (name: string) => {
     if (!code && accountNow().status !== 'signed-in') return
@@ -281,7 +292,7 @@ export function BootcampPage(room: RoomProps) {
     if (code) {
       write('sessionStorage', GUEST_KEY, JSON.stringify({ identity: await saveIdentity(me), code, name }))
       setSession({ as: 'guest', me, code, name, fresh: true })
-    } else across('panel', 'forward', () => setSession({ as: 'host', me, fresh: true, state: { room: createRoom(me.id, name), games: [{ id: 1, name: 'Board 1', tree: createTree(), at: ROOT_ID, shapes: [] }], current: 1 } }))
+    } else across('panel', 'forward', () => setSession({ as: 'host', me, owner: accountNow().account?.id ?? null, fresh: true, state: { room: createRoom(me.id, name), games: [{ id: 1, name: 'Board 1', tree: createTree(), at: ROOT_ID, shapes: [] }], current: 1 } }))
     setBusy(false)
   }
   const leave = (key: string) => {
@@ -289,11 +300,13 @@ export function BootcampPage(room: RoomProps) {
     save.current.flush = () => {}
     identity.current = null
     write('sessionStorage', key, null)
-    // Together: with the address changed first, the bootcamp still there would change it back.
-    across('panel', 'back', () => {
+    // Together: with the address changed first, the bootcamp still there would change it back. (It can end while
+    // you're on another page, too.)
+    const gone = () => {
       setSession(null)
       if (active) navigate('/bootcamp', { replace: true })
-    })
+    }
+    across('panel', 'back', gone, active)
   }
 
   const note = !ACCOUNTS_ENABLED ? 'Bootcamp isn’t set up on this site.' : !narrow ? null : session ? 'Your bootcamp is still on. Make this window wider to see it.' : 'Bootcamp is on computers for now. Open this page on one to start or join.'
@@ -309,7 +322,7 @@ export function BootcampPage(room: RoomProps) {
       <div className="bc-room" hidden={Boolean(note)}>
         {ACCOUNTS_ENABLED && session === null && !narrow && <NameForm settings={settings} code={code} busy={busy} onGo={(name) => void start(name)} />}
         {session?.as === 'host' && (
-          <HostRoom key={session.me.id} me={session.me} initial={session.state} book={book} fresh={session.fresh} onChange={onHostChange} onEnd={() => leave(HOST_KEY)} {...room} />
+          <HostRoom key={session.me.id} me={session.me} initial={session.state} book={book} fresh={session.fresh} over={over} onChange={onHostChange} onEnd={() => leave(HOST_KEY)} {...room} />
         )}
         {session?.as === 'guest' && (
           <Guest key={`${session.code} ${session.me.id} ${attempt}`} session={session} book={book} onRetry={() => setAttempt((n) => n + 1)} onLeave={() => leave(GUEST_KEY)} {...room} />

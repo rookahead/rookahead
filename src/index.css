@@ -1365,12 +1365,22 @@ svg {
   text-align: center;
 }
 
-/* The page you're on: a dim navy (#2e3b5c) in the board's blue, calm on the dark sidebar, so the same white word and icon read on
-   it; only the background changes. */
+/* The page you're on, and the choice made in a row of them (PillTabs): a dim navy (#2e3b5c) in the board's blue, calm on
+   dark, so the same white word and icon read on it; only the background changes. Light: the main accent, at 16%. */
+:root {
+  --here: #2e3b5c;
+  --here-ink: #ffffff;
+}
+
+:root[data-theme='light'] {
+  --here: color-mix(in srgb, var(--brand) 16%, var(--card));
+  --here-ink: var(--text);
+}
+
 .sidebar-item.active,
 .sidebar-item.active:hover {
-  background: #2e3b5c;
-  color: #ffffff;
+  background: var(--here);
+  color: var(--here-ink);
 }
 
 .sidebar-item.active svg {
@@ -5572,6 +5582,7 @@ button.bc-seat.invite:hover .bc-face {
 
 /* Before and after */
 .bc-front {
+  flex: 1;
   padding: 16px;
   gap: 14px;
   overflow-y: auto;
@@ -5692,73 +5703,87 @@ button.bc-seat.invite:hover .bc-face {
 }
 
 /* ═══════════════ Pill tabs (components/PillTabs.tsx) ═══════════════
-   An outlined pill; the choice made is filled in the colour of the page you're on, and slides there. */
+   Every row of choices: an outlined pill. The choice made is filled in the colour of the page you're on (--here) and
+   slides there. */
 .pill-tabs {
-  --pad: 4px;
+  --tall: 36px;
   position: relative;
-  flex: none;
-  height: 44px;
   box-sizing: border-box;
-  display: grid;
-  grid-template-columns: repeat(var(--count), minmax(0, 1fr));
-  padding: var(--pad);
+  height: var(--tall);
+  /* Not squashed where a full dialog has to fit. */
+  min-height: var(--tall);
+  display: flex;
+  padding: 3px;
   border-radius: 999px;
   box-shadow: inset 0 0 0 1.5px var(--border-strong);
 }
 
 .pill-tabs-on {
   position: absolute;
-  top: var(--pad);
-  bottom: var(--pad);
-  left: var(--pad);
-  width: calc((100% - 2 * var(--pad)) / var(--count));
+  top: 3px;
+  bottom: 3px;
+  left: 0;
   border-radius: 999px;
-  background: #2e3b5c;
-  translate: calc(var(--at) * 100%) 0;
-  transition: translate 0.28s cubic-bezier(0.25, 0.1, 0.15, 1);
-}
-
-:root[data-theme='light'] .pill-tabs-on {
-  background: color-mix(in srgb, var(--brand) 16%, var(--card));
+  background: var(--here);
+  transition: translate 0.28s cubic-bezier(0.25, 0.1, 0.15, 1), width 0.28s cubic-bezier(0.25, 0.1, 0.15, 1);
 }
 
 .pill-tabs button {
   position: relative;
-  min-width: 0;
+  flex: 1;
   padding: 0 10px;
   border: 0;
   border-radius: 999px;
   background: none;
   color: var(--muted);
-  font: 650 15px/1 var(--font-ui);
+  font: 600 13px/1 var(--font-ui);
   white-space: nowrap;
   transition: color 0.2s;
 }
 
-.pill-tabs button:hover {
+.pill-tabs button:hover:not(:disabled) {
   color: var(--text);
 }
 
-.pill-tabs button[aria-checked='true'] {
-  color: #ffffff;
+.pill-tabs button[aria-checked='true'],
+.pill-tabs button[aria-checked='true']:hover:not(:disabled) {
+  color: var(--here-ink);
 }
 
-:root[data-theme='light'] .pill-tabs button[aria-checked='true'] {
-  color: var(--text);
+.pill-tabs button:disabled {
+  opacity: 0.4;
+  cursor: default;
 }
 
-.pill-tabs.small {
-  --pad: 3px;
-  height: 34px;
+.pill-tabs.large {
+  --tall: 44px;
+  flex: none;
 }
 
-.pill-tabs.small button {
-  padding: 0 12px;
-  font-size: 13.5px;
+.pill-tabs.large button {
+  font-size: 15px;
+  font-weight: 650;
+}
+
+@media (max-width: 480px) {
+  .pill-tabs button {
+    padding: 0 6px;
+  }
+
+  /* Each size's name over its numbers. */
+  .pill-tabs.embed-sizes {
+    --tall: 48px;
+  }
+
+  .pill-tabs.embed-sizes button {
+    min-width: 0;
+    line-height: 1.25;
+    white-space: normal;
+  }
 }
 
 .ag-pad .pill-tabs {
-  height: 40px;
+  --tall: 40px;
 }
 
 .ag-pad .pill-tabs button {
@@ -5773,8 +5798,8 @@ button.bc-seat.invite:hover .bc-face {
 }
 
 /* ═══════════════ Adding games (pages/addGame) ═══════════════ */
-.ag-fill,
-.ag-moves {
+/* Every page's card ends where the board does, so one page doesn't slide past a shorter one. */
+.ag .an-cards > .an-card {
   flex: 1;
 }
 
@@ -5846,11 +5871,6 @@ button.bc-seat.invite:hover .bc-face {
   margin: 0;
   color: var(--muted);
   font: 500 14px/1.45 var(--font-ui);
-}
-
-.ag-under {
-  flex: none;
-  padding: 2px 4px;
 }
 
 .ag-says {
@@ -6851,7 +6871,7 @@ button.bc-seat.invite:hover .bc-face {
   color: var(--muted);
 }
 
-.pgn-side .segmented {
+.pgn-side .pill-tabs {
   min-width: 216px;
 }
 
@@ -7043,36 +7063,6 @@ button.bc-seat.invite:hover .bc-face {
 .hint.warn {
   margin: -6px 0 0;
   color: var(--warn);
-}
-
-.segmented {
-  display: flex;
-  padding: 3px;
-  border-radius: 8px;
-  background: var(--bg);
-  border: 1px solid var(--border);
-}
-
-.segmented button {
-  flex: 1;
-  border: 0;
-  background: transparent;
-  padding: 5px 6px;
-  border-radius: 6px;
-  font-size: 12.5px;
-  font-weight: 500;
-  color: var(--muted);
-  white-space: nowrap;
-}
-
-.segmented button:hover {
-  color: var(--text);
-}
-
-.segmented button.active {
-  background: var(--surface-4);
-  color: var(--text);
-  font-weight: 600;
 }
 
 /* ═══════════════ Narrow screens: one column ═══════════════ */
@@ -7389,11 +7379,6 @@ button.bc-seat.invite:hover .bc-face {
   padding: 4px 20px 16px;
 }
 
-.share-link .segmented button:disabled {
-  opacity: 0.4;
-  cursor: default;
-}
-
 .copy-field,
 .copy-area {
   position: relative;
@@ -7503,7 +7488,7 @@ button.bc-seat.invite:hover .bc-face {
   gap: 8px;
 }
 
-.gif-options .segmented {
+.gif-options .pill-tabs {
   flex: 1 1 200px;
 }
 
@@ -12741,7 +12726,12 @@ button.user-avatar.guest:hover {
   view-transition-name: across;
 }
 
-:root[data-across] [hidden] :is(.an, .across-cards) {
+/* The buttons level with the player below stay there, one page's fading into the next's. */
+:root[data-across='panel'] .panel > .an > .an-foot {
+  view-transition-name: across-foot;
+}
+
+:root[data-across] [hidden] :is(.an, .an-foot, .across-cards) {
   view-transition-name: none;
 }
 
@@ -12753,6 +12743,15 @@ button.user-avatar.guest:hover {
 ::view-transition-group(across) {
   overflow: clip;
   animation: none;
+}
+
+::view-transition-group(across-foot) {
+  animation: none;
+}
+
+::view-transition-old(across-foot),
+::view-transition-new(across-foot) {
+  animation-duration: 0.2s;
 }
 
 ::view-transition-old(across),
@@ -15038,10 +15037,6 @@ button.user-avatar.guest:hover {
   color: var(--text);
 }
 
-.sr-head .segmented button {
-  padding: 5px 12px;
-}
-
 .sr-none {
   margin: 0;
   color: var(--muted);
@@ -16937,11 +16932,6 @@ button.chip:hover {
   margin-left: auto;
 }
 
-.profile-games-where button {
-  padding: 6px 14px;
-  font-size: 13px;
-}
-
 .profile-tab-count {
   color: var(--muted);
   font-weight: 500;
@@ -17445,11 +17435,6 @@ button.profile-rating:hover {
   flex: none;
 }
 
-.profile-sources button {
-  padding: 6px 14px;
-  font-size: 13px;
-}
-
 .profile-history {
   margin: -8px 4px 0;
   color: var(--muted);
@@ -17666,7 +17651,7 @@ button.profile-rating:hover {
     display: none;
   }
 
-  .profile-games-full .profile-games-head:not(:has(.segmented)) {
+  .profile-games-full .profile-games-head:not(:has(.pill-tabs)) {
     display: none;
   }
 
@@ -17694,10 +17679,6 @@ button.profile-rating:hover {
   .profile-games-where {
     width: 100%;
     margin-left: 0;
-  }
-
-  .profile-games-where button {
-    padding: 6px 4px;
   }
 
   .profile-cols,
@@ -18513,7 +18494,7 @@ strong.settings-value {
   min-width: 0;
 }
 
-.option-row .segmented {
+.option-row .pill-tabs {
   min-width: 220px;
 }
 
@@ -19375,14 +19356,6 @@ a.you-row:active {
   width: 20px;
   height: 20px;
   border-radius: 5px;
-}
-
-.you-theme {
-  width: auto;
-}
-
-.you-theme button {
-  padding: 0 12px;
 }
 
 .you-install {

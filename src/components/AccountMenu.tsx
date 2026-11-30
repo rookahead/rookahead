@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { createPortal } from 'react-dom'
-import { hasUnsynced, logOut, useAccount } from '../lib/account'
+import { logOut, useAccount } from '../lib/account'
+import { logOutWarnings } from '../lib/logOutWarnings'
 import { unseenCount, useFriends } from '../lib/friends'
 import { navigate } from '../lib/router'
 import { AvatarFace, Gear } from './UserCard'
@@ -28,7 +29,7 @@ const icon = (d: string) => (
 export function AccountMenu({ anchor, placement, onClose }: Props) {
   const { account, username } = useAccount()
   const root = useRef<HTMLDivElement>(null)
-  const [confirming, setConfirming] = useState(false)
+  const [confirming, setConfirming] = useState<string[]>([])
   const [busy, setBusy] = useState(false)
 
   // The button is already on screen (it was just clicked), so it can be measured here. A resize closes the menu.
@@ -63,6 +64,12 @@ export function AccountMenu({ anchor, placement, onClose }: Props) {
     onClose()
   }
 
+  const askOrLeave = () => {
+    const lost = logOutWarnings()
+    if (lost.length) setConfirming(lost)
+    else void leave()
+  }
+
   const unseen = unseenCount(useFriends())
 
   return createPortal(
@@ -89,16 +96,18 @@ export function AccountMenu({ anchor, placement, onClose }: Props) {
         Settings
       </button>
       <div className="account-menu-sep" />
-      {confirming ? (
+      {confirming.length ? (
         <div className="account-menu-confirm">
-          <p>Some changes haven’t reached your account yet (you seem to be offline). Logging out now loses them.</p>
+          {confirming.map((w) => (
+            <p key={w}>{w}</p>
+          ))}
           <button className="account-menu-item danger" role="menuitem" disabled={busy} onClick={() => void leave()}>
             {icon(LOG_OUT)}
             {busy ? 'Logging out…' : 'Log out anyway'}
           </button>
         </div>
       ) : (
-        <button className="account-menu-item" role="menuitem" disabled={busy} onClick={() => (hasUnsynced() ? setConfirming(true) : void leave())}>
+        <button className="account-menu-item" role="menuitem" disabled={busy} onClick={askOrLeave}>
           {icon(LOG_OUT)}
           {busy ? 'Logging out…' : 'Log out'}
         </button>

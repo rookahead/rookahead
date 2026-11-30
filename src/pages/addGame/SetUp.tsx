@@ -36,13 +36,15 @@ interface EditorProps {
   book: OpeningBook | null
   /** Shows the list of openings. */
   onOpenings: () => void
+  /** Why it couldn't be added. */
+  error?: string | null
 }
 
 /**
  * A position being set up: its board, and the card beside it (the pieces, who's to move, castling, en passant, an
  * opening to start from, and its FEN to copy or paste one in).
  */
-export function useSetUp({ settings, value, onChange, orientation, book, onOpenings }: EditorProps) {
+export function useSetUp({ settings, value, onChange, orientation, book, onOpenings, error }: EditorProps) {
   const { palette } = useBoardPrefs()
   const el = useRef<HTMLDivElement>(null)
   const api = useRef<Api | null>(null)
@@ -248,7 +250,7 @@ export function useSetUp({ settings, value, onChange, orientation, book, onOpeni
         </div>
         {/* Room for it always, so nothing moves as it comes and goes. */}
         <p className="su-wrong" role="status">
-          {wrong}
+          {wrong ?? error}
         </p>
       </div>
     </section>
@@ -290,7 +292,6 @@ interface Props extends Omit<EditorProps, 'onOpenings'> {
   title: string
   /** The one thing to do with it. */
   label: string
-  error?: string | null
   /** Offers playing it on against Cassie. */
   cassie?: boolean
   onFlip: () => void
@@ -299,7 +300,7 @@ interface Props extends Omit<EditorProps, 'onOpenings'> {
 }
 
 /** Setting a position up where the board is, with Back to where you were. */
-export function SetUp({ active, title, label, error, cassie = false, onFlip, onBack, onDone, ...editor }: Props) {
+export function SetUp({ active, title, label, cassie = false, onFlip, onBack, onDone, ...editor }: Props) {
   const { settings, orientation, book, value, onChange } = editor
   const [picking, setPicking] = useState(false)
   const { board, card, fen, wrong, opening } = useSetUp({ ...editor, onOpenings: () => across('panel', 'forward', () => setPicking(true)) })
@@ -358,7 +359,6 @@ export function SetUp({ active, title, label, error, cassie = false, onFlip, onB
           }
         >
           {card}
-          {error && <p className="form-error">{error}</p>}
         </AddPanel>
       )}
     </>

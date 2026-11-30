@@ -14,7 +14,7 @@ interface Props {
 export function AddPanel({ title, onBack, action, foot, children }: Props) {
   return (
     <aside className="panel">
-      <div className="an">
+      <div className="an ag">
         <div className="an-top">
           <BackButton label="Back" onClick={onBack} />
           <h1 className="bc-title">{title}</h1>

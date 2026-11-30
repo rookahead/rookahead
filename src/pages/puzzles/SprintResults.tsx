@@ -1,6 +1,6 @@
 // A finished Sprint run: its numbers, and the puzzles played as small boards in the big board's place.
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Segmented } from '../../components/controls'
+import { PillTabs } from '../../components/PillTabs'
 import { MiniBoard } from '../../components/MiniBoard'
 import { ScrollHandle } from '../../components/ScrollHandle'
 import { useMediaQuery } from '../../hooks/useMediaQuery'
@@ -91,7 +91,7 @@ export function RunPuzzles({ history, shown, onShown, from, settings, onOpen }: 
     <section className="sr-puzzles" aria-label="Puzzles played">
       <header className="sr-head">
         <h2>Puzzles played</h2>
-        <Segmented
+        <PillTabs
           label="Puzzles shown"
           value={shown}
           options={[

@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
 import { GameDays, GameDaysSkeleton, GameLines, GameLinesSkeleton, HomeGames, HomeGamesSkeleton } from '../components/HomeGames'
+import { PillTabs } from '../components/PillTabs'
 import { IconTile } from '../components/IconTile'
 import { Link } from '../components/Link'
 import { OpenGameDialog } from '../components/LoadGameDialog'
@@ -182,19 +183,16 @@ export function ProfilePage({ active, settings, updateSettings, onOpenAnalysis, 
       <>
         <div className="profile-stats-head">
           {chesscom.length > 0 && (
-            <div className="segmented profile-sources" role="radiogroup" aria-label="Where from">
-              {(['rookahead', 'chesscom'] as const).map((s) => (
-                <button
-                  key={s}
-                  role="radio"
-                  aria-checked={source === s}
-                  className={source === s ? 'active' : ''}
-                  onClick={() => source !== s && setPicked(s === 'chesscom' ? chesscom[0].id : (ratings[0]?.id ?? PUZZLES))}
-                >
-                  {s === 'chesscom' ? 'Chess.com' : 'Rookahead'}
-                </button>
-              ))}
-            </div>
+            <PillTabs<'rookahead' | 'chesscom'>
+              className="profile-sources"
+              label="Where from"
+              value={source}
+              options={[
+                ['rookahead', 'Rookahead'],
+                ['chesscom', 'Chess.com'],
+              ]}
+              onChange={(s) => source !== s && setPicked(s === 'chesscom' ? chesscom[0].id : (ratings[0]?.id ?? PUZZLES))}
+            />
           )}
           <div className="filter-chips" role="radiogroup" aria-label="Rating">
             {chips.map((c) => (
@@ -640,13 +638,16 @@ function PerfStatsView({ perf, reviews }: { perf: Perf; reviews: Record<string, 
       <section className="home-card profile-stat-card" aria-labelledby="results-head">
         <header className="profile-stat-head">
           <h2 id="results-head">Results</h2>
-          <div className="segmented" role="radiogroup" aria-label="Side">
-            {(['all', 'white', 'black'] as const).map((s) => (
-              <button key={s} role="radio" aria-checked={side === s} className={side === s ? 'active' : ''} onClick={() => setSide(s)}>
-                {s === 'all' ? 'All games' : s === 'white' ? 'As White' : 'As Black'}
-              </button>
-            ))}
-          </div>
+          <PillTabs
+            label="Side"
+            value={side}
+            options={[
+              ['all', 'All games'],
+              ['white', 'As White'],
+              ['black', 'As Black'],
+            ]}
+            onChange={setSide}
+          />
         </header>
         <ResultsRow r={r} />
       </section>
@@ -965,22 +966,16 @@ function GamesCard({
         <h2 id="games-head">Games</h2>
         <span className="profile-games-count">{narrowed.length}</span>
         {sources.length > 1 && (
-          <div className="segmented profile-games-where" role="radiogroup" aria-label="Where from">
-            {(['all', ...sources] as const).map((s) => (
-              <button
-                key={s}
-                role="radio"
-                aria-checked={source === s}
-                className={source === s ? 'active' : ''}
-                onClick={() => {
-                  setSource(s)
-                  reset()
-                }}
-              >
-                {s === 'all' ? 'Everywhere' : s === 'lichess' ? 'Online' : s === 'rookahead' ? 'Cassie' : SOURCE_LABEL[s]}
-              </button>
-            ))}
-          </div>
+          <PillTabs
+            className="profile-games-where"
+            label="Where from"
+            value={source}
+            options={(['all', ...sources] as const).map((s) => [s, s === 'all' ? 'Everywhere' : s === 'lichess' ? 'Online' : s === 'rookahead' ? 'Cassie' : SOURCE_LABEL[s]] as const)}
+            onChange={(s) => {
+              setSource(s)
+              reset()
+            }}
+          />
         )}
       </header>
       <div className="home-card-head games-toolbar">

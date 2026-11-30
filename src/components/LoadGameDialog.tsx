@@ -6,7 +6,7 @@ import * as lichess from '../lib/lichess'
 import { writeSession } from '../lib/session'
 import type { Settings } from '../lib/settings'
 import { createTree, guessSide, mainline, mainlineToPgn, treeFromPgn } from '../lib/tree'
-import { Segmented } from './controls'
+import { PillTabs } from './PillTabs'
 import { Tabs } from './Tabs'
 
 /** A game: `watching` when the player was neither side (the coach then names the sides). */
@@ -316,7 +316,7 @@ export function LoadGameDialog({ open, onClose, onLoad, chesscomUser, onChesscom
             <div className="form-actions pgn-actions">
               <div className="pgn-side">
                 <span aria-hidden>You played</span>
-                <Segmented label="You played" value={(pickedSide ?? '') as Side} options={SIDES} onChange={setSide} />
+                <PillTabs label="You played" value={(pickedSide ?? '') as Side} options={SIDES} onChange={setSide} />
               </div>
               <button className="btn primary" disabled={!pgn.trim() || !pickedSide}>
                 Load PGN

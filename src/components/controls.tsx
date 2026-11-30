@@ -1,18 +1,5 @@
 import type { ReactNode } from 'react'
 
-/** A row of choices, one of them picked. */
-export function Segmented<T extends string | number>({ value, options, onChange, label }: { value: T; options: [T, string][]; onChange: (v: T) => void; label?: string }) {
-  return (
-    <div className="segmented" role="radiogroup" aria-label={label}>
-      {options.map(([v, text]) => (
-        <button key={String(v)} type="button" role="radio" aria-checked={v === value} className={v === value ? 'active' : ''} onClick={() => onChange(v)}>
-          {text}
-        </button>
-      ))}
-    </div>
-  )
-}
-
 /** An on/off setting: its name (and a line about it) with a switch at the right. */
 export function SwitchRow({ label, hint, checked, onChange }: { label: string; hint?: ReactNode; checked: boolean; onChange: (on: boolean) => void }) {
   return (

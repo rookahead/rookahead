@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AnalysisSettings } from '../../components/AnalysisSettings'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { Explorer } from '../../components/Explorer'
+import { loadError, LoadGameDialog, type LoadRequest } from '../../components/LoadGameDialog'
 import { MoveList } from '../../components/MoveList'
 import { MovePreview, type Preview } from '../../components/MovePreview'
 import { PencilIcon, SolidIcon } from '../../components/NavIcons'
@@ -19,6 +20,7 @@ import { mainline, ROOT_ID, turnAt } from '../../lib/tree'
 import { ClassIcon } from '../../components/ClassIcon'
 import { AddGame, ownBoard, type Adding } from '../addGame/AddGame'
 import { GamesList } from '../addGame/GamesList'
+import { gameFromFen, gameFromPgn } from '../../lib/newGames'
 import { GAMES_MAX } from '../../lib/savedGames'
 import { BackButton, RoomBoard, RoomSteps, Seats, useRoomEngine, useRoomKeys, type RoomProps } from './parts'
 import { currentGame, useHost, type HostState } from './useHost'
@@ -30,6 +32,8 @@ const TABS: [Tab, string][] = [
   ['openings', 'Openings'],
 ]
 
+/** How long ending it waits for a connection. */
+const END_WAIT_MS = 5000
 const TAB_ORDER = TABS.map(([id]) => id)
 
 /** The address people join at. */
@@ -75,12 +79,14 @@ interface Props extends RoomProps {
   book: OpeningBook | null
   /** Just started: opens on the invite. */
   fresh: boolean
+  /** The account that started it is no longer logged in here. */
+  over: boolean
   onChange: (s: HostState) => void
   onEnd: () => void
 }
 
 /** Your bootcamp: the analysis board with everyone's seats over it, and a tab for the games you've lined up. */
-export function HostRoom({ me, initial, book, fresh, onChange, onEnd, ...room }: Props) {
+export function HostRoom({ me, initial, book, fresh, over, onChange, onEnd, ...room }: Props) {
   const { settings, updateSettings, status, active } = room
   const { state, online, actions } = useHost(me, initial, onChange)
   const { people, mover } = state.room
@@ -92,13 +98,14 @@ export function HostRoom({ me, initial, book, fresh, onChange, onEnd, ...room }:
   const [orientation, setOrientation] = useState<Color>('white')
   const [engineOn, setEngineOn] = useState(true)
   const [inviting, setInviting] = useState(fresh)
+  const [loading, setLoading] = useState(false)
   const [adding, setAdding] = useState<Adding | null>(null)
   const [added, setAdded] = useState<number | null>(null)
   const [sharing, setSharing] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [ending, setEnding] = useState(false)
   const [preview, setPreview] = useState<Preview | null>(null)
-  const engine = useRoomEngine(room, game.tree, node, engineOn, book, ownBoard(adding) || inviting || sharing)
+  const engine = useRoomEngine(room, game.tree, node, engineOn, book, ownBoard(adding) || loading || inviting || sharing)
   const flip = useCallback(() => setOrientation((o) => (o === 'white' ? 'black' : 'white')), [])
   useRoomKeys(active && !adding, flip, mine ? actions.step : undefined)
 
@@ -109,6 +116,35 @@ export function HostRoom({ me, initial, book, fresh, onChange, onEnd, ...room }:
   const playLine = (pv: string[], count: number) => {
     if (mine) actions.playLine(pv.slice(0, count))
   }
+
+  const load = (req: LoadRequest): string | null => {
+    // Passed on since the dialog opened: the board is only changed by whoever has it.
+    if (!mine) return 'Someone else has the board.'
+    try {
+      const loaded = req.kind === 'fen' ? gameFromFen(req.fen) : { ...gameFromPgn(req.pgn), orientation: req.orientation }
+      const result = actions.load(loaded)
+      if ('problem' in result) return result.problem
+      if (loaded.orientation) setOrientation(loaded.orientation)
+      return null
+    } catch (err) {
+      return loadError(err)
+    }
+  }
+
+  // Its account is gone from this browser (logged out, or another logged in): it ends for everyone, once there's a
+  // line to say so on, or without one if it doesn't come.
+  const endNow = useRef(() => {})
+  useEffect(() => {
+    endNow.current = () => {
+      actions.end()
+      onEnd()
+    }
+  })
+  useEffect(() => {
+    if (!over) return
+    const timer = setTimeout(() => endNow.current(), online ? 0 : END_WAIT_MS)
+    return () => clearTimeout(timer)
+  }, [over, online])
 
   const line = useMemo(() => mainline(game.tree), [game.tree])
   const headers = game.headers ?? {}
@@ -170,6 +206,7 @@ export function HostRoom({ me, initial, book, fresh, onChange, onEnd, ...room }:
                     { label: 'Share game', icon: <SolidIcon name="share" />, onClick: () => setSharing(true), disabled: line.length < 2 },
                     { label: 'New board', icon: <SolidIcon name="newBoard" />, onClick: actions.newBoard, disabled: !mine || state.games.length >= GAMES_MAX },
                     { label: 'Set up position', icon: <PencilIcon />, onClick: () => across('panel', 'forward', () => setAdding({ view: 'setup', direct: true })) },
+                    { label: 'Load game', icon: <SolidIcon name="load" />, onClick: () => setLoading(true), disabled: !mine },
                   ]}
                   onSettings={() => setSettingsOpen(true)}
                 />
@@ -271,6 +308,16 @@ export function HostRoom({ me, initial, book, fresh, onChange, onEnd, ...room }:
           getToken={() => encodeShare(toSharedGame(line, headers, orientation, null))}
         />
       )}
+      <LoadGameDialog
+        open={loading}
+        onClose={() => setLoading(false)}
+        onLoad={load}
+        chesscomUser={settings.chesscomUser}
+        lichessUser={settings.lichessUser}
+        // A name looked up here can be a student's: it isn't kept as yours.
+        onChesscomUser={() => {}}
+        onLichessUser={() => {}}
+      />
       {inviting && <InviteDialog code={me.id} onClose={() => setInviting(false)} />}
       {settingsOpen && <AnalysisSettings settings={settings} status={status} onChange={updateSettings} onClose={() => setSettingsOpen(false)} initialTab="engine" />}
       {ending && (

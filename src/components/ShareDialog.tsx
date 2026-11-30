@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { PillTabs } from './PillTabs'
 import type { GameReport, MoveClass } from '../lib/classify'
 import type { Color } from '../lib/evaluation'
 import { useAccount } from '../lib/account'
@@ -149,20 +150,15 @@ export function ShareDialog({ onClose, line, currentNode, headers, orientation, 
         </header>
 
         <section className="share-link">
-          <div className="segmented" role="radiogroup" aria-label="Link to">
-            <button role="radio" aria-checked={activeMode === 'game'} className={activeMode === 'game' ? 'active' : ''} onClick={() => setMode('game')}>
-              Whole game
-            </button>
-            <button
-              role="radio"
-              aria-checked={activeMode === 'move'}
-              className={activeMode === 'move' ? 'active' : ''}
-              disabled={!moveNode}
-              onClick={() => setMode('move')}
-            >
-              {moveNode ? `This move · ${moveLabel(moveNode.ply, moveNode.san!, moveCls)}` : 'This move'}
-            </button>
-          </div>
+          <PillTabs<'game' | 'move'>
+            label="Link to"
+            value={activeMode}
+            options={[
+              ['game', 'Whole game'],
+              ['move', moveNode ? `This move · ${moveLabel(moveNode.ply, moveNode.san!, moveCls)}` : 'This move', !moveNode],
+            ]}
+            onChange={setMode}
+          />
           <div className="copy-field">
             <input className="input mono" readOnly value={url || 'Making link…'} aria-label="Share link" onFocus={(e) => e.target.select()} />
             <CopyButton text={url} label="Copy link" />
@@ -242,13 +238,13 @@ function EmbedTab({ url, size, onSize, title }: { url: string; size: EmbedSize; 
 
   return (
     <>
-      <div className="segmented" role="radiogroup" aria-label="Size">
-        {(Object.keys(EMBED_SIZES) as EmbedSize[]).map((s) => (
-          <button key={s} role="radio" aria-checked={s === size} className={s === size ? 'active' : ''} onClick={() => onSize(s)}>
-            {EMBED_SIZES[s].label} · {EMBED_SIZES[s].width}×{EMBED_SIZES[s].height}
-          </button>
-        ))}
-      </div>
+      <PillTabs
+        className="embed-sizes"
+        label="Size"
+        value={size}
+        options={(Object.keys(EMBED_SIZES) as EmbedSize[]).map((s) => [s, `${EMBED_SIZES[s].label} · ${EMBED_SIZES[s].width}×${EMBED_SIZES[s].height}`] as const)}
+        onChange={onSize}
+      />
       <div ref={box} className="embed-preview" style={{ height: height * scale }}>
         {url && <iframe src={url} title={title} width={width} height={height} style={{ transform: `scale(${scale})` }} />}
       </div>

@@ -175,7 +175,6 @@ export function Explorer({ fen, onPlay, onPreview, opening }: Props) {
         </div>
         {link && (
           <PillTabs
-            small
             label="Whose games"
             value={saved.source}
             options={[

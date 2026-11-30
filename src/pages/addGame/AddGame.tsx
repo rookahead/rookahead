@@ -262,9 +262,9 @@ function Paste({ pgn, fen, count, error, foot, onBack, onText, onAdd, onDone }: 
             </label>
             <input id="add-fen" className="input mono" value={fen} onChange={(e) => onText({ fen: e.target.value })} onKeyDown={(e) => e.key === 'Enter' && filled && onAdd()} spellCheck={false} autoComplete="off" />
           </div>
+          {error}
         </div>
       </section>
-      {error}
     </AddPanel>
   )
 }
@@ -318,10 +318,9 @@ function MakeMoves({ settings, active, solo, error, made, onMade, orientation, o
         }
       >
         <section className="an-card an-moves ag-moves">
-          <MoveList tree={tree} currentId={at} onSelect={(id) => onMade({ tree, at: id })} emptyText="Play the moves on the board." />
+          <MoveList tree={tree} currentId={at} onSelect={(id) => onMade({ tree, at: id })} emptyText={solo ? 'Play the moves on the board.' : 'Play the moves on the board. Only you see them.'} />
         </section>
         {error}
-        {!solo && <p className="ag-note ag-under">Only you see this board. Everyone else stays on theirs.</p>}
       </AddPanel>
     </>
   )
@@ -398,7 +397,7 @@ function YourGames({ settings, solo, onPick }: YourGamesProps) {
   }
   return (
     <>
-      <PillTabs label="Where they were played" value={site} options={SITES.map((s): [GameSource, string] => [s, SOURCE_LABEL[s]])} onChange={choose} />
+      <PillTabs large label="Where they were played" value={site} options={SITES.map((s): [GameSource, string] => [s, SOURCE_LABEL[s]])} onChange={choose} />
       <section className="an-card ag-fill across-cards" aria-busy={search?.games === null}>
         {site !== 'rookahead' && (
           <form

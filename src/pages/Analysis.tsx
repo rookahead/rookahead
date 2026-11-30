@@ -10,7 +10,8 @@ import { CoachFace } from '../components/CoachFace'
 import { ReportCards } from '../components/ReportCards'
 import { ReviewCoachCard } from '../components/ReviewCoachCard'
 import { RookCoach } from '../components/RookCoach'
-import { Segmented, SwitchRow } from '../components/controls'
+import { SwitchRow } from '../components/controls'
+import { PillTabs } from '../components/PillTabs'
 import { AnalysisSettings } from '../components/AnalysisSettings'
 import { EngineLines } from '../components/EngineLines'
 import { Explorer } from '../components/Explorer'
@@ -1086,7 +1087,7 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
           Review depth
           <span className="hint">How hard Stockfish looks at each move. Deeper is more exact, and slower.</span>
         </div>
-        <Segmented
+        <PillTabs
           label="Review depth"
           value={settings.reviewDepth}
           options={[

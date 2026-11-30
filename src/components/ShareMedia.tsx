@@ -1,5 +1,6 @@
 // The Share dialog's Image tab (and, later, GIF): renders frames with the lazily-loaded renderer.
 import { useEffect, useRef, useState } from 'react'
+import { PillTabs } from './PillTabs'
 import { useBoardPrefs } from '../lib/boardPrefs'
 import type { GameReport } from '../lib/classify'
 import { download } from '../lib/download'
@@ -126,34 +127,39 @@ export function GifTab(props: MediaProps & { endIndex: number }) {
   }
 
   const busy = progress !== null
-  const option = <T extends string>(value: T, current: T, set: (v: T) => void, label: string) => (
-    <button
-      role="radio"
-      aria-checked={value === current}
-      className={value === current ? 'active' : ''}
-      disabled={busy}
-      onClick={() => {
-        set(value)
-        setGif(null)
-      }}
-    >
-      {label}
-    </button>
-  )
+  /** Another choice means another GIF. */
+  const choose =
+    <T,>(set: (v: T) => void) =>
+    (v: T) => {
+      set(v)
+      setGif(null)
+    }
   const name = pgnFileName(props.headers).replace(/\.pgn$/, '.gif')
 
   return (
     <>
       <div className="gif-options">
-        <div className="segmented" role="radiogroup" aria-label="Speed">
-          {option<GifSpeed>('slow', speed, setSpeed, 'Slow')}
-          {option<GifSpeed>('normal', speed, setSpeed, 'Normal')}
-          {option<GifSpeed>('fast', speed, setSpeed, 'Fast')}
-        </div>
-        <div className="segmented" role="radiogroup" aria-label="Moves">
-          {option<GifRange>('game', range, setRange, 'Whole game')}
-          {option<GifRange>('last10', range, setRange, 'Last 10 moves')}
-        </div>
+        <PillTabs<GifSpeed>
+          label="Speed"
+          value={speed}
+          disabled={busy}
+          options={[
+            ['slow', 'Slow'],
+            ['normal', 'Normal'],
+            ['fast', 'Fast'],
+          ]}
+          onChange={choose(setSpeed)}
+        />
+        <PillTabs<GifRange>
+          label="Moves"
+          value={range}
+          disabled={busy}
+          options={[
+            ['game', 'Whole game'],
+            ['last10', 'Last 10 moves'],
+          ]}
+          onChange={choose(setRange)}
+        />
       </div>
       <div className="media-preview">
         {gif ? (

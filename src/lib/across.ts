@@ -9,10 +9,10 @@ let latest = 0
 /**
  * Makes a change beside the board, sliding it across as Play's setup slides in: in from the right going forward, back
  * out to it going back. `panel` is everything there; `cards` only what's under the tabs (.across-cards). The board
- * stays where it is (index.css, :root[data-across]).
+ * stays where it is (index.css, :root[data-across]). Out of sight (`shown` false) it's just made.
  */
-export function across(part: 'panel' | 'cards', way: Way, update: () => void): void {
-  if (!('startViewTransition' in document) || document.visibilityState === 'hidden' || matchMedia('(max-width: 1000px), (prefers-reduced-motion: reduce)').matches) return update()
+export function across(part: 'panel' | 'cards', way: Way, update: () => void, shown = true): void {
+  if (!shown || !('startViewTransition' in document) || document.visibilityState === 'hidden' || matchMedia('(max-width: 1000px), (prefers-reduced-motion: reduce)').matches) return update()
   const { dataset } = document.documentElement
   const n = ++latest
   dataset.across = part

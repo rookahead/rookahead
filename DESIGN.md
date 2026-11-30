@@ -502,8 +502,8 @@ New board over the tabs.
 level with its top, under an empty header, and a card headed by its name (the display face, 26px) with your name and
 three lines on how it works. Starting one takes an account (signed out, the pill is Sign up, with Log in as words in the
 card); joining doesn't. Its invite is a main-blue pill-shaped field with Copy inside it, closed with the X. In one, the
-host has Back, the Analysis, Games and Openings tabs and the nut, with Share, New board and Set up position behind
-it (there's no room for them). Over the other cards, on every tab, the seats: eight 36px circles in a row with an
+host has Back, the Analysis, Games and Openings tabs and the nut, with Share, New board, Set up position and Load
+game behind it (there's no room for them). Load game goes straight onto everyone's board. Over the other cards, on every tab, the seats: eight 36px circles in a row with an
 initial (the display italic) and a name, whoever has the board ringed in the main blue, empty ones outlined, and a
 main-blue + for Invite in the first (host only). Under them, who has the board and one quiet pill (Take it back, Give it
 back). A guest's seat opens a small menu for the host: pass them the board, or remove them. A guest has the host's name
@@ -523,9 +523,10 @@ mid-grey tiles (so both colours show), Move and Erase at their ends, the picked 
 move, castling, en passant (only squares where it can happen), an opening from a searchable list, and the FEN with Copy.
 The board editor at /editor is the same page.
 
-**Pill tabs** (PillTabs.tsx): a 44px outlined pill (34px small), its choice filled in the page-you're-on navy (#2e3b5c;
-light: main blue at 16% on the card), which slides to the next choice (0.28s). Masters and Lichess in Openings, who's to
-move, and where your games are from.
+**Pill tabs** (PillTabs.tsx): every row of choices on the site. A 36px outlined pill (44px large), its choice filled in
+--here and sliding to the next (0.28s). --here is the colour of the page you're on in the sidebar, the navy #2e3b5c with
+white words; in light, the main accent at 16% on the card with dark words. Not the main accent itself (#1b4ef5), which is
+for buttons: a choice that's made isn't the next thing to do. Pages beside the board all end where the board does.
 
 **Verdicts**: eleven, each with its badge: a rounded square (rx 17 of 100) with a white edge and a mark half its height
 (15% bigger under 24px), centred by its own pixels. Legendary `!!` (#8b5cf6), Clutch `!` (#3c6bd7, the board's blue), Best
@@ -593,8 +594,8 @@ Nothing moves when a page arrives: the first frame is the final frame. Everythin
 - A move's verdict badge pops in on its square; nothing spreads out around the piece, and the move's squares keep the
   last move's colour (the badge alone says the verdict), in shared pictures and GIFs too.
 - Beside the board on Analysis and in a bootcamp, what changes slides across as Play's setup does (0.28s; in from the
-  right going forward, back out to it going back): under the tabs, just the cards; into Add game and its pages, all of it.
-  The board doesn't move, and stays live.
+  right going forward, back out to it going back): under the tabs, just the cards; into Add game and its pages, all of
+  it but the buttons below, which fade. The board doesn't move, and stays live.
 - Looking for an opponent: over the board a pawn works its way up to a king, then round again (knight, bishop, rook and
   queen between), 1.46s each. The body crouches on its foot, stretches up as its outline flows into the next piece's,
   then lands and settles, its foot still. Plain white, no lines or edge, in one square of the board; it never folds over itself.

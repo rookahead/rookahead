@@ -193,6 +193,18 @@ export function useHost(me: Identity, initial: HostState, onChange: (s: HostStat
         change((s) => ({ ...s, games: [...s.games, ...added] }))
         return { first: added[0].id, added: added.length }
       },
+      /** A loaded game, straight onto everyone's board (the one that's in the list already, if it is). */
+      load: (game: NewGame): { id: number } | { problem: string } => {
+        const { fresh, had } = onlyNew([game], now.current.games)
+        if (!fresh.length && had !== null) {
+          change((s) => (s.current === had ? s : { ...s, current: had }))
+          return { id: had }
+        }
+        if (now.current.games.length >= GAMES_MAX) return { problem: `A bootcamp can have ${GAMES_MAX} games. Remove some first.` }
+        const [added] = asLesson(fresh, now.current)
+        change((s) => ({ ...s, games: [...s.games, added], current: added.id }))
+        return { id: added.id }
+      },
       /** A clean board, straight onto everyone's. */
       newBoard: () =>
         change((s) => {
