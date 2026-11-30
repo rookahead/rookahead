@@ -266,6 +266,22 @@ function winning(played: Played, side: Color): { text: string; capture: Capture 
 
 const winsWhat = (played: Played, side: Color): string | null => winning(played, side)?.text ?? null
 
+/**
+ * What's at stake in a mistake, for Coach: what the other side wins after the move ("wins the exchange"), or what the
+ * best move would have won. Both count from before the move, so a trade is nothing, and neither is said when the
+ * other line comes to the same (a piece already lost whatever you play).
+ */
+export function stakes({ fenBefore, uci, best, reply }: Pick<ExplainInput, 'fenBefore' | 'uci' | 'best' | 'reply'>): { loses?: string; wins?: string } {
+  const mover = turnOf(fenBefore)
+  const played = playLine(fenBefore, [uci, ...reply.pv], 10)
+  const better = playLine(fenBefore, best.pv, 10)
+  if (better.gain - played.gain < 1) return {}
+  return played.gain < 0 ? { loses: winsWhat(played, other(mover)) ?? undefined } : { wins: winsWhat(better, mover) ?? undefined }
+}
+
+/** What the side to move wins by playing this line ("wins the f7 pawn"), if anything. */
+export const lineWins = (fen: string, pv: string[]): string | null => winsWhat(playLine(fen, pv, 10), turnOf(fen))
+
 /** Mate for `side` in this many moves, if the line's score says so. */
 function mateFor(score: Score, side: Color): number | null {
   if (score.type !== 'mate' || score.value === 0) return null

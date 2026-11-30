@@ -24,9 +24,11 @@ interface Props {
   /** Good news: the face goes happy for a moment (and again whenever `moodKey` changes). */
   happy: boolean
   moodKey: string
+  /** Something's not right: the eyes stay narrowed. */
+  wary?: boolean
 }
 
-export function CoachFace({ happy, moodKey }: Props) {
+export function CoachFace({ happy, moodKey, wary = false }: Props) {
   const svg = useRef<SVGSVGElement>(null)
   const [look, setLook] = useState<Look>({ x: 0, y: 0 })
   const [lids, setLids] = useState<Lids>('open')
@@ -108,7 +110,7 @@ export function CoachFace({ happy, moodKey }: Props) {
   const glad = cheer
   const at = still ? { x: 0, y: 0 } : look
   const shift = { translate: `${(at.x * TRAVEL_X).toFixed(2)}px ${(at.y * TRAVEL_Y).toFixed(2)}px` }
-  const lid = lids === 'squint' ? 0.45 : 1
+  const lid = wary || lids === 'squint' ? 0.45 : 1
   return (
     <svg
       ref={svg}

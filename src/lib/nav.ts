@@ -72,8 +72,7 @@ export const NAV_ITEMS: NavItem[] = [
       'M4.5 8.1H19.5A2.4 2.4 0 0 1 21.9 10.5V17.5A2.4 2.4 0 0 1 19.5 19.9H4.5A2.4 2.4 0 0 1 2.1 17.5V10.5A2.4 2.4 0 0 1 4.5 8.1ZM8.2 10.6A3.4 3.4 0 0 0 8.2 17.4A3.4 3.4 0 0 0 8.2 10.6ZM8.2 12.2A1.8 1.8 0 0 1 8.2 15.8A1.8 1.8 0 0 1 8.2 12.2ZM15.8 10.6A3.4 3.4 0 0 0 15.8 17.4A3.4 3.4 0 0 0 15.8 10.6ZM15.8 12.2A1.8 1.8 0 0 1 15.8 15.8A1.8 1.8 0 0 1 15.8 12.2ZM5.5 6.1H8.5A0.9 0.9 0 0 1 8.5 7.9H5.5A0.9 0.9 0 0 1 5.5 6.1ZM6.1 7.9H7.9V8.1H6.1ZM15.5 5.1H18.5A0.9 0.9 0 0 1 18.5 6.9H15.5A0.9 0.9 0 0 1 15.5 5.1ZM16.1 6.9H17.9V8.1H16.1Z',
     menu: [
       { label: 'Play online', path: '/play/online', solid: GLOBE },
-      // Until the coach has a page of its own, it opens the computer (as Play's Coach card does).
-      { label: 'Coach', path: '/play/computer', solid: TEACHER },
+      { label: 'Play coach', path: '/play/coach', solid: TEACHER },
       { label: 'Play Cassie', path: '/play/computer', solid: CASSIE },
       { label: 'Play a friend', path: '/play/friend', solid: PEOPLE },
     ],

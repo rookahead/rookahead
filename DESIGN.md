@@ -376,6 +376,10 @@ an icon for how fast it was (a bullet, a bolt, a rabbit, a turtle, a paper plane
 tooltip), when, and your accuracy once reviewed. Hairlines between rows start at the name. Pointed at, a row dims to
 70%: no fill, no movement.
 
+**`step-slider`**: a choice in steps (Coach strength), its name and rating at the heading's right
+end ("Medium (1600)"). A grey 8px track with a 4px dot at every step, both ends too, and a 26px handle: the
+main blue with a white middle. The track is blue up to it, its dots there white. It only rests on a dot, gliding between them (0.18s). A native range input does the work.
+
 **`result-mark`**: a game's result as a 22px icon (40px on Play's result card): the rook cup in the primary blue, the
 coach knocked out in red, or a handshake in grey.
 
@@ -482,6 +486,22 @@ as tall as the board: the opening's name, Masters or Lichess, then the moves. Le
 Play it out (Cassie's face) and Flip, then the five move buttons in a pill, as in puzzles. The icons are solid (Share is a forward arrow)
 and all look the same size, not the same width: shape, reach and ink together come to 16, and none is over 18.5px on its longer side, so an arrow
 into the corners is 15px and the handshake 18.5px (NavIcons.tsx; the same on Game review and Play). The chevrons and Back are heavy lines. No stripes or hairlines.
+
+**Coach** (/play/coach): Play's frame with no title. Before a game the board shows what she does: an example from a real
+game goes round on it (a Mistake, what it lets her do as a red arrow, taken back, then Best), her words over it in one
+line. Start game level with the board's top, then one card: Stop me for (a dropdown, shut to start; each choice shows
+the verdict badges it names, on a plate 90px wide for any number of them, so the words line up; the list unrolls in
+0.22s and rolls up in 0.14s), Coach strength (the step slider, five from Very easy (700) to Master (2600), "Medium (1600)" in the
+heading to start; she coaches at full strength at any of them) and You play. There's no clock. In the game her moving head is in a card
+of its own over the moves (170px, always); over the board she's a C on a white circle, with "Cassie" and
+her rating. Her words get a bold title and three lines; only they scroll, with a fade. Under them, always in one place: Hint
+(Which piece?, then Show the move: the button says what comes next), or Why?, Continue and Take back (main blue)
+when she stops you. She talks as your opponent ("my knight", "your queen") and never gives your next move away: a stop says
+what your move lets her do, and praise what it did. Why? plays her best reply and says what it forks, threatens or wins ("My knight and bishop both aim at your f7 pawn."),
+with a red arrow from each piece and a ring on what they're after; a green arrow shows your best move, you try moves
+and she answers (a side line under the stopped move); Back to the game or Take back leaves. The moved piece has its badge for a
+stop, a slip, Clutch or Legendary, and nothing for the rest. No Takeback button: she offers one when it matters. Phones have the
+same card under the board, then the moves.
 
 **Game review** (desktop): Analysis's frame. Until you step through it there's only the settings nut, with the one thing
 to do level with the board's top at the right, the puzzle pages' main-blue pill with its glow (Review game, Start review
@@ -593,7 +613,11 @@ Nothing moves when a page arrives: the first frame is the final frame. Everythin
 - A wrong puzzle move gets a round ✗, half a square wide and centred on the square's corner: white on #d81f2a, flat, its lines as thick as its thin white border. A right one gets no mark.
 - A move's verdict badge pops in on its square; nothing spreads out around the piece, and the move's squares keep the
   last move's colour (the badge alone says the verdict), in shared pictures and GIFs too.
-- Beside the board on Analysis and in a bootcamp, what changes slides across as Play's setup does (0.28s; in from the
+- On Play on a wide screen, the card for a way to play grows into its setup's card, and Back shrinks it into that card
+  again (0.4s, a gentle start); the coach's setup card becomes Cassie's in the game the same way. It keeps its colour and
+  corners; what's on it fades out (0.1s) before what's next fades in (0.2s), as do the rest of the panel and, when the
+  position changes, the pieces. The squares never move.
+- Beside the board on Analysis and in a bootcamp, what changes slides across (0.28s; in from the
   right going forward, back out to it going back): under the tabs, just the cards; into Add game and its pages, all of
   it but the buttons below, which fade. The board doesn't move, and stays live.
 - Looking for an opponent: over the board a pawn works its way up to a king, then round again (knight, bishop, rook and

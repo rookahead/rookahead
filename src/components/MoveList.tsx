@@ -16,6 +16,8 @@ interface Props {
   emptyText?: string
   /** Seconds each played move took, from the PGN's clocks: shown beside the move. */
   times?: Record<string, number>
+  /** Moves tried on from the last one, under it (Coach's Why?): a side line of a tree that has them too. */
+  tried?: { tree: GameTree; startId: string }
 }
 
 const moveNo = (ply: number) => Math.ceil(ply / 2)
@@ -136,7 +138,7 @@ function buildRows(tree: GameTree): Row[] {
 }
 
 // Memoised: the parent re-renders with every engine update, which leaves the list unchanged.
-export const MoveList = memo(function MoveList({ tree, currentId, onSelect, result, report, times, emptyText = 'Make a move on the board, or load a game to analyse.' }: Props) {
+export const MoveList = memo(function MoveList({ tree, currentId, onSelect, result, report, times, tried, emptyText = 'Make a move on the board, or load a game to analyse.' }: Props) {
   const container = useRef<HTMLDivElement>(null)
   const scrolledAt = useRef(0)
   const rows = useMemo(() => buildRows(tree), [tree])
@@ -212,6 +214,13 @@ export const MoveList = memo(function MoveList({ tree, currentId, onSelect, resu
           )}
         </Fragment>
       ))}
+      {tried && (
+        <div className="variations">
+          <div className="variation">
+            <Variation tree={tried.tree} startId={tried.startId} currentId={currentId} onSelect={onSelect} />
+          </div>
+        </div>
+      )}
       {result && result !== '*' && <div className="game-result">{result.replace('1/2-1/2', '½–½')}</div>}
     </div>
   )

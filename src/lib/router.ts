@@ -12,7 +12,7 @@ const SECTIONS = 'profile|linked|board|appearance|account'
 
 export function routeFor(pathname: string): Route {
   if (/^\/(analysis|r)\/?$/.test(pathname)) return 'analysis'
-  if (/^\/play(\/(online|computer|friend))?\/?$/.test(pathname)) return 'play'
+  if (/^\/play(\/(online|computer|coach|friend))?\/?$/.test(pathname)) return 'play'
   // Your profile and its tabs; /games is its Games tab (the address My games had).
   if (/^\/(games|profile(\/(games|stats|friends))?)\/?$/.test(pathname)) return 'games'
   if (/^\/legendary\/?$/.test(pathname)) return 'legendary'
@@ -40,11 +40,11 @@ export function playerName(pathname: string): string | null {
 /** The code in a bootcamp's address (/bootcamp/<code>), or null. */
 export const bootcampCode = (pathname: string): string | null => /^\/bootcamp\/([a-z2-7]{16})\/?$/.exec(pathname)?.[1] ?? null
 
-export type PlayView = 'hub' | 'online' | 'computer' | 'friend'
+export type PlayView = 'hub' | 'online' | 'computer' | 'coach' | 'friend'
 
-/** Play's part: plain /play lists the ways to play; /play/online, /play/computer and /play/friend set one up. */
+/** Play's part: plain /play lists the ways to play; /play/online, /play/computer, /play/coach and /play/friend set one up. */
 export function playView(pathname: string): PlayView {
-  const m = /^\/play\/(online|computer|friend)\/?$/.exec(pathname)
+  const m = /^\/play\/(online|computer|coach|friend)\/?$/.exec(pathname)
   return m ? (m[1] as PlayView) : 'hub'
 }
 
@@ -105,9 +105,40 @@ let shownPage = typeof location === 'undefined' ? 'home' : pageOf(location.pathn
 // the page you're leaving, and the transition would then fade the new page into itself.
 let shownPath = typeof location === 'undefined' ? '/' : location.pathname
 
+/**
+ * Play's and Puzzles' pages fade in by themselves as they appear (a game starting). In a view transition that fade
+ * would run inside the page's own, and the board came up out of black: it's over before the picture is taken.
+ */
+function skipFades() {
+  document.querySelectorAll('.play-layout').forEach((el) => el.getAnimations().forEach((a) => a.finish()))
+}
+
 // How far down the page you left was scrolled: a page sliding away keeps its place.
 let leftAt = 0
 export const scrollLeftAt = () => leftAt
+
+let changes = 0
+
+/**
+ * How this change moves, on the root for index.css. A change begun before the last one is over takes its place, so each
+ * starts from nothing, and only clears up after itself (the function it returns).
+ */
+function markChange(how: { slide?: string | null; swap?: string; swapPieces?: boolean }): () => void {
+  const { dataset } = document.documentElement
+  const n = ++changes
+  const clear = () => {
+    delete dataset.slide
+    delete dataset.swap
+    delete dataset.swapPieces
+  }
+  clear()
+  if (how.slide) dataset.slide = how.slide
+  if (how.swap) dataset.swap = how.swap
+  if (how.swapPieces) dataset.swapPieces = ''
+  return () => {
+    if (n === changes) clear()
+  }
+}
 
 /**
  * Tells the app the address changed (running `first` just before it redraws). Going to another page plays
@@ -139,25 +170,43 @@ function notify(first?: () => void) {
     const slide = phone
       ? (tabSlide(shownPath, location.pathname) ?? (shownPage === 'all-games' ? 'forward' : from === 'all-games' ? 'back' : playSlide(shownPath, location.pathname)))
       : null
-    if (slide) root.dataset.slide = slide
-    // Between Play's front and a way's setup on a wide screen the board stays put and what's in the panel slides across.
-    else if (from.startsWith('play-') && shownPage.startsWith('play-')) root.dataset.swap = playSlide(shownPath, location.pathname) ?? 'fade'
+    // On a wide screen Play's board stays put, and the card for a way to play grows into its setup's (index.css,
+    // :root[data-swap], by the way it's for): the one gone to, or going back to the front, the one left.
+    const swap = !slide && from.startsWith('play-') && shownPage.startsWith('play-') ? (shownPage === 'play-hub' ? from : shownPage).slice('play-'.length) : undefined
+    // Only the coach's setup has another position on its board. A game stays on it whichever page is asked for.
+    const swapPieces = Boolean(swap) && (from === 'play-coach' || shownPage === 'play-coach') && !document.querySelector('.play-game')
+    const done = markChange({ slide, swap, swapPieces })
     // The page's picture is drawn where the next page sits (at the top, mostly): the one you left is moved
     // back to where you had it scrolled (index.css, ::view-transition-old(page)), so it doesn't jump first.
     const wasAt = leftAt
     void startViewTransition(() => {
       flushSync(update)
+      skipFades()
       root.style.setProperty('--page-was-at', `${window.scrollY - wasAt}px`)
     }, 'page-change')
       .finished.catch(() => {})
       .finally(() => {
-        delete root.dataset.slide
-        delete root.dataset.swap
+        done()
         root.style.removeProperty('--page-was-at')
       })
   } else update()
 }
 if (typeof window !== 'undefined') window.addEventListener('popstate', () => notify())
+
+/**
+ * A change on Play that isn't a change of address (the coach's setup into its game, and back): one's card becomes the
+ * other's and its pieces give way to the next ones, as between Play's pages. Only on a wide screen; otherwise it's just made.
+ */
+export function swapPlay(update: () => void): void {
+  if (!('startViewTransition' in document) || matchMedia('(max-width: 1000px), (prefers-reduced-motion: reduce)').matches) return update()
+  const done = markChange({ swap: 'game', swapPieces: true })
+  void startViewTransition(() => {
+    flushSync(update)
+    skipFades()
+  }, 'page-change')
+    .finished.catch(() => {})
+    .finally(done)
+}
 
 const reselectListeners = new Set<(path: string) => void>()
 

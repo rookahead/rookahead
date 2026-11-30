@@ -265,9 +265,10 @@ export function extraReviewEngines(strength?: EngineStrength): number {
 
 /**
  * One position as the review sees it: a fresh single-thread search of a fixed size, to a fixed
- * depth or node count, so the same position gets the same verdict on every run.
+ * depth or node count, so the same position gets the same verdict on every run. `movetime` (ms) ends it sooner on a
+ * slow device, for a game that's waiting on it: never in a review.
  */
-async function reviewSearch(eng: StockfishEngine, fen: string, depth: number, signal: AbortSignal, live: () => boolean): Promise<PositionEval | undefined> {
+export async function reviewSearch(eng: StockfishEngine, fen: string, depth: number, signal: AbortSignal, live: () => boolean, movetime?: number): Promise<PositionEval | undefined> {
   const terminal = terminalState(fen)
   if (terminal) return { score: terminal.score, bestMove: null, pv: [], depth }
   // A search can be bumped (or its worker restarted); retry a couple of times before skipping.
@@ -277,6 +278,7 @@ async function reviewSearch(eng: StockfishEngine, fen: string, depth: number, si
       multiPv: Math.min(2, legalMoveCount(fen)),
       depth,
       nodes: reviewNodeCap(depth),
+      movetime,
       threads: 1,
       hashMb: REVIEW_HASH_MB,
       fresh: true,

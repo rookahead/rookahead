@@ -121,14 +121,14 @@ export function HomeTopTiles({ mistakesWaiting, mistakesFixed }: { mistakesWaiti
  * and Lichess's logo under it. Each tile's picture moves while you point at it.
  */
 export function HomeGrid({ active, games, place = 'home' }: { active: boolean; games: MyGame[]; place?: 'home' | 'play' }) {
-  const { link, busy, error, online, liveOnline, linked, group, rating, change, play, playing, tileText } = usePlay(active, games)
+  const { link, busy, error, online, liveOnline, liveComputer, linked, group, rating, change, play, playing, tileText } = usePlay(active, games)
   // The coach's board in your board's colours, as the Puzzles tile's is.
   const { boardTheme, palette } = useBoardPrefs()
   const squares = boardColors(boardTheme, palette)
   // The other times, open in the card under the one picked. Leaving the page closes them, so it's always found shut.
   const [picking, setPicking] = useState(false)
   if (!active && picking) setPicking(false)
-  const go = playing ? () => navigate(liveOnline ? '/play/online' : '/play/computer') : linked ? play : () => void connectLichess()
+  const go = playing ? () => navigate(liveOnline ? '/play/online' : liveComputer?.coach ? '/play/coach' : '/play/computer') : linked ? play : () => void connectLichess()
   // How many are on Lichess now: the line under the title whenever it's known.
   const onLichess = useLichessOnline(active)
   const line = playing
@@ -149,8 +149,7 @@ export function HomeGrid({ active, games, place = 'home' }: { active: boolean; g
   const tiles = (
     // The coach to learn with, and Cassie to play, as tall as the tiles over them.
     <nav className="home-grid top" aria-label="Learn and play">
-      {/* Until the coach has a page of its own, it opens the computer. */}
-      <Link to="/play/computer" className="home-card home-tile coach-tile">
+      <Link to="/play/coach" className="home-card home-tile coach-tile">
         <strong>Coach</strong>
         <small>Learn with live feedback</small>
         <span className="home-tile-art">

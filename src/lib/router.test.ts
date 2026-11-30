@@ -45,6 +45,8 @@ describe('routeFor', () => {
     expect(playView('/play/online')).toBe('online')
     expect(playView('/play/computer/')).toBe('computer')
     expect(playView('/play/friend')).toBe('friend')
+    expect(routeFor('/play/coach')).toBe('play')
+    expect(playView('/play/coach/')).toBe('coach')
   })
 
   it('reads the puzzle tab', () => {

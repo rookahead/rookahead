@@ -119,6 +119,12 @@ function loose(b: Board, sq: Square): boolean {
   return !attackersOf(b, sq, x.color).length || atk.some((a) => b[a]!.type !== 'k' && VALUES[b[a]!.type] < VALUES[x.type])
 }
 
+/** A side's pieces that are in danger (attacked, and undefended or worth more than what attacks them). */
+export function loosePieces(fen: string, side: Side): Square[] {
+  const b = boardOf(fen)
+  return ALL.filter((s) => b[s]?.color === side && loose(b, s))
+}
+
 /** Can the other side simply take it without losing anything? Then what it attacks doesn't count. */
 function capturable(b: Board, sq: Square): boolean {
   const x = b[sq]

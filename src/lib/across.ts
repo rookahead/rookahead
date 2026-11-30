@@ -7,7 +7,7 @@ export type Way = 'forward' | 'back'
 let latest = 0
 
 /**
- * Makes a change beside the board, sliding it across as Play's setup slides in: in from the right going forward, back
+ * Makes a change beside the board, sliding it across: in from the right going forward, back
  * out to it going back. `panel` is everything there; `cards` only what's under the tabs (.across-cards). The board
  * stays where it is (index.css, :root[data-across]). Out of sight (`shown` false) it's just made.
  */

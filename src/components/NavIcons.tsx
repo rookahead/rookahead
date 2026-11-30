@@ -1,8 +1,9 @@
 // Drawn in lines (index.css, .line-icon), like the page's other actions; Play stays solid, as media controls are.
 const PATHS = {
   first: <path d="M7 6v12m10-12-6 6 6 6" />,
-  prev: <path d="m15 6-6 6 6 6" />,
-  next: <path d="m9 6 6 6-6 6" />,
+  // Moved towards their tips: their open ends reach further, so centred by their width they look off in a circle.
+  prev: <path d="m14 6-6 6 6 6" />,
+  next: <path d="m10 6 6 6-6 6" />,
   last: <path d="M17 6v12M7 6l6 6-6 6" />,
   play: <path className="solid" d="M8.5 6.5v11l8.5-5.5z" />,
   pause: <path d="M9 6v12m6-12v12" />,

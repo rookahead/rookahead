@@ -3957,6 +3957,379 @@ svg {
   }
 }
 
+/* Coach (CoachGame.tsx): Cassie's card keeps one height through the game, so the moves under it never shift. Her
+   words get three lines; longer ones scroll on their own, with a fade while there's more below. */
+.coach-card {
+  flex-shrink: 0;
+  height: 170px;
+}
+
+.coach-card.over {
+  height: auto;
+}
+
+.coach-card .rv-talk {
+  flex: 1;
+  min-height: 0;
+  padding: 12px 14px 10px 18px;
+}
+
+.coach-card .rv-said {
+  flex: 1;
+}
+
+.coach-card .coach-face {
+  filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.45));
+}
+
+:root[data-theme='light'] .coach-card .coach-face {
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.24));
+}
+
+.coach-words {
+  max-height: 63px;
+  padding-right: 10px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+.coach-words.more {
+  mask-image: linear-gradient(#000 68%, transparent);
+}
+
+.coach-words p {
+  margin: 0;
+  line-height: 21px;
+}
+
+.coach-acts {
+  flex-shrink: 0;
+  display: flex;
+  gap: 8px;
+  padding: 0 14px 14px;
+}
+
+.coach-act {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 42px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  box-shadow: inset 0 0 0 1.5px var(--border-strong);
+  color: var(--text);
+  font: 700 15px/1 var(--font-ui);
+  white-space: nowrap;
+  transition: scale 0.12s ease-out;
+}
+
+.coach-act:hover:not(:disabled) {
+  background: var(--surface-2);
+}
+
+.coach-act:active:not(:disabled) {
+  scale: 0.96;
+}
+
+.coach-act:disabled {
+  opacity: 0.4;
+}
+
+.coach-act svg {
+  width: 17px;
+  height: 17px;
+}
+
+.coach-act.main {
+  min-width: 140px;
+  margin-left: auto;
+  background: var(--brand);
+  box-shadow: none;
+  color: #ffffff;
+}
+
+.coach-act.main:hover {
+  background: var(--brand);
+  filter: brightness(1.08);
+}
+
+/* Why?'s moves, on a line with their numbers. */
+.play-coach .variation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+/* Before the game (CoachSetup.tsx): her words over the example. */
+.coach-says p {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  color: var(--text-2);
+  font: 500 16px/1.3 var(--font-ui);
+  text-wrap: pretty;
+}
+
+.coach-says strong {
+  color: var(--text);
+  font-weight: 750;
+}
+
+.coach-choices {
+  overflow: visible;
+}
+
+.coach-setup {
+  gap: 18px;
+  padding: 16px;
+}
+
+.play-field > h3.play-readout {
+  display: flex;
+  justify-content: space-between;
+}
+
+.play-readout span {
+  font-variant-numeric: tabular-nums;
+}
+
+/* The marks, on a plate as wide as the most a choice has, so the words line up in the list and in what's picked. */
+.coach-marks {
+  display: inline-flex;
+  flex: none;
+  justify-content: center;
+  gap: 3px;
+  width: 90px;
+  padding: 5px 0;
+  box-sizing: border-box;
+  border-radius: 8px;
+  background: var(--card);
+}
+
+.coach-stop {
+  position: relative;
+}
+
+.coach-stop-now,
+.coach-stop-list button {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  border: 0;
+  color: var(--text);
+  font: 650 15px/1 var(--font-ui);
+  text-align: left;
+}
+
+.coach-stop-now {
+  width: 100%;
+  height: 52px;
+  padding: 0 14px;
+  border-radius: 12px;
+  background: var(--surface-3);
+}
+
+.coach-stop-now:hover {
+  background: var(--surface-4);
+}
+
+.coach-stop-now > .line-icon {
+  width: 18px;
+  height: 18px;
+  margin-left: auto;
+  transition: rotate 0.15s;
+}
+
+.coach-stop.open .coach-stop-now > .line-icon {
+  rotate: 180deg;
+}
+
+.coach-stop-list {
+  position: absolute;
+  z-index: 20;
+  inset: calc(100% + 6px) 0 auto;
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  /* Three choices: a set height, so it can unroll to it. */
+  height: 148px;
+  padding: 6px;
+  box-sizing: border-box;
+  border-radius: 14px;
+  background: var(--surface-3);
+  box-shadow:
+    0 0 0 1px var(--border-strong),
+    0 12px 30px rgba(0, 0, 0, 0.35);
+  overflow: clip;
+  animation: coach-stop-in 0.22s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+.coach-stop-list.leaving {
+  pointer-events: none;
+  animation: coach-stop-out 0.14s ease-in forwards;
+}
+
+/* It unrolls from under its button and rolls back up, its bottom edge and shadow with it. Not scaled, so the words
+   stay still and sharp, and never see-through, so what's under it doesn't show. */
+@keyframes coach-stop-in {
+  from {
+    height: 0;
+  }
+}
+
+@keyframes coach-stop-out {
+  to {
+    height: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .coach-stop-list,
+  .coach-stop-list.leaving {
+    animation: none;
+  }
+}
+
+.coach-stop-list button {
+  height: 44px;
+  padding: 0 8px;
+  border-radius: 9px;
+  background: none;
+}
+
+.coach-stop-list button:hover,
+.coach-stop-list button:focus-visible {
+  background: var(--surface-4);
+}
+
+.coach-stop-list button.on {
+  background: color-mix(in srgb, var(--link) 16%, var(--card));
+  box-shadow: inset 0 0 0 2px var(--link);
+}
+
+/* A slider in steps (StepSlider.tsx): a dot at each, the track just past the first and the last, and a handle that
+   glides from dot to dot. All drawn under an unseen range input. `--part` is how far along, 0 to 1; the handle's edges
+   line up with the words over it at both ends. */
+.step-slider {
+  --handle: 26px;
+  --x: calc(var(--handle) / 2 + var(--part) * (100% - var(--handle)));
+  position: relative;
+  height: 32px;
+  margin: -5px 0;
+}
+
+.step-slider-track {
+  position: absolute;
+  inset: 12px calc(var(--handle) / 2 - 4px);
+  border-radius: 4px;
+  background: var(--surface-4);
+  overflow: hidden;
+}
+
+/* Up to the middle of the handle: the track runs 4px past the first dot and the last. */
+.step-slider-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(4px + var(--part) * (100% - 8px));
+  background: var(--brand);
+  transition: width 0.18s cubic-bezier(0.2, 0.85, 0.25, 1);
+}
+
+.step-slider-dot,
+.step-slider-handle {
+  --x: calc(var(--handle) / 2 + var(--part) * (100% - var(--handle)));
+  position: absolute;
+  top: 50%;
+  left: var(--x);
+  border-radius: 50%;
+  translate: -50% -50%;
+  pointer-events: none;
+}
+
+.step-slider-dot {
+  width: 4px;
+  height: 4px;
+  background: var(--muted);
+  transition: background 0.18s;
+}
+
+.step-slider-dot.on {
+  background: rgba(255, 255, 255, 0.75);
+}
+
+.step-slider-handle {
+  width: var(--handle);
+  height: var(--handle);
+  box-sizing: border-box;
+  border: 7px solid var(--brand);
+  background: #ffffff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+  transition: left 0.18s cubic-bezier(0.2, 0.85, 0.25, 1);
+}
+
+.step-slider input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+  /* A sideways drag is the slider's; up and down still scrolls the page. */
+  touch-action: pan-y;
+}
+
+/* As wide as the drawn one, so it picks the dot nearest the pointer. */
+.step-slider input::-webkit-slider-thumb {
+  width: var(--handle);
+  height: var(--handle);
+}
+
+.step-slider input::-moz-range-thumb {
+  width: var(--handle);
+  height: var(--handle);
+  box-sizing: border-box;
+}
+
+.step-slider input:focus-visible + .step-slider-handle {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--link) 60%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .step-slider-fill,
+  .step-slider-dot,
+  .step-slider-handle {
+    transition: none;
+  }
+}
+
+@media (max-width: 1000px) {
+  /* The example's board takes what's left over the choices and Start game (and the bars), so they all show. The
+     choices keep the page's width under it. */
+  .play-layout.play-new:has(.coach-says) {
+    --board-size: min(100vw - 32px, max(200px, 100vh - 530px));
+    grid-template-columns: minmax(0, max(var(--board-size), 480px));
+  }
+
+  .play-new:has(.coach-says) .play-board {
+    width: var(--board-size);
+    justify-self: center;
+  }
+
+  .coach-phone {
+    gap: 10px;
+  }
+
+  .coach-phone .rv-start {
+    margin: 0;
+  }
+}
+
 /* The setups: one card of choices, as tall as they are; on a short window they scroll in it. */
 .setup-panel.play-setup-panel {
   border: 0;
@@ -12668,10 +13041,73 @@ button.user-avatar.guest:hover {
   animation-name: slide-from-left;
 }
 
-/* Play's front to a way's setup and back on a wide screen: the board stays where it is, and the panel slides across
-   (the front's bare cards out, the setup's card in), the way its arrows point (in from the right going in, back out to the right). */
-:root.page-change[data-swap] .setup-panel {
+/* Play's front to a way's setup and back, on a wide screen: the board stays where it is and the card you chose grows
+   into the setup's card, then shrinks back into it. Between two setups, and from the coach's into its game, it's that
+   card into the next. It keeps its colour and corners all the way; what's on it goes, and only then does what's next
+   come. Everything else in the panel does the same where it is. */
+:root.page-change[data-swap] :is(.setup-panel, .play-panel > .an) {
   view-transition-name: play-panel;
+}
+
+:root.page-change[data-swap='coach'] .play-hub .coach-tile,
+:root.page-change[data-swap='computer'] .play-hub .computer-tile,
+:root.page-change[data-swap='friend'] .play-hub .friend-card,
+:root.page-change[data-swap='online'] .play-hub .play-card,
+:root.page-change[data-swap] :is(.play-setup, .coach-card) {
+  view-transition-name: play-card;
+}
+
+::view-transition-group(play-card) {
+  border-radius: 17px;
+  background: var(--card);
+  overflow: clip;
+  /* A gentle start, so it's seen to grow. */
+  animation-duration: 0.4s;
+  animation-timing-function: cubic-bezier(0.35, 0, 0.1, 1);
+}
+
+/* To or from the coach's example the position changes too. The squares stay (they're drawn behind meanwhile) and the
+   names switch at once; the pieces go, and only then do the next ones come, so two positions never show together.
+   `both`: without it the old pieces came back once they'd faded, until the whole transition was over. */
+:root.page-change[data-swap-pieces] .play-board cg-board {
+  background: none;
+  view-transition-name: play-pieces;
+}
+
+:root.page-change[data-swap-pieces] .play-board cg-container {
+  background: var(--board-image) center / cover;
+  border-radius: inherit;
+}
+
+::view-transition-group(play-pieces) {
+  animation: none;
+}
+
+::view-transition-old(play-pieces),
+::view-transition-new(play-pieces),
+::view-transition-old(play-panel),
+::view-transition-new(play-panel),
+::view-transition-old(play-card),
+::view-transition-new(play-card) {
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(play-pieces),
+::view-transition-old(play-panel),
+::view-transition-old(play-card) {
+  animation: swap-out 0.1s ease-in both;
+}
+
+::view-transition-new(play-pieces),
+::view-transition-new(play-panel),
+::view-transition-new(play-card) {
+  animation: fade-in 0.2s ease-out 0.1s both;
+}
+
+@keyframes swap-out {
+  to {
+    opacity: 0;
+  }
 }
 
 :root[data-swap]::view-transition-old(page) {
@@ -12681,42 +13117,6 @@ button.user-avatar.guest:hover {
 :root[data-swap]::view-transition-new(page),
 ::view-transition-group(play-panel) {
   animation: none;
-}
-
-::view-transition-group(play-panel) {
-  overflow: clip;
-}
-
-::view-transition-old(play-panel),
-::view-transition-new(play-panel) {
-  mix-blend-mode: normal;
-  animation-duration: 0.28s;
-  animation-timing-function: cubic-bezier(0.25, 0.1, 0.15, 1);
-  animation-fill-mode: both;
-}
-
-:root[data-swap='forward']::view-transition-old(play-panel) {
-  animation-name: slide-to-left;
-}
-
-:root[data-swap='forward']::view-transition-new(play-panel) {
-  animation-name: slide-from-right;
-}
-
-:root[data-swap='back']::view-transition-old(play-panel) {
-  animation-name: slide-to-right;
-}
-
-:root[data-swap='back']::view-transition-new(play-panel) {
-  animation-name: slide-from-left;
-}
-
-:root[data-swap='fade']::view-transition-old(play-panel) {
-  animation: page-out 0.12s ease-in both;
-}
-
-:root[data-swap='fade']::view-transition-new(play-panel) {
-  animation: page-in 0.34s cubic-bezier(0.22, 1, 0.36, 1) 0.04s both;
 }
 
 /* The same slide beside the board on Analysis and in a bootcamp (across.ts): everything there, or what's under the

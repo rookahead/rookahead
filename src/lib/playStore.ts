@@ -1,5 +1,6 @@
 // The game in progress against the computer (so a refresh continues it) and the last setup.
 import { isClockSetting, type ClockSetting, type ClockState } from './clock'
+import type { CoachStop } from './coachPlay'
 import type { Color } from './evaluation'
 import type { Outcome } from './playGame'
 
@@ -28,6 +29,12 @@ export interface LiveGame {
   saved: boolean
   /** Played out from a position (a puzzle, a mistake, the analysis board): not saved or counted; Back returns to `from`. */
   practice?: { from: string }
+  /**
+   * A game with the coach: what she stops you for, and how many moves have been checked and played on from. Then what
+   * she stopped you for and the special moves you found, each as its ply and move, so checking one again (after a
+   * reload, or once it's taken back and replayed) doesn't count it twice.
+   */
+  coach?: { stop: CoachStop; passed: number; stopped: string[]; found: string[] }
 }
 
 export const DEFAULT_SETUP: PlaySetup = { level: 3, color: 'random', clock: 'none' }

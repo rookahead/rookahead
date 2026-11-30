@@ -9,6 +9,8 @@ interface Props {
   result?: string
   /** Opponent pieces this player has taken, cheapest first. */
   captured: Role[]
+  /** The captured pieces' colour, when `color` is only the avatar's (Cassie's is white whichever side she plays). */
+  capturedColor?: Color
   /** Material lead in pawns (0 if level or behind). */
   advantage: number
   /** A clock, shown at the bar's right end (games with a time control). */
@@ -50,7 +52,7 @@ function Captured({ pieces, color }: { pieces: Role[]; color: Color }) {
   )
 }
 
-export function PlayerBar({ color, name, rating, result, captured, advantage, clock, avatar, face, words, onName, note, sub }: Props) {
+export function PlayerBar({ color, name, rating, result, captured, capturedColor, advantage, clock, avatar, face, words, onName, note, sub }: Props) {
   const opponent: Color = color === 'white' ? 'black' : 'white'
   return (
     <div className="player-bar">
@@ -79,7 +81,7 @@ export function PlayerBar({ color, name, rating, result, captured, advantage, cl
         <div className="player-material">
           {sub ?? (
             <>
-              <Captured pieces={captured} color={opponent} />
+              <Captured pieces={captured} color={capturedColor ?? opponent} />
               {advantage > 0 && <span className="material-lead">+{advantage}</span>}
             </>
           )}

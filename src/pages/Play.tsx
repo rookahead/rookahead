@@ -21,22 +21,22 @@ import { LichessLogo } from '../components/LichessLogo'
 import { PieceMorph } from '../components/PieceMorph'
 import { Link } from '../components/Link'
 import { AvatarFace, Gear } from '../components/UserCard'
-import type { AnalysisResult } from '../engine/Engine'
 import { useEngine } from '../hooks/useEngine'
 import { useMediaQuery } from '../hooks/useMediaQuery'
 import { useMoveSounds } from '../hooks/useMoveSounds'
 import { useLowTimeNudge } from '../hooks/useLowTime'
 import { endMarks } from '../lib/gameEnd'
-import { bookMove, candidates, decide, isComplete, pickLapse, soundMove } from '../lib/botMove'
+import { cassieMove } from '../lib/cassieMove'
 import { CLOCK_GROUPS, clockLabel, flagged, lowTimeMs, pause, press, remaining, resume, startClock, type ClockSetting } from '../lib/clock'
 import { winPercent, type Color } from '../lib/evaluation'
-import { saveGame } from '../lib/games'
+import { gameMeta, saveFinished } from '../lib/finishedGame'
 import { useMyGames } from '../hooks/useMyGames'
 import { useImmersive } from '../lib/immersive'
-import { ALL_MOVES, LEVELS, levelInfo, searchLimits } from '../lib/levels'
+import { LEVELS, levelInfo } from '../lib/levels'
 import { materialState } from '../lib/material'
 import { loadOpeningBook, openingOf, type OpeningBook } from '../lib/openings'
 import { acceptsDraw, DRAW_AFTER_PLIES, outcomeOf, playHeaders, playPgn, takebackPlies, type Outcome } from '../lib/playGame'
+import { loadCoachSetup, saveCoachSetup, type CoachSetup } from '../lib/coachPlay'
 import { clearLiveGame, loadLiveGame, loadSetup, saveLiveGame, saveSetup, takePracticeAsk, type LiveGame, type PlaySetup, type PracticeAsk } from '../lib/playStore'
 import { canPlay, connectLichess, useLichess } from '../lib/lichessAuth'
 import {
@@ -59,15 +59,16 @@ import { useFriends } from '../lib/friends'
 import { useLichessOnline } from '../lib/lichessOnline'
 import type { Speed } from '../lib/speed'
 import { loadOnlineSetup, saveOnlineSetup, takeSeekAsk, type OnlineSetup } from '../lib/onlineSetup'
-import { navigate, onReselect, playView, usePathname, type PlayView } from '../lib/router'
+import { navigate, onReselect, playView, swapPlay, usePathname, type PlayView } from '../lib/router'
 import { encodeShare, toSharedGame } from '../lib/share'
 import { writeSession } from '../lib/session'
 import { useAccount } from '../lib/account'
-import { logUse } from '../lib/usage'
 import { DEFAULT_SETTINGS, type Settings } from '../lib/settings'
 import { playSound } from '../lib/sound'
 import { formatClockFace, timeSpent } from '../lib/clocks'
 import { addLine, createTree, mainline, ROOT_ID } from '../lib/tree'
+import { CoachGameView } from './play/CoachGame'
+import { CoachSetupView } from './play/CoachSetup'
 import { OnlineGameView } from './play/OnlineGame'
 import {
   AnalyseButton,
@@ -138,6 +139,7 @@ export function PlayPage({ active, settings, updateSettings, onOpenAnalysis }: P
   const { engine, status } = useEngine('lite', { threads: 1, hashMb: 32 })
   const ready = status?.state === 'ready'
   const [setup, setSetup] = useState<PlaySetup>(loadSetup)
+  const [coachSetup, setCoachSetup] = useState<CoachSetup>(loadCoachSetup)
   const [game, setGame] = useState<LiveGame | null>(restoreGame)
   // A game started here (not one a reload came back to) opens with the two players face to face, like an online one.
   const [freshGame, setFreshGame] = useState<string | null>(null)
@@ -287,6 +289,25 @@ export function PlayPage({ active, settings, updateSettings, onOpenAnalysis }: P
       practice: from ? { from: from.from } : undefined,
     })
   }
+  /** A game with the coach: no clock, and she checks each of your moves. */
+  const startCoach = (s: CoachSetup) => {
+    saveCoachSetup(s)
+    const now = Date.now()
+    setGame({
+      id: `${now.toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
+      startFen: DEFAULT_POSITION,
+      color: s.color === 'random' ? (Math.random() < 0.5 ? 'white' : 'black') : s.color,
+      setup: { level: s.level, color: s.color, clock: 'none' },
+      moves: [],
+      clock: null,
+      takebacks: 0,
+      hints: 0,
+      outcome: null,
+      startedAt: now,
+      saved: false,
+      coach: { stop: s.stop, passed: 0, stopped: [], found: [] },
+    })
+  }
   // Play it out: a position handed over from a puzzle or a board starts as Play shows (before the first paint).
   useLayoutEffect(() => {
     if (!active || view !== 'computer') return
@@ -301,7 +322,7 @@ export function PlayPage({ active, settings, updateSettings, onOpenAnalysis }: P
 
   /** A game against Cassie, opened as a review or on the Analysis board. */
   const openGame = (g: LiveGame, how: { review: true } | { engine: true }) => {
-    writeSession({ pgn: playPgn(g.moves, { ...meta(g), date: new Date(g.startedAt) }, g.clocks), orientation: g.color, currentPly: 0, evals: {}, ...how, from: '/play/computer' })
+    writeSession({ pgn: playPgn(g.moves, gameMeta(g), g.clocks), orientation: g.color, currentPly: 0, evals: {}, ...how, from: g.coach ? '/play/coach' : '/play/computer' })
     onOpenAnalysis()
   }
 
@@ -312,8 +333,8 @@ export function PlayPage({ active, settings, updateSettings, onOpenAnalysis }: P
         phoneOnly
         title="Play"
         back={game?.practice ? game.practice.from : game || online ? '/' : view !== 'hub' ? '/play' : undefined}
-        phoneTitle={online ? 'Online' : game ? `${game.practice ? 'Practice · ' : ''}Level ${game.setup.level} · ${levelInfo(game.setup.level).rating}` : view !== 'hub' ? WAY_TITLES[view] : undefined}
-        phoneSub={online ? `On Lichess · you play ${online.color}` : game ? `${clockLabel(game.setup.clock)} · you play ${game.color}` : undefined}
+        phoneTitle={online ? 'Online' : game?.coach ? 'Coach' : game ? `${game.practice ? 'Practice · ' : ''}Level ${game.setup.level} · ${levelInfo(game.setup.level).rating}` : view !== 'hub' ? WAY_TITLES[view] : undefined}
+        phoneSub={online ? `On Lichess · you play ${online.color}` : game?.coach ? `Cassie ${levelInfo(game.setup.level).rating} · you play ${game.color}` : game ? `${clockLabel(game.setup.clock)} · you play ${game.color}` : undefined}
       >
         {phone && gear}
       </PageHeader>
@@ -345,6 +366,32 @@ export function PlayPage({ active, settings, updateSettings, onOpenAnalysis }: P
             setOnline(null)
           }}
         />
+      ) : game?.coach ? (
+        <CoachGameView
+          key={game.id}
+          phone={phone}
+          active={active}
+          gear={nut}
+          sharing={shareOpen}
+          onShare={() => setShareOpen(true)}
+          onCloseShare={() => setShareOpen(false)}
+          game={game}
+          setGame={setGame}
+          engine={ready ? engine : null}
+          settings={settings}
+          onRematch={() => startCoach({ level: game.setup.level, color: game.setup.color, stop: game.coach!.stop })}
+          onNewGame={() => {
+            clearLiveGame()
+            if (view === 'coach') swapPlay(() => setGame(null))
+            else {
+              if (!game.outcome) setGame(null)
+              navigate('/play/coach')
+            }
+          }}
+          onLeave={() => navigate('/play')}
+          onReview={() => openGame(game, { review: true })}
+          onAnalyse={() => openGame(game, { engine: true })}
+        />
       ) : game ? (
         <GameView
           key={game.id}
@@ -368,6 +415,8 @@ export function PlayPage({ active, settings, updateSettings, onOpenAnalysis }: P
           onReview={() => openGame(game, { review: true })}
           onAnalyse={() => openGame(game, { engine: true })}
         />
+      ) : view === 'coach' ? (
+        <CoachSetupView setup={coachSetup} onChange={setCoachSetup} onStart={() => swapPlay(() => startCoach(coachSetup))} nut={nut} settings={settings} phone={phone} active={active} />
       ) : (
         <SetupView
           setup={setup}
@@ -393,8 +442,6 @@ export function PlayPage({ active, settings, updateSettings, onOpenAnalysis }: P
   )
 }
 
-const meta = (g: LiveGame) => ({ color: g.color, level: g.setup.level, clock: g.setup.clock, outcome: g.outcome, startFen: g.startFen })
-
 const COMPUTER_CLOCKS: ClockGroup[] = CLOCK_GROUPS.map((g) => ({ name: g.name, speed: g.name.toLowerCase() as Speed, clocks: g.settings.map((value) => ({ value, label: clockLabel(value) })) }))
 const NO_CLOCK: ClockGroup = { name: 'No clock', speed: 'untimed', clocks: [{ value: 'none', label: 'Untimed' }] }
 const onlineGroup = (g: { group: string; clocks: readonly string[] }): ClockGroup => ({ name: g.group, speed: g.group.toLowerCase() as Speed, clocks: g.clocks.map((value) => ({ value, label: value })) })
@@ -402,8 +449,11 @@ const ONLINE_CLOCK_GROUPS = ONLINE_CLOCKS.map(onlineGroup)
 const FRIEND_CLOCK_GROUPS = FRIEND_CLOCKS.map(onlineGroup)
 
 // A setup's title: on a phone's page bar, and on desktop.
-const WAY_TITLES: Record<Exclude<PlayView, 'hub'>, string> = { online: 'New game', computer: 'New game', friend: 'Play a friend' }
-const DESKTOP_TITLES: Record<Exclude<PlayView, 'hub'>, string> = { online: 'Play online', computer: 'Play Cassie', friend: 'Play a friend' }
+const WAY_TITLES: Record<Exclude<PlayView, 'hub'>, string> = { online: 'New game', computer: 'New game', coach: 'Coach', friend: 'Play a friend' }
+const DESKTOP_TITLES: Record<Exclude<SetupWay, 'hub'>, string> = { online: 'Play online', computer: 'Play Cassie', friend: 'Play a friend' }
+
+/** The coach has a setup of its own (CoachSetup.tsx). */
+type SetupWay = Exclude<PlayView, 'coach'>
 
 /**
  * Before a game: on desktop the board as it will start, and beside it Play's front (the ways to play) or the setup
@@ -428,7 +478,7 @@ function SetupView({
   phone,
   active,
 }: {
-  view: PlayView
+  view: SetupWay
   setup: PlaySetup
   onChange: (s: PlaySetup) => void
   onStart: () => void
@@ -837,7 +887,7 @@ function SetupView({
       </p>
     </>
   )
-  const desktopSetup = (way: Exclude<PlayView, 'hub'>) => (
+  const desktopSetup = (way: Exclude<SetupWay, 'hub'>) => (
     <div className="an">
       <div className="an-top">
         {!busyNow && (
@@ -1119,20 +1169,7 @@ function GameView({ game, setGame, engine, settings, onRematch, onNewGame, onRev
     if (game.outcome && !savedGame.current && game.practice) savedGame.current = true
     if (game.outcome && !savedGame.current) {
       savedGame.current = true
-      const yours = game.outcome.result === '1/2-1/2' ? 'draw' : (game.outcome.result === '1-0') === (game.color === 'white') ? 'win' : 'loss'
-      saveGame({
-        id: game.id,
-        pgn: playPgn(game.moves, { ...meta(game), date: new Date(game.startedAt) }, game.clocks),
-        result: yours,
-        reason: game.outcome.reason,
-        color: game.color,
-        level: game.setup.level,
-        clock: game.setup.clock,
-        takebacks: game.takebacks,
-        hints: game.hints,
-        endedAt: Date.now(),
-      })
-      logUse('bot_game', yours)
+      saveFinished(game)
     }
     saveLiveGame({ ...snapshot, saved: savedGame.current })
   }, [game])
@@ -1161,31 +1198,8 @@ function GameView({ game, setGame, engine, settings, onRematch, onNewGame, onRev
     void (async () => {
       setThinking(true)
       const clockMs = clockRef.current ? remaining(clockRef.current, turn, began) : null
-      // Keep the last iteration that scored every move: the time limit can cut the next one off halfway.
-      const legal = new Chess(fen).moves().length
-      let complete: AnalysisResult['lines'] | null = null
-      const result = await engine.analyze({
-        fen,
-        multiPv: ALL_MOVES,
-        ...searchLimits(level, clockMs),
-        signal: ctrl.signal,
-        onUpdate: (r) => {
-          if (isComplete(r.lines, legal)) complete = r.lines
-        },
-      })
-      if (ctrl.signal.aborted || !result?.lines.length) return
-      const moves = candidates(complete ?? result.lines, turn)
-      let uci = book && ply < level.bookPlies ? bookMove(moves, fen, book.isBook) : null
-      if (!uci) {
-        const step = decide(moves, level.style)
-        if ('move' in step) uci = step.move
-        else {
-          // A lapse: of the bad moves, the one that looks fine at a glance.
-          const glance = await engine.analyze({ fen, multiPv: ALL_MOVES, depth: 1, signal: ctrl.signal })
-          if (ctrl.signal.aborted || !glance) return
-          uci = pickLapse(step.lapse, candidates(glance.lines, turn), level.style) ?? soundMove(moves, level.style)
-        }
-      }
+      const uci = await cassieMove(engine, { fen, ply, level, book, clockMs, signal: ctrl.signal })
+      if (!uci) return
       let wait = level.delay[0] + Math.random() * (level.delay[1] - level.delay[0])
       if (clockRef.current) wait = Math.min(wait, remaining(clockRef.current, turn, Date.now()) * 0.05)
       await sleep(Math.max(0, wait - (Date.now() - began)), ctrl.signal)
@@ -1315,7 +1329,7 @@ function GameView({ game, setGame, engine, settings, onRematch, onNewGame, onRev
   const opening = useMemo(() => (book ? openingOf(book, line.slice(0, shownPly + 1)) : undefined), [book, line, shownPly])
   const openingText = game.practice ? 'Practice from a position · not saved' : shownPly === 0 ? 'Starting position' : opening ? opening.name : '\u00a0'
 
-  const headers = playHeaders({ ...meta(game), date: new Date(game.startedAt) })
+  const headers = playHeaders(gameMeta(game))
 
   const counts = [game.takebacks && `${game.takebacks} ${game.takebacks === 1 ? 'takeback' : 'takebacks'}`, game.hints && `${game.hints} ${game.hints === 1 ? 'hint' : 'hints'}`].filter(Boolean)
   const clockGroup = COMPUTER_CLOCKS.find((g) => g.clocks.some((c) => c.value === game.setup.clock))
@@ -1327,9 +1341,8 @@ function GameView({ game, setGame, engine, settings, onRematch, onNewGame, onRev
         {game.outcome && (
           <BackButton
             onClick={() => {
-              const to = game.practice?.from ?? '/play'
-              onNewGame()
-              navigate(to)
+              // Leaving clears a finished game: clearing it first showed its setup for a moment on the way out.
+              navigate(game.practice?.from ?? '/play')
             }}
           />
         )}
