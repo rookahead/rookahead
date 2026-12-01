@@ -6,13 +6,17 @@ export type Way = 'forward' | 'back'
 
 let latest = 0
 
+/** On a narrow screen only the phone pages (.phone-board) slide. */
+const canSlide = () => !matchMedia('(max-width: 1000px)').matches || Boolean(document.querySelector('.phone-board:not([hidden], [hidden] *)'))
+
 /**
- * Makes a change beside the board, sliding it across: in from the right going forward, back
- * out to it going back. `panel` is everything there; `cards` only what's under the tabs (.across-cards). The board
- * stays where it is (index.css, :root[data-across]). Out of sight (`shown` false) it's just made.
+ * Makes a change beside the board (under it, on a phone), sliding it across: in from the right going forward, back
+ * out to it going back. `panel` is everything there (on a phone, the whole page); `cards` only what's under the tabs
+ * (.across-cards), the board staying where it is (index.css, :root[data-across]). Out of sight (`shown` false) it's
+ * just made.
  */
 export function across(part: 'panel' | 'cards', way: Way, update: () => void, shown = true): void {
-  if (!shown || !('startViewTransition' in document) || document.visibilityState === 'hidden' || matchMedia('(max-width: 1000px), (prefers-reduced-motion: reduce)').matches) return update()
+  if (!shown || !('startViewTransition' in document) || document.visibilityState === 'hidden' || matchMedia('(prefers-reduced-motion: reduce)').matches || !canSlide()) return update()
   const { dataset } = document.documentElement
   const n = ++latest
   dataset.across = part

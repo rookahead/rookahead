@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { autoThreads, FULL_ENGINE_AVAILABLE, type EngineStatus } from '../engine/Engine'
+import { autoLiveThreads, FULL_ENGINE_AVAILABLE, type EngineStatus } from '../engine/Engine'
 import type { Settings } from '../lib/settings'
 import { BoardOptions } from './BoardOptions'
 import { SolidIcon } from './NavIcons'
@@ -17,10 +17,12 @@ interface Props {
   onChange: (patch: Partial<Settings>) => void
   onClose: () => void
   initialTab?: AnalysisSettingsTab
-  /** Opened from a phone's Analyze board, which keeps its own number of lines. */
+  /** Opened from a phone's Analysis, which keeps its own number of lines. */
   board?: boolean
-  /** Just Stockfish's settings (the gear on the engine's strip), or everything but (the board's menu). */
+  /** Just Stockfish's settings (a phone's chip), or everything but (its nut). */
   part?: 'engine' | 'view'
+  /** Phones: the live engine's switch, at the top of Stockfish's settings. */
+  live?: { on: boolean; onToggle: () => void }
   /** Game review's: over the tabs, on every one. Each closes the settings. */
   onLoadGame?: () => void
   onNewBoard?: () => void
@@ -33,14 +35,14 @@ const TABS: { id: AnalysisSettingsTab; label: string; icon: ReactNode }[] = [
 ]
 
 /** Which Stockfish is running, and how it's doing (the full network's one-time download). */
-function EngineStatusRow({ status, strength }: { status: EngineStatus | null; strength: Settings['engine'] }) {
+function EngineStatusRow({ status, strength, auto }: { status: EngineStatus | null; strength: Settings['engine']; auto: boolean }) {
   const state = status?.state ?? 'loading'
   const name = status?.name?.replace(/\s*(WASM|Lite|Multithreaded).*$/i, '') || 'Stockfish 19'
   const pct = Math.round((status?.progress ?? 0) * 100)
   let detail: string
   if (state === 'error') detail = status?.error ? `Failed to load: ${status.error}` : 'Failed to load'
   else if (state === 'loading') detail = strength === 'full' ? `Downloading the full network… ${pct}%` : 'Loading…'
-  else detail = `${status?.multiThreaded ? `${status.threads} threads` : 'Single thread'} · ${strength === 'full' ? 'full network' : 'lite network'}`
+  else detail = `${status?.multiThreaded ? `${auto ? Math.min(status.threads, autoLiveThreads()) : status.threads} threads` : 'Single thread'} · ${strength === 'full' ? 'full network' : 'lite network'}`
 
   return (
     <div className={`engine-status ${state}`}>
@@ -62,7 +64,7 @@ function EngineStatusRow({ status, strength }: { status: EngineStatus | null; st
 function threadOptions(): [number, string][] {
   const cores = navigator.hardwareConcurrency || 4
   const counts = [1, 2, 4, 8, 16, 32].filter((n) => n < cores)
-  return [[0, `Auto · ${autoThreads()}`], ...counts.map((n) => [n, String(n)] as [number, string]), [cores, String(cores)]]
+  return [[0, `Auto · ${autoLiveThreads()}`], ...counts.map((n) => [n, String(n)] as [number, string]), [cores, String(cores)]]
 }
 
 function EngineTab({ settings, status, onChange, board }: Omit<Props, 'onClose' | 'initialTab'>) {
@@ -83,7 +85,7 @@ function EngineTab({ settings, status, onChange, board }: Omit<Props, 'onClose' 
               onChange={(engine) => onChange({ engine })}
             />
           </OptionRow>
-          <EngineStatusRow status={status} strength={settings.engine} />
+          <EngineStatusRow status={status} strength={settings.engine} auto={!settings.threads} />
         </div>
       )}
       <OptionRow label="Lines" hint="Best moves shown side by side.">
@@ -145,12 +147,13 @@ function DisplayTab({ settings, onChange }: Pick<Props, 'settings' | 'onChange'>
 }
 
 /** Analysis settings, Chess.com style: Engine, Display and Board tabs. Changes apply as you make them. */
-export function AnalysisSettings({ settings, status, onChange, onClose, initialTab = 'engine', board, part, onLoadGame, onNewBoard }: Props) {
+export function AnalysisSettings({ settings, status, onChange, onClose, initialTab = 'engine', board, part, live, onLoadGame, onNewBoard }: Props) {
   const tabs = part === 'view' ? TABS.filter((t) => t.id !== 'engine') : TABS
   const [tab, setTab] = useState<AnalysisSettingsTab>(part === 'engine' ? 'engine' : part === 'view' && initialTab === 'engine' ? 'display' : initialTab)
   if (part === 'engine')
     return (
       <SettingsDialog title="Stockfish" onClose={onClose}>
+        {live && <SwitchRow label="Engine on" checked={live.on} onChange={live.onToggle} />}
         <EngineTab settings={settings} status={status} onChange={onChange} board={board} />
       </SettingsDialog>
     )

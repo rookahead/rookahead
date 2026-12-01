@@ -122,17 +122,20 @@ export function autoThreads() {
 }
 
 /**
- * Threads for live analysis on "Auto", on a phone or tablet (undefined: all the engine has). Few of their cores are
+ * Threads for live analysis on "Auto", on a phone or tablet. Few of their cores are
  * fast, and the page needs one: at two thirds of them, taps took twice as long to show and the page froze for up to
  * a second and a half in eight, for no more depth (measured at 5 threads and 3, on 8 cores and on 4). Reviews run
  * engines of one thread each, so this isn't about them.
  */
 const TOUCH_LIVE_THREADS = 3
 
+/** Threads live analysis uses on "Auto". */
+export const autoLiveThreads = () => (globalThis.matchMedia?.('(pointer: coarse)').matches ? Math.min(TOUCH_LIVE_THREADS, autoThreads()) : autoThreads())
+
 export class StockfishEngine {
   ready: Promise<void>
   status: EngineStatus
-  /** How many threads live analysis should use; undefined: all of them. */
+  /** How many threads live analysis uses; undefined: all of them. */
   readonly liveThreads: number | undefined
 
   private worker!: Worker
@@ -162,7 +165,7 @@ export class StockfishEngine {
   constructor(strength: EngineStrength, opts: { hashMb?: number; threads?: number; singleThreaded?: boolean } = {}) {
     const multiThreaded = !opts.singleThreaded && typeof crossOriginIsolated !== 'undefined' && crossOriginIsolated
     const threads = multiThreaded ? Math.max(1, Math.min(opts.threads ?? autoThreads(), 32)) : 1
-    this.liveThreads = opts.threads === undefined && globalThis.matchMedia?.('(pointer: coarse)').matches ? TOUCH_LIVE_THREADS : undefined
+    this.liveThreads = opts.threads === undefined ? autoLiveThreads() : undefined
     this.strength = strength
     this.hashMb = opts.hashMb ?? 128
     this.status = { state: 'loading', threads, multiThreaded, progress: 0, restarts: 0 }

@@ -1220,8 +1220,7 @@ svg {
 }
 
 .sidebar-item svg,
-.tab-item svg,
-.page-header-action svg {
+.tab-item svg {
   fill: none;
   stroke: currentColor;
   stroke-width: 1.8;
@@ -1447,11 +1446,6 @@ svg {
 }
 
 /* In the app, the bar carries on up behind the status bar. */
-/* A page that scrolls inside itself (the review on a phone): its bar is already below the status bar. */
-.analysis-page .page-header {
-  top: 0;
-}
-
 :root[data-app] .page-header::before {
   content: '';
   position: absolute;
@@ -1768,10 +1762,6 @@ svg {
 
 .gi-link:hover {
   text-decoration-color: currentColor;
-}
-
-.panel-body > .site-links {
-  padding: 16px;
 }
 
 .result-pill {
@@ -2856,18 +2846,8 @@ svg {
   background: transparent;
 }
 
-.panel-nav {
-  flex-shrink: 0;
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 6px;
-  padding: 10px;
-  border-top: 1px solid var(--border);
-}
-
 /* Flip (or the board menu) sits apart from the move controls: it changes the view, not the position. */
-.ctrl.flip,
-.board-menu {
+.ctrl.flip {
   margin-left: 6px;
 }
 
@@ -2893,65 +2873,6 @@ svg {
 .ctrl .line-icon {
   width: 20px;
   height: 20px;
-}
-
-.board-menu {
-  position: relative;
-  display: grid;
-}
-
-/* Opens upward from the move controls, over the panel. */
-.board-menu-list {
-  position: absolute;
-  right: 0;
-  bottom: calc(100% + 8px);
-  z-index: 40;
-  min-width: 210px;
-  display: flex;
-  flex-direction: column;
-  padding: 6px;
-  border-radius: 12px;
-  border: 1px solid var(--border);
-  background: var(--surface-2);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
-  /* A fade only: a zoom would end with the icons snapping a pixel as the list is redrawn sharp. */
-  animation: fade-in 0.12s ease-out;
-}
-
-.board-menu-item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  height: 38px;
-  padding: 0 10px;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  color: var(--text);
-  font-size: 13.5px;
-  text-align: left;
-}
-
-.board-menu-item:hover {
-  background: var(--btn-hover);
-}
-
-.board-menu-item svg {
-  width: 18px;
-  height: 18px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  color: var(--text-2);
-}
-
-.board-menu-item kbd {
-  margin-left: auto;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  color: var(--muted);
 }
 
 .ctrl {
@@ -5111,20 +5032,6 @@ svg {
   height: 24px;
 }
 
-/* The review's way through: back on the left, Analyse on the right. */
-.view-nav {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 48px;
-  padding: 4px 8px;
-}
-
-.view-nav .btn {
-  gap: 6px;
-}
-
 /* The coach's face beside a speech bubble: the verdict and its note are what the rook says. The bubble
    is the rook's own colour (the theme's text colour), with the card's colours turned round inside it. */
 .coach-speech {
@@ -5622,16 +5529,6 @@ button.explain-row {
   font-size: 13.5px;
   color: var(--text-2);
   white-space: nowrap;
-}
-
-/* Keep the call to action in reach while the summary scrolls underneath. */
-.panel-body > .summary-cta {
-  position: sticky;
-  bottom: 0;
-  margin-top: auto;
-  padding: 14px;
-  border-top: 0;
-  background: linear-gradient(180deg, transparent, var(--surface) 18px);
 }
 
 /* ═══════════════ Bootcamp (pages/Bootcamp.tsx) ═══════════════
@@ -7607,31 +7504,9 @@ button.bc-seat.invite:hover .bc-face {
     font-size: 15px;
   }
 
-  /* Move controls stay in thumb reach wherever the page is scrolled. */
-  .panel-nav {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: var(--tabbar-h);
-    z-index: 30;
-    padding: 10px 16px;
-    background: var(--surface);
-  }
-
   .layout {
     row-gap: 12px;
     padding-bottom: calc(var(--mobile-nav-h) + var(--tabbar-h) + 24px);
-  }
-}
-
-@media (max-width: 520px) {
-  .page-header-label {
-    display: none;
-  }
-
-  .page-header-action {
-    width: 36px;
-    padding: 0;
   }
 }
 
@@ -7725,34 +7600,6 @@ button.bc-seat.invite:hover .bc-face {
 .sponsor-go {
   flex-shrink: 0;
   color: var(--muted);
-}
-
-.site-links {
-  display: flex;
-  justify-content: center;
-  gap: 8px;
-  font-size: 12px;
-  color: var(--muted);
-}
-
-/* Desktop has these in the sidebar. */
-.site-links.phone-only {
-  display: none;
-}
-
-@media (max-width: 1000px) {
-  .site-links.phone-only {
-    display: flex;
-  }
-}
-
-.site-links a {
-  color: var(--muted);
-  text-decoration: none;
-}
-
-.site-links a:hover {
-  color: var(--text);
 }
 
 .share-banner {
@@ -13178,6 +13025,27 @@ button.user-avatar.guest:hover {
 
 :root[data-across] [hidden] :is(.an, .an-foot, .across-cards) {
   view-transition-name: none;
+}
+
+/* On phones: what's under the board, with the dock staying over it, or the whole page (Add game and its own). */
+@media (max-width: 1000px) {
+  :root[data-across='cards'] .phone-board .pa-under {
+    view-transition-name: across;
+  }
+
+  :root[data-across='cards'] .phone-board .dock {
+    view-transition-name: across-foot;
+  }
+
+  :root[data-across='panel'] .phone-board > .layout {
+    view-transition-name: across;
+  }
+
+  :root[data-across='panel'] .phone-board .panel > .an,
+  :root[data-across='panel'] .phone-board .panel > .an > .an-foot,
+  :root[data-across] [hidden] .phone-board :is(.layout, .pa-under, .dock) {
+    view-transition-name: none;
+  }
 }
 
 /* Only that is a picture meanwhile: the rest of the page, the board with it, stays live and takes clicks. */
@@ -20360,18 +20228,6 @@ a.you-row:active {
 }
 
 /* Phones' Review tab: load a game or open the analysis board, above your games. */
-/* ── Game review and Analyze on a phone: the board edge to edge, the rest under it ── */
-.board-menu.down .board-menu-list {
-  top: calc(100% + 6px);
-  bottom: auto;
-}
-
-.board-menu.down .ctrl.more {
-  width: 40px;
-  height: 40px;
-  background: none;
-}
-
 /* The menu's lines are drawn like the icons beside it. */
 .ctrl.more svg {
   width: 20px;
@@ -20400,47 +20256,6 @@ a.you-row:active {
   border-radius: 4px;
   font-size: 10.5px;
   line-height: 14px;
-}
-
-.phone-views {
-  flex: 1;
-  display: flex;
-  gap: 2px;
-  margin: 8px;
-  padding: 3px;
-  border-radius: 12px;
-  background: var(--bg);
-}
-
-.phone-views button {
-  flex: 1;
-  height: 34px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  border: 0;
-  border-radius: 9px;
-  background: none;
-  color: var(--text-2);
-  font: inherit;
-  font-size: 13.5px;
-  font-weight: 600;
-}
-
-.phone-views button.active {
-  background: var(--surface-4);
-  color: var(--text);
-}
-
-.phone-views-score {
-  padding: 1px 5px;
-  border-radius: 5px;
-  background: var(--bar-light);
-  color: var(--black-piece);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 500;
 }
 
 .move-strip {
@@ -20519,343 +20334,11 @@ a.you-row:active {
     border-radius: 16px;
   }
 
-  /* The move controls: Next is the big one, under your thumb. */
-  .analysis-page .panel-nav {
-    grid-template-columns: 1fr 1fr 1fr 2.2fr 1fr;
-    gap: 8px;
-    padding: 10px 12px calc(10px + var(--safe-bottom));
-    border-top: 1px solid var(--border);
-  }
-
-  .analysis-page .panel-nav .ctrl {
-    height: 48px;
-    border-radius: 14px;
-  }
-
-  .analysis-page .panel-nav .ctrl.next {
-    background: var(--brand);
-    color: var(--brand-ink);
-  }
-
-  .analysis-page .panel-nav .ctrl.next:disabled {
-    background: var(--btn);
-    color: var(--muted);
-  }
-}
-
-.player-eval {
-  display: none;
-}
-
-/* The clock is the same chip as on the Play board; here the eval chip sits beside it. */
-.analysis-page .player-bar .player-clock + .player-eval {
-  margin-left: 8px;
-}
-
-/* The finished report gets the page to itself. The board stays laid out, out of sight, so it doesn't
-   have to measure itself again; Start review sits where the move controls were. */
-@media (max-width: 1000px) {
-  .analysis-page.report .board-column {
-    /* Over the inline `relative` the board sets for its pixel snapping. */
-    position: absolute !important;
-    visibility: hidden;
-    pointer-events: none;
-  }
-
-  .analysis-page.report .layout,
-  .analysis-page.report .layout.sized {
-    padding-bottom: 96px;
-  }
-
-  .analysis-page.report .panel {
-    margin-top: 8px;
-  }
-
-  .analysis-page.report .panel-nav {
-    display: none;
-  }
-
-  .analysis-page.report .panel-body > .summary-cta {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 30;
-    padding: 10px 12px calc(10px + var(--safe-bottom));
-    border-top: 1px solid var(--border);
-    background: var(--surface);
-    animation: none;
-  }
-}
-
-/* Stepping through a game, or on the engine: everything fits one screen and the board stays put; only
-   what's under it scrolls. A screen too short for that, like a phone on its side, scrolls as usual. */
-@media (max-width: 1000px) and (min-height: 560px) {
-  .analysis-page.pinned {
-    --nav-h: 48px;
-    --player-h: 24px;
-    --mobile-nav-h: calc(57px + var(--safe-bottom));
-    display: flex;
-    flex-direction: column;
-    height: var(--app-h);
-    overflow: hidden;
-  }
-
-  .analysis-page.pinned .page-header {
-    flex-shrink: 0;
-  }
-
-  .analysis-page.pinned .layout,
-  .analysis-page.pinned .layout.sized {
-    /* What's left once the bars and the coach's lines have their room. */
-    --board-size: min(100vw, 640px, calc(var(--app-h) - var(--safe-bottom) - 348px));
-    flex: 1;
-    min-height: 0;
-    display: flex;
-    flex-direction: column;
-    padding: 0 0 var(--mobile-nav-h);
-  }
-
-  .analysis-page.pinned .board-column {
-    flex-shrink: 0;
-    align-self: center;
-    gap: 0;
-  }
-
-  .analysis-page.pinned .move-strip {
-    margin: 0;
-    padding: 0 8px;
-  }
-
-  .analysis-page.pinned .move-strip-move {
-    height: 30px;
-  }
-
-  .analysis-page.pinned .player-avatar {
-    width: 18px;
-    height: 18px;
-    font-size: 10px;
-  }
-
-  .analysis-page.pinned .player-bar {
-    gap: 8px;
-  }
-
-  .analysis-page.pinned .player-info {
-    flex-direction: row;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .analysis-page.pinned .player-name {
-    font-size: 13px;
-  }
-
-  .analysis-page.pinned .player-eval {
-    display: block;
-    margin-left: auto;
-    font-family: var(--font-mono);
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--text-2);
-  }
-
-  .analysis-page.pinned .eval-bar.horizontal {
-    height: 10px;
-    margin: 0 12px 2px;
-  }
-
-  .analysis-page.pinned .eval-bar-track {
-    border-radius: 3px;
-  }
-
-  .analysis-page.pinned .eval-bar-chip {
-    display: none;
-  }
-
-  .analysis-page.pinned .panel {
-    flex: 1;
-    min-height: 0;
-    display: flex;
-    flex-direction: column;
-    margin: 0;
-  }
-
-  .analysis-page.pinned .panel-card {
-    border: 0;
-    border-radius: 0;
-    background: none;
-  }
-
-  .analysis-page.pinned .panel-header {
-    border-bottom: 0;
-  }
-
-  .analysis-page.pinned .view-nav {
-    min-height: 40px;
-    padding: 2px 6px;
-  }
-
-  .analysis-page.pinned .coach.speaking .coach-detail {
-    min-height: calc(3 * 1.4em);
-  }
-
-  .analysis-page.pinned .phone-views {
-    margin: 2px 12px 0;
-    padding: 2px;
-  }
-
-  .analysis-page.pinned .phone-views button {
-    height: 30px;
-  }
-
-  .analysis-page.pinned .panel-body,
-  .analysis-page.pinned .panel-body:has(> .move-list) {
-    flex: 1;
-    min-height: 0;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-  }
-
-  .analysis-page.pinned .panel-body > * {
-    animation: none;
-  }
-
-  /* The verdict on one line, its note beside the buttons, so Explain is always in reach. */
-  .analysis-page.pinned .panel-body > .coach {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 3px 12px;
-    padding: 6px 12px;
-  }
-
-  .analysis-page.pinned .coach-head {
-    grid-column: 1 / -1;
-    gap: 8px;
-  }
-
-  .analysis-page.pinned .coach-title {
-    font-size: 18px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .analysis-page.pinned .coach-detail {
-    font-size: 14px;
-    line-height: 1.4;
-  }
-
-  /* With the rook, the bubble takes the card's width (its verdict needs it), and the buttons go on
-     a row of their own under it. */
-  .analysis-page.pinned .panel-body > .coach.speaking {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-
-  .analysis-page.pinned .coach.speaking .coach-actions {
-    flex-direction: row;
-    justify-content: flex-end;
-  }
-
-  .analysis-page.pinned .coach-bubble .coach-title {
-    font-size: 16px;
-  }
-
-  .analysis-page.pinned .coach-speech {
-    gap: 8px;
-  }
-
-  .analysis-page.pinned .coach-avatar {
-    width: 40px;
-    height: 47px;
-  }
-
-  .analysis-page.pinned .coach-beta {
-    bottom: -5px;
-    padding: 0 4px;
-    font-size: 8px;
-    line-height: 12px;
-  }
-
-  .analysis-page.pinned .coach-bubble {
-    gap: 2px;
-    padding: 6px 10px 7px;
-    border-radius: 10px;
-  }
-
-  .analysis-page.pinned .coach-bubble::before {
-    top: 14px;
-    left: -5px;
-    width: 10px;
-    height: 10px;
-  }
-
-  .analysis-page.pinned .coach-actions {
-    flex-direction: column;
-    flex-wrap: nowrap;
-    gap: 3px;
-    margin-top: 0;
-  }
-
-  .analysis-page.pinned .coach-actions .btn {
-    height: 28px;
-    padding: 0 10px;
-    font-size: 13px;
-  }
-
-  .analysis-page.pinned .panel-nav {
-    padding: 6px 12px calc(6px + var(--safe-bottom));
-  }
-
-  .analysis-page.pinned .panel-nav .ctrl {
-    height: 44px;
-  }
-
-  /* The narrowest phones: the score by the board is enough, so the verdict keeps its line. */
-  @media (max-width: 340px) {
-    .analysis-page.pinned .coach .eval-pill {
-      display: none;
-    }
-  }
-
-  /* Explain takes the whole space under the board, and the board doesn't move. */
-  .analysis-page.explaining .panel-body > .coach,
-  .analysis-page.explaining .panel-header,
-  .analysis-page.explaining .board-column > .player-bar:last-child {
-    display: none;
-  }
-
-  .analysis-page.explaining .panel-body > .explain {
-    border-top: 0;
-  }
 }
 
 @media (min-width: 641px) and (max-width: 1000px) {
   .analysis-page .board-cg {
     border-radius: 8px;
-  }
-}
-
-.board-menu.down .ctrl.more.active {
-  background: var(--btn);
-  color: var(--text);
-}
-
-@media (max-width: 1000px) {
-  /* Header actions on a full-screen page are plain icons, like Back. */
-  .page-header.has-back .page-header-action {
-    width: 40px;
-    height: 40px;
-    background: none;
-  }
-}
-
-/* Keyboard shortcuts mean nothing on a touch screen. */
-@media (hover: none) {
-  .board-menu-item kbd {
-    display: none;
   }
 }
 
@@ -21976,12 +21459,24 @@ a.blog-card:not(.latest) .blog-card-desc {
   }
 }
 
-/* ═══════════════ Phones: Analysis ═══════════════ */
+/* ═══════════════ Phones: Analysis and Game review ═══════════════ */
+
+/* Their sizes follow the phone's width: many are set to show more, 480px wide rather than 360. */
+.phone-board {
+  --pa-top: clamp(56px, 14.2vw, 68px);
+  --pa-round: clamp(36px, 10vw, 48px);
+  --pa-word: clamp(15px, 4.5vw, 21px);
+  --pa-row: clamp(29px, 7.4vw, 35px);
+  --dock: clamp(52px, 13vw, 62px);
+  /* A pill's keys, and their circles: plainly lighter (or darker) than the pill in both themes. */
+  --dock-key: calc(var(--dock) - 10px);
+  --dock-ring: color-mix(in srgb, var(--text) 15%, var(--surface-3));
+}
 
 /* The engine as a chip, its depth inside. */
 .engine-chip {
   flex: none;
-  width: 38px;
+  width: var(--pa-round);
   height: 44px;
   margin-left: auto;
   padding: 0;
@@ -21997,8 +21492,8 @@ a.blog-card:not(.latest) .blog-card-desc {
 }
 
 .engine-chip svg {
-  width: 36px;
-  height: 36px;
+  width: calc(var(--pa-round) * 0.96);
+  height: calc(var(--pa-round) * 0.96);
   fill: none;
   stroke: currentColor;
   stroke-width: 2;
@@ -22010,18 +21505,17 @@ a.blog-card:not(.latest) .blog-card-desc {
 }
 
 .engine-chip b {
-  font: 750 12.5px/1 var(--font-ui);
+  font: 750 calc(var(--pa-round) * 0.33) / 1 var(--font-ui);
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
 }
 
-.engine-chip[aria-checked='false'] svg {
+.engine-chip.off svg {
   opacity: 0.4;
 }
 
 /* Two groups of buttons over the foot of the page. One that shuts becomes a circle, its icons sliding together. */
 .dock {
-  --dock: 52px;
   --dock-ease: 0.34s cubic-bezier(0.3, 0.9, 0.3, 1);
   position: fixed;
   left: 0;
@@ -22031,11 +21525,10 @@ a.blog-card:not(.latest) .blog-card-desc {
   box-sizing: border-box;
   max-width: 640px;
   margin-inline: auto;
-  padding: 20px 12px calc(12px + var(--safe-bottom));
+  padding: 0 12px calc(12px + var(--safe-bottom));
   display: flex;
   justify-content: space-between;
-  gap: 12px;
-  background: linear-gradient(transparent, color-mix(in srgb, var(--bg) 88%, transparent) 62%);
+  gap: 8px;
   pointer-events: none;
 }
 
@@ -22043,8 +21536,12 @@ a.blog-card:not(.latest) .blog-card-desc {
   position: relative;
   flex: none;
   height: var(--dock);
-  border-radius: 26px;
+  border-radius: 31px;
   pointer-events: auto;
+}
+
+.dock-part.right {
+  margin-left: auto;
 }
 
 .dock-keys {
@@ -22069,37 +21566,61 @@ a.blog-card:not(.latest) .blog-card-desc {
   flex: none;
   min-width: 0;
   padding: 0;
-  border-radius: 26px;
+  border-radius: 31px;
   transition:
     width var(--dock-ease),
     margin var(--dock-ease),
-    background 0.2s ease;
+    background 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .dock .dock-keys .icon-btn svg {
   flex: none;
 }
 
-/* Play it out and Flip: two ringed circles, always there. */
+.dock .icon-btn:disabled svg {
+  opacity: 0.4;
+}
+
+/* What's on the left is ringed: Explain, and the better move, or Share. */
 .dock .left .rp-round {
   width: var(--dock);
   height: var(--dock);
   background: var(--bg);
 }
 
-.dock .left .rp-round:disabled {
-  opacity: 1;
+.dock .left .rp-round svg {
+  width: 23px;
+  height: 23px;
 }
 
-.dock .icon-btn:disabled svg {
-  opacity: 0.4;
-}
-
-.dock .left .rp-round + .rp-round {
+.dock .left .rp-round + .rp-round,
+.dock-best {
   margin-left: 8px;
 }
 
-/* Back and forward: a pill, as on the puzzle pages. */
+.dock .left .dock-why[aria-pressed='true'] {
+  color: var(--link);
+  box-shadow: inset 0 0 0 1.5px var(--link);
+}
+
+.dock-best {
+  box-sizing: border-box;
+  height: 100%;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 31px;
+  background: var(--bg);
+  box-shadow: inset 0 0 0 1.5px var(--border-strong);
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font: 700 clamp(15px, 3.8vw, 18px) / 1 var(--font-ui);
+  white-space: nowrap;
+}
+
+/* Back, and Next in the main blue, in a pill. Shut, they're two plain arrows. */
 .dock .right .dock-keys {
   padding: 5px;
   background: var(--surface-3);
@@ -22107,26 +21628,67 @@ a.blog-card:not(.latest) .blog-card-desc {
 }
 
 .dock .right .rp-step {
-  width: 42px;
-  height: 42px;
+  width: var(--dock-key);
+  height: var(--dock-key);
+  background: var(--dock-ring);
 }
 
 .dock .right .rp-step svg {
-  width: 24px;
-  height: 24px;
+  width: 26px;
+  height: 26px;
 }
 
 .dock .right .rp-step + .rp-step {
   margin-left: 4px;
 }
 
-.dock .right.shut .rp-step {
-  width: 21px;
-  margin-left: 0;
-  background: none;
+.dock .dock-keys .dock-next {
+  width: calc(var(--dock) * 1.75);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  overflow: hidden;
+  background: var(--brand);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--brand) 45%, transparent);
+  color: #ffffff;
+  font: 700 clamp(15.5px, 3.9vw, 18.5px) / 1 var(--font-ui);
 }
 
-/* Games' Add game, in the main blue: a + when it's shut. */
+.dock .dock-keys .dock-next:hover:not(:disabled) {
+  background: var(--brand);
+  filter: brightness(1.08);
+}
+
+.dock .dock-keys .dock-next:disabled {
+  background: var(--surface-4);
+  box-shadow: none;
+  color: var(--muted);
+}
+
+.dock-next span {
+  max-width: 4em;
+  overflow: hidden;
+  transition:
+    max-width var(--dock-ease),
+    opacity 0.2s ease;
+}
+
+.dock .right.shut .dock-keys .rp-step {
+  width: calc(var(--dock-key) / 2);
+  margin-left: 0;
+  gap: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--text);
+}
+
+.dock .right.shut .dock-next span {
+  max-width: 0;
+  opacity: 0;
+}
+
+/* The one thing to do, in the main blue: Add game (a + when it's shut), Start review… */
 .dock-part:has(.dock-add) {
   flex: 1;
   max-width: 100%;
@@ -22150,8 +21712,20 @@ a.blog-card:not(.latest) .blog-card-desc {
   display: flex;
   align-items: center;
   justify-content: center;
-  font: 700 16px/1 var(--font-ui);
+  gap: 8px;
+  font: 700 clamp(16px, 4vw, 19px) / 1 var(--font-ui);
   white-space: nowrap;
+}
+
+.dock-add:disabled {
+  opacity: 0.6;
+  box-shadow: none;
+}
+
+.dock-add.quiet {
+  background: var(--bg);
+  box-shadow: inset 0 0 0 1.5px var(--border-strong);
+  color: var(--text);
 }
 
 .dock-add svg {
@@ -22161,18 +21735,20 @@ a.blog-card:not(.latest) .blog-card-desc {
 }
 
 .dock-add span {
-  max-width: 120px;
-  margin-left: 8px;
+  max-width: 10em;
   overflow: hidden;
+  line-height: 1.3;
   transition:
     max-width var(--dock-ease),
-    margin var(--dock-ease),
     opacity 0.2s ease;
+}
+
+.dock-part.shut .dock-add {
+  gap: 0;
 }
 
 .dock-part.shut .dock-add span {
   max-width: 0;
-  margin-left: 0;
   opacity: 0;
 }
 
@@ -22183,24 +21759,26 @@ a.blog-card:not(.latest) .blog-card-desc {
 }
 
 @media (max-width: 1000px) {
-  .phone-analysis {
-    --pa-top: 56px;
+  .phone-board {
+    /* What's out of sight (a board on the report) stays inside it. */
+    position: relative;
     /* Their room is always kept, so the board stays put with the engine off or the game over. */
-    --pa-lines: calc(var(--engine-rows) * 29px + 6px);
+    --pa-lines: calc(var(--engine-rows) * var(--pa-row) + 6px);
   }
 
   /* The panel's own parts are laid out with the board: its header over it, the rest under. */
-  .phone-analysis .panel,
-  .phone-analysis .panel > .an {
+  .phone-board .panel,
+  .phone-board .panel > .an {
     display: contents;
   }
 
-  .analysis-page.phone-analysis .layout,
-  .analysis-page.phone-analysis .layout.sized {
+  .analysis-page.phone-board .layout,
+  .analysis-page.phone-board .layout.sized {
     --board-size: min(100vw, 640px, calc(100dvh - 24px));
     display: grid;
     grid-template:
       'top top' var(--pa-top)
+      'banner banner' auto
       'board board' auto
       'under under' minmax(0, 1fr)
       'foot go' auto / auto minmax(0, 1fr);
@@ -22210,9 +21788,7 @@ a.blog-card:not(.latest) .blog-card-desc {
     padding: 0;
   }
 
-  .phone-analysis .an-top,
-  .phone-analysis .pa-under,
-  .phone-analysis .an-cards {
+  .phone-board :is(.an-top, .pa-under, .an-cards, .pr-coach, .pr-under) {
     justify-self: center;
     box-sizing: border-box;
     width: 100%;
@@ -22220,145 +21796,195 @@ a.blog-card:not(.latest) .blog-card-desc {
     padding: 0 12px;
   }
 
-  .phone-analysis .an-top {
-    --an-round: 38px;
+  .phone-board .share-banner {
+    grid-area: banner;
+    margin: 0 12px 8px;
+  }
+
+  .phone-board .an-top {
+    --an-round: var(--pa-round);
     grid-area: top;
     height: var(--pa-top);
-    gap: 8px;
+    padding: 0 clamp(8px, 2.5vw, 12px);
+    gap: clamp(5px, 1.7vw, 8px);
   }
 
-  .phone-analysis .an-top .rp-round {
-    width: var(--an-round);
-    height: var(--an-round);
+  .phone-board .an-top .rp-round {
+    width: var(--pa-round);
+    height: var(--pa-round);
   }
 
-  .phone-analysis .an-tabs {
-    gap: 12px;
+  .phone-board .an-top .rp-round svg {
+    width: calc(var(--pa-round) * 0.5);
+    height: calc(var(--pa-round) * 0.5);
+  }
+
+  .phone-board .an-top .an-back svg {
+    width: calc(var(--pa-round) * 0.68);
+    height: calc(var(--pa-round) * 0.68);
+  }
+
+  .phone-board .an-top .an-nut svg {
+    width: calc(var(--pa-round) * 0.56);
+    height: calc(var(--pa-round) * 0.56);
+  }
+
+  .phone-board .an-top .an-cassie svg {
+    width: calc(var(--pa-round) * 0.39);
+    height: calc(var(--pa-round) * 0.39);
+  }
+
+  .phone-board .an-tabs {
+    gap: clamp(9px, 2.7vw, 14px);
     padding: 0 0 0 4px;
   }
 
-  .phone-analysis .an-tab {
-    height: 44px;
-    font-size: 15px;
+  .phone-board .an-tab,
+  .phone-board :is(.rv-title, .bc-title) {
+    font-size: var(--pa-word);
   }
 
-  .phone-analysis .tool-fan {
+  .phone-board .an-tab {
+    height: 44px;
+  }
+
+  .phone-board .tool-fan {
     margin-left: 0;
   }
 
-  .phone-analysis .an-top:has(> .tool-fan.out) > .engine-chip {
+  .phone-board .an-top:has(> .tool-fan.out) > .engine-chip {
     opacity: 0;
     pointer-events: none;
   }
 
-  .phone-analysis .tool-fan.out > .an-nut svg {
-    width: 20px;
-    height: 20px;
+  .phone-board .tool-fan.out > .an-nut svg {
+    width: calc(var(--pa-round) * 0.5);
+    height: calc(var(--pa-round) * 0.5);
     rotate: none;
     transition: none;
   }
 
-  .analysis-page.phone-analysis .board-column {
+  .phone-review .engine-chip {
+    margin-left: 0;
+  }
+
+  .analysis-page.phone-board .board-column {
     grid-area: board;
     justify-self: center;
     gap: 0;
   }
 
-  .phone-analysis .pa-lines {
+  .phone-board .pa-lines {
     box-sizing: border-box;
     height: var(--pa-lines);
     padding: 0 12px 6px;
     overflow: hidden;
   }
 
-  .phone-analysis .pa-lines .engine-lines {
+  .phone-board .pa-lines .engine-lines {
     display: flex;
     flex-direction: column;
     gap: 0;
     padding: 0;
   }
 
-  .phone-analysis .pa-lines .engine-line {
+  .phone-board .pa-lines .engine-line {
     box-sizing: border-box;
-    height: 29px;
+    height: var(--pa-row);
     min-height: 0;
     padding: 0;
     background: none;
   }
 
-  .phone-analysis .pa-lines .engine-empty,
-  .phone-analysis .pa-lines .engine-loading {
+  .phone-board .pa-lines :is(.pv-move, .pv-num) {
+    font-size: clamp(13px, 3.4vw, 16px);
+  }
+
+  .phone-board .pa-lines .score-badge {
+    font-size: clamp(12px, 3.1vw, 14.5px);
+  }
+
+  .phone-board .pa-lines :is(.engine-empty, .engine-loading) {
     padding: 6px 2px;
   }
 
-  .phone-analysis .eval-bar.horizontal {
+  .phone-board .eval-bar.horizontal {
     height: 8px;
     margin: 0;
   }
 
-  .phone-analysis .eval-bar-track {
+  .phone-board .eval-bar-track {
     border-radius: 0;
   }
 
-  .phone-analysis .eval-bar-chip {
+  .phone-board .eval-bar-chip {
     display: none;
   }
 
-  /* Under the board: the list runs on down under the buttons, with room at its end to clear them. */
-  .phone-analysis .pa-under {
-    --pa-clear: calc(70px + var(--safe-bottom));
+  /* Analysis, under the board: a card that ends where you can see it, its list running on under the arrows on its
+     corner, with room at its end to clear them. */
+  .phone-analysis .dock {
+    padding: 0 22px calc(22px + var(--safe-bottom));
+  }
+
+  .phone-board .pa-under {
+    --pa-clear: calc(var(--dock) + 18px);
     grid-area: under;
     grid-row-end: -1;
     min-height: 0;
-    padding-top: 8px;
+    padding-block: 8px calc(12px + var(--safe-bottom));
     display: flex;
     flex-direction: column;
     gap: 4px;
   }
 
-  .phone-analysis .pa-under > .an-card {
+  .phone-board .pa-under > .an-card {
     flex: 1;
-    border-radius: 16px 16px 0 0;
   }
 
-  .phone-analysis .pa-under :is(.move-list, .explorer-moves, .bc-list) {
+  .phone-board .pa-under :is(.move-list, .explorer-moves, .bc-list) {
     box-sizing: border-box;
     padding-bottom: var(--pa-clear);
   }
 
-  .phone-analysis .pa-under .move-list {
+  .phone-board .pa-under .move-list {
     flex: 1;
     max-height: none;
     scroll-padding-bottom: var(--pa-clear);
     overscroll-behavior: contain;
   }
 
-  .phone-analysis .pa-under .scroll-area {
+  .phone-board .pa-under .scroll-area {
     scroll-padding-bottom: var(--pa-clear);
     overscroll-behavior: contain;
   }
 
-  .phone-analysis .pa-under .an-opening {
+  .phone-board :is(.pa-under, .ag-moves) :is(.move, .move-num) {
+    font-size: clamp(14px, 3.6vw, 17px);
+  }
+
+  .phone-board .pa-under .an-opening {
     height: 36px;
+    font-size: clamp(13px, 3.4vw, 16px);
     line-height: 36px;
   }
 
   /* A side line's buttons stay clear of them too. */
-  .phone-analysis .pa-under .variation-actions {
+  .phone-board .pa-under .variation-actions {
     order: -1;
     padding: 8px 14px 0;
   }
 
   /* The move's verdict, and what was best at the other end. */
-  .phone-analysis .pa-verdict {
+  .phone-board .pa-verdict {
     flex: none;
-    height: 34px;
+    height: clamp(34px, 8.6vw, 42px);
     padding: 0 4px;
     display: flex;
     align-items: center;
   }
 
-  .phone-analysis .pa-verdict .move-verdicts {
+  .phone-board .pa-verdict .move-verdicts {
     width: 100%;
     margin: 0;
     padding: 0;
@@ -22368,33 +21994,33 @@ a.blog-card:not(.latest) .blog-card-desc {
     gap: 12px;
   }
 
-  .phone-analysis .pa-verdict .move-verdict {
+  .phone-board .pa-verdict .move-verdict {
     min-width: 0;
     padding: 0;
   }
 
-  .phone-analysis .pa-verdict .move-verdict:first-child {
+  .phone-board .pa-verdict .move-verdict:first-child {
     flex: none;
   }
 
-  .phone-analysis .pa-verdict .move-verdict-text {
+  .phone-board .pa-verdict .move-verdict-text {
     overflow: hidden;
-    font-size: 15px;
+    font-size: clamp(15px, 3.8vw, 18px);
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
-  .phone-analysis .pa-verdict :is(.move-verdict-line, .eval-pill) {
+  .phone-board .pa-verdict .move-verdict-line {
     display: none;
   }
 
   /* Adding a game: its page, with its own board if it has one, and its one action at the bottom right. */
-  .analysis-page.phone-analysis .player-bar,
-  .phone-analysis .bc-no-eval > .eval-bar {
+  .analysis-page.phone-board .player-bar,
+  .phone-board .bc-no-eval > .eval-bar {
     display: none;
   }
 
-  .phone-analysis .an-cards {
+  .phone-board .an-cards {
     grid-area: under;
     min-height: 0;
     padding-top: 10px;
@@ -22402,123 +22028,457 @@ a.blog-card:not(.latest) .blog-card-desc {
     scrollbar-width: none;
   }
 
-  .phone-analysis .an-cards > .an-card:not(.ag-fill, .ag-moves) {
+  .phone-board .ag .an-cards > .an-card:not(.ag-fill, .ag-moves) {
     flex: none;
   }
 
-  .phone-analysis .an-foot,
-  .phone-analysis .rv-start {
+  .phone-board :is(.an-foot, .rv-start) {
     height: auto;
     margin: 0;
     padding: 12px 12px calc(12px + var(--safe-bottom));
   }
 
-  .phone-analysis .an-foot {
-    --an-round: 52px;
+  .phone-board .an-foot {
+    --an-round: var(--dock);
     grid-area: foot;
     gap: 8px;
     padding-right: 0;
     padding-left: max(12px, calc(50vw - 308px));
   }
 
-  .phone-analysis .rv-start {
+  .phone-board .rv-start {
     grid-area: go;
     padding-right: max(12px, calc(50vw - 308px));
   }
 
-  .phone-analysis .rv-go {
-    height: 52px;
+  .phone-board .rv-go {
+    height: var(--dock);
     min-width: 0;
+    font-size: clamp(16px, 4vw, 19px);
   }
 
-  .phone-analysis .an-foot .rp-round {
+  /* The dock's own pill and keys. */
+  .phone-board .an-foot .rp-steps {
+    margin: 0;
+    padding: 5px;
+    gap: 4px;
+    background: var(--surface-3);
+  }
+
+  .phone-board .an-foot .rp-step {
+    width: var(--dock-key);
+    height: var(--dock-key);
+    background: var(--dock-ring);
+  }
+
+  .phone-board .an-foot .rp-step svg {
+    width: 26px;
+    height: 26px;
+  }
+
+  .phone-board .an-foot .rp-round svg {
+    width: 23px;
+    height: 23px;
+  }
+
+  .phone-board .an-foot .an-cassie svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .phone-board .an-foot .rp-round {
     width: var(--an-round);
     height: var(--an-round);
   }
 
   /* How many, Add another and Done, on one line. */
-  .phone-analysis .ag-adds > .ag-count {
+  .phone-board .ag-adds > .ag-count {
     font-size: 13.5px;
   }
 
-  .phone-analysis .ag-adds.done > .ag-again,
-  .phone-analysis .ag-again .rv-go.quiet {
+  .phone-board .ag-adds.done > .ag-again,
+  .phone-board .ag-again .rv-go.quiet {
     width: 106px;
     font-size: 15px;
   }
 
-  .phone-analysis .ag-adds.done > .rv-go {
+  .phone-board .ag-adds.done > .rv-go {
     width: 84px;
   }
 
   /* Back and forward are enough. */
-  .phone-analysis .an-foot .rp-step:is(:first-child, :last-child) {
+  .phone-board .an-foot .rp-step:is(:first-child, :last-child) {
     display: none;
+  }
+
+  /* Out of sight rather than gone, so the board doesn't have to measure itself again. */
+  .phone-board.no-board .board-column {
+    /* Over the inline `relative` the board sets for its pixel snapping. */
+    position: absolute !important;
+    visibility: hidden;
+    pointer-events: none;
   }
 
   /* No board on it, so nothing to flip. */
-  .phone-analysis.no-board .board-column,
-  .phone-analysis.no-board .an-foot {
+  .phone-board.no-board .an-foot {
     display: none;
   }
 
-  .phone-analysis.no-board .rv-start {
+  .phone-board.no-board .rv-start {
     grid-column: 1 / -1;
+  }
+
+  /* ── Game review: Cassie over the board, the moves and their graph under it ── */
+  .phone-review {
+    --pr-coach: clamp(124px, 35vw, 168px);
+    --pr-strip: clamp(38px, 9.6vw, 46px);
+    --pr-graph: clamp(64px, 18vw, 92px);
+    /* What the dock takes at the foot of the page. */
+    --pr-clear: calc(var(--dock) + 24px + var(--safe-bottom));
+  }
+
+  .analysis-page.phone-review .layout,
+  .analysis-page.phone-review .layout.sized {
+    grid-template:
+      'top' var(--pa-top)
+      'banner' auto
+      'coach' minmax(var(--pr-coach), 1fr)
+      'board' auto
+      'under' auto / minmax(0, 1fr);
+  }
+
+  /* On the page itself, with no card. */
+  .phone-review .pr-coach {
+    grid-area: coach;
+    min-height: 0;
+    padding: 6px 16px;
+    border-radius: 0;
+    background: none;
+  }
+
+  .phone-review:is(.stage-ready, .stage-empty) .pr-coach {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .phone-review .pr-coach .rv-talk {
+    padding: 0;
+  }
+
+  .phone-review .rv-float {
+    width: clamp(46px, 13vw, 62px);
+    height: clamp(46px, 13vw, 62px);
+  }
+
+  .phone-review .rv-said strong {
+    font-size: clamp(16px, 4.2vw, 20px);
+  }
+
+  .phone-review :is(.rv-said p, .rv-step .coach-detail) {
+    font-size: clamp(14.5px, 3.75vw, 18px);
+    line-height: 1.32;
+  }
+
+  .phone-review .rv-progress .rv-said p {
+    min-height: 0;
+  }
+
+  .phone-review .rv-progress .review-steps {
+    padding: 6px 0 0;
+  }
+
+  /* Her head and the verdict on one line, her words under them the page's width. */
+  .phone-review :is(.rv-step, .rv-step .coach) {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .phone-review .rv-step .coach {
+    flex: 1;
+    min-height: 0;
+    overflow: visible;
+  }
+
+  .phone-review .rv-step .coach-speech {
+    --head: clamp(38px, 10.6vw, 52px);
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template: auto minmax(0, 1fr) / var(--head) minmax(0, 1fr);
+    gap: 4px 12px;
+  }
+
+  .phone-review .rv-step .coach-avatar {
+    width: var(--head);
+    height: var(--head);
+    margin: 0;
+    overflow: visible;
+  }
+
+  .phone-review .rv-step .coach-bubble {
+    display: contents;
+  }
+
+  .phone-review .rv-step :is(.coach-beta, .coach-actions) {
+    display: none;
+  }
+
+  .phone-review .rv-step .coach-head {
+    min-width: 0;
+    height: calc(var(--head) + 3px);
+    gap: 8px;
+  }
+
+  .phone-review .rv-step .coach-title {
+    min-width: 0;
+    overflow: hidden;
+    font-size: clamp(17px, 4.6vw, 22px);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .phone-review .rv-step .coach-detail {
+    grid-column: 1 / -1;
+    /* As tall as its room, not its words: longer ones scroll. */
+    align-self: stretch;
+    min-height: 0;
+    margin: 0;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+
+  /* Explain takes her place, so the board doesn't move. */
+  .phone-review .pr-explain {
+    /* Never more than the room there is: it scrolls. */
+    height: 0;
+    min-height: calc(100% - 8px);
+    width: calc(100% - 24px);
+    max-width: 616px;
+    padding: 0;
+    border-radius: 14px;
+    background: var(--card);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+  }
+
+  .phone-review .pr-explain .explain {
+    max-height: none;
+    padding: 6px;
+    border: 0;
+  }
+
+  .phone-review .pr-explain .explain-row {
+    grid-template-columns: clamp(72px, 19vw, 92px) minmax(0, 1fr);
+    padding: 6px 8px;
+  }
+
+  .phone-review .pr-explain :is(.explain-text, .explain-label) {
+    font-size: clamp(13px, 3.4vw, 16px);
+  }
+
+  .phone-review .pr-under {
+    grid-area: under;
+    height: calc(8px + var(--pr-strip) + 8px + var(--pr-graph) + var(--pr-clear));
+    padding: 8px 12px var(--pr-clear);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .phone-review .pr-strip {
+    flex: none;
+    box-sizing: border-box;
+    height: var(--pr-strip);
+    padding: 0 6px;
+    border-radius: 12px;
+    background: var(--card);
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+  }
+
+  .phone-review .move-strip {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+  }
+
+  .phone-review .move-strip-move {
+    font-size: clamp(13.5px, 3.5vw, 16.5px);
+  }
+
+  .phone-review .pr-graph {
+    flex: 1;
+    min-height: 0;
+    max-height: var(--pr-graph);
+  }
+
+  .phone-review .pr-graph > * {
+    border-radius: 12px;
+    background: var(--card);
+  }
+
+  /* Before a review and during it, what's under the board is the game's card, or the graph as it goes. */
+  .phone-review:is(.stage-ready, .stage-empty) {
+    --pr-strip: clamp(96px, 23vw, 108px);
+    --pr-graph: 0px;
+  }
+
+  .phone-review.stage-ready .pr-graph {
+    max-height: 92px;
+  }
+
+  /* A game that's loaded: whose it is. Nothing loaded: a still board. */
+  .phone-review .pr-game {
+    flex: none;
+    gap: 6px;
+    padding: 12px 16px;
+  }
+
+  .pr-game p {
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font: 650 clamp(15px, 3.8vw, 18px) / 1.35 var(--font-ui);
+  }
+
+  .pr-game b {
+    min-width: 0;
+    overflow: hidden;
+    font-weight: inherit;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .pr-game i {
+    flex: none;
+    width: 12px;
+    height: 12px;
+    border-radius: 4px;
+    background: #ffffff;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.3);
+  }
+
+  .pr-game i.black {
+    background: #111111;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+  }
+
+  .pr-game span {
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  .pr-game em {
+    margin-left: auto;
+    font-style: normal;
+    font-weight: 750;
+  }
+
+  .pr-game small {
+    overflow: hidden;
+    color: var(--muted);
+    font: 500 clamp(13px, 3.4vw, 16px) / 1.3 var(--font-ui);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .phone-review.stage-empty .eval-bar {
+    visibility: hidden;
+  }
+
+  .phone-review.stage-empty .board-cg {
+    opacity: 0.55;
+  }
+
+  /* The report has the page, its graph clear of the dock. Each name is at its side's edge, over its score. */
+  .analysis-page.phone-review.stage-report .layout,
+  .analysis-page.phone-review.stage-report .layout.sized {
+    grid-template:
+      'top' var(--pa-top)
+      'banner' auto
+      'under' minmax(0, 1fr) / minmax(0, 1fr);
+  }
+
+  .phone-review .an-cards {
+    /* Margins, not padding: the report opens over all of this box, and stays clear of the dock too. */
+    width: calc(100% - 24px);
+    max-width: 616px;
+    margin: 4px 0 var(--pr-clear);
+    padding: 0;
+    gap: 8px;
+    overflow: hidden;
+  }
+
+  .phone-review .faceoff-row.names {
+    grid-template-columns: minmax(0, 1fr) 0 minmax(0, 1fr);
+  }
+
+  .phone-review .faceoff-row.names > :first-child {
+    text-align: left;
+  }
+
+  .phone-review .faceoff-row.names > :last-child {
+    text-align: right;
   }
 }
 
-/* One screen: the board stays put and only the list under it scrolls. On a shorter one, a phone on its side, the
-   page scrolls. */
+/* One screen: the board stays put and only a list or Cassie's words scroll. On a shorter one, a phone on its side,
+   the page scrolls. */
 @media (max-width: 1000px) and (min-height: 480px) {
-  .analysis-page.phone-analysis {
+  .analysis-page.phone-board {
     height: var(--app-h);
     overflow: hidden;
   }
 
-  .analysis-page.phone-analysis .layout,
-  .analysis-page.phone-analysis .layout.sized {
-    --board-size: min(100vw, 640px, calc(var(--app-h) - var(--pa-top) - var(--pa-lines) - 8px - var(--safe-bottom) - 164px));
+  .analysis-page.phone-board .layout,
+  .analysis-page.phone-board .layout.sized {
+    --board-size: min(100vw, 640px, calc(var(--app-h) - var(--pa-top) - var(--pa-lines) - 8px - var(--safe-bottom) - 176px));
     box-sizing: border-box;
     height: 100%;
+  }
+
+  /* Cassie's room and the moves come first, then the board; the graph has what's left, if that's enough. */
+  .analysis-page.phone-review .layout,
+  .analysis-page.phone-review .layout.sized {
+    --board-size: min(100vw, 640px, calc(var(--app-h) - var(--pa-top) - 8px - var(--pr-coach) - var(--pr-strip) - 8px - var(--pr-clear)));
+  }
+
+  .phone-review .pr-under {
+    height: min(
+      calc(8px + var(--pr-strip) + 8px + var(--pr-graph) + var(--pr-clear)),
+      calc(var(--app-h) - var(--pa-top) - 8px - var(--pr-coach) - var(--board-size))
+    );
+    box-sizing: border-box;
   }
 }
 
 /* A short phone: the room is the moves'. */
 @media (max-width: 1000px) and (min-height: 480px) and (max-height: 680px) {
-  .phone-analysis .pa-under .an-opening {
+  .phone-board .pa-under .an-opening {
     display: none;
   }
 }
 
 @media (max-width: 1000px) and (max-height: 479px) {
-  .phone-analysis .pa-under,
-  .phone-analysis .an-cards {
+  .phone-board :is(.pa-under, .an-cards) {
     min-height: 340px;
   }
 
-  .phone-analysis .pa-under .move-list {
+  .phone-board .pa-under .move-list {
     max-height: 340px;
   }
 
-  /* They're over the board here, which stays clear. */
-  .phone-analysis .dock {
-    background: none;
-  }
-}
-
-@media (max-width: 355px) {
-  .phone-analysis .an-top {
-    --an-round: 36px;
-    padding: 0 8px;
-    gap: 4px;
+  .phone-review .an-cards {
+    overflow: visible;
   }
 
-  .phone-analysis .an-tabs {
-    gap: 9px;
-  }
-
-  .phone-analysis .an-tab {
-    font-size: 14px;
+  .phone-review .pr-explain {
+    height: var(--pr-coach);
+    min-height: 0;
   }
 }
 

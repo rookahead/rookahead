@@ -508,22 +508,40 @@ and she answers (a side line under the stopped move); Back to the game or Take b
 stop, a slip, Clutch or Legendary, and nothing for the rest. No Takeback button: she offers one when it matters. Phones have the
 same card under the board, then the moves.
 
-**Analysis on phones**: the same parts in one column, on one screen; only the list under the board scrolls. The top row
-(56px) has Back and the nut (ringed, 38px), the tabs (15px) and the engine as a chip, drawn in lines (36px, three pins
-a side), its depth inside: a tap turns it on or off (faint and empty when off). Under it the engine's lines (one unless
-changed, 29px each, their room always kept), an 8px eval bar and the board, edge to edge and in the same place on every
-tab. No players. Then the move's verdict with the best move at the row's other end, and a card that runs on to the
-bottom of the screen: the opening (not on short phones) over the moves, the games, or the openings. A tap on the nut
-fans out the tools with Settings among them, over the tabs and the chip, and it's an X meanwhile. Where they all fit
-(tablets) they're always out. Games' Rename and Remove are on the one on the board. Adding a game has its board, if any,
-at the top and its action at the bottom right; its other pages have the whole screen.
+**Analysis and Game review on phones** (index.css, .phone-board): desktop's parts in one column, on one screen; only a
+list, or Cassie's longest words, scrolls. Their sizes follow the phone's width, as many are set to show more (480px wide, not
+360): the page's words 15 to 21px, its ringed buttons 36 to 48px, the top row 56 to 68px, the dock 52 to 62px, Cassie's words
+14.5 to 18px. No players. The board is edge to edge under an 8px eval bar. A tap on the chip (drawn in lines, three pins a
+side, the depth inside, faint and empty when off) opens Stockfish's settings, the engine's switch first; the nut has the rest.
 
-**Dock** (phones, Dock.tsx): two groups of buttons, 52px tall, over the foot of the page, which fades under them. On
-Analysis, Play it out and Flip are ringed circles on the left, always there, and back and forward are the puzzle pages'
-pill on the right, which shuts to a circle, the two arrows slid together (0.34s): until there are moves, and while the
-list is scrolled down. A tap anywhere on a shut one opens it; scrolling back up, or a new move, opens it as it was. In
-Games a main-blue Add game takes the left and shuts too, to a +: only one of the two is open. The list keeps the move on the board clear of
-them.
+**Analysis on phones**: Back, the tabs, the chip and the nut, which fans out the tools with Settings among them (Play it out,
+Flip, New board, Board editor, Load game) over the tabs and the chip, and is an X meanwhile. Where they all fit (tablets)
+they're always out. Then the engine's lines (one unless changed, their room always kept) and the board, in the same place on
+every tab. Then the move's verdict with the best move at the row's other end, and a card that ends 12px above the bottom of
+the screen: the opening (not on short phones) over the moves, the games, or the openings. Games' Rename and Remove are on the
+one on the board. Adding a game has its board, if any, at the top and its action at the bottom right; its other pages have the
+whole screen.
+
+**Game review on phones**: Back, the title and, while stepping, desktop's Analyse, Play it out and the nut (no Flip: the board's
+already from your side); before a
+review the chip (the review's depth in it), the X and the nut; on the report the X and the nut. Cassie is over the board, on
+the page itself: her head, the verdict and the score on one line, her words under them the page's width. Explain takes her
+room, so the board never moves. Under the board, the moves in one row you swipe, then their graph, as tall as the room left
+(none under 44px). With nothing loaded the board is still and dimmed; a game that's ready has a card with its players,
+ratings, score, length and opening. The report has the page: it and the phases scroll over the graph, each side's name at its
+edge. A shared review's note has a row of its own under the header.
+
+**Dock** (phones, Dock.tsx): two groups of buttons over the foot of the page, the same on both. On the right, in the puzzle
+pages' pill, back in a circle of its own (--dock-ring, plainly off the pill in both themes) and Next, in the main blue.
+Adding a game's foot has the same pill and sizes. On the left, while stepping: Explain and the better move (its badge and the
+move), or Share for a Clutch or Legendary move, ringed; or the one thing to do next as a wide main-blue button (Load game, Review
+game, Start review, Games' Add game; Cancel is outlined). The right one shuts to a circle, two plain arrows slid together
+(0.34s): until there are moves, on the report (a tap on it starts the review), and on Analysis, where it floats on the card's
+corner, while the list is scrolled down. A tap anywhere on a shut one opens it; scrolling back up, or a new move, opens it as
+it was. In Games only one of the two is open (shut, Add game is a +). The list keeps the move on the board clear of it.
+
+**Slides on phones** (across.ts): between Analysis' tabs only what's under the board slides, the board and the dock staying;
+Add game and its pages, and the board editor, slide as whole pages, with their buttons. 0.28s, as on desktop.
 
 **Game review** (desktop): Analysis's frame. Until you step through it there's only the settings nut, and an X beside it
 that clears the game (Load game is the pill again; not while it reviews), with the one thing

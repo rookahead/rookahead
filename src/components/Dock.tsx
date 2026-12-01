@@ -4,8 +4,9 @@ type Side = 'left' | 'right'
 type Open = Record<Side, boolean>
 
 interface Props {
-  left: ReactNode
-  right: ReactNode
+  left?: ReactNode
+  /** Either can be left out. */
+  right?: ReactNode
   /** What opening each one is called, while it's shut. */
   labels: Record<Side, string>
   /** Which are open to begin with, and again whenever that (or `view`) changes. */
@@ -15,8 +16,10 @@ interface Props {
   single?: boolean
   /** The left one never shuts. */
   keepLeft?: boolean
+  /** Does this instead of opening one that's shut: the page opens it, by what comes next. */
+  onOpen?: () => void
   /** Holds the list they're over: scrolled down by hand, they shut; scrolled back up, they open as they were. */
-  list: RefObject<HTMLElement | null>
+  list?: RefObject<HTMLElement | null>
   /** The move on the board: a new one brings them back (and the list following it isn't a scroll by hand). */
   move: string
 }
@@ -28,7 +31,7 @@ const SCROLLED = 6
  * A phone's buttons, over the bottom of the page: two groups. One that shuts becomes a circle, its icons sliding
  * together (index.css, .dock), and a tap on it opens it.
  */
-export function Dock({ left, right, labels, open, view, single = false, keepLeft = false, list, move }: Props) {
+export function Dock({ left, right, labels, open, view, single = false, keepLeft = false, onOpen, list, move }: Props) {
   const situation = `${view} ${open.left} ${open.right}`
   const [state, setState] = useState({ situation, open })
   if (state.situation !== situation) setState({ situation, open })
@@ -45,7 +48,7 @@ export function Dock({ left, right, labels, open, view, single = false, keepLeft
     byHand.current = false
   }, [place])
   useEffect(() => {
-    const box = list.current
+    const box = list?.current
     if (!box) return
     let last: { el: Element; top: number } | null = null
     const hand = () => {
@@ -82,6 +85,7 @@ export function Dock({ left, right, labels, open, view, single = false, keepLeft
           className="dock-open"
           aria-label={labels[side]}
           onClick={() => {
+            if (onOpen) return onOpen()
             const other = side === 'left' ? 'right' : 'left'
             setState({ situation, open: { ...shown, [side]: true, [other]: single ? false : shown[other] } as Open })
             setTucked(false)
@@ -92,8 +96,8 @@ export function Dock({ left, right, labels, open, view, single = false, keepLeft
   )
   return (
     <div className="dock">
-      {part('left', left)}
-      {part('right', right)}
+      {left && part('left', left)}
+      {right && part('right', right)}
     </div>
   )
 }

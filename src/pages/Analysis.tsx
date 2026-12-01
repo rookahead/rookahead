@@ -11,20 +11,17 @@ import { Dock } from '../components/Dock'
 import { EngineChip } from '../components/EngineChip'
 import { ReportCards } from '../components/ReportCards'
 import { ReviewCoachCard } from '../components/ReviewCoachCard'
-import { RookCoach } from '../components/RookCoach'
 import { SwitchRow } from '../components/controls'
 import { PillTabs } from '../components/PillTabs'
 import { AnalysisSettings } from '../components/AnalysisSettings'
 import { EngineLines } from '../components/EngineLines'
 import { Explorer } from '../components/Explorer'
-import { chipText, EvalBar } from '../components/EvalBar'
+import { EvalBar } from '../components/EvalBar'
 import { EvalGraph } from '../components/EvalGraph'
 import { MovePreview, type Preview } from '../components/MovePreview'
 import { ExplainPanel } from '../components/ExplainPanel'
-import { BoardMenu } from '../components/BoardMenu'
 import { CassieFace } from './puzzles/shared'
 import { Gear } from '../components/UserCard'
-import { GameInfo } from '../components/GameInfo'
 import { LoadGameDialog, loadError, type LoadRequest } from '../components/LoadGameDialog'
 import { MoveList } from '../components/MoveList'
 import { MoveStrip } from '../components/MoveStrip'
@@ -37,14 +34,12 @@ import { San } from '../components/San'
 import { ShareBanner } from '../components/ShareBanner'
 import { ShareDialog } from '../components/ShareDialog'
 import { NavItemIcon } from '../components/Sidebar'
-import { TAB_ICONS } from '../components/Tabs'
 import { ToolFan } from '../components/ToolFan'
 import { AddGame, ownBoard, type Adding } from './addGame/AddGame'
 import { GamesList } from './addGame/GamesList'
 import { across, useTabsAcross } from '../lib/across'
 import { nameGames, nextName, onlyNew, sourceOf, type AddResult, type NewGame } from '../lib/newGames'
 import { addSaved, GAMES_MAX, packGame, removeSaved, sameGame, savedGames, unpackGame, updateSaved, useSavedGames, type OpenGame } from '../lib/savedGames'
-import { PageHeader } from '../components/PageHeader'
 import { ReportDialog } from '../components/ReportDialog'
 import type { AnalysisResult, EngineStatus, StockfishEngine } from '../engine/Engine'
 import { depthOfReview, terminalState, useGameReview, useLiveAnalysis, useSideLineReview, useTimeLeft, type PositionEval } from '../hooks/useAnalysis'
@@ -57,7 +52,7 @@ import { openingFromEcoUrl } from '../lib/chesscom'
 import { classifyGame, verdictColor, withClasses, type GameReport, type MoveClass, type MoveReview } from '../lib/classify'
 import { coachMood, gameQuip, splitQuip, type RookMood } from '../lib/coach'
 import { moveDetail, moveHeadline } from '../lib/commentary'
-import { formatScore, type Color } from '../lib/evaluation'
+import { type Color } from '../lib/evaluation'
 import { materialState } from '../lib/material'
 import { reviewMedals } from '../lib/medals'
 import { KNIGHT } from '../lib/nav'
@@ -177,8 +172,13 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
   // The board's size when dragged by its corner handle (this device only); null fits it to the window.
   const [boardSize, setBoardSize] = useState<number | null>(readBoardSize)
   const [loadOpen, setLoadOpen] = useState(false)
-  // One settings dialog for the page (Engine, Display, Board), from the header's gear or the phone's menu.
+  // One settings dialog for the page (Engine, Display, Board). On phones the chip opens Stockfish's, the nut the rest.
   const [optionsOpen, setOptionsOpen] = useState(false)
+  const [optionsPart, setOptionsPart] = useState<'engine' | 'view'>('view')
+  const openOptions = (part: 'engine' | 'view') => {
+    setOptionsPart(part)
+    setOptionsOpen(true)
+  }
   // A game picked on the home page arrives with `review` set: review it as soon as the engine is up.
   const [pendingReview, setPendingReview] = useState(() => restored?.review ?? false)
   // Analyze's clean board opens on the engine; Game review on its Summary tab, where a review starts and
@@ -197,8 +197,9 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
   const tab: Tab = plainBoard ? 'analysis' : chosenTab
   // Adding is for Analysis, not for a game being reviewed.
   const adding = tab === 'analysis' ? addingNow : null
-  /** A phone's Analysis has a layout of its own (index.css, .phone-analysis); its Game review has the one before it. */
+  /** Phones have both pages in one column (index.css, .phone-board). */
   const phoneAnalysis = phone && tab === 'analysis'
+  const phoneReviewing = phone && tab !== 'analysis'
   // The summary's Start review button (or an arrow key) opens the coach; move controls belong to that view.
   const canNavigateMoves = tab !== 'summary'
   const lines = phoneAnalysis ? settings.boardLines : settings.lines
@@ -420,12 +421,9 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
     setTab('review')
     if (!node.parentId && line[1]) setCurrentId(line[1].id)
   }, [node.parentId, line])
-  // Stepping holds the board still on one screen; the finished report gets the page to itself.
-  const pinned = phone && tab === 'review'
-  const reportPage = phone && tab === 'summary' && reviewed
   useLayoutEffect(() => {
     if (active && phone) window.scrollTo(0, 0)
-  }, [active, phone, pinned, phoneAnalysis, reportPage])
+  }, [active, phone, tab, reviewed])
   // The page's way through, as on Chess.com: the summary, then the review, with analysing it yourself a
   // click away. Back goes to the summary from the review, and to the review from the analysis (only when
   // there is one: a game just played through on the board has nowhere to go back to).
@@ -434,7 +432,6 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
   // A game just played, reviewed from Play: on the review's first view, the arrow goes back to that game's setup.
   const [cameFrom, setCameFrom] = useState(() => readSession()?.from ?? null)
   const toPlay = !backTo && cameFrom?.startsWith('/play') ? cameFrom : null
-  const canAnalyse = !plainBoard && !blank && tab !== 'analysis'
   // Stepping through the review: the board shows what was better, not the live engine's lines.
   const reviewArrows = tab === 'review' && reviewed
 
@@ -447,6 +444,7 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
       if (!best || !currentReview || ['best', 'book', 'brilliant', 'great', 'forced'].includes(currentReview.cls)) return []
       return [{ orig: best.slice(0, 2) as Key, dest: best.slice(2, 4) as Key, brush: 'suggest' }]
     }
+    if (phoneReviewing && line.length < 2) return []
     if (!settings.showArrows || !engineOn || !shown || terminal) return []
     const seen = new Set<string>()
     const out: DrawShape[] = []
@@ -870,7 +868,7 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
     const t = timeSpent(tree, headers)
     return Object.keys(t).length ? t : undefined
   }, [tree, headers])
-  const player = (c: Color, eval_?: React.ReactNode) => (
+  const player = (c: Color) => (
     <PlayerBar
       color={c}
       name={headers[c === 'white' ? 'White' : 'Black'] || (c === 'white' ? 'White' : 'Black')}
@@ -880,12 +878,7 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
       result={resultFor(c)?.replace('1/2', '½')}
       captured={material.captured[c]}
       advantage={material.advantage[c]}
-      clock={
-        <>
-          {clocks[c] !== undefined && <span className="player-clock" aria-label={`${c} clock`}>{formatClockFace(clocks[c]!)}</span>}
-          {eval_}
-        </>
-      }
+      clock={clocks[c] !== undefined && <span className="player-clock" aria-label={`${c} clock`}>{formatClockFace(clocks[c]!)}</span>}
     />
   )
 
@@ -903,8 +896,16 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
     : opening ?? { name: tree.nodes[ROOT_ID].fen === DEFAULT_POSITION ? 'Starting position' : 'Custom position' }
 
   // ── Review tab content ──
+  const toggleExplain = () => {
+    setExplainRow(0)
+    setExplainId(explaining ? null : node.id)
+    if (!explaining) logUse('explain')
+  }
+  /** What was better than the move just played, if anything was; a move worth showing off is shared instead. */
+  const betterMove = currentReview?.bestMove && node.parentId && !['best', 'book', 'brilliant', 'great', 'forced'].includes(currentReview.cls) ? currentReview.bestMove : undefined
+  const worthSharing = currentReview?.cls === 'brilliant' || currentReview?.cls === 'great'
   const stepCoach = () => {
-    // Phones have the big Next under the thumb instead. On desktop it's at the right end of the coach's
+    // On phones, what there is to do is in the dock, under the thumb. On desktop Next is at the right end of the coach's
     // buttons on every card, the first one too, so it never moves.
     const next = !phone && (
       <button className="btn coach-next" onClick={goNext} disabled={!node.children.length}>
@@ -916,10 +917,10 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
     // The coach's face: the move's moment for a beat, then its normal face. The player's own moves are
     // the ones on the side the board is shown from.
     const mine = !parent ? true : you ? turnAt(parent.fen) === you : null
-    const face = (mood: RookMood) => (phone ? <RookCoach mood={mood} moodKey={node.id} /> : <CoachFace happy={mood === 'proud'} moodKey={node.id} />)
+    const face = (mood: RookMood) => <CoachFace happy={mood === 'proud'} moodKey={node.id} />
     if (!parent || !node.san) {
       return (
-        <CoachCard avatar={face('neutral')} textKey={node.id} title="Let’s go through the game" detail="Step through with Next or the arrow keys. The moves that matter are marked." stepping={!phone}>
+        <CoachCard avatar={face('neutral')} textKey={node.id} title="Let’s go through the game" detail="Step through with Next or the arrow keys. The moves that matter are marked." stepping>
           {next}
         </CoachCard>
       )
@@ -933,14 +934,13 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
           title={<San san={node.san} />}
           detail={inVariation ? (side.pending ? 'Checking this move…' : 'You’re exploring a side line. The Analysis tab has the live engine.') : 'Not reviewed yet.'}
           score={score}
-          stepping={!phone}
+          stepping
         >
           {next}
         </CoachCard>
       )
     }
     const bestSan = currentReview.bestMove ? pvToSan(parent.fen, [currentReview.bestMove])[0] : undefined
-    const showBest = currentReview.bestMove && !['best', 'book', 'brilliant', 'great', 'forced'].includes(currentReview.cls)
     // Explain, then Share for a move worth showing off or Show best for one that wasn't. On desktop the two
     // share the room left of Next, so there's never a gap.
     const actions = (
@@ -948,25 +948,21 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
         <button
           className="btn ghost coach-explain"
           aria-pressed={explaining}
-          onClick={() => {
-            setExplainRow(0)
-            setExplainId(explaining ? null : node.id)
-            if (!explaining) logUse('explain')
-          }}
+          onClick={toggleExplain}
         >
           <svg viewBox="0 0 24 24" aria-hidden>
             <path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z" />
           </svg>
           Explain
         </button>
-        {currentReview.cls === 'brilliant' || currentReview.cls === 'great' ? (
+        {worthSharing ? (
           <button className="btn ghost coach-middle" onClick={() => setShareOpen(true)}>
             <SolidIcon name="share" />
             Share
           </button>
         ) : (
-          showBest && (
-            <button className="btn ghost coach-middle" onClick={() => playLineFrom(parent.id, [currentReview.bestMove!])}>
+          betterMove && (
+            <button className="btn ghost coach-middle" onClick={() => playLineFrom(parent.id, [betterMove])}>
               Show {bestSan ?? 'best'}
             </button>
           )
@@ -986,9 +982,9 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
         // A forced move has nothing to disagree with.
         onReport={ACCOUNTS_ENABLED && currentReview.cls !== 'forced' ? () => setReporting(node.id) : undefined}
         reported={reported.has(`${node.id}:${currentReview.cls}`)}
-        stepping={!phone}
+        stepping
       >
-        {phone ? actions : <span className="coach-more">{actions}</span>}
+        {!phone && <span className="coach-more">{actions}</span>}
         {next}
       </ReviewCoachCard>
     )
@@ -1000,7 +996,6 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
   const verdictLines = (() => {
     const parent = node.parentId ? tree.nodes[node.parentId] : null
     if (!currentReview || !parent || !node.san) return null
-    const pill = (score: Parameters<typeof formatScore>[0]) => phone && <span className="eval-pill">{formatScore(score)}</span>
     const before = review.evals[parent.fen] ?? side.evals[parent.fen]
     const best = currentReview.bestMove
     const showBest = best && !['best', 'book', 'brilliant', 'great', 'forced'].includes(currentReview.cls)
@@ -1019,7 +1014,6 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
     return (
       <div className="move-verdicts">
         <div className="move-verdict">
-          {pill(currentReview.score)}
           <ClassIcon cls={currentReview.cls} size={20} />
           <span className="move-verdict-text" style={{ color: verdictColor(currentReview.cls) }}>
             {moveHeadline(node.san, currentReview)}
@@ -1027,7 +1021,6 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
         </div>
         {bestSan && before && (
           <div className="move-verdict">
-            {pill(before.score)}
             <ClassIcon cls="best" size={20} />
             <span className="move-verdict-text" style={{ color: verdictColor('best') }}>
               {bestSan} is best
@@ -1042,35 +1035,6 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
   // ── Summary tab: start a review, follow it, then its report ──
   // How far the review has got (useGameReview): the search, then the double-checks; never going back.
   const reviewProgress = review.share ?? 0
-  const gameInfo = (
-    <GameInfo
-      headers={headers}
-      hasGame={hasGame}
-      opening={line.length > 1 ? (gameOpening ?? infoOpening) : infoOpening}
-      positionNote={terminal ? terminal.label : `${turn === 'white' ? 'White' : 'Black'} to move`}
-      positionOpening={hasGame && opening && opening.name !== infoOpening?.name ? opening : undefined}
-    />
-  )
-  const readyCard = (
-    <CoachCard
-      title={line.length > 1 ? 'Ready when you are' : 'Nothing to review yet'}
-      detail={
-        line.length > 1
-          ? READY_LINE
-          : EMPTY_LINE
-      }
-    >
-      {line.length > 1 ? (
-        <button className="btn primary" disabled={!ready} onClick={runReview}>
-          Review game
-        </button>
-      ) : (
-        <button className="btn primary" onClick={() => setLoadOpen(true)}>
-          Load game
-        </button>
-      )}
-    </CoachCard>
-  )
   // How long it has left, in the coach's words, then what comes after.
   const progressLine = [timeLeft, 'I’ll show you the report when I’m done.'].filter(Boolean).join(' ')
   const reviewSteps = () => {
@@ -1090,19 +1054,6 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
       </ol>
     )
   }
-  const progressCard = () => (
-    <CoachCard title="Reviewing the game" detail={progressLine}>
-      {reviewSteps()}
-      <div className="review-progress">
-        <div className="progress">
-          <div className="progress-fill" style={{ width: `${reviewProgress * 100}%` }} />
-        </div>
-        <button className="btn ghost small" onClick={cancelReview}>
-          Cancel
-        </button>
-      </div>
-    </CoachCard>
-  )
   const reviewOptions = (
     <div className="review-options">
       <div className="setting">
@@ -1135,15 +1086,16 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
       />
     </div>
   )
-  const phases = useMemo(() => (phone || !report ? [] : accuracyByPhase(line, review.evals)), [phone, report, line, review.evals])
+  const phases = useMemo(() => (!report ? [] : accuracyByPhase(line, review.evals)), [report, line, review.evals])
   // The coach's word on the game, with the player's legendary move.
   const legendary = reviewed && report && Object.values(report.moves).find((m) => m.cls === 'brilliant' && (!you || m.color === you))
   const quip = gameQuip(headers.Result, headers.Termination, you, legendary ? tree.nodes[legendary.nodeId]?.san : undefined)
-  const scores = () => <ReviewSummary report={report!} headers={headers} medals={reviewMedals(line, report!, headers.Result === '1/2-1/2')} medalSize={phone ? 28 : 20} />
+  const scores = () => <ReviewSummary report={report!} headers={headers} medals={reviewMedals(line, report!, headers.Result === '1/2-1/2')} medalSize={20} />
   const explainPanel = () =>
     currentReview &&
     node.san && (
       <ExplainPanel
+        bare={phone}
         title={`Why ${moveHeadline(node.san, currentReview)}`}
         explanation={explanation}
         bestText={currentReview.bestMove && parentFen ? lineText(parentFen, pvToSan(parentFen, [currentReview.bestMove])) : undefined}
@@ -1167,48 +1119,6 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
         onPreview={canHover ? setPreview : undefined}
       />
     )
-
-  // ── Phones: the review's parts, one at a time under the board ──
-  let summaryBody: React.ReactNode
-  if (reviewing) {
-    summaryBody = (
-      <>
-        {progressCard()}
-        <MoveStrip tree={tree} currentId={node.id} onSelect={setCurrentId} report={null} />
-      </>
-    )
-  } else if (reviewed) {
-    summaryBody = (
-      <>
-        <CoachCard avatar={<RookCoach mood={quip.mood} moodKey="summary" />} detail={quip.line} />
-        <EvalGraph line={line} evals={review.evals} currentIndex={currentIndex} onSelect={setCurrentId} report={report} height={96} />
-        {scores()}
-        <div className="summary-cta">
-          <button className="btn primary big" onClick={startStepping}>
-            Start review
-          </button>
-        </div>
-      </>
-    )
-  } else {
-    summaryBody = (
-      <>
-        {readyCard}
-        {reviewOptions}
-        {gameInfo}
-      </>
-    )
-  }
-  const reviewBody = reviewed ? (
-    <>
-      {stepCoach()}
-      {explaining && explainPanel()}
-    </>
-  ) : reviewing ? (
-    progressCard()
-  ) : (
-    readyCard
-  )
 
   /** Drag the corner handle: the corner keeps as close to the pointer as it can. The board is centred, so
    *  as it grows its corner moves half as far sideways as down: the drag is measured along that path.
@@ -1308,11 +1218,14 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
       <Gear />
     </button>
   )
+  const playOutButton = (
+    <button className="icon-btn rp-round an-cassie" onClick={() => playItOut(node.fen, orientation)} disabled={!canPlayOut(node.fen)} aria-label="Play it out" title="Play it out: play this position on against Cassie, from the side at the bottom">
+      <CassieFace />
+    </button>
+  )
   const boardButtons = (
     <>
-      <button className="icon-btn rp-round an-cassie" onClick={() => playItOut(node.fen, orientation)} disabled={!canPlayOut(node.fen)} aria-label="Play it out" title="Play it out: play this position on against Cassie, from the side at the bottom">
-        <CassieFace />
-      </button>
+      {playOutButton}
       <button className="icon-btn rp-round" onClick={flip} aria-label="Flip board" title="Flip board (F)">
         <SolidIcon name="flip" />
       </button>
@@ -1363,19 +1276,36 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
   )
   const explorer = <Explorer fen={node.fen} opening={openingName} onPlay={(uci) => playLine([uci], 1)} onPreview={canHover ? setPreview : undefined} />
 
-  // A phone's Analysis: the same parts in one column. Back, the tabs, the engine and the tools are over the engine's
-  // lines and the board; the moves, the games or the openings run on down under the buttons.
+  // ── Phones: both pages are the same parts as desktop's, in one column, with a dock at the bottom ──
+  const phoneBack = (
+    <button className="icon-btn rp-round an-back" onClick={backAction?.go ?? (() => leavePage(blank ? '/' : '/profile/games'))} aria-label={backAction?.label ?? 'Back'}>
+      <NavIcon name="back" />
+    </button>
+  )
   const hasMoves = Boolean(tree.nodes[ROOT_ID].children.length)
+  // On the report, the arrows are shut, and opening them starts the review (as an arrow key does).
+  const arrows = (
+    <>
+      {navButton('prev', 'Previous move', '←', goPrev, !node.parentId)}
+      <button className="icon-btn rp-step dock-next" onClick={goNext} disabled={!node.children.length} aria-label="Next move">
+        <span>Next</span>
+        <NavIcon name="next" />
+      </button>
+    </>
+  )
+  const phoneTools = [
+    { label: 'Play it out', icon: <CassieFace />, onClick: () => playItOut(node.fen, orientation), disabled: !canPlayOut(node.fen), className: 'an-cassie' },
+    { label: 'Flip board', icon: <SolidIcon name="flip" />, onClick: flip },
+    ...tools.slice(1),
+  ]
   const phonePanel = () => (
     <div className="an">
       <div className="an-top">
-        <button className="icon-btn rp-round an-back" onClick={backAction?.go ?? (() => leavePage(blank ? '/' : '/profile/games'))} aria-label={backAction?.label ?? 'Back'}>
-          <NavIcon name="back" />
-        </button>
+        {phoneBack}
         <h1 className="sr-only">Analysis</h1>
         {viewTabs}
-        <EngineChip on={engineOn} depth={terminal ? undefined : shown?.depth} onToggle={() => setEngineOn((on) => !on)} />
-        <ToolFan tools={tools} onSettings={() => setOptionsOpen(true)} touch />
+        <EngineChip on={engineOn} depth={terminal ? undefined : shown?.depth} onOpen={() => openOptions('engine')} />
+        <ToolFan tools={phoneTools} onSettings={() => openOptions('view')} touch />
       </div>
       <div ref={underBoard} className="pa-under">
         {shownView === 'moves' && <div className="pa-verdict">{verdictOrTurn}</div>}
@@ -1389,27 +1319,158 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
         // Back and forward have nothing to do until there are moves; in Games, adding one comes first.
         open={{ left: true, right: hasMoves && shownView !== 'games' }}
         single={shownView === 'games'}
-        // Play it out and Flip are always there.
-        keepLeft={shownView !== 'games'}
         left={
           shownView === 'games' ? (
             <button className="dock-add" onClick={addGame}>
               <PlusIcon />
               <span>Add game</span>
             </button>
-          ) : (
-            boardButtons
-          )
+          ) : undefined
         }
-        right={
-          <>
-            {navButton('prev', 'Previous move', '←', goPrev, !node.parentId)}
-            {navButton('next', 'Next move', '→', goNext, !node.children.length)}
-          </>
-        }
+        right={arrows}
       />
     </div>
   )
+
+  const phoneReview = () => {
+    const stepping = tab === 'review' && reviewed
+    const said = splitQuip(quip.line)
+    const best = betterMove && parentFen ? pvToSan(parentFen, [betterMove])[0] : undefined
+    const name = (c: Color) => (c === 'white' ? headers.White : headers.Black) || (c === 'white' ? 'White' : 'Black')
+    const elo = (c: Color) => (c === 'white' ? headers.WhiteElo : headers.BlackElo)
+    const points = (c: Color) => (result === '1/2-1/2' ? '½' : result === (c === 'white' ? '1-0' : '0-1') ? '1' : result === '1-0' || result === '0-1' ? '0' : '')
+    // The one thing to do next. Each has its own key, so the focus doesn't carry on to what takes its place.
+    const main = (label: string, go: () => void, off = false, quiet = false) => (
+      <button key={label} className={`dock-add ${quiet ? 'quiet' : ''}`} onClick={go} disabled={off}>
+        <span>{label}</span>
+        {!quiet && <NavIcon name="next" />}
+      </button>
+    )
+    return (
+      <div className="an rv">
+        <div className="an-top">
+          {phoneBack}
+          <h1 className="rv-title">Game review</h1>
+          <span className="an-end" />
+          {stepping ? (
+            <>
+              <button className="icon-btn rp-round rp-knight" onClick={() => setTab('analysis')} aria-label="Analyse it yourself">
+                <NavItemIcon item={KNIGHT} />
+              </button>
+              {/* No Flip: the board's already from your side. */}
+              {playOutButton}
+            </>
+          ) : (
+            <>
+              {!reviewed && !reviewing && <EngineChip on depth={settings.reviewDepth} onOpen={() => openOptions('engine')} />}
+              {!reviewing && line.length > 1 && (
+                <button className="icon-btn rp-round" onClick={clearGame} aria-label="Clear the game">
+                  <SolidIcon name="close" />
+                </button>
+              )}
+            </>
+          )}
+          <button className="icon-btn rp-round an-nut" onClick={() => openOptions('view')} aria-label="Settings">
+            <Gear />
+          </button>
+        </div>
+        {stepping ? (
+          <>
+            <section className={`pr-coach ${explaining ? 'pr-explain' : 'rv-step'}`}>{explaining ? explainPanel() : stepCoach()}</section>
+            <div className="pr-under">
+              <div className="pr-strip">
+                <MoveStrip tree={tree} currentId={node.id} onSelect={setCurrentId} report={listReport} />
+              </div>
+              <FitGraph>{(height) => <EvalGraph line={line} evals={review.evals} currentIndex={currentIndex} onSelect={setCurrentId} report={report} height={height} />}</FitGraph>
+            </div>
+          </>
+        ) : reviewing ? (
+          <>
+            <section className="pr-coach rv-progress">
+              {talk('Reviewing the game', progressLine)}
+              {reviewSteps()}
+            </section>
+            <div className="pr-under">
+              <FitGraph>{(height) => <EvalGraph line={line} evals={review.evals} currentIndex={currentIndex} onSelect={setCurrentId} report={null} height={height} progress={reviewProgress} />}</FitGraph>
+            </div>
+          </>
+        ) : reviewed ? (
+          <ReportCards
+            talk={talk(said.title, said.rest, quip.mood === 'proud' || quip.mood === 'pleased')}
+            graph={<EvalGraph line={line} evals={review.evals} currentIndex={currentIndex} onSelect={setCurrentId} report={report} height={110} />}
+            summary={scores()}
+            phases={phases.length > 1 && <PhaseAccuracy phases={phases} />}
+          />
+        ) : (
+          <>
+            <section className="pr-coach">{line.length > 1 ? talk('Ready when you are', READY_LINE) : talk('Nothing to review yet', EMPTY_LINE)}</section>
+            <div className="pr-under">
+              {line.length > 1 && (
+                <section className="an-card pr-game" aria-label="The game">
+                  {(['white', 'black'] as const).map((c) => (
+                    <p key={c}>
+                      <i className={c} aria-hidden />
+                      <b>{name(c)}</b>
+                      {elo(c) && <span>({elo(c)})</span>}
+                      <em>{points(c)}</em>
+                    </p>
+                  ))}
+                  <small>
+                    {[`${Math.ceil((line.length - 1) / 2)} ${line.length < 4 ? 'move' : 'moves'}`, infoOpening?.name].filter(Boolean).join(' · ')}
+                  </small>
+                </section>
+              )}
+            </div>
+          </>
+        )}
+        <Dock
+          view={stepping ? 'step' : reviewed ? 'report' : 'start'}
+          move={node.id}
+          labels={{ left: '', right: 'Start review' }}
+          open={{ left: true, right: stepping }}
+          keepLeft
+          onOpen={stepping ? undefined : startStepping}
+          left={
+            stepping ? (
+              <>
+                {currentReview && (
+                  <button
+                    className="icon-btn rp-round dock-why"
+                    aria-pressed={explaining}
+                    aria-label="Explain"
+                    onClick={toggleExplain}
+                  >
+                    <SolidIcon name="hint" />
+                  </button>
+                )}
+                {betterMove && best ? (
+                  <button className="dock-best" onClick={() => playLineFrom(node.parentId!, [betterMove])} aria-label={`Show ${best}`}>
+                    <ClassIcon cls="best" size={20} />
+                    <San san={best} />
+                  </button>
+                ) : (
+                  worthSharing && (
+                    <button className="icon-btn rp-round" onClick={() => setShareOpen(true)} aria-label="Share">
+                      <SolidIcon name="share" />
+                    </button>
+                  )
+                )}
+              </>
+            ) : reviewing ? (
+              main('Cancel', cancelReview, false, true)
+            ) : reviewed ? (
+              main('Start review', startStepping)
+            ) : line.length > 1 ? (
+              main('Review game', runReview, !ready)
+            ) : (
+              main('Load game', () => setLoadOpen(true))
+            )
+          }
+          right={stepping || reviewed ? arrows : null}
+        />
+      </div>
+    )
+  }
 
   const analysisPanel = () => (
     <div className="an">
@@ -1565,43 +1626,19 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
     )
   }
 
-  // The number by the board matches the coach's while stepping, not the live engine's first look.
-  const rowScore = tab === 'review' && currentReview ? currentReview.score : engineOn || reviewEval ? score : null
-
+  const reviewStage = tab === 'review' && reviewed ? 'stage-steps' : reviewed ? 'stage-report no-board' : line.length > 1 ? 'stage-ready' : 'stage-empty'
   return (
     <div
-      className={`analysis-page${pinned ? ' pinned' : ''}${pinned && explaining ? ' explaining' : ''}${reportPage ? ' report' : ''}${phoneAnalysis ? ' phone-analysis' : ''}${phoneAnalysis && adding && !ownBoard(adding) ? ' no-board' : ''}`}
-      style={phoneAnalysis ? ({ '--engine-rows': lines } as React.CSSProperties) : undefined}
+      className={`analysis-page${phone ? ' phone-board' : ''}${phoneAnalysis ? ' phone-analysis' : ''}${phoneAnalysis && adding && !ownBoard(adding) ? ' no-board' : ''}${phoneReviewing ? ` phone-review ${reviewStage}` : ''}`}
+      style={phone ? ({ '--engine-rows': lines } as React.CSSProperties) : undefined}
     >
-      {!phoneAnalysis && (
-        <PageHeader
-          // Desktop has the title and actions in the panel's own header, so the board gets the height.
-          phoneOnly
-          title={blank ? 'Analysis board' : 'Game review'}
-          back={blank ? '/' : '/profile/games'}
-          phoneTitle={hasGame ? `${headers.White || 'White'} vs ${headers.Black || 'Black'}` : blank ? 'Analysis board' : 'Game review'}
-          phoneSub={hasGame ? [blank ? 'Analysis board' : 'Game review', result?.replace('1/2-1/2', '½–½')].filter(Boolean).join(' · ') : undefined}
-        >
-          {line.length > 1 && (
-            <button className="btn ghost small page-header-action" onClick={() => setShareOpen(true)} title="Share game" aria-label="Share game">
-              <svg viewBox="0 0 24 24" aria-hidden>
-                <path d="M12 15V4M7 9l5-5 5 5M5 14v6h14v-6" />
-              </svg>
-              <span className="page-header-label">Share</span>
-            </button>
-          )}
-          {phone && <BoardMenu placement="down" onPlayOut={canPlayOut(node.fen) ? () => playItOut(node.fen, orientation) : undefined} onFlip={flip} onNewBoard={newBoard} onLoadGame={() => setLoadOpen(true)} onSettings={() => setOptionsOpen(true)} />}
-        </PageHeader>
-      )}
-
       <main
         className={`layout ${boardSize ? 'sized' : ''}`}
         style={boardSize ? ({ '--board-user': `${boardSize}px` } as React.CSSProperties) : undefined}
       >
         {!ownBoard(adding) && <section className="board-column">
-          {pinned && <MoveStrip tree={tree} currentId={node.id} onSelect={setCurrentId} report={listReport} />}
           {phoneAnalysis && <div className="pa-lines">{engineLines}</div>}
-          {!phoneAnalysis && player(orientation === 'white' ? 'black' : 'white', pinned && rowScore ? <span className="player-eval">{chipText(rowScore)}</span> : undefined)}
+          {!phone && player(orientation === 'white' ? 'black' : 'white')}
           {phone && <EvalBar horizontal score={score} orientation={orientation} active={engineOn || Boolean(reviewEval)} theme={settings.boardTheme} />}
           <div className="board-row">
             <span
@@ -1628,7 +1665,7 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
               legendary={steppedForward}
             />
           </div>
-          {!phoneAnalysis && player(orientation)}
+          {!phone && player(orientation)}
         </section>}
 
         {adding ? (
@@ -1653,53 +1690,8 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
           />
         ) : (
           <aside className="panel">
-            {banner && !phoneAnalysis && <ShareBanner kind={banner} onLoadGame={() => setLoadOpen(true)} onClose={() => setBanner(null)} />}
-            {phoneAnalysis ? phonePanel() : !phone ? tab === 'analysis' ? analysisPanel() : reviewPanel() : <div className="panel-card">
-              {(backTo || canAnalyse) && (
-                <header className="panel-header">
-                  <ViewNav back={backTo ? capitalise(backTo) : undefined} onBack={goBack} onAnalyse={canAnalyse ? () => setTab('analysis') : undefined} />
-                </header>
-              )}
-
-              <div className={`panel-body ${tab}`}>
-                {tab === 'summary' ? (
-                  <>
-                    {summaryBody}
-                    <nav className="site-links phone-only" aria-label="Site">
-                      <a href="/about">About</a>
-                      <span aria-hidden>·</span>
-                      <a href="/privacy">Privacy</a>
-                    </nav>
-                  </>
-                ) : (
-                  reviewBody
-                )}
-              </div>
-
-              {canNavigateMoves && <nav className="panel-nav" aria-label="Move navigation">
-                <button className="ctrl" onClick={goStart} disabled={!node.parentId} aria-label="First move" title="First move (↑)">
-                  <NavIcon name="first" />
-                </button>
-                <button className="ctrl" onClick={goPrev} disabled={!node.parentId} aria-label="Previous move" title="Previous move (←)">
-                  <NavIcon name="prev" />
-                </button>
-                <button
-                  className={`ctrl ${playing ? 'active' : ''}`}
-                  onClick={() => setPlaying((p) => !p)}
-                  disabled={!playing && !node.children.length}
-                  aria-label={playing ? 'Pause' : 'Play'}
-                  title="Play through (Space)"
-                >
-                  <NavIcon name={playing ? 'pause' : 'play'} />
-                </button>
-                <button className="ctrl next" onClick={goNext} disabled={!node.children.length} aria-label="Next move" title="Next move (→)">
-                  <NavIcon name="next" />
-                </button>
-                <button className="ctrl" onClick={goEnd} disabled={!node.children.length} aria-label="Last move" title="Last move (↓)">
-                  <NavIcon name="last" />
-                </button>
-              </nav>}
-            </div>}
+            {banner && <ShareBanner kind={banner} onLoadGame={() => setLoadOpen(true)} onClose={() => setBanner(null)} />}
+            {phoneAnalysis ? phonePanel() : phoneReviewing ? phoneReview() : tab === 'analysis' ? analysisPanel() : reviewPanel()}
           </aside>
         )}
       </main>
@@ -1756,6 +1748,8 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
           onChange={updateSettings}
           onClose={() => setOptionsOpen(false)}
           board={phoneAnalysis}
+          part={phone ? optionsPart : undefined}
+          live={phone ? { on: engineOn, onToggle: () => setEngineOn((on) => !on) } : undefined}
           // Analysing, it opens on Stockfish's settings; reviewing, on how things look.
           initialTab={tab === 'analysis' ? 'engine' : 'display'}
           // Desktop's Analysis has its own buttons for these, and phones the board's menu.
@@ -1801,29 +1795,25 @@ const WRONG: readonly MoveClass[] = ['inaccuracy', 'mistake', 'blunder', 'miss']
 const EXPLAIN_PLIES = 6
 const NO_EVALS: Record<string, PositionEval> = {}
 
-/** The review's way through: back to where you came from on the left, and the board to analyse
- *  yourself on the right. */
-const capitalise = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
+/** Less height than this says too little: the graph isn't drawn. */
+const MIN_GRAPH = 44
 
-function ViewNav({ back, onBack, onAnalyse }: { back?: string; onBack: () => void; onAnalyse?: () => void }) {
+/** A graph as tall as the room there is for it on a phone. */
+function FitGraph({ children }: { children: (height: number) => React.ReactNode }) {
+  const box = useRef<HTMLDivElement>(null)
+  const [height, setHeight] = useState(0)
+  useLayoutEffect(() => {
+    const el = box.current
+    if (!el) return
+    const read = () => setHeight(el.clientHeight)
+    read()
+    const watch = new ResizeObserver(read)
+    watch.observe(el)
+    return () => watch.disconnect()
+  }, [])
   return (
-    <div className="view-nav">
-      {back ? (
-        <button className="btn ghost small view-back" onClick={onBack}>
-          <NavIcon name="prev" />
-          {back}
-        </button>
-      ) : (
-        <span />
-      )}
-      {onAnalyse && (
-        <button className="btn ghost small view-analyse" onClick={onAnalyse}>
-          <svg className="line-icon" viewBox="0 0 24 24" aria-hidden>
-            {TAB_ICONS.analysis}
-          </svg>
-          Analyse
-        </button>
-      )}
+    <div ref={box} className="pr-graph">
+      {height >= MIN_GRAPH && children(height)}
     </div>
   )
 }
