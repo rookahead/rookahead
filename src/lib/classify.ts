@@ -546,6 +546,14 @@ export function gameAccuracy(line: MoveNode[], evals: Record<string, ReviewedPos
     if (!e) return { white: null, black: null }
     wins.push(winPercent(e.score))
   }
+  return accuracyOf(wins, turnOf(line[0].fen))
+}
+
+/**
+ * Each side's accuracy from White's win% in every position, in order. With `counted`, only of those moves (0 is the
+ * first), weighed as in the whole game: so a part of it (its opening, say) fits with its total.
+ */
+export function accuracyOf(wins: number[], firstMover: Color, counted: (move: number) => boolean = () => true): Record<Color, number | null> {
   if (wins.length < 2) return { white: null, black: null }
 
   const windowSize = Math.max(2, Math.min(8, Math.floor(wins.length / 10)))
@@ -555,8 +563,8 @@ export function gameAccuracy(line: MoveNode[], evals: Record<string, ReviewedPos
   const weights = windows.map((w) => Math.max(0.5, Math.min(12, stdDev(w))))
 
   const per: Record<Color, { acc: number; weight: number }[]> = { white: [], black: [] }
-  const firstMover = turnOf(line[0].fen)
   for (let i = 0; i + 1 < wins.length; i++) {
+    if (!counted(i)) continue
     const color: Color = (i % 2 === 0) === (firstMover === 'white') ? 'white' : 'black'
     const before = color === 'white' ? wins[i] : 100 - wins[i]
     const after = color === 'white' ? wins[i + 1] : 100 - wins[i + 1]

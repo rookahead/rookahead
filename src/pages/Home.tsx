@@ -32,7 +32,7 @@ import { ratedSpeeds, ratingLine } from '../lib/gameRecord'
 import { loadOnlineSetup } from '../lib/onlineSetup'
 import { speedOf } from '../lib/speed'
 import { gameStats, type MyGame } from '../lib/myGames'
-import { phaseMoves, WEAKEST_MIN_REVIEWED, weakestPhase, type Phase } from '../lib/phases'
+import { gamePhases, WEAKEST_MIN_REVIEWED, weakestPhase, type Phase } from '../lib/phases'
 import { localDayNumber } from '../lib/puzzles'
 import { setReviewBadge } from '../lib/reviewBadge'
 import { dayStreak, loadProgress, visitStreak } from '../lib/puzzleStore'
@@ -140,7 +140,7 @@ export function HomePage({ active, settings, updateSettings, onOpenAnalysis }: P
         const game = await decodeSaved(p.review.token)
         if (!live) return
         if (!game) continue
-        phaseMoves(game, p.game.color)
+        gamePhases(game, p.game.color)
         read.push({ game, color: p.game.color })
         await new Promise((next) => setTimeout(next))
         if (!live) return

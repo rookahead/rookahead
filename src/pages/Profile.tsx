@@ -19,7 +19,7 @@ import { byOpening } from '../lib/gameRecord'
 import { gameDays } from '../lib/homeGames'
 import { SOURCE_LABEL, type GameSource, type MyGame } from '../lib/myGames'
 import { LOAD_GAME_EVENT } from '../lib/nav'
-import { PHASES, phaseAccuracy, phaseMoves, type Phase } from '../lib/phases'
+import { gamePhases, PHASES, phaseAccuracy, type Phase } from '../lib/phases'
 import { unseenCount, useFriends } from '../lib/friends'
 import { SITE } from '../lib/pageMeta'
 import { perfsFor, perfStats, type Perf, type RatingPoint, type Results } from '../lib/profile'
@@ -750,7 +750,7 @@ function usePhases(points: { game: MyGame; review: CachedReview }[]): Record<Pha
         const game = await decodeSaved(p.review.token)
         if (!live) return
         if (!game) continue
-        phaseMoves(game, p.game.color)
+        gamePhases(game, p.game.color)
         games.push({ game, color: p.game.color })
         await new Promise((next) => setTimeout(next))
         if (!live) return
