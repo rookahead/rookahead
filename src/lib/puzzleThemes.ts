@@ -107,20 +107,19 @@ export const THEME_GROUPS: ThemeGroup[] = [
 /** Every theme the page lists, for checking an address. */
 export const THEME_KEYS = new Set(THEME_GROUPS.flatMap((g) => g.themes.map(([key]) => key)))
 
-/** Every theme in the page's order: a Sprint's "next type" goes down it. */
+/** Every theme in the page's order: a Sprint's chosen types are kept in it, and "next type" goes down them. */
 export const THEME_ORDER = THEME_GROUPS.flatMap((g) => g.themes.map(([key]) => key))
 
 /** What a Sprint does with the types you pick: one run mixes them, or each run takes one, the next or any. */
 export type SprintEach = 'mix' | 'next' | 'random'
 
 /**
- * The types one Sprint run plays: the chosen ones mixed (none means every kind), or one of them (of every kind, when
- * none is chosen): the one after `last`, or any but `last`.
+ * The types one Sprint run plays: the chosen ones mixed, or one of them (the one after `last`, or any but `last`).
+ * None chosen is every kind, all in the one run: there's no type to take from it.
  */
 export function sprintRunTypes(chosen: string[], each: SprintEach, last: string | null, rand: () => number = Math.random): string[] {
-  if (each === 'mix') return chosen
-  const pool = chosen.length ? chosen : THEME_ORDER
-  if (each === 'next') return [pool[(pool.indexOf(last ?? '') + 1) % pool.length]]
-  const others = pool.length > 1 ? pool.filter((t) => t !== last) : pool
+  if (each === 'mix' || !chosen.length) return chosen
+  if (each === 'next') return [chosen[(chosen.indexOf(last ?? '') + 1) % chosen.length]]
+  const others = chosen.length > 1 ? chosen.filter((t) => t !== last) : chosen
   return [others[Math.floor(rand() * others.length)]]
 }

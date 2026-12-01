@@ -260,9 +260,10 @@ export function SprintView({ progress, update, settings, headerSlot, onOpenAnaly
   // Puzzle types, Each run and Coach hint, in the settings button's menu.
   const menu = (
     <>
-      {/* The kinds of puzzle (every kind when none is ticked), and whether a run mixes them or takes one at a time. */}
+      {/* The kinds of puzzle (every kind when none is ticked), and whether a run mixes them or takes one at a time
+          (only with several picked: there's nothing to choose otherwise). */}
       <TypesPicker types={types} onChange={pickTypes} />
-      <EachPicker each={each} onChange={pickEach} />
+      {types.length > 1 && <EachPicker each={each} onChange={pickEach} />}
       <CoachHintSwitch progress={progress} update={update} />
     </>
   )

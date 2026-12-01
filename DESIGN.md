@@ -441,7 +441,7 @@ get harder. Three mistakes end the run.", Start sprint is the main-blue pill at 
 three modes, each a card of its own (52px, radius 10px): the minutes big in the display font's italic with "min"
 beside it (Survival in words), and "Best 10" in italic at the right (plain "No score" without one). The picked one is
 ringed and tinted in the words' blue (light main blue in dark, the main blue in light); no round pick. Puzzle
-types, Each run and Coach hint are in the settings button's menu. During a run: End run where Hint sits, no settings button, and the
+types, Each run (only with two or more types picked; All types is always every kind in one run) and Coach hint are in the settings button's menu. During a run: End run where Hint sits, no settings button, and the
 card shows puzzles solved with the clock big at its right (none in Survival), Daily's hearts (three; a miss costs one,
 "Last heart" at the end), the time as a bar in the main blue (red under 20 seconds), and the puzzle's number and rating
 with your best. Under the board each puzzle of the run is a pill with its rating, white on the main blue for a solve and
