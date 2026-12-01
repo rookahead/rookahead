@@ -4771,18 +4771,11 @@ svg {
   flex: none;
 }
 
-.rv-phases-title {
-  margin: 0;
-  padding: 14px 18px 10px;
-  font: 650 14px/18px var(--font-ui);
-  letter-spacing: 0;
-}
-
 .rv-phase-rows {
   --faceoff-cols: minmax(0, 1fr) 124px minmax(0, 1fr);
   display: grid;
   gap: 6px;
-  padding: 0 18px 14px;
+  padding: 14px 18px;
 }
 
 .rv .rv-phase-rows .faceoff-score {

@@ -11,19 +11,16 @@ export function PhaseAccuracy({ phases }: { phases: { phase: Phase; accuracy: Re
     </span>
   )
   return (
-    <>
-      <h2 className="rv-phases-title">Accuracy by phase</h2>
-      <div className="rv-phase-rows" role="table" aria-label="Accuracy by phase, White then Black">
-        {phases.map(({ phase, accuracy }) => (
-          <div key={phase} className="faceoff-row" role="row">
-            {cell('white', accuracy.white)}
-            <span role="rowheader" className="faceoff-caption">
-              {LABEL[phase]}
-            </span>
-            {cell('black', accuracy.black)}
-          </div>
-        ))}
-      </div>
-    </>
+    <div className="rv-phase-rows" role="table" aria-label="Accuracy by phase, White then Black">
+      {phases.map(({ phase, accuracy }) => (
+        <div key={phase} className="faceoff-row" role="row">
+          {cell('white', accuracy.white)}
+          <span role="rowheader" className="faceoff-caption">
+            {LABEL[phase]}
+          </span>
+          {cell('black', accuracy.black)}
+        </div>
+      ))}
+    </div>
   )
 }
