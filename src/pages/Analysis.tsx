@@ -543,6 +543,9 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
 
   // Explain's "Show the line": the line goes on the board and plays itself, a move at a time.
   const [showing, setShowing] = useState<string[] | null>(null)
+  // A line put on the board while reviewing (Explain's, or the better move), and what to go back to: the move it was
+  // about, with Explain open again if that's where it came from.
+  const [shownLine, setShownLine] = useState<{ ids: string[]; from: string; explained: boolean } | null>(null)
   const showLineFrom = useCallback(
     (fromId: string, pv: string[]) => {
       let current = { tree, nodeId: fromId }
@@ -557,9 +560,15 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
       setGame((g) => ({ ...g, tree: current.tree }))
       setCurrentId(ids[0])
       setShowing(ids)
+      setShownLine({ ids, from: node.id, explained: true })
     },
-    [tree],
+    [tree, node.id],
   )
+  // Over once the board is back in the game. (Its line can be the game's own moves, so those still count as it.)
+  const offLine = Boolean(shownLine) && !inVariation && !shownLine!.ids.includes(node.id)
+  useEffect(() => {
+    if (offLine) setShownLine(null)
+  }, [offLine])
   useEffect(() => {
     if (!showing) return
     const i = showing.indexOf(node.id)
@@ -901,8 +910,43 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
     setExplainId(explaining ? null : node.id)
     if (!explaining) logUse('explain')
   }
+  // Something other than the game is on the board: Explain's moves, its line, or moves tried out.
+  const playedOut = explaining && explainPlay !== null
+  const offGame = tab === 'review' && reviewed && (playedOut || inVariation || (shownLine !== null && !offLine))
+  const backToGame = () => {
+    setExplainPlay(null)
+    // No row picked: each can have a position of its own.
+    setExplainRow(-1)
+    if (playedOut) return
+    // Shown from a line itself, it's the game that line left.
+    const from = shownLine && isMainline(tree, shownLine.from) ? shownLine.from : path.findLast((n) => isMainline(tree, n.id))?.id
+    if (!from) return
+    setShowing(null)
+    setPlaying(false)
+    setShownLine(null)
+    goto(from)
+    if (shownLine?.explained) setExplainId(from)
+  }
+  const backToGameButton = (className: string) => (
+    <button className={className} onClick={backToGame} aria-label="Back to game">
+      <svg className="line-icon" viewBox="0 0 24 24" aria-hidden>
+        <path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3" />
+      </svg>
+      <span>
+        Back<span className="dock-back-more"> to game</span>
+      </span>
+    </button>
+  )
   /** What was better than the move just played, if anything was; a move worth showing off is shared instead. */
   const betterMove = currentReview?.bestMove && node.parentId && !['best', 'book', 'brilliant', 'great', 'forced'].includes(currentReview.cls) ? currentReview.bestMove : undefined
+  const showBetter = () => {
+    if (!betterMove || !node.parentId) return
+    const next = addMove(tree, node.parentId, uciToMove(betterMove))
+    if (!next) return
+    setGame((g) => ({ ...g, tree: next.tree }))
+    setCurrentId(next.nodeId)
+    setShownLine({ ids: [next.nodeId], from: node.id, explained: false })
+  }
   const worthSharing = currentReview?.cls === 'brilliant' || currentReview?.cls === 'great'
   const stepCoach = () => {
     // On phones, what there is to do is in the dock, under the thumb. On desktop Next is at the right end of the coach's
@@ -936,6 +980,7 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
           score={score}
           stepping
         >
+          {!phone && offGame && <span className="coach-more">{backToGameButton('btn ghost coach-middle')}</span>}
           {next}
         </CoachCard>
       )
@@ -955,14 +1000,17 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
           </svg>
           Explain
         </button>
-        {worthSharing ? (
+        {/* A move of your own keeps its better move: the list beside it goes back too. */}
+        {offGame && (playedOut || shownLine || !betterMove) ? (
+          backToGameButton('btn ghost coach-middle')
+        ) : worthSharing ? (
           <button className="btn ghost coach-middle" onClick={() => setShareOpen(true)}>
             <SolidIcon name="share" />
             Share
           </button>
         ) : (
           betterMove && (
-            <button className="btn ghost coach-middle" onClick={() => playLineFrom(parent.id, [betterMove])}>
+            <button className="btn ghost coach-middle" onClick={showBetter}>
               Show {bestSan ?? 'best'}
             </button>
           )
@@ -1443,8 +1491,10 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
                     <SolidIcon name="hint" />
                   </button>
                 )}
-                {betterMove && best ? (
-                  <button className="dock-best" onClick={() => playLineFrom(node.parentId!, [betterMove])} aria-label={`Show ${best}`}>
+                {offGame ? (
+                  backToGameButton('dock-back')
+                ) : betterMove && best ? (
+                  <button className="dock-best" onClick={showBetter} aria-label={`Show ${best}`}>
                     <ClassIcon cls="best" size={20} />
                     <San san={best} />
                   </button>

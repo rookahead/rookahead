@@ -534,7 +534,9 @@ edge. A shared review's note has a row of its own under the header.
 **Dock** (phones, Dock.tsx): two groups of buttons over the foot of the page, the same on both. On the right, in the puzzle
 pages' pill, back in a circle of its own (--dock-ring, plainly off the pill in both themes) and Next, in the main blue.
 Adding a game's foot has the same pill and sizes. On the left, while stepping: Explain and the better move (its badge and the
-move), or Share for a Clutch or Legendary move, ringed; or the one thing to do next as a wide main-blue button (Load game, Review
+move), or Share for a Clutch or Legendary move, ringed. Off the game (Explain's moves or line, the better move, moves of your
+own) Back to game, ringed in --link, has the better move's place ("Back" under 440px, only its arrow under 350px). Otherwise the
+left has the one thing to do next, as a wide main-blue button (Load game, Review
 game, Start review, Games' Add game; Cancel is outlined). The right one shuts to a circle, two plain arrows slid together
 (0.34s): until there are moves, on the report (a tap on it starts the review), and on Analysis, where it floats on the card's
 corner, while the list is scrolled down. A tap anywhere on a shut one opens it; scrolling back up, or a new move, opens it as
@@ -556,7 +558,8 @@ chevrons, up and down, the way it grows) opens the scores and verdicts over all 
 uncovered from where it was to the whole column and each row slides to its place (0.38s), lined up by its middle, where its text is; the button or Escape closes it
 back where it was scrolled to, the same way. Stepping: Back and the title, then Analyse (the
 knight), Play it out, Flip and the nut; a card with Cassie, the verdict and room for four lines of her words, then
-Explain and the better move (or Share) as pills, with Next in the main blue always at the right end; the moves over the
+Explain and the better move (or Share, or Back to game while Explain's moves, its line or the better move are on the board;
+it goes back to the move, with Explain open again if it came from there) as pills, with Next in the main blue always at the right end; the moves over the
 graph (84px), or Explain in their place; Share and the five move buttons level with the player below the board. Its Settings have Load game and
 New board over the tabs.
 
