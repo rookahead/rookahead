@@ -10,6 +10,7 @@ import { useBoardPrefs } from '../lib/boardPrefs'
 import { ANIMATION_MS, LAST_MOVE_COLORS, withStrength, type BoardTheme, type LastMoveColor, type Palette } from '../lib/settings'
 import { CLASS_INFO, type MoveClass } from '../lib/classify'
 import type { EndKind, EndMark } from '../lib/gameEnd'
+import { freshBounds } from '../lib/freshBounds'
 import { mateSquares } from '../lib/mateSquares'
 import { BOARD_SETTLE, boardResizing } from '../lib/pixelGrid'
 import { playSound } from '../lib/sound'
@@ -378,8 +379,10 @@ export function Board({ fen, orientation, lastMove, shapes, theme, coordinates, 
         brushes: brushes(initial.current.arrow),
       },
     })
-    // Chessground watches its own size and repositions the pieces in place.
+    // Chessground watches its own size and repositions the pieces in place, but not where it is.
+    const unwatch = freshBounds(el.current, api.current)
     return () => {
+      unwatch()
       api.current?.destroy()
       api.current = null
     }

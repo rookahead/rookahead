@@ -15,6 +15,7 @@ import { useBoardPrefs } from '../../lib/boardPrefs'
 import type { Color } from '../../lib/evaluation'
 import { searchOpenings, type OpeningBook } from '../../lib/openings'
 import { canPlayOut, playItOut } from '../../lib/practice'
+import { freshBounds } from '../../lib/freshBounds'
 import type { Settings } from '../../lib/settings'
 import { canCastle, CASTLES, EMPTY, enPassants, problem, readSetup, setupFen, START, type Setup } from '../../lib/setup'
 import { useRoomKeys } from '../bootcamp/parts'
@@ -93,7 +94,9 @@ export function useSetUp({ settings, value, onChange, orientation, book, onOpeni
         },
       },
     })
+    const unwatch = freshBounds(el.current, api.current)
     return () => {
+      unwatch()
       api.current?.destroy()
       api.current = null
     }
@@ -135,6 +138,8 @@ export function useSetUp({ settings, value, onChange, orientation, book, onOpeni
   // A spare piece: clicked, it's the one a click on the board puts down; dragged, it goes where it's dropped.
   const grab = (piece: Piece) => (e: PointerEvent) => {
     setTool(piece)
+    // It's dropped by where the board is now (freshBounds).
+    api.current?.state.dom.bounds.clear()
     if (api.current && e.button === 0) dragNewPiece(api.current.state, { ...piece }, e.nativeEvent as unknown as MouseEvent, true)
   }
   const same = (p: Piece) => typeof tool === 'object' && tool.role === p.role && tool.color === p.color
