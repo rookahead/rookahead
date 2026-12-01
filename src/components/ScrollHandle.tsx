@@ -10,9 +10,9 @@ const MIN_H = 32
 /**
  * A thin handle beside a column that scrolls by itself: it shows only while the column moves (or while you hold or
  * point at it), then fades. Drag it to scroll. It draws nothing when the column fits. `inside` a card (which it's
- * placed in, see ScrollArea), it stays there, so it's clear there's more.
+ * placed in, see ScrollArea), it stays there, so it's clear there's more; `whole` cards scroll, from their top corners.
  */
-export function ScrollHandle({ target, inside = false }: { target: RefObject<HTMLElement | null>; inside?: boolean }) {
+export function ScrollHandle({ target, inside = false, whole = false }: { target: RefObject<HTMLElement | null>; inside?: boolean; whole?: boolean }) {
   const thumb = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const el = target.current
@@ -22,8 +22,9 @@ export function ScrollHandle({ target, inside = false }: { target: RefObject<HTM
     let held = false
     let startY = 0
     let startTop = 0
-    // Inside a card it stops short of the rounded corner.
-    const trackOf = (height: number) => height - (inside ? 8 : 0)
+    // Inside a card it stops short of the rounded corners.
+    const lead = whole ? 8 : 0
+    const trackOf = (height: number) => height - (inside ? 8 : 0) - lead
     const place = () => {
       const box = el.getBoundingClientRect()
       const room = el.scrollHeight - el.clientHeight
@@ -31,7 +32,7 @@ export function ScrollHandle({ target, inside = false }: { target: RefObject<HTM
       const track = trackOf(box.height)
       const h = Math.max(MIN_H, (el.clientHeight / el.scrollHeight) * track)
       if (!inside) t.style.left = `${box.right + GAP}px`
-      t.style.top = `${(inside ? el.offsetTop : box.top) + (el.scrollTop / room) * (track - h)}px`
+      t.style.top = `${(inside ? el.offsetTop : box.top) + lead + (el.scrollTop / room) * (track - h)}px`
       t.style.height = `${h}px`
       return true
     }
@@ -87,6 +88,6 @@ export function ScrollHandle({ target, inside = false }: { target: RefObject<HTM
       t.removeEventListener('pointerenter', enter)
       t.removeEventListener('pointerleave', show)
     }
-  }, [target, inside])
+  }, [target, inside, whole])
   return <div ref={thumb} className={`scroll-handle ${inside ? 'inside' : ''}`} aria-hidden />
 }

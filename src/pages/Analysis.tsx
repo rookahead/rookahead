@@ -29,6 +29,7 @@ import { MoveStrip } from '../components/MoveStrip'
 import { PlayerBar } from '../components/PlayerBar'
 import { clocksAt, formatClockFace, timeSpent } from '../lib/clocks'
 import { canPlayOut, playItOut } from '../lib/practice'
+import { PhaseAccuracy } from '../components/PhaseAccuracy'
 import { ReviewSummary } from '../components/ReviewSummary'
 import { San } from '../components/San'
 import { ShareBanner } from '../components/ShareBanner'
@@ -68,6 +69,7 @@ import { useImmersive } from '../lib/immersive'
 import { sendVerdictReport } from '../lib/reports'
 import { navigate } from '../lib/router'
 import { PUZZLE_EVENT } from '../lib/puzzleAnalysis'
+import { accuracyByPhase } from '../lib/phases'
 import { readSession, writeSession, type Session } from '../lib/session'
 import type { Settings } from '../lib/settings'
 import { clampPly, decodeShare, encodeShare, fromSharedGame, parseShareHash, toSharedGame, type ShareError } from '../lib/share'
@@ -1124,6 +1126,7 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
       />
     </div>
   )
+  const phases = useMemo(() => (phone || !report ? [] : accuracyByPhase(line, review.evals)), [phone, report, line, review.evals])
   // The coach's word on the game, with the player's legendary move.
   const legendary = reviewed && report && Object.values(report.moves).find((m) => m.cls === 'brilliant' && (!you || m.color === you))
   const quip = gameQuip(headers.Result, headers.Termination, you, legendary ? tree.nodes[legendary.nodeId]?.san : undefined)
@@ -1475,6 +1478,8 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
             talk={talk(said.title, said.rest, quip.mood === 'proud' || quip.mood === 'pleased')}
             graph={<EvalGraph line={line} evals={review.evals} currentIndex={currentIndex} onSelect={setCurrentId} report={report} height={124} />}
             summary={scores()}
+            // All one phase, it's the game's accuracy again.
+            phases={phases.length > 1 && <PhaseAccuracy phases={phases} />}
           />
         ) : (
           <div className="an-cards">

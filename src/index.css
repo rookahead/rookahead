@@ -4705,22 +4705,96 @@ svg {
   padding-top: 8px;
 }
 
-/* The report: her words stay at the top and the graph under it, and the scores scroll between them. */
+/* The report and the phases' card under it scroll together; the graph stays. */
 .rv-cards {
   position: relative;
 }
 
-.rv-report {
-  flex: 1;
-}
-
-.rv-sheet {
-  position: relative;
+/* Not positioned, and nothing in it is while it's closed: the open sheet is placed in the whole column, not cut by it. */
+.rv-scroll {
   flex: 1;
   min-height: 0;
   display: flex;
   flex-direction: column;
+  gap: 12px;
+  border-radius: 16px;
+  overflow-y: auto;
+  scrollbar-width: none;
+  outline: none;
+}
+
+.rv-scroll:focus-visible {
+  box-shadow: 0 0 0 2px var(--link);
+}
+
+.rv-scroll.held {
+  overflow: hidden;
+}
+
+/* As tall as what's in it, and the window's room when there's more. */
+.rv-report {
+  flex: 1 0 auto;
+  overflow: visible;
+}
+
+.rv-sheet {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  border-radius: 0 0 16px 16px;
   background: var(--card);
+}
+
+.rv .scroll-area.still {
+  flex: 1 0 auto;
+  overflow: visible;
+}
+
+/* Its foot fades while it goes on under the graph. */
+.rv-sheet:not(.full)::after {
+  content: '';
+  position: sticky;
+  bottom: 0;
+  flex: none;
+  height: 36px;
+  margin-top: -36px;
+  background: linear-gradient(transparent, var(--card));
+  opacity: 0;
+  pointer-events: none;
+}
+
+.rv-scroll.cut > .rv-report > .rv-sheet:not([data-moving])::after {
+  opacity: 1;
+}
+
+.rv-phases {
+  flex: none;
+}
+
+.rv-phases-title {
+  margin: 0;
+  padding: 14px 18px 10px;
+  font: 650 14px/18px var(--font-ui);
+  letter-spacing: 0;
+}
+
+.rv-phase-rows {
+  --faceoff-cols: minmax(0, 1fr) 124px minmax(0, 1fr);
+  display: grid;
+  gap: 6px;
+  padding: 0 18px 14px;
+}
+
+.rv .rv-phase-rows .faceoff-score {
+  height: 34px;
+  border-radius: 10px;
+  font-size: 18px;
+  letter-spacing: -0.02em;
+}
+
+.rv-phase-rows .faceoff-caption {
+  color: var(--text);
+  font-weight: 600;
 }
 
 /* Opened (ReportCards.tsx): over her words and the graph, every verdict in view. */
@@ -4754,15 +4828,25 @@ svg {
   max-height: none;
 }
 
-/* In the corner, clear of the scroll handle and of Black's numbers. */
+/* In the corner of what's in view, clear of the scroll handle and of Black's numbers; it takes no room. */
 .rv-expand {
+  position: sticky;
+  z-index: 1;
+  bottom: 8px;
+  flex: none;
+  align-self: flex-end;
+  width: 30px;
+  height: 30px;
+  margin: -38px 16px 8px 0;
+  border-radius: 50%;
+  color: var(--muted);
+}
+
+.rv-sheet.full .rv-expand {
   position: absolute;
   right: 16px;
   bottom: 8px;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  color: var(--muted);
+  margin: 0;
 }
 
 .rv-expand svg {

@@ -507,13 +507,14 @@ same card under the board, then the moves.
 that clears the game (Load game is the pill again; not while it reviews), with the one thing
 to do level with the board's top at the right, the puzzle pages' main-blue pill with its glow (Review game, Start review
 or Load game; Cancel is outlined). Cassie's head floats, glowing, beside her words: a bold first line and the rest under
-it. While it reviews she says about how long is left. The report is one card: her words stay at its top, and under them
-each side's name, accuracy (66px tiles), its medals in a slim strip (24px) and the ten verdicts (34px rows, taller on
-a tall window), every number under its player. They scroll, with a fade at the foot and a handle that stays in the
-card's right margin; the graph is a card of its own under it (124px). In the scores' bottom right corner, a quiet button (two
-chevrons, up and down, the way it grows) opens the scores and verdicts over her words and the graph, all ten rows in view for a screenshot: the sheet is
+it. While it reviews she says about how long is left. The report is a card: her words, then each side's name, accuracy
+(66px tiles), its medals in a slim strip (24px) and the ten verdicts (34px rows, taller on a tall window), every number
+under its player. Under it, once a game reaches two phases, a card has each side's accuracy in the opening, middlegame and
+endgame, in the same tiles at 34px. The two scroll together, with a fade where the report goes on and a handle in the right
+margin; the graph (124px) stays under them. In the bottom right corner of what's in view of the scores, a quiet button (two
+chevrons, up and down, the way it grows) opens the scores and verdicts over all of it, all ten rows in view for a screenshot (not the phases): the sheet is
 uncovered from where it was to the whole column and each row slides to its place (0.38s), lined up by its middle, where its text is; the button or Escape closes it
-the same way. Stepping: Back and the title, then Analyse (the
+back where it was scrolled to, the same way. Stepping: Back and the title, then Analyse (the
 knight), Play it out, Flip and the nut; a card with Cassie, the verdict and room for four lines of her words, then
 Explain and the better move (or Share) as pills, with Next in the main blue always at the right end; the moves over the
 graph (84px), or Explain in their place; Share and the five move buttons level with the player below the board. Its Settings have Load game and
