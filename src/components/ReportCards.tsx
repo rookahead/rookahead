@@ -7,10 +7,14 @@ const EASE = 'cubic-bezier(0.3, 0.8, 0.2, 1)'
 const ROWS = '.faceoff-row, .rv-expand'
 const ROUND = 16
 
-/** Where the report and its rows are, in window pixels. */
+/**
+ * Where the report and its rows are, in window pixels: the rows by their middles. Open and closed they're different
+ * heights with their text in the middle, so lined up by their tops the text jumped at the closed end.
+ */
 function measure(sheet: HTMLElement) {
   const rows = [...sheet.querySelectorAll<HTMLElement>(ROWS)]
-  return { box: sheet.getBoundingClientRect(), rows, tops: rows.map((r) => r.getBoundingClientRect().top) }
+  const middle = (r: DOMRect) => r.top + r.height / 2
+  return { box: sheet.getBoundingClientRect(), rows, middles: rows.map((r) => middle(r.getBoundingClientRect())) }
 }
 type Place = ReturnType<typeof measure>
 
@@ -44,7 +48,7 @@ export function ReportCards({ talk, graph, summary }: { talk: ReactNode; graph: 
       target.animate(opening ? [closed, open] : [open, closed], { duration: MS, easing: EASE, fill: opening ? 'none' : 'forwards' })
     moving.current = [
       play(el, { clipPath: cut }, { clipPath: whole }),
-      ...big.rows.map((row, i) => play(row, { transform: `translateY(${small.tops[i] - big.tops[i]}px)` }, { transform: 'none' })),
+      ...big.rows.map((row, i) => play(row, { transform: `translateY(${small.middles[i] - big.middles[i]}px)` }, { transform: 'none' })),
     ]
     return moving.current[0].finished
   }, [])

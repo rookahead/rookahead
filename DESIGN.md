@@ -503,7 +503,8 @@ and she answers (a side line under the stopped move); Back to the game or Take b
 stop, a slip, Clutch or Legendary, and nothing for the rest. No Takeback button: she offers one when it matters. Phones have the
 same card under the board, then the moves.
 
-**Game review** (desktop): Analysis's frame. Until you step through it there's only the settings nut, with the one thing
+**Game review** (desktop): Analysis's frame. Until you step through it there's only the settings nut, and an X beside it
+that clears the game (Load game is the pill again; not while it reviews), with the one thing
 to do level with the board's top at the right, the puzzle pages' main-blue pill with its glow (Review game, Start review
 or Load game; Cancel is outlined). Cassie's head floats, glowing, beside her words: a bold first line and the rest under
 it. While it reviews she says about how long is left. The report is one card: her words stay at its top, and under them
@@ -511,7 +512,7 @@ each side's name, accuracy (66px tiles), its medals in a slim strip (24px) and t
 a tall window), every number under its player. They scroll, with a fade at the foot and a handle that stays in the
 card's right margin; the graph is a card of its own under it (124px). In the scores' bottom right corner, a quiet button (two
 chevrons, up and down, the way it grows) opens the scores and verdicts over her words and the graph, all ten rows in view for a screenshot: the sheet is
-uncovered from where it was to the whole column and each row slides to its place (0.38s); the button or Escape closes it
+uncovered from where it was to the whole column and each row slides to its place (0.38s), lined up by its middle, where its text is; the button or Escape closes it
 the same way. Stepping: Back and the title, then Analyse (the
 knight), Play it out, Flip and the nut; a card with Cassie, the verdict and room for four lines of her words, then
 Explain and the better move (or Share) as pills, with Next in the main blue always at the right end; the moves over the

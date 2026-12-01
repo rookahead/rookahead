@@ -425,7 +425,7 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
   const backTo: 'summary' | 'review' | null = plainBoard || blank ? null : tab === 'review' ? 'summary' : tab === 'analysis' && reviewed ? 'review' : null
   const goBack = () => setTab(backTo === 'review' ? 'review' : 'summary')
   // A game just played, reviewed from Play: on the review's first view, the arrow goes back to that game's setup.
-  const [cameFrom] = useState(() => readSession()?.from ?? null)
+  const [cameFrom, setCameFrom] = useState(() => readSession()?.from ?? null)
   const toPlay = !backTo && cameFrom?.startsWith('/play') ? cameFrom : null
   const canAnalyse = !plainBoard && !blank && tab !== 'analysis'
   // Stepping through the review: the board shows what was better, not the live engine's lines.
@@ -704,9 +704,10 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
     return ids ? { first: ids[0], added: ids.length } : { problem: `Your list can have ${GAMES_MAX} games. Remove some first.` }
   }
 
-  const newBoard = () => {
+  const emptyBoard = () => {
     detach()
-    setSavedId(DRAFT)
+    setPlaying(false)
+    setPendingReview(false)
     setWatching(false)
     setScratch(true)
     resetReview()
@@ -714,7 +715,18 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
     setBanner(null)
     setGame({ tree: createTree(), headers: {} })
     setCurrentId(ROOT_ID)
+  }
+  const newBoard = () => {
+    emptyBoard()
+    setSavedId(DRAFT)
     setTab('analysis')
+  }
+  /** Game review with nothing on it: Load game is its button again. */
+  const clearGame = () => {
+    emptyBoard()
+    setOrientation('white')
+    setCameFrom(null)
+    setTab('summary')
   }
 
   // Analyze clears the board each time it's opened (not on every render while it's showing).
@@ -1426,6 +1438,11 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
           {backButton}
           <h1 className="sr-only">Game review</h1>
           <span className="an-end" />
+          {!reviewing && line.length > 1 && (
+            <button className="icon-btn rp-round" onClick={clearGame} aria-label="Clear the game" title="Clear the game">
+              <SolidIcon name="close" />
+            </button>
+          )}
           {settingsButton}
         </div>
         <div className="rv-start">
