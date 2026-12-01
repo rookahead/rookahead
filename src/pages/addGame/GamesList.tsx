@@ -30,7 +30,8 @@ interface Props<Id> {
   onOpen: (id: Id) => void
   onRename: (id: Id, name: string) => void
   onRemove: (id: Id) => void
-  onAdd: () => void
+  /** None where the page has a button of its own for it. */
+  onAdd?: () => void
 }
 
 /** The games lined up (for a bootcamp, or on the Analysis board): a click puts one on the board, as it was left. */
@@ -93,12 +94,14 @@ export function GamesList<Id extends string | number>({ games, current, reveal, 
           ))}
         </div>
       </ScrollArea>
-      <div className="bc-add">
-        <button onClick={onAdd}>
-          <PlusIcon />
-          Add game
-        </button>
-      </div>
+      {onAdd && (
+        <div className="bc-add">
+          <button onClick={onAdd}>
+            <PlusIcon />
+            Add game
+          </button>
+        </div>
+      )}
     </section>
   )
 }

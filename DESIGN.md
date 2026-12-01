@@ -508,6 +508,23 @@ and she answers (a side line under the stopped move); Back to the game or Take b
 stop, a slip, Clutch or Legendary, and nothing for the rest. No Takeback button: she offers one when it matters. Phones have the
 same card under the board, then the moves.
 
+**Analysis on phones**: the same parts in one column, on one screen; only the list under the board scrolls. The top row
+(56px) has Back and the nut (ringed, 38px), the tabs (15px) and the engine as a chip, drawn in lines (36px, three pins
+a side), its depth inside: a tap turns it on or off (faint and empty when off). Under it the engine's lines (one unless
+changed, 29px each, their room always kept), an 8px eval bar and the board, edge to edge and in the same place on every
+tab. No players. Then the move's verdict with the best move at the row's other end, and a card that runs on to the
+bottom of the screen: the opening (not on short phones) over the moves, the games, or the openings. A tap on the nut
+fans out the tools with Settings among them, over the tabs and the chip, and it's an X meanwhile. Where they all fit
+(tablets) they're always out. Games' Rename and Remove are on the one on the board. Adding a game has its board, if any,
+at the top and its action at the bottom right; its other pages have the whole screen.
+
+**Dock** (phones, Dock.tsx): two groups of buttons, 52px tall, over the foot of the page, which fades under them. On
+Analysis, Play it out and Flip are ringed circles on the left, always there, and back and forward are the puzzle pages'
+pill on the right, which shuts to a circle, the two arrows slid together (0.34s): until there are moves, and while the
+list is scrolled down. A tap anywhere on a shut one opens it; scrolling back up, or a new move, opens it as it was. In
+Games a main-blue Add game takes the left and shuts too, to a +: only one of the two is open. The list keeps the move on the board clear of
+them.
+
 **Game review** (desktop): Analysis's frame. Until you step through it there's only the settings nut, and an X beside it
 that clears the game (Load game is the pill again; not while it reviews), with the one thing
 to do level with the board's top at the right, the puzzle pages' main-blue pill with its glow (Review game, Start review

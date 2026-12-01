@@ -4,9 +4,11 @@ import { Chess, DEFAULT_POSITION } from 'chess.js'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Board } from '../components/Board'
 import { ClassIcon } from '../components/ClassIcon'
-import { NavIcon, PencilIcon, SolidIcon } from '../components/NavIcons'
+import { NavIcon, PencilIcon, PlusIcon, SolidIcon } from '../components/NavIcons'
 import { CoachCard } from '../components/CoachCard'
 import { CoachFace } from '../components/CoachFace'
+import { Dock } from '../components/Dock'
+import { EngineChip } from '../components/EngineChip'
 import { ReportCards } from '../components/ReportCards'
 import { ReviewCoachCard } from '../components/ReviewCoachCard'
 import { RookCoach } from '../components/RookCoach'
@@ -67,7 +69,7 @@ import { logUse } from '../lib/usage'
 import { holdBatch } from '../lib/batchReview'
 import { useImmersive } from '../lib/immersive'
 import { sendVerdictReport } from '../lib/reports'
-import { navigate } from '../lib/router'
+import { goBack as leavePage, navigate } from '../lib/router'
 import { PUZZLE_EVENT } from '../lib/puzzleAnalysis'
 import { accuracyByPhase } from '../lib/phases'
 import { readSession, writeSession, type Session } from '../lib/session'
@@ -184,21 +186,24 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
   const [chosenTab, setTab] = useState<Tab>(() => (restored?.engine ? 'analysis' : (restored && (Object.keys(restored.evals).length || restored.review)) || !blank ? 'summary' : 'analysis'))
   // A phone's Analyze tab is a plain board with the engine: no Summary or Review (a game loaded there opens as a review).
   const plainBoard = phone && blank
-  /** Desktop's Analysis: the engine and the moves, or the opening explorer. */
+  /** Analysis: the engine and the moves, the board's games, or the opening explorer. */
   const [view, goView, setView] = useTabsAcross<(typeof VIEWS)[number]>(VIEWS, 'moves')
-  // The Analysis board's games (desktop), and which of them is on the board. A clean board is a draft until its first
+  // The Analysis board's games, and which of them is on the board. A clean board is a draft until its first
   // move: in the list from the start, two tabs could be on the same one. Null for anything else (a review, say).
-  const listing = blank && !phone
+  const listing = blank
   const saved = useSavedGames()
   const [savedId, setSavedId] = useState<string | null>(null)
   const [addingNow, setAdding] = useState<Adding | null>(null)
-  // Adding is for Analysis: not for a phone (the window narrowed), nor a game being reviewed.
-  const adding = !phone && chosenTab === 'analysis' ? addingNow : null
   const tab: Tab = plainBoard ? 'analysis' : chosenTab
+  // Adding is for Analysis, not for a game being reviewed.
+  const adding = tab === 'analysis' ? addingNow : null
+  /** A phone's Analysis has a layout of its own (index.css, .phone-analysis); its Game review has the one before it. */
+  const phoneAnalysis = phone && tab === 'analysis'
   // The summary's Start review button (or an arrow key) opens the coach; move controls belong to that view.
   const canNavigateMoves = tab !== 'summary'
-  const lines = plainBoard ? settings.boardLines : settings.lines
+  const lines = phoneAnalysis ? settings.boardLines : settings.lines
   const [playing, setPlaying] = useState(false)
+  const underBoard = useRef<HTMLDivElement>(null)
   const [book, setBook] = useState<OpeningBook | null>(null)
   const [sharedClasses, setSharedClasses] = useState<Record<string, MoveClass> | null>(() => restored?.classes ?? null)
   const [banner, setBanner] = useState<'shared' | ShareError | null>(null)
@@ -415,12 +420,12 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
     setTab('review')
     if (!node.parentId && line[1]) setCurrentId(line[1].id)
   }, [node.parentId, line])
-  // Stepping and the engine hold the board still on one screen; the finished report gets the page to itself.
-  const pinned = phone && tab !== 'summary'
+  // Stepping holds the board still on one screen; the finished report gets the page to itself.
+  const pinned = phone && tab === 'review'
   const reportPage = phone && tab === 'summary' && reviewed
   useLayoutEffect(() => {
     if (active && phone) window.scrollTo(0, 0)
-  }, [active, phone, pinned, reportPage])
+  }, [active, phone, pinned, phoneAnalysis, reportPage])
   // The page's way through, as on Chess.com: the summary, then the review, with analysing it yourself a
   // click away. Back goes to the summary from the review, and to the review from the analysis (only when
   // there is one: a game just played through on the board has nowhere to go back to).
@@ -1240,8 +1245,6 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
     handle.addEventListener('pointercancel', onUp)
   }
 
-  // Phones read the engine's lines above the board, where they're next to what they describe.
-  const engineOnTop = pinned && tab === 'analysis'
   const engineLines = (
     <EngineLines
       fen={node.fen}
@@ -1256,6 +1259,7 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
       onPlayLine={playLine}
       onPreview={canHover ? setPreview : undefined}
       compact={!phone}
+      bare={phone}
     />
   )
   const variationActions = inVariation && (
@@ -1317,64 +1321,128 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
   // Desktop's Analysis: no panel. The tabs and actions are level with the player above the board, the cards with
   // the board, and the move buttons with the player below it.
   const shownView = view === 'games' && !listing ? 'moves' : view
+  const viewTabs = (
+    <div className="an-tabs" role="tablist" aria-label="Analysis">
+      {VIEWS.filter((v) => listing || v !== 'games').map((v) => (
+        <button key={v} role="tab" aria-selected={shownView === v} className="an-tab" onMouseDown={(e) => e.preventDefault()} onClick={() => goView(v)}>
+          {v === 'moves' ? 'Analysis' : v === 'games' ? 'Games' : 'Openings'}
+        </button>
+      ))}
+    </div>
+  )
+  const tools = [
+    { label: 'Share game', icon: <SolidIcon name="share" />, onClick: () => setShareOpen(true), disabled: line.length < 2 },
+    { label: 'New board', icon: <SolidIcon name="newBoard" />, onClick: newBoard },
+    { label: 'Board editor', icon: <PencilIcon />, onClick: () => across('panel', 'forward', () => setAdding({ view: 'setup', direct: true })) },
+    { label: 'Load game', icon: <SolidIcon name="load" />, onClick: () => setLoadOpen(true) },
+  ]
+  const addGame = () => across('panel', 'forward', () => setAdding({ view: 'ways' }))
+  const gamesList = (onAdd?: () => void) => (
+    <GamesList
+      games={savedId === DRAFT ? [...saved, { id: DRAFT, name: nextName('Board', saved.map((g) => g.name)), start: line[0].fen, plies: line.length - 1 }] : saved}
+      current={savedId}
+      onOpen={(id) => id !== savedId && openSaved(id)}
+      onRename={(id, name) => (id === DRAFT ? keepDraft(name) : updateSaved(id, { name }))}
+      onRemove={removeGame}
+      onAdd={onAdd}
+    />
+  )
+  const verdictOrTurn = verdictLines ?? (
+    <div className="move-verdict">
+      <span className="move-verdict-text">{node.san && side.pending ? <San san={node.san} /> : terminal ? terminal.label : `${turn === 'white' ? 'White' : 'Black'} to move`}</span>
+    </div>
+  )
+  const movesCard = (
+    <>
+      <p className="an-opening" title={openingName}>
+        {openingName}
+      </p>
+      <MoveList tree={tree} currentId={node.id} onSelect={setCurrentId} result={result} report={listReport} times={spent} />
+      {variationActions}
+    </>
+  )
+  const explorer = <Explorer fen={node.fen} opening={openingName} onPlay={(uci) => playLine([uci], 1)} onPreview={canHover ? setPreview : undefined} />
+
+  // A phone's Analysis: the same parts in one column. Back, the tabs, the engine and the tools are over the engine's
+  // lines and the board; the moves, the games or the openings run on down under the buttons.
+  const hasMoves = Boolean(tree.nodes[ROOT_ID].children.length)
+  const phonePanel = () => (
+    <div className="an">
+      <div className="an-top">
+        <button className="icon-btn rp-round an-back" onClick={backAction?.go ?? (() => leavePage(blank ? '/' : '/profile/games'))} aria-label={backAction?.label ?? 'Back'}>
+          <NavIcon name="back" />
+        </button>
+        <h1 className="sr-only">Analysis</h1>
+        {viewTabs}
+        <EngineChip on={engineOn} depth={terminal ? undefined : shown?.depth} onToggle={() => setEngineOn((on) => !on)} />
+        <ToolFan tools={tools} onSettings={() => setOptionsOpen(true)} touch />
+      </div>
+      <div ref={underBoard} className="pa-under">
+        {shownView === 'moves' && <div className="pa-verdict">{verdictOrTurn}</div>}
+        {shownView === 'games' ? gamesList() : <section className={`an-card ${shownView === 'moves' ? 'an-moves' : 'an-openings'}`}>{shownView === 'moves' ? movesCard : explorer}</section>}
+      </div>
+      <Dock
+        list={underBoard}
+        view={shownView}
+        move={node.id}
+        labels={{ left: 'Add game', right: 'Back and forward' }}
+        // Back and forward have nothing to do until there are moves; in Games, adding one comes first.
+        open={{ left: true, right: hasMoves && shownView !== 'games' }}
+        single={shownView === 'games'}
+        // Play it out and Flip are always there.
+        keepLeft={shownView !== 'games'}
+        left={
+          shownView === 'games' ? (
+            <button className="dock-add" onClick={addGame}>
+              <PlusIcon />
+              <span>Add game</span>
+            </button>
+          ) : (
+            boardButtons
+          )
+        }
+        right={
+          <>
+            {navButton('prev', 'Previous move', '←', goPrev, !node.parentId)}
+            {navButton('next', 'Next move', '→', goNext, !node.children.length)}
+          </>
+        }
+      />
+    </div>
+  )
+
   const analysisPanel = () => (
     <div className="an">
       <div className="an-top">
         {backButton}
         <h1 className="sr-only">Analysis</h1>
-        <div className="an-tabs" role="tablist" aria-label="Analysis">
-          {VIEWS.filter((v) => listing || v !== 'games').map((v) => (
-            <button key={v} role="tab" aria-selected={shownView === v} className="an-tab" onMouseDown={(e) => e.preventDefault()} onClick={() => goView(v)}>
-              {v === 'moves' ? 'Analysis' : v === 'games' ? 'Games' : 'Openings'}
-            </button>
-          ))}
-        </div>
+        {viewTabs}
         <ToolFan
-          tools={[
-            { label: 'Share game', icon: <SolidIcon name="share" />, onClick: () => setShareOpen(true), disabled: line.length < 2 },
-            { label: 'New board', icon: <SolidIcon name="newBoard" />, onClick: newBoard },
-            { label: 'Board editor', icon: <PencilIcon />, onClick: () => across('panel', 'forward', () => setAdding({ view: 'setup', direct: true })) },
-            { label: 'Load game', icon: <SolidIcon name="load" />, onClick: () => setLoadOpen(true) },
-          ]}
+          tools={tools}
           onSettings={() => setOptionsOpen(true)}
         />
       </div>
 
       {shownView === 'games' ? (
         <div className="an-cards across-cards">
-          <GamesList
-            games={savedId === DRAFT ? [...saved, { id: DRAFT, name: nextName('Board', saved.map((g) => g.name)), start: line[0].fen, plies: line.length - 1 }] : saved}
-            current={savedId}
-            onOpen={(id) => id !== savedId && openSaved(id)}
-            onRename={(id, name) => (id === DRAFT ? keepDraft(name) : updateSaved(id, { name }))}
-            onRemove={removeGame}
-            onAdd={() => across('panel', 'forward', () => setAdding({ view: 'ways' }))}
-          />
+          {gamesList(addGame)}
         </div>
       ) : shownView === 'moves' ? (
         <div className="an-cards across-cards">
           <section className="an-card an-engine" style={{ '--engine-rows': lines } as React.CSSProperties}>
             <div className="an-verdicts">
-              {verdictLines ?? (
-                <div className="move-verdict">
-                  <span className="move-verdict-text">{node.san && side.pending ? <San san={node.san} /> : terminal ? terminal.label : `${turn === 'white' ? 'White' : 'Black'} to move`}</span>
-                </div>
-              )}
+              {verdictOrTurn}
             </div>
             {engineLines}
           </section>
           <section className="an-card an-moves">
-            <p className="an-opening" title={openingName}>
-              {openingName}
-            </p>
-            <MoveList tree={tree} currentId={node.id} onSelect={setCurrentId} result={result} report={listReport} times={spent} />
-            {variationActions}
+            {movesCard}
           </section>
         </div>
       ) : (
         <div className="an-cards across-cards">
           <section className="an-card an-openings">
-            <Explorer fen={node.fen} opening={openingName} onPlay={(uci) => playLine([uci], 1)} onPreview={canHover ? setPreview : undefined} />
+            {explorer}
           </section>
         </div>
       )}
@@ -1502,35 +1570,38 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
 
   return (
     <div
-      className={`analysis-page${pinned ? ' pinned' : ''}${pinned && explaining ? ' explaining' : ''}${reportPage ? ' report' : ''}${engineOnTop ? ' engine-top' : ''}`}
-      style={engineOnTop ? ({ '--engine-rows': lines } as React.CSSProperties) : undefined}
+      className={`analysis-page${pinned ? ' pinned' : ''}${pinned && explaining ? ' explaining' : ''}${reportPage ? ' report' : ''}${phoneAnalysis ? ' phone-analysis' : ''}${phoneAnalysis && adding && !ownBoard(adding) ? ' no-board' : ''}`}
+      style={phoneAnalysis ? ({ '--engine-rows': lines } as React.CSSProperties) : undefined}
     >
-      <PageHeader
-        // Desktop has the title and actions in the panel's own header, so the board gets the height.
-        phoneOnly
-        title={blank ? 'Analysis board' : 'Game review'}
-        back={blank ? '/' : '/profile/games'}
-        phoneTitle={hasGame ? `${headers.White || 'White'} vs ${headers.Black || 'Black'}` : blank ? 'Analysis board' : 'Game review'}
-        phoneSub={hasGame ? [blank ? 'Analysis board' : 'Game review', result?.replace('1/2-1/2', '½–½')].filter(Boolean).join(' · ') : undefined}
-      >
-        {line.length > 1 && (
-          <button className="btn ghost small page-header-action" onClick={() => setShareOpen(true)} title="Share game" aria-label="Share game">
-            <svg viewBox="0 0 24 24" aria-hidden>
-              <path d="M12 15V4M7 9l5-5 5 5M5 14v6h14v-6" />
-            </svg>
-            <span className="page-header-label">Share</span>
-          </button>
-        )}
-        {phone && <BoardMenu placement="down" onPlayOut={canPlayOut(node.fen) ? () => playItOut(node.fen, orientation) : undefined} onFlip={flip} onNewBoard={newBoard} onLoadGame={() => setLoadOpen(true)} onSettings={() => setOptionsOpen(true)} />}
-      </PageHeader>
+      {!phoneAnalysis && (
+        <PageHeader
+          // Desktop has the title and actions in the panel's own header, so the board gets the height.
+          phoneOnly
+          title={blank ? 'Analysis board' : 'Game review'}
+          back={blank ? '/' : '/profile/games'}
+          phoneTitle={hasGame ? `${headers.White || 'White'} vs ${headers.Black || 'Black'}` : blank ? 'Analysis board' : 'Game review'}
+          phoneSub={hasGame ? [blank ? 'Analysis board' : 'Game review', result?.replace('1/2-1/2', '½–½')].filter(Boolean).join(' · ') : undefined}
+        >
+          {line.length > 1 && (
+            <button className="btn ghost small page-header-action" onClick={() => setShareOpen(true)} title="Share game" aria-label="Share game">
+              <svg viewBox="0 0 24 24" aria-hidden>
+                <path d="M12 15V4M7 9l5-5 5 5M5 14v6h14v-6" />
+              </svg>
+              <span className="page-header-label">Share</span>
+            </button>
+          )}
+          {phone && <BoardMenu placement="down" onPlayOut={canPlayOut(node.fen) ? () => playItOut(node.fen, orientation) : undefined} onFlip={flip} onNewBoard={newBoard} onLoadGame={() => setLoadOpen(true)} onSettings={() => setOptionsOpen(true)} />}
+        </PageHeader>
+      )}
 
       <main
         className={`layout ${boardSize ? 'sized' : ''}`}
         style={boardSize ? ({ '--board-user': `${boardSize}px` } as React.CSSProperties) : undefined}
       >
         {!ownBoard(adding) && <section className="board-column">
-          {engineOnTop ? engineLines : pinned && <MoveStrip tree={tree} currentId={node.id} onSelect={setCurrentId} report={listReport} />}
-          {player(orientation === 'white' ? 'black' : 'white', pinned && rowScore ? <span className="player-eval">{chipText(rowScore)}</span> : undefined)}
+          {pinned && <MoveStrip tree={tree} currentId={node.id} onSelect={setCurrentId} report={listReport} />}
+          {phoneAnalysis && <div className="pa-lines">{engineLines}</div>}
+          {!phoneAnalysis && player(orientation === 'white' ? 'black' : 'white', pinned && rowScore ? <span className="player-eval">{chipText(rowScore)}</span> : undefined)}
           {phone && <EvalBar horizontal score={score} orientation={orientation} active={engineOn || Boolean(reviewEval)} theme={settings.boardTheme} />}
           <div className="board-row">
             <span
@@ -1557,7 +1628,7 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
               legendary={steppedForward}
             />
           </div>
-          {player(orientation)}
+          {!phoneAnalysis && player(orientation)}
         </section>}
 
         {adding ? (
@@ -1582,9 +1653,9 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
           />
         ) : (
           <aside className="panel">
-            {banner && <ShareBanner kind={banner} onLoadGame={() => setLoadOpen(true)} onClose={() => setBanner(null)} />}
-            {!phone ? tab === 'analysis' ? analysisPanel() : reviewPanel() : <div className="panel-card">
-              {!plainBoard && (backTo || canAnalyse) && (
+            {banner && !phoneAnalysis && <ShareBanner kind={banner} onLoadGame={() => setLoadOpen(true)} onClose={() => setBanner(null)} />}
+            {phoneAnalysis ? phonePanel() : !phone ? tab === 'analysis' ? analysisPanel() : reviewPanel() : <div className="panel-card">
+              {(backTo || canAnalyse) && (
                 <header className="panel-header">
                   <ViewNav back={backTo ? capitalise(backTo) : undefined} onBack={goBack} onAnalyse={canAnalyse ? () => setTab('analysis') : undefined} />
                 </header>
@@ -1599,13 +1670,6 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
                       <span aria-hidden>·</span>
                       <a href="/privacy">Privacy</a>
                     </nav>
-                  </>
-                ) : tab === 'analysis' ? (
-                  <>
-                    {verdictLines}
-                    <Explorer fen={node.fen} onPlay={(uci) => playLine([uci], 1)} onPreview={canHover ? setPreview : undefined} />
-                    <MoveList tree={tree} currentId={node.id} onSelect={setCurrentId} result={result} report={listReport} times={spent} />
-                    {variationActions}
                   </>
                 ) : (
                   reviewBody
@@ -1691,7 +1755,7 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
           status={status}
           onChange={updateSettings}
           onClose={() => setOptionsOpen(false)}
-          board={plainBoard}
+          board={phoneAnalysis}
           // Analysing, it opens on Stockfish's settings; reviewing, on how things look.
           initialTab={tab === 'analysis' ? 'engine' : 'display'}
           // Desktop's Analysis has its own buttons for these, and phones the board's menu.

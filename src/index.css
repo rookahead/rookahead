@@ -20820,74 +20820,6 @@ a.you-row:active {
     height: 44px;
   }
 
-  /* The engine's lines above the board: tight rows, the same height whatever they're showing, so the
-     board doesn't jump when the engine goes off or the game ends. */
-  .analysis-page.engine-top .layout,
-  .analysis-page.engine-top .layout.sized {
-    --board-size: min(100vw, 640px, calc(var(--app-h) - var(--safe-bottom) - 289px - var(--engine-rows) * 22px));
-  }
-
-  .analysis-page.pinned .board-column > .engine-panel {
-    border: 0;
-    border-radius: 0;
-    background: none;
-  }
-
-  .analysis-page.pinned .engine-header {
-    height: 24px;
-    padding: 0 12px;
-    border-bottom: 0;
-  }
-
-  .analysis-page.pinned .engine-header .switch {
-    transform: scale(0.75);
-    transform-origin: left center;
-    margin-right: -8px;
-  }
-
-  .analysis-page.pinned .engine-name {
-    font-size: 12.5px;
-  }
-
-  .analysis-page.pinned .engine-meta {
-    display: none;
-  }
-
-  .analysis-page.pinned .engine-gear {
-    width: 28px;
-    height: 28px;
-  }
-
-  .analysis-page.pinned .board-column > .engine-panel > :not(.engine-header) {
-    box-sizing: border-box;
-    height: calc(var(--engine-rows) * 22px);
-    margin: 0;
-    padding: 0 8px;
-    overflow: hidden;
-  }
-
-  /* Compact on a phone: plain rows (no chip behind each), the score's badge the only colour. */
-  .analysis-page.pinned .engine-lines {
-    gap: 0;
-  }
-
-  .analysis-page.pinned .engine-line {
-    min-height: 22px;
-    padding: 0 4px 0 0;
-    border-radius: 0;
-    background: none;
-  }
-
-  .analysis-page.pinned .score-badge {
-    padding: 0 5px;
-    font-size: 11px;
-  }
-
-  .analysis-page.pinned .pv-move {
-    padding: 0 2px;
-    font-size: 12px;
-  }
-
   /* The narrowest phones: the score by the board is enough, so the verdict keeps its line. */
   @media (max-width: 340px) {
     .analysis-page.pinned .coach .eval-pill {
@@ -22048,5 +21980,562 @@ a.blog-card:not(.latest) .blog-card-desc {
 
   .lstrip-arrow {
     display: none;
+  }
+}
+
+/* ═══════════════ Phones: Analysis ═══════════════ */
+
+/* The engine as a chip, its depth inside. */
+.engine-chip {
+  flex: none;
+  width: 38px;
+  height: 44px;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  display: grid;
+  place-items: center;
+}
+
+.engine-chip > * {
+  grid-area: 1 / 1;
+}
+
+.engine-chip svg {
+  width: 36px;
+  height: 36px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.engine-chip rect {
+  fill: var(--bg);
+}
+
+.engine-chip b {
+  font: 750 12.5px/1 var(--font-ui);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.engine-chip[aria-checked='false'] svg {
+  opacity: 0.4;
+}
+
+/* Two groups of buttons over the foot of the page. One that shuts becomes a circle, its icons sliding together. */
+.dock {
+  --dock: 52px;
+  --dock-ease: 0.34s cubic-bezier(0.3, 0.9, 0.3, 1);
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  box-sizing: border-box;
+  max-width: 640px;
+  margin-inline: auto;
+  padding: 20px 12px calc(12px + var(--safe-bottom));
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  background: linear-gradient(transparent, color-mix(in srgb, var(--bg) 88%, transparent) 62%);
+  pointer-events: none;
+}
+
+.dock-part {
+  position: relative;
+  flex: none;
+  height: var(--dock);
+  border-radius: 26px;
+  pointer-events: auto;
+}
+
+.dock-keys {
+  box-sizing: border-box;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  border-radius: inherit;
+}
+
+/* The whole of a shut group is the button that opens it. */
+.dock-open {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+}
+
+.dock .dock-keys .icon-btn {
+  flex: none;
+  min-width: 0;
+  padding: 0;
+  border-radius: 26px;
+  transition:
+    width var(--dock-ease),
+    margin var(--dock-ease),
+    background 0.2s ease;
+}
+
+.dock .dock-keys .icon-btn svg {
+  flex: none;
+}
+
+/* Play it out and Flip: two ringed circles, always there. */
+.dock .left .rp-round {
+  width: var(--dock);
+  height: var(--dock);
+  background: var(--bg);
+}
+
+.dock .left .rp-round:disabled {
+  opacity: 1;
+}
+
+.dock .icon-btn:disabled svg {
+  opacity: 0.4;
+}
+
+.dock .left .rp-round + .rp-round {
+  margin-left: 8px;
+}
+
+/* Back and forward: a pill, as on the puzzle pages. */
+.dock .right .dock-keys {
+  padding: 5px;
+  background: var(--surface-3);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.32);
+}
+
+.dock .right .rp-step {
+  width: 42px;
+  height: 42px;
+}
+
+.dock .right .rp-step svg {
+  width: 24px;
+  height: 24px;
+}
+
+.dock .right .rp-step + .rp-step {
+  margin-left: 4px;
+}
+
+.dock .right.shut .rp-step {
+  width: 21px;
+  margin-left: 0;
+  background: none;
+}
+
+/* Games' Add game, in the main blue: a + when it's shut. */
+.dock-part:has(.dock-add) {
+  flex: 1;
+  max-width: 100%;
+  transition: max-width var(--dock-ease);
+}
+
+.dock-part.shut:has(.dock-add) {
+  max-width: var(--dock);
+}
+
+.dock-add {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: var(--brand);
+  box-shadow: 0 0 22px color-mix(in srgb, var(--brand) 45%, transparent);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: 700 16px/1 var(--font-ui);
+  white-space: nowrap;
+}
+
+.dock-add svg {
+  flex: none;
+  width: 22px;
+  height: 22px;
+}
+
+.dock-add span {
+  max-width: 120px;
+  margin-left: 8px;
+  overflow: hidden;
+  transition:
+    max-width var(--dock-ease),
+    margin var(--dock-ease),
+    opacity 0.2s ease;
+}
+
+.dock-part.shut .dock-add span {
+  max-width: 0;
+  margin-left: 0;
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dock * {
+    transition: none !important;
+  }
+}
+
+@media (max-width: 1000px) {
+  .phone-analysis {
+    --pa-top: 56px;
+    /* Their room is always kept, so the board stays put with the engine off or the game over. */
+    --pa-lines: calc(var(--engine-rows) * 29px + 6px);
+  }
+
+  /* The panel's own parts are laid out with the board: its header over it, the rest under. */
+  .phone-analysis .panel,
+  .phone-analysis .panel > .an {
+    display: contents;
+  }
+
+  .analysis-page.phone-analysis .layout,
+  .analysis-page.phone-analysis .layout.sized {
+    --board-size: min(100vw, 640px, calc(100dvh - 24px));
+    display: grid;
+    grid-template:
+      'top top' var(--pa-top)
+      'board board' auto
+      'under under' minmax(0, 1fr)
+      'foot go' auto / auto minmax(0, 1fr);
+    justify-content: normal;
+    align-items: stretch;
+    gap: 0;
+    padding: 0;
+  }
+
+  .phone-analysis .an-top,
+  .phone-analysis .pa-under,
+  .phone-analysis .an-cards {
+    justify-self: center;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 640px;
+    padding: 0 12px;
+  }
+
+  .phone-analysis .an-top {
+    --an-round: 38px;
+    grid-area: top;
+    height: var(--pa-top);
+    gap: 8px;
+  }
+
+  .phone-analysis .an-top .rp-round {
+    width: var(--an-round);
+    height: var(--an-round);
+  }
+
+  .phone-analysis .an-tabs {
+    gap: 12px;
+    padding: 0 0 0 4px;
+  }
+
+  .phone-analysis .an-tab {
+    height: 44px;
+    font-size: 15px;
+  }
+
+  .phone-analysis .tool-fan {
+    margin-left: 0;
+  }
+
+  .phone-analysis .an-top:has(> .tool-fan.out) > .engine-chip {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .phone-analysis .tool-fan.out > .an-nut svg {
+    width: 20px;
+    height: 20px;
+    rotate: none;
+    transition: none;
+  }
+
+  .analysis-page.phone-analysis .board-column {
+    grid-area: board;
+    justify-self: center;
+    gap: 0;
+  }
+
+  .phone-analysis .pa-lines {
+    box-sizing: border-box;
+    height: var(--pa-lines);
+    padding: 0 12px 6px;
+    overflow: hidden;
+  }
+
+  .phone-analysis .pa-lines .engine-lines {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    padding: 0;
+  }
+
+  .phone-analysis .pa-lines .engine-line {
+    box-sizing: border-box;
+    height: 29px;
+    min-height: 0;
+    padding: 0;
+    background: none;
+  }
+
+  .phone-analysis .pa-lines .engine-empty,
+  .phone-analysis .pa-lines .engine-loading {
+    padding: 6px 2px;
+  }
+
+  .phone-analysis .eval-bar.horizontal {
+    height: 8px;
+    margin: 0;
+  }
+
+  .phone-analysis .eval-bar-track {
+    border-radius: 0;
+  }
+
+  .phone-analysis .eval-bar-chip {
+    display: none;
+  }
+
+  /* Under the board: the list runs on down under the buttons, with room at its end to clear them. */
+  .phone-analysis .pa-under {
+    --pa-clear: calc(70px + var(--safe-bottom));
+    grid-area: under;
+    grid-row-end: -1;
+    min-height: 0;
+    padding-top: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .phone-analysis .pa-under > .an-card {
+    flex: 1;
+    border-radius: 16px 16px 0 0;
+  }
+
+  .phone-analysis .pa-under :is(.move-list, .explorer-moves, .bc-list) {
+    box-sizing: border-box;
+    padding-bottom: var(--pa-clear);
+  }
+
+  .phone-analysis .pa-under .move-list {
+    flex: 1;
+    max-height: none;
+    scroll-padding-bottom: var(--pa-clear);
+    overscroll-behavior: contain;
+  }
+
+  .phone-analysis .pa-under .scroll-area {
+    scroll-padding-bottom: var(--pa-clear);
+    overscroll-behavior: contain;
+  }
+
+  .phone-analysis .pa-under .an-opening {
+    height: 36px;
+    line-height: 36px;
+  }
+
+  /* A side line's buttons stay clear of them too. */
+  .phone-analysis .pa-under .variation-actions {
+    order: -1;
+    padding: 8px 14px 0;
+  }
+
+  /* The move's verdict, and what was best at the other end. */
+  .phone-analysis .pa-verdict {
+    flex: none;
+    height: 34px;
+    padding: 0 4px;
+    display: flex;
+    align-items: center;
+  }
+
+  .phone-analysis .pa-verdict .move-verdicts {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .phone-analysis .pa-verdict .move-verdict {
+    min-width: 0;
+    padding: 0;
+  }
+
+  .phone-analysis .pa-verdict .move-verdict:first-child {
+    flex: none;
+  }
+
+  .phone-analysis .pa-verdict .move-verdict-text {
+    overflow: hidden;
+    font-size: 15px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .phone-analysis .pa-verdict :is(.move-verdict-line, .eval-pill) {
+    display: none;
+  }
+
+  /* Adding a game: its page, with its own board if it has one, and its one action at the bottom right. */
+  .analysis-page.phone-analysis .player-bar,
+  .phone-analysis .bc-no-eval > .eval-bar {
+    display: none;
+  }
+
+  .phone-analysis .an-cards {
+    grid-area: under;
+    min-height: 0;
+    padding-top: 10px;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+
+  .phone-analysis .an-cards > .an-card:not(.ag-fill, .ag-moves) {
+    flex: none;
+  }
+
+  .phone-analysis .an-foot,
+  .phone-analysis .rv-start {
+    height: auto;
+    margin: 0;
+    padding: 12px 12px calc(12px + var(--safe-bottom));
+  }
+
+  .phone-analysis .an-foot {
+    --an-round: 52px;
+    grid-area: foot;
+    gap: 8px;
+    padding-right: 0;
+    padding-left: max(12px, calc(50vw - 308px));
+  }
+
+  .phone-analysis .rv-start {
+    grid-area: go;
+    padding-right: max(12px, calc(50vw - 308px));
+  }
+
+  .phone-analysis .rv-go {
+    height: 52px;
+    min-width: 0;
+  }
+
+  .phone-analysis .an-foot .rp-round {
+    width: var(--an-round);
+    height: var(--an-round);
+  }
+
+  /* How many, Add another and Done, on one line. */
+  .phone-analysis .ag-adds > .ag-count {
+    font-size: 13.5px;
+  }
+
+  .phone-analysis .ag-adds.done > .ag-again,
+  .phone-analysis .ag-again .rv-go.quiet {
+    width: 106px;
+    font-size: 15px;
+  }
+
+  .phone-analysis .ag-adds.done > .rv-go {
+    width: 84px;
+  }
+
+  /* Back and forward are enough. */
+  .phone-analysis .an-foot .rp-step:is(:first-child, :last-child) {
+    display: none;
+  }
+
+  /* No board on it, so nothing to flip. */
+  .phone-analysis.no-board .board-column,
+  .phone-analysis.no-board .an-foot {
+    display: none;
+  }
+
+  .phone-analysis.no-board .rv-start {
+    grid-column: 1 / -1;
+  }
+}
+
+/* One screen: the board stays put and only the list under it scrolls. On a shorter one, a phone on its side, the
+   page scrolls. */
+@media (max-width: 1000px) and (min-height: 480px) {
+  .analysis-page.phone-analysis {
+    height: var(--app-h);
+    overflow: hidden;
+  }
+
+  .analysis-page.phone-analysis .layout,
+  .analysis-page.phone-analysis .layout.sized {
+    --board-size: min(100vw, 640px, calc(var(--app-h) - var(--pa-top) - var(--pa-lines) - 8px - var(--safe-bottom) - 164px));
+    box-sizing: border-box;
+    height: 100%;
+  }
+}
+
+/* A short phone: the room is the moves'. */
+@media (max-width: 1000px) and (min-height: 480px) and (max-height: 680px) {
+  .phone-analysis .pa-under .an-opening {
+    display: none;
+  }
+}
+
+@media (max-width: 1000px) and (max-height: 479px) {
+  .phone-analysis .pa-under,
+  .phone-analysis .an-cards {
+    min-height: 340px;
+  }
+
+  .phone-analysis .pa-under .move-list {
+    max-height: 340px;
+  }
+
+  /* They're over the board here, which stays clear. */
+  .phone-analysis .dock {
+    background: none;
+  }
+}
+
+@media (max-width: 355px) {
+  .phone-analysis .an-top {
+    --an-round: 36px;
+    padding: 0 8px;
+    gap: 4px;
+  }
+
+  .phone-analysis .an-tabs {
+    gap: 9px;
+  }
+
+  .phone-analysis .an-tab {
+    font-size: 14px;
+  }
+}
+
+/* A game's Rename and Remove come up as you point at it: by touch, the one on the board has them. */
+@media (hover: none) {
+  .bc-game.on:has(.bc-acts) .bc-live {
+    display: none;
+  }
+
+  .bc-game.on .bc-acts {
+    display: flex;
   }
 }

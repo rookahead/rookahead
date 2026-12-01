@@ -25,6 +25,8 @@ interface Props {
   onPreview?: (preview: Preview | null) => void
   /** One small line (a tiny switch, its name and the depth) over the lines: Analysis on desktop. */
   compact?: boolean
+  /** Just the lines: a phone's Analysis page, where the chip has the rest. */
+  bare?: boolean
 }
 
 function formatNps(nps?: number) {
@@ -91,7 +93,7 @@ const Line = memo(function Line({ fen, line, onPlayLine, onPreview }: LineProps)
   )
 }, sameLine)
 
-export function EngineLines({ fen, status, enabled, onToggle, result, searching, maxLines, terminal, reviewing, onPlayLine, onOpenSettings, onPreview, compact }: Props) {
+export function EngineLines({ fen, status, enabled, onToggle, result, searching, maxLines, terminal, reviewing, onPlayLine, onOpenSettings, onPreview, compact, bare }: Props) {
   const loading = status?.state === 'loading'
   const name = status?.name?.replace(/\s*(WASM|Lite|Multithreaded).*$/i, '') || 'Stockfish 19'
   let body: React.ReactNode
@@ -134,6 +136,8 @@ export function EngineLines({ fen, status, enabled, onToggle, result, searching,
   }
 
   const meta = `${status?.multiThreaded ? `${status.threads} threads` : 'single thread'}${status?.name?.includes('Lite') ? ' · lite' : ' · NNUE'}`
+
+  if (bare) return body
 
   if (compact)
     return (

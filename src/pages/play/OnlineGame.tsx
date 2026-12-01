@@ -433,7 +433,7 @@ export function OnlineGameView({ started, fresh, settings, phone, active, gear, 
     ready: engineStatus?.state === 'ready',
     fen: shown.fen,
     enabled: phone && over && engineOn,
-    // As many lines as a phone's Analyze page (one, unless you changed it), so the game still fits.
+    // As many lines as a phone's Analysis page (one, unless you changed it), so the game still fits.
     multiPv: settings.boardLines,
     depth: settings.liveDepth,
     paused: !active,

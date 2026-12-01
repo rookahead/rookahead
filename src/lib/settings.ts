@@ -59,7 +59,7 @@ export interface Settings {
   engine: EngineStrength
   /** Number of engine lines shown in live analysis. */
   lines: number
-  /** Engine lines on a phone's Analyze board: a plain board with the engine, so one line unless you ask for more. */
+  /** Engine lines on a phone's Analysis page, where they're over the board: one unless you ask for more. */
   boardLines: number
   /** Live analysis stops at this depth (it's always resumable by going deeper). */
   liveDepth: number

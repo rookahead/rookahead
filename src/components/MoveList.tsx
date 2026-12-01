@@ -167,12 +167,15 @@ export const MoveList = memo(function MoveList({ tree, currentId, onSelect, resu
     if (!el || !container.current) return
     const box = container.current.getBoundingClientRect()
     const r = el.getBoundingClientRect()
-    if (r.top < box.top + 4 || r.bottom > box.bottom - 4) {
+    // What's over the list's foot (a phone's buttons) hides moves too.
+    const covered = parseFloat(getComputedStyle(container.current).scrollPaddingBottom) || 0
+    const height = box.height - covered
+    if (r.top < box.top + 4 || r.bottom > box.bottom - covered - 4) {
       // Glide to the move, unless the taps are quick: a glide begun again with each one just lags behind.
       const now = performance.now()
       const quick = now - scrolledAt.current < 450
       scrolledAt.current = now
-      container.current.scrollBy({ top: r.top - box.top - box.height / 2 + r.height / 2, behavior: quick ? 'auto' : 'smooth' })
+      container.current.scrollBy({ top: r.top - box.top - height / 2 + r.height / 2, behavior: quick ? 'auto' : 'smooth' })
     }
   }, [currentId])
 
