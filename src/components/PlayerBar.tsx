@@ -19,8 +19,6 @@ interface Props {
   avatar?: React.ReactNode
   /** Cassie's own face, on its own (no circle), in place of the avatar. */
   face?: React.ReactNode
-  /** What Cassie says, at the bar's right end, before her clock. */
-  words?: string
   /** The name opens something about the player (an online opponent's account). */
   onName?: () => void
   /** A short flag after the rating, e.g. "New account". */
@@ -52,7 +50,7 @@ function Captured({ pieces, color }: { pieces: Role[]; color: Color }) {
   )
 }
 
-export function PlayerBar({ color, name, rating, result, captured, capturedColor, advantage, clock, avatar, face, words, onName, note, sub }: Props) {
+export function PlayerBar({ color, name, rating, result, captured, capturedColor, advantage, clock, avatar, face, onName, note, sub }: Props) {
   const opponent: Color = color === 'white' ? 'black' : 'white'
   return (
     <div className="player-bar">
@@ -74,7 +72,7 @@ export function PlayerBar({ color, name, rating, result, captured, capturedColor
           ) : (
             <span className="player-username">{name}</span>
           )}
-          {rating && <span className="player-rating">{rating}</span>}
+          {rating && <span className="player-rating">({rating})</span>}
           {note}
           {result && <span className="player-result">{result}</span>}
         </div>
@@ -87,11 +85,6 @@ export function PlayerBar({ color, name, rating, result, captured, capturedColor
           )}
         </div>
       </div>
-      {words && (
-        <p className="player-words" role="status">
-          {words}
-        </p>
-      )}
       {clock}
     </div>
   )

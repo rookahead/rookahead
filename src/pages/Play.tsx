@@ -1061,7 +1061,7 @@ function GameView({ game, setGame, engine, settings, onRematch, onNewGame, onRev
   const [now, setNow] = useState(Date.now)
   const [hint, setHint] = useState<{ ply: number; uci: string } | null>(null)
   const [thinking, setThinking] = useState(false)
-  // Cassie's answer to a draw offer, for a moment: in her own words on desktop, as a status line on a phone.
+  // Cassie's answer to a draw offer, for a moment: in her own words under the moves on desktop, as a status line on a phone.
   const [notice, setNotice] = useState<{ status: string; words: string } | null>(null)
   // Which ending is waiting for its confirmation dialog.
   const [confirming, setConfirming] = useState<'abort' | 'resign' | null>(null)
@@ -1276,7 +1276,6 @@ function GameView({ game, setGame, engine, settings, onRematch, onNewGame, onRev
   const yourName = username ?? 'You'
   const yourFace = username ? <AvatarFace account={account} /> : undefined
   const computerFace = cassieFace(Boolean(game.outcome))
-  const words = game.outcome ? 'Good game!' : (notice?.words ?? (yourTurn ? 'Your move.' : 'Thinking…'))
   // Your time running low: your clock turns red (both do, below the game's mark) and pulses once, with a tick-tock.
   const startMs = game.setup.clock === 'none' ? 0 : Number(game.setup.clock.split('+')[0]) * 1000
   const nudging = useLowTimeNudge(game.clock && !game.outcome ? remaining(game.clock, game.color, now) : null, startMs, settings.soundVolume)
@@ -1295,7 +1294,6 @@ function GameView({ game, setGame, engine, settings, onRematch, onNewGame, onRev
       rating={c === game.color ? undefined : String(level.rating)}
       avatar={c === game.color ? yourFace : undefined}
       face={c === game.color ? undefined : computerFace}
-      words={c === game.color || phone ? undefined : words}
       captured={material.captured[c]}
       advantage={material.advantage[c]}
       clock={clockOf(c)}
@@ -1363,6 +1361,9 @@ function GameView({ game, setGame, engine, settings, onRematch, onNewGame, onRev
             {!game.practice && <span>{clockGroup && game.setup.clock !== 'none' ? `${clockGroup.name} ${clockLabel(game.setup.clock)}` : 'No clock'}</span>}
           </p>
           <MoveList tree={tree} currentId={shown.id} onSelect={(id) => showPly(line.findIndex((n) => n.id === id))} report={null} times={spent} emptyText="Your moves and Cassie’s appear here." />
+          <div className={notice && !game.outcome ? 'play-told' : 'sr-only'}>
+            <p role="status">{game.outcome ? '' : (notice?.words ?? (yourTurn ? 'Your move' : 'Cassie is thinking…'))}</p>
+          </div>
         </section>
       </div>
       <div className="an-foot">

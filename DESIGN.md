@@ -580,8 +580,9 @@ there, so a rematch still stands; one that starts brings you back. **Focus** (fo
 no sidebar, the players and clocks in a column beside a taller board, a player's card over the board; the ✕ in the corner or Esc leaves it.
 
 **Cassie on Play**: her head alone, as on the puzzle pages (48px with its glow, 64px in Focus, 38px on a phone, no circle), in her
-player bar, in the face-off that opens a game, and when you review or analyse a game with her. On desktop what she says
-stands at her bar's right end, before her clock: "Your move.", "Thinking…", "I’ll play like a 1300."
+player bar, in the face-off that opens a game, and when you review or analyse a game with her. A player bar has no
+words of hers, only the name, the rating in brackets, the captured pieces and the clock. Her answer to a draw offer is said at the
+foot of the moves for a moment, as an online game's news is.
 
 **Play's setups** (desktop): Back, the title and the nut; the main-blue pill level with the board's top (Start game, Find a
 game, Challenge, Connect Lichess); one card of choices, which scrolls with a fade and a handle on a short window. A

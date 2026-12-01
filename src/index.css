@@ -3938,18 +3938,6 @@ svg {
   filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.24));
 }
 
-.player-words {
-  max-width: 250px;
-  margin: 0 0 0 auto;
-  font: 650 16px/1.3 var(--font-ui);
-  text-align: right;
-  text-wrap: balance;
-}
-
-.player-bar > .player-words + .player-clock {
-  margin-left: 0;
-}
-
 @media (max-width: 1000px) {
   .player-face {
     width: 38px;
@@ -13436,12 +13424,6 @@ button.user-avatar.guest:hover {
     width: 64px;
     height: 64px;
     font-size: 31px;
-  }
-
-  .play-players .player-words {
-    max-width: 170px;
-    margin: 4px 0 0;
-    text-align: center;
   }
 
   .play-players .player-material {
