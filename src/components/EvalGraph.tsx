@@ -18,6 +18,8 @@ interface Props {
    * drawing in from the left. The real one replaces it once every verdict is final.
    */
   progress?: number | null
+  /** Running through the game: the graph is drawn as far as this move. */
+  upTo?: number
 }
 
 const W = 1000
@@ -53,7 +55,7 @@ function smoothPath(pts: [number, number][], pad: number) {
  * Black is, shaded to the middle, with each verdict's badge on its move and a handle on the one on the board.
  */
 // Memoised: the parent re-renders with every engine update, which leaves the graph unchanged.
-export const EvalGraph = memo(function EvalGraph({ line, evals, currentIndex, onSelect, report, height = 84, progress = null }: Props) {
+export const EvalGraph = memo(function EvalGraph({ line, evals, currentIndex, onSelect, report, height = 84, progress = null, upTo }: Props) {
   const ids = useId()
   const ref = useRef<HTMLDivElement>(null)
   const n = Math.max(line.length - 1, 1)
@@ -145,7 +147,7 @@ export const EvalGraph = memo(function EvalGraph({ line, evals, currentIndex, on
           <span className="eval-graph-scan" style={{ left: `${progress * 100}%` }} aria-hidden />
         </>
       ) : (
-      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none">
+      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className={upTo === undefined ? undefined : 'eval-graph-run'} style={upTo === undefined ? undefined : { clipPath: `inset(0 ${(1 - upTo / n) * 100}% 0 0)` }}>
         <defs>
           {/* Above the middle and below it, each shaded most at its far edge. */}
           {(['white', 'black'] as const).map((side, below) => (
@@ -172,12 +174,13 @@ export const EvalGraph = memo(function EvalGraph({ line, evals, currentIndex, on
         ))}
       </svg>
       )}
-      {progress === null && known > 0 && currentIndex !== null && currentIndex < line.length && (
+      {upTo !== undefined && <span className="eval-graph-scan quick" style={{ left: `${(upTo / n) * 100}%` }} aria-hidden />}
+      {progress === null && upTo === undefined && known > 0 && currentIndex !== null && currentIndex < line.length && (
         <span className="eval-graph-handle" style={{ left: `clamp(6px, ${(currentIndex / n) * 100}%, calc(100% - 6px))` }} aria-hidden />
       )}
       {/* The badges are HTML so they keep their shape while the SVG stretches. */}
       {progress === null &&
-        badges.map(({ i, cls, top }) => (
+        (upTo === undefined ? badges : badges.filter(({ i }) => i <= upTo)).map(({ i, cls, top }) => (
           <span
             key={i}
             className={`eval-graph-badge ${i === currentIndex ? 'current' : ''}`}

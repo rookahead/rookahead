@@ -20,6 +20,8 @@ export interface Session {
   review?: boolean
   /** Open on the engine rather than the review (a position loaded on another page). Cleared once read, but kept for a puzzle. */
   engine?: boolean
+  /** A reviewed game just picked from your games: a phone runs through it before the report. Cleared once read. */
+  replay?: boolean
   /** When the game was last worked on (ms): Game review reopens it only while it's recent. */
   seenAt?: number
   /** The page that sent the game here (Play, for a game just played): the review offers the way back to it. */

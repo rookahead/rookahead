@@ -2227,6 +2227,11 @@ svg {
   z-index: 30 !important;
 }
 
+/* Moves faster than a slide (Board's `quick`): each piece glides to where it's put, on its own. */
+.board.quick cg-board piece {
+  transition: transform 0.26s cubic-bezier(0.3, 0.6, 0.3, 1);
+}
+
 /* The dark: the board dims slowly as the piece lifts (a little darker at the edges), and lifts on impact. */
 .quake-dim {
   position: absolute;
@@ -6897,6 +6902,15 @@ button.bc-seat.invite:hover .bc-face {
   box-shadow: 0 0 12px 2px color-mix(in srgb, var(--brand) 55%, transparent);
   transition: left 0.4s linear;
   animation: eval-scan-glow 1.2s ease-in-out infinite alternate;
+}
+
+/* Running through a game: from one move to the next without a step. */
+.eval-graph-run {
+  transition: clip-path 0.08s linear;
+}
+
+.eval-graph-scan.quick {
+  transition: left 0.08s linear;
 }
 
 @keyframes eval-scan-glow {

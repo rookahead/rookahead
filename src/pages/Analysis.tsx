@@ -43,6 +43,7 @@ import { addSaved, GAMES_MAX, packGame, removeSaved, sameGame, savedGames, unpac
 import { ReportDialog } from '../components/ReportDialog'
 import type { AnalysisResult, EngineStatus, StockfishEngine } from '../engine/Engine'
 import { depthOfReview, terminalState, useGameReview, useLiveAnalysis, useSideLineReview, useTimeLeft, type PositionEval } from '../hooks/useAnalysis'
+import { transitionsDone } from '../hooks/useSettled'
 import { useMediaQuery } from '../hooks/useMediaQuery'
 import { useMoveSounds, useSteppedForward } from '../hooks/useMoveSounds'
 import { endMarks } from '../lib/gameEnd'
@@ -113,6 +114,7 @@ function restoreSession(): {
   evals: Record<string, PositionEval>
   classes: Record<string, MoveClass> | null
   review: boolean
+  replay: boolean
   engine: boolean
   seenAt: number
 } | null {
@@ -132,7 +134,7 @@ function restoreSession(): {
         if (cls) classes![node.id] = cls
       })
     }
-    return { game: { tree, headers }, orientation: s.orientation, watching: Boolean(s.watching), board: Boolean(s.board), currentId: current.id, evals: s.evals ?? {}, classes, review: Boolean(s.review), engine: Boolean(s.engine), seenAt: s.seenAt ?? 0 }
+    return { game: { tree, headers }, orientation: s.orientation, watching: Boolean(s.watching), board: Boolean(s.board), currentId: current.id, evals: s.evals ?? {}, classes, review: Boolean(s.review), replay: Boolean(s.replay), engine: Boolean(s.engine), seenAt: s.seenAt ?? 0 }
   } catch {
     return null
   }
@@ -416,8 +418,56 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
 
   const score = terminal?.score ?? shown?.lines[0]?.score ?? reviewEval?.score ?? null
   const reviewed = review.status === 'done' && Boolean(report)
+  // A reviewed game just picked from your games, on a phone: the moves run up on the board while the graph draws, then
+  // comes the report. Which move it has reached; null once it's over. A tap skips it.
+  const [replay, setReplay] = useState<number | null>(() => (restored?.replay && phone && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : null))
+  const replaying = replay !== null && active && phone && reviewed && tab === 'summary'
+  const replayed = useRef(false)
+  useEffect(() => {
+    if (!replaying) {
+      // Left part way through: it isn't started again.
+      if (replayed.current) setReplay(null)
+      return
+    }
+    replayed.current = true
+    const last = line.length - 1
+    const ms = Math.min(REPLAY_MAX, Math.max(REPLAY_MIN, last * REPLAY_MOVE))
+    const end = () => across('fade', 'forward', () => setReplay(null))
+    let live = true
+    let frame = 0
+    let timer = 0
+    // Once the page has come in.
+    void transitionsDone().then(() => {
+      if (!live) return
+      const began = performance.now()
+      const run = (now: number) => {
+        const share = Math.min(1, Math.max(0, now - began) / ms)
+        setReplay((r) => (r === null ? r : Math.round(share * last)))
+        if (share < 1) frame = requestAnimationFrame(run)
+        else timer = window.setTimeout(end, REPLAY_HOLD)
+      }
+      frame = requestAnimationFrame(run)
+    })
+    // The buttons do what they say.
+    const skip = (e: MouseEvent) => {
+      if ((e.target as Element).closest('button, a, dialog')) return
+      cancelAnimationFrame(frame)
+      clearTimeout(timer)
+      live = false
+      end()
+    }
+    window.addEventListener('click', skip)
+    return () => {
+      live = false
+      cancelAnimationFrame(frame)
+      clearTimeout(timer)
+      window.removeEventListener('click', skip)
+    }
+  }, [replaying, line])
+  const replayAt = replaying ? line[replay] : undefined
   /** Step through the game's verdicts, from the first move when the board is at the start. */
   const startStepping = useCallback(() => {
+    setReplay(null)
     setTab('review')
     if (!node.parentId && line[1]) setCurrentId(line[1].id)
   }, [node.parentId, line])
@@ -1438,6 +1488,13 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
               <FitGraph>{(height) => <EvalGraph line={line} evals={review.evals} currentIndex={currentIndex} onSelect={setCurrentId} report={null} height={height} progress={reviewProgress} />}</FitGraph>
             </div>
           </>
+        ) : replaying ? (
+          <>
+            <section className="pr-coach">{talk('Let’s see how it went', '')}</section>
+            <div className="pr-under">
+              <FitGraph>{(height) => <EvalGraph line={line} evals={review.evals} currentIndex={null} onSelect={NO_SELECT} report={report} height={height} upTo={replay} />}</FitGraph>
+            </div>
+          </>
         ) : reviewed ? (
           <ReportCards
             talk={talk(said.title, said.rest, quip.mood === 'proud' || quip.mood === 'pleased')}
@@ -1672,7 +1729,7 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
     )
   }
 
-  const reviewStage = tab === 'review' && reviewed ? 'stage-steps' : reviewed ? 'stage-report no-board' : line.length > 1 ? 'stage-ready' : 'stage-empty'
+  const reviewStage = tab === 'review' && reviewed ? 'stage-steps' : replaying ? 'stage-ready' : reviewed ? 'stage-report no-board' : line.length > 1 ? 'stage-ready' : 'stage-empty'
   return (
     <div
       className={`analysis-page${phone ? ' phone-board' : ''}${phoneAnalysis ? ' phone-analysis' : ''}${phoneAnalysis && adding && !ownBoard(adding) ? ' no-board' : ''}${phoneReviewing ? ` phone-review ${reviewStage}` : ''}`}
@@ -1685,7 +1742,7 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
         {!ownBoard(adding) && <section className="board-column">
           {phoneAnalysis && <div className="pa-lines">{engineLines}</div>}
           {!phone && player(orientation === 'white' ? 'black' : 'white')}
-          {phone && <EvalBar horizontal score={score} orientation={orientation} active={engineOn || Boolean(reviewEval)} theme={settings.boardTheme} />}
+          {phone && <EvalBar horizontal score={replayAt ? (review.evals[replayAt.fen]?.score ?? null) : score} orientation={orientation} active={engineOn || Boolean(reviewEval)} theme={settings.boardTheme} />}
           <div className="board-row">
             <span
               className="board-resize"
@@ -1697,17 +1754,19 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
             />
             {!phone && <EvalBar score={score} orientation={orientation} active={engineOn || Boolean(reviewEval)} theme={settings.boardTheme} />}
             <Board
-              fen={explainView?.fen ?? node.fen}
+              fen={replayAt?.fen ?? explainView?.fen ?? node.fen}
               orientation={orientation}
-              lastMove={explainView?.lastMove ?? lastMove}
-              shapes={shapes}
+              // Its squares would only flash by.
+              lastMove={replayAt ? undefined : (explainView?.lastMove ?? lastMove)}
+              shapes={replayAt ? NO_SHAPES : shapes}
               theme={settings.boardTheme}
               coordinates={settings.coordinates}
               onMove={playMove}
-              annotation={settings.classOnBoard && !explainView ? currentReview?.cls : undefined}
+              annotation={settings.classOnBoard && !explainView && !replayAt ? currentReview?.cls : undefined}
               // Showing an Explain row's own position: look, don't touch.
-              locked={Boolean(explainView)}
-              ends={ends}
+              locked={Boolean(explainView || replayAt)}
+              ends={replayAt ? undefined : ends}
+              quick={Boolean(replayAt)}
               legendary={steppedForward}
             />
           </div>
@@ -1840,6 +1899,14 @@ const WRONG: readonly MoveClass[] = ['inaccuracy', 'mistake', 'blunder', 'miss']
 /** Lines the review saved shorter than this are searched again for Explain. */
 const EXPLAIN_PLIES = 6
 const NO_EVALS: Record<string, PositionEval> = {}
+
+const NO_SHAPES: DrawShape[] = []
+const NO_SELECT = () => {}
+/** Running through a game before its report: for each move, at least and at most in all, and then on the last one (ms). */
+const REPLAY_MOVE = 50
+const REPLAY_MIN = 1500
+const REPLAY_MAX = 3000
+const REPLAY_HOLD = 450
 
 /** Less height than this says too little: the graph isn't drawn. */
 const MIN_GRAPH = 44

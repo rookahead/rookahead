@@ -91,7 +91,7 @@ export async function openMyGame(game: MyGame, review?: CachedReview, { ply = 0 
   const shared = review && !isOutdated(review) ? await decodeShare(review.token) : null
   if (shared && !('error' in shared) && shared.review) {
     const classes = shared.review.classes
-    writeSession({ pgn: game.pgn, orientation: game.color, currentPly: ply, evals: fromSharedGame(shared).evals, classes })
+    writeSession({ pgn: game.pgn, orientation: game.color, currentPly: ply, evals: fromSharedGame(shared).evals, classes, replay: ply === 0 || undefined })
   } else {
     writeSession({ pgn: game.pgn, orientation: game.color, currentPly: ply, evals: {}, review: true })
   }

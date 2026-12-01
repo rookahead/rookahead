@@ -116,6 +116,8 @@ interface Props {
   ends?: EndMark[]
   /** The last move's verdict, said in full on its square ("Mistake"), then settling into its class badge. */
   verdict?: MoveClass
+  /** Moves come faster than a slide: each piece glides on its own, so one can start before the last arrives. */
+  quick?: boolean
   /** Arrived by stepping forward onto a Legendary move: the board shakes as the piece lands. */
   legendary?: boolean
   /** This move solved the puzzle: its piece rocks, or on mate the king falls and the squares it can't reach go red. */
@@ -264,7 +266,7 @@ function gainSide([from, to]: [Square, Square], orientation: Color) {
   return `${over ? 'over' : 'under'} ${at.left === 0 ? 'edge-left' : at.left === 87.5 ? 'edge-right' : ''}`
 }
 
-export function Board({ fen, orientation, lastMove, shapes, theme, coordinates, onMove, annotation, viewOnly = false, locked = false, premove, autoQueen = false, wrong = false, gain, gainWords, onGain, ends, verdict, legendary = false, finish = false, drawn, onDraw }: Props) {
+export function Board({ fen, orientation, lastMove, shapes, theme, coordinates, onMove, annotation, viewOnly = false, locked = false, premove, autoQueen = false, wrong = false, gain, gainWords, onGain, ends, verdict, quick = false, legendary = false, finish = false, drawn, onDraw }: Props) {
   const el = useRef<HTMLDivElement>(null)
   const root = useRef<HTMLDivElement>(null)
   const api = useRef<Api | null>(null)
@@ -290,7 +292,7 @@ export function Board({ fen, orientation, lastMove, shapes, theme, coordinates, 
   }, [])
   const { highlightLastMove, lastMoveColor, lastMoveCustom, lastMoveStrength, showLegalMoves, animation, moveEffects, soundVolume, palette } = useBoardPrefs()
   // How long a piece takes to slide to its square. The classification badge waits for it to land.
-  const slideMs = reducedMotion() ? 0 : ANIMATION_MS[animation]
+  const slideMs = quick || reducedMotion() ? 0 : ANIMATION_MS[animation]
 
   // Before the board update below, which can play a queued premove: it has to reach this render's onMove.
   useLayoutEffect(() => {
@@ -661,7 +663,7 @@ export function Board({ fen, orientation, lastMove, shapes, theme, coordinates, 
   }, [quake, soundVolume, slideMs, landing])
 
   return (
-    <div ref={root} className={`board ${quaking ? 'legendary' : ''}`} style={style}>
+    <div ref={root} className={`board ${quaking ? 'legendary' : ''} ${quick ? 'quick' : ''}`} style={style}>
       <div ref={el} className="board-cg" />
       {quake && quaking && lastMove && (
         // The board dims slowly as the piece lifts; on impact the square flashes, a bubble rolls out and the dark lifts.

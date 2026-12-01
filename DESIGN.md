@@ -529,7 +529,11 @@ the page itself: her head, the verdict and the score on one line, her words unde
 room, so the board never moves. Under the board, the moves in one row you swipe, then their graph, as tall as the room left
 (none under 44px). With nothing loaded the board is still and dimmed; a game that's ready has a card with its players,
 ratings, score, length and opening. The report has the page: it and the phases scroll over the graph, each side's name at its
-edge. A shared review's note has a row of its own under the header.
+edge. A shared review's note has a row of its own under the header. A reviewed game just picked from your games
+runs through first: Cassie's "Let's see how it went", the moves run up on the board (50ms each, 1.5 to 3s in
+all), each piece gliding on its own (0.26s), so one can start before the last arrives, and no last-move squares; the graph
+draws to a scan line, its badges as it reaches them. A beat (0.45s) later it fades into the report. A
+tap skips it, Start review works during it, and it's never on a reload, a game opened at a move, or with reduced motion.
 
 **Dock** (phones, Dock.tsx): two groups of buttons over the foot of the page, the same on both. The right is always the
 arrows': back and forward in a pill, each in a circle (--dock-ring, plainly off the pill in both themes). Adding a game's
