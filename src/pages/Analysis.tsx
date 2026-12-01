@@ -195,7 +195,7 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
   // Adding is for Analysis: not for a phone (the window narrowed), nor a game being reviewed.
   const adding = !phone && chosenTab === 'analysis' ? addingNow : null
   const tab: Tab = plainBoard ? 'analysis' : chosenTab
-  // The summary's Start review button (or the right arrow) opens the coach; move controls belong to that view.
+  // The summary's Start review button (or an arrow key) opens the coach; move controls belong to that view.
   const canNavigateMoves = tab !== 'summary'
   const lines = plainBoard ? settings.boardLines : settings.lines
   const [playing, setPlaying] = useState(false)
@@ -823,11 +823,13 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
     const onKey = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement
       if (target.closest('input, textarea, select, dialog[open]') || e.metaKey || e.ctrlKey || e.altKey) return
-      // On the finished report the right arrow is Start review: the next press steps on from there.
+      // On the finished report the arrows are Start review: the next press steps from there. Left needs a
+      // move to step back from, so not at the start of the game.
       const starts = !canNavigateMoves && reviewed
-      if (!canNavigateMoves && e.key !== 'f' && e.key !== 'l' && !(starts && e.key === 'ArrowRight')) return
+      const startKey = e.key === 'ArrowRight' || (e.key === 'ArrowLeft' && Boolean(node.parentId))
+      if (!canNavigateMoves && e.key !== 'f' && e.key !== 'l' && !(starts && startKey)) return
       const actions: Record<string, () => void> = {
-        ArrowLeft: goPrev,
+        ArrowLeft: starts ? startStepping : goPrev,
         ArrowRight: starts ? startStepping : goNext,
         ArrowUp: goStart,
         Home: goStart,
@@ -846,7 +848,7 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [keys, canNavigateMoves, reviewed, startStepping, goPrev, goNext, goStart, goEnd, flip])
+  }, [keys, canNavigateMoves, reviewed, startStepping, node.parentId, goPrev, goNext, goStart, goEnd, flip])
 
   const material = useMemo(() => materialState(node.fen), [node.fen])
   const turn: Color = node.fen.split(' ')[1] === 'b' ? 'black' : 'white'
