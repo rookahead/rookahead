@@ -195,7 +195,7 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
   // Adding is for Analysis: not for a phone (the window narrowed), nor a game being reviewed.
   const adding = !phone && chosenTab === 'analysis' ? addingNow : null
   const tab: Tab = plainBoard ? 'analysis' : chosenTab
-  // The summary's Start review button opens the coach; move controls belong to that view.
+  // The summary's Start review button (or the right arrow) opens the coach; move controls belong to that view.
   const canNavigateMoves = tab !== 'summary'
   const lines = plainBoard ? settings.boardLines : settings.lines
   const [playing, setPlaying] = useState(false)
@@ -411,10 +411,10 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
   const score = terminal?.score ?? shown?.lines[0]?.score ?? reviewEval?.score ?? null
   const reviewed = review.status === 'done' && Boolean(report)
   /** Step through the game's verdicts, from the first move when the board is at the start. */
-  const startStepping = () => {
+  const startStepping = useCallback(() => {
     setTab('review')
     if (!node.parentId && line[1]) setCurrentId(line[1].id)
-  }
+  }, [node.parentId, line])
   // Stepping and the engine hold the board still on one screen; the finished report gets the page to itself.
   const pinned = phone && tab !== 'summary'
   const reportPage = phone && tab === 'summary' && reviewed
@@ -823,10 +823,12 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
     const onKey = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement
       if (target.closest('input, textarea, select, dialog[open]') || e.metaKey || e.ctrlKey || e.altKey) return
-      if (!canNavigateMoves && e.key !== 'f' && e.key !== 'l') return
+      // On the finished report the right arrow is Start review: the next press steps on from there.
+      const starts = !canNavigateMoves && reviewed
+      if (!canNavigateMoves && e.key !== 'f' && e.key !== 'l' && !(starts && e.key === 'ArrowRight')) return
       const actions: Record<string, () => void> = {
         ArrowLeft: goPrev,
-        ArrowRight: goNext,
+        ArrowRight: starts ? startStepping : goNext,
         ArrowUp: goStart,
         Home: goStart,
         ArrowDown: goEnd,
@@ -844,7 +846,7 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [keys, canNavigateMoves, goPrev, goNext, goStart, goEnd, flip])
+  }, [keys, canNavigateMoves, reviewed, startStepping, goPrev, goNext, goStart, goEnd, flip])
 
   const material = useMemo(() => materialState(node.fen), [node.fen])
   const turn: Color = node.fen.split(' ')[1] === 'b' ? 'black' : 'white'
