@@ -111,6 +111,7 @@ export function useLiveAnalysis({ engine, ready, fen, enabled, multiPv, depth, p
           fen,
           multiPv: wanted,
           depth,
+          threads: engine.liveThreads,
           signal: controller.signal,
           onUpdate: (r) => {
             if (cancelled) return
