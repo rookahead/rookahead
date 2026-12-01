@@ -80,7 +80,7 @@ export function AddGame<Id>({ adding, onAdding, settings, book, active, fen, ori
   const go = (to: Adding | null) => {
     setError(null)
     if (to?.view === 'setup') setSetup((was) => was ?? fromFen(fen))
-    across('panel', depth(to) > depth(adding) ? 'forward' : 'back', () => onAdding(to))
+    across(to || direct ? 'panel' : 'sheet', depth(to) > depth(adding) ? 'forward' : 'back', () => onAdding(to))
   }
   const back = () => go(direct || view === 'ways' ? null : { view: 'ways' })
   /** Adds them; null, with the reason shown, when they can't be read or there's no room. */

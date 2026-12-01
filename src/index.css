@@ -3305,7 +3305,7 @@ svg {
   opacity: 1;
   visibility: visible;
   scale: 1;
-  translate: calc(var(--n) * (var(--an-round) + 6px) * -1) 0;
+  translate: calc(var(--n) * (var(--an-round) + var(--fan-gap, 6px)) * -1) 0;
   transition:
     translate 0.34s cubic-bezier(0.3, 1.35, 0.5, 1),
     scale 0.28s cubic-bezier(0.3, 1.2, 0.5, 1),
@@ -13037,8 +13037,14 @@ button.user-avatar.guest:hover {
     view-transition-name: across-foot;
   }
 
-  :root[data-across='panel'] .phone-board > .layout {
+  :root[data-across='panel'] .phone-board > .layout,
+  :root:is([data-across='sheet'], [data-across='fade']) .phone-board > .layout {
     view-transition-name: across;
+  }
+
+  /* One's over the other, so neither shows through. */
+  :root:is([data-across='sheet'], [data-across='fade']) .phone-board > .layout {
+    background: var(--bg);
   }
 
   :root[data-across='panel'] .phone-board .panel > .an,
@@ -13089,6 +13095,41 @@ button.user-avatar.guest:hover {
 
 :root[data-way='back']::view-transition-new(across) {
   animation-name: slide-from-left;
+}
+
+/* Up from the bottom over the page, and back down off it. */
+:root[data-across='sheet'][data-way='forward']::view-transition-old(across),
+:root[data-across='sheet'][data-way='back']::view-transition-new(across) {
+  animation-name: none;
+}
+
+:root[data-across='sheet'][data-way='forward']::view-transition-new(across) {
+  animation-name: slide-from-bottom;
+}
+
+:root[data-across='sheet'][data-way='back']::view-transition-old(across) {
+  z-index: 1;
+  animation-name: slide-to-bottom;
+}
+
+:root[data-across='fade']::view-transition-old(across) {
+  animation-name: none;
+}
+
+:root[data-across='fade']::view-transition-new(across) {
+  animation-name: fade-in;
+}
+
+@keyframes slide-from-bottom {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes slide-to-bottom {
+  to {
+    transform: translateY(100%);
+  }
 }
 
 @keyframes slide-to-left {
@@ -21582,16 +21623,28 @@ a.blog-card:not(.latest) .blog-card-desc {
   opacity: 0.4;
 }
 
-/* What's on the left is ringed: Explain, and the better move, or Share. */
+/* In a review, what's on the left is ringed: Explain, and the better move, or Share. */
 .dock .left .rp-round {
   width: var(--dock);
   height: var(--dock);
   background: var(--bg);
 }
 
+.dock .left .an-cassie {
+  width: var(--dock-key);
+  height: var(--dock-key);
+  background: var(--dock-ring);
+  box-shadow: none;
+}
+
 .dock .left .rp-round svg {
   width: 23px;
   height: 23px;
+}
+
+.dock .left .an-cassie svg {
+  width: 18px;
+  height: 18px;
 }
 
 .dock .left .rp-round + :is(.rp-round, .dock-best, .dock-back) {
@@ -21642,24 +21695,20 @@ a.blog-card:not(.latest) .blog-card-desc {
   height: 22px;
 }
 
-@media (max-width: 439px) {
+@media (max-width: 349px) {
   .dock-back-more {
     display: none;
   }
-}
 
-@media (max-width: 349px) {
-  .dock-back {
-    padding: 0 15px;
-  }
-
-  .dock-back > span {
-    display: none;
+  /* All the tools, clear of Back. */
+  .phone-board .tool-fan {
+    --fan-gap: 2px;
   }
 }
 
-/* Back, and Next in the main blue, in a pill. Shut, they're two plain arrows. */
-.dock .right .dock-keys {
+/* Back and forward in a pill (shut, they're two plain arrows), and Cassie alone in one like it. */
+.dock .right .dock-keys,
+.dock .left:has(.an-cassie) .dock-keys {
   padding: 5px;
   background: var(--surface-3);
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.32);
@@ -21680,38 +21729,6 @@ a.blog-card:not(.latest) .blog-card-desc {
   margin-left: 4px;
 }
 
-.dock .dock-keys .dock-next {
-  width: calc(var(--dock) * 1.75);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  overflow: hidden;
-  background: var(--brand);
-  box-shadow: 0 0 18px color-mix(in srgb, var(--brand) 45%, transparent);
-  color: #ffffff;
-  font: 700 clamp(15.5px, 3.9vw, 18.5px) / 1 var(--font-ui);
-}
-
-.dock .dock-keys .dock-next:hover:not(:disabled) {
-  background: var(--brand);
-  filter: brightness(1.08);
-}
-
-.dock .dock-keys .dock-next:disabled {
-  background: var(--surface-4);
-  box-shadow: none;
-  color: var(--muted);
-}
-
-.dock-next span {
-  max-width: 4em;
-  overflow: hidden;
-  transition:
-    max-width var(--dock-ease),
-    opacity 0.2s ease;
-}
-
 .dock .right.shut .dock-keys .rp-step {
   width: calc(var(--dock-key) / 2);
   margin-left: 0;
@@ -21719,11 +21736,6 @@ a.blog-card:not(.latest) .blog-card-desc {
   background: none;
   box-shadow: none;
   color: var(--text);
-}
-
-.dock .right.shut .dock-next span {
-  max-width: 0;
-  opacity: 0;
 }
 
 /* The one thing to do, in the main blue: Add game (a + when it's shut), Start review… */
@@ -22093,6 +22105,33 @@ a.blog-card:not(.latest) .blog-card-desc {
     height: var(--dock);
     min-width: 0;
     font-size: clamp(16px, 4vw, 19px);
+  }
+
+  /* Making moves: the arrows are on the right, as in the dock, and Add game takes the rest. No Flip: Analysis has it. */
+  .analysis-page.phone-board .layout:has(.ag-moves) {
+    grid-template:
+      'top top' var(--pa-top)
+      'board board' auto
+      'under under' minmax(0, 1fr)
+      'go foot' auto / minmax(0, 1fr) auto;
+  }
+
+  .phone-board .layout:has(.ag-moves) .rv-start {
+    padding-right: 8px;
+    padding-left: max(12px, calc(50vw - 308px));
+  }
+
+  .phone-board .layout:has(.ag-moves) .rv-go {
+    width: 100%;
+  }
+
+  .phone-board .layout:has(.ag-moves) .an-foot {
+    padding-right: max(12px, calc(50vw - 308px));
+    padding-left: 0;
+  }
+
+  .phone-board .layout:has(.ag-moves) .an-foot > .rp-round {
+    display: none;
   }
 
   /* The dock's own pill and keys. */

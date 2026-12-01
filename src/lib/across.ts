@@ -12,14 +12,14 @@ const canSlide = () => !matchMedia('(max-width: 1000px)').matches || Boolean(doc
 /**
  * Makes a change beside the board (under it, on a phone), sliding it across: in from the right going forward, back
  * out to it going back. `panel` is everything there (on a phone, the whole page); `cards` only what's under the tabs
- * (.across-cards), the board staying where it is (index.css, :root[data-across]). Out of sight (`shown` false) it's
- * just made.
+ * (.across-cards), the board staying where it is (index.css, :root[data-across]). `sheet` is a `panel` that on a phone
+ * comes up over the page from the bottom instead, and goes back down; `fade` (phones) fades the page into the next. Out of sight (`shown` false) it's just made.
  */
-export function across(part: 'panel' | 'cards', way: Way, update: () => void, shown = true): void {
+export function across(part: 'panel' | 'cards' | 'sheet' | 'fade', way: Way, update: () => void, shown = true): void {
   if (!shown || !('startViewTransition' in document) || document.visibilityState === 'hidden' || matchMedia('(prefers-reduced-motion: reduce)').matches || !canSlide()) return update()
   const { dataset } = document.documentElement
   const n = ++latest
-  dataset.across = part
+  dataset.across = part === 'sheet' && !matchMedia('(max-width: 1000px)').matches ? 'panel' : part
   dataset.way = way
   // One begun before this is over leaves the page marked for this one.
   void startViewTransition(() => flushSync(update))

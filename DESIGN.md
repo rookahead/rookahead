@@ -514,13 +514,13 @@ list, or Cassie's longest words, scrolls. Their sizes follow the phone's width, 
 14.5 to 18px. No players. The board is edge to edge under an 8px eval bar. A tap on the chip (drawn in lines, three pins a
 side, the depth inside, faint and empty when off) opens Stockfish's settings, the engine's switch first; the nut has the rest.
 
-**Analysis on phones**: Back, the tabs, the chip and the nut, which fans out the tools with Settings among them (Play it out,
-Flip, New board, Board editor, Load game) over the tabs and the chip, and is an X meanwhile. Where they all fit (tablets)
+**Analysis on phones**: Back, the tabs, the chip and the nut, which fans out the tools with Settings among them (Share, Flip,
+New board, Board editor, Load game) over the tabs and the chip (6px apart, 2px under 350px, so they're clear of Back), and is an X meanwhile. Where they all fit (tablets)
 they're always out. Then the engine's lines (one unless changed, their room always kept) and the board, in the same place on
 every tab. Then the move's verdict with the best move at the row's other end, and a card that ends 12px above the bottom of
 the screen: the opening (not on short phones) over the moves, the games, or the openings. Games' Rename and Remove are on the
-one on the board. Adding a game has its board, if any, at the top and its action at the bottom right; its other pages have the
-whole screen.
+one on the board. Adding a game has its board, if any, at the top and its action at the bottom right (making moves, it's wide, on
+the left, with the arrows in their place on the right and no Flip); its other pages have the whole screen.
 
 **Game review on phones**: Back, the title and, while stepping, desktop's Analyse, Play it out and the nut (no Flip: the board's
 already from your side); before a
@@ -531,11 +531,12 @@ room, so the board never moves. Under the board, the moves in one row you swipe,
 ratings, score, length and opening. The report has the page: it and the phases scroll over the graph, each side's name at its
 edge. A shared review's note has a row of its own under the header.
 
-**Dock** (phones, Dock.tsx): two groups of buttons over the foot of the page, the same on both. On the right, in the puzzle
-pages' pill, back in a circle of its own (--dock-ring, plainly off the pill in both themes) and Next, in the main blue.
-Adding a game's foot has the same pill and sizes. On the left, while stepping: Explain and the better move (its badge and the
+**Dock** (phones, Dock.tsx): two groups of buttons over the foot of the page, the same on both. The right is always the
+arrows': back and forward in a pill, each in a circle (--dock-ring, plainly off the pill in both themes). Adding a game's
+foot has the same pill and sizes. On Analysis, Cassie (Play it out) is alone on the left in a pill like theirs, and never
+shuts. On the left, while stepping: Explain and the better move (its badge and the
 move), or Share for a Clutch or Legendary move, ringed. Off the game (Explain's moves or line, the better move, moves of your
-own) Back to game, ringed in --link, has the better move's place ("Back" under 440px, only its arrow under 350px). Otherwise the
+own) Back to game, ringed in --link, has the better move's place ("Back" under 350px). Otherwise the
 left has the one thing to do next, as a wide main-blue button (Load game, Review
 game, Start review, Games' Add game; Cancel is outlined). The right one shuts to a circle, two plain arrows slid together
 (0.34s): until there are moves, on the report (a tap on it starts the review), and on Analysis, where it floats on the card's
@@ -543,7 +544,8 @@ corner, while the list is scrolled down. A tap anywhere on a shut one opens it; 
 it was. In Games only one of the two is open (shut, Add game is a +). The list keeps the move on the board clear of it.
 
 **Slides on phones** (across.ts): between Analysis' tabs only what's under the board slides, the board and the dock staying;
-Add game and its pages, and the board editor, slide as whole pages, with their buttons. 0.28s, as on desktop.
+Add game comes up over the page from the bottom, where its button is, and goes back down; its own pages, and the board
+editor, slide across as whole pages, with their buttons. 0.28s, as on desktop.
 
 **Game review** (desktop): Analysis's frame. Until you step through it there's only the settings nut, and an X beside it
 that clears the game (Load game is the pill again; not while it reviews), with the one thing

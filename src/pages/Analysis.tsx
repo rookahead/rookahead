@@ -1297,7 +1297,7 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
     { label: 'Board editor', icon: <PencilIcon />, onClick: () => across('panel', 'forward', () => setAdding({ view: 'setup', direct: true })) },
     { label: 'Load game', icon: <SolidIcon name="load" />, onClick: () => setLoadOpen(true) },
   ]
-  const addGame = () => across('panel', 'forward', () => setAdding({ view: 'ways' }))
+  const addGame = () => across('sheet', 'forward', () => setAdding({ view: 'ways' }))
   const gamesList = (onAdd?: () => void) => (
     <GamesList
       games={savedId === DRAFT ? [...saved, { id: DRAFT, name: nextName('Board', saved.map((g) => g.name)), start: line[0].fen, plies: line.length - 1 }] : saved}
@@ -1335,17 +1335,10 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
   const arrows = (
     <>
       {navButton('prev', 'Previous move', '←', goPrev, !node.parentId)}
-      <button className="icon-btn rp-step dock-next" onClick={goNext} disabled={!node.children.length} aria-label="Next move">
-        <span>Next</span>
-        <NavIcon name="next" />
-      </button>
+      {navButton('next', 'Next move', '→', goNext, !node.children.length)}
     </>
   )
-  const phoneTools = [
-    { label: 'Play it out', icon: <CassieFace />, onClick: () => playItOut(node.fen, orientation), disabled: !canPlayOut(node.fen), className: 'an-cassie' },
-    { label: 'Flip board', icon: <SolidIcon name="flip" />, onClick: flip },
-    ...tools.slice(1),
-  ]
+  const phoneTools = [tools[0], { label: 'Flip board', icon: <SolidIcon name="flip" />, onClick: flip }, ...tools.slice(1)]
   const phonePanel = () => (
     <div className="an">
       <div className="an-top">
@@ -1367,13 +1360,16 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
         // Back and forward have nothing to do until there are moves; in Games, adding one comes first.
         open={{ left: true, right: hasMoves && shownView !== 'games' }}
         single={shownView === 'games'}
+        keepLeft={shownView !== 'games'}
         left={
           shownView === 'games' ? (
             <button className="dock-add" onClick={addGame}>
               <PlusIcon />
               <span>Add game</span>
             </button>
-          ) : undefined
+          ) : (
+            playOutButton
+          )
         }
         right={arrows}
       />
@@ -1731,7 +1727,7 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
             solo
             onAdd={addGames}
             onAdded={(first) =>
-              across('panel', 'back', () => {
+              across(adding.direct ? 'panel' : 'sheet', 'back', () => {
                 if (first) openSaved(first)
                 setAdding(null)
                 setView('moves')
