@@ -379,7 +379,7 @@ const TAGLINE = ['Reviews your chess games for free.', 'Puzzles from your own mi
 /**
  * The left half, in your colour. It builds itself as the page opens, one sequence (index.css, .auth-brand): the rank's
  * squares ripple in, "rook" flies in from the left and "ahead" from the right to meet, the mark is put together
- * on the rank (its foot rises, its body brings the arrow in from the left, the battlements drop on), and the lines
+ * on the rank (its foot rises, its body brings the eyes in from the left, the battlements drop on), and the lines
  * come in one after another. Then it all stays still. Phones get the same, as a band over the form.
  */
 function Brand() {

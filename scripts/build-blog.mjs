@@ -268,7 +268,7 @@ const meta = (p) => `<span class="meta"><time datetime="${p.date}">${longDate(p.
 const DEFAULT_COVER = 'moves 1.e4'
 
 // The app's rook (src/components/RookLogo.tsx) and the Simple Icons logos the sidebar uses (CC0).
-const ROOK_PATH = 'M5 3H8V5H10.5V3H13.5V5H16V3H19V7.72L15 6.3V7.3H10.5A0.7 0.7 0 0 0 10.5 8.7H15V9.7L19 8.28V11H15.5C15.5 15 16.5 17 19.5 18V21H4.5V18C7.5 17 8.5 15 8.5 11H5Z'
+const ROOK_PATH = 'M5 3H8V5H10.5V3H13.5V5H16V3H19V11H15.5C15.5 15 16.5 17 19.5 18V21H4.5V18C7.5 17 8.5 15 8.5 11H5ZM10.01 6.5L9.09 9.7H11.19L12.11 6.5ZM14.51 6.5L13.59 9.7H15.69L16.61 6.5Z'
 const ROOK = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ROOK_PATH}"/></svg>`
 // The wordmark, drawn as the app draws it (src/wordmark.json): ROOK upright, AHEAD leaning out of it in the colour,
 // the K cut along the A.

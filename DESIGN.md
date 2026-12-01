@@ -245,6 +245,11 @@ navy #0d1b5e, small words #2f4fc9, and only the main button stays strong (#1b4ef
 - **Cabin** (OFL): everything you read: names, buttons, the sidebar, body copy.
 - **DM Mono** (OFL): small uppercase meta ("10 MIN · NOV 17"), micro labels ("ACCURACY"), badges.
 
+### Logo
+
+The rook (RookLogo.tsx, on a 24 grid) has two eyes cut through its head, right of its middle, leaning 16° as AHEAD does: it looks
+ahead. Each is a sharp-cornered block 2.1 wide and 3.2 tall. Its colours are under Brand & accent.
+
 ### Wordmark
 
 ROOKAHEAD in one word, drawn, not typed (src/wordmark.json, from Russo One, OFL):
