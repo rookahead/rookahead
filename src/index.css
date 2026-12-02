@@ -15032,8 +15032,10 @@ button.user-avatar.guest:hover {
   padding: 0 24px;
 }
 
+/* Its own taller line, so cutting the ellipsis doesn't also cut the g's and p's tails (the pill's line is 1). */
 .rp-morph-label {
   min-width: 0;
+  line-height: 1.35;
   overflow: hidden;
   text-overflow: ellipsis;
 }
