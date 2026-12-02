@@ -1506,7 +1506,7 @@ svg {
   flex-direction: column;
   align-items: flex-end;
   gap: 10px;
-  padding: 0 12px calc(12px + var(--safe-bottom));
+  padding: 0 16px calc(8px + var(--safe-bottom));
   pointer-events: none;
   transition: translate 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
 }
@@ -1528,11 +1528,11 @@ svg {
   backdrop-filter: var(--glass);
 }
 
-:is(.tabbar-tabs, .tabbar-play, .tabbar-more, .tabbar-mode) {
+:is(.tabbar-tabs, .tabbar-play) {
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.32);
 }
 
-:root[data-theme='light'] :is(.tabbar-tabs, .tabbar-play, .tabbar-more, .tabbar-mode) {
+:root[data-theme='light'] :is(.tabbar-tabs, .tabbar-play) {
   box-shadow: 0 6px 18px rgba(20, 30, 60, 0.16);
 }
 
@@ -7499,12 +7499,12 @@ button.bc-seat.invite:hover .bc-face {
     /* The tab bar's pill and the page's main button over it, and the room they take over the foot of the page. */
     --tab-dock: clamp(58px, 14vw, 66px);
     --tab-act: clamp(52px, 12.4vw, 58px);
-    --tabbar-h: calc(var(--tab-dock) + 12px + var(--safe-bottom));
+    --tabbar-h: calc(var(--tab-dock) + 8px + var(--safe-bottom));
   }
 
   /* With the page's main button over it. */
   :root:has(.tabbar-acts) {
-    --tabbar-h: calc(var(--tab-dock) + var(--tab-act) + 22px + var(--safe-bottom));
+    --tabbar-h: calc(var(--tab-dock) + var(--tab-act) + 18px + var(--safe-bottom));
   }
 
   .layout,

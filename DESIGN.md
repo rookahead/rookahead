@@ -536,12 +536,13 @@ all), each piece gliding on its own (0.26s), so one can start before the last ar
 draws to a scan line, its badges as it reaches them. A beat (0.45s) later it fades into the report. A
 tap skips it, Start review works during it, and it's never on a reload, a game opened at a move, or with reduced motion.
 
-**Tab bar** (phones, TabBar.tsx): the five tabs (Home, Puzzles, Analyze, Blog, You) in one pill floating 12px over the
-foot of the page, 58px to 66px tall with the width, the Dock's shadow on frosted glass (the grey at 72%, blurred 16px). Each
-tab is its solid icon over its name; the tab you're on is lit by a pill in the colour of the page you're on, which
-glides to the tab you pick (0.34s). The page's main thing to do is a blue pill over it at the right, its icon and
-word: Play on Home, Load a game on You (Puzzles has none: its page has a tile for every mode). No full-width buttons. The tabs' top bar is frosted glass too (the page's colour at 80%), carried up behind the
-status bar in the app.
+**Tab bar** (phones, TabBar.tsx): the five tabs (Home, Puzzles, Analyze, Blog, You) in one pill floating 8px over the
+foot of the page and 16px in from its sides (level with the cards), 58px to 66px tall with the width, the Dock's shadow
+on frosted glass (the grey at 72%, blurred 16px). Each tab is its solid icon over its name; the tab you're on is lit by
+a pill in the colour of the page you're on, which glides to the tab you pick (0.34s). The page's main thing to do is a
+blue pill over it at the right, its icon and word: Play on Home, Load a game on You (Puzzles has none: its page has a
+tile for every mode). No full-width buttons. The tabs' top bar is frosted glass too (the page's colour at 80%), carried
+up behind the status bar in the app.
 
 **Puzzles front on phones** (puzzles/Start.tsx): the desktop front's parts in one column, with no bar at the top (Play's
 front on phones has none either, and its cards grow to fill the screen down to the tab bar, Play online's controls
