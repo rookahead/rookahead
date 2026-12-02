@@ -650,9 +650,10 @@ function SprintPills({ history, playing = false, open = null, onOpen }: { histor
 
 /**
  * The run's card: puzzles solved and the clock, the hearts left (a miss costs one), the time as a bar, and the
- * puzzle's number and rating with your best. Survival has no clock and no bar.
+ * puzzle's number and rating with your best, or in a run of picked types this puzzle's type. Survival has no clock and
+ * no bar.
  */
-function RunCard({ score, strikes, left, limit, number, rating, best }: { score: number; strikes: number; left: number | null; limit: number | null; number: number; rating?: number; best: number }) {
+function RunCard({ score, strikes, left, limit, number, rating, best, type }: { score: number; strikes: number; left: number | null; limit: number | null; number: number; rating?: number; best: number; type?: string }) {
   const low = left !== null && left < 20_000
   const hearts = SPRINT_STRIKES - strikes
   return (
@@ -684,11 +685,15 @@ function RunCard({ score, strikes, left, limit, number, rating, best }: { score:
       )}
       <div className="sp-meta">
         <span>{rating ? <>Puzzle {number} · rated <b>{num(rating)}</b></> : `Puzzle ${number}`}</span>
-        {best > 0 && (
+        {type ? (
+          <span>
+            <b>{themeName(type)}</b>
+          </span>
+        ) : best > 0 ? (
           <span>
             Best <b>{best}</b>
           </span>
-        )}
+        ) : null}
       </div>
     </section>
   )
@@ -789,7 +794,9 @@ function SprintRun(props: { mode: SprintMode; themes: string[]; resume?: SavedRu
   const strikes = history.filter((e) => !e.solved).length
   const score = history.length - strikes
   const left = endsAt ? endsAt - now : limit
-  const card = <RunCard score={score} strikes={strikes} left={left} limit={limit} number={history.length + 1} rating={puzzle?.rating} best={best} />
+  // Which of the picked types this puzzle is (the first of them it has).
+  const type = puzzle ? themes.find((t) => puzzle.themes.includes(t)) : undefined
+  const card = <RunCard score={score} strikes={strikes} left={left} limit={limit} number={history.length + 1} rating={puzzle?.rating} best={best} type={type} />
   const pills = <SprintPills history={history} playing />
   const quit = <GoPill label="End run" onClick={() => finish(historyRef.current)} />
 
