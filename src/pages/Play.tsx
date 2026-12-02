@@ -12,6 +12,7 @@ import { FlipIcon, NavIcon, ShareIcon } from '../components/NavIcons'
 import { PageHeader } from '../components/PageHeader'
 import { Captured, PlayerBar } from '../components/PlayerBar'
 import { MoveStrip } from '../components/MoveStrip'
+import { ResultMark } from '../components/ResultMark'
 import { RookLogo } from '../components/RookLogo'
 import { StackedWordmark } from '../components/Wordmark'
 import { ROOK_PATH } from '../components/RookCoach'
@@ -1398,7 +1399,41 @@ function GameView({ game, setGame, engine, settings, onRematch, onNewGame, onRev
   const sans = useMemo(() => line.slice(1).map((n) => n.san ?? ''), [line])
   const said = useCassieTalk({ level: game.setup.level, you: game.color, sans, first: turnOf(game.startFen), takebacks: game.takebacks, hints: game.hints, result: game.outcome?.result ?? null, told: notice?.words })
   const her = other(game.color)
-  const talkRow = (
+  // Once it's over a phone's page makes room for the review: Cassie and you in small rows, the board higher.
+  const over = phone && Boolean(game.outcome)
+  // When the game ends here, the board, your row and the moves slide up to their new places, and what's new rises in
+  // after them (`justOver`). A game that was already over when the page opened shows its last frame at once.
+  const boardSection = useRef<HTMLElement>(null)
+  const stripBox = useRef<HTMLDivElement>(null)
+  const lastTops = useRef<number[] | null>(null)
+  const wasOver = useRef(over)
+  const [justOver, setJustOver] = useState(false)
+  useLayoutEffect(() => {
+    const boxes = [boardSection.current, stripBox.current]
+    const tops = boxes.map((el) => el?.getBoundingClientRect().top ?? 0)
+    if (over && !wasOver.current && lastTops.current && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      boxes.forEach((el, i) => {
+        const dy = lastTops.current![i] - tops[i]
+        if (el && dy) el.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 450, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' })
+      })
+      setJustOver(true)
+    }
+    if (!over) setJustOver(false)
+    wasOver.current = over
+    lastTops.current = tops
+  })
+  const talkRow = over ? (
+    <div className={`player-bar cassie-done ${justOver ? 'just-over' : ''}`}>
+      <span className="cassie-talk-face" aria-hidden>
+        {computerFace}
+      </span>
+      <span className="cassie-done-who">
+        <strong>{computerName}</strong>
+        <span>“{said}”</span>
+      </span>
+      {clockOf(her)}
+    </div>
+  ) : (
     <div className="cassie-talk">
       <span className="cassie-talk-face" aria-hidden>
         {computerFace}
@@ -1453,9 +1488,54 @@ function GameView({ game, setGame, engine, settings, onRematch, onNewGame, onRev
   const clockGroup = COMPUTER_CLOCKS.find((g) => g.clocks.some((c) => c.value === game.setup.clock))
   // Desktop, in Analysis's frame: the buttons level with Cassie's bar, the moves with the board, and the game's
   // actions and the move buttons with your bar. Once it's over, what to do next and how it ended come first.
+  const boardEl = (
+    <Board
+      fen={shown.fen}
+      orientation={orientation}
+      lastMove={lastMove}
+      shapes={shapes}
+      theme={settings.boardTheme}
+      coordinates={settings.coordinates}
+      onMove={onMove}
+      // With premoves off, the board waits for your turn.
+      locked={Boolean(game.outcome) || viewPly !== null || (!settings.premoves && !yourTurn)}
+      premove={settings.premoves ? game.color : undefined}
+      autoQueen={settings.autoQueen}
+      ends={ends}
+    />
+  )
+  // The end card shows once: when the game has just ended, or when you come back to a finished one. Shut, or left by
+  // going back through the moves, it stays shut.
+  const [endShut, setEndShut] = useState(false)
+  useEffect(() => {
+    if (!game.outcome) setEndShut(false)
+    else if (viewPly !== null) setEndShut(true)
+  }, [game.outcome, viewPly])
+  const resultOf = (outcome: Outcome) => (outcome.result === '1/2-1/2' ? 'draw' : (outcome.result === '1-0') === (game.color === 'white') ? 'win' : 'loss')
+  // A phone's end of the game: a card on the dimmed board, while the last position is shown (stepping back hides it).
+  const endCard = phone && game.outcome && !endShut && viewPly === null && (
+    // Tapping off the card shuts it, as its ✕ does.
+    <div className="cassie-end" onClick={(e) => e.target === e.currentTarget && setEndShut(true)}>
+      <section className="cassie-end-card" role="status">
+        <button className="icon-btn rp-round cassie-end-x" onClick={() => setEndShut(true)} aria-label="Close" title="Close">
+          <svg className="line-icon" viewBox="0 0 24 24" aria-hidden>
+            <path d="M6 6l12 12M18 6 6 18" />
+          </svg>
+        </button>
+        <ResultMark result={resultOf(game.outcome)} />
+        <strong>{outcomeTitle(game.outcome, game.color)}</strong>
+        <p>{[REASONS[game.outcome.reason], ...counts].join(' · ')}</p>
+        <MainAction label="Review game" onClick={onReview} disabled={game.moves.length < 2} />
+        <div className="cassie-end-two">
+          <QuietAction label="New game" onClick={onNewGame} />
+          <QuietAction label={game.practice ? 'Try again' : 'Rematch'} onClick={onRematch} />
+        </div>
+      </section>
+    </div>
+  )
   const desktopPanel = (ph = false) => (
     // A phone has the same, less the top row (its page bar has them) and the moves.
-    <div className={`an ${ph ? 'coach-phone cassie-phone' : ''}`}>
+    <div className={`an ${ph ? 'coach-phone cassie-phone' : ''} ${ph && game.outcome ? 'over' : ''} ${ph && justOver ? 'just-over' : ''}`}>
       {!ph && (
       <div className="an-top">
         {game.outcome && (
@@ -1474,7 +1554,7 @@ function GameView({ game, setGame, engine, settings, onRematch, onNewGame, onRev
         {gear}
       </div>
       )}
-      {game.outcome && (
+      {game.outcome && !ph && (
         <OverActions>
           <QuietAction label="New game" onClick={onNewGame} />
           <QuietAction label={game.practice ? 'Try again' : 'Rematch'} onClick={onRematch} />
@@ -1482,9 +1562,9 @@ function GameView({ game, setGame, engine, settings, onRematch, onNewGame, onRev
         </OverActions>
       )}
       <div className="an-cards">
-        {game.outcome && (
+        {game.outcome && !ph && (
           <ResultCard
-            result={game.outcome.result === '1/2-1/2' ? 'draw' : (game.outcome.result === '1-0') === (game.color === 'white') ? 'win' : 'loss'}
+            result={resultOf(game.outcome)}
             title={outcomeTitle(game.outcome, game.color)}
             detail={[REASONS[game.outcome.reason], ...counts].join(' · ')}
           />
@@ -1502,10 +1582,33 @@ function GameView({ game, setGame, engine, settings, onRematch, onNewGame, onRev
         </section>
         )}
       </div>
-      {/* A phone's moves: one line over the buttons, the one on the board in view. */}
-      {ph && <MoveStrip tree={tree} currentId={shown.id} onSelect={(id) => showPly(line.findIndex((n) => n.id === id))} />}
+      {/* A phone's moves: one line over the buttons, the one on the board in view. Its room is kept before the
+          first move, so the board doesn't move up when it comes. */}
+      {ph && (
+        <div className="cassie-strip" ref={stripBox}>
+          <MoveStrip tree={tree} currentId={shown.id} onSelect={(id) => showPly(line.findIndex((n) => n.id === id))} />
+        </div>
+      )}
+      {ph && game.outcome && (
+        <button className="cassie-review" onClick={onReview} disabled={game.moves.length < 2}>
+          <ResultMark result={resultOf(game.outcome)} />
+          <span className="cassie-review-words">
+            <strong>Review the game</strong>
+            <span>{outcomeTitle(game.outcome, game.color)} {REASONS[game.outcome.reason]}</span>
+          </span>
+          <NavIcon name="next" />
+        </button>
+      )}
       <div className="an-foot">
-        {game.outcome ? (
+        {game.outcome && ph ? (
+          // A phone's: Rematch outlined, New game in the main blue, then the arrows (the knight is at the top).
+          <>
+            <QuietAction label={game.practice ? 'Try again' : 'Rematch'} onClick={onRematch} />
+            <button className="rv-go cassie-new" onClick={onNewGame}>
+              New game
+            </button>
+          </>
+        ) : game.outcome ? (
           <AnalyseButton onClick={onAnalyse} disabled={game.moves.length === 0} />
         ) : (
           <>
@@ -1534,6 +1637,7 @@ function GameView({ game, setGame, engine, settings, onRematch, onNewGame, onRev
             <StackedWordmark />
           </Link>
           <span className="an-end" />
+          {over && <AnalyseButton onClick={onAnalyse} disabled={game.moves.length === 0} />}
           {gear}
         </div>
       )}
@@ -1576,24 +1680,24 @@ function GameView({ game, setGame, engine, settings, onRematch, onNewGame, onRev
             {bar(orientation)}
           </FocusPlayers>
         )}
-        <section className="play-board">
+        <section className="play-board" ref={boardSection}>
           {!focused && (phone ? talkRow : bar(other(orientation)))}
-          <Board
-            fen={shown.fen}
-            orientation={orientation}
-            lastMove={lastMove}
-            shapes={shapes}
-            theme={settings.boardTheme}
-            coordinates={settings.coordinates}
-            onMove={onMove}
-            // With premoves off, the board waits for your turn.
-            locked={Boolean(game.outcome) || viewPly !== null || (!settings.premoves && !yourTurn)}
-            premove={settings.premoves ? game.color : undefined}
-            autoQueen={settings.autoQueen}
-            ends={ends}
-          />
+          {phone ? (
+            <div className={`cassie-board ${introShown ? 'starting' : ''}`}>
+              {boardEl}
+              {introShown && (
+                <div className="cassie-start" aria-hidden>
+                  <PieceMorph />
+                  <p>Get ready…</p>
+                </div>
+              )}
+              {endCard}
+            </div>
+          ) : (
+            boardEl
+          )}
           {!focused && bar(phone ? game.color : orientation)}
-          {introShown && (
+          {introShown && !phone && (
             <div className="vs-intro" aria-hidden>
               {face(other(orientation))}
               <span className="vs-chip">VS</span>

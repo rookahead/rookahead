@@ -565,7 +565,22 @@ a hint, every few quiet moves of hers, and at the end, in her voice for her leve
 cool at 7 and 8); her answer to a draw offer shows there too. Under the board your bar: a 48px picture (without a
 photo, your initial in #17171c on the light accent, the main blue 40% into white), the name beside it. Then the
 moves in one line, and at the foot Takeback, Hint, Draw and Abort as big as Analysis's dock, and back and forward
-only. No moves card. On a light page a waiting clock is the text colour 9% into the page, so it shows.
+only. No moves card. A new game opens on the board itself: blurred and darkened as while looking for an opponent online, the search's
+piece working its way up and "Get ready…", then it clears (1.9s). The moves' line keeps its room before the first
+move, so the board never moves. Once it's over the end marks show on the kings first; then the board dims (black
+45%; white 40% on light) and a card rises onto it (0.5s from 28px lower and 86% size, with a little overshoot; 340px
+at most, radius 22) with the result's mark (72px), how it ended, Review game in the main blue across it, and New
+game and Rematch under it;
+it shows once (when the game has just ended, or when you come back to a finished one): its ✕ (top right), a tap
+off it, or going back through the moves shuts it for good. On the card the blue button has no glow; the outlined ones keep their line. Under it the page is set for what's next: the
+knight (Analyse) at the top beside Board settings; the board higher; Cassie and you in small rows (40px face and 38px
+picture, her last line in quotes under her name, small clocks, no captured pieces: your name alone, centred); the moves; a card to review the game (the result's
+mark, "Review the game", how it ended, a ›; outlined in the main blue, with a wash
+of the blue from the mark's side and a soft light of it behind the card, not round its edge); and at the foot Rematch outlined, New game in the main blue, and the arrows. When the game ends while you're on it the change
+moves: the board, your row and the moves slide up to their places (0.45s, easing out), Cassie's small row fades in,
+then the review card (from 0.2s) and the two buttons (0.3s and 0.36s) rise 18px into place; a game already over
+when the page opens shows its last frame at once. The foot then has the
+knight and the arrows. On a light page a waiting clock is the text colour 9% into the page, so it shows.
 
 **Puzzles front on phones** (puzzles/Start.tsx): the desktop front's parts in one column, with no bar at the top (Play's
 front on phones has none either, and its cards grow to fill the screen down to the tab bar, Play online's controls
@@ -596,7 +611,8 @@ editor, slide across as whole pages, with their buttons. 0.28s, as on desktop.
 **Game review** (desktop): Analysis's frame. Until you step through it there's only the settings nut, and an X beside it
 that clears the game (Load game is the pill again; not while it reviews), with the one thing
 to do level with the board's top at the right, the puzzle pages' main-blue pill with its glow (Review game, Start review
-or Load game; Cancel is outlined). Cassie's head floats, glowing, beside her words: a bold first line and the rest under
+or Load game; Cancel is outlined). Every main-blue button has the same glow (--go-glow: its blue 40% in 12px, and
+25% in 6px, 2px down: close round it, not a haze), and only where it sits right on the page: on a card it has none. Cassie's head floats, glowing, beside her words: a bold first line and the rest under
 it. While it reviews she says about how long is left. The report is a card: her words, then each side's name, accuracy
 (66px tiles), its medals in a slim strip (24px) and the ten verdicts (34px rows, taller on a tall window), every number
 under its player. Under it, once a game reaches two phases, a card has each side's accuracy in the opening, middlegame and
