@@ -8,8 +8,9 @@ type Found = { username: string; avatarUrl: string | null }
 /**
  * Search players, at the sidebar's foot: public Rookahead profiles whose username starts with what you type,
  * listed above the box as you type. Enter (or a click) opens one; arrows move through them; Escape clears.
+ * `inSheet` (phones' search box): typed into at once, the list under it; `onGo` is told when one is opened.
  */
-export function PlayerSearch() {
+export function PlayerSearch({ inSheet = false, onGo }: { inSheet?: boolean; onGo?: () => void }) {
   const [q, setQ] = useState('')
   // null: not asked yet (or nothing typed); false: couldn't ask.
   const [found, setFound] = useState<Found[] | null | false>(null)
@@ -48,12 +49,13 @@ export function PlayerSearch() {
     setFound(null)
     setOpen(false)
     navigate(profilePath(name))
+    onGo?.()
   }
 
   const list = found || []
-  const showing = open && q.trim() !== '' && found !== null
+  const showing = (open || inSheet) && q.trim() !== '' && found !== null
   return (
-    <div className="player-search" ref={box}>
+    <div className={`player-search ${inSheet ? 'in-sheet' : ''}`} ref={box}>
       {showing && (
         <div className="player-search-list" role="listbox" aria-label="Players">
           {found === false && <p className="player-search-note">Couldn’t search. Check your connection.</p>}
@@ -83,8 +85,9 @@ export function PlayerSearch() {
         <input
           type="search"
           value={q}
-          placeholder="Search"
+          placeholder={inSheet ? 'Search players' : 'Search'}
           aria-label="Search players"
+          autoFocus={inSheet}
           autoComplete="off"
           spellCheck={false}
           maxLength={21}

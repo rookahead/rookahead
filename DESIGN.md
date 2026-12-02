@@ -720,7 +720,12 @@ Nothing moves when a page arrives: the first frame is the final frame. Everythin
 
 ### Collapsing strategy
 
-Home on phones is the middle column: the greeting with the coach at its right (her glow as on desktop)
+Home on phones is the middle column under its own bar: your visit streak at the left (a green flame and, close beside it, the
+number a size smaller (19px), no pill, as at the greeting's end on a computer), and two icons at the right, no backgrounds (26px, as tall as the flame and on its line; both ends 18px from the screen's
+edges): Search players
+(a magnifier with a glint; a box near the top, clear of the keyboard) and the bell (the rook's battlements for its top; a dot
+while a friend's request or game waits; it opens Friends). No logo there. Then the greeting (22px, "Good evening!!", no
+name) with the coach at its right (her glow as on desktop)
 and her line under it, two lines kept for it; then the widgets, My games and the Legendary moves, with Play over the
 tabs. Desktop's sizes: widgets 120 x 128px (three and a bit in view), game rows 70px, the coach 66px. The tabs' pages have the sidebar's logo at the top left.
 

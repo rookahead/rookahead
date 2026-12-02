@@ -8045,57 +8045,33 @@ button.bc-seat.invite:hover .bc-face {
   font-size: 14px;
 }
 
-/* The puzzle streak at the greeting's end: a flame and the days, in the streak's orange once it's going. */
+/* Your visit streak (HomeBar.tsx, StreakCount): a green flame and the number, no pill. At the greeting's end on a
+   computer, in the bar's left on a phone. */
 .home-streak-count {
   flex: none;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  height: 38px;
-  box-sizing: border-box;
-  padding: 0 14px 0 11px;
-  border-radius: 999px;
-  background: var(--card);
-  color: var(--muted);
-  text-decoration: none;
-  transition: background 0.12s;
-}
-
-.home-streak-count:hover {
-  background: var(--card-hover);
-}
-
-.home-streak-count b {
-  font: 700 16px/1 var(--font-ui);
+  gap: 0;
+  height: 44px;
+  color: var(--goal-done);
+  font: 700 19px/1 var(--font-ui);
   font-variant-numeric: tabular-nums;
 }
 
-.home-streak-count.lit {
-  background: var(--card);
-  color: var(--text);
-}
-
-.home-streak-count.lit:hover {
-  background: var(--card-hover);
-}
-
-/* This week's days in the widgets' green. */
-.home-streak-count .streak-week i.lit {
-  background: var(--goal-done);
-}
-
-/* Everything on the pill's middle line: Cabin's digits sit a pixel high at line-height 1, so the number comes down
-   one; the flame's own drawing leaves room on its left, so the right side gets the same. */
-.home-streak-count b {
-  translate: 0 1px;
-}
-
-.home-streak-count.lit {
-  padding-right: 14px;
-}
-
 .home-streak-count .flame {
-  translate: 0 -0.5px;
+  width: 26px;
+  height: 26px;
+}
+
+/* Close to the flame (its drawing leaves room at its side), and on its middle line. */
+.home-streak-count b {
+  margin-left: -2.5px;
+  translate: 0 0.25px;
+}
+
+/* A computer's screen puts the digits a pixel higher. */
+.home-top .home-streak-count b {
+  translate: 0 1.25px;
 }
 
 /* The coach at the top of Home: its face, and the greeting beside it. */
@@ -9759,56 +9735,6 @@ button.bc-seat.invite:hover .bc-face {
   visibility: hidden;
 }
 
-/* The streak: pointed at, the flame leans in and this week's days open beside the count. */
-.home-streak-count {
-  height: 36px;
-  gap: 8px;
-  padding: 0 13px 0 11px;
-  border-radius: 12px;
-  transition: background 0.18s;
-}
-
-.home-streak-count b {
-  font-size: 15px;
-}
-
-.home-streak-count svg {
-  transition: scale 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), rotate 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-.home-streak-count:hover svg {
-  scale: 1.18;
-  rotate: -8deg;
-}
-
-.streak-week {
-  display: flex;
-  gap: 4px;
-  max-width: 0;
-  overflow: hidden;
-  opacity: 0;
-  transition: max-width 0.35s ease-out, opacity 0.2s, margin 0.35s ease-out;
-}
-
-.home-streak-count:hover .streak-week,
-.home-streak-count:focus-visible .streak-week {
-  max-width: 90px;
-  margin-left: 2px;
-  opacity: 1;
-}
-
-.streak-week i {
-  flex: none;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: color-mix(in srgb, currentColor 25%, transparent);
-}
-
-.streak-week i.lit {
-  background: currentColor;
-}
-
 /* The widgets: five across the column, 128px tall. */
 .plan-tile.widget {
   height: 128px;
@@ -10717,9 +10643,7 @@ button.bc-seat.invite:hover .bc-face {
 
 @media (prefers-reduced-motion: reduce) {
   .home .home-card,
-  .home .home-card *,
-  .home-streak-count,
-  .home-streak-count * {
+  .home .home-card * {
     transition-duration: 0.01ms !important;
     animation: none !important;
   }
@@ -16155,11 +16079,38 @@ a.rp-morph {
     padding: 0 16px;
   }
 
+  /* Home's bar: your streak (the logo on a first visit), the two round buttons at the right. */
+  .boot-streak {
+    display: block;
+    width: 40px;
+    height: 26px;
+    margin-left: 2px;
+    border-radius: 8px;
+  }
+
+  :root[data-boot-first] .boot-phone-head .brand-logo.boot-first {
+    display: grid;
+  }
+
+  /* The icons' places (.home-bar-btn: 44px each, the drawing in the middle). */
+  .boot-bar-btns {
+    display: flex;
+    gap: 4px;
+    margin: 0 -10.7px 0 auto;
+  }
+
+  .boot-bar-btns .skel {
+    width: 24px;
+    height: 24px;
+    margin: 10px;
+  }
+
   /* The greeting, or the coach where she's taller (Phone Home, below). */
   .boot-phone-welcome,
   .boot-first-welcome {
     --face: calc(66px * 92 / 88);
-    --h: max(33px + 2.8 * 14.5px, var(--face));
+    /* The heading's line (22px at 1.15) and its 2px, then the coach's two lines. */
+    --h: max(27.3px + 2.8 * 14.5px, var(--face));
   }
 
   .boot-phone-welcome .phone-welcome-text {
@@ -19662,7 +19613,7 @@ a.you-row:active {
   max-width: 640px;
   margin: 0 auto;
   /* Room for the tabs, Play among them. */
-  padding: 10px 16px calc(var(--tabbar-h) + 24px);
+  padding: 22px 16px calc(var(--tabbar-h) + 24px);
   display: flex;
   flex-direction: column;
   gap: clamp(16px, 4.6vw, 22px);
@@ -19706,7 +19657,7 @@ a.you-row:active {
   margin: 0;
   font-family: var(--font-display);
   font-variant-numeric: lining-nums;
-  font-size: 27px;
+  font-size: 22px;
   font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1.15;
@@ -19725,11 +19676,6 @@ a.you-row:active {
 
 .phone-welcome p.skel-lines {
   display: flex;
-}
-
-.home-streak {
-  color: inherit;
-  text-decoration: none;
 }
 
 /* Home's daily puzzle on a phone: a small board beside what it is, the button below, like the latest game. */
@@ -19789,6 +19735,86 @@ a.you-row:active {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+/* Home's bar on a phone (HomeBar.tsx): the streak at the left, the icons at the right, no backgrounds. */
+.home-bar-btn {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--text);
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* As tall as the streak's flame (their drawings leave more room in their square), and on its middle line. */
+.home-bar-btn svg {
+  width: 26px;
+  height: 26px;
+  fill: currentColor;
+  translate: 0 -0.6px;
+}
+
+.home-bar-btn .home-bar-stroke {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3.4;
+  stroke-linecap: round;
+}
+
+/* Both ends' drawings 18px in from the screen's edges: the flame and the bell leave room in their squares. */
+.page-header .home-streak-count {
+  margin-left: -4.5px;
+}
+
+.page-header-actions:has(.home-bar-btn) {
+  gap: 4px;
+  margin-right: -10.7px;
+}
+
+/* Something new from a friend. */
+.home-bar-dot {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--brand);
+  box-shadow: 0 0 0 2px var(--bg);
+}
+
+/* Search players: a box near the top of the screen, clear of the keyboard, the players under it. */
+.dialog.search-sheet {
+  margin: calc(var(--safe-top, 0px) + 64px) auto auto;
+}
+
+.player-search.in-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.player-search.in-sheet .player-search-box {
+  order: -1;
+  height: 48px;
+  background: var(--surface-3);
+}
+
+.player-search.in-sheet .player-search-list {
+  position: static;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.player-search.in-sheet .player-search-item {
+  height: 48px;
 }
 
 /* The widgets: one row you swipe, which fades at an edge with more beyond it, as the Legendary moves' does. The tiles

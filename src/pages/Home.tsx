@@ -6,9 +6,8 @@ import { HomeWidgets, HomeWidgetsSkeleton, type WidgetData } from '../components
 import { HomeGames, HomeGamesSkeleton } from '../components/HomeGames'
 import { LegendaryStrip } from '../components/LegendaryStrip'
 import { OpenGameDialog } from '../components/LoadGameDialog'
-import { Link } from '../components/Link'
 import { PageHeader } from '../components/PageHeader'
-import { Flame } from '../components/PuzzleIcons'
+import { HomeBarButtons, StreakCount } from '../components/HomeBar'
 import { CoachFace } from '../components/CoachFace'
 import { TypedLine } from '../components/TypedLine'
 import { BatchCard, ReviewGamesDialog } from '../components/ReviewGamesDialog'
@@ -39,7 +38,6 @@ import { decodeSaved, type SharedGame } from '../lib/share'
 import type { Settings } from '../lib/settings'
 import { useStoreVersion } from '../lib/syncBus'
 import { cleanWidgets } from '../lib/widgets'
-import { DayStreak } from './puzzles/shared'
 
 /** Reviewed games your weakest phase is read from. */
 const RECENT_GAMES = 10
@@ -326,10 +324,9 @@ export function HomePage({ active, settings, updateSettings, onOpenAnalysis }: P
     // stays above the tabs. The site's links are in the You tab.
     return (
       <div className="home-page">
-        <PageHeader phoneOnly>
-          <Link to="/puzzles" className="home-streak" aria-label={streak ? `Puzzle streak: ${streak} ${streak === 1 ? 'day' : 'days'}` : 'Puzzles'}>
-            <DayStreak days={streak} />
-          </Link>
+        {/* Your visit streak where the logo was; search and the bell at the right. */}
+        <PageHeader phoneOnly start={!firstVisit && <StreakCount days={visitDays} />}>
+          <HomeBarButtons />
         </PageHeader>
         <main className="phone-home">
           <div className={`phone-welcome ${firstVisit ? 'first' : ''}`}>
@@ -396,18 +393,7 @@ export function HomePage({ active, settings, updateSettings, onOpenAnalysis }: P
               </div>
             </div>
             {/* Your visit streak, days in a row you've opened Rookahead (today counts), at the greeting's end. */}
-            {!firstVisit && (
-              <span className="home-streak-count lit" role="img" title={`${visitDays}-day streak: days in a row you've opened Rookahead`} aria-label={`Streak: ${visitDays} ${visitDays === 1 ? 'day' : 'days'} in a row`}>
-                <Flame size={20} />
-                <b>{visitDays}</b>
-                {/* Pointed at: this week, a dot for each day, lit where you came. */}
-                <span className="streak-week" aria-hidden>
-                  {Array.from({ length: 7 }, (_, i) => (
-                    <i key={i} className={progress.visits?.recent?.includes(today - 6 + i) ? 'lit' : ''} />
-                  ))}
-                </span>
-              </span>
-            )}
+            {!firstVisit && <StreakCount days={visitDays} />}
           </header>
 
           {guestNudge}

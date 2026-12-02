@@ -14,13 +14,15 @@ interface Props {
   phoneOnly?: boolean
   /** Phones: a full-screen page gets a Back button (to the page you came from, else this path) instead of the logo. */
   back?: string
+  /** Phones: in the logo's place (Home's streak). */
+  start?: ReactNode
   /** Phones: the page's name beside the Back button, with a line under it. */
   phoneTitle?: ReactNode
   phoneSub?: ReactNode
 }
 
-/** The bar at the top of a page: its title and actions; on phones the logo (home), or Back on a full-screen page. */
-export function PageHeader({ title, children, phoneOnly, back, phoneTitle, phoneSub }: Props) {
+/** The bar at the top of a page: its title and actions; on phones the logo (home), or Back on a full-screen page, or `start`. */
+export function PageHeader({ title, children, phoneOnly, back, phoneTitle, phoneSub, start }: Props) {
   return (
     <header className={`page-header ${phoneOnly ? 'phone-only' : ''} ${back ? 'has-back' : ''}`}>
       {back ? (
@@ -33,6 +35,8 @@ export function PageHeader({ title, children, phoneOnly, back, phoneTitle, phone
             {phoneSub && <span>{phoneSub}</span>}
           </span>
         </>
+      ) : start ? (
+        start
       ) : (
         <Link to="/" className="page-header-home" aria-label="Rookahead home">
           <RookLogo />
