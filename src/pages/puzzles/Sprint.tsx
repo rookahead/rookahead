@@ -439,12 +439,13 @@ function GoPill({ next = false, label, acts, onClick }: { next?: boolean; label:
   return (
     <div className="rp-go">
       {acts && <span className="rp-go-acts">{acts}</span>}
-      <button className={`rp-morph ${next ? 'next' : ''}`} onClick={onClick} aria-label={label}>
+      {/* `fit`: as wide as its words ("Next: In-between move"), never narrower than the others. */}
+      <button className={`rp-morph ${next ? 'next fit' : ''}`} onClick={onClick} aria-label={label}>
         <span className="rp-morph-from" aria-hidden>
           {next ? null : label}
         </span>
         <span className="rp-morph-to" aria-hidden>
-          {next && label}
+          {next && <span className="rp-morph-label">{label}</span>}
           <NavIcon name="next" />
         </span>
       </button>

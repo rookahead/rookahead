@@ -14584,6 +14584,29 @@ button.user-avatar.guest:hover {
   transition-delay: 0.2s;
 }
 
+/* A pill as wide as its words (Sprint's "Next: In-between move"), at the row's right end; never narrower than the
+   others, and a name too long for the row ends in an ellipsis. */
+.rp-morph.next.fit {
+  left: auto;
+  right: 0;
+  width: auto;
+  min-width: var(--go-w);
+  max-width: 100%;
+}
+
+.rp-morph.fit > .rp-morph-to {
+  position: relative;
+  box-sizing: border-box;
+  height: 100%;
+  padding: 0 24px;
+}
+
+.rp-morph-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 /* Once it's over: Analyse and Play it out at the row's left, where Hint was. As the pill slides off they grow out of
    its wake one after the other, with the same spring as the cards' art. */
 .rp-go-acts {
@@ -15631,6 +15654,10 @@ button.user-avatar.guest:hover {
 
   .rp-bar-foot .rp-morph.next {
     width: var(--go-w);
+  }
+
+  .rp-bar-foot .rp-morph.next.fit {
+    width: auto;
   }
 
 
