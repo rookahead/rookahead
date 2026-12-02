@@ -33,7 +33,6 @@ import { useStoreVersion } from '../lib/syncBus'
 import { logUse } from '../lib/usage'
 import { BoardPath } from './puzzles/BoardPath'
 import { DailyScore } from './puzzles/Daily'
-import { PuzzleHub } from './puzzles/Hub'
 import { RatedScore, RecentResults } from './puzzles/Rated'
 import { PuzzleStart } from './puzzles/Start'
 import { ThemesView } from './puzzles/Themes'
@@ -59,8 +58,7 @@ export function PuzzlesPage({ leaving = false, settings, updateSettings, onOpenA
   // One theme's puzzles (/puzzles/themes/fork); a theme we don't know shows the list.
   const theme = tab === 'themes' ? puzzleTheme(pathname) : null
   const known = theme && THEME_KEYS.has(theme) ? theme : null
-  // Plain /puzzles is where the modes start: a phone's path of chapters, the start page on desktop. A mode opens
-  // on its own, with Back to it.
+  // Plain /puzzles is where the modes start (on a phone too, in one column). A mode opens on its own, with Back to it.
   const phone = useMediaQuery('(max-width: 1000px)')
   const hub = isPuzzleHub(pathname)
   useImmersive(phone && !hub)
@@ -89,12 +87,13 @@ export function PuzzlesPage({ leaving = false, settings, updateSettings, onOpenA
   return (
     <div className="play-page puzzles-page">
       {/* Desktop has the page's name at the top of the panel, so the board gets the height. */}
-      <PageHeader phoneOnly title="Puzzles" back={hub ? undefined : known ? '/puzzles/themes' : '/puzzles'} phoneTitle={known ? themeName(known) : MODE_NAMES[tab]}>
-        <span ref={setHeaderSlot} className="page-header-slot" />
-      </PageHeader>
-      {hub && phone ? (
-        <PuzzleHub progress={progress} settings={settings} />
-      ) : hub ? (
+      {/* Phones: a mode's bar has Back; the start page has no bar. */}
+      {!hub && (
+        <PageHeader phoneOnly title="Puzzles" back={known ? '/puzzles/themes' : '/puzzles'} phoneTitle={known ? themeName(known) : MODE_NAMES[tab]}>
+          <span ref={setHeaderSlot} className="page-header-slot" />
+        </PageHeader>
+      )}
+      {hub ? (
         <PuzzleStart progress={progress} settings={settings} />
       ) : (
         <>

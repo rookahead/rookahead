@@ -8,6 +8,7 @@ import { Flame } from '../../components/PuzzleIcons'
 import { ScrollHandle } from '../../components/ScrollHandle'
 import { TypedLine } from '../../components/TypedLine'
 import { TAB_ICONS } from '../../components/Tabs'
+import { useMediaQuery } from '../../hooks/useMediaQuery'
 import { useMistakes } from '../../hooks/useMistakes'
 import { formatDay } from '../../lib/home'
 import { chapterAt, markSeen, seenChapter } from '../../lib/puzzlePath'
@@ -55,11 +56,14 @@ function RatedLine({ progress }: { progress: PuzzleProgress }) {
 }
 
 /**
- * Desktop Puzzles: where the modes start. The coach, over the left side as on Home, says what's worth doing today;
+ * Puzzles: where the modes start. The coach, over the left side as on Home, says what's worth doing today;
  * under it your chapters climbing a board, where a board would be. Beside it, with no panel round them (like Play's front), the four modes as Home's square tiles.
+ * Phones have it all in one column: the coach's line with its face at the right, your chapters on a wide banner, then
+ * the tiles.
  */
 export function PuzzleStart({ progress, settings }: { progress: PuzzleProgress; settings: Settings }) {
   const column = useRef<HTMLDivElement>(null)
+  const phone = useMediaQuery('(max-width: 1000px)')
   // Moved on a chapter since the path last showed you (solving, then leaving without a Next): it hops you there now.
   const chapter = chapterAt(progress.xp).index
   const [seen] = useState(seenChapter)
@@ -101,7 +105,7 @@ export function PuzzleStart({ progress, settings }: { progress: PuzzleProgress; 
       }
       board={
         // In the board's place, your progress: your chapters climbing a board in your colours.
-        <BoardPath progress={progress} settings={settings} from={seen ?? undefined} onHopped={() => markSeen(chapter)} />
+        <BoardPath progress={progress} settings={settings} from={seen ?? undefined} onHopped={() => markSeen(chapter)} banner={phone} />
       }
     >
       {/* As tall as the board: on a short window it scrolls, with Home's thin handle. */}
@@ -156,7 +160,7 @@ export function PuzzleStart({ progress, settings }: { progress: PuzzleProgress; 
           </svg>
         </Link>
       </div>
-      <ScrollHandle target={column} />
+      {!phone && <ScrollHandle target={column} />}
     </PuzzleLayout>
   )
 }

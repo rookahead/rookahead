@@ -540,9 +540,15 @@ tap skips it, Start review works during it, and it's never on a reload, a game o
 foot of the page, 58px to 66px tall with the width, the Dock's shadow on frosted glass (the grey at 72%, blurred 16px). Each
 tab is its solid icon over its name; the tab you're on is lit by a pill in the colour of the page you're on, which
 glides to the tab you pick (0.34s). The page's main thing to do is a blue pill over it at the right, its icon and
-word: Play on Home, Solve puzzles (beside a round frosted button that opens the modes upwards) on Puzzles, Load a game on
-You. No full-width buttons. The tabs' top bar is frosted glass too (the page's colour at 80%), carried up behind the
+word: Play on Home, Load a game on You (Puzzles has none: its page has a tile for every mode). No full-width buttons. The tabs' top bar is frosted glass too (the page's colour at 80%), carried up behind the
 status bar in the app.
+
+**Puzzles front on phones** (puzzles/Start.tsx): the desktop front's parts in one column. The bar is the page's name,
+as Game review's (Cabin 700, 15px to 21px with the width; the bar 56px to 68px), with no logo. Then the coach's line
+(Elms Sans 700, 17px to 22px with the width, two lines kept so nothing moves) with its face (66px) at the right, as on
+Home; your chapters on a banner as wide as the cards, the board's bottom three ranks (BoardPath's `banner`), the path
+zigzagging left to right and "Chapter N / x of y XP" in its top-left corner; the four mode tiles two by two (12px
+apart); the Puzzle themes card. 16px from the screen's edges, 16px between.
 
 **Dock** (phones, Dock.tsx): two groups of buttons over the foot of the page, the same on both. The right is always the
 arrows': back and forward in a pill, each in a circle (--dock-ring, plainly off the pill in both themes). Adding a game's
@@ -737,4 +743,4 @@ added.
 ## Known gaps
 
 - The palette is the first of our own; other colour themes come back only after testing.
-- Phones' Puzzles front and Play setups aren't redesigned yet.
+- Phones' Play setups aren't redesigned yet.

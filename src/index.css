@@ -20389,344 +20389,6 @@ a.blog-card:not(.latest) .blog-card-desc {
   background: var(--bg);
 }
 
-.puzzle-hub {
-  box-sizing: border-box;
-  max-width: 640px;
-  margin: 0 auto;
-  padding: 16px 16px calc(var(--tabbar-h) + 24px);
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.puzzle-hub-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  padding: 0 4px;
-}
-
-.puzzle-hub-head h1 {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: 28px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-}
-
-.puzzle-hub-head span {
-  color: var(--text-2);
-  font-size: 13px;
-}
-
-.puzzle-hub-head strong {
-  color: var(--text);
-  font-size: 16px;
-}
-
-.hub-streaks {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-}
-
-.hub-streak {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 12px;
-  border-radius: 16px;
-  background: var(--card);
-  box-shadow: var(--card-edge);
-}
-
-.hub-streak strong {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 26px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  line-height: 1.1;
-  font-variant-numeric: lining-nums tabular-nums;
-}
-
-.hub-streak span {
-  font-size: 12px;
-  color: var(--text-2);
-}
-
-
-/* Puzzles' buttons over the tabs: a round button for the modes beside Solve, and the modes rising above them. */
-.tabbar-play-row {
-  display: flex;
-  gap: 8px;
-}
-
-.tabbar-more {
-  flex: none;
-  width: var(--tab-act);
-  height: var(--tab-act);
-  display: grid;
-  place-items: center;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: var(--glass-dock);
-  -webkit-backdrop-filter: var(--glass);
-  backdrop-filter: var(--glass);
-  color: var(--text);
-}
-
-.tabbar-more svg {
-  width: 22px;
-  height: 22px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-}
-
-.tabbar-modes {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 8px;
-}
-
-/* A mode: a pill like Solve below it, and in its colour. Opening, they rise out from behind Solve. */
-.tabbar-mode {
-  height: calc(var(--tab-act) - 6px);
-  box-sizing: border-box;
-  padding: 0 22px 0 18px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  border-radius: 999px;
-  background: var(--brand);
-  color: var(--brand-ink);
-  font-size: 16px;
-  font-weight: 700;
-  text-decoration: none;
-  animation: mode-rise 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-@keyframes mode-rise {
-  from {
-    translate: 0 calc(var(--from) * (var(--tab-act) + 2px));
-    opacity: 0;
-  }
-}
-
-/* Solve stays in front while they come out from behind it. */
-.tabbar-play-row {
-  position: relative;
-  z-index: 1;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .tabbar-mode {
-    animation: none;
-  }
-}
-
-.tabbar-mode-icon {
-  display: grid;
-}
-
-.tabbar-mode-icon svg {
-  width: 22px;
-  height: 22px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.tabbar-mode-badge {
-  min-width: 22px;
-  height: 22px;
-  padding: 0 6px;
-  box-sizing: border-box;
-  border-radius: 11px;
-  display: grid;
-  place-items: center;
-  background: var(--brand-ink);
-  color: var(--link);
-  font-size: 12px;
-  font-weight: 800;
-}
-
-.tabbar-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 34;
-  background: rgba(0, 0, 0, 0.5);
-}
-
-/* The puzzle path: tiles in your board's colours, swinging side to side, the furthest ahead at the top. Done ones
-   are filled in your colour; mistakes from your own games are in rose. */
-.path-intro {
-  margin: 4px 0 0;
-  color: var(--muted);
-  font-size: 13.5px;
-}
-
-.path-intro strong {
-  color: var(--text-2);
-  font-weight: 600;
-}
-
-.puzzle-path {
-  --tile: 58px;
-  margin: 8px 0 0;
-  padding: 0;
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.path-stop {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 7px;
-  translate: calc(var(--swing) * 62px) 0;
-}
-
-.path-stop.current {
-  --tile: 74px;
-}
-
-.path-tile-link {
-  display: block;
-  border-radius: 16px;
-  text-decoration: none;
-}
-
-.path-tile {
-  position: relative;
-  box-sizing: border-box;
-  width: var(--tile);
-  height: var(--tile);
-  border-radius: 16px;
-  display: grid;
-  place-items: center;
-  font-size: 18px;
-  font-weight: 700;
-  color: rgba(0, 0, 0, 0.55);
-}
-
-.path-tile.ahead.light {
-  background: var(--sq-light);
-}
-
-.path-tile.ahead.dark {
-  background: var(--sq-dark);
-}
-
-.path-tile.ahead {
-  opacity: 0.6;
-}
-
-.path-tile.done,
-.path-tile.current {
-  background: var(--brand);
-  color: var(--brand-ink);
-}
-
-.path-tile.current {
-  box-shadow: 0 0 0 6px color-mix(in srgb, var(--brand) 25%, transparent);
-}
-
-.path-tile svg {
-  width: 26px;
-  height: 26px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.path-tile.current {
-  font-size: 24px;
-}
-
-/* The chapter you're on: a marker sitting on its top edge. */
-.path-marker {
-  position: absolute;
-  top: -14px;
-  right: -14px;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: var(--text);
-  color: var(--bg);
-  box-shadow: 0 0 0 3px var(--bg);
-}
-
-.path-tile .path-marker svg {
-  width: 18px;
-  height: 18px;
-  fill: currentColor;
-  stroke: none;
-}
-
-/* A chapter's puzzles, as dots under its tile. */
-.path-dots {
-  display: flex;
-  gap: 4px;
-}
-
-.path-dots i {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--border-strong);
-}
-
-.path-dots i.on {
-  background: var(--brand);
-}
-
-/* What a stop is, beside its tile: on the side with room. */
-.path-label {
-  position: absolute;
-  top: 50%;
-  translate: 0 -50%;
-  width: 140px;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  font-size: 12.5px;
-  color: var(--muted);
-}
-
-.path-stop .path-label {
-  top: calc(var(--tile) / 2);
-}
-
-.label-right .path-label {
-  left: calc(50% + var(--tile) / 2 + 18px);
-}
-
-.label-left .path-label {
-  right: calc(50% + var(--tile) / 2 + 18px);
-  text-align: right;
-}
-
-.path-label strong {
-  color: var(--text);
-  font-size: 14px;
-  font-weight: 650;
-}
-
 /* Solving on a phone: the board edge to edge, like a game. */
 @media (max-width: 1000px) {
   .puzzles-page .play-layout {
@@ -20750,6 +20412,120 @@ a.blog-card:not(.latest) .blog-card-desc {
 @media (min-width: 641px) and (max-width: 1000px) {
   .puzzles-page .board-cg {
     border-radius: 8px;
+  }
+}
+
+/* Phones' Puzzles start page (puzzles/Start.tsx), desktop's parts in one column: the coach's line with its face at the
+   right as on Home, your chapters on a wide banner (the board's bottom three ranks), the four tiles two by two, then
+   the themes. No bar at the top. */
+@media (max-width: 1000px) {
+  .puzzles-page .puzzle-front {
+    box-sizing: border-box;
+    max-width: 640px;
+    height: auto;
+    margin: 0 auto;
+    padding: 20px 16px calc(var(--tabbar-h) + 24px);
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+    overflow: visible;
+  }
+
+  .puzzle-front :is(.play-board, .play-panel, .panel-card, .puzzle-start, .puzzle-above) {
+    display: contents;
+  }
+
+  .puzzle-front .puzzle-below {
+    display: none;
+  }
+
+  .puzzle-front .start-coach {
+    width: auto;
+    min-width: 0;
+    height: auto;
+    margin: 0;
+    padding: 0 4px;
+  }
+
+  .puzzle-front .start-coach .home-coach {
+    width: 100%;
+    flex-direction: row-reverse;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .puzzle-front .start-coach .home-coach-face {
+    flex: none;
+    width: 66px;
+    height: auto;
+  }
+
+  .puzzle-front .start-coach .coach-face {
+    filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.45));
+  }
+
+  :root[data-theme='light'] .puzzle-front .start-coach .coach-face {
+    filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.24));
+  }
+
+  .puzzle-front .start-coach .home-welcome {
+    flex: 1;
+    min-width: 0;
+    order: 0;
+  }
+
+  /* Its line, up to Home's greeting's size, wrapping: two lines kept for it (the longest fits in two), so the banner
+     doesn't move when it changes. */
+  .puzzle-front .start-coach .home-welcome h1 {
+    min-height: 2.3em;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    font: 700 clamp(17px, 4.8vw, 22px)/1.15 var(--font-display);
+    letter-spacing: -0.02em;
+    white-space: normal;
+    overflow: visible;
+  }
+
+  .puzzle-front .start-coach .home-welcome h1 > span {
+    white-space: normal;
+  }
+
+  /* As wide as the cards, three squares tall; the squares the board's own size. */
+  .board-path.banner {
+    --board-size: calc(min(100vw, 640px) - 32px);
+    height: calc(var(--sq) * var(--rows));
+    border-radius: 16px;
+    background-size: var(--board-size) var(--board-size);
+    background-position: 0 100%;
+  }
+
+  .board-path.banner .path-step {
+    border-radius: 10px;
+    font-size: 16px;
+  }
+
+  /* The chapter and its XP in the banner's top-left corner, where the path never goes. */
+  .board-path.banner .path-step-label {
+    top: calc(10px - (var(--r) + 0.14) * var(--sq));
+    left: calc(10px - (var(--f) + 0.14) * var(--sq));
+    right: auto;
+    translate: none;
+    padding: 6px 10px;
+    font-size: 12px;
+  }
+
+  .board-path.banner .path-step-label strong {
+    font-size: 13px;
+  }
+
+  .puzzle-front .start-grid {
+    gap: 12px;
+  }
+
+  .puzzle-front .themes-entry {
+    border-radius: 16px;
   }
 }
 
