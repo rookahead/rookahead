@@ -12011,6 +12011,35 @@ button.user-avatar.guest:hover {
   .play-hub .setup-foot + .play-ways {
     margin-top: 22px;
   }
+
+  /* With no bar above, the cards grow to fill the screen down to the tab bar (a short phone scrolls instead): the two
+     tiles, Play online and Play a friend each take a share, their pictures staying at their feet. */
+  .play-layout.play-hub {
+    box-sizing: border-box;
+    min-height: var(--app-h);
+  }
+
+  .play-hub .play-panel {
+    align-self: stretch;
+  }
+
+  .play-hub :is(.setup-panel, .setup-slide, .setup-body) {
+    flex: 1 0 auto;
+  }
+
+  .play-hub .setup-body > * {
+    flex: 1 0 auto;
+  }
+
+  .play-hub .home-grid.top .home-tile {
+    height: auto;
+    min-height: 198px;
+  }
+
+  /* Play online's share goes over its controls, so they keep to the card's foot. */
+  .play-hub .play-card-controls {
+    margin-top: auto;
+  }
 }
 
 /* A friend's Lichess username, and your friends who have one, to pick from. */

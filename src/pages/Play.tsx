@@ -329,16 +329,19 @@ export function PlayPage({ active, settings, updateSettings, onOpenAnalysis }: P
 
   return (
     <div className="play-page">
-      <PageHeader
-        // Desktop has the page's heading and actions in the panel, so the board gets the height.
-        phoneOnly
-        title="Play"
-        back={game?.practice ? game.practice.from : game || online ? '/' : view !== 'hub' ? '/play' : undefined}
-        phoneTitle={online ? 'Online' : game?.coach ? 'Coach' : game ? `${game.practice ? 'Practice · ' : ''}Level ${game.setup.level} · ${levelInfo(game.setup.level).rating}` : view !== 'hub' ? WAY_TITLES[view] : undefined}
-        phoneSub={online ? `On Lichess · you play ${online.color}` : game?.coach ? `Cassie ${levelInfo(game.setup.level).rating} · you play ${game.color}` : game ? `${clockLabel(game.setup.clock)} · you play ${game.color}` : undefined}
-      >
-        {phone && gear}
-      </PageHeader>
+      {/* Phones: Back and the page's name on a game or a setup; the front has no bar. */}
+      {(game || online || view !== 'hub') && (
+        <PageHeader
+          // Desktop has the page's heading and actions in the panel, so the board gets the height.
+          phoneOnly
+          title="Play"
+          back={game?.practice ? game.practice.from : game || online ? '/' : '/play'}
+          phoneTitle={online ? 'Online' : game?.coach ? 'Coach' : game ? `${game.practice ? 'Practice · ' : ''}Level ${game.setup.level} · ${levelInfo(game.setup.level).rating}` : view !== 'hub' ? WAY_TITLES[view] : undefined}
+          phoneSub={online ? `On Lichess · you play ${online.color}` : game?.coach ? `Cassie ${levelInfo(game.setup.level).rating} · you play ${game.color}` : game ? `${clockLabel(game.setup.clock)} · you play ${game.color}` : undefined}
+        >
+          {phone && gear}
+        </PageHeader>
+      )}
       {boardSettings && (
         <SettingsDialog title="Board settings" onClose={() => setBoardSettings(false)}>
           <BoardOptions settings={settings} onChange={updateSettings} preview play />
