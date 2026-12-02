@@ -13578,6 +13578,11 @@ button.user-avatar.guest:hover {
   text-align: right;
 }
 
+/* A waiting clock, plain to see on a light page too. */
+:root[data-theme='light'] .player-clock:not(.running) {
+  background: color-mix(in srgb, var(--text) 9%, var(--bg));
+}
+
 /* Whose move it is: their clock in the main blue. */
 .player-clock.running {
   background: var(--brand);
@@ -20638,6 +20643,210 @@ a.you-row:active {
   .analysis-page .board-cg {
     border-radius: 8px;
   }
+}
+
+/* ── Playing Cassie on a phone: round Back and Board settings at the top; Cassie talking over the board, which sits
+   in the middle of the screen; the game's buttons and the two arrows at the foot, as big as Analysis's ── */
+@media (max-width: 1000px) {
+  .cassie-top {
+    --round: clamp(36px, 10vw, 48px);
+    box-sizing: border-box;
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    height: clamp(56px, 14.2vw, 68px);
+    padding: var(--safe-top) 12px 0;
+  }
+
+  .cassie-top .rp-round {
+    width: var(--round);
+    height: var(--round);
+  }
+
+  /* A small logo in the middle. */
+  .cassie-top {
+    position: relative;
+  }
+
+  .cassie-top .cassie-logo {
+    --logo: 30px;
+    position: absolute;
+    left: 50%;
+    translate: -50% calc(var(--safe-top) / 2);
+  }
+
+  /* The board low: the free room goes over Cassie, and what she says grows up into it. */
+  .play-game:has(.cassie-phone) .play-board {
+    margin-top: auto;
+  }
+
+  .play-game:has(.cassie-phone) > .play-panel {
+    flex: none;
+  }
+
+  /* Her face and what she says, then her pieces and her clock just over the board, as far from it as yours is under
+     it. Without a clock (and before she's taken anything) she sits right over the board. */
+  .cassie-talk {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 10px;
+    align-items: end;
+    padding: 0 12px 14.4px;
+  }
+
+  .cassie-talk-face {
+    grid-row: 1;
+    width: 84px;
+    height: 88px;
+  }
+
+  .cassie-talk-face .cassie-stage {
+    filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.4));
+  }
+
+  :root[data-theme='light'] .cassie-talk-face .cassie-stage {
+    filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.22));
+  }
+
+  .cassie-talk-side {
+    display: contents;
+  }
+
+  /* Room for two lines at least; a third grows it upward. Its corner nearest her is the tail. */
+  .cassie-talk-says {
+    grid-column: 2 / 4;
+    grid-row: 1;
+    align-self: center;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    min-height: calc(2 * 1.3em + 20px);
+    margin: 0;
+    padding: 10px 14px;
+    border-radius: 16px 16px 16px 4px;
+    background: var(--card);
+    box-shadow: var(--card-edge);
+    color: var(--text);
+    font: 600 15px/1.3 var(--font-ui);
+  }
+
+  .cassie-talk .player-material {
+    grid-column: 1 / 3;
+    grid-row: 2;
+    align-self: center;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 18px;
+  }
+
+  .cassie-talk .player-material:has(.captured:empty):not(:has(.material-lead)) {
+    display: none;
+  }
+
+  .cassie-talk > .player-clock {
+    grid-column: 3;
+    grid-row: 2;
+  }
+
+  /* Your bar: a bigger picture (the light accent with your initial), the name beside it, a little room from the board. */
+  .play-game:has(.cassie-phone) .player-bar {
+    height: auto;
+    align-items: center;
+    padding: 12px 12px 4px;
+  }
+
+  .play-game:has(.cassie-phone) .player-bar .player-avatar {
+    width: 48px;
+    height: 48px;
+    font-size: 24px;
+  }
+
+  .play-game:has(.cassie-phone) .player-bar .player-avatar:not(:has(img)) {
+    background: color-mix(in srgb, var(--brand) 40%, #fff);
+    color: #17171c;
+    box-shadow: none;
+  }
+
+  .play-game:has(.cassie-phone) .player-bar .player-info {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+  }
+
+  .play-game:has(.cassie-phone) .player-bar .player-username {
+    font-size: 17px;
+  }
+
+  .play-game:has(.cassie-phone) .player-bar .player-material:has(.captured:empty):not(:has(.material-lead)) {
+    display: none;
+  }
+
+  .cassie-phone .move-strip {
+    padding: 4px 12px;
+  }
+
+  /* The foot: Takeback, Hint, Draw and Abort as big as Analysis's dock, then back and forward in their pill. */
+  .cassie-phone {
+    --dock: clamp(46px, 12.5vw, 58px);
+    --dock-key: calc(var(--dock) - 10px);
+    --dock-ring: color-mix(in srgb, var(--text) 15%, var(--surface-3));
+  }
+
+  .cassie-phone .an-foot {
+    --an-round: var(--dock);
+    height: auto;
+    gap: 6px;
+    padding: 10px 0 calc(8px + var(--safe-bottom));
+  }
+
+  .cassie-phone .an-foot .rp-round svg {
+    width: 23px;
+    height: 23px;
+  }
+
+  .cassie-phone .an-foot .rp-steps {
+    margin: 0 0 0 auto;
+    padding: 5px;
+    gap: 4px;
+    background: var(--surface-3);
+  }
+
+  .cassie-phone .an-foot .rp-step {
+    width: var(--dock-key);
+    height: var(--dock-key);
+    background: var(--dock-ring);
+  }
+
+  .cassie-phone .an-foot .rp-step svg {
+    width: 26px;
+    height: 26px;
+  }
+
+  .cassie-phone .an-foot .rp-step:is(:first-child, :last-child) {
+    display: none;
+  }
+}
+
+/* Flip and Share, at the top of Board settings on a phone's game against Cassie. */
+.settings-acts {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.settings-acts .btn {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.settings-acts svg {
+  width: 20px;
+  height: 20px;
 }
 
 /* ── Playing the computer on a phone: the board edge to edge, big clocks, the controls under it ── */

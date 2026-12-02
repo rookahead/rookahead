@@ -8,12 +8,13 @@ import { CassieStage } from '../components/CassieStage'
 import { TypedLine } from '../components/TypedLine'
 import { ConfirmDialog } from '../components/ConfirmDialog'
 import { MoveList } from '../components/MoveList'
-import { MoveStrip } from '../components/MoveStrip'
-import { FlipIcon, NavIcon, ShareIcon, SoundIcon } from '../components/NavIcons'
+import { FlipIcon, NavIcon, ShareIcon } from '../components/NavIcons'
 import { PageHeader } from '../components/PageHeader'
-import { PlayerBar } from '../components/PlayerBar'
+import { Captured, PlayerBar } from '../components/PlayerBar'
+import { MoveStrip } from '../components/MoveStrip'
+import { RookLogo } from '../components/RookLogo'
+import { StackedWordmark } from '../components/Wordmark'
 import { ROOK_PATH } from '../components/RookCoach'
-import { ToolIcon } from '../components/PlayToolIcon'
 import { ScrollArea } from '../components/ScrollArea'
 import { ScrollHandle } from '../components/ScrollHandle'
 import { SettingsDialog } from '../components/SettingsDialog'
@@ -61,7 +62,7 @@ import { useFriends } from '../lib/friends'
 import { useLichessOnline } from '../lib/lichessOnline'
 import type { Speed } from '../lib/speed'
 import { loadOnlineSetup, saveOnlineSetup, takeSeekAsk, type OnlineSetup } from '../lib/onlineSetup'
-import { navigate, onReselect, playView, swapPlay, usePathname, type PlayView } from '../lib/router'
+import { goBack, navigate, onReselect, playView, swapPlay, usePathname, type PlayView } from '../lib/router'
 import { encodeShare, toSharedGame } from '../lib/share'
 import { writeSession } from '../lib/session'
 import { useAccount } from '../lib/account'
@@ -72,6 +73,7 @@ import { addLine, createTree, mainline, ROOT_ID } from '../lib/tree'
 import { CoachGameView } from './play/CoachGame'
 import { CoachSetupView } from './play/CoachSetup'
 import { useCassieLine } from './play/cassieLines'
+import { useCassieTalk } from './play/cassieTalk'
 import { OnlineGameView } from './play/OnlineGame'
 import { StepSlider } from './play/StepSlider'
 import {
@@ -127,6 +129,8 @@ function restoreGame(): LiveGame | null {
 export function PlayPage({ active, settings, updateSettings, onOpenAnalysis }: Props) {
   const [boardSettings, setBoardSettings] = useState(false)
   const [shareOpen, setShareOpen] = useState(false)
+  // Flip, asked for from Board settings (a phone's game against Cassie): the game turns its board.
+  const [flipAsk, setFlipAsk] = useState(0)
   // Board settings sit by the game's heading (and the setup card's), where your eyes are.
   const gear = (
     <button className="icon-btn panel-gear" onClick={() => setBoardSettings(true)} aria-label="Board settings" title="Board settings">
@@ -332,7 +336,7 @@ export function PlayPage({ active, settings, updateSettings, onOpenAnalysis }: P
   return (
     <div className="play-page">
       {/* Phones: Back and the page's name on a game or a setup; the front and Cassie's setup have no bar. */}
-      {(game || online || (view !== 'hub' && view !== 'computer')) && (
+      {(online || game?.coach || (!game && view !== 'hub' && view !== 'computer')) && (
         <PageHeader
           // Desktop has the page's heading and actions in the panel, so the board gets the height.
           phoneOnly
@@ -346,6 +350,32 @@ export function PlayPage({ active, settings, updateSettings, onOpenAnalysis }: P
       )}
       {boardSettings && (
         <SettingsDialog title="Board settings" onClose={() => setBoardSettings(false)}>
+          {/* A phone's game against Cassie keeps only this at the top: Flip and Share are in here. */}
+          {phone && game && !game.coach && !online && (
+            <div className="settings-acts">
+              <button
+                className="btn ghost"
+                onClick={() => {
+                  setFlipAsk((n) => n + 1)
+                  setBoardSettings(false)
+                }}
+              >
+                <FlipIcon />
+                Flip board
+              </button>
+              <button
+                className="btn ghost"
+                disabled={game.moves.length === 0}
+                onClick={() => {
+                  setBoardSettings(false)
+                  setShareOpen(true)
+                }}
+              >
+                <ShareIcon />
+                Share game
+              </button>
+            </div>
+          )}
           <BoardOptions settings={settings} onChange={updateSettings} preview play />
         </SettingsDialog>
       )}
@@ -407,8 +437,8 @@ export function PlayPage({ active, settings, updateSettings, onOpenAnalysis }: P
           gear={nut}
           sharing={shareOpen}
           onShare={() => setShareOpen(true)}
-          onToggleSound={() => updateSettings({ soundVolume: settings.soundVolume === 0 ? DEFAULT_SETTINGS.soundVolume : 0 })}
           onCloseShare={() => setShareOpen(false)}
+          flipAsk={flipAsk}
           game={game}
           setGame={setGame}
           engine={ready ? engine : null}
@@ -1105,16 +1135,16 @@ interface GameViewProps {
   sharing: boolean
   /** Share, in the row at the panel's foot. */
   onShare: () => void
-  /** Sounds on or off, in the same row. */
-  onToggleSound: () => void
   onCloseShare: () => void
   /** Phones: Board settings are in the page header, and the moves are a strip. */
   phone: boolean
   /** Just started here: the players meet over the board first. */
   fresh: boolean
+  /** Counts the times Flip was pressed in Board settings. */
+  flipAsk: number
 }
 
-function GameView({ game, setGame, engine, settings, onRematch, onNewGame, onReview, onAnalyse, active, gear, sharing, onShare, onToggleSound, onCloseShare, phone, fresh }: GameViewProps) {
+function GameView({ game, setGame, engine, settings, onRematch, onNewGame, onReview, onAnalyse, active, gear, sharing, onShare, onCloseShare, phone, fresh, flipAsk }: GameViewProps) {
   const level = levelInfo(game.setup.level)
   const { tree, line } = useMemo(() => {
     const t = addLine(createTree(game.startFen), ROOT_ID, game.moves, game.clocks).tree
@@ -1131,7 +1161,7 @@ function GameView({ game, setGame, engine, settings, onRematch, onNewGame, onRev
   const yourTurn = !game.outcome && turn === game.color
   const [now, setNow] = useState(Date.now)
   const [hint, setHint] = useState<{ ply: number; uci: string } | null>(null)
-  const [thinking, setThinking] = useState(false)
+  const [, setThinking] = useState(false)
   // Cassie's answer to a draw offer, for a moment: in her own words under the moves on desktop, as a status line on a phone.
   const [notice, setNotice] = useState<{ status: string; words: string } | null>(null)
   // Which ending is waiting for its confirmation dialog.
@@ -1163,8 +1193,13 @@ function GameView({ game, setGame, engine, settings, onRematch, onNewGame, onRev
   const shown = line[shownPly]
   const showPly = useCallback((ply: number) => setViewPly(ply >= lastPly ? null : Math.max(0, ply)), [lastPly])
   const [flipped, setFlipped] = useState(false)
+  const flipsSeen = useRef(flipAsk)
+  useEffect(() => {
+    if (flipAsk === flipsSeen.current) return
+    flipsSeen.current = flipAsk
+    setFlipped((f) => !f)
+  }, [flipAsk])
   const orientation = flipped ? other(game.color) : game.color
-  const muted = settings.soundVolume === 0
   const { focused, toggleFocus } = useFocus(active, phone)
 
   useEffect(() => {
@@ -1358,6 +1393,31 @@ function GameView({ game, setGame, engine, settings, onRematch, onNewGame, onRev
         {formatClockFace(remaining(game.clock, c, now) / 1000)}
       </span>
     )
+  // On a phone, Cassie's bar is her talking: her face, what she says in a bubble beside it, and her name, pieces and
+  // clock under it.
+  const sans = useMemo(() => line.slice(1).map((n) => n.san ?? ''), [line])
+  const said = useCassieTalk({ level: game.setup.level, you: game.color, sans, first: turnOf(game.startFen), takebacks: game.takebacks, hints: game.hints, result: game.outcome?.result ?? null, told: notice?.words })
+  const her = other(game.color)
+  const talkRow = (
+    <div className="cassie-talk">
+      <span className="cassie-talk-face" aria-hidden>
+        {computerFace}
+      </span>
+      <div className="cassie-talk-side">
+        <p className="cassie-talk-says">
+          <span className="sr-only" aria-live="polite">
+            {computerName}: {said}
+          </span>
+          <TypedLine text={said} />
+        </p>
+        <span className="player-material">
+          <Captured pieces={material.captured[her]} color={game.color} />
+          {material.advantage[her] > 0 && <span className="material-lead">+{material.advantage[her]}</span>}
+        </span>
+      </div>
+      {clockOf(her)}
+    </div>
+  )
   const bar = (c: Color) => (
     <PlayerBar
       color={c}
@@ -1393,8 +1453,10 @@ function GameView({ game, setGame, engine, settings, onRematch, onNewGame, onRev
   const clockGroup = COMPUTER_CLOCKS.find((g) => g.clocks.some((c) => c.value === game.setup.clock))
   // Desktop, in Analysis's frame: the buttons level with Cassie's bar, the moves with the board, and the game's
   // actions and the move buttons with your bar. Once it's over, what to do next and how it ended come first.
-  const desktopPanel = () => (
-    <div className="an">
+  const desktopPanel = (ph = false) => (
+    // A phone has the same, less the top row (its page bar has them) and the moves.
+    <div className={`an ${ph ? 'coach-phone cassie-phone' : ''}`}>
+      {!ph && (
       <div className="an-top">
         {game.outcome && (
           <BackButton
@@ -1411,6 +1473,7 @@ function GameView({ game, setGame, engine, settings, onRematch, onNewGame, onRev
         <RoundButton icon="flip" label="Flip board" title="Flip board (F)" onClick={() => setFlipped((f) => !f)} />
         {gear}
       </div>
+      )}
       {game.outcome && (
         <OverActions>
           <QuietAction label="New game" onClick={onNewGame} />
@@ -1426,6 +1489,7 @@ function GameView({ game, setGame, engine, settings, onRematch, onNewGame, onRev
             detail={[REASONS[game.outcome.reason], ...counts].join(' · ')}
           />
         )}
+        {!ph && (
         <section className="an-card an-moves">
           <p className="an-opening play-opening-line" title={opening ? `${opening.eco} ${opening.name}` : undefined}>
             <span>{openingText}</span>
@@ -1436,7 +1500,10 @@ function GameView({ game, setGame, engine, settings, onRematch, onNewGame, onRev
             <p role="status">{game.outcome ? '' : (notice?.words ?? (yourTurn ? 'Your move' : 'Cassie is thinking…'))}</p>
           </div>
         </section>
+        )}
       </div>
+      {/* A phone's moves: one line over the buttons, the one on the board in view. */}
+      {ph && <MoveStrip tree={tree} currentId={shown.id} onSelect={(id) => showPly(line.findIndex((n) => n.id === id))} />}
       <div className="an-foot">
         {game.outcome ? (
           <AnalyseButton onClick={onAnalyse} disabled={game.moves.length === 0} />
@@ -1456,151 +1523,88 @@ function GameView({ game, setGame, engine, settings, onRematch, onNewGame, onRev
       </div>
     </div>
   )
-  const phonePanel = () => (
-    <div className="panel-card">
-      <header className="play-panel-head">
-        <div className="play-panel-title">
-          <strong className={`play-status ${game.outcome ? 'over' : ''}`} role="status">
-            {game.outcome ? outcomeText(game.outcome, game.color) : notice?.status ?? (yourTurn ? 'Your move' : thinking || !engine ? 'Cassie is thinking…' : 'Cassie to move')}
-          </strong>
-          <span className="play-opening muted" title={opening ? `${opening.eco} ${opening.name}` : undefined}>
-            {openingText}
-          </span>
-        </div>
-      </header>
-      <div className="panel-body">
-        <MoveStrip tree={tree} currentId={shown.id} onSelect={(id) => showPly(line.findIndex((n) => n.id === id))} />
-      </div>
-      <nav className="play-nav" aria-label="Move navigation">
-        <button className="ctrl" onClick={() => showPly(0)} disabled={shownPly === 0} aria-label="First move" title="First move (↑)">
-          <NavIcon name="first" />
-        </button>
-        <button className="ctrl" onClick={() => showPly(shownPly - 1)} disabled={shownPly === 0} aria-label="Previous move" title="Previous move (←)">
-          <NavIcon name="prev" />
-        </button>
-        <button className="ctrl" onClick={() => showPly(shownPly + 1)} disabled={viewPly === null} aria-label="Next move" title="Next move (→)">
-          <NavIcon name="next" />
-        </button>
-        <button className="ctrl" onClick={() => showPly(lastPly)} disabled={viewPly === null} aria-label="Last move" title="Back to the game (↓)">
-          <NavIcon name="last" />
-        </button>
-      </nav>
-      {game.outcome ? (
-        <PhoneResult game={game} onReview={onReview} onRematch={onRematch} onNewGame={onNewGame} />
-      ) : (
-        <div className="play-quiet">
-          <button className="quiet-act" onClick={takeback} disabled={!canTakeBack}>
-            <ToolIcon name="takeback" />
-            Takeback
-            {game.takebacks > 0 && <span className="quiet-count">{game.takebacks}</span>}
-          </button>
-          <button className="quiet-act" onClick={() => void showHint()} disabled={!yourTurn || !engine}>
-            <ToolIcon name="hint" />
-            Hint
-            {game.hints > 0 && <span className="quiet-count">{game.hints}</span>}
-          </button>
-          <button className="quiet-act" onClick={() => void offerDraw()} disabled={!engine || !yourTurn} title="Offer a draw">
-            <span className="play-tool-half" aria-hidden>
-              ½
-            </span>
-            Draw
-          </button>
-          {canAbort ? (
-            <button className="quiet-act" onClick={() => setConfirming('abort')} title="Call the game off: it isn’t saved or counted">
-              <ToolIcon name="abort" />
-              Abort
-            </button>
-          ) : (
-            <button className="quiet-act" onClick={() => setConfirming('resign')}>
-              <ToolIcon name="resign" />
-              Resign
-            </button>
-          )}
-        </div>
-      )}
-      {/* The view's actions, quiet at the foot: Share on the left, Sound and Flip on the right. */}
-      <div className="panel-strip">
-        <button className="icon-btn" onClick={onShare} disabled={game.moves.length === 0} aria-label="Share game" title="Share game">
-          <ShareIcon />
-        </button>
-        <button className="icon-btn panel-strip-end" onClick={onToggleSound} aria-label={muted ? 'Sounds on' : 'Sounds off'} title={muted ? 'Sounds on' : 'Sounds off'}>
-          <SoundIcon muted={muted} />
-        </button>
-        <button className="icon-btn" onClick={() => setFlipped((f) => !f)} aria-label="Flip board" title="Flip board (F)">
-          <FlipIcon />
-        </button>
-      </div>
-    </div>
-  )
-
   return (
-    <main className="play-layout play-game">
-      {confirming === 'abort' && (
-        <ConfirmDialog title="Abort this game?" confirm="Abort game" cancel="Keep playing" onConfirm={onNewGame} onClose={() => setConfirming(null)}>
-          {game.practice ? 'Practice games aren’t saved or counted.' : 'It’s called off: not saved to My games and not counted as a loss.'}
-        </ConfirmDialog>
+    <>
+      {/* A phone's top: Back and Board settings, round, as on Analysis (Flip and Share are in the settings). */}
+      {phone && (
+        <div className="cassie-top">
+          <BackButton onClick={() => goBack(game.practice ? game.practice.from : '/')} />
+          <Link to="/" className="page-header-home cassie-logo" aria-label="Rookahead home">
+            <RookLogo />
+            <StackedWordmark />
+          </Link>
+          <span className="an-end" />
+          {gear}
+        </div>
       )}
-      {confirming === 'resign' && (
-        <ConfirmDialog
-          title="Resign this game?"
-          confirm="Resign"
-          cancel="Keep playing"
-          danger
-          onConfirm={() => {
-            setConfirming(null)
-            end({ result: game.color === 'white' ? '0-1' : '1-0', reason: 'resignation' })
-          }}
-          onClose={() => setConfirming(null)}
-        >
-          {`Level ${game.setup.level} wins. The game is saved to My games, where you can review it.`}
-        </ConfirmDialog>
-      )}
-      {sharing && (
-        <ShareDialog
-          onClose={onCloseShare}
-          line={line}
-          currentNode={shown}
-          headers={headers}
-          orientation={orientation}
-          report={null}
-          boardTheme={settings.boardTheme}
-          getToken={() => encodeShare(toSharedGame(line, headers, orientation, null))}
-        />
-      )}
-      {focused && (
-        <FocusPlayers onLeave={toggleFocus}>
-          {bar(other(orientation))}
-          {bar(orientation)}
-        </FocusPlayers>
-      )}
-      <section className="play-board">
-        {!focused && bar(other(orientation))}
-        <Board
-          fen={shown.fen}
-          orientation={orientation}
-          lastMove={lastMove}
-          shapes={shapes}
-          theme={settings.boardTheme}
-          coordinates={settings.coordinates}
-          onMove={onMove}
-          // With premoves off, the board waits for your turn.
-          locked={Boolean(game.outcome) || viewPly !== null || (!settings.premoves && !yourTurn)}
-          premove={settings.premoves ? game.color : undefined}
-          autoQueen={settings.autoQueen}
-          ends={ends}
-        />
-        {!focused && bar(orientation)}
-        {introShown && (
-          <div className="vs-intro" aria-hidden>
-            {face(other(orientation))}
-            <span className="vs-chip">VS</span>
-            {face(orientation)}
-          </div>
+      <main className="play-layout play-game">
+        {confirming === 'abort' && (
+          <ConfirmDialog title="Abort this game?" confirm="Abort game" cancel="Keep playing" onConfirm={onNewGame} onClose={() => setConfirming(null)}>
+            {game.practice ? 'Practice games aren’t saved or counted.' : 'It’s called off: not saved to My games and not counted as a loss.'}
+          </ConfirmDialog>
         )}
-      </section>
+        {confirming === 'resign' && (
+          <ConfirmDialog
+            title="Resign this game?"
+            confirm="Resign"
+            cancel="Keep playing"
+            danger
+            onConfirm={() => {
+              setConfirming(null)
+              end({ result: game.color === 'white' ? '0-1' : '1-0', reason: 'resignation' })
+            }}
+            onClose={() => setConfirming(null)}
+          >
+            {`Level ${game.setup.level} wins. The game is saved to My games, where you can review it.`}
+          </ConfirmDialog>
+        )}
+        {sharing && (
+          <ShareDialog
+            onClose={onCloseShare}
+            line={line}
+            currentNode={shown}
+            headers={headers}
+            orientation={orientation}
+            report={null}
+            boardTheme={settings.boardTheme}
+            getToken={() => encodeShare(toSharedGame(line, headers, orientation, null))}
+          />
+        )}
+        {focused && (
+          <FocusPlayers onLeave={toggleFocus}>
+            {bar(other(orientation))}
+            {bar(orientation)}
+          </FocusPlayers>
+        )}
+        <section className="play-board">
+          {!focused && (phone ? talkRow : bar(other(orientation)))}
+          <Board
+            fen={shown.fen}
+            orientation={orientation}
+            lastMove={lastMove}
+            shapes={shapes}
+            theme={settings.boardTheme}
+            coordinates={settings.coordinates}
+            onMove={onMove}
+            // With premoves off, the board waits for your turn.
+            locked={Boolean(game.outcome) || viewPly !== null || (!settings.premoves && !yourTurn)}
+            premove={settings.premoves ? game.color : undefined}
+            autoQueen={settings.autoQueen}
+            ends={ends}
+          />
+          {!focused && bar(phone ? game.color : orientation)}
+          {introShown && (
+            <div className="vs-intro" aria-hidden>
+              {face(other(orientation))}
+              <span className="vs-chip">VS</span>
+              {face(orientation)}
+            </div>
+          )}
+        </section>
 
-      <aside className="panel play-panel">{phone ? phonePanel() : desktopPanel()}</aside>
-    </main>
+        <aside className="panel play-panel">{desktopPanel(phone)}</aside>
+      </main>
+    </>
   )
 }
 
@@ -1620,26 +1624,4 @@ function outcomeTitle(outcome: Outcome, you: Color) {
   return (outcome.result === '1-0') === (you === 'white') ? 'You won' : 'Cassie won'
 }
 
-const outcomeText = (outcome: Outcome, you: Color) => `${outcomeTitle(outcome, you)} ${REASONS[outcome.reason]}`
 
-function PhoneResult({ game, onReview, onRematch, onNewGame }: { game: LiveGame; onReview: () => void; onRematch: () => void; onNewGame: () => void }) {
-  const counts = [game.takebacks && `${game.takebacks} ${game.takebacks === 1 ? 'takeback' : 'takebacks'}`, game.hints && `${game.hints} ${game.hints === 1 ? 'hint' : 'hints'}`].filter(Boolean)
-  return (
-    <div className="result-card">
-      {counts.length > 0 && <p className="muted">{counts.join(' · ')}</p>}
-      <button className="btn accent-btn" onClick={onReview} disabled={game.moves.length < 2}>
-        Review this game
-      </button>
-      <div className="result-more">
-        <button className="btn ghost" onClick={onNewGame}>
-          <ToolIcon name="plus" />
-          New game
-        </button>
-        <button className="btn ghost" onClick={onRematch}>
-          <ToolIcon name="rematch" />
-          {game.practice ? 'Try again' : 'Rematch'}
-        </button>
-      </div>
-    </div>
-  )
-}

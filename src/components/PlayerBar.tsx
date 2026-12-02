@@ -27,7 +27,7 @@ interface Props {
   sub?: React.ReactNode
 }
 
-function Captured({ pieces, color }: { pieces: Role[]; color: Color }) {
+export function Captured({ pieces, color }: { pieces: Role[]; color: Color }) {
   // Group identical pieces so they overlap like a little stack.
   const groups: Role[][] = []
   for (const p of pieces) {

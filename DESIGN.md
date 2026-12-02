@@ -555,6 +555,18 @@ reshapes into the level picked (0.32s), and talks in a bubble beside her head, r
 face) when she's tapped. The bubble is at her right, level with her head. A phone's times slide open under Time (desktop's grid) and stay open on a pick. Picks (You play, the times) are filled: the main colour, a lighter
 2px edge, white words.
 
+**Playing Cassie on a phone** (Play.tsx GameView, pages/play/cassieTalk.ts): at the top round Back and Board
+settings, as on Analysis, and a small logo (30px) between them; Flip and Share are at the top of Board settings. The
+board sits low, edge to edge, and the free room is over Cassie. Over the board: her face at her level (84px) and a
+bubble beside it (room for two lines; a third grows it upward, never the board; its corner by her face is the tail),
+then her pieces and her clock, which is as far over the board (20px) as yours is under it. Untimed, and before she's
+taken anything, she sits right over the board. She has a word on her captures and yours, on checks, on a takeback or
+a hint, every few quiet moves of hers, and at the end, in her voice for her level (keen at 1 to 3, cheeky at 4 to 6,
+cool at 7 and 8); her answer to a draw offer shows there too. Under the board your bar: a 48px picture (without a
+photo, your initial in #17171c on the light accent, the main blue 40% into white), the name beside it. Then the
+moves in one line, and at the foot Takeback, Hint, Draw and Abort as big as Analysis's dock, and back and forward
+only. No moves card. On a light page a waiting clock is the text colour 9% into the page, so it shows.
+
 **Puzzles front on phones** (puzzles/Start.tsx): the desktop front's parts in one column, with no bar at the top (Play's
 front on phones has none either, and its cards grow to fill the screen down to the tab bar, Play online's controls
 kept at its foot; their setups and games keep Back and the name). Tapping Coach, Cassie or Play a friend grows that
