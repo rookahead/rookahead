@@ -1219,8 +1219,7 @@ svg {
   stroke: none;
 }
 
-.sidebar-item svg,
-.tab-item svg {
+.sidebar-item svg {
   fill: none;
   stroke: currentColor;
   stroke-width: 1.8;
@@ -1371,6 +1370,17 @@ svg {
   --here-ink: #ffffff;
 }
 
+/* Frosted glass (phones' tab bar and top bar): what scrolls under shows through, blurred, in the bar's own tint. */
+:root {
+  --glass: blur(16px) saturate(1.6);
+  --glass-dock: color-mix(in srgb, var(--surface-3) 72%, transparent);
+  --glass-page: color-mix(in srgb, var(--bg) 80%, transparent);
+}
+
+:root[data-theme='light'] {
+  --glass-dock: color-mix(in srgb, var(--surface-3) 74%, transparent);
+}
+
 :root[data-theme='light'] {
   --here: color-mix(in srgb, var(--brand) 16%, var(--card));
   --here-ink: var(--text);
@@ -1480,71 +1490,148 @@ svg {
   gap: 8px;
 }
 
-/* Phones: a tab bar along the bottom edge instead of the sidebar, in a tint of your colour. */
+/* Phones: the tabs in one pill floating over the foot of the page, as the board pages' dock (the same grey and
+   shadow), the sidebar's solid icons in it. The tab you're on opens out with its name, in the colour of the page you're
+   on; the others are their icons. The page's main thing to do is a blue pill over it at the right. */
 .tabbar {
   position: fixed;
   left: 0;
   right: 0;
   bottom: 0;
   z-index: 35;
+  box-sizing: border-box;
+  max-width: 640px;
+  margin-inline: auto;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 6px 8px calc(6px + var(--safe-bottom));
-  border-top: 1px solid var(--border);
-  background: color-mix(in srgb, var(--brand) 12%, var(--surface));
+  align-items: flex-end;
+  gap: 10px;
+  padding: 0 12px calc(12px + var(--safe-bottom));
+  pointer-events: none;
   transition: translate 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
 }
 
-/* On a wide phone or a tablet, Play and the tabs keep to the middle. */
 .tabbar > * {
-  box-sizing: border-box;
-  width: 100%;
-  max-width: 600px;
-  margin-inline: auto;
+  pointer-events: auto;
 }
 
 .tabbar-tabs {
   position: relative;
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-self: stretch;
+  height: var(--tab-dock);
+  box-sizing: border-box;
+  padding: 5px;
+  display: flex;
+  border-radius: 999px;
+  background: var(--glass-dock);
+  -webkit-backdrop-filter: var(--glass);
+  backdrop-filter: var(--glass);
 }
 
-/* Home's Play the computer, in the bar above the tabs. */
-.tabbar .tabbar-play {
-  height: 46px;
-  margin-top: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 12px;
-  text-decoration: none;
+:is(.tabbar-tabs, .tabbar-play, .tabbar-more, .tabbar-mode) {
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.32);
+}
+
+:root[data-theme='light'] :is(.tabbar-tabs, .tabbar-play, .tabbar-more, .tabbar-mode) {
+  box-shadow: 0 6px 18px rgba(20, 30, 60, 0.16);
+}
+
+/* The tab you're on: a pill in the colour of the page you're on, gliding from tab to tab. */
+.tabbar-glide {
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  left: 5px;
+  width: calc((100% - 10px) / 5);
+  border-radius: 999px;
+  background: var(--here);
+  translate: calc(var(--at) * 100%) 0;
+  transition: translate 0.34s cubic-bezier(0.3, 0.9, 0.3, 1);
 }
 
 .tab-item {
-  min-height: 48px;
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 3px;
+  gap: 2px;
+  border-radius: 999px;
   color: var(--muted);
+  font: 600 clamp(11.5px, 2.7vw, 13px) / 1.25 var(--font-ui);
   text-decoration: none;
-  font-size: 11.5px;
-  font-weight: 550;
-}
-
-.tab-item svg {
-  width: 22px;
-  height: 22px;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 0.2s ease;
 }
 
 .tab-item.active {
-  color: var(--text);
+  color: var(--here-ink);
 }
 
-.tab-item.soon {
-  opacity: 0.45;
+.tab-icon {
+  position: relative;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+}
+
+.tab-icon svg {
+  width: 24px;
+  height: 24px;
+  fill: currentColor;
+}
+
+.tab-icon svg .icon-solid {
+  fill: currentColor;
+  stroke: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tabbar-glide {
+    transition: none;
+  }
+}
+
+/* The page's main button: Play, Solve puzzles, Load a game. */
+.tabbar-acts {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.tabbar-play {
+  height: var(--tab-act);
+  box-sizing: border-box;
+  padding: 0 24px 0 19px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--brand);
+  color: var(--brand-ink);
+  font: 700 16px/1 var(--font-ui);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.tabbar-play svg {
+  flex: none;
+  width: 24px;
+  height: 24px;
+}
+
+.tabbar-play svg .icon-solid {
+  fill: currentColor;
+  stroke: none;
 }
 
 /* Analysis stays mounted while Home shows: laid out but invisible, so the board keeps real
@@ -7409,12 +7496,15 @@ button.bc-seat.invite:hover .bc-face {
 @media (max-width: 1000px) {
   :root {
     --pad-x: 16px;
-    --tabbar-h: calc(61px + var(--safe-bottom));
+    /* The tab bar's pill and the page's main button over it, and the room they take over the foot of the page. */
+    --tab-dock: clamp(58px, 14vw, 66px);
+    --tab-act: clamp(52px, 12.4vw, 58px);
+    --tabbar-h: calc(var(--tab-dock) + 12px + var(--safe-bottom));
   }
 
-  /* Home's bar is taller by its Play button. */
-  :root:has(.tabbar-play) {
-    --tabbar-h: calc(115px + var(--safe-bottom));
+  /* With the page's main button over it. */
+  :root:has(.tabbar-acts) {
+    --tabbar-h: calc(var(--tab-dock) + var(--tab-act) + 22px + var(--safe-bottom));
   }
 
   .layout,
@@ -7433,25 +7523,23 @@ button.bc-seat.invite:hover .bc-face {
     border-bottom: 1px solid var(--border);
   }
 
-  /* A tab's page: the logo sits on the page itself. Once you scroll, a hairline sets the bar off from what's going
-     under it; in the installed app, where the status bar sits right above it, the bar fills in instead, in the tab
-     bar's colour, and the status bar with it (App.tsx). It stays at the top either way. */
+  /* A tab's page: the logo on frosted glass, the page scrolling under it. In the app the glass carries on up behind
+     the status bar (body::before), so the two are one bar; a browser's own bar stays the page's colour. */
   .page-header:not(.has-back) {
     border-bottom: 0;
-    background: var(--bg);
+    background: var(--glass-page);
+    -webkit-backdrop-filter: var(--glass);
+    backdrop-filter: var(--glass);
   }
 
-  :root[data-scrolled] .page-header:not(.has-back) {
-    box-shadow: 0 1px 0 var(--border);
+  :root[data-app] .page-header:not(.has-back)::before {
+    content: none;
   }
 
-  :root[data-installed] .page-header:not(.has-back) {
-    background: none;
-  }
-
-  :root[data-installed][data-scrolled] .page-header:not(.has-back) {
-    background: color-mix(in srgb, var(--brand) 12%, var(--surface));
-    box-shadow: none;
+  :root[data-app] body::before {
+    background: var(--glass-page);
+    -webkit-backdrop-filter: var(--glass);
+    backdrop-filter: var(--glass);
   }
 
   /* The logo as the sidebar has it, a size up and growing with the width: the tile, and the name in two lines beside
@@ -15938,13 +16026,17 @@ a.rp-morph {
   }
 
   .boot-tabs {
+    /* The tab bar's pill (.tabbar-tabs). */
     display: block;
     position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: calc(61px + var(--safe-bottom));
-    background: color-mix(in srgb, var(--brand) 12%, var(--surface));
+    left: 12px;
+    right: 12px;
+    bottom: calc(12px + var(--safe-bottom));
+    max-width: 616px;
+    height: var(--tab-dock);
+    margin-inline: auto;
+    border-radius: 999px;
+    background: var(--glass-dock);
   }
 }
 
@@ -16084,11 +16176,39 @@ a.rp-morph {
     --h: calc(48px + 3 * clamp(68px, 16vw, 78px));
   }
 
-  /* Home's tab bar, with Play the computer in it above the tabs. */
-  .boot-phone .boot-tabs {
-    height: calc(116.7px + var(--safe-bottom));
+  /* Home's Play, over the tab bar at the right (.tabbar-play). */
+  .boot-tabs .boot-play {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 10px);
+    width: 105.9px;
+    height: var(--tab-act);
+    border-radius: 999px;
+    background: var(--brand);
   }
 
+  /* The greeting, or the coach where she's taller (Phone Home, below). */
+  .boot-phone-welcome,
+  .boot-first-welcome {
+    --face: calc(clamp(62px, 16.5vw, 80px) * 92 / 88);
+    --h: max(33px + 2.8 * clamp(14px, 3.4vw, 16px), var(--face));
+  }
+
+  .boot-phone-welcome .phone-welcome-text {
+    gap: 14px;
+  }
+
+  /* Signed in, the greeting is a line over your name. */
+  :root[data-boot-user] .boot-phone-welcome {
+    --h: calc(55px + 2.8 * clamp(14px, 3.4vw, 16px));
+  }
+
+  /* My games: its heading and three rows. */
+  .boot-phone-games {
+    --h: calc(48px + 3 * clamp(68px, 16vw, 78px));
+  }
+
+  /* Home's tab bar, with Play the computer in it above the tabs. */
   .boot-play {
     /* The real bar's border and padding. */
     width: calc(100% - 16px);
@@ -17284,8 +17404,9 @@ button.chip:hover {
 }
 
 .tab-icon .unseen-dot {
-  top: 1px;
-  right: 11px;
+  top: -3px;
+  right: -4px;
+  border-color: var(--surface-3);
 }
 
 .account-menu-count {
@@ -19309,28 +19430,6 @@ strong.settings-value {
 
 /* ═══════════════ Phone app: tab bar, full-screen board pages, the You tab ═══════════════ */
 
-.tab-item.active {
-  color: var(--link);
-  font-weight: 650;
-}
-
-.tab-item.active svg {
-  stroke-width: 2.3;
-}
-
-/* The tab you're on is in your colour, its icon drawn a little bolder; the others are quiet. */
-.tab-icon {
-  width: 52px;
-  height: 30px;
-  border-radius: 15px;
-  display: grid;
-  place-items: center;
-}
-
-.tab-item {
-  position: relative;
-}
-
 /* Your photo as the You tab's icon: a ring shows it's the tab you're on. */
 .tab-photo {
   width: 26px;
@@ -20382,27 +20481,25 @@ a.blog-card:not(.latest) .blog-card-desc {
 }
 
 
-/* Puzzles' buttons in the tab bar: the modes menu's square beside Solve, and the modes over the page above them. */
+/* Puzzles' buttons over the tabs: a round button for the modes beside Solve, and the modes rising above them. */
 .tabbar-play-row {
   display: flex;
   gap: 8px;
 }
 
-.tabbar-play-row .tabbar-play {
-  flex: 1;
-}
-
 .tabbar-more {
-  flex-shrink: 0;
-  width: 46px;
-  height: 46px;
+  flex: none;
+  width: var(--tab-act);
+  height: var(--tab-act);
   display: grid;
   place-items: center;
   padding: 0;
   border: 0;
-  border-radius: 12px;
-  background: var(--brand);
-  color: var(--brand-ink);
+  border-radius: 50%;
+  background: var(--glass-dock);
+  -webkit-backdrop-filter: var(--glass);
+  backdrop-filter: var(--glass);
+  color: var(--text);
 }
 
 .tabbar-more svg {
@@ -20417,17 +20514,19 @@ a.blog-card:not(.latest) .blog-card-desc {
 .tabbar-modes {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  align-items: flex-end;
+  gap: 8px;
 }
 
-/* A mode: a button like Solve below it, and in its colour. Opening, they rise out from behind Solve. */
+/* A mode: a pill like Solve below it, and in its colour. Opening, they rise out from behind Solve. */
 .tabbar-mode {
-  height: 46px;
+  height: calc(var(--tab-act) - 6px);
+  box-sizing: border-box;
+  padding: 0 22px 0 18px;
   display: flex;
   align-items: center;
-  justify-content: center;
   gap: 10px;
-  border-radius: 12px;
+  border-radius: 999px;
   background: var(--brand);
   color: var(--brand-ink);
   font-size: 16px;
@@ -20438,7 +20537,7 @@ a.blog-card:not(.latest) .blog-card-desc {
 
 @keyframes mode-rise {
   from {
-    translate: 0 calc(var(--from) * 52px);
+    translate: 0 calc(var(--from) * (var(--tab-act) + 2px));
     opacity: 0;
   }
 }

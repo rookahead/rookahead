@@ -42,29 +42,17 @@ const SIDEBAR_KEY = 'rookahead.sidebar'
 /** How long the account page takes to slide in, and out (the .auth-layer animations in index.css). */
 const AUTH_ENTER_MS = 600
 const AUTH_LEAVE_MS = 420
-const channels = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
 
 let statusFrame = 0
 
-/**
- * The phone's status bar follows what's under it: the page, or, in the installed app, a tab's top bar once that has
- * filled in (index.css). A browser tab keeps the page's colour, as its own address bar sits between the two.
- */
+/** The phone's status bar (and a browser's bar) in the page's colour; the app's draws the page's frosted glass itself. */
 function paintStatusBar() {
   // Two frames on, so the bar changes with the header drawn under it rather than a moment before.
   cancelAnimationFrame(statusFrame)
   statusFrame = requestAnimationFrame(() => {
     statusFrame = requestAnimationFrame(() => {
-      const root = document.documentElement
-      const css = getComputedStyle(root)
-      const bg = css.getPropertyValue('--bg').trim()
-      const brand = css.getPropertyValue('--brand').trim()
-      const surface = css.getPropertyValue('--surface').trim()
-      const tabHeader = [...document.querySelectorAll<HTMLElement>('.page-header:not(.has-back)')].some((h) => h.offsetParent)
-      const filled = root.hasAttribute('data-installed') && root.hasAttribute('data-scrolled') && tabHeader && brand.startsWith('#') && surface.startsWith('#')
-      // The same mix as the bar's own background.
-      const bar = filled ? channels(surface).map((c, i) => Math.round(c * 0.88 + channels(brand)[i] * 0.12).toString(16).padStart(2, '0')) : null
-      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', bar ? `#${bar.join('')}` : bg)
+      const bg = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', bg)
     })
   })
 }
@@ -134,25 +122,6 @@ export default function App() {
     const t = setTimeout(() => void transitionsDone().then(() => setGamesMounted(true)), GAMES_EARLY_MS)
     return () => clearTimeout(t)
   }, [phone, gamesMounted])
-
-  // Phones: a tab's top bar fills in once the page has scrolled (index.css, :root[data-scrolled]).
-  useEffect(() => {
-    if (!phone) return
-    const root = document.documentElement
-    const mark = () => {
-      const scrolled = window.scrollY > 0
-      if (scrolled === root.hasAttribute('data-scrolled')) return
-      root.toggleAttribute('data-scrolled', scrolled)
-      paintStatusBar()
-    }
-    mark()
-    window.addEventListener('scroll', mark, { passive: true })
-    return () => {
-      window.removeEventListener('scroll', mark)
-      root.removeAttribute('data-scrolled')
-      paintStatusBar()
-    }
-  }, [phone])
 
   // The account page has the window to itself: no sidebar or tab bar.
   const auth = route === 'auth'

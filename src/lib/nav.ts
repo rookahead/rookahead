@@ -114,36 +114,35 @@ export const NAV_ITEMS: NavItem[] = [
 ]
 
 /** The phone's tab bar. You is your profile, its settings behind a gear. Playing starts from Home's button. */
-export interface PhoneTab {
+export interface PhoneTab extends Pick<NavItem, 'icon' | 'grid' | 'cuts'> {
   id: 'home' | 'puzzles' | 'analyze' | 'blog' | 'you'
   label: string
   path: string
-  icon: string
   /** The pages that light this tab up. */
   routes: Route[]
 }
 
+const HOME_ICON = NAV_ITEMS.find((i) => i.id === 'home')!.icon
+// Phosphor's fill set (MIT): a page of writing, and a person.
+const PAPER = 'M216,48H56A16,16,0,0,0,40,64V184a8,8,0,0,1-16,0V88A8,8,0,0,0,8,88v96.11A24,24,0,0,0,32,208H208a24,24,0,0,0,24-24V64A16,16,0,0,0,216,48ZM176,152H96a8,8,0,0,1,0-16h80a8,8,0,0,1,0,16Zm0-32H96a8,8,0,0,1,0-16h80a8,8,0,0,1,0,16Z'
+const PERSON = 'M230.93,220a8,8,0,0,1-6.93,4H32a8,8,0,0,1-6.92-12c15.23-26.33,38.7-45.21,66.09-54.16a72,72,0,1,1,73.66,0c27.39,8.95,50.86,27.83,66.09,54.16A8,8,0,0,1,230.93,220Z'
+
+/** The sidebar's solid icons: Home's rook with a door, the puzzle piece, the Analysis board's knight. */
 export const PHONE_TABS: PhoneTab[] = [
-  { id: 'home', label: 'Home', path: '/', icon: 'M3.5 11 12 4l8.5 7M6 9.5V20h4.5v-5.5h3V20H18V9.5', routes: ['home', 'legendary', 'play', 'analysis'] },
-  {
-    id: 'puzzles',
-    label: 'Puzzles',
-    path: '/puzzles',
-    icon: 'M10 3h4v3a2 2 0 1 0 4 0V3h3v7h-3a2 2 0 1 0 0 4h3v7h-7v-3a2 2 0 1 0-4 0v3H3v-7h3a2 2 0 1 0 0-4H3V3z',
-    routes: ['puzzles'],
-  },
-  { id: 'analyze', label: 'Analyze', path: '/board', icon: 'M10.5 17.5a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20.5 20.5 15.6 15.6M7 7h3.5v3.5H7zM10.5 10.5H14V14h-3.5z', routes: ['board'] },
-  { id: 'blog', label: 'Blog', path: '/blog', icon: 'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4zM5 17a3 3 0 0 1 3-3h11M9 8h6M9 11h4', routes: ['blog'] },
-  { id: 'you', label: 'You', path: '/profile', icon: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20a7.5 7.5 0 0 1 15 0', routes: ['games', 'you', 'settings'] },
+  { id: 'home', label: 'Home', path: '/', icon: HOME_ICON, routes: ['home', 'legendary', 'play', 'analysis'] },
+  { id: 'puzzles', label: 'Puzzles', path: '/puzzles', icon: PUZZLE_PIECE, grid: 256, routes: ['puzzles'] },
+  { id: 'analyze', label: 'Analyze', path: '/board', ...KNIGHT, routes: ['board'] },
+  { id: 'blog', label: 'Blog', path: '/blog', icon: PAPER, grid: 256, routes: ['blog'] },
+  { id: 'you', label: 'You', path: '/profile', icon: PERSON, grid: 256, routes: ['games', 'you', 'settings'] },
 ]
 
 /** Review's Load a game, asked for from the tab bar. */
 export const LOAD_GAME_EVENT = 'rookahead:load-game'
 
-/** Each phone tab's main thing to do, as a big button in the tab bar above the tabs. */
-export const PHONE_ACTIONS: Partial<Record<Route, { label: string; to?: string; event?: string }>> = {
-  home: { label: 'Play', to: '/play' },
-  games: { label: 'Load a game', event: LOAD_GAME_EVENT },
+/** Each phone tab's main thing to do, as a blue pill over the tabs at the right, with its icon. */
+export const PHONE_ACTIONS: Partial<Record<Route, { label: string; icon: Pick<NavItem, 'icon' | 'grid'>; to?: string; event?: string }>> = {
+  home: { label: 'Play', icon: NAV_ITEMS.find((i) => i.id === 'play')!, to: '/play' },
+  games: { label: 'Load a game', icon: { icon: 'M10.6 4h2.8v6.6H20v2.8h-6.6V20h-2.8v-6.6H4v-2.8h6.6Z' }, event: LOAD_GAME_EVENT },
 }
 
 /** The tabs whose pages slide as real elements (App.tsx). Analyze is full screen and has its bar to send away. */
