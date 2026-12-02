@@ -16166,11 +16166,6 @@ a.rp-morph {
     gap: 14px;
   }
 
-  /* Signed in, the greeting is a line over your name. */
-  :root[data-boot-user] .boot-phone-welcome {
-    --h: calc(55px + 2.8 * 14.5px);
-  }
-
   /* My games: its heading and three rows. */
   .boot-phone-games {
     --h: calc(48px + 3 * 70px);

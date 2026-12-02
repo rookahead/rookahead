@@ -334,14 +334,8 @@ export function HomePage({ active, settings, updateSettings, onOpenAnalysis }: P
         <main className="phone-home">
           <div className={`phone-welcome ${firstVisit ? 'first' : ''}`}>
             <div className="phone-welcome-text">
-              {name ? (
-                <>
-                  <span>{greeting(hour).replace(/^Good (\w+)$/, 'Good $1,')}</span>
-                  <h1>{name}</h1>
-                </>
-              ) : (
-                <h1>{firstVisit ? 'Welcome to Rookahead' : greeting(hour)}</h1>
-              )}
+              {/* No name: the logo's the only other thing up here. A good morning (evening) gets a cheer. */}
+              <h1>{firstVisit ? 'Welcome to Rookahead' : greeting(hour).replace(/^(Good \w+)$/, '$1!!')}</h1>
               {waiting ? (
                 <p className="skel-lines">
                   <span className="skel-line">
