@@ -15211,9 +15211,15 @@ button.user-avatar.guest:hover {
   background: var(--t-high);
 }
 
-/* Home's streak (.home-streak-count), in the card's top row; grey until a puzzle is solved. */
+/* Home's streak (.home-streak-count), in the card's top row; grey until a puzzle is solved. The number a little
+   apart from the flame, its ink on the flame's middle (measured: digit 12-24px, flame 9-26px). */
 .rp-run.home-streak-count {
   height: auto;
+}
+
+.rp-run.home-streak-count b {
+  margin-left: -0.5px;
+  translate: 0 1px;
 }
 
 .rp-run:not(.lit) {
