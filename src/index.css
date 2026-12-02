@@ -12805,6 +12805,89 @@ button.user-avatar.guest:hover {
   animation-name: slide-from-left;
 }
 
+/* Play's front to Coach, Cassie or Play a friend on a phone, and back: the card you tap grows into its page, like an
+   app opening from its icon, over the front, which stays still; Back shrinks the page into its card again
+   (router.ts, :root[data-zoom]). The card is named in one picture and the whole page in the other (data-zoom-new). */
+@media (max-width: 1000px) {
+  :root[data-zoom='in']:not([data-zoom-new])[data-zoom-card='coach'] .play-hub .coach-tile,
+  :root[data-zoom='in']:not([data-zoom-new])[data-zoom-card='computer'] .play-hub .computer-tile,
+  :root[data-zoom='in']:not([data-zoom-new])[data-zoom-card='friend'] .play-hub .friend-card,
+  :root[data-zoom='out'][data-zoom-new][data-zoom-card='coach'] .play-hub .coach-tile,
+  :root[data-zoom='out'][data-zoom-new][data-zoom-card='computer'] .play-hub .computer-tile,
+  :root[data-zoom='out'][data-zoom-new][data-zoom-card='friend'] .play-hub .friend-card,
+  :root.page-change[data-zoom='in'][data-zoom-new] .shell-page,
+  :root.page-change[data-zoom='out']:not([data-zoom-new]) .shell-page {
+    view-transition-name: play-zoom;
+  }
+
+  /* The page as tall as the screen and on its own colour, however short it is, so it covers the front. */
+  :root.page-change[data-zoom='in'][data-zoom-new] .shell-page,
+  :root.page-change[data-zoom='out']:not([data-zoom-new]) .shell-page {
+    min-height: var(--app-h);
+    background: var(--bg);
+  }
+}
+
+/* Over the front all the way (the tab bar over it), so the front's other cards never cover it as it shrinks. */
+::view-transition-group(play-zoom) {
+  z-index: 1;
+  border-radius: 18px;
+  overflow: clip;
+  animation-duration: 0.45s;
+  animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+:root[data-zoom]::view-transition-group(tabbar) {
+  z-index: 2;
+}
+
+/* The page drawn at the card's width, cut to its height as it grows; the card's own picture goes at once. */
+::view-transition-old(play-zoom),
+::view-transition-new(play-zoom) {
+  mix-blend-mode: normal;
+  animation-duration: 0.2s;
+  animation-timing-function: ease;
+  animation-fill-mode: both;
+}
+
+:root[data-zoom='in']::view-transition-old(play-zoom),
+:root[data-zoom='out']::view-transition-old(play-zoom) {
+  animation-name: zoom-hide;
+}
+
+:root[data-zoom='in']::view-transition-new(play-zoom) {
+  animation-name: zoom-show;
+  animation-duration: 0.14s;
+}
+
+/* Back: the card's picture comes in as the page has nearly shrunk into it. */
+:root[data-zoom='out']::view-transition-new(play-zoom) {
+  animation-name: zoom-show;
+  animation-delay: 0.16s;
+}
+
+:root[data-zoom='out']::view-transition-old(play-zoom) {
+  animation-delay: 0.18s;
+}
+
+/* The front stays put behind it, both ways. */
+:root[data-zoom]::view-transition-old(page),
+:root[data-zoom]::view-transition-new(page) {
+  animation: none;
+}
+
+@keyframes zoom-hide {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes zoom-show {
+  from {
+    opacity: 0;
+  }
+}
+
 /* Play's front to a way's setup and back, on a wide screen: the board stays where it is and the card you chose grows
    into the setup's card, then shrinks back into it. Between two setups, and from the coach's into its game, it's that
    card into the next. It keeps its colour and corners all the way; what's on it goes, and only then does what's next

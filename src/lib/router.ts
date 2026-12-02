@@ -92,6 +92,9 @@ const pageOf = (pathname: string): string => {
 // How far into Play a path is: Home, Play's front, then a way's setup (or its game).
 const playDepth = (pathname: string) => (routeFor(pathname) !== 'play' ? 0 : playView(pathname) === 'hub' ? 1 : 2)
 
+/** Play's cards that grow into their page on a phone (index.css, :root[data-zoom]). */
+const ZOOMS = new Set(['play-coach', 'play-computer', 'play-friend'])
+
 /** On a phone, going further into Play slides the next page in from the right, and coming back out slides it away, like an app. */
 function playSlide(from: string, to: string): 'forward' | 'back' | null {
   const a = playDepth(from)
@@ -123,18 +126,25 @@ let changes = 0
  * How this change moves, on the root for index.css. A change begun before the last one is over takes its place, so each
  * starts from nothing, and only clears up after itself (the function it returns).
  */
-function markChange(how: { slide?: string | null; swap?: string; swapPieces?: boolean }): () => void {
+function markChange(how: { slide?: string | null; swap?: string; swapPieces?: boolean; zoom?: { way: 'in' | 'out'; card: string } }): () => void {
   const { dataset } = document.documentElement
   const n = ++changes
   const clear = () => {
     delete dataset.slide
     delete dataset.swap
     delete dataset.swapPieces
+    delete dataset.zoom
+    delete dataset.zoomCard
+    delete dataset.zoomNew
   }
   clear()
   if (how.slide) dataset.slide = how.slide
   if (how.swap) dataset.swap = how.swap
   if (how.swapPieces) dataset.swapPieces = ''
+  if (how.zoom) {
+    dataset.zoom = how.zoom.way
+    dataset.zoomCard = how.zoom.card
+  }
   return () => {
     if (n === changes) clear()
   }
@@ -167,21 +177,25 @@ function notify(first?: () => void) {
     // On a phone, going to Analyze slides the two pages along together (index.css, :root[data-slide]), and so
     // does going into All games or Play and back out, like the tabs.
     const root = document.documentElement
-    const slide = phone
+    // On a phone, Play's Coach, Cassie and Play a friend cards grow into their page, and it shrinks back into its card.
+    const zoom = !phone ? undefined : from === 'play-hub' && ZOOMS.has(shownPage) ? ({ way: 'in', card: shownPage.slice('play-'.length) } as const) : shownPage === 'play-hub' && ZOOMS.has(from) ? ({ way: 'out', card: from.slice('play-'.length) } as const) : undefined
+    const slide = zoom ? null : phone
       ? (tabSlide(shownPath, location.pathname) ?? (shownPage === 'all-games' ? 'forward' : from === 'all-games' ? 'back' : playSlide(shownPath, location.pathname)))
       : null
     // On a wide screen Play's board stays put, and the card for a way to play grows into its setup's (index.css,
     // :root[data-swap], by the way it's for): the one gone to, or going back to the front, the one left.
-    const swap = !slide && from.startsWith('play-') && shownPage.startsWith('play-') ? (shownPage === 'play-hub' ? from : shownPage).slice('play-'.length) : undefined
+    const swap = !slide && !zoom && from.startsWith('play-') && shownPage.startsWith('play-') ? (shownPage === 'play-hub' ? from : shownPage).slice('play-'.length) : undefined
     // Only the coach's setup has another position on its board. A game stays on it whichever page is asked for.
     const swapPieces = Boolean(swap) && (from === 'play-coach' || shownPage === 'play-coach') && !document.querySelector('.play-game')
-    const done = markChange({ slide, swap, swapPieces })
+    const done = markChange({ slide, swap, swapPieces, zoom })
     // The page's picture is drawn where the next page sits (at the top, mostly): the one you left is moved
     // back to where you had it scrolled (index.css, ::view-transition-old(page)), so it doesn't jump first.
     const wasAt = leftAt
     void startViewTransition(() => {
       flushSync(update)
       skipFades()
+      // A zoom names the card in one picture and the whole page in the other: from here on it's the next one's.
+      if (zoom) root.dataset.zoomNew = ''
       root.style.setProperty('--page-was-at', `${window.scrollY - wasAt}px`)
     }, 'page-change')
       .finished.catch(() => {})

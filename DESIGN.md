@@ -546,7 +546,9 @@ up behind the status bar in the app.
 
 **Puzzles front on phones** (puzzles/Start.tsx): the desktop front's parts in one column, with no bar at the top (Play's
 front on phones has none either, and its cards grow to fill the screen down to the tab bar, Play online's controls
-kept at its foot; their setups and games keep Back and the name). First the coach's line
+kept at its foot; their setups and games keep Back and the name). Tapping Coach, Cassie or Play a friend grows that
+card into its page (0.45s, like an app opening from its icon, the front still behind it); Back shrinks the page into
+the card again (router.ts, :root[data-zoom]). First the coach's line
 (Elms Sans 700, 17px to 22px with the width, two lines kept so nothing moves) with its face (66px) at the right, as on
 Home; your chapters on a banner as wide as the cards, the board's bottom three ranks (BoardPath's `banner`), the path
 zigzagging left to right and "Chapter N / x of y XP" in its top-left corner; the four mode tiles two by two (12px
