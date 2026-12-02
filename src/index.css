@@ -16158,8 +16158,8 @@ a.rp-morph {
   /* The greeting, or the coach where she's taller (Phone Home, below). */
   .boot-phone-welcome,
   .boot-first-welcome {
-    --face: calc(clamp(62px, 16.5vw, 80px) * 92 / 88);
-    --h: max(33px + 2.8 * clamp(14px, 3.4vw, 16px), var(--face));
+    --face: calc(66px * 92 / 88);
+    --h: max(33px + 2.8 * 14.5px, var(--face));
   }
 
   .boot-phone-welcome .phone-welcome-text {
@@ -16168,12 +16168,12 @@ a.rp-morph {
 
   /* Signed in, the greeting is a line over your name. */
   :root[data-boot-user] .boot-phone-welcome {
-    --h: calc(55px + 2.8 * clamp(14px, 3.4vw, 16px));
+    --h: calc(55px + 2.8 * 14.5px);
   }
 
   /* My games: its heading and three rows. */
   .boot-phone-games {
-    --h: calc(48px + 3 * clamp(68px, 16vw, 78px));
+    --h: calc(48px + 3 * 70px);
   }
 
   /* Home's Play, over the tab bar at the right (.tabbar-play). */
@@ -16185,38 +16185,6 @@ a.rp-morph {
     height: var(--tab-act);
     border-radius: 999px;
     background: var(--brand);
-  }
-
-  /* The greeting, or the coach where she's taller (Phone Home, below). */
-  .boot-phone-welcome,
-  .boot-first-welcome {
-    --face: calc(clamp(62px, 16.5vw, 80px) * 92 / 88);
-    --h: max(33px + 2.8 * clamp(14px, 3.4vw, 16px), var(--face));
-  }
-
-  .boot-phone-welcome .phone-welcome-text {
-    gap: 14px;
-  }
-
-  /* Signed in, the greeting is a line over your name. */
-  :root[data-boot-user] .boot-phone-welcome {
-    --h: calc(55px + 2.8 * clamp(14px, 3.4vw, 16px));
-  }
-
-  /* My games: its heading and three rows. */
-  .boot-phone-games {
-    --h: calc(48px + 3 * clamp(68px, 16vw, 78px));
-  }
-
-  /* Home's tab bar, with Play the computer in it above the tabs. */
-  .boot-play {
-    /* The real bar's border and padding. */
-    width: calc(100% - 16px);
-    max-width: 600px;
-    margin: 7px auto 0;
-    height: 46px;
-    border-radius: 12px;
-    background: var(--surface-3);
   }
 
   .boot-first-welcome {
@@ -16504,31 +16472,18 @@ button.home-game:hover {
   font-weight: 600;
 }
 
-/* Phones: bigger with the phone's width. */
+/* Phones: rows a little shorter, their words a little bigger. */
 @media (max-width: 1000px) {
   .home-game {
-    --mark: clamp(22px, 5.6vw, 27px);
-    grid-template-columns: var(--mark) minmax(0, 1fr);
-    height: clamp(68px, 16vw, 78px);
-  }
-
-  .home-game .game-res {
-    width: var(--mark);
-    height: var(--mark);
+    height: 70px;
   }
 
   .home-game-title {
-    font-size: clamp(15px, 3.8vw, 18px);
-    line-height: 1.35;
+    font-size: 15.5px;
   }
 
   .home-game-detail {
-    font-size: clamp(13px, 3.2vw, 15.5px);
-    line-height: 1.4;
-  }
-
-  .home-games > li + li::before {
-    left: calc(clamp(22px, 5.6vw, 27px) + 26px);
+    font-size: 13.5px;
   }
 }
 
@@ -16546,7 +16501,7 @@ button.home-game:hover {
   }
 
   .home-games > li + li::before {
-    left: calc(clamp(22px, 5.6vw, 27px) + 22px);
+    left: 44px;
     right: 8px;
   }
 }
@@ -19706,7 +19661,7 @@ a.you-row:active {
 }
 
 /* ── Phone Home ── */
-/* Its sizes follow the phone's width, as Analysis and Game review's do. */
+/* Desktop's sizes, in one column. */
 .phone-home {
   box-sizing: border-box;
   max-width: 640px;
@@ -19735,7 +19690,7 @@ a.you-row:active {
 
 .phone-welcome-face {
   flex: none;
-  width: clamp(62px, 16.5vw, 80px);
+  width: 66px;
 }
 
 .phone-welcome .coach-face {
@@ -19766,7 +19721,7 @@ a.you-row:active {
 .phone-welcome p {
   margin: 2px 0 0;
   color: var(--text-2);
-  font-size: clamp(14px, 3.4vw, 16px);
+  font-size: 14.5px;
   line-height: 1.4;
   /* Two lines kept for it, so the cards below don't move when it changes. */
   height: 2.8em;
@@ -19841,13 +19796,13 @@ a.you-row:active {
   text-overflow: ellipsis;
 }
 
-/* The widgets: one row you swipe, which fades at an edge with more beyond it, as the Legendary moves' does. Three
-   are in view on a wide phone. Holding one edits it, so its words aren't there to select. */
+/* The widgets: one row you swipe, which fades at an edge with more beyond it, as the Legendary moves' does. The tiles
+   are desktop's, three and a bit in view. Holding one edits it, so its words aren't there to select. */
 .phone-home .widget-grid {
   --fade-left: 0px;
   --fade-right: 0px;
-  --ring: clamp(60px, 14vw, 68px);
-  grid-template-columns: repeat(5, clamp(112px, 26.2vw, 150px));
+  --ring: 60px;
+  grid-template-columns: repeat(5, 120px);
   gap: 10px;
   border-radius: 16px;
   overflow-x: auto;
@@ -19872,17 +19827,17 @@ a.you-row:active {
 
 .phone-home .widget-grid .widget {
   box-sizing: border-box;
-  height: clamp(128px, 29.6vw, 150px);
-  padding: clamp(12px, 3vw, 15px) 4px clamp(11px, 2.7vw, 13px);
+  height: 128px;
+  padding: 12px 6px;
 }
 
 .phone-home .widget-grid strong {
-  font-size: clamp(13.5px, 3.3vw, 16px);
+  font-size: 13.5px;
   line-height: 1.4;
 }
 
 .phone-home .widget-grid small {
-  font-size: clamp(12px, 2.8vw, 13.5px);
+  font-size: 12px;
   line-height: 1.4;
 }
 
@@ -19897,17 +19852,17 @@ a.you-row:active {
 }
 
 .phone-home .widget-grid :is(.stat-pic, .rating-move) {
-  height: clamp(56px, 13vw, 63px);
+  height: 56px;
   margin: 0;
 }
 
 .phone-home .widget-grid :is(.stat-pic, .rating-move) b {
-  font-size: clamp(32px, 7.4vw, 36px);
+  font-size: 32px;
 }
 
 .phone-home .widget-grid .rating-move svg {
-  width: clamp(30px, 7vw, 34px);
-  height: clamp(30px, 7vw, 34px);
+  width: 30px;
+  height: 30px;
 }
 
 /* No pointer to show the pencil with: its corner is the tile's. */
