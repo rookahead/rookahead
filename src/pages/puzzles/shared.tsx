@@ -45,7 +45,8 @@ export function walk(fen: string, moves: string[]): { fens: string[]; tree: Game
 
 /** Opens a puzzle in Analysis: its start position with the moves played so far. */
 export function analysePuzzle(puzzle: Puzzle, played: string[], onOpenAnalysis: () => void) {
-  writeSession(puzzleSession(puzzle, played))
+  // `from`: Analysis's back arrow returns to this puzzle page (Sprint's results come back with it).
+  writeSession({ ...puzzleSession(puzzle, played), from: location.pathname })
   onOpenAnalysis()
 }
 

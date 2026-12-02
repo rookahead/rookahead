@@ -479,9 +479,16 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
   // there is one: a game just played through on the board has nowhere to go back to).
   const backTo: 'summary' | 'review' | null = plainBoard || blank ? null : tab === 'review' ? 'summary' : tab === 'analysis' && reviewed ? 'review' : null
   const goBack = () => setTab(backTo === 'review' ? 'review' : 'summary')
-  // A game just played, reviewed from Play: on the review's first view, the arrow goes back to that game's setup.
+  // A game just played, reviewed from Play: on the review's first view, the arrow goes back to that game's setup. A
+  // puzzle opened here: back the way you came, to that puzzle (useful in full screen, where the browser's Back is hidden).
   const [cameFrom, setCameFrom] = useState(() => readSession()?.from ?? null)
-  const toPlay = !backTo && cameFrom?.startsWith('/play') ? cameFrom : null
+  // Only on the visit it was opened for: left for another page, coming back to Analysis has no arrow.
+  const wasActive = useRef(active)
+  useEffect(() => {
+    if (wasActive.current && !active) setCameFrom(null)
+    wasActive.current = active
+  }, [active])
+  const toPlay = !backTo && (cameFrom?.startsWith('/play') || cameFrom?.startsWith('/puzzles')) ? cameFrom : null
   // Stepping through the review: the board shows what was better, not the live engine's lines.
   const reviewArrows = tab === 'review' && reviewed
 
@@ -1305,7 +1312,7 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
       {navButton('last', 'Last move', '↓', goEnd, !node.children.length)}
     </nav>
   )
-  const backAction = backTo ? { label: `Back to the ${backTo}`, go: goBack } : toPlay ? { label: 'Back to Play', go: () => navigate(toPlay) } : null
+  const backAction = backTo ? { label: `Back to the ${backTo}`, go: goBack } : toPlay ? (toPlay.startsWith('/puzzles') ? { label: 'Back to the puzzle', go: () => leavePage(toPlay) } : { label: 'Back to Play', go: () => navigate(toPlay) }) : null
   const backButton = backAction && (
     <button className="icon-btn rp-round an-back" onClick={backAction.go} aria-label={backAction.label} title={backAction.label}>
       <NavIcon name="back" />

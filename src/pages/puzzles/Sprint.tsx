@@ -112,6 +112,12 @@ function loadResults(): SavedResults | null {
   }
 }
 
+/** The results' puzzle open in this history entry, if any: opening one is a step of its own, so Back closes it. */
+function openInHistory(): number | null {
+  const o = (history.state as { sprintOpen?: unknown } | null)?.sprintOpen
+  return typeof o === 'number' ? o : null
+}
+
 function saveResults(r: SavedResults | null) {
   try {
     if (r) sessionStorage.setItem(RESULTS_KEY, JSON.stringify(r))
@@ -200,13 +206,27 @@ export function SprintView({ progress, update, settings, headerSlot, onOpenAnaly
   const last = useRef<string | null>(lastThemes?.length === 1 ? lastThemes[0] : null)
   const [finished, setFinished] = useState<Finished | null>(back?.finished ?? null)
   // The results: the puzzle open on the big board (its place in the run), the one last looked at, all or only misses.
-  const [open, setOpen] = useState<number | null>(back?.open ?? null)
+  // Coming back to the entry a puzzle was open in opens it again; to the results' own, it's only marked in the list.
+  const [open, setOpen] = useState<number | null>(back && back.open !== null && openInHistory() === back.open ? back.open : null)
   const [from, setFrom] = useState<number | null>(back?.open ?? null)
   const [shown, setShown] = useState<Shown>(back?.shown ?? 'all')
   const progressRef = useRef(progress)
   useEffect(() => {
     progressRef.current = progress
   }, [progress])
+  // Back and Forward between the results and one of their puzzles (Back used to leave them, and lose them).
+  const played = finished?.history.length ?? 0
+  useEffect(() => {
+    if (!played) return
+    const onPop = () => {
+      const o = openInHistory()
+      const at = o !== null && o < played ? o : null
+      setOpen(at)
+      if (at !== null) setFrom(at)
+    }
+    window.addEventListener('popstate', onPop)
+    return () => window.removeEventListener('popstate', onPop)
+  }, [played])
 
   const start = (m: SprintMode, t: string[]) => {
     saveRun(null)
@@ -272,10 +292,18 @@ export function SprintView({ progress, update, settings, headerSlot, onOpenAnaly
   if (finished) {
     const entry = open === null ? undefined : finished.history[open]
     const puzzle = entry?.line ? parsePuzzleLine(entry.line) : null
+    // The first puzzle opened from the list is a step in the history; another from its pills takes its place.
     const openPuzzle = (i: number) => {
+      const state = { ...(history.state as object | null), sprintOpen: i }
+      if (open === null) history.pushState(state, '')
+      else history.replaceState(state, '')
       setOpen(i)
       setFrom(i)
       window.scrollTo(0, 0)
+    }
+    const closePuzzle = () => {
+      if (openInHistory() !== null) history.back()
+      else setOpen(null)
     }
     if (entry && puzzle)
       return (
@@ -288,7 +316,7 @@ export function SprintView({ progress, update, settings, headerSlot, onOpenAnaly
           headerSlot={headerSlot}
           menu={menu}
           pills={<SprintPills history={finished.history} open={open} onOpen={openPuzzle} />}
-          onBack={() => setOpen(null)}
+          onBack={closePuzzle}
           onLeave={() => saveResults({ finished, open, shown })}
           onOpenAnalysis={onOpenAnalysis}
         />
