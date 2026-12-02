@@ -1,7 +1,8 @@
 // Pieces the puzzle modes share: the layout, the solving hook, the rook's line, move navigation, streaks.
 import { DEFAULT_POSITION } from 'chess.js'
-import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { Board } from '../../components/Board'
+import { SolidIcon } from '../../components/NavIcons'
 import { Flame } from '../../components/PuzzleIcons'
 import { COACH_EYE_Y, COACH_EYES, COACH_HEAD, RookCoach } from '../../components/RookCoach'
 import { useMoveSounds } from '../../hooks/useMoveSounds'
@@ -48,6 +49,78 @@ export function analysePuzzle(puzzle: Puzzle, played: string[], onOpenAnalysis: 
   // `from`: Analysis's back arrow returns to this puzzle page (Sprint's results come back with it).
   writeSession({ ...puzzleSession(puzzle, played), from: location.pathname })
   onOpenAnalysis()
+}
+
+/**
+ * Focus (desktop): the sidebar steps aside, and so do the coach and the rows over and under the board, which takes the
+ * window's height. Remembered for the next visit, and the same on every puzzle page; Play's focus is its own.
+ */
+const FOCUS_KEY = 'rookahead.puzzleFocus'
+const focusListeners = new Set<() => void>()
+let focusOn = (() => {
+  try {
+    return localStorage.getItem(FOCUS_KEY) === '1'
+  } catch {
+    return false
+  }
+})()
+
+export function togglePuzzleFocus() {
+  focusOn = !focusOn
+  try {
+    if (focusOn) localStorage.setItem(FOCUS_KEY, '1')
+    else localStorage.removeItem(FOCUS_KEY)
+  } catch {
+    // Storage unavailable: not remembered.
+  }
+  focusListeners.forEach((l) => l())
+}
+
+/** Whether this puzzle page is in focus (never on a phone); Escape leaves it, once any menu open is closed. */
+export function usePuzzleFocus(phone: boolean): boolean {
+  const on = useSyncExternalStore(
+    (l) => {
+      focusListeners.add(l)
+      return () => focusListeners.delete(l)
+    },
+    () => focusOn,
+  )
+  const focused = on && !phone
+  useEffect(() => {
+    if (!focused) return
+    const root = document.documentElement
+    root.dataset.focus = ''
+    // Heard first (capturing), before a menu's own Escape closes it: with a menu open, Escape is only for the menu.
+    const esc = (e: KeyboardEvent) => e.key === 'Escape' && !document.querySelector('.rp-menu:not(.leaving), dialog[open]') && togglePuzzleFocus()
+    window.addEventListener('keydown', esc, true)
+    return () => {
+      delete root.dataset.focus
+      window.removeEventListener('keydown', esc, true)
+    }
+  }, [focused])
+  return focused
+}
+
+/** The settings button, with Focus behind it: pointing at the nut slides Focus out to its left. */
+export function GearFan({ focused, children }: { focused: boolean; children: ReactNode }) {
+  const label = focused ? 'Leave focus (Esc)' : 'Focus: a bigger board, nothing else around it'
+  return (
+    <span className="rp-fan">
+      <button className="icon-btn rp-round rp-fan-item" onClick={togglePuzzleFocus} aria-pressed={focused} aria-label={focused ? 'Leave focus' : 'Focus'} title={label}>
+        <SolidIcon name={focused ? 'unfocus' : 'focus'} />
+      </button>
+      {children}
+    </span>
+  )
+}
+
+/** Focus's way out, in the window's corner (as on Play). */
+export function FocusClose() {
+  return (
+    <button className="icon-btn rp-round play-focus-close" onClick={togglePuzzleFocus} aria-label="Leave focus" title="Leave focus (Esc)">
+      <SolidIcon name="close" />
+    </button>
+  )
 }
 
 /** The puzzle piece as a line, for the page's heading. */

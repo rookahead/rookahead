@@ -37,7 +37,7 @@ import { RatedScore, RecentResults } from './puzzles/Rated'
 import { PuzzleStart } from './puzzles/Start'
 import { ThemesView } from './puzzles/Themes'
 import { MistakesView } from './puzzles/Mistakes'
-import { analysePuzzle, AnimationsSwitch, CassieFace, clockFace, EmptyBoard, CoachHintSwitch, lastMoveOf, PuzzleCoach, PuzzleLayout, SettingsMenu, sideName, usePresence, usePuzzleSolve, useStepKeys, type Tone, type Update, type ViewProps } from './puzzles/shared'
+import { analysePuzzle, AnimationsSwitch, CassieFace, clockFace, EmptyBoard, CoachHintSwitch, FocusClose, GearFan, lastMoveOf, PuzzleCoach, PuzzleLayout, SettingsMenu, sideName, usePresence, usePuzzleFocus, usePuzzleSolve, useStepKeys, type Tone, type Update, type ViewProps } from './puzzles/shared'
 import { SprintView } from './puzzles/Sprint'
 
 interface Props {
@@ -133,11 +133,36 @@ function PanelHead({ tab, theme }: { tab: PuzzleTab; theme: string | null }) {
 const signed = (n: number) => (n >= 0 ? `+${n}` : `−${-n}`)
 
 /** Rated puzzles: the steps of your chapter; with a `theme`, puzzles of that kind near your rating instead. */
+/**
+ * The puzzle Rated (or a theme) left for Analysis or Play it out: coming back finds it again, the counted one on its
+ * solution and a past one played again from its start, instead of the next puzzle. Read once, on the way back.
+ */
+const LEFT_KEY = 'rookahead.ratedLeft.v1'
+
+interface LeftPuzzle {
+  line: string
+  replay: boolean
+  theme: string | null
+}
+
+function takeLeft(theme: string | null): LeftPuzzle | null {
+  try {
+    const left = JSON.parse(sessionStorage.getItem(LEFT_KEY) ?? 'null') as LeftPuzzle | null
+    sessionStorage.removeItem(LEFT_KEY)
+    return left && typeof left.line === 'string' && left.theme === theme ? left : null
+  } catch {
+    return null
+  }
+}
+
 function RatedView({ progress, update, settings, head, headerSlot, onOpenAnalysis, theme }: ViewProps & { theme?: string }) {
-  // Resume the puzzle on the board if it hasn't counted yet; otherwise fetch the next one.
-  const [line, setLine] = useState<string | null>(() => (progress.current && !progress.current.result ? progress.current.line : null))
+  const [left] = useState(() => takeLeft(theme ?? null))
+  // Back from Analysis to a puzzle that had counted: it opens on its solution, with Next puzzle.
+  const [done, setDone] = useState(() => Boolean(left && !left.replay && progress.current?.line === left.line && progress.current.result))
+  // Resume the puzzle on the board if it hasn't counted yet (or you're back to it); otherwise fetch the next one.
+  const [line, setLine] = useState<string | null>(() => (left && (left.replay || done) ? left.line : progress.current && !progress.current.result ? progress.current.line : null))
   // A past puzzle opened from its pill: played again, not counted.
-  const [replay, setReplay] = useState(false)
+  const [replay, setReplay] = useState(() => Boolean(left?.replay))
   // Each opening starts the puzzle afresh, even the one already on the board.
   const [opened, setOpened] = useState(0)
   const [error, setError] = useState(false)
@@ -169,6 +194,7 @@ function RatedView({ progress, update, settings, head, headerSlot, onOpenAnalysi
       (l) => {
         update((p) => startRated(p, l))
         setReplay(false)
+        setDone(false)
         setLine(l)
         fetchNext([l.split(' ')[0]])
       },
@@ -191,6 +217,7 @@ function RatedView({ progress, update, settings, head, headerSlot, onOpenAnalysi
     const waiting = progressRef.current.current
     if (!waiting || waiting.result) return false
     setReplay(false)
+    setDone(false)
     setLine(waiting.line)
     setOpened((n) => n + 1)
     return true
@@ -246,10 +273,20 @@ function RatedView({ progress, update, settings, head, headerSlot, onOpenAnalysi
   const waiting = Boolean(progress.current && !progress.current.result)
   const reopen = (l: string) => {
     setReplay(true)
+    setDone(false)
     setLine(l)
     setOpened((n) => n + 1)
   }
   const setPrefs = (patch: Partial<PuzzleProgress['prefs']>) => update((p) => ({ ...p, prefs: { ...p.prefs, ...patch } }))
+  // Off to Analysis or Play it out: this puzzle is the one to come back to.
+  const leave = () => {
+    if (!line) return
+    try {
+      sessionStorage.setItem(LEFT_KEY, JSON.stringify({ line, replay, theme: theme ?? null } satisfies LeftPuzzle))
+    } catch {
+      // Storage blocked: coming back brings the next puzzle.
+    }
+  }
 
   return (
     <Solver
@@ -267,7 +304,12 @@ function RatedView({ progress, update, settings, head, headerSlot, onOpenAnalysi
       coachHint={progress.prefs.coachHint}
       animations={progress.prefs.animations && !progress.prefs.autoNext}
       boardOverride={hop != null ? <BoardPath progress={progress} settings={settings} from={hop} onHopped={landed} /> : undefined}
-      onAnalyse={(played) => analysePuzzle(puzzle, played, onOpenAnalysis)}
+      onAnalyse={(played) => {
+        leave()
+        analysePuzzle(puzzle, played, onOpenAnalysis)
+      }}
+      onLeave={leave}
+      finished={done && current?.result ? (current.result === 'solved' ? 'solved' : 'seen') : undefined}
       points={!replay && delta != null && delta > 0 ? signed(delta) : undefined}
       solveWords={(mate) => solveWords(puzzle.moves.length / 2, mate)}
       missNote={replay ? undefined : 'This puzzle now counts as a miss.'}
@@ -319,6 +361,7 @@ function RatedView({ progress, update, settings, head, headerSlot, onOpenAnalysi
  */
 function PuzzleLoading({ settings, head, error, onRetry, label, score, recent, gear }: { settings: Settings; head: ReactNode; error: boolean; onRetry: () => void; label: string; score: ReactNode; recent?: ReactNode; gear?: boolean }) {
   const phone = useMediaQuery('(max-width: 1000px)')
+  const focused = usePuzzleFocus(phone) && Boolean(gear)
   const say = error ? 'Couldn’t load puzzles. Check your connection.' : 'Loading a puzzle…'
   const go = (
     <div className="rp-go">
@@ -352,19 +395,21 @@ function PuzzleLoading({ settings, head, error, onRetry, label, score, recent, g
       head={null}
       bare
       above={
-        <header className="home-top start-coach rp-coach" role="status">
-          <div className="home-coach">
-            <span className="home-coach-face">
-              <CoachFace happy={false} moodKey="loading" />
-            </span>
-            <div className="home-welcome">
-              <p className="rp-turn">{label}</p>
-              <h1>{say}</h1>
+        !focused && (
+          <header className="home-top start-coach rp-coach" role="status">
+            <div className="home-coach">
+              <span className="home-coach-face">
+                <CoachFace happy={false} moodKey="loading" />
+              </span>
+              <div className="home-welcome">
+                <p className="rp-turn">{label}</p>
+                <h1>{say}</h1>
+              </div>
             </div>
-          </div>
-        </header>
+          </header>
+        )
       }
-      below={!phone && recent}
+      below={!phone && !focused && recent}
       board={<EmptyBoard settings={settings} bare />}
     >
       {phone ? (
@@ -381,15 +426,24 @@ function PuzzleLoading({ settings, head, error, onRetry, label, score, recent, g
       ) : (
         <>
           <div className="rp-top">
-            {head}
+            {!focused && head}
             {gear && (
-              <button className="icon-btn panel-gear rp-gear" disabled aria-label="Puzzle settings">
-                <Gear />
-              </button>
+              <GearFan focused={focused}>
+                <button className="icon-btn panel-gear rp-gear" disabled aria-label="Puzzle settings">
+                  <Gear />
+                </button>
+              </GearFan>
             )}
           </div>
           {go}
           {score}
+          {focused && (
+            <div className="rp-focus-row" role="status">
+              <p className="rp-turn rp-focus-turn">{error ? say : label}</p>
+            </div>
+          )}
+          {focused && recent}
+          {focused && <FocusClose />}
           <div className="rp-nav">
             <span className="rp-nav-gap" />
             {arrows}
@@ -499,6 +553,8 @@ interface SolverProps {
   hearts?: { misses: number; onMiss: () => void }
   /** Done before, and how: it opens on its solution and says so. */
   finished?: 'solved' | 'seen'
+  /** Off to Play it out (Analyse has `onAnalyse`): Rated keeps the puzzle to come back to. */
+  onLeave?: () => void
 }
 
 /** How long this puzzle has been on the board, in seconds, counting while `running`; and a way to start it again. */
@@ -521,8 +577,10 @@ const PIECES = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 
  * move went; the numbers, the clock and one clear next step follow. On a phone the rook's line sits over the
  * board and the rest under it, in the same order.
  */
-function Solver({ kind, puzzle, settings, coachHint, animations, head, score, counted, onResult, onSolved, onNext, autoNext, onAnalyse, points, solveWords: wordsFor, missNote, prefs, boardOverride, rated, hearts, finished }: SolverProps) {
+function Solver({ kind, puzzle, settings, coachHint, animations, head, score, counted, onResult, onSolved, onNext, autoNext, onAnalyse, points, solveWords: wordsFor, missNote, prefs, boardOverride, rated, hearts, finished, onLeave }: SolverProps) {
   const phone = useMediaQuery('(max-width: 1000px)')
+  // Focus is for pages with a settings button to keep it behind (Rated, the themes; not Daily).
+  const focused = usePuzzleFocus(phone) && Boolean(rated?.menu)
   const color = playerColor(puzzle)
   const s = usePuzzleSolve(puzzle, settings.soundVolume, undefined, Boolean(finished))
   const [flipped, setFlipped] = useState(false)
@@ -759,8 +817,8 @@ function Solver({ kind, puzzle, settings, coachHint, animations, head, score, co
   )
 
   if (rated) {
-    // With hearts, solving at all is a solve; otherwise only a clean one.
-    const clean = hearts ? solved : s.solve.solved && !s.solve.failed
+    // With hearts, solving at all is a solve; otherwise only a clean one. Opened again once done: how it counted.
+    const clean = hearts || finished ? solved : s.solve.solved && !s.solve.failed
     const next = s.over && onNext
     // Whose move it is over the coach's line, or how it went: Rated says Solved or Missed once it's over; Daily also
     // says how each try went.
@@ -786,7 +844,15 @@ function Solver({ kind, puzzle, settings, coachHint, animations, head, score, co
           <NavItemIcon item={KNIGHT} />
         </button>
         {canPlayOut(s.node.fen) && (
-          <button className="icon-btn rp-round" onClick={() => playItOut(s.node.fen, orientation)} aria-label="Play it out" title="Play this position on against the computer">
+          <button
+            className="icon-btn rp-round"
+            onClick={() => {
+              onLeave?.()
+              playItOut(s.node.fen, orientation)
+            }}
+            aria-label="Play it out"
+            title="Play this position on against the computer"
+          >
             <CassieFace />
           </button>
         )}
@@ -842,22 +908,24 @@ function Solver({ kind, puzzle, settings, coachHint, animations, head, score, co
         // The coach over the board, as Home greets you: its face (glad at a clean solve), whose move it is (or how it
         // went) over what it has to say, and the clock at the row's end.
         above={
-          <header className="home-top start-coach rp-coach" role="status">
-            <div className="home-coach">
-              <span className="home-coach-face">
-                <CoachFace happy={clean} moodKey={`${puzzle.id}:${say.line}`} />
-              </span>
-              <div className="home-welcome">
-                <p className={`rp-turn ${turn.tone}`}>{turn.label}</p>
-                <h1 aria-label={say.line}>
-                  <TypedLine text={say.line} />
-                </h1>
+          !focused && (
+            <header className="home-top start-coach rp-coach" role="status">
+              <div className="home-coach">
+                <span className="home-coach-face">
+                  <CoachFace happy={clean} moodKey={`${puzzle.id}:${say.line}`} />
+                </span>
+                <div className="home-welcome">
+                  <p className={`rp-turn ${turn.tone}`}>{turn.label}</p>
+                  <h1 aria-label={say.line}>
+                    <TypedLine text={say.line} />
+                  </h1>
+                </div>
+                {!finished && clock}
               </div>
-              {!finished && clock}
-            </div>
-          </header>
+            </header>
+          )
         }
-        below={!phone && rated.recent}
+        below={!phone && !focused && rated.recent}
         board={board}
       >
         {phone ? (
@@ -884,12 +952,21 @@ function Solver({ kind, puzzle, settings, coachHint, animations, head, score, co
           <>
             {/* Level with the coach: a theme's name with Back, and the settings button at the right, as on Play. */}
             <div className="rp-top">
-              {head}
-              {rated.menu && gear}
+              {!focused && head}
+              {rated.menu && <GearFan focused={focused}>{gear}</GearFan>}
               {menu}
             </div>
             {go}
             {score(null, held)}
+            {/* In focus, whose move it is (or how it went) and the clock come under the card, then the pills. */}
+            {focused && (
+              <div className="rp-focus-row" role="status">
+                <p className={`rp-turn rp-focus-turn ${turn.tone}`}>{turn.label}</p>
+                {!finished && clock}
+              </div>
+            )}
+            {focused && rated.recent}
+            {focused && <FocusClose />}
             <div className="rp-nav">
               <span className="rp-nav-gap" />
               {arrows}

@@ -65,9 +65,10 @@ export function RatedScore({ progress, delta, gain, held = false }: { progress: 
             {signed(delta)}
           </span>
         )}
-        <span className={`rp-run ${streak ? 'lit' : ''}`} title="Rated puzzles solved in a row">
-          <Flame size={16} lit={streak > 0} />
-          <strong>{streak}</strong> in a row
+        {/* As Home's streak: the green flame and the number (grey at none). */}
+        <span className={`rp-run home-streak-count ${streak ? 'lit' : ''}`} role="img" title="Rated puzzles solved in a row" aria-label={`${streak} solved in a row`}>
+          <Flame size={26} lit={streak > 0} />
+          <b>{streak}</b>
         </span>
       </div>
       <div className="rp-xp">

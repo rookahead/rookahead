@@ -15211,21 +15211,13 @@ button.user-avatar.guest:hover {
   background: var(--t-high);
 }
 
-.rp-run {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 13px;
+/* Home's streak (.home-streak-count), in the card's top row; grey until a puzzle is solved. */
+.rp-run.home-streak-count {
+  height: auto;
+}
+
+.rp-run:not(.lit) {
   color: var(--muted);
-}
-
-.rp-run strong {
-  margin-right: 2px;
-  font: 700 14px/1 var(--font-display);
-}
-
-.rp-run.lit strong {
-  color: var(--text);
 }
 
 /* Daily's card: the date (a button: the calendar opens under the hearts), five hearts and when the next puzzle
@@ -15622,6 +15614,156 @@ button.user-avatar.guest:hover {
   color: var(--text);
   font-weight: 650;
   font-variant-numeric: tabular-nums;
+}
+
+/* The settings button with Focus behind it (puzzles/shared.tsx, GearFan): pointing at the nut slides Focus out to its
+   left with the tools' spring (.tool-fan), and the nut turns. */
+.rp-fan {
+  position: relative;
+  margin-left: auto;
+  display: inline-flex;
+}
+
+.rp-fan > .rp-gear {
+  position: relative;
+  z-index: 2;
+}
+
+/* Always drawn on layers of their own, as .tool-fan's: given one only while they move, the nut's ring and icon are
+   drawn a part of a pixel off until they stop, and it flickers. */
+.rp-fan > .rp-gear,
+.rp-fan > .rp-gear svg,
+.rp-fan > .rp-fan-item {
+  will-change: transform, translate, scale, rotate;
+}
+
+.rp-top .rp-fan > .panel-gear {
+  margin-left: 0;
+}
+
+.rp-fan-item {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 1;
+  background: var(--bg);
+  opacity: 0;
+  visibility: hidden;
+  scale: 0.45;
+  transition:
+    translate 0.17s cubic-bezier(0.4, 0, 0.7, 0.4),
+    scale 0.17s ease-in,
+    opacity 0.12s ease-in 0.05s,
+    visibility 0s 0.17s;
+}
+
+.rp-fan-item svg {
+  width: 20px;
+  height: 20px;
+}
+
+.rp-fan-item:hover {
+  background: color-mix(in srgb, var(--text) 13%, var(--bg));
+}
+
+/* The gap between them counts as them, so crossing it doesn't close them. */
+.rp-fan:hover::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: calc(200% + 8px);
+  height: 100%;
+}
+
+.rp-fan:hover > .rp-fan-item,
+.rp-fan:has(:focus-visible) > .rp-fan-item {
+  opacity: 1;
+  visibility: visible;
+  scale: 1;
+  translate: calc(-100% - 8px) 0;
+  transition:
+    translate 0.34s cubic-bezier(0.3, 1.35, 0.5, 1),
+    scale 0.28s cubic-bezier(0.3, 1.2, 0.5, 1),
+    opacity 0.1s,
+    visibility 0s;
+}
+
+.rp-fan:hover > .rp-gear:not([aria-expanded='true']) svg {
+  rotate: 60deg;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rp-fan-item {
+    transition: none !important;
+  }
+}
+
+/* Focus on the puzzle pages (desktop): no sidebar (as Play's focus), no coach over the board and no pills under it, so
+   the board takes the window's height. Whose move it is sits level with the board's top, by the settings button, and
+   the pills go under the card. */
+@media (min-width: 1001px) {
+  :root[data-focus] .play-layout.puzzle-layout {
+    --pad-y: 16px;
+    --board-size: round(
+      down,
+      max(280px, min(calc(100vh - 2 * var(--pad-y)), calc(100cqw - var(--panel-w) - var(--gap) - 2 * var(--pad-x)), 1000px)),
+      var(--board-step)
+    );
+    --column-h: var(--board-size);
+  }
+
+  :root[data-focus] .puzzle-layout .play-board {
+    height: var(--board-size);
+  }
+
+  /* Its row under the board is empty in focus, and would reach past the window's foot (a scrollbar). */
+  :root[data-focus] .puzzle-layout.puzzle-rated .puzzle-below {
+    display: none;
+  }
+
+  :root[data-focus] .puzzle-rated .play-panel {
+    height: var(--board-size);
+  }
+
+  :root[data-focus] .puzzle-rated .rp-nav {
+    margin-bottom: 0;
+  }
+
+  /* Under the card, a gap apart from it. */
+  .rp-focus-row {
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .rp-focus-turn {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    font-size: 18px;
+    font-weight: 750;
+    color: var(--text);
+  }
+
+  .rp-focus-turn.good {
+    color: var(--goal-done);
+  }
+
+  .rp-focus-turn.bad {
+    color: var(--danger);
+  }
+
+  .rp-focus-row .puzzle-time {
+    flex-shrink: 0;
+    font-size: 15px;
+  }
+
+  /* More of a run shows in the column than under the board. */
+  :root[data-focus] .play-panel .rp-recent.sp-pills {
+    max-height: 134px;
+  }
 }
 
 /* Each puzzle of the run: ten equal columns across the board, so the rows line up whatever the numbers; a solve in

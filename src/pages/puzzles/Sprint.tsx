@@ -18,7 +18,7 @@ import type { Settings } from '../../lib/settings'
 import { playSound } from '../../lib/sound'
 import { logUse } from '../../lib/usage'
 import { HEART } from './Daily'
-import { analysePuzzle, CassieFace, CoachHintSwitch, EmptyBoard, lastMoveOf, PuzzleLayout, SettingsMenu, sideName, usePresence, usePuzzleSolve, useStepKeys, type SolveTiming, type ViewProps } from './shared'
+import { analysePuzzle, CassieFace, CoachHintSwitch, EmptyBoard, FocusClose, GearFan, lastMoveOf, PuzzleLayout, SettingsMenu, sideName, usePresence, usePuzzleFocus, usePuzzleSolve, useStepKeys, type SolveTiming, type ViewProps } from './shared'
 import { RunPuzzles, RunStats, secondsText, type RunEntry, type Shown } from './SprintResults'
 
 interface Finished {
@@ -186,10 +186,8 @@ function formatClock(ms: number) {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
 }
 
-const noStep = () => {}
-
 /** Puzzle Sprint: as many puzzles as you can, getting harder, until the clock or three mistakes stop you. */
-export function SprintView({ progress, update, settings, headerSlot, onOpenAnalysis }: ViewProps) {
+export function SprintView({ progress, update, settings, updateSettings, headerSlot, onOpenAnalysis }: ViewProps) {
   // A run left going carries on where it was; results left for one of their puzzles come back (once).
   const [saved] = useState(loadRun)
   const [back] = useState(() => (saved ? null : loadResults()))
@@ -262,6 +260,19 @@ export function SprintView({ progress, update, settings, headerSlot, onOpenAnaly
         best={running.themes.length ? 0 : (progress.sprintBest[running.mode] ?? 0)}
         settings={settings}
         coachHint={progress.prefs.coachHint}
+        // A run's settings: the ones that don't change its puzzles (they're picked before it starts).
+        menu={
+          <>
+            <CoachHintSwitch progress={progress} update={update} />
+            <label className="pref-row">
+              <span>Premoves</span>
+              <span className="switch">
+                <input type="checkbox" checked={settings.premoves} onChange={(e) => updateSettings({ premoves: e.target.checked })} />
+                <span className="switch-track" />
+              </span>
+            </label>
+          </>
+        }
         onEnd={(h) => end(running.mode, running.themes, h)}
       />
     )
@@ -395,22 +406,27 @@ const num = (n: number) => n.toLocaleString('en-US')
  * in the page bar, the cards and the pills under the board, the pill at the foot. `puzzles` (the results) takes the
  * big board's place; on phones it comes after the run's card.
  */
-function SprintPage(props: { settings: Settings; headerSlot?: HTMLElement | null; board: ReactNode; puzzles?: ReactNode; turn: string; tone?: string; line: string; happy?: boolean; moodKey: string; go: ReactNode; card?: ReactNode; modes?: ReactNode; pills?: ReactNode; menu?: ReactNode }) {
-  const { headerSlot, board, puzzles, turn, tone = '', line, happy = false, moodKey, go, card, modes, pills, menu } = props
+function SprintPage(props: { settings: Settings; headerSlot?: HTMLElement | null; board: ReactNode; puzzles?: ReactNode; turn: string; tone?: string; line: string; happy?: boolean; moodKey: string; go: ReactNode; card?: ReactNode; modes?: ReactNode; pills?: ReactNode; arrows?: ReactNode; menu?: ReactNode }) {
+  const { headerSlot, board, puzzles, turn, tone = '', line, happy = false, moodKey, go, card, modes, pills, arrows, menu } = props
   const phone = useMediaQuery('(max-width: 1000px)')
+  const focused = usePuzzleFocus(phone) && Boolean(menu)
   const [open, setOpen] = useState(false)
   const close = useCallback(() => setOpen(false), [])
   const shown = usePresence(open, 140)
+  const gearButton = menu && (
+    <button className={`icon-btn panel-gear rp-gear ${open ? 'active' : ''}`} onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label="Puzzle settings" title="Puzzle settings">
+      <Gear />
+    </button>
+  )
+  const menuShown = menu && shown && (
+    <SettingsMenu open={open} onClose={close}>
+      {menu}
+    </SettingsMenu>
+  )
   const gear = menu && (
     <>
-      <button className={`icon-btn panel-gear rp-gear ${open ? 'active' : ''}`} onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label="Puzzle settings" title="Puzzle settings">
-        <Gear />
-      </button>
-      {shown && (
-        <SettingsMenu open={open} onClose={close}>
-          {menu}
-        </SettingsMenu>
-      )}
+      {gearButton}
+      {menuShown}
     </>
   )
   return (
@@ -419,21 +435,23 @@ function SprintPage(props: { settings: Settings; headerSlot?: HTMLElement | null
       head={null}
       bare
       above={
-        <header className="home-top start-coach rp-coach" role="status">
-          <div className="home-coach">
-            <span className="home-coach-face">
-              <CoachFace happy={happy} moodKey={`${moodKey}:${line}`} />
-            </span>
-            <div className="home-welcome">
-              <p className={`rp-turn ${tone}`}>{turn}</p>
-              <h1 aria-label={line}>
-                <TypedLine text={line} />
-              </h1>
+        !focused && (
+          <header className="home-top start-coach rp-coach" role="status">
+            <div className="home-coach">
+              <span className="home-coach-face">
+                <CoachFace happy={happy} moodKey={`${moodKey}:${line}`} />
+              </span>
+              <div className="home-welcome">
+                <p className={`rp-turn ${tone}`}>{turn}</p>
+                <h1 aria-label={line}>
+                  <TypedLine text={line} />
+                </h1>
+              </div>
             </div>
-          </div>
-        </header>
+          </header>
+        )
       }
-      below={!phone && pills}
+      below={!phone && !focused && pills}
       board={puzzles ? !phone && puzzles : board}
     >
       {phone ? (
@@ -445,17 +463,51 @@ function SprintPage(props: { settings: Settings; headerSlot?: HTMLElement | null
             {modes}
             {pills}
           </div>
-          <div className="rp-bar-foot">{go}</div>
+          <div className="rp-bar-foot">
+            {go}
+            {arrows}
+          </div>
         </>
       ) : (
         <>
-          <div className="rp-top">{gear}</div>
+          <div className="rp-top">
+            {gearButton && <GearFan focused={focused}>{gearButton}</GearFan>}
+            {menuShown}
+          </div>
           {go}
           {card}
           {modes}
+          {/* In focus, whose move it is (or how it went) comes under the card, then the pills. */}
+          {focused && (
+            <div className="rp-focus-row" role="status">
+              <p className={`rp-turn rp-focus-turn ${tone}`}>{turn}</p>
+            </div>
+          )}
+          {focused && pills}
+          {focused && <FocusClose />}
+          {arrows && (
+            <div className="rp-nav">
+              <span className="rp-nav-gap" />
+              {arrows}
+            </div>
+          )}
         </>
       )}
     </PuzzleLayout>
+  )
+}
+
+/** The move arrows at the board's foot, as on Rated; without a puzzle (one on its way), both wait. */
+function StepArrows({ step, ply = 0, last = 0 }: { step?: (to: 'prev' | 'next') => void; ply?: number; last?: number }) {
+  return (
+    <span className="rp-steps">
+      <button className="icon-btn rp-step" onClick={() => step?.('prev')} disabled={!step || ply === 0} aria-label="Previous move" title="Previous move (←)">
+        <NavIcon name="prev" />
+      </button>
+      <button className="icon-btn rp-step" onClick={() => step?.('next')} disabled={!step || ply >= last} aria-label="Next move" title="Next move (→)">
+        <NavIcon name="next" />
+      </button>
+    </span>
   )
 }
 
@@ -731,8 +783,8 @@ function RunCard({ score, strikes, left, limit, number, rating, best, type }: { 
  * One run: fetches puzzles up the rating ladder (the next one ahead of time) and keeps the clock. It's saved as it
  * goes, and `resume` carries on from a saved one.
  */
-function SprintRun(props: { mode: SprintMode; themes: string[]; resume?: SavedRun; best: number; settings: Settings; coachHint: boolean; onEnd: (history: RunEntry[]) => void }) {
-  const { mode, themes, resume, best, settings, coachHint, onEnd } = props
+function SprintRun(props: { mode: SprintMode; themes: string[]; resume?: SavedRun; best: number; settings: Settings; coachHint: boolean; menu: ReactNode; onEnd: (history: RunEntry[]) => void }) {
+  const { mode, themes, resume, best, settings, coachHint, menu, onEnd } = props
   const limit = SPRINT_MODES[mode].ms
   const [history, setHistory] = useState<RunEntry[]>(resume?.history ?? [])
   const [line, setLine] = useState<string | null>(resume?.line ?? null)
@@ -839,10 +891,12 @@ function SprintRun(props: { mode: SprintMode; themes: string[]; resume?: SavedRu
         go={quit}
         card={card}
         pills={pills}
+        arrows={<StepArrows />}
+        menu={menu}
       />
     )
   }
-  return <SprintPuzzle puzzle={puzzle} settings={settings} coachHint={coachHint} card={card} go={quit} pills={pills} onDone={done} />
+  return <SprintPuzzle puzzle={puzzle} settings={settings} coachHint={coachHint} card={card} go={quit} pills={pills} menu={menu} onDone={done} />
 }
 
 interface SprintPuzzleProps {
@@ -852,11 +906,13 @@ interface SprintPuzzleProps {
   card: ReactNode
   go: ReactNode
   pills: ReactNode
+  /** The settings button's menu: Coach hint and Premoves (the types can't change during a run). */
+  menu: ReactNode
   /** Solved or not, and how long it took, ms. */
   onDone: (solved: boolean, ms: number) => void
 }
 
-function SprintPuzzle({ puzzle, settings, coachHint, card, go, pills, onDone }: SprintPuzzleProps) {
+function SprintPuzzle({ puzzle, settings, coachHint, card, go, pills, menu, onDone }: SprintPuzzleProps) {
   const color = playerColor(puzzle)
   const s = usePuzzleSolve(puzzle, settings.soundVolume, QUICK)
   const [result, setResult] = useState<boolean | null>(null)
@@ -872,9 +928,9 @@ function SprintPuzzle({ puzzle, settings, coachHint, card, go, pills, onDone }: 
     setPuzzleId(puzzle.id)
     setResult(null)
   }
-  // No flip button, as on Rated: F flips.
+  // No flip button, as on Rated: F flips. The arrows step through the moves while the clock runs on.
   const flip = useCallback(() => setFlipped((f) => !f), [])
-  useStepKeys(noStep, flip)
+  useStepKeys(s.step, flip)
   // The run re-renders with every clock tick; the timer below mustn't restart each time.
   const onDoneRef = useRef(onDone)
   useEffect(() => {
@@ -938,6 +994,8 @@ function SprintPuzzle({ puzzle, settings, coachHint, card, go, pills, onDone }: 
       go={go}
       card={card}
       pills={pills}
+      arrows={<StepArrows step={s.step} ply={s.ply} last={s.lastPly} />}
+      menu={menu}
     />
   )
 }
@@ -1046,6 +1104,7 @@ function SprintReview(props: { entry: RunEntry; puzzle: Puzzle; settings: Settin
         </section>
       }
       pills={pills}
+      arrows={<StepArrows step={s.step} ply={s.ply} last={s.lastPly} />}
       menu={menu}
     />
   )
