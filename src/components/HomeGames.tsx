@@ -11,11 +11,7 @@ import { SpeedIcon } from './SpeedIcon'
 
 /** Games on Home. */
 export const HOME_GAMES = 3
-/** Lines in a phone's list; All is a tap away. */
-const PHONE_GAMES = 3
 
-
-const RESULT: Record<MyGame['result'], string> = { win: 'W', loss: 'L', draw: 'D' }
 /** The hour a game ended, for rows already under their day's heading. */
 const TIME = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' })
 const WORD: Record<MyGame['result'], string> = { win: 'Won', loss: 'Lost', draw: 'Drew' }
@@ -28,65 +24,6 @@ interface Props {
   error?: string
   /** Several games not reviewed yet: how many ("12", "20+"), and the way to review them in one go. */
   unreviewed?: { count: string; review: () => void }
-}
-
-/** Phones: your latest games as plain lines, with the result, who, and your accuracy or the way to review. */
-export function GameLines({ games, reviews, onOpen, error }: Pick<Props, 'games' | 'reviews' | 'onOpen' | 'error'>) {
-  return (
-    <>
-      <header className="home-card-head">
-        <h2 id="my-games">My games</h2>
-      </header>
-      {error && <p className="games-error">{error}</p>}
-      <ul className="game-lines">
-        {games.slice(0, PHONE_GAMES).map((g) => {
-          const opponent = g.color === 'white' ? g.black : g.white
-          const review = reviews[g.key]
-          const mine = review?.accuracy[g.color]
-          return (
-            <li key={`${g.source}:${g.key}`}>
-              <button className="game-line" onClick={() => onOpen(g, review)} aria-label={`${WORD[g.result]} against ${opponent.name}, ${g.time}. ${review ? 'Open the review' : 'Review it'}`}>
-                <i className={`home-game-result ${g.result}`}>{RESULT[g.result]}</i>
-                <span className="game-line-who">
-                  <strong>{opponent.name}</strong>
-                  {opponent.rating != null && <span> {opponent.rating}</span>}
-                </span>
-                <span className="game-line-time">{g.time}</span>
-                {review ? <span className="game-line-end">{mine != null ? mine.toFixed(1) : 'Open'}</span> : <span className="game-line-end review">Review ›</span>}
-              </button>
-            </li>
-          )
-        })}
-      </ul>
-      {/* Phones have no My games tab: the whole list opens from here. */}
-      <button className="game-lines-all" onClick={() => navigate('/profile/games')}>
-        All {games.length} games ›
-      </button>
-    </>
-  )
-}
-
-/** Your games as plain lines on their way. */
-export function GameLinesSkeleton() {
-  return (
-    <div className="skel-group" aria-busy aria-label="Loading your games">
-      <header className="home-card-head">
-        <h2>My games</h2>
-      </header>
-      <ul className="game-lines">
-        {Array.from({ length: PHONE_GAMES }, (_, i) => (
-          <li key={i}>
-            <span className="game-line">
-              <Skel w={`${64 - (i % 3) * 10}%`} h="13px" />
-            </span>
-          </li>
-        ))}
-      </ul>
-      <span className="game-lines-all">
-        <Skel w="96px" h="13px" />
-      </span>
-    </div>
-  )
 }
 
 /** "6 games · 4 won, 1 lost, 1 drawn · 3 min: 3127 → 3165" */

@@ -7454,8 +7454,39 @@ button.bc-seat.invite:hover .bc-face {
     box-shadow: none;
   }
 
+  /* The logo as the sidebar has it, a size up and growing with the width: the tile, and the name in two lines beside
+     it, in the sidebar's proportions. */
+  .page-header-home,
+  .boot-phone-head,
+  .boot-head {
+    --logo: clamp(38px, 9.4vw, 46px);
+  }
+
   .page-header-home {
     display: flex;
+    gap: calc(var(--logo) * 0.18);
+  }
+
+  :is(.page-header-home, .boot-phone-head, .boot-head) .brand-logo {
+    width: var(--logo);
+    height: var(--logo);
+  }
+
+  :is(.page-header-home, .boot-phone-head, .boot-head) .brand-logo svg {
+    width: calc(var(--logo) * 0.735);
+    height: calc(var(--logo) * 0.735);
+  }
+
+  :is(.page-header-home, .boot-phone-head, .boot-head) .wordmark-stack {
+    gap: calc(var(--logo) * 0.118);
+  }
+
+  :is(.page-header-home, .boot-phone-head, .boot-head) .wordmark-stack svg {
+    height: calc(var(--logo) * 0.353);
+  }
+
+  :is(.page-header-home, .boot-phone-head, .boot-head) .wordmark-stack .wm-ahead {
+    margin-left: calc(var(--logo) * 0.265);
   }
 
   .page-header-title {
@@ -8998,120 +9029,6 @@ button.bc-seat.invite:hover .bc-face {
   height: 18px;
 }
 
-/* Your form in one strip of three (HomeCards.tsx, FormStrip): accuracy and its bars, the streak and this week,
-   the weakest phase, split by hairlines. */
-/* The streak takes the room its week needs; accuracy and the weakest phase share the rest. */
-.form-strip {
-  display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr);
-  padding: 18px 0;
-}
-
-.form-part {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 0 22px;
-  color: inherit;
-  text-decoration: none;
-}
-
-.form-part + .form-part {
-  border-left: 1px solid var(--border);
-}
-
-.form-label,
-.form-sub {
-  overflow: hidden;
-  color: var(--muted);
-  font-size: 12px;
-  line-height: 16px;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.form-sub {
-  height: 16px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.form-row {
-  height: 32px;
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-}
-
-.form-row .skel {
-  align-self: center;
-}
-
-.form-value {
-  font: 700 30px/32px var(--font-display);
-  font-variant-numeric: lining-nums;
-  letter-spacing: -0.02em;
-}
-
-.form-value.streak {
-  color: var(--streak);
-}
-
-.form-value.empty,
-.form-phase.empty {
-  color: var(--text-2);
-  font-size: 18px;
-  white-space: nowrap;
-}
-
-.form-phase {
-  font-size: 18px;
-  font-weight: 650;
-  line-height: 32px;
-}
-
-.form-unit {
-  color: var(--muted);
-  font-size: 13px;
-}
-
-.form-trend {
-  font-size: 13px;
-  font-weight: 650;
-}
-
-.form-trend.up {
-  color: var(--win);
-}
-
-.form-trend.down {
-  color: var(--danger);
-}
-
-/* A bar per game, at the right of the number. */
-.form-bars {
-  flex: 0 1 110px;
-  min-width: 0;
-  height: 30px;
-  margin-left: 12px;
-  align-self: flex-end;
-  display: flex;
-  align-items: flex-end;
-  gap: 3px;
-}
-
-.form-bars i {
-  flex: 1;
-  border-radius: 2px;
-  background: color-mix(in srgb, var(--brand) 32%, transparent);
-}
-
-.form-bars i.last {
-  background: var(--brand);
-}
-
 /* The one coloured card. */
 .accent-card {
   padding: 22px;
@@ -9442,7 +9359,7 @@ button.bc-seat.invite:hover .bc-face {
 
 .widget-swaps {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(116px, 1fr));
   gap: 10px;
 }
 
@@ -10720,108 +10637,8 @@ button.bc-seat.invite:hover .bc-face {
   }
 }
 
-/* Home's plan for today on phones (HomeCards.tsx). */
-.plan-card {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.plan-check {
-  flex-shrink: 0;
-  width: 24px;
-  height: 24px;
-  box-sizing: border-box;
-  border-radius: 50%;
-  border: 2px solid var(--border-strong);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.plan-check svg {
-  width: 15px;
-  height: 15px;
-  fill: none;
-  stroke: var(--bg);
-  stroke-width: 2.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
 a.see-all {
   text-decoration: none;
-}
-
-/* Phones: today's plan is one quiet row, a tick and a word for each step. */
-.plan-card.compact {
-  flex-direction: row;
-  align-items: center;
-  gap: 8px;
-  padding: 0 4px;
-}
-
-.plan-card.compact h2 {
-  margin: 0;
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.plan-ticks {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  justify-content: flex-end;
-  gap: 2px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.plan-tick {
-  height: 36px;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 0 4px;
-  border: 0;
-  border-radius: 9px;
-  background: none;
-  color: var(--text-2);
-  font: inherit;
-  font-size: 13px;
-  font-weight: 500;
-  white-space: nowrap;
-}
-
-.plan-tick .plan-check {
-  width: 16px;
-  height: 16px;
-}
-
-.plan-tick.next {
-  color: var(--text);
-  font-weight: 600;
-}
-
-.plan-tick.done {
-  color: var(--muted);
-}
-
-/* Four words don't fit beside the heading on the narrowest phones. */
-@media (max-width: 340px) {
-  .plan-card.compact h2 {
-    display: none;
-  }
-
-  .plan-ticks {
-    justify-content: space-between;
-  }
-
-  .plan-tick {
-    gap: 3px;
-    padding: 0 2px;
-  }
 }
 
 .skel-lines {
@@ -16115,7 +15932,7 @@ a.rp-morph {
   .boot-head {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: calc(var(--logo) * 0.18);
     height: var(--nav-h);
     margin-bottom: 12px;
   }
@@ -16225,8 +16042,8 @@ a.rp-morph {
 
 /* Your widgets, under the greeting: one row of five tiles (the row's own .widget-grid). */
 .boot-ring {
-  width: 60px;
-  height: 60px;
+  width: var(--ring, 60px);
+  height: var(--ring, 60px);
 }
 
 @media (max-width: 1000px) {
@@ -16241,24 +16058,35 @@ a.rp-morph {
   .boot-phone-head {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: calc(var(--logo) * 0.18);
     height: var(--nav-h);
     padding: 0 16px;
   }
 
-  .boot-phone-welcome {
-    --h: 59px;
-    justify-content: flex-end;
+  /* The greeting, or the coach where she's taller (Phone Home, below). */
+  .boot-phone-welcome,
+  .boot-first-welcome {
+    --face: calc(clamp(62px, 16.5vw, 80px) * 92 / 88);
+    --h: max(33px + 2.8 * clamp(14px, 3.4vw, 16px), var(--face));
+  }
+
+  .boot-phone-welcome .phone-welcome-text {
     gap: 14px;
   }
 
+  /* Signed in, the greeting is a line over your name. */
   :root[data-boot-user] .boot-phone-welcome {
-    --h: 81px;
+    --h: calc(55px + 2.8 * clamp(14px, 3.4vw, 16px));
+  }
+
+  /* My games: its heading and three rows. */
+  .boot-phone-games {
+    --h: calc(48px + 3 * clamp(68px, 16vw, 78px));
   }
 
   /* Home's tab bar, with Play the computer in it above the tabs. */
   .boot-phone .boot-tabs {
-    height: calc(115px + var(--safe-bottom));
+    height: calc(116.7px + var(--safe-bottom));
   }
 
   .boot-play {
@@ -16271,36 +16099,28 @@ a.rp-morph {
     background: var(--surface-3);
   }
 
-  /* The welcome card's words wrap more on a narrow phone. */
   .boot-first-welcome {
-    --h: 32px;
+    --h: var(--face);
   }
 
+  /* The welcome card's words wrap more on a narrow phone. */
   .boot-hero {
-    --h: 254px;
+    --h: 250.9px;
   }
 
   .boot-daily-compact {
-    --h: 126px;
+    --h: 130.2px;
   }
 
-  @media (max-width: 385px) {
+  @media (max-width: 369px) {
     .boot-hero {
-      --h: 273px;
+      --h: 270.5px;
     }
   }
 
-  @media (max-width: 340px) {
-    .boot-first-welcome {
-      --h: 59px;
-    }
-
-    .boot-hero {
-      --h: 302px;
-    }
-
+  @media (max-width: 362px) {
     .boot-daily-compact {
-      --h: 145px;
+      --h: 149.1px;
     }
   }
 }
@@ -16355,19 +16175,11 @@ a.rp-morph {
   view-transition-name: daily-card;
 }
 
-:root.settling .plan-card {
-  view-transition-name: plan-card;
-}
-
-:root.settling .form-strip {
-  view-transition-name: form-strip;
-}
-
-:root.settling .home-main > .games-card {
+:root.settling :is(.home-main, .phone-home) > .games-card {
   view-transition-name: home-games;
 }
 
-:root.settling :is(.daily-card, .plan-card, .form-strip, .home-main > .games-card) {
+:root.settling :is(.daily-card, :is(.home-main, .phone-home) > .games-card) {
   view-transition-class: card;
 }
 
@@ -16506,28 +16318,6 @@ button.home-game:hover {
   height: 100%;
 }
 
-.home-game-result {
-  position: absolute;
-  left: -4px;
-  top: -4px;
-  padding: 1px 6px;
-  border-radius: 6px;
-  background: var(--surface-4);
-  color: var(--text);
-  font: 700 11px/16px var(--font-ui);
-  font-style: normal;
-}
-
-.home-game-result.win {
-  background: var(--win);
-  color: var(--bg);
-}
-
-.home-game-result.loss {
-  background: var(--danger);
-  color: var(--bg);
-}
-
 .home-game-text {
   min-width: 0;
   display: flex;
@@ -16594,6 +16384,34 @@ button.home-game:hover {
   font-weight: 600;
 }
 
+/* Phones: bigger with the phone's width. */
+@media (max-width: 1000px) {
+  .home-game {
+    --mark: clamp(22px, 5.6vw, 27px);
+    grid-template-columns: var(--mark) minmax(0, 1fr);
+    height: clamp(68px, 16vw, 78px);
+  }
+
+  .home-game .game-res {
+    width: var(--mark);
+    height: var(--mark);
+  }
+
+  .home-game-title {
+    font-size: clamp(15px, 3.8vw, 18px);
+    line-height: 1.35;
+  }
+
+  .home-game-detail {
+    font-size: clamp(13px, 3.2vw, 15.5px);
+    line-height: 1.4;
+  }
+
+  .home-games > li + li::before {
+    left: calc(clamp(22px, 5.6vw, 27px) + 26px);
+  }
+}
+
 /* Phones: the day's line wraps under its name. */
 @media (max-width: 640px) {
   .home-day-head {
@@ -16608,7 +16426,7 @@ button.home-game:hover {
   }
 
   .home-games > li + li::before {
-    left: 44px;
+    left: calc(clamp(22px, 5.6vw, 27px) + 22px);
     right: 8px;
   }
 }
@@ -19789,24 +19607,47 @@ a.you-row:active {
 }
 
 /* ── Phone Home ── */
+/* Its sizes follow the phone's width, as Analysis and Game review's do. */
 .phone-home {
   box-sizing: border-box;
   max-width: 640px;
   margin: 0 auto;
   /* Room for the tabs, Play among them. */
-  padding: 14px 16px calc(var(--tabbar-h) + 24px);
+  padding: 10px 16px calc(var(--tabbar-h) + 24px);
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: clamp(16px, 4.6vw, 22px);
 }
 
+/* The greeting, and the coach at its right, saying the line under it. */
 .phone-welcome {
   display: flex;
-  flex-direction: column;
-  padding: 4px 4px 2px;
+  align-items: center;
+  gap: 14px;
+  padding: 0 4px;
 }
 
-.phone-welcome > span {
+.phone-welcome-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.phone-welcome-face {
+  flex: none;
+  width: clamp(62px, 16.5vw, 80px);
+}
+
+.phone-welcome .coach-face {
+  filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.45));
+}
+
+:root[data-theme='light'] .phone-welcome .coach-face {
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.24));
+}
+
+.phone-welcome-text > span {
   color: var(--text-2);
   font-size: 15px;
   font-weight: 500;
@@ -19826,13 +19667,11 @@ a.you-row:active {
 .phone-welcome p {
   margin: 2px 0 0;
   color: var(--text-2);
-  font-size: 14px;
-  /* A line kept for it, so the cards below don't move when it comes. */
+  font-size: clamp(14px, 3.4vw, 16px);
+  line-height: 1.4;
+  /* Two lines kept for it, so the cards below don't move when it changes. */
+  height: 2.8em;
   overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  line-height: 1.45;
-  min-height: 1.45em;
 }
 
 .phone-welcome p.skel-lines {
@@ -19903,75 +19742,80 @@ a.you-row:active {
   text-overflow: ellipsis;
 }
 
-/* Home on a phone: every part as short as it can be, so the page has an end. Game review is the big way in. */
-.phone-home {
+/* The widgets: one row you swipe, which fades at an edge with more beyond it, as the Legendary moves' does. Three
+   are in view on a wide phone. Holding one edits it, so its words aren't there to select. */
+.phone-home .widget-grid {
+  --fade-left: 0px;
+  --fade-right: 0px;
+  --ring: clamp(60px, 14vw, 68px);
+  grid-template-columns: repeat(5, clamp(112px, 26.2vw, 150px));
   gap: 10px;
-}
-
-.phone-home .quick-card {
-  gap: 12px;
-  padding: 14px;
-}
-
-.phone-home .quick-card strong {
-  font-size: 16px;
-}
-
-.phone-home .quick-card small {
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-/* Game review: the big card, in your colour. */
-.phone-home .game-review {
-  flex-direction: row;
-  gap: 14px;
-  padding: 18px 16px;
-  border-radius: 20px;
-}
-
-.phone-home .game-review:hover {
-  background: var(--brand-card);
-}
-
-.phone-home .game-review .icon-tile.big {
-  width: 56px;
-  height: 56px;
   border-radius: 16px;
-  background: color-mix(in srgb, var(--brand) 22%, transparent);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  mask-image: linear-gradient(to right, transparent, #000 var(--fade-left), #000 calc(100% - var(--fade-right)), transparent);
+  user-select: none;
+  -webkit-touch-callout: none;
 }
 
-.phone-home .game-review strong {
-  color: var(--brand-card-text);
-  font-family: var(--font-display);
-  font-size: 21px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+.phone-home .widget-grid::-webkit-scrollbar {
+  display: none;
 }
 
-.phone-home .game-review small {
-  color: color-mix(in srgb, var(--brand-card-text) 78%, transparent);
-  font-size: 13.5px;
+.phone-home .widget-grid.more-left {
+  --fade-left: 24px;
 }
 
-.phone-home .game-review .quick-go {
-  color: var(--brand-card-text);
-  font-size: 22px;
+.phone-home .widget-grid.more-right {
+  --fade-right: 40px;
 }
 
-.phone-swipe .quick-card {
-  gap: 8px;
-  padding: 10px 12px;
+.phone-home .widget-grid .widget {
+  box-sizing: border-box;
+  height: clamp(128px, 29.6vw, 150px);
+  padding: clamp(12px, 3vw, 15px) 4px clamp(11px, 2.7vw, 13px);
 }
 
-.phone-swipe .quick-card .icon-tile.big {
-  width: 34px;
-  height: 34px;
+.phone-home .widget-grid strong {
+  font-size: clamp(13.5px, 3.3vw, 16px);
+  line-height: 1.4;
 }
 
-.phone-swipe .quick-card strong {
-  font-size: 14px;
+.phone-home .widget-grid small {
+  font-size: clamp(12px, 2.8vw, 13.5px);
+  line-height: 1.4;
+}
+
+.phone-home .widget-grid :is(.step-ring, .goal-icon) {
+  width: var(--ring);
+  height: var(--ring);
+}
+
+.phone-home .widget-grid .goal-icon > svg {
+  width: 77%;
+  height: 77%;
+}
+
+.phone-home .widget-grid :is(.stat-pic, .rating-move) {
+  height: clamp(56px, 13vw, 63px);
+  margin: 0;
+}
+
+.phone-home .widget-grid :is(.stat-pic, .rating-move) b {
+  font-size: clamp(32px, 7.4vw, 36px);
+}
+
+.phone-home .widget-grid .rating-move svg {
+  width: clamp(30px, 7vw, 34px);
+  height: clamp(30px, 7vw, 34px);
+}
+
+/* No pointer to show the pencil with: its corner is the tile's. */
+@media (hover: none) {
+  .widget-pencil {
+    pointer-events: none;
+  }
 }
 
 /* Sign up as one line of its own. */
@@ -20007,104 +19851,6 @@ a.you-row:active {
 
 .phone-home .daily-card.compact .daily-board {
   flex-basis: 104px;
-}
-
-/* Rows you swipe. Each is wider than the screen, so the next card runs off the edge and fades: that's the hint.
-   The room on the right lets the last card clear the fade. */
-.phone-swipe,
-.phone-home .form-strip {
-  flex-shrink: 0;
-  display: flex;
-  gap: 10px;
-  margin: 0 -16px;
-  padding: 0 32px 0 16px;
-  overflow-x: auto;
-  mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
-  scroll-snap-type: x proximity;
-  scroll-padding: 0 16px;
-  scrollbar-width: none;
-}
-
-.phone-swipe::-webkit-scrollbar,
-.phone-home .form-strip::-webkit-scrollbar {
-  display: none;
-}
-
-.phone-swipe > *,
-.phone-home .form-part {
-  flex: none;
-  box-sizing: border-box;
-  scroll-snap-align: start;
-}
-
-.phone-swipe > .daily-card.compact {
-  width: 282px;
-}
-
-.phone-swipe .daily-text h2 .muted {
-  display: none;
-}
-
-.phone-swipe .daily-text > .muted {
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.phone-swipe > .quick-card {
-  width: 168px;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-}
-
-.phone-swipe .quick-lines {
-  width: 100%;
-}
-
-.phone-swipe .quick-go {
-  display: none;
-}
-
-/* Your numbers: each its own card. */
-.phone-home .form-strip {
-  border: 0;
-  border-radius: 0;
-  background: none;
-  box-shadow: none;
-}
-
-.phone-home .form-part,
-.phone-home .form-part + .form-part {
-  width: 144px;
-  gap: 2px;
-  padding: 10px 12px;
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  background: var(--card);
-}
-
-.phone-home .form-part:last-child {
-  width: 172px;
-}
-
-.phone-home .form-row {
-  height: 26px;
-}
-
-.phone-home .form-value {
-  font-size: 22px;
-  line-height: 26px;
-}
-
-.phone-home .form-value.empty,
-.phone-home .form-phase {
-  font-size: 16px;
-  line-height: 26px;
-}
-
-.phone-home .form-bars {
-  display: none;
 }
 
 /* The Review tab on a phone: one row of plain filters, and a day's heading on one line. */
@@ -20154,98 +19900,38 @@ a.you-row:active {
   }
 }
 
-/* Your games as plain lines. */
-.game-lines {
-  margin: 0;
-  padding: 0 12px 4px;
-  list-style: none;
-}
+/* My games on Home and the You tab: its icons and names line up with the heading. */
+@media (max-width: 1000px) {
+  :is(.phone-home, .profile-main) > .games-card:has(> .home-games),
+  .phone-home > .games-card:has(> .skel-group) {
+    padding: 16px 8px 4px;
+  }
 
-.game-lines li + li {
-  border-top: 1px solid var(--border);
-}
+  .profile-main > .games-card:has(> .home-games) {
+    padding-inline: 12px;
+  }
 
-/* The way to the whole list, under the latest games. */
-.game-lines-all {
-  box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 46px;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  border-top: 1px solid var(--border);
-  background: none;
-  color: var(--link);
-  font-size: 14px;
-  font-weight: 600;
-}
+  :is(.phone-home, .profile-main) > .games-card .home-card-head {
+    padding: 0 8px 4px;
+  }
 
-.game-line {
-  width: 100%;
-  height: 42px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-}
+  :is(.phone-home, .profile-main) > .games-card .games-error {
+    margin-inline: 8px;
+  }
 
-.game-line .home-game-result {
-  position: static;
-  flex: none;
-}
+  :is(.phone-home, .profile-main) > .games-card .home-games {
+    padding: 0;
+  }
 
-.game-line-who {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  font-size: 14px;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
+  :is(.phone-home, .profile-main) > .games-card h2 {
+    font: 700 19px/24px var(--font-display);
+  }
 
-.game-line-who strong {
-  font-weight: 600;
-}
-
-.game-line-who span,
-.game-line-time {
-  color: var(--muted);
-  font-size: 12px;
-}
-
-.game-line-end {
-  flex: none;
-  width: 60px;
-  font-family: var(--font-mono);
-  font-size: 13px;
-  text-align: right;
-}
-
-.game-line-end.review {
-  color: var(--link);
-  font-family: var(--font-ui);
-  font-size: 12.5px;
-  font-weight: 600;
-}
-
-.phone-home .games-card {
-  padding-top: 10px;
-}
-
-.phone-home .games-card .home-card-head {
-  padding: 0 12px 4px;
-}
-
-.phone-home .games-card h2 {
-  font-size: 15px;
+  :is(.phone-home, .profile-main) > .games-card .see-all {
+    color: var(--text-2);
+    font-size: 14px;
+    font-weight: 600;
+  }
 }
 
 /* A first visit on a phone: the welcome stays short, so the daily puzzle is on the first screen too. */
@@ -21493,6 +21179,13 @@ a.blog-card:not(.latest) .blog-card-desc {
   stroke-width: 2.2;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+/* Touch screens: the row runs free under the finger and coasts to a stop where it likes, no snapping to a card. */
+@media (max-width: 1000px) {
+  .lstrip-row {
+    scroll-snap-type: none;
+  }
 }
 
 /* Phones: a card a little narrower than the screen, so the next one shows; no arrows, you swipe. */

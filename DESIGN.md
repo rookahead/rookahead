@@ -371,7 +371,8 @@ buttons, the number large, any from 1 to 10, shown on the tile at once) or the s
 ring (0/1 too) named as a goal: Review goal, Mistakes fixed, and the play goal named for your online time (Rapid
 goal), counting only games at that speed. Pointed at, a widget
 only changes its fill: nothing lifts, tips or draws itself. Drag a widget along the row (mouse) to move it: the
-others slide aside, and the order is saved. The Daily puzzle's mark: a calendar page shaped like a
+others slide aside, and the order is saved. On phones the five are one row you swipe, fading at an edge with more beyond
+it (three in view at 480px), and holding one opens its dialog. The Daily puzzle's mark: a calendar page shaped like a
 puzzle piece, today's date cut out of it.
 
 **`tile`**: a small picture card: title and subtitle at the top left, art rising from the foot. 176px tall.
@@ -379,7 +380,8 @@ puzzle piece, today's date cut out of it.
 **`game-row`**: a game in a plain list: the result mark, the opponent with their rating in brackets, and under it
 an icon for how fast it was (a bullet, a bolt, a rabbit, a turtle, a paper plane, infinity: the clock in its
 tooltip), when, and your accuracy once reviewed. Hairlines between rows start at the name. Pointed at, a row dims to
-70%: no fill, no movement.
+70%: no fill, no movement. The same rows on phones (Home, the You tab, All games), bigger with the width: 68px to 78px
+tall, the mark 22px to 27px.
 
 **`step-slider`**: a choice in steps (Coach strength, Play Cassie's level), its name and rating at the heading's right
 end ("5 (1600)"). A grey 8px track with a 4px dot at every step, both ends too, and a 26px handle: the
@@ -711,7 +713,9 @@ Nothing moves when a page arrives: the first frame is the final frame. Everythin
 
 ### Collapsing strategy
 
-The right column goes under the main column, in the same order. Widgets wrap two to a row.
+Home on phones is the middle column: the greeting with the coach at its right (62px to 80px, her glow as on desktop)
+and her line under it, two lines kept for it; then the widgets, My games and the Legendary moves, with Play over the
+tabs. Sizes follow the width, as Analysis' do. The tabs' pages have the sidebar's logo at the top left.
 
 ## Iteration guide
 
@@ -721,4 +725,4 @@ added.
 ## Known gaps
 
 - The palette is the first of our own; other colour themes come back only after testing.
-- Phone Home isn't redesigned yet.
+- Phones' Puzzles front and Play setups aren't redesigned yet.

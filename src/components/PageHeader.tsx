@@ -3,7 +3,7 @@ import { goBack } from '../lib/router'
 import { Link } from './Link'
 import { NavIcon } from './NavIcons'
 import { RookLogo } from './RookLogo'
-import { Wordmark } from './Wordmark'
+import { StackedWordmark } from './Wordmark'
 
 interface Props {
   /** Shown on desktop; phones show the logo instead (or `phoneTitle` beside a Back button). */
@@ -36,7 +36,7 @@ export function PageHeader({ title, children, phoneOnly, back, phoneTitle, phone
       ) : (
         <Link to="/" className="page-header-home" aria-label="Rookahead home">
           <RookLogo />
-          <Wordmark className="page-header-wordmark" />
+          <StackedWordmark />
         </Link>
       )}
       {title && <h1 className="page-header-title">{title}</h1>}

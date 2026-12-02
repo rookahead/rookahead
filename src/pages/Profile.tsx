@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
-import { GameDays, GameDaysSkeleton, GameLines, GameLinesSkeleton, HomeGames, HomeGamesSkeleton } from '../components/HomeGames'
+import { GameDays, GameDaysSkeleton, HomeGames, HomeGamesSkeleton } from '../components/HomeGames'
 import { PillTabs } from '../components/PillTabs'
 import { IconTile } from '../components/IconTile'
 import { Link } from '../components/Link'
@@ -159,14 +159,8 @@ export function ProfilePage({ active, settings, updateSettings, onOpenAnalysis, 
           bringIn
         ) : (
           <section className="home-card games-card" aria-labelledby="my-games">
-            {/* Home's own list: rows with boards on a computer, plain lines on a phone. */}
-            {busy ? (
-              phone ? <GameLinesSkeleton /> : <HomeGamesSkeleton />
-            ) : phone ? (
-              <GameLines games={games} reviews={reviews} error={importError} onOpen={(g, r) => void open(g, r)} />
-            ) : (
-              <HomeGames games={games} reviews={reviews} error={importError} onOpen={(g, r) => void open(g, r)} />
-            )}
+            {/* Home's own list. */}
+            {busy ? <HomeGamesSkeleton /> : <HomeGames games={games} reviews={reviews} error={importError} onOpen={(g, r) => void open(g, r)} />}
           </section>
         )}
       </>

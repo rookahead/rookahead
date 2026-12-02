@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
+import { useRowEdges } from '../hooks/useRowEdges'
 import type { RatingLine } from '../lib/gameRecord'
 import type { Phase } from '../lib/phases'
 import { navigate } from '../lib/router'
@@ -11,6 +12,11 @@ import { SPEED_ICON } from './SpeedIcon'
 // goals and numbers sit together. A goal shows itself by its target: one to do is its icon, ticked green once done;
 // more fill a ring. Point at a tile and a pencil shows in its corner: it opens a dialog with its own setting (a goal's
 // target, the rating's speed) and the widgets to swap it for. Drag a tile along the row to put it somewhere else.
+// On phones it's a row you swipe, and holding a tile opens its dialog.
+
+/** How long a finger rests on a tile to edit it, and how far it may stray meanwhile. */
+const HOLD_MS = 450
+const HOLD_PX = 8
 
 const PHASE_LABEL: Record<Phase, string> = { opening: 'Opening', middlegame: 'Middlegame', endgame: 'Endgame' }
 
@@ -55,6 +61,23 @@ interface Face {
   label: string
 }
 
+/** Letting go of a hold can count as a tap on whatever has opened under the finger: that one tap does nothing. */
+function swallowTap() {
+  const stop = (e: Event) => {
+    e.preventDefault()
+    e.stopPropagation()
+  }
+  const done = () => {
+    removeEventListener('pointerup', done, true)
+    removeEventListener('pointercancel', done, true)
+    // The tap comes just after the finger lifts.
+    setTimeout(() => removeEventListener('click', stop, true), 50)
+  }
+  addEventListener('click', stop, true)
+  addEventListener('pointerup', done, true)
+  addEventListener('pointercancel', done, true)
+}
+
 export function HomeWidgets({ widgets, onChange, data, onReview }: Props) {
   // The slot whose pencil was clicked: its dialog is open. A slot, so a swap keeps the dialog on the new widget.
   const [editing, setEditing] = useState<number | null>(null)
@@ -66,7 +89,23 @@ export function HomeWidgets({ widgets, onChange, data, onReview }: Props) {
   const press = useRef<{ from: number; x: number; y: number; centers: number[]; on: boolean; to: number } | null>(null)
   const dragged = useRef(false)
   const [drag, setDrag] = useState<{ from: number; to: number; dx: number; pitch: number } | null>(null)
+  const edges = useRowEdges(list, widgets.length)
+  // A finger: holding still on a tile edits it (a mouse has the pencil); a swipe lets go of it.
+  const hold = useRef<{ timer: number; x: number; y: number } | null>(null)
+  const letGo = () => {
+    if (hold.current) clearTimeout(hold.current.timer)
+    hold.current = null
+  }
+  useEffect(() => letGo, [])
   const onDown = (e: ReactPointerEvent<HTMLLIElement>, i: number) => {
+    letGo()
+    if (e.pointerType === 'touch' && e.isPrimary) {
+      const timer = window.setTimeout(() => {
+        swallowTap()
+        setEditing(i)
+      }, HOLD_MS)
+      hold.current = { timer, x: e.clientX, y: e.clientY }
+    }
     if (e.button !== 0 || e.pointerType !== 'mouse' || (e.target as Element).closest('.widget-pencil')) return
     const tiles = [...(list.current?.children ?? [])] as HTMLElement[]
     const centers = tiles.map((t) => {
@@ -76,6 +115,7 @@ export function HomeWidgets({ widgets, onChange, data, onReview }: Props) {
     press.current = { from: i, x: e.clientX, y: e.clientY, centers, on: false, to: i }
   }
   const onMove = (e: ReactPointerEvent<HTMLLIElement>) => {
+    if (hold.current && Math.hypot(e.clientX - hold.current.x, e.clientY - hold.current.y) > HOLD_PX) letGo()
     const p = press.current
     if (!p) return
     const dx = e.clientX - p.x
@@ -89,6 +129,7 @@ export function HomeWidgets({ widgets, onChange, data, onReview }: Props) {
     setDrag({ from: p.from, to: p.to, dx, pitch: p.centers.length > 1 ? p.centers[1] - p.centers[0] : 0 })
   }
   const onUp = () => {
+    letGo()
     const p = press.current
     press.current = null
     if (!p?.on) return
@@ -195,7 +236,7 @@ export function HomeWidgets({ widgets, onChange, data, onReview }: Props) {
   const open = editing == null ? null : widgets[editing]
   return (
     <section className="widgets" aria-label="Your widgets">
-      <ul ref={list} className={`widget-grid ${drag ? 'arranging' : ''}`}>
+      <ul ref={list} className={`widget-grid ${edges.className} ${drag ? 'arranging' : ''}`}>
         {widgets.map((w, i) => {
           const face = faceOf(w)
           return (
@@ -207,6 +248,8 @@ export function HomeWidgets({ widgets, onChange, data, onReview }: Props) {
               onPointerMove={onMove}
               onPointerUp={onUp}
               onPointerCancel={onUp}
+              // A held finger's own menu: the dialog opens instead.
+              onContextMenu={(e) => matchMedia('(hover: none)').matches && e.preventDefault()}
               onClickCapture={(e) => {
                 if (!dragged.current) return
                 e.preventDefault()
@@ -371,7 +414,7 @@ export function HomeWidgetsSkeleton() {
       <ul className="widget-grid">
         {Array.from({ length: WIDGET_COUNT }, (_, i) => (
           <li key={i} className="home-card plan-tile widget">
-            <Skel w="60px" h="60px" className="skel-round" />
+            <Skel w="var(--ring, 60px)" h="var(--ring, 60px)" className="skel-round" />
             <strong className="skel-line">
               <Skel w={`${74 - (i % 2) * 16}%`} h="13px" />
             </strong>

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLegendaryMoves, type LegendaryEntry } from '../hooks/useLegendaryMoves'
+import { useRowEdges } from '../hooks/useRowEdges'
 import { gameMedals } from '../lib/medals'
 import type { MyGame } from '../lib/myGames'
 import { dayLabel } from '../lib/myGames'
@@ -30,24 +31,10 @@ export function LegendaryStrip({ games, reviews, theme, onOpen }: Props) {
   const { moves, loading } = useLegendaryMoves(games, reviews)
   const shown = moves.slice(0, STRIP_MOVES)
   const row = useRef<HTMLUListElement>(null)
-  const [edges, setEdges] = useState({ left: false, right: false })
+  // The ends with more beyond them fade, and get an arrow.
+  const edges = useRowEdges(row, shown.length)
   const [plays, setPlays] = useState<Record<string, number>>({})
   const replay = (id: string) => setPlays((p) => ({ ...p, [id]: (p[id] ?? 0) + 1 }))
-
-  // Which ends have more beyond them: those fade, and get an arrow.
-  useEffect(() => {
-    const el = row.current
-    if (!el) return
-    const update = () => setEdges({ left: el.scrollLeft > 2, right: el.scrollLeft + el.clientWidth < el.scrollWidth - 2 })
-    update()
-    el.addEventListener('scroll', update, { passive: true })
-    const resize = new ResizeObserver(update)
-    resize.observe(el)
-    return () => {
-      el.removeEventListener('scroll', update)
-      resize.disconnect()
-    }
-  }, [shown.length])
 
   // A card you swipe or step fully into view plays its move; the ones in view when the page arrives stay still.
   useEffect(() => {
@@ -88,7 +75,7 @@ export function LegendaryStrip({ games, reviews, theme, onOpen }: Props) {
           All ›
         </Link>
       </header>
-      <div className={`lstrip-view ${edges.left ? 'more-left' : ''} ${edges.right ? 'more-right' : ''}`}>
+      <div className={`lstrip-view ${edges.className}`}>
         {loading && !shown.length ? (
           <ul className="lstrip-row skel-group" aria-busy aria-label="Finding your Legendary moves">
             {Array.from({ length: 3 }, (_, i) => (

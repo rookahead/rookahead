@@ -2,10 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { DailyCard } from '../components/DailyCard'
 import { HomeFooter } from '../components/HomeFooter'
 import { HomeGrid, HomeTopTiles } from '../components/HomePlay'
-import { FormStrip, PlanCard, PlanCardSkeleton, type AccuracyPoint } from '../components/HomeCards'
 import { HomeWidgets, HomeWidgetsSkeleton, type WidgetData } from '../components/HomeWidgets'
-import { GameLines, GameLinesSkeleton, HomeGames, HomeGamesSkeleton } from '../components/HomeGames'
-import { IconTile } from '../components/IconTile'
+import { HomeGames, HomeGamesSkeleton } from '../components/HomeGames'
 import { LegendaryStrip } from '../components/LegendaryStrip'
 import { OpenGameDialog } from '../components/LoadGameDialog'
 import { Link } from '../components/Link'
@@ -37,14 +35,13 @@ import { localDayNumber } from '../lib/puzzles'
 import { setReviewBadge } from '../lib/reviewBadge'
 import { dayStreak, loadProgress, visitStreak } from '../lib/puzzleStore'
 import type { CachedReview } from '../lib/reviewCache'
-import { navigate } from '../lib/router'
 import { decodeSaved, type SharedGame } from '../lib/share'
 import type { Settings } from '../lib/settings'
 import { useStoreVersion } from '../lib/syncBus'
 import { cleanWidgets } from '../lib/widgets'
 import { DayStreak } from './puzzles/shared'
 
-/** Reviewed games the accuracy bars show and your weakest phase is read from. */
+/** Reviewed games your weakest phase is read from. */
 const RECENT_GAMES = 10
 /** The last reading of your weakest phase, and what it was read from. */
 let phasesRead: { key: string; weakest: { phase: Phase; accuracy: number } | null; reviewed: number } | null = null
@@ -113,14 +110,13 @@ export function HomePage({ active, settings, updateSettings, onOpenAnalysis }: P
 
   const mistakes = useMistakes()
 
-  // Your latest reviewed games, oldest first: the accuracy bars, and your weakest phase.
-  const points = useMemo<AccuracyPoint[]>(
+  // Your latest reviewed games, oldest first, for your weakest phase.
+  const points = useMemo(
     () =>
       games
         .flatMap((game) => {
           const review = reviews[game.key]
-          const accuracy = review?.accuracy[game.color]
-          return review && accuracy != null ? [{ game, review, accuracy }] : []
+          return review?.accuracy[game.color] != null ? [{ game, review }] : []
         })
         .slice(0, RECENT_GAMES)
         .reverse(),
@@ -254,15 +250,11 @@ export function HomePage({ active, settings, updateSettings, onOpenAnalysis }: P
     </section>
   )
 
-  const latestReview = latest && reviews[latest.key]
-  const openLatest = () => latest && void open(latest, reviews[latest.key])
   // No games yet: the goal to review one points at the box that brings them in.
   const addGames = () => document.querySelector<HTMLInputElement>('.hero-card input')?.focus()
   // With one game left to review, the card goes to that one, whether or not it's your latest.
   const next = toReview.length === 1 ? toReview[0] : latest
-  const nextReview = next && reviews[next.key]
   const openNext = () => next && void open(next, reviews[next.key])
-  const hasReviews = Object.keys(reviews).length > 0
   const loadDialog = (
     <>
       <OpenGameDialog open={loadOpen} onClose={() => setLoadOpen(false)} settings={settings} updateSettings={updateSettings} onOpenAnalysis={onOpenAnalysis} />
@@ -270,64 +262,15 @@ export function HomePage({ active, settings, updateSettings, onOpenAnalysis }: P
     </>
   )
 
-  const opponentOf = (g: MyGame) => (g.color === 'white' ? g.black : g.white).name
-  // Phones: the page's one big card.
-  const reviewCard = 'home-card quick-card accent-card game-review'
-  const reviewAction = batchActive ? (
-    <BatchCard />
-  ) : waiting ? (
-    <div className={`${reviewCard} skel-group`} aria-busy aria-label="Loading your latest game">
-      <IconTile tone="review" size="big" />
-      <span className="quick-lines">
-        <Skel w="150px" h="16px" />
-        <Skel w="200px" h="12px" />
-      </span>
-    </div>
-  ) : (
-    <button className={reviewCard} onClick={next ? openNext : loadGame}>
-      <IconTile tone="review" size="big" />
-      <span className="quick-lines">
-        <strong>Game review</strong>
-        <small>
-          {next
-            ? `vs ${opponentOf(next)} · ${
-                nextReview
-                  ? `${nextReview.accuracy[next.color]?.toFixed(1) ?? '–'} accuracy`
-                  : `${next.result === 'win' ? 'won' : next.result === 'loss' ? 'lost' : 'drawn'}, ${next.moves} ${next.moves === 1 ? 'move' : 'moves'}`
-              }`
-            : 'Paste a PGN or a game link'}
-        </small>
-      </span>
-      <span className="quick-go" aria-hidden>
-        ›
-      </span>
-    </button>
-  )
-
   // Several games not reviewed: My games offers to review them in one go (not while a run is going).
   const reviewMany = several && !batchActive ? { count: toReview.length > MAX_BATCH ? `${MAX_BATCH}+` : `${toReview.length}`, review: () => setBatchOpen(true) } : undefined
 
-  const formStrip = (
-    <FormStrip
-      pending={waiting}
-      accuracy={stats.accuracy}
-      trend={stats.trend}
-      recent={points.map((p) => p.accuracy)}
-      weakest={known?.weakest}
-      reviewed={known?.reviewed ?? 0}
-      legendary={{ all: stats.legendaryAll, week: stats.legendary }}
-    />
-  )
   const gamesCard = (
     <section className="home-card games-card" aria-labelledby="my-games">
       {waiting || (loading && !games.length) ? (
-        phone ? <GameLinesSkeleton /> : <HomeGamesSkeleton />
+        <HomeGamesSkeleton />
       ) : games.length ? (
-        phone ? (
-          <GameLines games={games} reviews={reviews} error={hasUsers ? importError : undefined} onOpen={(g, r) => void open(g, r)} />
-        ) : (
-          <HomeGames games={games} reviews={reviews} error={hasUsers ? importError : undefined} onOpen={(g, r) => void open(g, r)} unreviewed={reviewMany} />
-        )
+        <HomeGames games={games} reviews={reviews} error={hasUsers ? importError : undefined} onOpen={(g, r) => void open(g, r)} unreviewed={reviewMany} />
       ) : (
         <>
           <header className="home-card-head">
@@ -353,27 +296,6 @@ export function HomePage({ active, settings, updateSettings, onOpenAnalysis }: P
     <LegendaryStrip games={games} reviews={reviews} theme={settings.boardTheme} onOpen={(m) => void open(m.game, m.review, m.ply)} />
   )
 
-  // Phones: beside the daily puzzle, your own mistakes while any are waiting, else more puzzles.
-  const mistakesLeft = mistakes?.filter((m) => !progress.mistakesSolved.includes(m.id)).length ?? 0
-  const practiseAction =
-    mistakesLeft || (mistakes === null && hasReviews) ? (
-      <button className="home-card quick-card" onClick={() => navigate('/puzzles/mistakes')}>
-        <IconTile tone="mistakes" size="big" />
-        <span className="quick-lines">
-          <strong>Fix your mistakes</strong>
-          <small>{mistakes === null ? 'Finding them' : `${mistakesLeft} waiting as puzzles`}</small>
-        </span>
-      </button>
-    ) : (
-      <button className="home-card quick-card" onClick={() => navigate('/puzzles/rated')}>
-        <IconTile tone="puzzles" size="big" />
-        <span className="quick-lines">
-          <strong>Rated puzzles</strong>
-          <small>Rating {progress.rating}</small>
-        </span>
-      </button>
-    )
-
   // What the widgets show (HomeWidgets): today's counts and your numbers.
   const widgets = cleanWidgets(settings.homeWidgets)
   const midnight = new Date().setHours(0, 0, 0, 0)
@@ -393,9 +315,15 @@ export function HomePage({ active, settings, updateSettings, onOpenAnalysis }: P
     phaseNeeds: WEAKEST_MIN_REVIEWED - (known?.reviewed ?? 0),
   }
 
+  const widgetRow = waiting ? (
+    <HomeWidgetsSkeleton />
+  ) : (
+    <HomeWidgets widgets={widgets} onChange={(homeWidgets) => updateSettings({ homeWidgets })} data={widgetData} onReview={next ? openNext : firstVisit ? addGames : loadGame} />
+  )
+
   if (phone) {
-    // Phones: the desktop page's parts, kept to about a screen: your numbers, and the puzzle and the computer, are
-    // rows you swipe, and your games plain lines. Play stays above the tabs. The site's links are in the You tab.
+    // Phones: the desktop page's middle column (the widgets a row you swipe), under the greeting and the coach. Play
+    // stays above the tabs. The site's links are in the You tab.
     return (
       <div className="home-page">
         <PageHeader phoneOnly>
@@ -405,23 +333,28 @@ export function HomePage({ active, settings, updateSettings, onOpenAnalysis }: P
         </PageHeader>
         <main className="phone-home">
           <div className={`phone-welcome ${firstVisit ? 'first' : ''}`}>
-            {name ? (
-              <>
-                <span>{greeting(hour).replace(/^Good (\w+)$/, 'Good $1,')}</span>
-                <h1>{name}</h1>
-              </>
-            ) : (
-              <h1>{firstVisit ? 'Welcome to Rookahead' : greeting(hour)}</h1>
-            )}
-            {waiting ? (
-              <p className="skel-lines">
-                <span className="skel-line">
-                  <Skel w="88%" h="13px" />
-                </span>
-              </p>
-            ) : (
-              !firstVisit && <p>{line}</p>
-            )}
+            <div className="phone-welcome-text">
+              {name ? (
+                <>
+                  <span>{greeting(hour).replace(/^Good (\w+)$/, 'Good $1,')}</span>
+                  <h1>{name}</h1>
+                </>
+              ) : (
+                <h1>{firstVisit ? 'Welcome to Rookahead' : greeting(hour)}</h1>
+              )}
+              {waiting ? (
+                <p className="skel-lines">
+                  <span className="skel-line">
+                    <Skel w="88%" h="13px" />
+                  </span>
+                </p>
+              ) : (
+                !firstVisit && <p>{line}</p>
+              )}
+            </div>
+            <span className="phone-welcome-face">
+              <CoachFace happy={cheerful} moodKey={line} />
+            </span>
           </div>
           {guestNudge}
           {firstVisit ? (
@@ -431,17 +364,8 @@ export function HomePage({ active, settings, updateSettings, onOpenAnalysis }: P
             </>
           ) : (
             <>
-              {reviewAction}
-              {formStrip}
-              {waiting ? (
-                <PlanCardSkeleton />
-              ) : (
-                <PlanCard latest={latest} review={latestReview} games={games} mistakes={mistakes ? mistakes.length : null} progress={progress} onOpenLatest={openLatest} />
-              )}
-              <div className="phone-swipe" aria-label="Puzzles">
-                <DailyCard compact theme={settings.boardTheme} />
-                {practiseAction}
-              </div>
+              {batchActive && <BatchCard />}
+              {widgetRow}
               {gamesCard}
               {legendaryStrip}
             </>
@@ -499,7 +423,7 @@ export function HomePage({ active, settings, updateSettings, onOpenAnalysis }: P
           {batchActive && <BatchCard />}
           {/* Today's goals: what to do, across the middle column, under the greeting. */}
           {/* Your widgets: the goals and numbers you picked, in your order. */}
-          {waiting ? <HomeWidgetsSkeleton /> : <HomeWidgets widgets={widgets} onChange={(homeWidgets) => updateSettings({ homeWidgets })} data={widgetData} onReview={next ? openNext : firstVisit ? addGames : loadGame} />}
+          {widgetRow}
           {gamesCard}
           {legendaryStrip}
         </div>
