@@ -3943,11 +3943,13 @@ svg {
   height: 48px;
 }
 
-.player-face .coach-face {
+.player-face .coach-face,
+.player-face .cassie-stage {
   filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.45));
 }
 
-:root[data-theme='light'] .player-face .coach-face {
+:root[data-theme='light'] .player-face .coach-face,
+:root[data-theme='light'] .player-face .cassie-stage {
   filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.24));
 }
 
@@ -4331,6 +4333,343 @@ svg {
   }
 }
 
+/* ── Cassie at her eight levels (CassieStage.tsx): white (pink in light) to the brand's blue ── */
+.cassie-stage {
+  --cassie: #ffffff;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.cassie-stage[data-level='2'] {
+  --cassie: #e4eafb;
+}
+
+.cassie-stage[data-level='3'] {
+  --cassie: #c9d6f6;
+}
+
+.cassie-stage[data-level='4'] {
+  --cassie: #a5b9e8;
+}
+
+.cassie-stage[data-level='5'] {
+  --cassie: #7f9de0;
+}
+
+.cassie-stage[data-level='6'] {
+  --cassie: #5a82dc;
+}
+
+.cassie-stage[data-level='7'] {
+  --cassie: #3c6bd7;
+}
+
+.cassie-stage[data-level='8'] {
+  --cassie: #1b4ef5;
+}
+
+:root[data-theme='light'] .cassie-stage[data-level='1'] {
+  --cassie: #f6e4fd;
+}
+
+:root[data-theme='light'] .cassie-stage[data-level='2'] {
+  --cassie: var(--mascot);
+}
+
+:root[data-theme='light'] .cassie-stage[data-level='3'] {
+  --cassie: #cdb9f3;
+}
+
+.cassie-body,
+.cassie-own {
+  fill: var(--cassie);
+  transition: fill 0.3s ease;
+}
+
+.cassie-eye {
+  fill: #17171c;
+}
+
+.cassie-line {
+  fill: none;
+  stroke: #17171c;
+  stroke-linecap: round;
+}
+
+/* From level 7 she's dark enough for white eyes. */
+.cassie-stage:is([data-level='7'], [data-level='8']) .cassie-eye {
+  fill: #ffffff;
+}
+
+.cassie-stage:is([data-level='7'], [data-level='8']) .cassie-line {
+  stroke: #ffffff;
+}
+
+.cassie-eyes {
+  transition: scale 0.12s ease-out;
+}
+
+.cassie-stage.blink .cassie-eyes {
+  scale: 1 0.1;
+}
+
+.cassie-face {
+  animation: cassie-face 0.26s ease;
+}
+
+@keyframes cassie-face {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Big on her setup: she floats over her shadow, a little squashed as she comes down, stretched as she rises. */
+.cassie-hero {
+  --say: 250px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-right: calc(var(--say) + 14px);
+  text-align: center;
+}
+
+.cassie-hero h2 {
+  margin: 8px 0 0;
+  font: 700 24px/1.15 var(--font-display);
+}
+
+.cassie-hero .cassie-level {
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+/* --h is her drawing's height; her foot is 110 of its 124 units down, and the shadow sits just under it. */
+.cassie-float {
+  --h: 132px;
+  position: relative;
+  display: block;
+  width: calc(var(--h) * 0.97);
+  height: calc(var(--h) * 110 / 124 + 14px);
+}
+
+.cassie-bob {
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--h);
+  animation: cassie-float 3.4s ease-in-out infinite;
+}
+
+.cassie-float .cassie-stage {
+  filter: drop-shadow(0 0 14px rgba(255, 255, 255, 0.3));
+}
+
+:root[data-theme='light'] .cassie-float .cassie-stage {
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.22));
+}
+
+.cassie-float .cassie-in {
+  transform-origin: 60px 112px;
+  animation: cassie-squash 3.4s ease-in-out infinite;
+}
+
+.cassie-shadow {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--h) * 110 / 124 + 2px);
+  width: calc(var(--h) * 0.56);
+  height: calc(var(--h) * 0.065);
+  margin-left: calc(var(--h) * -0.28);
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.55);
+  filter: blur(4px);
+  animation: cassie-shadow 3.4s ease-in-out infinite;
+}
+
+:root[data-theme='light'] .cassie-shadow {
+  background: rgba(23, 23, 28, 0.2);
+}
+
+@keyframes cassie-float {
+  0%,
+  100% {
+    translate: 0 2px;
+  }
+
+  50% {
+    translate: 0 -9px;
+  }
+}
+
+@keyframes cassie-squash {
+  0%,
+  100% {
+    scale: 1.04 0.96;
+  }
+
+  18%,
+  82% {
+    scale: 1 1;
+  }
+
+  50% {
+    scale: 0.985 1.02;
+  }
+}
+
+@keyframes cassie-shadow {
+  0%,
+  100% {
+    scale: 1;
+    opacity: 1;
+  }
+
+  50% {
+    scale: 0.72;
+    opacity: 0.55;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cassie-bob,
+  .cassie-float .cassie-in,
+  .cassie-shadow,
+  .cassie-face {
+    animation: none;
+  }
+}
+
+/* Her line, in a bubble at her side, level with her head: it rises and falls with her and moves up as she grows.
+   --say is its width; Cassie and her name move over by as much, so the two of them sit in the middle together. */
+.cassie-says {
+  position: absolute;
+  left: calc(100% + 14px);
+  top: calc(var(--h) * var(--top) + 2px);
+  box-sizing: border-box;
+  display: block;
+  width: var(--say);
+  text-align: left;
+  transition: top 0.32s cubic-bezier(0.2, 0.8, 0.3, 1);
+  padding: 12px 18px;
+  border-radius: 18px;
+  background: var(--card);
+  box-shadow: var(--card-edge);
+  color: var(--text);
+  font: 600 16px/1.35 var(--font-ui);
+}
+
+.cassie-says::after {
+  content: '';
+  position: absolute;
+  left: -6px;
+  top: 16px;
+  width: 14px;
+  height: 14px;
+  border-radius: 0 0 0 3px;
+  background: inherit;
+  rotate: 45deg;
+}
+
+/* Tap her for another line. */
+.cassie-tap {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cassie-tap:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 4px;
+  border-radius: 12px;
+}
+
+/* Desktop: where the board would be, as tall as the board and its bars, Cassie big in the middle of it. */
+.cassie-room {
+  height: var(--column-h);
+  justify-content: center;
+  align-items: center;
+}
+
+.cassie-room .cassie-float {
+  --h: 220px;
+}
+
+.cassie-room .cassie-hero h2 {
+  margin-top: 12px;
+  font-size: 28px;
+}
+
+.setup-time .line-icon {
+  transition: rotate 0.18s ease;
+}
+
+.setup-time.open .line-icon {
+  rotate: 180deg;
+}
+
+/* A phone's: no bar over it; Cassie, the card, and Start game across the foot of it. */
+@media (max-width: 1000px) {
+  .play-layout.play-new:has(.cassie-setup) {
+    box-sizing: border-box;
+    padding: calc(var(--safe-top) + 20px) 16px calc(var(--tabbar-h) + 20px);
+  }
+
+  .cassie-setup {
+    gap: 14px;
+  }
+
+  .cassie-setup .rv-start {
+    margin: 0;
+  }
+
+  .cassie-setup .rv-start .rv-go {
+    width: 100%;
+  }
+
+  .cassie-setup .setup-time {
+    width: 100%;
+  }
+
+  .cassie-setup .cassie-hero {
+    --say: min(250px, 100vw - 32px - 128px - 14px);
+  }
+
+  .cassie-setup .cassie-says {
+    padding: 10px 14px;
+    font-size: 14.5px;
+  }
+
+  /* The times slide open under Time, and shut again. */
+  .time-drop {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition:
+      grid-template-rows 0.26s cubic-bezier(0.2, 0.8, 0.3, 1),
+      opacity 0.2s ease;
+  }
+
+  .time-drop.open {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+
+  .time-drop > div {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .cassie-setup .time-drop .play-times-rows {
+    margin-top: 8px;
+  }
+}
+
 /* The setups: one card of choices, as tall as they are; on a short window they scroll in it. */
 .setup-panel.play-setup-panel {
   border: 0;
@@ -4412,9 +4751,12 @@ svg {
   font-variant-numeric: tabular-nums;
 }
 
-.play-pick.on {
-  background: color-mix(in srgb, var(--link) 16%, var(--card));
-  box-shadow: inset 0 0 0 2px var(--link);
+/* What's picked is filled: the main colour, a lighter edge, white words. */
+.play-pick.on,
+.play-pick.on:hover {
+  background: var(--brand);
+  color: #ffffff;
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, #ffffff 40%, var(--brand));
 }
 
 .play-disc {
@@ -11654,10 +11996,11 @@ button.user-avatar.guest:hover {
   background: var(--surface-4);
 }
 
-.setup-tile.active {
-  background: var(--brand-card);
-  color: var(--brand-card-text);
-  box-shadow: inset 0 0 0 2px var(--brand);
+.setup-tile.active,
+.setup-tile.active:hover:not(:disabled) {
+  background: var(--brand);
+  color: #ffffff;
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, #ffffff 40%, var(--brand));
 }
 
 .setup-tile:active:not(:disabled) {

@@ -544,6 +544,17 @@ blue pill over it at the right, its icon and word: Play on Home, Load a game on 
 tile for every mode). No full-width buttons. The tabs' top bar is frosted glass too (the page's colour at 80%), carried
 up behind the status bar in the app.
 
+**Cassie's eight levels** (CassieStage.tsx): the same rook and eyes growing up, nothing stuck on. Level 1 is a small
+soft block with bumps for battlements and big shining eyes, white (pale pink in light); she grows taller, the
+battlements sharpen and her colour deepens to the main blue (#1b4ef5 at level 8), and her face grows serious: plain
+eyes at 4, flat brows at 5, arched at 6, brows tipped in over lowered lids at 7 and 8 (white eyes from 7). She's on
+the player bars at her level. Her setup has no board: on desktop she's big where it would be, on a phone over the
+card of choices (and no bar at the top). She floats over her shadow (3.4s, a little squashed as she lands), blinks,
+reshapes into the level picked (0.32s), and talks in a bubble beside her head, rising and falling with her
+(pages/play/cassieLines.ts): a line for her level, a word on the colour or time you pick, another line (and a happy
+face) when she's tapped. The bubble is at her right, level with her head. A phone's times slide open under Time (desktop's grid) and stay open on a pick. Picks (You play, the times) are filled: the main colour, a lighter
+2px edge, white words.
+
 **Puzzles front on phones** (puzzles/Start.tsx): the desktop front's parts in one column, with no bar at the top (Play's
 front on phones has none either, and its cards grow to fill the screen down to the tab bar, Play online's controls
 kept at its foot; their setups and games keep Back and the name). Tapping Coach, Cassie or Play a friend grows that

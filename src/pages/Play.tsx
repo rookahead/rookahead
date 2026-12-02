@@ -4,6 +4,8 @@ import { Chess, DEFAULT_POSITION } from 'chess.js'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Board } from '../components/Board'
 import { BoardOptions } from '../components/BoardOptions'
+import { CassieStage } from '../components/CassieStage'
+import { TypedLine } from '../components/TypedLine'
 import { ConfirmDialog } from '../components/ConfirmDialog'
 import { MoveList } from '../components/MoveList'
 import { MoveStrip } from '../components/MoveStrip'
@@ -69,12 +71,12 @@ import { formatClockFace, timeSpent } from '../lib/clocks'
 import { addLine, createTree, mainline, ROOT_ID } from '../lib/tree'
 import { CoachGameView } from './play/CoachGame'
 import { CoachSetupView } from './play/CoachSetup'
+import { useCassieLine } from './play/cassieLines'
 import { OnlineGameView } from './play/OnlineGame'
 import { StepSlider } from './play/StepSlider'
 import {
   AnalyseButton,
   BackButton,
-  cassieFace,
   FocusButton,
   FocusPlayers,
   MainAction,
@@ -329,8 +331,8 @@ export function PlayPage({ active, settings, updateSettings, onOpenAnalysis }: P
 
   return (
     <div className="play-page">
-      {/* Phones: Back and the page's name on a game or a setup; the front has no bar. */}
-      {(game || online || view !== 'hub') && (
+      {/* Phones: Back and the page's name on a game or a setup; the front and Cassie's setup have no bar. */}
+      {(game || online || (view !== 'hub' && view !== 'computer')) && (
         <PageHeader
           // Desktop has the page's heading and actions in the panel, so the board gets the height.
           phoneOnly
@@ -512,6 +514,9 @@ function SetupView({
   const { friends } = useFriends()
   // A phone shows the time picked and opens the rest as a page of their own.
   const [picking, setPicking] = useState(false)
+  // Cassie's times on a phone open under the time picked, as a dropdown, and close on a pick.
+  const [timeOpen, setTimeOpen] = useState(false)
+  const cassie = useCassieLine(setup)
   const [now, setNow] = useState(Date.now)
   useEffect(() => {
     if (searching == null) return
@@ -592,7 +597,7 @@ function SetupView({
       color={other(orientation)}
       name={opponentName}
       rating={isComputer ? String(level.rating) : undefined}
-      face={isComputer ? cassieFace() : undefined}
+      face={isComputer ? <CassieStage level={level.level} /> : undefined}
       avatar={isFriend && friendName ? undefined : '?'}
       captured={[]}
       advantage={0}
@@ -625,16 +630,25 @@ function SetupView({
       </div>
     </div>
   )
+  const timeButton = (
+    <button
+      className={`setup-time ${timeOpen ? 'open' : ''}`}
+      aria-haspopup={isComputer ? undefined : 'dialog'}
+      aria-expanded={isComputer ? timeOpen : undefined}
+      disabled={busyNow}
+      onClick={() => (isComputer ? setTimeOpen(!timeOpen) : setPicking(true))}
+    >
+      <strong>{chosen?.label ?? 'Untimed'}</strong>
+      <span>{chosen?.group ?? 'No clock'}</span>
+      <svg className="line-icon" viewBox="0 0 24 24" aria-hidden>
+        <path d="M6 9l6 6 6-6" />
+      </svg>
+    </button>
+  )
   const timeField = (
     <div className="setup-field">
       <h3 className="setup-label">Time</h3>
-      <button className="setup-time" aria-haspopup="dialog" disabled={busyNow} onClick={() => setPicking(true)}>
-        <strong>{chosen?.label ?? 'Untimed'}</strong>
-        <span>{chosen?.group ?? 'No clock'}</span>
-        <svg className="line-icon" viewBox="0 0 24 24" aria-hidden>
-          <path d="M6 9l6 6 6-6" />
-        </svg>
-      </button>
+      {timeButton}
     </div>
   )
   const ratedField = (
@@ -841,6 +855,26 @@ function SetupView({
   ) : (
     <MainAction label={isFriend ? 'Challenge' : 'Find a game'} onClick={onFind} disabled={isFriend && !friendName} />
   )
+  // Cassie herself, over her level: she floats, and grows into the level picked as the slider moves.
+  // What she says sits over her head: a line for her level, a word on what you pick, another line when she's tapped.
+  const cassieHero = (
+    <div className="cassie-hero">
+      <button className="cassie-tap" onClick={cassie.tap} aria-label="Talk to Cassie">
+        <CassieStage level={level.level} happy={cassie.happy} float>
+          <span className="cassie-says">
+            <span className="sr-only" aria-live="polite">
+              {cassie.text}
+            </span>
+            <TypedLine text={cassie.text} />
+          </span>
+        </CassieStage>
+      </button>
+      <h2>Cassie</h2>
+      <p className="cassie-level">
+        Level {level.level} · {level.rating}
+      </p>
+    </div>
+  )
   const choices = needsLichess ? (
     <p>{needsText}</p>
   ) : isComputer ? (
@@ -922,7 +956,9 @@ function SetupView({
   return (
     <main className={`play-layout play-new ${view === 'hub' ? 'play-hub' : ''}`}>
       {/* A phone has no room for both: the choices come first, all on one screen, and the board arrives with the game. */}
-      {!phone && (
+      {/* Against Cassie, no board: Cassie herself, where it would be. */}
+      {!phone && isComputer && <section className="play-board cassie-room">{cassieHero}</section>}
+      {!phone && !isComputer && (
         <section className="play-board">
           {opponent}
           <div className={`play-seek ${busyNow ? 'on' : ''}`}>
@@ -939,9 +975,41 @@ function SetupView({
       )}
 
       <aside className="panel play-panel">
-        <div className={`panel-card setup-panel ${!phone && view !== 'hub' ? 'play-setup-panel' : ''}`}>
+        <div className={`panel-card setup-panel ${(!phone && view !== 'hub') || (isComputer && !picking) ? 'play-setup-panel' : ''}`}>
           {!phone && view !== 'hub' ? (
             desktopSetup(view)
+          ) : isComputer && !picking ? (
+            // A phone's: desktop's card in one column, Cassie over it, and Start game under it. No bar at the top.
+            <div className="an cassie-setup">
+              {cassieHero}
+              <div className="an-cards">
+                <section className="an-card play-setup">
+                  <div className="play-setup-in">
+                    <div className="play-field">
+                      <h3 className="play-readout">
+                        Level
+                        <span>
+                          {level.level} ({level.rating})
+                        </span>
+                      </h3>
+                      {levelSlider}
+                    </div>
+                    {field('You play', <SidePicker value={setup.color} onPick={(color) => onChange({ ...setup, color })} />)}
+                    {field(
+                      'Time',
+                      <>
+                        {timeButton}
+                        {/* Slides open and shut; it stays open on a pick, to try another. */}
+                        <div className={`time-drop ${timeOpen ? 'open' : ''}`} inert={!timeOpen}>
+                          <div>{times}</div>
+                        </div>
+                      </>,
+                    )}
+                  </div>
+                </section>
+              </div>
+              <div className="rv-start">{mainAction}</div>
+            </div>
           ) : phone && picking ? (
             <div className="setup-body setup-pick">
               <div className="setup-head setup-back">
@@ -1278,7 +1346,7 @@ function GameView({ game, setGame, engine, settings, onRematch, onNewGame, onRev
   const { account, username } = useAccount()
   const yourName = username ?? 'You'
   const yourFace = username ? <AvatarFace account={account} /> : undefined
-  const computerFace = cassieFace(Boolean(game.outcome))
+  const computerFace = <CassieStage level={game.setup.level} happy={game.outcome != null && game.outcome.result !== '1/2-1/2' && (game.outcome.result === '1-0') !== (game.color === 'white')} />
   // Your time running low: your clock turns red (both do, below the game's mark) and pulses once, with a tick-tock.
   const startMs = game.setup.clock === 'none' ? 0 : Number(game.setup.clock.split('+')[0]) * 1000
   const nudging = useLowTimeNudge(game.clock && !game.outcome ? remaining(game.clock, game.color, now) : null, startMs, settings.soundVolume)
@@ -1306,7 +1374,7 @@ function GameView({ game, setGame, engine, settings, onRematch, onNewGame, onRev
     c === game.color ? (
       <VsCard side="you" picture={<span className={`player-avatar ${c}`}>{yourFace ?? yourName[0]?.toUpperCase()}</span>} name={yourName} />
     ) : (
-      <VsCard side="them" picture={<span className="player-face">{cassieFace()}</span>} name={computerName} rating={level.rating} />
+      <VsCard side="them" picture={<span className="player-face">{computerFace}</span>} name={computerName} rating={level.rating} />
     )
   const lastMove = shown.from && shown.to ? ([shown.from, shown.to] as [typeof shown.from, typeof shown.to]) : undefined
   // How the game ended, on the kings, once it's over and the final position is on the board.

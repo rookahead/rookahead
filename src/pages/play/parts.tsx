@@ -1,7 +1,6 @@
 // What Play's pages share on desktop, in Analysis's frame (index.css, .an): round buttons, the move buttons, Focus,
 // a finished game's buttons and result, and the setups' times.
 import { useEffect, useState, type ReactNode } from 'react'
-import { CoachFace } from '../../components/CoachFace'
 import { CUP, TROPHY } from '../../components/HomePlay'
 import { NavIcon, SolidIcon } from '../../components/NavIcons'
 import { ResultMark } from '../../components/ResultMark'
@@ -155,9 +154,6 @@ export function ResultCard({ result, title, detail, rating }: { result: 'win' | 
 }
 
 export const signed = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : '±0')
-
-/** Cassie's face, as on the puzzle pages. */
-export const cassieFace = (happy = false) => <CoachFace happy={happy} moodKey={happy ? 'over' : 'playing'} />
 
 /** A player on one side of a new game's face-off. */
 export function VsCard({ side, picture, name, rating }: { side: 'you' | 'them'; picture: ReactNode; name: ReactNode; rating?: ReactNode }) {
