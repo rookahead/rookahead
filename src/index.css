@@ -20995,6 +20995,111 @@ a.you-row:active {
   }
 }
 
+/* Play a friend on a phone: who and which side, then the time and Rated, in two rows that fit under the board. */
+.friend-rows {
+  display: grid;
+  gap: 8px;
+}
+
+.friend-rows .play-time,
+.friend-rows .play-rated {
+  height: 58px;
+}
+
+/* Waiting for them: the card as tall as the choices were, so the board stays where it was. */
+.online-setup.friend .play-search {
+  min-height: 148px;
+}
+
+.friend-who {
+  justify-content: flex-start;
+  padding: 0 40px 0 12px;
+}
+
+.friend-who strong {
+  overflow: hidden;
+  font: 650 17px/1.2 var(--font-ui);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.friend-face {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--surface-4);
+  color: var(--text);
+  font: 800 16px/1 var(--font-display);
+}
+
+.friend-side {
+  gap: 7px;
+}
+
+.friend-sheet {
+  display: grid;
+  gap: 16px;
+  padding: 12px 16px calc(16px + var(--safe-bottom));
+}
+
+.friend-sheet .online-chat-form {
+  padding: 0;
+  border: 0;
+}
+
+.friend-list {
+  display: grid;
+  gap: 4px;
+}
+
+.friend-list h3 {
+  margin: 0 0 4px;
+  color: var(--muted);
+  font: 600 13px/1 var(--font-ui);
+}
+
+.friend-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--text);
+  text-align: left;
+}
+
+.friend-row.on,
+.friend-row:hover {
+  background: var(--surface-3);
+}
+
+.friend-row span:last-child {
+  display: grid;
+  gap: 2px;
+}
+
+.friend-row strong {
+  font: 650 16px/1.2 var(--font-ui);
+}
+
+.friend-row small {
+  color: var(--muted);
+  font: 500 13px/1.2 var(--font-ui);
+}
+
+.dialog.sheet.bottom:has(.friend-sheet) {
+  height: fit-content;
+}
+
+.sheet.bottom:has(.friend-sheet) .sheet-inner {
+  height: auto;
+}
+
 /* ── Play online on a phone: Cassie's frame. Your opponent's bar mirrors yours over the board; something to know or
    answer (a draw offer, a rematch) takes the place of the moves and the buttons ── */
 @media (max-width: 1000px) {

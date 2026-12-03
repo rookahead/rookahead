@@ -10,6 +10,7 @@ import { ConfirmDialog } from '../components/ConfirmDialog'
 import { MoveList } from '../components/MoveList'
 import { GearMenu } from '../components/GearMenu'
 import { NavIcon } from '../components/NavIcons'
+import { Sheet } from '../components/Sheet'
 import { PageHeader } from '../components/PageHeader'
 import { Captured, PlayerBar } from '../components/PlayerBar'
 import { MoveStrip } from '../components/MoveStrip'
@@ -229,7 +230,7 @@ export function PlayPage({ active, settings, updateSettings, onOpenAnalysis }: P
   const pathname = usePathname()
   const view = playView(pathname)
   // Phones play full screen: no tab bar while a game is on the board, the coach is asking which side, or on Play online.
-  useImmersive(active && phone && Boolean(game || online || view === 'coach' || view === 'online'))
+  useImmersive(active && phone && Boolean(game || online || view === 'coach' || view === 'online' || view === 'friend'))
   // The next game from a finished one (its New button or New game tab): the finished game goes, and the search
   // runs on Play online's board, the opponent's place showing it. From another part of Play it goes there first.
   const [seekNext, setSeekNext] = useState(false)
@@ -344,7 +345,7 @@ export function PlayPage({ active, settings, updateSettings, onOpenAnalysis }: P
     <div className="play-page">
       {/* Phones: Back and the page's name on a setup (a friend's). Games, the front, Cassie's and the coach's setups and Play
           online have their own top. */}
-      {!online && !game && view !== 'hub' && view !== 'computer' && view !== 'coach' && !(phone && view === 'online') && (
+      {!online && !game && view !== 'hub' && view !== 'computer' && view !== 'coach' && !(phone && (view === 'online' || view === 'friend')) && (
         <PageHeader
           // Desktop has the page's heading and actions in the panel, so the board gets the height.
           phoneOnly
@@ -521,6 +522,8 @@ function SetupView({
   const [picking, setPicking] = useState(false)
   // Cassie's times on a phone open under the time picked, as a dropdown, and close on a pick.
   const [timeOpen, setTimeOpen] = useState(false)
+  // A phone's friend picker, in a sheet from the foot.
+  const [friendSheet, setFriendSheet] = useState(false)
   const cassie = useCassieLine(setup)
   const [now, setNow] = useState(Date.now)
   useEffect(() => {
@@ -958,10 +961,86 @@ function SetupView({
     </div>
   )
 
+  // A phone's choices for a friend, two rows under the board: who (a sheet with the username and your friends) and
+  // which side, then the time and Rated as Play online has them.
+  const SIDES = ['random', 'white', 'black'] as const
+  const sideName = (c: Side | 'random') => (c === 'random' ? 'Random' : c === 'white' ? 'White' : 'Black')
+  const nextSide = SIDES[(SIDES.indexOf(online.color) + 1) % SIDES.length]
+  const pickFriend = (name: string) => {
+    onOnline({ ...online, friend: name })
+    setFriendSheet(false)
+  }
+  const friendRows = (
+    <div className="friend-rows">
+      <div className="play-times-top">
+        <button className="play-time friend-who" aria-label={friendName ? `Friend: ${friendName}. Change` : 'Pick a friend'} onClick={() => setFriendSheet(true)}>
+          <span className="friend-face" aria-hidden>
+            {friendName ? friendName[0].toUpperCase() : '?'}
+          </span>
+          <strong>{friendName || 'Pick a friend'}</strong>
+          <svg className="play-time-chevron" viewBox="0 0 24 24" aria-hidden>
+            <path d="M6 9l6 6 6-6" />
+          </svg>
+        </button>
+        <button className="play-rated friend-side" aria-label={`You play ${sideName(online.color)}. Change to ${sideName(nextSide)}`} onClick={() => onOnline({ ...online, color: nextSide })}>
+          <i className={`play-disc ${online.color}`} aria-hidden />
+          {sideName(online.color)}
+        </button>
+      </div>
+      {times}
+      {friendSheet && (
+        <Sheet bottom title="Play a friend" onClose={() => setFriendSheet(false)}>
+          <div className="friend-sheet">
+            <form
+              className="online-chat-form"
+              onSubmit={(e) => {
+                e.preventDefault()
+                if (friendName) setFriendSheet(false)
+              }}
+            >
+              <input
+                id="friend-name"
+                className="setup-input"
+                value={online.friend}
+                placeholder="Their Lichess username"
+                aria-label="Their Lichess username"
+                autoComplete="off"
+                autoCapitalize="off"
+                spellCheck={false}
+                onChange={(e) => onOnline({ ...online, friend: e.target.value.replace(/\s/g, '') })}
+              />
+              <button className="online-chat-send" disabled={!friendName} aria-label="Done">
+                <svg viewBox="0 0 24 24" aria-hidden>
+                  <path d="M5 12.5l4.5 4.5L19 7.5" />
+                </svg>
+              </button>
+            </form>
+            {lichessFriends.length > 0 && (
+              <div className="friend-list" aria-label="Your friends on Lichess">
+                <h3>Friends</h3>
+                {lichessFriends.map((f) => (
+                  <button key={f.id} className={`friend-row ${friendName.toLowerCase() === f.lichess!.toLowerCase() ? 'on' : ''}`} onClick={() => pickFriend(f.lichess!)}>
+                    <span className="friend-face" aria-hidden>
+                      {f.username[0].toUpperCase()}
+                    </span>
+                    <span>
+                      <strong>{f.username}</strong>
+                      <small>{f.lichess} on Lichess</small>
+                    </span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        </Sheet>
+      )}
+    </div>
+  )
+
   // Play online on a phone: desktop's page in one column, in a game's frame. The opponent's place and the board over
   // the card with the time and Rated, then Find a game; while it looks, the board blurs under the search's piece and
   // the card says what it's looking for and for how long, over Cancel.
-  if (phone && view === 'online' && !picking)
+  if (phone && (view === 'online' || isFriend) && !picking)
     return (
       <>
         <div className="cassie-top">
@@ -987,21 +1066,22 @@ function SetupView({
               {busyNow && (
                 <div className="play-seek-over">
                   <PieceMorph />
-                  <p role="status">Looking for an opponent…</p>
+                  <p role="status">{waitingFor ? `Waiting for ${waitingFor}…` : 'Looking for an opponent…'}</p>
                 </div>
               )}
             </div>
             {you}
           </section>
           <aside className="panel play-panel">
-            <div className="an coach-phone cassie-phone online-setup">
+            <div className={`an coach-phone cassie-phone online-setup ${isFriend ? 'friend' : ''}`}>
               <div className="an-cards">
                 {challengeCard}
                 {busyNow ? (
                   <section className="an-card play-search" role="status">
                     <div className="rv-said">
                       <strong>{[chosen?.group, clock].filter(Boolean).join(' ')}</strong>
-                      <p>{online.rated ? 'Rated' : 'Casual'}</p>
+                      <p>{[online.rated ? 'Rated' : 'Casual', isFriend && online.color !== 'random' ? `you play ${online.color === 'white' ? 'White' : 'Black'}` : null].filter(Boolean).join(' · ')}</p>
+                      {waitingFor && <p>The game starts when {waitingFor} accepts, on Lichess or on Rookahead.</p>}
                     </div>
                     <b role="timer" aria-label="Time waited">
                       {Math.floor(waited / 60)}:{String(waited % 60).padStart(2, '0')}
@@ -1010,7 +1090,7 @@ function SetupView({
                 ) : (
                   <section className="an-card play-setup">
                     <div className="play-setup-in">
-                      {choices}
+                      {isFriend && !needsLichess ? friendRows : choices}
                       {problem && <p className="form-error">{problem}</p>}
                     </div>
                   </section>
