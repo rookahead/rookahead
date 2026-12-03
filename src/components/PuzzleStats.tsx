@@ -1,6 +1,9 @@
 // Your puzzle numbers, on the profile's Stats and the puzzle dashboard: the rating with its line, then the counts and bests.
+import { useState, type KeyboardEvent } from 'react'
 import { Link } from './Link'
+import { PeriodMenu } from './PeriodMenu'
 import { RatingGraph } from './RatingGraph'
+import { sinceFor, type Period } from '../lib/legendary'
 import type { RatingPoint } from '../lib/profile'
 import { SPRINT_MODES, type SprintMode } from '../lib/puzzles'
 import type { PuzzleProgress } from '../lib/puzzleStore'
@@ -14,13 +17,33 @@ export function puzzlePoints(progress: PuzzleProgress): RatingPoint[] {
   return (progress.history ?? []).flatMap((e) => (e.kind === 'rated' && e.at != null && e.rating != null ? [{ at: e.at, rating: Math.round(e.rating) }] : []))
 }
 
-/** Your puzzle rating: with two rated puzzles or more in the history, its line; before that, the numbers. */
-export function PuzzleCard({ progress }: { progress: PuzzleProgress }) {
-  const points = puzzlePoints(progress)
+const RANGES: [Period, string][] = [
+  ['7d', '7 days'],
+  ['30d', '30 days'],
+  ['90d', '90 days'],
+  ['all', 'All time'],
+]
+
+/**
+ * Your puzzle rating: with two rated puzzles or more in the history, its line; before that, the numbers. Given
+ * `onOpen` (the puzzle dashboard), the card is a button while closed: opened, it takes the row's width, with a stretch
+ * of time to choose and a button to close it again.
+ */
+export function PuzzleCard({ progress, open = false, onOpen }: { progress: PuzzleProgress; open?: boolean; onOpen?: (open: boolean) => void }) {
+  const [range, setRange] = useState<Period>('all')
+  const all = puzzlePoints(progress)
+  // Closed, it's all of it; opened, the stretch chosen.
+  const since = open ? sinceFor(range) : -Infinity
+  const points = all.filter((p) => p.at >= since)
   const first = points[0]
   const change = first ? Math.round(progress.rating) - first.rating : 0
+  const opens = onOpen && !open && all.length > 1
   return (
-    <section className="home-card rating-card" aria-labelledby="rating-head">
+    <section
+      className={`home-card rating-card ${opens ? 'opens' : ''} ${open ? 'open' : ''}`}
+      aria-labelledby="rating-head"
+      {...(opens && { role: 'button', tabIndex: 0, 'aria-expanded': false, onClick: () => onOpen(true), onKeyDown: (e: KeyboardEvent) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onOpen(true)) })}
+    >
       <header className="rating-card-head">
         <span>
           <h2 id="rating-head">Puzzle rating</h2>
@@ -37,6 +60,16 @@ export function PuzzleCard({ progress }: { progress: PuzzleProgress }) {
           )}
         </span>
       </header>
+      {open && onOpen && (
+        <div className="rating-card-tools">
+          <PeriodMenu value={range} options={RANGES} onChange={setRange} />
+          <button className="icon-btn rating-card-close" onClick={() => onOpen(false)} aria-label="Close the rating's line" title="Close">
+            <svg viewBox="0 0 24 24" aria-hidden>
+              <path d="M4 14h6v6M20 10h-6V4M14 10l6-6M4 20l6-6" />
+            </svg>
+          </button>
+        </div>
+      )}
       {points.length > 1 ? (
         <>
           <RatingGraph points={points} />
@@ -49,6 +82,8 @@ export function PuzzleCard({ progress }: { progress: PuzzleProgress }) {
             </span>
           </p>
         </>
+      ) : open ? (
+        <p className="rating-card-none">Not enough rated puzzles in this stretch. Try a longer one.</p>
       ) : (
         <p className="rating-card-empty">
           <Link to="/puzzles/rated" className="btn primary">

@@ -146,10 +146,9 @@ function Tile({ picture, name, line, label, to }: { picture: ReactNode; name: Re
 function DashTiles({ progress }: { progress: PuzzleProgress }) {
   const chapter = chapterAt(progress.xp)
   const rating = Math.round(progress.rating)
-  // This week's move: from the last rating before the week (else the week's first) to now.
-  const points = puzzlePoints(progress)
+  // This week's move: from the week's first rating to now, as the rating card's 7 days says it.
   const since = Date.now() - WEEK
-  const before = points.filter((p) => p.at < since).at(-1) ?? points.find((p) => p.at >= since)
+  const before = puzzlePoints(progress).find((p) => p.at >= since)
   const change = before ? rating - before.rating : 0
   const share = progress.played ? Math.round((progress.solved / progress.played) * 100) : 0
   const sprint = (Object.entries(progress.sprintBest) as [SprintMode, number][]).sort(([, a], [, b]) => b - a)[0]
@@ -224,6 +223,7 @@ function DashTiles({ progress }: { progress: PuzzleProgress }) {
  * strengths, each opening its puzzles; then the profile's puzzle numbers.
  */
 export function PuzzleDashboard({ progress }: { progress: PuzzleProgress }) {
+  const [wide, setWide] = useState(false)
   const played = yourThemes(progress)
   // Weakest first: the weaker half to practise, the rest, best first, your strengths.
   const order = played
@@ -240,9 +240,10 @@ export function PuzzleDashboard({ progress }: { progress: PuzzleProgress }) {
   return (
     <section className="puzzle-dash" aria-label="Your puzzles">
       <DashTiles progress={progress} />
-      <div className="profile-stat-pair dash-top">
-        <PuzzleCard progress={progress} />
-        {web.length >= 3 && <ThemeWeb themes={web} say={say} />}
+      {/* The rating card opens across the row, over the web, with a stretch of time to choose. */}
+      <div className={`profile-stat-pair dash-top ${wide ? 'wide' : ''}`}>
+        <PuzzleCard progress={progress} open={wide} onOpen={setWide} />
+        {!wide && web.length >= 3 && <ThemeWeb themes={web} say={say} />}
       </div>
       {played.length > 0 && (
         <div className="profile-stat-pair">

@@ -1,8 +1,8 @@
 // Puzzle history: the puzzles you finished, newest first, as small boards, as the Legendary moves page has them.
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { createPortal } from 'react-dom'
+import { useMemo, useState } from 'react'
 import { Link } from '../../components/Link'
 import { MiniBoard } from '../../components/MiniBoard'
+import { PeriodMenu } from '../../components/PeriodMenu'
 import { sinceFor, type Period } from '../../lib/legendary'
 import { dayLabel } from '../../lib/myGames'
 import { parsePuzzleLine, playerColor, positionAfter, themeName, type Puzzle } from '../../lib/puzzles'
@@ -58,77 +58,6 @@ function HistoryCard({ row, settings }: { row: Row; settings: Settings }) {
   )
 }
 
-/**
- * The stretch of time, as one chip that opens a short menu under it (the gear menu's rows): the stretch chosen
- * ticked. Its right edge stays in line with the chip's.
- */
-function PeriodMenu({ value, onChange }: { value: Period; onChange: (p: Period) => void }) {
-  const button = useRef<HTMLButtonElement>(null)
-  const menu = useRef<HTMLDivElement>(null)
-  const [at, setAt] = useState<{ top: number; right: number } | null>(null)
-  useEffect(() => {
-    if (!at) return
-    menu.current?.querySelector<HTMLButtonElement>('[aria-checked="true"]')?.focus({ preventScroll: true })
-    const close = () => setAt(null)
-    const onDown = (e: PointerEvent) => !menu.current?.contains(e.target as Node) && !button.current?.contains(e.target as Node) && close()
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return
-      close()
-      button.current?.focus()
-    }
-    document.addEventListener('pointerdown', onDown)
-    window.addEventListener('keydown', onKey)
-    window.addEventListener('resize', close)
-    window.addEventListener('scroll', close, true)
-    return () => {
-      document.removeEventListener('pointerdown', onDown)
-      window.removeEventListener('keydown', onKey)
-      window.removeEventListener('resize', close)
-      window.removeEventListener('scroll', close, true)
-    }
-  }, [at])
-  const toggle = () => {
-    const r = button.current?.getBoundingClientRect()
-    setAt(at || !r ? null : { top: Math.round(r.bottom + 6), right: Math.round(window.innerWidth - r.right) })
-  }
-  const name = PERIODS.find(([p]) => p === value)?.[1]
-  return (
-    <>
-      <button ref={button} className="filter-chip all period-chip" onClick={toggle} aria-haspopup="menu" aria-expanded={!!at} aria-label={`When: ${name}`}>
-        {name}
-        <svg viewBox="0 0 24 24" aria-hidden>
-          <path d="m6 9 6 6 6-6" />
-        </svg>
-      </button>
-      {at &&
-        createPortal(
-          <div ref={menu} className="gear-menu period-menu" style={at} role="menu" aria-label="When">
-            {PERIODS.map(([p, text]) => (
-              <button
-                key={p}
-                className="gear-menu-row"
-                role="menuitemradio"
-                aria-checked={p === value}
-                onClick={() => {
-                  setAt(null)
-                  onChange(p)
-                }}
-              >
-                {text}
-                {p === value && (
-                  <svg className="period-tick" viewBox="0 0 24 24" aria-hidden>
-                    <path d="M5 12.5l4.5 4.5L19 7.5" />
-                  </svg>
-                )}
-              </button>
-            ))}
-          </div>,
-          document.body,
-        )}
-    </>
-  )
-}
-
 /** The coach's line over your history: how many you solved of all you've finished. */
 export function historySay(progress: PuzzleProgress) {
   const all = progress.history ?? []
@@ -176,7 +105,7 @@ export function HistoryBody({ progress, settings }: { progress: PuzzleProgress; 
             </button>
           ))}
         </div>
-        <PeriodMenu value={period} onChange={setPeriod} />
+        <PeriodMenu value={period} options={PERIODS} onChange={setPeriod} />
       </header>
       {shown.length ? (
         <ul className="legendary-grid history-grid">

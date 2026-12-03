@@ -23700,6 +23700,90 @@ a.blog-card:not(.latest) .blog-card-desc {
 
 .period-menu {
   min-width: 160px;
+  transform-origin: top right;
+  animation: period-open 0.16s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Opening, it grows out of the chip's corner. */
+@keyframes period-open {
+  from {
+    opacity: 0;
+    scale: 0.94;
+    translate: 0 -4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .period-menu {
+    animation: none;
+  }
+}
+
+/* The rating card, closed, is a button: it opens across the row, over the web. */
+.puzzle-dash .rating-card.opens {
+  cursor: pointer;
+  transition: background 0.18s;
+}
+
+.puzzle-dash .rating-card.opens:hover {
+  background: var(--card-hover);
+}
+
+.dash-top.wide {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.puzzle-dash .rating-card.open .rating-graph-plot {
+  min-height: 260px;
+}
+
+/* Open: the stretch of time and Close, at the right under the rating. */
+.rating-card-tools {
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.rating-card-tools .period-chip {
+  margin-left: 0;
+}
+
+.rating-card-close {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 999px;
+  background: var(--btn);
+  color: var(--text-2);
+  cursor: pointer;
+}
+
+.rating-card-close:hover {
+  color: var(--text);
+}
+
+.rating-card-close svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.rating-card-none {
+  flex: 1;
+  min-height: 260px;
+  margin: 0;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  font-size: 14px;
 }
 
 .period-tick {
