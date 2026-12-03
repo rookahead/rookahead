@@ -116,6 +116,13 @@ function ThemeWeb({ themes, say }: { themes: Theme[]; say: string }) {
   )
 }
 
+/** The themes you've played enough of, weakest first (the more played first among equals). */
+export function yourThemes(progress: PuzzleProgress): Theme[] {
+  return Object.entries(progress.themes ?? {})
+    .filter(([key, t]) => PRACTISE.has(key) && t.played >= MIN_PLAYED)
+    .sort(([, a], [, b]) => percent(a) - percent(b) || b.played - a.played)
+}
+
 const WEEK = 7 * 24 * 60 * 60 * 1000
 
 const num = (n: number) => n.toLocaleString('en-US')
@@ -217,9 +224,9 @@ function DashTiles({ progress }: { progress: PuzzleProgress }) {
  * strengths, each opening its puzzles; then the profile's puzzle numbers.
  */
 export function PuzzleDashboard({ progress }: { progress: PuzzleProgress }) {
-  const played = Object.entries(progress.themes ?? {}).filter(([key, t]) => PRACTISE.has(key) && t.played >= MIN_PLAYED)
-  // Weakest first (the more played first among equals): the weaker half to practise, the rest, best first, your strengths.
-  const order = [...played].sort(([, a], [, b]) => percent(a) - percent(b) || b.played - a.played)
+  const played = yourThemes(progress)
+  // Weakest first: the weaker half to practise, the rest, best first, your strengths.
+  const order = played
   const half = Math.min(ROWS, Math.ceil(order.length / 2))
   const weakest = order.slice(0, half)
   const strongest = order.slice(half).reverse().slice(0, ROWS)

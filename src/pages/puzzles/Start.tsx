@@ -17,6 +17,7 @@ import { navigate } from '../../lib/router'
 import type { Settings } from '../../lib/settings'
 import { PuzzleDashboard } from './Dashboard'
 import { HistoryBody, historySay } from './History'
+import { PractiseNext } from './PractiseNext'
 import { THEMES_SAY, ThemesBody } from './Themes'
 
 const num = (n: number) => n.toLocaleString('en-US')
@@ -112,7 +113,8 @@ function ModeTiles({ progress, waiting, fixed, done }: { progress: PuzzleProgres
 /**
  * Puzzles, in Home's frame: the coach's line over the middle column, then the tabs across it (the dashboard, every
  * theme, your history, each its own address), then the tab. Beside it, as Home's right column, the four modes as
- * Home's tiles. Phones have it in one column: the coach's line with its face at the right, the tiles, the tabs, the tab.
+ * Home's tiles, and under them your weakest theme to practise next. Phones have it in one column: the coach's line
+ * with its face at the right, the tiles, Practise next, the tabs, the tab.
  */
 export function PuzzleHub({ tab, progress, settings }: { tab: HubTab; progress: PuzzleProgress; settings: Settings }) {
   const side = useRef<HTMLElement>(null)
@@ -160,6 +162,7 @@ export function PuzzleHub({ tab, progress, settings }: { tab: HubTab; progress: 
           </span>
         </div>
         {tiles}
+        <PractiseNext progress={progress} settings={settings} />
         {body}
       </main>
     )
@@ -184,6 +187,7 @@ export function PuzzleHub({ tab, progress, settings }: { tab: HubTab; progress: 
       </div>
       <aside ref={side} className="home-side" aria-label="Puzzle modes">
         {tiles}
+        <PractiseNext progress={progress} settings={settings} />
       </aside>
       <ScrollHandle target={side} />
     </main>

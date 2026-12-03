@@ -23711,9 +23711,71 @@ a.blog-card:not(.latest) .blog-card-desc {
   stroke-linejoin: round;
 }
 
-/* Right under the tabs, the first group's name. */
-.themes-body > .themes-group:first-child h2 {
-  margin-top: 4px;
+/* Healthy mix on its own, the column's width, over the groups: its name and line, Play at the right. */
+.themes-mix .theme-mix {
+  min-height: 0;
+  padding: 18px 20px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 16px;
+}
+
+.themes-mix .theme-mix .theme-go {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  margin: 0;
+}
+
+/* Practise next, under the four tiles: your weakest theme over a puzzle of it; the card opens its puzzles. */
+.practise-next {
+  flex-shrink: 0;
+  padding: 18px 18px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--text);
+  text-decoration: none;
+  transition: background 0.18s;
+}
+
+.practise-next:hover {
+  background: var(--card-hover);
+}
+
+.practise-next strong {
+  font: 700 18px/24px var(--font-display);
+  letter-spacing: -0.01em;
+}
+
+.practise-next small {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.practise-next-board {
+  margin-top: 12px;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+/* A phone has it in the column over the tabs: its words at the left, the board small at the right, so the tabs stay
+   near. */
+@media (max-width: 1000px) {
+  .practise-next {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 128px;
+    grid-template-rows: auto 1fr;
+    column-gap: 16px;
+    align-content: start;
+  }
+
+  .practise-next-board {
+    grid-column: 2;
+    grid-row: 1 / 3;
+    margin: 0;
+    border-radius: 8px;
+  }
 }
 
 .puzzle-dash {
