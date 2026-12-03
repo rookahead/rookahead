@@ -15949,6 +15949,67 @@ button.user-avatar.guest:hover {
   }
 }
 
+/* The puzzle pages on a phone, as the other game pages: their top (CoachTop) with the settings as a round button, and
+   the foot's buttons as big as Cassie's, the arrows in her pill. Your last results and this visit's mistakes are left
+   to the desktop's room under the board (History has them); a finished sprint keeps its run's pills to step through. */
+@media (max-width: 1000px) {
+  .puzzles-page .cassie-top .page-header-slot {
+    position: relative;
+    display: flex;
+  }
+
+  .puzzles-page .cassie-top .rp-gear {
+    width: var(--round);
+    height: var(--round);
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1.5px var(--border-strong);
+    color: var(--text);
+  }
+
+  :root[data-theme='light'] .puzzles-page .cassie-top .rp-gear {
+    box-shadow: inset 0 0 0 1.5px rgba(0, 0, 0, 0.14);
+  }
+
+  .puzzles-page .cassie-top .rp-gear svg {
+    width: 22.1px;
+    height: 22.1px;
+  }
+
+  .puzzles-page .rp-under-board .rp-recent:not(.sp-pills) {
+    display: none;
+  }
+
+  .rp-bar-foot {
+    --dock: clamp(46px, 12.5vw, 58px);
+    --dock-key: calc(var(--dock) - 10px);
+    --dock-ring: color-mix(in srgb, var(--text) 15%, var(--surface-3));
+    gap: 6px;
+    padding: 10px 12px calc(8px + var(--safe-bottom));
+  }
+
+  .rp-bar-foot .rp-go {
+    height: var(--dock);
+  }
+
+  .rp-bar-foot .rp-steps {
+    margin-left: auto;
+    padding: 5px;
+    gap: 4px;
+    background: var(--surface-3);
+  }
+
+  .rp-bar-foot .rp-step {
+    width: var(--dock-key);
+    height: var(--dock-key);
+    background: var(--dock-ring);
+  }
+
+  .rp-bar-foot .rp-step svg {
+    width: 26px;
+    height: 26px;
+  }
+}
+
 /* ═══════════════ Fix your mistakes (puzzles/Mistakes.tsx) ═══════════════
    Rated's page: the mistake's card (its mark, the move, what it cost, where it's from, how many are left), then the
    coach's note in short numbered steps, and this visit's mistakes under the board. Before you try, Why? at the row's
