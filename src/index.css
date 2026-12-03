@@ -23649,6 +23649,68 @@ a.blog-card:not(.latest) .blog-card-desc {
   width: 100%;
 }
 
+/* The rating card as tall as the web beside it: its line takes the room. */
+.puzzle-dash .rating-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.puzzle-dash .rating-card .rating-graph {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.puzzle-dash .rating-card .rating-graph-plot {
+  flex: 1;
+  height: auto;
+  min-height: 170px;
+}
+
+/* The history's boards straight on the page, no card round them. */
+.history-list.games-card {
+  padding: 0;
+  background: none;
+}
+
+.history-list .home-card-head {
+  padding: 0 0 6px;
+}
+
+.history-list .legendary-grid {
+  padding: 6px 0 16px;
+}
+
+/* The stretch of time: one chip, its menu under it. */
+.period-chip {
+  margin-left: auto;
+  padding-right: 10px;
+  cursor: pointer;
+}
+
+.period-chip svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.period-menu {
+  min-width: 160px;
+}
+
+.period-tick {
+  margin-left: auto;
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 /* Right under the tabs, the first group's name. */
 .themes-body > .themes-group:first-child h2 {
   margin-top: 4px;

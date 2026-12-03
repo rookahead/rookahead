@@ -4,6 +4,7 @@ import { useState, type ReactNode } from 'react'
 import { GoalRing } from '../../components/HomeWidgets'
 import { Link } from '../../components/Link'
 import { PuzzleCard, PuzzleStats, puzzlePoints } from '../../components/PuzzleStats'
+import { PUZZLE_PIECE } from '../../lib/nav'
 import { chapterAt } from '../../lib/puzzlePath'
 import { SPRINT_MODES, themeName, type SprintMode } from '../../lib/puzzles'
 import type { PuzzleProgress, ThemeTally } from '../../lib/puzzleStore'
@@ -120,7 +121,7 @@ const WEEK = 7 * 24 * 60 * 60 * 1000
 const num = (n: number) => n.toLocaleString('en-US')
 
 /** One of Home's widget tiles: its picture on top, its name and line at the foot; it opens `to`. */
-function Tile({ picture, name, line, label, to }: { picture: ReactNode; name: string; line: string; label: string; to?: string }) {
+function Tile({ picture, name, line, label, to }: { picture: ReactNode; name: ReactNode; line: string; label: string; to?: string }) {
   return (
     <li className="home-card plan-tile widget">
       {to && <Link to={to} className="widget-hit" aria-label={label} />}
@@ -164,7 +165,15 @@ function DashTiles({ progress }: { progress: PuzzleProgress }) {
               <b>{Math.abs(change)}</b>
             </span>
           }
-          name={num(rating)}
+          // The puzzle piece before it, as Home's rating has its speed's mark.
+          name={
+            <>
+              <svg className="widget-speed" viewBox="0 0 256 256" aria-hidden>
+                <path d={PUZZLE_PIECE} />
+              </svg>
+              {num(rating)}
+            </>
+          }
           line="Rating this week"
           label={`Puzzle rating ${rating}, ${change >= 0 ? 'up' : 'down'} ${Math.abs(change)} this week`}
           to="/puzzles/rated"
