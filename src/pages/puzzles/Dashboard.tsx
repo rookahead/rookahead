@@ -70,13 +70,13 @@ const ring = (n: number, share: number) => pts(Array.from({ length: n }, (_, i) 
  * Your most played themes as the corners of a web, each as far out as the share you solve: the rim is every one solved.
  * Pointing at a corner (or tapping it) says its numbers; the coach's line under it names your best and worst.
  */
-function ThemeWeb({ themes, say }: { themes: Theme[]; say: string }) {
+function ThemeWeb({ themes, say, hidden = false }: { themes: Theme[]; say: string; hidden?: boolean }) {
   const [shown, setShown] = useState<number | null>(null)
   const n = themes.length
   const points = themes.map(([, t], i) => at(i, n, Math.max(0.04, percent(t) / 100)))
   const focus = shown != null ? themes[shown] : null
   return (
-    <section className="home-card profile-stat-card dash-web" aria-labelledby="dash-web-head">
+    <section className="home-card profile-stat-card dash-web" aria-labelledby="dash-web-head" inert={hidden}>
       <h2 id="dash-web-head">Your themes</h2>
       <figure className="dash-web-plot" onPointerLeave={() => setShown(null)}>
         <svg viewBox={`0 0 ${SIZE} ${SIZE}`} role="img" aria-label={`Share solved: ${themes.map(([k, t]) => `${themeName(k)} ${percent(t)}%`).join(', ')}`}>
@@ -240,10 +240,11 @@ export function PuzzleDashboard({ progress }: { progress: PuzzleProgress }) {
   return (
     <section className="puzzle-dash" aria-label="Your puzzles">
       <DashTiles progress={progress} />
-      {/* The rating card opens across the row, over the web, with a stretch of time to choose. */}
+      {/* The rating card opens across the row, its column growing as the web's shrinks away, with a stretch of time to
+          choose. The web stays, out of reach, so it can come back the same way. */}
       <div className={`profile-stat-pair dash-top ${wide ? 'wide' : ''}`}>
         <PuzzleCard progress={progress} open={wide} onOpen={setWide} />
-        {!wide && web.length >= 3 && <ThemeWeb themes={web} say={say} />}
+        {web.length >= 3 && <ThemeWeb themes={web} say={say} hidden={wide} />}
       </div>
       {played.length > 0 && (
         <div className="profile-stat-pair">

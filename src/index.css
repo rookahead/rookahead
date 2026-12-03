@@ -23729,12 +23729,55 @@ a.blog-card:not(.latest) .blog-card-desc {
   background: var(--card-hover);
 }
 
-.dash-top.wide {
-  grid-template-columns: minmax(0, 1fr);
+.dash-top {
+  /* Written out (not repeat()), so it can slide to the open list. */
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  transition:
+    grid-template-columns 0.34s cubic-bezier(0.2, 0.8, 0.2, 1),
+    column-gap 0.34s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-.puzzle-dash .rating-card.open .rating-graph-plot {
-  min-height: 260px;
+.dash-top .dash-web {
+  min-width: 0;
+  overflow: hidden;
+  transition:
+    opacity 0.2s ease,
+    padding 0.34s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Open: the rating's column grows to the row's width as the web's closes, the web fading as it goes. */
+.dash-top.wide {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0fr);
+  column-gap: 0;
+}
+
+.dash-top.wide .dash-web {
+  padding-inline: 0;
+  opacity: 0;
+}
+
+/* Its stretch of time and Close come in as it opens. */
+.rating-card.open .rating-card-tools {
+  animation: fade-in 0.25s ease-out;
+}
+
+/* One column on a phone: the web just goes. */
+@media (max-width: 1000px) {
+  .dash-top,
+  .dash-top.wide {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dash-top.wide .dash-web {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dash-top,
+  .dash-top .dash-web {
+    transition: none;
+  }
 }
 
 /* Open: the stretch of time and Close, at the right under the rating. */
