@@ -461,7 +461,7 @@ export function OnlineGameView({ started, fresh, settings, phone, active, menu, 
     )
   const note = theirs?.marked ? <span className="player-note bad">Marked by Lichess</span> : theirAge != null && theirAge < NEW_ACCOUNT_DAYS ? <span className="player-note warn">New account</span> : null
   const cardFor = (c: Side) =>
-    card === c && game && <PlayerCard facts={factsBy[c] ?? null} name={game[c].name} ageDays={daysOld(factsBy[c])} yours={c === you} onClose={() => setCard(null)} />
+    card === c && game && <PlayerCard facts={factsBy[c] ?? null} name={game[c].name} ageDays={daysOld(factsBy[c])} yours={c === you} report={reportUrl(game[c].name, started.id)} onClose={() => setCard(null)} />
 
   const { account, username } = useAccount()
   const material = materialState(shown.fen)
@@ -694,7 +694,7 @@ export function OnlineGameView({ started, fresh, settings, phone, active, menu, 
               <MoveList tree={tree} currentId={shown.id} onSelect={(id) => showPly(line.findIndex((n) => n.id === id))} report={null} times={times} emptyText="Your moves and your opponent’s appear here." />
             </>
           ) : sub === 'chat' ? (
-            <ChatPanel lines={chat} game={game} you={you} over={over ? endText(state!, you) : null} rated={afterRating} onSend={(text) => sendChat(started.id, text)} />
+            <ChatPanel lines={chat} game={game} you={you} over={over ? endText(state!, you) : null} rated={afterRating} onSend={(text) => sendChat(started.id, text)} id={started.id} reportBelow />
           ) : (
             <GameFacts game={game} you={you} />
           )}
@@ -940,11 +940,20 @@ export function OnlineGameView({ started, fresh, settings, phone, active, menu, 
             <Sheet
               bottom
               title={phoneSheet === 'chat' ? 'Chat' : 'Game info'}
+              action={
+                phoneSheet === 'chat' &&
+                game && (
+                  <a className="btn ghost small sheet-report" href={reportUrl(game[other(you)].name, started.id)} target="_blank" rel="noreferrer">
+                    <SolidIcon name="report" />
+                    Report
+                  </a>
+                )
+              }
               sub={game ? `${nameOf(game.white)} vs ${nameOf(game.black)}` : undefined}
               onClose={() => setPhoneSheet(null)}
             >
               {phoneSheet === 'chat' ? (
-                <ChatPanel lines={chat} game={game} you={you} over={over ? endText(state!, you) : null} rated={afterRating} onSend={(text) => sendChat(started.id, text)} />
+                <ChatPanel lines={chat} game={game} you={you} over={over ? endText(state!, you) : null} rated={afterRating} onSend={(text) => sendChat(started.id, text)} id={started.id} />
               ) : (
                 <InfoPanel game={game} state={state} you={you} rated={afterRating} id={started.id} onReview={result ? () => void review() : undefined} reviewing={reviewing} />
               )}
@@ -1023,7 +1032,7 @@ const countryOf = (code: string) => {
  * A player at a glance, from their Lichess account: how old it is, how much they've played, any mark. Your
  * opponent's warns about a young account; yours adds the way to your profile here.
  */
-function PlayerCard({ facts, name, ageDays, yours, onClose }: { facts: PlayerFacts | null; name: string; ageDays: number | null; yours: boolean; onClose: () => void }) {
+function PlayerCard({ facts, name, ageDays, yours, report, onClose }: { facts: PlayerFacts | null; name: string; ageDays: number | null; yours: boolean; report: string; onClose: () => void }) {
   useEffect(() => {
     const close = (e: Event) => {
       if (e instanceof KeyboardEvent) {
@@ -1084,10 +1093,22 @@ function PlayerCard({ facts, name, ageDays, yours, onClose }: { facts: PlayerFac
         <a className="btn ghost small" href={facts?.url ?? `https://lichess.org/@/${name}`} target="_blank" rel="noreferrer">
           Profile on Lichess
         </a>
+        {!yours && (
+          <a className="btn ghost small" href={report} target="_blank" rel="noreferrer">
+            Report
+          </a>
+        )}
       </div>
     </div>
   )
 }
+
+/**
+ * Lichess's report form for a player, on lichess.org (apps can't send reports): the player filled in and, as the
+ * form does for a forum post, the reason (verbal abuse) and the game's link in the text.
+ */
+const reportUrl = (name: string, id: string) =>
+  `https://lichess.org/report?username=${encodeURIComponent(name)}&reason=verbalabuse&postUrl=${encodeURIComponent(`https://lichess.org/${id}`)}`
 
 const speedName = (g: Game) => SPEED_LABEL[speedOf(g.initial, g.increment)]
 const timeOf = (g: Game) => `${g.initial / 60000}+${g.increment / 1000}`
@@ -1101,7 +1122,7 @@ const SAY_AFTER = ['Good game', 'Well played', 'Thanks', 'Rematch?']
  * The players' chat, inside the panel (it never covers the board or the game): the game's start and end as
  * notes, Lichess's own messages, and what you and your opponent say.
  */
-function ChatPanel({ lines, game, you, over, rated, onSend }: { lines: ChatLine[]; game: Game | null; you: Side; over: string | null; rated: { rating: number; diff: number } | null; onSend: (text: string) => Promise<boolean> }) {
+function ChatPanel({ lines, game, you, over, rated, onSend, id, reportBelow }: { lines: ChatLine[]; game: Game | null; you: Side; over: string | null; rated: { rating: number; diff: number } | null; onSend: (text: string) => Promise<boolean>; id: string; reportBelow?: boolean }) {
   const [draft, setDraft] = useState('')
   const [failed, setFailed] = useState(false)
   const list = useRef<HTMLDivElement>(null)
@@ -1121,6 +1142,10 @@ function ChatPanel({ lines, game, you, over, rated, onSend }: { lines: ChatLine[
     }
   }
   const mine = game?.[you].name.toLowerCase()
+  // Desktop: once your opponent has written something, a way to report it to Lichess, under what they said. (A
+  // phone's chat has Report at its head.)
+  const them = game?.[other(you)].name
+  const theySaid = Boolean(them) && lines.some((l) => l.user.toLowerCase() === them!.toLowerCase())
   return (
     <div className="online-chat">
       <div className="online-chat-lines" ref={list} aria-live="polite">
@@ -1145,6 +1170,12 @@ function ChatPanel({ lines, game, you, over, rated, onSend }: { lines: ChatLine[
               <strong>{l.user}</strong> {l.text}
             </p>
           ),
+        )}
+        {reportBelow && theySaid && (
+          <a className="online-chat-report" href={reportUrl(them!, id)} target="_blank" rel="noreferrer">
+            <SolidIcon name="report" />
+            Report {them} on Lichess
+          </a>
         )}
         {over && (
           <p className="online-chat-note">

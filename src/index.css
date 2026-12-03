@@ -11878,6 +11878,36 @@ button.user-avatar.guest:hover {
   padding: 18px 16px 20px;
 }
 
+/* With a button at its right (a game chat's Report): the title and the line under it beside it. */
+.sheet-head.with-action {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 12px;
+  align-items: center;
+}
+
+.sheet-head.with-action > :not(.sheet-action) {
+  grid-column: 1;
+}
+
+.sheet-action {
+  grid-column: 2;
+  grid-row: 1 / 3;
+}
+
+.sheet-report {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  text-decoration: none;
+}
+
+.sheet-report .solid-icon {
+  width: 15px;
+  height: 15px;
+  fill: currentColor;
+}
+
 .sheet-head h2 {
   margin: 0;
   font-size: 18px;
@@ -12487,6 +12517,27 @@ button.user-avatar.guest:hover {
 .online-chat-note.lichess {
   color: var(--muted);
   font-style: italic;
+}
+
+/* Report: a quiet link under what your opponent said. */
+.online-chat-report {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  color: var(--muted);
+  font: 600 13.5px/1.3 var(--font-ui);
+  text-decoration: none;
+}
+
+.online-chat-report:hover {
+  color: var(--danger);
+}
+
+.online-chat-report .solid-icon {
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
 }
 
 .online-chat-quick {

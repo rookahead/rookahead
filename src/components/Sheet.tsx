@@ -9,10 +9,12 @@ interface Props {
   children: ReactNode
   /** Rises from the screen's foot, most of its height, for something to read or type in (a game's chat). */
   bottom?: boolean
+  /** A button at the head's right, beside the title (Report, on a game's chat). */
+  action?: ReactNode
 }
 
 /** A short list of choices in a small dialog over the page, which goes when you pick or click outside. */
-export function Sheet({ title, sub, onClose, children, bottom }: Props) {
+export function Sheet({ title, sub, onClose, children, bottom, action }: Props) {
   const dialog = useRef<HTMLDialogElement>(null)
 
   useEffect(() => {
@@ -33,9 +35,10 @@ export function Sheet({ title, sub, onClose, children, bottom }: Props) {
       }}
     >
       <div className="sheet-inner">
-        <header className="sheet-head">
+        <header className={`sheet-head ${action ? 'with-action' : ''}`}>
           <h2>{title}</h2>
           {sub && <p className="muted">{sub}</p>}
+          {action && <span className="sheet-action">{action}</span>}
         </header>
         {children}
       </div>
