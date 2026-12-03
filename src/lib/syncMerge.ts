@@ -1,7 +1,7 @@
 // Merging a store's copy on this device with the copy in the account, for when both have changed
 // (or a guest signs in). Each merge is pure; `null` means that side has nothing yet.
 import { GAMES_LIMIT, type PlayedGame } from './games'
-import { parseProgress, SEEN_LIMIT, type PuzzleProgress } from './puzzleStore'
+import { HISTORY_LIMIT, parseProgress, SEEN_LIMIT, type PuzzleProgress } from './puzzleStore'
 import { REVIEWS_LIMIT, type CachedReview } from './reviewCache'
 import type { Settings } from './settings'
 
@@ -82,7 +82,15 @@ export function mergePuzzles(local: PuzzleProgress, remote: PuzzleProgress): Puz
     // The last ten go with the rating line.
     recent: lead.recent,
     themes: mergeThemes(local.themes, remote.themes),
+    history: mergeHistory(local.history, remote.history),
   }
+}
+
+/** Both sides' finished puzzles, each once, in the order they were finished (the ones with no time first). */
+function mergeHistory(local: PuzzleProgress['history'], remote: PuzzleProgress['history']): PuzzleProgress['history'] {
+  if (!local || !remote) return local ?? remote
+  const byKey = new Map([...remote, ...local].map((e) => [`${e.at ?? ''}|${e.line}`, e]))
+  return [...byKey.values()].sort((a, b) => (a.at ?? 0) - (b.at ?? 0)).slice(-HISTORY_LIMIT)
 }
 
 /** Each theme's tally only grows: the side that has played it more. */

@@ -58,6 +58,14 @@ describe('mergeReviews', () => {
 })
 
 describe('mergePuzzles', () => {
+  it('keeps both devices\' finished puzzles once each, in order', () => {
+    const a = { line: 'a', won: true, at: 1, kind: 'rated' as const }
+    const b = { line: 'b', won: false, at: 2, kind: 'daily' as const }
+    const c = { line: 'c', won: true, at: 3, kind: 'rated' as const }
+    expect(mergePuzzles(progress({ history: [a, c] }), progress({ history: [a, b] })).history).toEqual([a, b, c])
+    expect(mergePuzzles(progress({}), progress({ history: [b] })).history).toEqual([b])
+  })
+
   it('takes the rating from the side with more puzzles played', () => {
     const local = progress({ rating: 1400, played: 10, solved: 5, streak: 1, prefs: { autoNext: true, difficulty: 'easier', rated: true, coachHint: true, animations: true } })
     const remote = progress({ rating: 1700, played: 30, solved: 20, streak: 4 })

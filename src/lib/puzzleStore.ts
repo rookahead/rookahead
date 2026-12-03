@@ -52,6 +52,39 @@ export interface PuzzleProgress {
   recent: RatedResult[]
   /** Rated puzzles (Rated and theme puzzles alike) by theme: how many of each you played and solved (Your themes). */
   themes?: Record<string, ThemeTally>
+  /** The puzzles you finished, oldest first, up to HISTORY_LIMIT: Puzzle history and the Dashboard. */
+  history?: HistoryEntry[]
+}
+
+/**
+ * A finished puzzle: the puzzle itself (its line), solved or not, when (ms; missing on the last results from before the
+ * history was kept), rated (Rated and themes) or the daily puzzle, and a rated one's rating after it.
+ */
+export interface HistoryEntry {
+  line: string
+  won: boolean
+  at?: number
+  kind: 'rated' | 'daily'
+  rating?: number
+}
+
+/** How many finished puzzles the history keeps. */
+export const HISTORY_LIMIT = 300
+
+const logHistory = (history: HistoryEntry[] | undefined, entry: HistoryEntry) => [...(history ?? []), entry].slice(-HISTORY_LIMIT)
+
+/** The history from stored JSON; from before it was kept, the last rated results that have their puzzle. */
+function parseHistory(v: unknown, recent: RatedResult[]): HistoryEntry[] | undefined {
+  if (Array.isArray(v)) {
+    const out = (v as Partial<HistoryEntry>[]).flatMap((e) =>
+      e && typeof e.line === 'string' && typeof e.won === 'boolean'
+        ? [{ line: e.line, won: e.won, kind: e.kind === 'daily' ? ('daily' as const) : ('rated' as const), ...(typeof e.at === 'number' ? { at: e.at } : {}), ...(typeof e.rating === 'number' ? { rating: e.rating } : {}) }]
+        : [],
+    )
+    return out.slice(-HISTORY_LIMIT)
+  }
+  const old = recent.flatMap((r) => (r.line ? [{ line: r.line, won: r.won, kind: 'rated' as const }] : []))
+  return old.length ? old : undefined
 }
 
 export interface ThemeTally {
@@ -185,6 +218,7 @@ export function parseProgress(parsed: unknown): PuzzleProgress {
     xp: count(raw.xp, xpFromHistory(count(raw.solved), count(raw.played))),
     recent,
     themes: parseThemes(raw.themes, recent),
+    history: parseHistory(raw.history, recent),
   }
 }
 
@@ -259,7 +293,7 @@ export function dailyMiss(progress: PuzzleProgress, day: number): PuzzleProgress
  * `day`'s daily puzzle is over, on `today` (both UTC day numbers): solved, or the solution seen. It counts once; on its
  * own day it's also Home's goal for today.
  */
-export function dailyDone(progress: PuzzleProgress, day: number, result: 'solved' | 'seen', today: number): PuzzleProgress {
+export function dailyDone(progress: PuzzleProgress, day: number, result: 'solved' | 'seen', today: number, line?: string, at = Date.now()): PuzzleProgress {
   const e = progress.dailyLog?.[day] ?? { misses: 0 }
   if (e.result) return progress
   const onDay = day === today
@@ -267,6 +301,8 @@ export function dailyDone(progress: PuzzleProgress, day: number, result: 'solved
     ...progress,
     dailyLog: { ...progress.dailyLog, [day]: { ...e, result, onDay } },
     daily: onDay ? { day, result: result === 'solved' ? 'solved' : 'failed' } : progress.daily,
+    // In the history as Daily's own card has it: solved, even after a slip; the solution seen, missed.
+    history: line ? logHistory(progress.history, { line, won: result === 'solved', at, kind: 'daily' }) : progress.history,
   }
 }
 
@@ -285,7 +321,7 @@ export function recordSprint(progress: PuzzleProgress, mode: SprintMode, score: 
 }
 
 /** The current rated puzzle's result: counts once (the first wrong move, or the solve). */
-export function recordRated(progress: PuzzleProgress, won: boolean, day = localDayNumber(new Date())): PuzzleProgress {
+export function recordRated(progress: PuzzleProgress, won: boolean, day = localDayNumber(new Date()), at = Date.now()): PuzzleProgress {
   const current = progress.current
   const puzzle = current && parsePuzzleLine(current.line)
   if (!current || !puzzle || current.result) return progress
@@ -306,6 +342,7 @@ export function recordRated(progress: PuzzleProgress, won: boolean, day = localD
     current: { ...current, result: won ? ('solved' as const) : ('failed' as const), delta, xp },
     recent: [...progress.recent, { id: puzzle.id, won, delta, line: current.line }].slice(-RECENT_RESULTS),
     themes: tallyThemes(progress.themes, puzzle.themes, won),
+    history: logHistory(progress.history, { line: current.line, won, at, kind: 'rated', rating }),
   }
   return won ? recordDay(next, day) : next
 }
