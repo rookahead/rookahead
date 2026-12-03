@@ -106,8 +106,15 @@ export function RatedScore({ progress, delta, gain, held = false }: { progress: 
  */
 export function RecentResults({ recent, playing, open, onOpen, onBack }: { recent: PuzzleProgress['recent']; playing: boolean; open?: string | null; onOpen?: (line: string) => void; onBack?: () => void }) {
   const shown = recent.slice(-(playing ? RECENT_RESULTS - 1 : RECENT_RESULTS))
+  // In one row on a phone it scrolls sideways: kept at the newest end as results come.
+  const list = useRef<HTMLOListElement>(null)
+  const last = shown.at(-1)?.id
+  useLayoutEffect(() => {
+    const el = list.current
+    if (el) el.scrollLeft = el.scrollWidth
+  }, [last, playing])
   return (
-    <ol className="rp-recent" aria-label="Your last twenty">
+    <ol ref={list} className="rp-recent" aria-label="Your last twenty">
       {shown.map((r, i) => {
         const what = r.delta != null ? signed(r.delta) : <Mark d={r.won ? TICK : CROSS} />
         const title = `${r.won ? 'Solved' : 'Missed'}${r.delta != null ? ` · ${signed(r.delta)}` : ''}`

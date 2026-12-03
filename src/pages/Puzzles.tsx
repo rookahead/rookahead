@@ -37,7 +37,6 @@ import { DailyScore } from './puzzles/Daily'
 import { RatedScore, RecentResults } from './puzzles/Rated'
 import { PuzzleStart } from './puzzles/Start'
 import { ThemesView } from './puzzles/Themes'
-import { DashboardView } from './puzzles/Dashboard'
 import { HistoryView } from './puzzles/History'
 import { MistakesView } from './puzzles/Mistakes'
 import { analysePuzzle, AnimationsSwitch, LEFT_KEY, type LeftPuzzle, CassieFace, clockFace, EmptyBoard, CoachHintSwitch, FocusClose, GearFan, lastMoveOf, PuzzleCoach, PuzzleLayout, SettingsMenu, sideName, usePresence, usePuzzleFocus, usePuzzleSolve, useStepKeys, type Tone, type Update, type ViewProps } from './puzzles/shared'
@@ -92,7 +91,7 @@ export function PuzzlesPage({ leaving = false, settings, updateSettings, onOpenA
       {/* Desktop has the page's name at the top of the panel, so the board gets the height. */}
       {/* Phones: a mode's bar has Back; the start page has no bar. */}
       {/* A mode on a phone has the game pages' top (Back, the logo, its settings); the list of themes, a page bar. */}
-      {!hub && phone && !(tab === 'themes' && !known) && tab !== 'dashboard' && tab !== 'history' ? (
+      {!hub && phone && !(tab === 'themes' && !known) && tab !== 'history' ? (
         <CoachTop back={known ? { to: '/puzzles/themes', name: 'Puzzle themes' } : { to: '/puzzles', name: 'Puzzles' }}>
           <span ref={setHeaderSlot} className="page-header-slot" />
         </CoachTop>
@@ -111,7 +110,6 @@ export function PuzzlesPage({ leaving = false, settings, updateSettings, onOpenA
           {tab === 'sprint' && <SprintView {...props} />}
           {tab === 'daily' && <DailyView {...props} />}
           {tab === 'mistakes' && <MistakesView {...props} />}
-          {tab === 'dashboard' && <DashboardView progress={progress} />}
           {tab === 'history' && <HistoryView progress={progress} settings={settings} />}
           {tab === 'themes' && (known ? <RatedView key={known} {...props} theme={known} /> : <ThemesView progress={progress} />)}
         </>
@@ -120,7 +118,7 @@ export function PuzzlesPage({ leaving = false, settings, updateSettings, onOpenA
   )
 }
 
-const MODE_NAMES: Record<PuzzleTab, string> = { rated: 'Rated puzzles', sprint: 'Puzzle Sprint', daily: 'Daily puzzle', mistakes: 'Fix your mistakes', themes: 'Puzzle themes', dashboard: 'Puzzle dashboard', history: 'Puzzle history' }
+const MODE_NAMES: Record<PuzzleTab, string> = { rated: 'Rated puzzles', sprint: 'Puzzle Sprint', daily: 'Daily puzzle', mistakes: 'Fix your mistakes', themes: 'Puzzle themes', history: 'Puzzle history' }
 
 /** The top of the panel: the mode's name with Back to the start page; a theme's name with Back to the themes. */
 function PanelHead({ tab, theme }: { tab: PuzzleTab; theme: string | null }) {

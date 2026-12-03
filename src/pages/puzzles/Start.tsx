@@ -11,11 +11,12 @@ import { TAB_ICONS } from '../../components/Tabs'
 import { useMediaQuery } from '../../hooks/useMediaQuery'
 import { useMistakes } from '../../hooks/useMistakes'
 import { formatDay } from '../../lib/home'
-import { DASHBOARD_SOLID, HISTORY_SOLID } from '../../lib/nav'
+import { HISTORY_SOLID } from '../../lib/nav'
 import { chapterAt, markSeen, seenChapter } from '../../lib/puzzlePath'
 import type { PuzzleProgress } from '../../lib/puzzleStore'
 import type { Settings } from '../../lib/settings'
 import { BoardPath } from './BoardPath'
+import { PuzzleDashboard } from './Dashboard'
 import { PuzzleLayout } from './shared'
 
 const num = (n: number) => n.toLocaleString('en-US')
@@ -62,7 +63,7 @@ function RatedLine({ progress }: { progress: PuzzleProgress }) {
  * Phones have it all in one column: the coach's line with its face at the right, your chapters on a wide banner, then
  * the tiles.
  */
-/** The pages under the modes: themes, the dashboard and the history, each a row with its solid icon. */
+/** The pages beside the modes: the themes and your history, side by side, each with its solid icon. */
 const ENTRIES = [
   {
     to: '/puzzles/themes',
@@ -70,7 +71,6 @@ const ENTRIES = [
     line: 'Forks, pins, mates and more',
     icon: 'M120,56v48a16,16,0,0,1-16,16H56a16,16,0,0,1-16-16V56A16,16,0,0,1,56,40h48A16,16,0,0,1,120,56Zm80-16H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,200,40Zm-96,96H56a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,104,136Zm96,0H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,200,136Z',
   },
-  { to: '/puzzles/dashboard', name: 'Puzzle dashboard', line: 'What you solve best, and worst', icon: DASHBOARD_SOLID },
   { to: '/puzzles/history', name: 'Puzzle history', line: 'Every puzzle you’ve done', icon: HISTORY_SOLID },
 ]
 
@@ -101,6 +101,8 @@ export function PuzzleStart({ progress, settings }: { progress: PuzzleProgress; 
     <PuzzleLayout
       hub
       head={null}
+      // Under it all, the dashboard: how your puzzles are going.
+      after={<PuzzleDashboard progress={progress} />}
       above={
         // The coach's word for today, as Home greets you: its face, then the line typed out beside it.
         <header className="home-top start-coach">
@@ -158,22 +160,24 @@ export function PuzzleStart({ progress, settings }: { progress: PuzzleProgress; 
             </span>
           </Link>
         </nav>
-        {/* Every kind of puzzle, to practise one; your numbers; the puzzles you've done. */}
-        {ENTRIES.map((e) => (
-          <Link key={e.to} to={e.to} className="home-card themes-entry">
-            {/* In the text's colour, as the sidebar's menus have it. */}
-            <svg className="themes-entry-icon" viewBox="0 0 256 256" aria-hidden>
-              <path d={e.icon} />
-            </svg>
-            <span>
-              <strong>{e.name}</strong>
-              <small>{e.line}</small>
-            </span>
-            <svg className="themes-entry-go" viewBox="0 0 24 24" aria-hidden>
-              <path d="m9 6 6 6-6 6" />
-            </svg>
-          </Link>
-        ))}
+        {/* Every kind of puzzle, to practise one, and the puzzles you've done, side by side. */}
+        <div className="start-entries">
+          {ENTRIES.map((e) => (
+            <Link key={e.to} to={e.to} className="home-card themes-entry">
+              {/* In the text's colour, as the sidebar's menus have it. */}
+              <svg className="themes-entry-icon" viewBox="0 0 256 256" aria-hidden>
+                <path d={e.icon} />
+              </svg>
+              <span>
+                <strong>{e.name}</strong>
+                <small>{e.line}</small>
+              </span>
+              <svg className="themes-entry-go" viewBox="0 0 24 24" aria-hidden>
+                <path d="m9 6 6 6-6 6" />
+              </svg>
+            </Link>
+          ))}
+        </div>
       </div>
       {!phone && <ScrollHandle target={column} />}
     </PuzzleLayout>

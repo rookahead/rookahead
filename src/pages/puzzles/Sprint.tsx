@@ -705,7 +705,10 @@ function SprintPills({ history, playing = false, open = null, onOpen }: { histor
   useEffect(() => {
     const el = list.current
     const pill = el?.children[open ?? el.children.length - 1] as HTMLElement | undefined
-    if (el && pill) el.scrollTop = pill.offsetTop - (el.clientHeight - pill.offsetHeight) / 2
+    if (!el || !pill) return
+    el.scrollTop = pill.offsetTop - (el.clientHeight - pill.offsetHeight) / 2
+    // On a phone it's one row, scrolled sideways.
+    el.scrollLeft = pill.offsetLeft - el.offsetLeft - (el.clientWidth - pill.offsetWidth) / 2
   }, [history.length, open])
   if (!history.length && !playing) return null
   return (

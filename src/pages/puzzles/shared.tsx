@@ -154,8 +154,8 @@ export const PUZZLES_ICON = 'M10 3h4v3a2 2 0 1 0 4 0V3h3v7h-3a2 2 0 1 0 0 4h3v7h
  * opens with `head`, the page's name (the page has no bar of its own there, so the board gets the height); a `bare`
  * panel has no card, and its children place `head` themselves.
  */
-export function PuzzleLayout(props: { board: ReactNode; head: ReactNode; above?: ReactNode; below?: ReactNode; hub?: boolean; bare?: boolean; className?: string; children: ReactNode }) {
-  const { board, head, above, below, hub, bare, className = '', children } = props
+export function PuzzleLayout(props: { board: ReactNode; head: ReactNode; above?: ReactNode; below?: ReactNode; after?: ReactNode; hub?: boolean; bare?: boolean; className?: string; children: ReactNode }) {
+  const { board, head, above, below, after, hub, bare, className = '', children } = props
   return (
     // The start page (`hub`) has no panel: its cards sit straight on the page, like Play's front.
     <main className={`play-layout puzzle-layout ${hub ? 'puzzle-front' : ''} ${className}`}>
@@ -175,6 +175,8 @@ export function PuzzleLayout(props: { board: ReactNode; head: ReactNode; above?:
           </div>
         )}
       </aside>
+      {/* `after`: across the page under the board and the panel (the start page's dashboard). */}
+      {after}
     </main>
   )
 }

@@ -15950,8 +15950,7 @@ button.user-avatar.guest:hover {
 }
 
 /* The puzzle pages on a phone, as the other game pages: their top (CoachTop) with the settings as a round button, and
-   the foot's buttons as big as Cassie's, the arrows in her pill. Your last results and this visit's mistakes are left
-   to the desktop's room under the board (History has them); a finished sprint keeps its run's pills to step through. */
+   the foot's buttons as big as Cassie's, the arrows in her pill. */
 @media (max-width: 1000px) {
   .puzzles-page .cassie-top .page-header-slot {
     position: relative;
@@ -15975,8 +15974,47 @@ button.user-avatar.guest:hover {
     height: 22.1px;
   }
 
-  .puzzles-page .rp-under-board .rp-recent:not(.sp-pills) {
+  /* The page fills the screen down to the pinned foot (its room, and 8px), so what's under the board can reach it. */
+  .puzzles-page .play-layout:has(.rp-bar-foot) {
+    box-sizing: border-box;
+    min-height: calc(100dvh - var(--safe-top, 0px) - clamp(56px, 14.2vw, 68px));
+    padding-bottom: calc(clamp(46px, 12.5vw, 58px) + 26px + var(--safe-bottom));
+    grid-template-rows: auto 1fr;
+    align-content: stretch;
+  }
+
+  .puzzles-page .play-layout:has(.rp-bar-foot) .play-panel {
+    align-self: stretch;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .puzzles-page .rp-under-board {
+    flex: 1;
+  }
+
+  /* Your last results (and this visit's mistakes, a sprint's run) in one row at the foot of the room under the board,
+     just over the buttons: it scrolls sideways, kept at the newest end (Rated.tsx). */
+  .puzzles-page .rp-under-board .rp-recent {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 5px;
+    margin: auto -16px 0;
+    padding: 2px 16px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+
+  .puzzles-page .rp-under-board .rp-recent::-webkit-scrollbar {
     display: none;
+  }
+
+  .puzzles-page .rp-under-board .rp-recent li {
+    flex: none;
+    min-width: 42px;
+    height: 26px;
   }
 
   .rp-bar-foot {
@@ -23785,12 +23823,150 @@ a.blog-card:not(.latest) .blog-card-desc {
 }
 
 /* ═══════════════ Puzzle dashboard and history (puzzles/Dashboard.tsx, History.tsx) ═══════════════
-   The themes page's frame (the coach's line, then cards). The dashboard: the profile's puzzle cards, with the themes
-   you solve least and most as two tables, each theme opening its puzzles. The history: the Legendary page's small
-   boards, solved in the board's blue and missed in red, two to a row on a phone. */
-.dash-cards {
+   The dashboard is the Puzzles front's lower half, across the board and the column: the profile's rating card beside
+   your themes as a web, the themes you solve least and most as two tables (each theme opening its puzzles), then the
+   profile's numbers. The history: the themes page's frame with the Legendary page's small boards, solved in the board's
+   blue and missed in red, two to a row on a phone. */
+.start-entries {
+  flex-shrink: 0;
   display: grid;
-  gap: 16px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.start-entries .themes-entry {
+  padding: 0 14px 0 16px;
+  gap: 12px;
+}
+
+.start-entries .themes-entry small {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.start-entries .themes-entry-go {
+  display: none;
+}
+
+.puzzle-dash {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 20px;
+}
+
+/* Level with the board, not the room kept beside it for an eval bar. */
+@media (min-width: 1001px) {
+  :root:not([data-focus]) .puzzle-dash {
+    margin-left: calc(var(--evalbar-w) + 12px);
+  }
+
+  /* The column is as tall as a game's board with its two player bars; the board here has only the coach's over it, so
+     the dashboard comes up by the other bar, the gap's way under the board. */
+  .puzzle-dash {
+    margin-top: calc(-1 * (var(--player-h) + 10px));
+  }
+}
+
+.dash-top {
+  align-items: stretch;
+}
+
+.dash-web {
+  display: flex;
+  flex-direction: column;
+}
+
+.dash-web-plot {
+  position: relative;
+  flex: 1;
+  display: grid;
+  place-items: center;
+  margin: 0;
+}
+
+.dash-web-plot svg {
+  width: 100%;
+  max-width: 440px;
+}
+
+.dash-web-ring {
+  fill: none;
+  stroke: var(--border);
+  stroke-width: 1;
+}
+
+.dash-web-axis {
+  stroke: var(--border);
+  stroke-width: 1;
+}
+
+.dash-web-shape {
+  fill: color-mix(in srgb, var(--brand) 18%, transparent);
+  stroke: var(--brand);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+/* A ring of the card's colour round each dot, so it stands off the line. */
+.dash-web-dot {
+  fill: var(--brand);
+  stroke: var(--card);
+  stroke-width: 2;
+  transition: r 0.15s ease;
+}
+
+.dash-web-label {
+  fill: var(--muted);
+  font: 600 14px var(--font-ui);
+}
+
+.dash-web-label.on {
+  fill: var(--text);
+}
+
+.dash-web-hit {
+  fill: transparent;
+  cursor: default;
+}
+
+.dash-web-tip {
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  translate: -50% 0;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: var(--surface-4);
+  color: var(--text-2);
+  font-size: 12px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.dash-web-tip b {
+  color: var(--text);
+}
+
+.dash-web-say {
+  margin: 4px 0 0;
+  color: var(--text-2);
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+
+@media (max-width: 1000px) {
+  .puzzle-dash {
+    gap: 14px;
+    margin-top: 8px;
+  }
+}
+
+/* Two to a row on a phone leaves no room for their lines: the names say it. */
+@media (max-width: 600px) {
+  .start-entries .themes-entry small {
+    display: none;
+  }
 }
 
 .dash-themes td a {
