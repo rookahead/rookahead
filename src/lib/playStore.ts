@@ -1,6 +1,6 @@
 // The game in progress against the computer (so a refresh continues it) and the last setup.
 import { isClockSetting, type ClockSetting, type ClockState } from './clock'
-import type { CoachStop } from './coachPlay'
+import type { CoachMode } from './coachPlay'
 import type { Color } from './evaluation'
 import type { Outcome } from './playGame'
 
@@ -29,12 +29,34 @@ export interface LiveGame {
   saved: boolean
   /** Played out from a position (a puzzle, a mistake, the analysis board): not saved or counted; Back returns to `from`. */
   practice?: { from: string }
-  /**
-   * A game with the coach: what she stops you for, and how many moves have been checked and played on from. Then what
-   * she stopped you for and the special moves you found, each as its ply and move, so checking one again (after a
-   * reload, or once it's taken back and replayed) doesn't count it twice.
-   */
-  coach?: { stop: CoachStop; passed: number; stopped: string[]; found: string[] }
+  /** A game with the coach (see CoachGame). */
+  coach?: CoachGame
+}
+
+/** A message in the chat with the coach: yours (a move, or a button you pressed) or hers (a bold start, then words). */
+export interface ChatLine {
+  who: 'you' | 'her'
+  text: string
+  title?: string
+  /** Yours: a move. */
+  move?: boolean
+}
+
+/**
+ * A game with the coach: the mode (`stop` in games from before the modes), and how many moves have been checked and
+ * played on from. Then what she stopped you for and the special moves you found, each as its ply and move, so checking
+ * one again (after a reload, or once it's taken back and replayed) doesn't count it twice. The chat so far, and her
+ * word on your last move, said with her reply once she's made it.
+ */
+export interface CoachGame {
+  mode?: CoachMode
+  stop?: string
+  passed: number
+  stopped: string[]
+  found: string[]
+  chat?: ChatLine[]
+  /** `alone`: it's about her reply already, so the reply needs no words of its own. */
+  react?: { title?: string; text: string; alone?: boolean } | null
 }
 
 export const DEFAULT_SETUP: PlaySetup = { level: 3, color: 'random', clock: 'none' }

@@ -14,6 +14,8 @@ interface Props {
   preview?: boolean
   /** Playing the computer: adds the Premoves and queen switches, which only apply there. */
   play?: boolean
+  /** A game with the coach: adds the eval bar's switch. */
+  coach?: boolean
 }
 
 /** After 1.e4 e5 2.Nf3 Nc6: the top three ranks hold a full back rank and the last move (b8–c6). */
@@ -26,7 +28,7 @@ const PIECE_SETS: [PieceSet, string][] = [
   ['classic', 'Cburnett'],
 ]
 
-export function BoardOptions({ settings, onChange, preview, play }: Props) {
+export function BoardOptions({ settings, onChange, preview, play, coach }: Props) {
   // Your board's squares, under the last-move swatches.
   const squares = boardColors(settings.boardTheme, settings.palette)
   return (
@@ -139,6 +141,7 @@ export function BoardOptions({ settings, onChange, preview, play }: Props) {
           onChange={(autoQueen) => onChange({ autoQueen })}
         />
       )}
+      {coach && <SwitchRow label="Eval bar" checked={settings.coachEvalBar} onChange={(coachEvalBar) => onChange({ coachEvalBar })} />}
       <SwitchRow label="Move effects" hint="The board shakes when you step onto a Legendary move." checked={settings.moveEffects} onChange={(moveEffects) => onChange({ moveEffects })} />
 
       <OptionRow label="Piece animation">

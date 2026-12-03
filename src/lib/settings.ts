@@ -99,6 +99,8 @@ export interface Settings {
   premoves: boolean
   /** Playing the computer: promotions go straight to a queen (hold Alt to choose). */
   autoQueen: boolean
+  /** A game with the coach: the eval bar beside the board (never in Hardcore). */
+  coachEvalBar: boolean
   animation: Animation
   /** How far the settings have come with the theme changes (see load); missing on settings from before them. */
   themes?: number
@@ -134,6 +136,7 @@ export const DEFAULT_SETTINGS: Settings = {
   showLegalMoves: true,
   premoves: true,
   autoQueen: false,
+  coachEvalBar: true,
   animation: 'normal',
 }
 

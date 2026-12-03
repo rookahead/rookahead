@@ -2,7 +2,7 @@ import { Chess } from 'chess.js'
 import { describe, expect, it } from 'vitest'
 import openings from '../data/openings.json'
 import { classifyGame, type ReviewedPosition } from './classify'
-import { coachHint, coachThreat, coachWords, DEFAULT_COACH_SETUP, judgeMove, loadCoachSetup, saveCoachSetup, stopsFor, threatFen, VERDICT_POSITIONS, whyWords, type CoachInput } from './coachPlay'
+import { coachHint, coachThreat, coachWords, DEFAULT_COACH_SETUP, herMoveWords, judgeMove, loadCoachSetup, modeOf, nodWords, saveCoachSetup, stopsFor, threatFen, VERDICT_POSITIONS, whyWords, type CoachInput } from './coachPlay'
 import centerGame from './fixtures/backup-melonlord-center-game.json'
 import kasparov from './fixtures/backup-kasparov-topalov.json'
 import melonlord from './fixtures/backup-melonlord.json'
@@ -39,22 +39,61 @@ describe('the verdict on a move as it’s played', () => {
   }, 30_000)
 })
 
-describe('what she stops you for', () => {
-  it('each choice has the ones before it, and a Miss counts with the mistakes', () => {
-    expect(['blunder', 'mistake', 'miss', 'inaccuracy', 'good'].map((c) => stopsFor('blunders', c as never))).toEqual([true, false, false, false, false])
-    expect(['blunder', 'mistake', 'miss', 'inaccuracy', 'good'].map((c) => stopsFor('mistakes', c as never))).toEqual([true, true, true, false, false])
-    expect(['blunder', 'mistake', 'miss', 'inaccuracy', 'good'].map((c) => stopsFor('slips', c as never))).toEqual([true, true, true, true, false])
+describe('the modes', () => {
+  it('each stops for less than the one before, and a Miss counts with the mistakes', () => {
+    const marks = ['blunder', 'mistake', 'miss', 'inaccuracy', 'good'] as const
+    expect(marks.map((c) => stopsFor('easy', c))).toEqual([true, true, true, true, false])
+    expect(marks.map((c) => stopsFor('medium', c))).toEqual([true, true, true, false, false])
+    expect(marks.map((c) => stopsFor('hard', c))).toEqual([true, false, false, false, false])
+    expect(marks.map((c) => stopsFor('hardcore', c))).toEqual([false, false, false, false, false])
+  })
+
+  it('a game from before the modes gets the mode that stops for the same', () => {
+    expect([{ stop: 'slips' }, { stop: 'mistakes' }, { stop: 'blunders' }, {}].map(modeOf)).toEqual(['easy', 'medium', 'hard', 'medium'])
+    expect(modeOf({ mode: 'hardcore', stop: 'slips' })).toBe('hardcore')
   })
 
   it('is remembered, with a default for anything unreadable', () => {
     const data = new Map<string, string>()
     const storage = { getItem: (k: string) => data.get(k) ?? null, setItem: (k: string, v: string) => void data.set(k, v) } as unknown as Storage
     expect(loadCoachSetup(storage)).toEqual(DEFAULT_COACH_SETUP)
-    saveCoachSetup({ level: 7, color: 'black', stop: 'slips' }, storage)
-    expect(loadCoachSetup(storage)).toEqual({ level: 7, color: 'black', stop: 'slips' })
-    // Level 4 isn't one of her strengths here.
-    data.set('rookahead.coachSetup.v1', '{"level":4,"color":"black","stop":"slips"}')
+    saveCoachSetup({ mode: 'hard', color: 'black' }, storage)
+    expect(loadCoachSetup(storage)).toEqual({ mode: 'hard', color: 'black' })
+    // From before the modes: what it stopped for picks the mode; Random is White now.
+    data.set('rookahead.coachSetup.v1', '{"level":4,"color":"random","stop":"slips"}')
+    expect(loadCoachSetup(storage)).toEqual({ mode: 'easy', color: 'white' })
+    data.set('rookahead.coachSetup.v1', '{"mode":"nope"}')
     expect(loadCoachSetup(storage)).toEqual(DEFAULT_COACH_SETUP)
+    data.set('rookahead.coachSetup.v1', '{')
+    expect(loadCoachSetup(storage)).toEqual(DEFAULT_COACH_SETUP)
+  })
+})
+
+describe('what she says with her move', () => {
+  const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'
+  it('says what it does, never a bare move', () => {
+    expect(herMoveWords(START, 'g1f3', [], 'medium')).toBe('My knight comes out.')
+    expect(herMoveWords(START, 'e2e4', [], 'medium')).toBe('I push my pawn to e4.')
+    // 1.e4 d5: she takes.
+    expect(herMoveWords('rnbqkbnr/ppp1pppp/8/3p4/4P3/8/PPPP1PPP/RNBQKBNR w KQkq d6 0 2', 'e4d5', [], 'hard')).toBe('I take your d5 pawn.')
+    // Scholar's mate.
+    expect(herMoveWords('r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5Q2/PPPP1PPP/RNB1K1NR w KQkq - 2 3', 'f3f7', [], 'medium')).toBe('That’s checkmate, sorry!')
+  })
+
+  it('names what her move attacks in Easy and Medium, not in Hard', () => {
+    // 1.e4 e5 2.Nf3 Nc6, then her 3.Bb5: in Hard, only that it came out.
+    const fen = 'r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3'
+    expect(herMoveWords(fen, 'f1b5', [], 'hard')).toBe('My bishop joins the game.')
+  })
+})
+
+describe('a nod', () => {
+  it('names an opening as it starts, else nods by the verdict, and says nothing for the rest', () => {
+    expect(nodWords('book', 3, 'Italian Game')).toBe('The Italian Game.')
+    expect(nodWords('best', 0)).toBe('Best move.')
+    expect(nodWords('best', 2)).toBe('Spot on.')
+    expect(nodWords('blunder', 2)).toBeUndefined()
+    expect(nodWords(undefined, 2)).toBeUndefined()
   })
 })
 

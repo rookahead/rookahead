@@ -1,42 +1,60 @@
-// A game with the coach: Cassie plays at the strength picked and checks each of your moves at full strength, by the
-// review's own rules. When one is as bad as what you asked to be stopped for, she holds her reply and says what's
-// wrong. Why? plays it out on the board, Continue plays on, and Take back gives you another go.
+// A game with the coach, as a chat. Cassie plays her best move every time, and checks each of yours at full
+// strength by the review's own rules. Your moves are your messages; she answers each with a word on it and on what
+// her reply does. When one is as bad as the mode stops you for, she holds her reply and says what's wrong: Why?
+// plays it out on the board, Continue plays on, and Take back gives you another go.
 import type { DrawShape } from '@lichess-org/chessground/draw'
 import type { Key } from '@lichess-org/chessground/types'
 import { Chess } from 'chess.js'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Board } from '../../components/Board'
-import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { CoachFace } from '../../components/CoachFace'
+import { ConfirmDialog } from '../../components/ConfirmDialog'
+import { EvalBar } from '../../components/EvalBar'
 import { MoveList } from '../../components/MoveList'
 import { MoveStrip } from '../../components/MoveStrip'
-import { SolidIcon } from '../../components/NavIcons'
+import { PillTabs } from '../../components/PillTabs'
 import { PlayerBar } from '../../components/PlayerBar'
 import { ShareDialog } from '../../components/ShareDialog'
 import type { Tool } from '../../components/ToolFan'
-import { TypedLine } from '../../components/TypedLine'
 import { AvatarFace } from '../../components/UserCard'
 import type { StockfishEngine } from '../../engine/Engine'
 import { reviewSearch, type PositionEval } from '../../hooks/useAnalysis'
 import { useMoveSounds } from '../../hooks/useMoveSounds'
 import { useAccount } from '../../lib/account'
-import { cassieMove } from '../../lib/cassieMove'
 import type { MoveClass } from '../../lib/classify'
-import { COACH_STOPS, coachHint, coachThreat, coachWords, HINT_LABELS, judgeMove, stopsFor, threatFen, VERDICT_POSITIONS, whyWords, type CoachInput } from '../../lib/coachPlay'
+import {
+  coachHint,
+  coachThreat,
+  coachWords,
+  herMoveWords,
+  HINT_LABELS,
+  hintsIn,
+  judgeMove,
+  modeOf,
+  nodWords,
+  stopsFor,
+  talksIn,
+  threatFen,
+  VERDICT_POSITIONS,
+  whyWords,
+  type CoachInput,
+  type CoachMode,
+} from '../../lib/coachPlay'
 import { stakes } from '../../lib/explain'
-import { winPercent, type Color } from '../../lib/evaluation'
+import type { Color } from '../../lib/evaluation'
 import { gameMeta, saveFinished } from '../../lib/finishedGame'
 import { endMarks } from '../../lib/gameEnd'
-import { levelInfo } from '../../lib/levels'
 import { materialState } from '../../lib/material'
 import { loadOpeningBook, newOpeningAt, openingOf, type OpeningBook } from '../../lib/openings'
-import { acceptsDraw, DRAW_AFTER_PLIES, outcomeOf, playHeaders, type Outcome } from '../../lib/playGame'
-import { saveLiveGame, type LiveGame } from '../../lib/playStore'
+import { outcomeOf, playHeaders, type Outcome } from '../../lib/playGame'
+import { saveLiveGame, type ChatLine, type CoachGame, type LiveGame } from '../../lib/playStore'
 import type { Settings } from '../../lib/settings'
 import { encodeShare, toSharedGame } from '../../lib/share'
 import { playSound } from '../../lib/sound'
 import { addLine, createTree, mainline, pathTo, ROOT_ID, uciToMove } from '../../lib/tree'
-import { AnalyseButton, BackButton, boardTools, FocusPlayers, MainAction, MoveSteps, OverActions, QuietAction, ResultCard, RoundButton, useFocus } from './parts'
+import { ChatThread, Chip, Chips, type ChatItem } from './CoachChat'
+import { CoachTop, hello } from './CoachSetup'
+import { AnalyseButton, BackButton, boardTools, FocusPlayers, MoveSteps, RoundButton, useFocus } from './parts'
 
 /** How deep she checks a move: the review's own default, so the review of the game says the same. */
 const CHECK_DEPTH = 16
@@ -49,10 +67,16 @@ const LOOK_MS = 4000
 const CHECK_MAX_MS = 30_000
 /** A moment before she answers a move you try in Why?, so the two don't run together. */
 const ANSWER_MS = 450
+/** Her reply comes no sooner than this after your move, like a person typing. */
+const REPLY_MS = 900
+/** In the opening she sometimes plays the book's other good move, so games don't all go the same way. */
+const VARIETY_PLIES = 10
+const VARIETY_CP = 25
 
 const other = (c: Color): Color => (c === 'white' ? 'black' : 'white')
 const turnOf = (fen: string): Color => (fen.split(' ')[1] === 'b' ? 'black' : 'white')
 const NO_BOOK: OpeningBook = { isBook: () => false, nameAt: () => undefined, all: () => [] }
+const BULB = 'M12 2a7 7 0 0 0-4 12.74V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.26A7 7 0 0 0 12 2Zm-2.5 18h5a.5.5 0 0 1 .5.5 1.5 1.5 0 0 1-1.5 1.5h-3A1.5 1.5 0 0 1 9 20.5a.5.5 0 0 1 .5-.5Z'
 
 /**
  * Searches positions as the review does, the first one wanted first. `want` lists them, from what's been found so far
@@ -81,7 +105,7 @@ function usePositions(engine: StockfishEngine | null, want: (evals: Record<strin
       ctrl.abort()
     }
   }, [engine, target])
-  return { evals, failed }
+  return { evals, setEvals, failed }
 }
 
 /** The position after a move. */
@@ -91,30 +115,22 @@ function after(fen: string, uci: string): string {
   return chess.fen()
 }
 
-/** Her words: three lines of room. Longer ones scroll on their own, with a fade while there's more below. */
-function CoachText({ text }: { text: string }) {
-  const box = useRef<HTMLDivElement>(null)
-  const [more, setMore] = useState(false)
-  const check = useCallback(() => {
-    const el = box.current
-    if (el) setMore(el.scrollHeight - el.clientHeight - el.scrollTop > 2)
-  }, [])
-  useEffect(() => {
-    if (!box.current) return
-    box.current.scrollTop = 0
-    check()
-    const sizes = new ResizeObserver(check)
-    sizes.observe(box.current)
-    return () => sizes.disconnect()
-  }, [text, check])
-  return (
-    <div ref={box} className={`coach-words ${more ? 'more' : ''}`} tabIndex={more ? 0 : undefined} onScroll={check}>
-      <p>
-        <span className="sr-only">{text}</span>
-        <TypedLine text={text} />
-      </p>
-    </div>
-  )
+/** A move in the way it's written, without its number: "Nf3". */
+function sanOf(fen: string, uci: string): string {
+  try {
+    return new Chess(fen).move(uciToMove(uci)).san
+  } catch {
+    return uci
+  }
+}
+
+/** Her move: her best, or now and then in the opening the book's other good one. */
+function choose(fen: string, found: PositionEval, ply: number, book: OpeningBook | null): string | null {
+  const best = found.pv[0] ?? found.bestMove
+  const alt = found.secondMove
+  if (!best || !alt || !book || ply >= VARIETY_PLIES || found.score.type !== 'cp' || found.second?.type !== 'cp') return best
+  if (Math.abs(found.score.value - found.second.value) > VARIETY_CP || !book.isBook(after(fen, alt))) return best
+  return Math.random() < 0.5 ? alt : best
 }
 
 interface Props {
@@ -129,17 +145,15 @@ interface Props {
   sharing: boolean
   onShare: () => void
   onCloseShare: () => void
-  onRematch: () => void
   onNewGame: () => void
-  /** Back to the ways to play. */
-  onLeave: () => void
   onReview: () => void
   onAnalyse: () => void
 }
 
-export function CoachGameView({ game, setGame, engine, settings, active, phone, menu, sharing, onShare, onCloseShare, onRematch, onNewGame, onLeave, onReview, onAnalyse }: Props) {
+export function CoachGameView({ game, setGame, engine, settings, active, phone, menu, sharing, onShare, onCloseShare, onNewGame, onReview, onAnalyse }: Props) {
   const coach = game.coach!
-  const level = levelInfo(game.setup.level)
+  const mode = modeOf(coach)
+  const talks = talksIn(mode)
   const { tree, line } = useMemo(() => {
     const t = addLine(createTree(game.startFen), ROOT_ID, game.moves).tree
     return { tree: t, line: mainline(t) }
@@ -161,9 +175,8 @@ export function CoachGameView({ game, setGame, engine, settings, active, phone, 
   const [allTries, setTries] = useState<string[] | null>(null)
   const [triesShown, setTriesShown] = useState<number | null>(null)
   const [hint, setHint] = useState({ ply: -1, step: 0 })
-  // Said for a moment, or until you move: after a takeback, and her answer to a draw offer.
-  const [note, setNote] = useState<{ ply: number; title: string } | null>(null)
   const [confirming, setConfirming] = useState<'abort' | 'resign' | null>(null)
+  const [tab, setTab] = useState<'chat' | 'moves'>('chat')
   // Looking back through the game: the ply on show, or null for the latest.
   const [viewPly, setViewPly] = useState<number | null>(null)
   const [seenMoves, setSeenMoves] = useState(game.moves)
@@ -193,7 +206,7 @@ export function CoachGameView({ game, setGame, engine, settings, active, phone, 
   // While you wait on a check, the two positions it needs: before your move, and after it. If she stops you, what her
   // reply threatens may be the reason, and it's what Why? opens on. The older ones (a game a reload came back to
   // hasn't got them) are looked at while you think.
-  const { evals, failed } = usePositions(
+  const { evals, setEvals, failed } = usePositions(
     engine,
     (found) => {
       if (tryEnd) return [tryThreat, tryEnd.fen]
@@ -216,36 +229,57 @@ export function CoachGameView({ game, setGame, engine, settings, active, phone, 
     const input: CoachInput | null = review && best?.pv.length && reply ? { fenBefore: line[minePly - 1].fen, uci: mine.uci!, cls: review.cls, best, reply } : null
     // Nothing plain is wrong with it: what her reply threatens may be. Only worth the wait when she's stopping you.
     const said = input && coachWords(input)
-    const next = said?.vague && stopsFor(coach.stop, input!.cls) && reply.pv[0] ? threatFen(mine.fen, reply.pv[0]) : null
+    const next = said?.vague && stopsFor(mode, input!.cls) && reply.pv[0] ? threatFen(mine.fen, reply.pv[0]) : null
     return { cls: review?.cls as MoveClass | undefined, input, said, next }
-  }, [mine, minePly, line, book, evals, failed, coach.stop])
+  }, [mine, minePly, line, book, evals, failed, mode])
   const nextEval = verdict?.next ? evals[verdict.next] : undefined
   const judged = useMemo(() => {
     if (!verdict?.next || !verdict.input) return verdict
     if (nextEval) return { ...verdict, said: coachWords(verdict.input, coachThreat(verdict.next, nextEval)) }
     return checking && !failed.has(verdict.next) ? null : verdict
   }, [verdict, nextEval, checking, failed])
-  const stopped = checking && Boolean(judged?.said && judged.cls && stopsFor(coach.stop, judged.cls))
+  const stopped = checking && Boolean(judged?.said && judged.cls && stopsFor(mode, judged.cls))
+  const stopLine: ChatLine | null = stopped && judged?.said ? { who: 'her', title: judged.said.title, text: judged.said.words } : null
 
-  /** Plays on from your move: Cassie may answer it. */
-  const pass = useCallback(
-    (cls?: MoveClass) =>
+  // An opening that starts with your move gets named.
+  const named = useMemo(() => (book && mine ? newOpeningAt(book, line.slice(0, minePly + 1)) : undefined), [book, line, mine, minePly])
+
+  /** Adds to the chat, and changes the rest of the coach's part as `change` says. */
+  const update = useCallback(
+    (change: (c: CoachGame, g: LiveGame) => Partial<CoachGame>, lines: ChatLine[] = []) =>
       setGame((g) => {
-        if (!g?.coach || g.coach.passed === g.moves.length) return g
-        const key = `${g.moves.length}:${g.moves[g.moves.length - 1]}:${cls}`
-        const found = (cls === 'great' || cls === 'brilliant') && !g.coach.found.includes(key) ? [...g.coach.found, key] : g.coach.found
-        return { ...g, coach: { ...g.coach, passed: g.moves.length, found } }
+        if (!g?.coach) return g
+        const c = g.coach
+        return { ...g, coach: { ...c, ...change(c, g), chat: [...(c.chat ?? []), ...lines] } }
       }),
     [setGame],
   )
+
+  /** Plays on from your move: Cassie may answer it. `react` is her word on it, said with her reply. */
+  const pass = useCallback(
+    (cls?: MoveClass, react: CoachGame['react'] = null, lines: ChatLine[] = []) =>
+      update((c, g) => {
+        if (c.passed === g.moves.length) return {}
+        const key = `${g.moves.length}:${g.moves[g.moves.length - 1]}:${cls}`
+        const found = (cls === 'great' || cls === 'brilliant') && !c.found.includes(key) ? [...c.found, key] : c.found
+        return { passed: g.moves.length, found, react }
+      }, lines),
+    [update],
+  )
   useEffect(() => {
     if (!checking || !judged) return
-    if (!stopped) return pass(judged.cls)
+    if (!stopped) {
+      // Her word on it: what a special move did, what an unstopped slip lets her do, or a nod.
+      const said = judged.said
+      const react = !talks ? null : said ? { title: said.title, text: said.words, alone: true } : { title: nodWords(judged.cls, game.moves.length, named), text: '' }
+      return pass(judged.cls, react)
+    }
     setGame((g) => {
       if (!g?.coach) return g
       const key = `${g.moves.length}:${g.moves[g.moves.length - 1]}`
       return g.coach.stopped.includes(key) ? g : { ...g, coach: { ...g.coach, stopped: [...g.coach.stopped, key] } }
     })
+    // Said once, as the verdict arrives.
   }, [checking, judged, stopped, pass, setGame])
   useEffect(() => {
     if (!checking || stopped || !engine) return
@@ -253,34 +287,50 @@ export function CoachGameView({ game, setGame, engine, settings, active, phone, 
     return () => clearTimeout(timer)
   }, [checking, stopped, engine, node.id, pass])
 
-  const play = useCallback(
-    (uci: string) =>
-      setGame((g) => {
-        if (!g || g.outcome) return g
-        const moves = [...g.moves, uci]
-        return { ...g, moves, outcome: outcomeOf(g.startFen, moves) }
-      }),
-    [setGame],
-  )
+  // Your move: on the board, and in the chat.
+  const playYours = (uci: string) =>
+    setGame((g) => {
+      if (!g?.coach || g.outcome) return g
+      const moves = [...g.moves, uci]
+      return { ...g, moves, outcome: outcomeOf(g.startFen, moves), coach: { ...g.coach, react: null, chat: [...(g.coach.chat ?? []), { who: 'you', text: sanOf(node.fen, uci), move: true }] } }
+    })
   const end = (outcome: Outcome) => setGame((g) => (!g || g.outcome ? g : { ...g, outcome }))
 
-  // Cassie's move, after a pause like a person's.
+  // Her move, after a pause like a person's: what she found while checking yours, or a search of its own. With it,
+  // her word on your move and on what hers does.
+  const known = useRef(evals)
+  known.current = evals
   useEffect(() => {
     if (!engine || !cassieToMove) return
     const ctrl = new AbortController()
     const began = Date.now()
     let timer: ReturnType<typeof setTimeout> | undefined
-    void cassieMove(engine, { fen: node.fen, ply: game.moves.length, level, book, clockMs: null, signal: ctrl.signal }).then((uci) => {
-      if (!uci || ctrl.signal.aborted) return
-      // Checking your move has been part of her thinking.
-      const wait = (level.delay[0] + Math.random() * (level.delay[1] - level.delay[0])) / 2
-      timer = setTimeout(() => play(uci), Math.max(0, wait - (Date.now() - began)))
+    const fen = node.fen
+    const have = known.current[fen]
+    const search = have ? Promise.resolve(have) : reviewSearch(engine, fen, CHECK_DEPTH, ctrl.signal, () => !ctrl.signal.aborted, LOOK_MS)
+    void search.then((found) => {
+      if (ctrl.signal.aborted || !found) return
+      if (!have) setEvals((all) => ({ ...all, [fen]: found }))
+      const uci = choose(fen, found, game.moves.length, book)
+      if (!uci) return
+      timer = setTimeout(
+        () =>
+          setGame((g) => {
+            if (!g?.coach || g.outcome || g.moves.length !== game.moves.length) return g
+            const moves = [...g.moves, uci]
+            const react = g.coach.react
+            const does = react?.alone ? '' : herMoveWords(fen, uci, found.pv[0] === uci ? found.pv.slice(1) : [], modeOf(g.coach))
+            const said: ChatLine[] = talksIn(modeOf(g.coach)) ? [{ who: 'her', title: react?.title, text: [react?.text, does].filter(Boolean).join(' ') }] : []
+            return { ...g, moves, outcome: outcomeOf(g.startFen, moves), coach: { ...g.coach, react: null, chat: [...(g.coach.chat ?? []), ...said] } }
+          }),
+        Math.max(0, REPLY_MS - (Date.now() - began)),
+      )
     })
     return () => {
       ctrl.abort()
       clearTimeout(timer)
     }
-  }, [engine, cassieToMove, node.fen, game.moves.length, level, book, play])
+  }, [engine, cassieToMove, node.fen, game.moves.length, book, setGame, setEvals])
 
   // In Why?, she answers what you try with her best move.
   const tryEval = tryEnd && evals[tryEnd.fen]
@@ -330,6 +380,13 @@ export function CoachGameView({ game, setGame, engine, settings, active, phone, 
     const first = told?.words ?? (new Chess(tryEnd.fen).inCheck() ? 'You’re in check.' : 'That’s my best move here.')
     return { arrows: told?.arrows ?? [], target: told?.target, words: evals[tryEnd.fen]?.pv.length ? `${first} The green arrow is your best try.` : first }
   }, [tryHers, tryEnd, tryYours, tryThreat, tried, evals, failed, verdict])
+  // What she says in Why?, as it goes.
+  const whyLine = ((): ChatLine | null => {
+    if (!tried || !tryEnd) return null
+    if (new Chess(tryEnd.fen).isCheckmate()) return { who: 'her', title: 'Checkmate.', text: tryYours ? 'That’s what it could lead to.' : 'You found a way out of it. Go back when you’re ready.' }
+    if (!tryYours) return { who: 'her', text: 'Let me answer that.' }
+    return why ? { who: 'her', title: 'Here’s why.', text: why.words } : null
+  })()
 
   // What's on the board: the game, or the moves tried in Why? (from the stopped move on).
   const triesAt = tried ? Math.min(triesShown ?? tried.path.length - 1, tried.path.length - 1) : 0
@@ -387,108 +444,93 @@ export function CoachGameView({ game, setGame, engine, settings, active, phone, 
       return
     }
     if (!yourTurn || viewPly !== null) return
-    setNote(null)
-    play(uci)
+    playYours(uci)
   }
 
+  // At a stop: what she said goes into the chat, then your answer.
+  const said = (you: string): ChatLine[] => [...(whyLine ? [whyLine] : stopLine && !tried ? [stopLine] : []), { who: 'you', text: you }]
   const takeBack = () => {
-    setNote({ ply: game.moves.length - 1, title: 'Have another look.' })
+    update(() => ({ react: null }), [...said('Take back'), { who: 'her', text: 'Have another look.' }])
     setGame((g) => (g ? { ...g, moves: g.moves.slice(0, -1), takebacks: g.takebacks + 1 } : g))
   }
+  const playOn = () => pass(judged?.cls, null, said('Continue'))
   const askWhy = () => {
     const reply = evals[node.fen]?.pv[0]
     if (!reply) return
+    update(() => ({}), said('Why?'))
     setViewPly(null)
     setTries([reply])
     setTriesShown(null)
   }
   const backToGame = () => {
+    update(() => ({}), [...said('Back to the game'), { who: 'her', text: 'Take it back, or play on?' }])
     setTries(null)
     setTriesShown(null)
   }
 
-  // Hints come from the search she has already made of your position.
+  // Hints come from the search she has already made of your position, a step at a time, each a message.
   const here = yourTurn ? evals[node.fen] : undefined
   const hintStep = yourTurn && hint.ply === lastPly ? hint.step : 0
   const hinted = hintStep && here ? coachHint(node.fen, here, hintStep) : null
   const askHint = () => {
+    const next = here && coachHint(node.fen, here, hintStep + 1)
+    if (!next) return
     setHint({ ply: lastPly, step: hintStep + 1 })
     setGame((g) => (g ? { ...g, hints: g.hints + 1 } : g))
+    update(() => ({}), [
+      { who: 'you', text: HINT_LABELS[hintStep] },
+      { who: 'her', title: next.title, text: next.words },
+    ])
   }
 
-  const offerDraw = () => {
-    if (!here) return
-    const decline = (title: string) => setNote({ ply: lastPly, title })
-    if (game.moves.length < DRAW_AFTER_PLIES) return decline('It’s early for a draw. Let’s play on.')
-    const botWin = game.color === 'white' ? 100 - winPercent(here.score) : winPercent(here.score)
-    if (acceptsDraw(botWin, game.moves.length, game.setup.level)) end({ result: '1/2-1/2', reason: 'agreement' })
-    else decline('No draw. I’ll play on.')
-  }
-
-  // What she says now.
-  const opening = useMemo(() => (book ? openingOf(book, line.slice(0, Math.min(shownPly, lastPly) + 1)) : undefined), [book, line, shownPly, lastPly])
-  const named = useMemo(() => (book ? (newOpeningAt(book, line) ?? newOpeningAt(book, line.slice(0, -1))) : undefined), [book, line])
-  const speech = ((): { title: string; words?: string } => {
-    if (game.outcome) return { title: 'Good game!', words: summary(game) }
-    if (tried) {
-      if (new Chess(tryEnd!.fen).isCheckmate()) return { title: 'Checkmate.', words: tryYours ? 'That’s what it could lead to.' : 'You found a way out of it. Go back when you’re ready.' }
-      if (!tryYours) return { title: 'Here’s why.', words: 'Let me answer that.' }
-      return { title: 'Here’s why.', words: why?.words }
-    }
-    if (stopped) return judged!.said!
-    if (hinted) return hinted
-    if (note && note.ply === lastPly) return { title: note.title }
-    if (!checking && judged?.said) return judged.said
-    const words = named && `This is the ${named}.`
-    if (!engine) return { title: 'Getting ready…' }
-    return yourTurn ? { title: 'Your move.', words } : { title: 'Thinking…', words }
-  })()
-
-  const proud = judged?.cls === 'great' || judged?.cls === 'brilliant'
   const won = game.outcome && game.outcome.result === (game.color === 'white' ? '1-0' : '0-1')
-  const talk = (
-    <div className="rv-talk" role="status">
-      <span className="rv-float">
-        <CoachFace happy={Boolean(game.outcome ? won : !tried && !checking && proud && judged?.said)} moodKey={`${game.outcome ? 'over' : mine?.id}`} wary={stopped && !tried} />
-      </span>
-      <div className="rv-said">
-        <strong>{speech.title}</strong>
-        {speech.words && <CoachText text={speech.words} />}
-      </div>
-    </div>
+  const items: ChatItem[] = [...hello(mode), { who: 'you', text: game.color === 'white' ? 'White' : 'Black' }, ...(coach.chat ?? [])]
+  if (game.outcome) items.push(...summary(game, mode, Boolean(won)))
+  else if (whyLine) items.push(whyLine)
+  else if (stopLine) {
+    const last = coach.chat?.[coach.chat.length - 1]
+    // Back from Why?, she has asked already.
+    if (!(last?.who === 'her' && last.text === 'Take it back, or play on?')) items.push(stopLine)
+  } else if (talks && (!engine || checking || cassieToMove)) items.push({ who: 'typing' })
+
+  const hintChip = hintsIn(mode) && yourTurn && !tried && (
+    <Chip onClick={askHint} disabled={!here?.pv.length || hintStep >= HINT_LABELS.length || viewPly !== null}>
+      <svg viewBox="0 0 24 24" aria-hidden>
+        <path d={BULB} />
+      </svg>
+      {HINT_LABELS[hintStep] ?? HINT_LABELS[0]}
+    </Chip>
   )
-  const actions = tried ? (
+  const chips = game.outcome ? (
     <>
-      <button className="coach-act" onClick={backToGame}>
+      <Chip left onClick={onNewGame}>
+        New game
+      </Chip>
+      <Chip main onClick={onReview} disabled={game.moves.length < 2}>
+        Review the game
+      </Chip>
+    </>
+  ) : tried ? (
+    <>
+      <Chip left onClick={backToGame}>
         Back to the game
-      </button>
-      <button className="coach-act main" onClick={takeBack}>
+      </Chip>
+      <Chip main onClick={takeBack}>
         Take back
-      </button>
+      </Chip>
     </>
   ) : stopped ? (
     <>
-      <button className="coach-act" onClick={askWhy} disabled={!evals[node.fen]?.pv.length}>
+      <Chip left onClick={askWhy} disabled={!evals[node.fen]?.pv.length}>
         Why?
-      </button>
-      <button className="coach-act" onClick={() => pass(judged?.cls)}>
-        Continue
-      </button>
-      <button className="coach-act main" onClick={takeBack}>
+      </Chip>
+      <Chip onClick={playOn}>Continue</Chip>
+      <Chip main onClick={takeBack}>
         Take back
-      </button>
+      </Chip>
     </>
   ) : (
-    <button className="coach-act" onClick={askHint} disabled={!here?.pv.length || hintStep >= HINT_LABELS.length || viewPly !== null}>
-      <SolidIcon name="hint" />
-      {HINT_LABELS[hintStep] ?? HINT_LABELS[0]}
-    </button>
-  )
-  const card = (
-    <section className={`an-card coach-card ${game.outcome ? 'over' : ''}`}>
-      {talk}
-      {!game.outcome && <div className="coach-acts">{actions}</div>}
-    </section>
+    hintChip
   )
 
   // Her threat while she's stopped you, a hint's piece or move, and in Why? the move that's best for you.
@@ -504,48 +546,31 @@ export function CoachGameView({ game, setGame, engine, settings, active, phone, 
 
   const material = materialState(shown.fen)
   const { account, username } = useAccount()
-  const yourName = username ?? 'You'
   const bar = (c: Color) => (
     <PlayerBar
-      // Hers is always white, with her C: only the Cassie in the card moves.
+      // Hers is always white, with her C.
       color={c === game.color ? c : 'white'}
-      name={c === game.color ? yourName : 'Cassie'}
-      rating={c === game.color ? undefined : String(level.rating)}
+      name={c === game.color ? (username ?? 'You') : 'Cassie'}
       avatar={c === game.color && username ? <AvatarFace account={account} /> : undefined}
       captured={material.captured[c]}
       capturedColor={other(c)}
       advantage={material.advantage[c]}
     />
   )
+  // The eval bar: the position on show, as she's searched it. Not in Hardcore, nor with it switched off.
+  const evalBar = talks && settings.coachEvalBar && <EvalBar score={evals[shown.fen]?.score ?? null} orientation={orientation} active horizontal={phone} />
   const ends = game.outcome && live ? endMarks(shown.fen, { result: game.outcome.result, termination: game.outcome.reason }) : undefined
   const headers = playHeaders(gameMeta(game))
   const canAbort = !game.outcome && game.moves.length < 2
-  const onBoard = !tried && mine && shown.id === mine.id && judged?.said && (stopped || !checking) && !game.outcome ? judged.cls : undefined
-  const openingText = shownPly === 0 ? 'Starting position' : (opening?.name ?? ' ')
-  const counts = [game.takebacks && `${game.takebacks} ${game.takebacks === 1 ? 'takeback' : 'takebacks'}`, game.hints && `${game.hints} ${game.hints === 1 ? 'hint' : 'hints'}`].filter(Boolean)
-  const result = game.outcome && (
-    <ResultCard
-      result={game.outcome.result === '1/2-1/2' ? 'draw' : won ? 'win' : 'loss'}
-      title={game.outcome.result === '1/2-1/2' ? 'Draw' : won ? 'You won' : 'Cassie won'}
-      detail={[REASONS[game.outcome.reason], ...counts].join(' · ')}
-    />
-  )
-  const overActions = (
-    <OverActions>
-      <QuietAction label="New game" onClick={onNewGame} />
-      <QuietAction label="Rematch" onClick={onRematch} />
-      <MainAction label="Review game" onClick={onReview} disabled={game.moves.length < 2} />
-    </OverActions>
-  )
-  const gameButtons = (
-    <>
-      <RoundButton icon="draw" label="Offer a draw" onClick={offerDraw} disabled={!here} />
-      {canAbort ? (
-        <RoundButton icon="abort" label="Abort" title="Abort: call the game off, so it isn’t saved or counted" onClick={() => setConfirming('abort')} />
-      ) : (
-        <RoundButton icon="resign" label="Resign" onClick={() => setConfirming('resign')} />
-      )}
-    </>
+  const onBoard = !tried && mine && shown.id === mine.id && judged?.said && stopped && !game.outcome ? judged.cls : undefined
+  const opening = useMemo(() => (book ? openingOf(book, line.slice(0, Math.min(shownPly, lastPly) + 1)) : undefined), [book, line, shownPly, lastPly])
+  const openingText = shownPly === 0 ? 'Starting position' : (opening?.name ?? ' ')
+  const gameButton = game.outcome ? (
+    <AnalyseButton onClick={onAnalyse} disabled={game.moves.length === 0} />
+  ) : canAbort ? (
+    <RoundButton icon="abort" label="Abort" title="Abort: call the game off, so it isn’t saved or counted" onClick={() => setConfirming('abort')} />
+  ) : (
+    <RoundButton icon="resign" label="Resign" onClick={() => setConfirming('resign')} />
   )
   const moveSteps = <MoveSteps ply={tried ? triesAt : shownPly} last={tried ? tried.path.length - 1 : lastPly} live={live} onShow={(ply) => show(tried ? lastPly + ply : ply)} />
   const select = (id: string) => {
@@ -553,124 +578,179 @@ export function CoachGameView({ game, setGame, engine, settings, active, phone, 
     if (at >= 0) show(lastPly + at)
     else if (!tried) showPly(line.findIndex((n) => n.id === id))
   }
+  const proud = judged?.cls === 'great' || judged?.cls === 'brilliant'
+  const face = <CoachFace happy={Boolean(game.outcome ? won : !tried && proud)} moodKey={`${game.outcome ? 'over' : mine?.id}`} wary={stopped && !tried} />
+  const board = (
+    <Board
+      fen={shown.fen}
+      orientation={orientation}
+      lastMove={shown.from && shown.to ? [shown.from, shown.to] : undefined}
+      shapes={shapes}
+      theme={settings.boardTheme}
+      coordinates={settings.coordinates}
+      annotation={onBoard}
+      onMove={onMove}
+      locked={Boolean(game.outcome) || (tried ? turnOf(shown.fen) !== game.color : stopped || viewPly !== null || (!settings.premoves && !yourTurn))}
+      premove={settings.premoves && !tried && !stopped ? game.color : undefined}
+      autoQueen={settings.autoQueen}
+      ends={ends}
+    />
+  )
 
   return (
-    <main className="play-layout play-game play-coach">
-      {confirming === 'abort' && (
-        <ConfirmDialog title="Abort this game?" confirm="Abort game" cancel="Keep playing" onConfirm={onNewGame} onClose={() => setConfirming(null)}>
-          It’s called off: not saved to My games and not counted as a loss.
-        </ConfirmDialog>
+    <>
+      {phone && (
+        <CoachTop>
+          {game.outcome && <AnalyseButton onClick={onAnalyse} disabled={game.moves.length === 0} />}
+          {gear}
+        </CoachTop>
       )}
-      {confirming === 'resign' && (
-        <ConfirmDialog
-          title="Resign this game?"
-          confirm="Resign"
-          cancel="Keep playing"
-          danger
-          onConfirm={() => {
-            setConfirming(null)
-            backToGame()
-            end({ result: game.color === 'white' ? '0-1' : '1-0', reason: 'resignation' })
-          }}
-          onClose={() => setConfirming(null)}
-        >
-          Cassie wins. The game is saved to My games, where you can review it.
-        </ConfirmDialog>
-      )}
-      {sharing && (
-        <ShareDialog
-          onClose={onCloseShare}
-          line={line}
-          currentNode={tried ? node : shown}
-          headers={headers}
-          orientation={orientation}
-          report={null}
-          boardTheme={settings.boardTheme}
-          getToken={() => encodeShare(toSharedGame(line, headers, orientation, null))}
-        />
-      )}
-      {focused && (
-        <FocusPlayers onLeave={toggleFocus}>
-          {bar(other(orientation))}
-          {bar(orientation)}
-        </FocusPlayers>
-      )}
-      <section className="play-board">
-        {!focused && bar(other(orientation))}
-        <Board
-          fen={shown.fen}
-          orientation={orientation}
-          lastMove={shown.from && shown.to ? [shown.from, shown.to] : undefined}
-          shapes={shapes}
-          theme={settings.boardTheme}
-          coordinates={settings.coordinates}
-          annotation={onBoard}
-          onMove={onMove}
-          locked={Boolean(game.outcome) || (tried ? turnOf(shown.fen) !== game.color : stopped || viewPly !== null || (!settings.premoves && !yourTurn))}
-          premove={settings.premoves && !tried && !stopped ? game.color : undefined}
-          autoQueen={settings.autoQueen}
-          ends={ends}
-        />
-        {!focused && bar(orientation)}
-      </section>
-
-      <aside className="panel play-panel">
-        {phone ? (
-          <div className="an coach-phone">
-            {game.outcome && overActions}
-            <div className="an-cards">
-              {result}
-              {card}
-            </div>
-            <MoveStrip tree={tried?.tree ?? tree} currentId={shown.id} onSelect={select} />
-            <div className="an-foot">
-              {game.outcome ? <AnalyseButton onClick={onAnalyse} disabled={game.moves.length === 0} /> : gameButtons}
-              {moveSteps}
-            </div>
-          </div>
-        ) : (
-          <div className="an">
-            <div className="an-top">
-              {game.outcome && <BackButton onClick={onLeave} />}
-              <h1 className="sr-only">Coach</h1>
-              <span className="an-end" />
-              {gear}
-            </div>
-            {game.outcome && overActions}
-            <div className="an-cards">
-              {result}
-              {card}
-              <section className="an-card an-moves">
-                <p className="an-opening play-opening-line" title={opening ? `${opening.eco} ${opening.name}` : undefined}>
-                  <span>{openingText}</span>
-                </p>
-                <MoveList tree={tree} currentId={shown.id} onSelect={select} report={null} tried={tried ? { tree: tried.tree, startId: tried.path[1].id } : undefined} emptyText="Your moves and Cassie’s appear here." />
-              </section>
-            </div>
-            <div className="an-foot">
-              {game.outcome ? <AnalyseButton onClick={onAnalyse} disabled={game.moves.length === 0} /> : gameButtons}
-              {moveSteps}
-            </div>
-          </div>
+      <main className="play-layout play-game play-coach">
+        {confirming === 'abort' && (
+          <ConfirmDialog title="Abort this game?" confirm="Abort game" cancel="Keep playing" onConfirm={onNewGame} onClose={() => setConfirming(null)}>
+            It’s called off: not saved to My games and not counted as a loss.
+          </ConfirmDialog>
         )}
-      </aside>
-    </main>
+        {confirming === 'resign' && (
+          <ConfirmDialog
+            title="Resign this game?"
+            confirm="Resign"
+            cancel="Keep playing"
+            danger
+            onConfirm={() => {
+              setConfirming(null)
+              setTries(null)
+              end({ result: game.color === 'white' ? '0-1' : '1-0', reason: 'resignation' })
+            }}
+            onClose={() => setConfirming(null)}
+          >
+            Cassie wins. The game is saved to My games, where you can review it.
+          </ConfirmDialog>
+        )}
+        {sharing && (
+          <ShareDialog
+            onClose={onCloseShare}
+            line={line}
+            currentNode={tried ? node : shown}
+            headers={headers}
+            orientation={orientation}
+            report={null}
+            boardTheme={settings.boardTheme}
+            getToken={() => encodeShare(toSharedGame(line, headers, orientation, null))}
+          />
+        )}
+        {focused && (
+          <FocusPlayers onLeave={toggleFocus}>
+            {bar(other(orientation))}
+            {bar(orientation)}
+          </FocusPlayers>
+        )}
+        {phone ? (
+          // A phone's: her face and the chat over the board, no player bars.
+          <section className="play-board">
+            <div className="cc-talk">
+              <div className="cc-talk-face">
+                <span className="rv-float">{face}</span>
+              </div>
+              <div className="cc-talk-chat">
+                <ChatThread items={items} face={false} />
+                <Chips>{chips}</Chips>
+              </div>
+            </div>
+            {evalBar}
+            <div className="cassie-board">{board}</div>
+          </section>
+        ) : (
+          <section className="play-board">
+            {!focused && bar(other(orientation))}
+            <div className="cc-board">
+              {evalBar}
+              {board}
+            </div>
+            {!focused && bar(orientation)}
+          </section>
+        )}
+
+        <aside className="panel play-panel">
+          {phone ? (
+            <div className="an coach-phone cassie-phone">
+              <div className="an-foot">
+                {/* Once it's over, the knight is at the top. */}
+                {!game.outcome && gameButton}
+                <div className="cassie-strip">
+                  <MoveStrip tree={tried?.tree ?? tree} currentId={shown.id} onSelect={select} />
+                </div>
+                {moveSteps}
+              </div>
+            </div>
+          ) : (
+            <div className="an">
+              <div className="an-top">
+                {game.outcome && <BackButton onClick={onNewGame} />}
+                <h1 className="sr-only">Coach</h1>
+                <span className="an-end" />
+                {gear}
+              </div>
+              <div className="an-cards">
+                <section className="an-card cc-chat">
+                  <div className="cc-head">
+                    <PillTabs
+                      label="Chat or moves"
+                      value={tab}
+                      options={[
+                        ['chat', 'Chat'],
+                        ['moves', 'Moves'],
+                      ]}
+                      onChange={setTab}
+                    />
+                  </div>
+                  {tab === 'chat' ? (
+                    <>
+                      <ChatThread items={items} />
+                      <Chips>{chips}</Chips>
+                    </>
+                  ) : (
+                    <div className="cc-moves">
+                      <p className="an-opening play-opening-line" title={opening ? `${opening.eco} ${opening.name}` : undefined}>
+                        <span>{openingText}</span>
+                      </p>
+                      <MoveList tree={tree} currentId={shown.id} onSelect={select} report={null} tried={tried ? { tree: tried.tree, startId: tried.path[1].id } : undefined} emptyText="Your moves and Cassie’s appear here." />
+                    </div>
+                  )}
+                </section>
+              </div>
+              <div className="an-foot">
+                {gameButton}
+                {moveSteps}
+              </div>
+            </div>
+          )}
+        </aside>
+      </main>
+    </>
   )
 }
 
 const NUMBERS = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine']
 const count = (n: number) => NUMBERS[n] ?? String(n)
 
-/** Her word on the game: the special moves you found, and how often she stopped you. */
-function summary(game: LiveGame): string {
-  const { stop, stopped, found } = game.coach!
+/** Her word on the game: how it ended, the special moves you found, and how often she stopped you. */
+function summary(game: LiveGame, mode: CoachMode, won: boolean): ChatLine[] {
+  const { stopped, found } = game.coach!
+  const outcome = game.outcome!
+  const draw = outcome.result === '1/2-1/2'
+  const how = REASONS[outcome.reason]
+  const ended = draw ? `A draw ${how}.` : won ? `You won ${how}.` : outcome.reason === 'resignation' ? 'You resigned.' : `I won ${how}.`
   const legendary = found.filter((k) => k.endsWith(':brilliant')).length
   const clutch = found.length - legendary
   const moves = (n: number, name: string) => `${n === 1 ? 'a' : count(n)} ${name} ${n === 1 ? 'move' : 'moves'}`
   const special = [legendary && moves(legendary, 'Legendary'), clutch && moves(clutch, 'Clutch')].filter(Boolean).join(' and ')
   const times = stopped.length === 1 ? 'once: go over it' : stopped.length === 2 ? 'twice: go over those' : `${count(stopped.length)} times: go over those`
-  const stops = stopped.length ? `I stopped you ${times} in the review.` : `I never had to stop you${stop === COACH_STOPS[2].value ? '. Very well played!' : '. Nicely played!'}`
-  return [special && `You found ${special}.`, game.moves.length > 1 && stops].filter(Boolean).join(' ')
+  const stops = mode === 'hardcore' ? 'Let’s go over it in the review.' : stopped.length ? `I stopped you ${times} in the review.` : `I never had to stop you. ${mode === 'easy' ? 'Nicely played!' : 'Very well played!'}`
+  return [
+    { who: 'her', title: 'Good game!', text: ended },
+    ...(game.moves.length > 1 ? [{ who: 'her' as const, text: [special && `You found ${special}.`, stops].filter(Boolean).join(' ') }] : []),
+  ]
 }
 
 const REASONS: Record<Outcome['reason'], string> = {

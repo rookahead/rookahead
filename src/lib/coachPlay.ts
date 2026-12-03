@@ -10,51 +10,52 @@ import { classifyGame, type MoveClass, type MoveReview, type ReviewedPosition } 
 import { winPercent, type Color } from './evaluation'
 import { lineWins, nullMoveFen, stakes, type EngineLine } from './explain'
 import { boardIdeas, loosePieces } from './ideas'
-import type { PlaySetup } from './playStore'
 import { uciToMove, type MoveNode } from './tree'
 
-/** What she stops you for, each with the one before it. */
-export type CoachStop = 'blunders' | 'mistakes' | 'slips'
+/** How much she helps. She always plays her best: a mode only changes the help. */
+export type CoachMode = 'easy' | 'medium' | 'hard' | 'hardcore'
 
-/** Each choice, with the verdicts it names. A Miss counts with the mistakes. */
-export const COACH_STOPS: { value: CoachStop; label: string; marks: MoveClass[] }[] = [
-  { value: 'blunders', label: 'Only blunders', marks: ['blunder'] },
-  { value: 'mistakes', label: 'Blunders & mistakes', marks: ['blunder', 'mistake'] },
-  { value: 'slips', label: 'Blunders, mistakes & small slips', marks: ['blunder', 'mistake', 'inaccuracy'] },
+/** Each mode, as named on its tab and as she says it at the start. */
+export const COACH_MODES: { value: CoachMode; label: string; says: string }[] = [
+  { value: 'easy', label: 'Easy', says: 'I’ll stop you for every slip, before I take anything. Hints are free.' },
+  { value: 'medium', label: 'Medium', says: 'I’ll stop you for mistakes and blunders. Small slips just get a word.' },
+  { value: 'hard', label: 'Hard', says: 'I’ll only stop you for blunders. No hints.' },
+  { value: 'hardcore', label: 'Hardcore', says: 'No stops, no hints, no take backs, no eval bar. We talk after the game.' },
 ]
 
-const STOPPED: Record<CoachStop, readonly MoveClass[]> = {
-  blunders: ['blunder'],
-  mistakes: ['blunder', 'mistake', 'miss'],
-  slips: ['blunder', 'mistake', 'miss', 'inaccuracy'],
+/** What each mode stops you for. A Miss counts with the mistakes. */
+const STOPPED: Record<CoachMode, readonly MoveClass[]> = {
+  easy: ['blunder', 'mistake', 'miss', 'inaccuracy'],
+  medium: ['blunder', 'mistake', 'miss'],
+  hard: ['blunder'],
+  hardcore: [],
 }
 
-export const stopsFor = (stop: CoachStop, cls: MoveClass) => STOPPED[stop].includes(cls)
+export const stopsFor = (mode: CoachMode, cls: MoveClass) => STOPPED[mode].includes(cls)
+/** Hints: Easy and Medium. */
+export const hintsIn = (mode: CoachMode) => mode === 'easy' || mode === 'medium'
+/** She talks during the game, and the eval bar shows: all but Hardcore. */
+export const talksIn = (mode: CoachMode) => mode !== 'hardcore'
 
-/** How well she plays, in words: five of Play Cassie's levels. Her coaching is at full strength whichever it is. */
-export const COACH_STRENGTHS = [
-  { level: 2, name: 'Very easy' },
-  { level: 3, name: 'Easy' },
-  { level: 5, name: 'Medium' },
-  { level: 7, name: 'Hard' },
-  { level: 8, name: 'Master' },
-]
+/** Games from before the modes kept what she stopped you for: the mode that stops for the same. */
+const FROM_STOP: Record<string, CoachMode> = { slips: 'easy', mistakes: 'medium', blunders: 'hard' }
+export const modeOf = (coach: { mode?: CoachMode; stop?: string }): CoachMode => coach.mode ?? FROM_STOP[coach.stop ?? ''] ?? 'medium'
 
 export interface CoachSetup {
-  level: number
-  color: PlaySetup['color']
-  stop: CoachStop
+  mode: CoachMode
+  color: 'white' | 'black'
 }
 
 const SETUP_KEY = 'rookahead.coachSetup.v1'
-export const DEFAULT_COACH_SETUP: CoachSetup = { level: 5, color: 'random', stop: 'mistakes' }
+export const DEFAULT_COACH_SETUP: CoachSetup = { mode: 'medium', color: 'white' }
 const defaultStorage = (): Storage | undefined => (typeof localStorage === 'undefined' ? undefined : localStorage)
 
 export function loadCoachSetup(storage = defaultStorage()): CoachSetup {
   try {
-    const s = JSON.parse(storage?.getItem(SETUP_KEY) ?? 'null') as Partial<CoachSetup> | null
-    const valid = s && COACH_STRENGTHS.some((x) => x.level === s.level) && ['white', 'black', 'random'].includes(s.color as string) && COACH_STOPS.some((x) => x.value === s.stop)
-    return valid ? (s as CoachSetup) : DEFAULT_COACH_SETUP
+    const s = JSON.parse(storage?.getItem(SETUP_KEY) ?? 'null') as { mode?: CoachMode; stop?: string; color?: string } | null
+    if (!s) return DEFAULT_COACH_SETUP
+    const mode = modeOf(s)
+    return { mode: COACH_MODES.some((m) => m.value === mode) ? mode : DEFAULT_COACH_SETUP.mode, color: s.color === 'black' ? 'black' : 'white' }
   } catch {
     return DEFAULT_COACH_SETUP
   }
@@ -451,4 +452,53 @@ function clue(fen: string, best: EngineLine, me: 'w' | 'b', idea: string | undef
   if ((move.piece === 'n' || move.piece === 'b') && move.from[1] === home) return 'One of your pieces hasn’t joined the game yet.'
   if (move.piece === 'p') return 'Look at your pawn moves.'
   return 'One of your pieces has a better square.'
+}
+
+/** A word on a move with nothing special about it, a few of each so she doesn't repeat herself. */
+const NODS: Partial<Record<MoveClass, string[]>> = {
+  book: ['Book move.', 'That’s theory.', 'A main line.'],
+  best: ['Best move.', 'Spot on.', 'Exactly.', 'That’s the one.'],
+  excellent: ['Good move.', 'Nice.', 'Well played.', 'Solid.'],
+  good: ['Fine.', 'That works.', 'Reasonable.'],
+}
+
+/** Her word on your move when it's neither special nor wrong: the opening when one starts, or a nod. */
+export function nodWords(cls: MoveClass | undefined, ply: number, opening?: string): string | undefined {
+  if (opening) return `The ${opening}.`
+  const nods = cls && NODS[cls]
+  return nods ? nods[Math.floor(ply / 2) % nods.length] : undefined
+}
+
+const PIECE_OUT: Partial<Record<PieceSymbol, string>> = { n: 'My knight comes out.', b: 'My bishop joins the game.' }
+
+/**
+ * What her own move does, in words, once it's on the board. `pv`: her line from it (the review's), for what it
+ * threatens. In Hard she says only what anyone can see: a capture, a check, castling. Never a bare move.
+ */
+export function herMoveWords(fen: string, uci: string, pv: string[], mode: CoachMode): string {
+  const chess = new Chess(fen)
+  let m
+  try {
+    m = chess.move(uciToMove(uci))
+  } catch {
+    return 'Your move.'
+  }
+  if (chess.isCheckmate()) return 'That’s checkmate, sorry!'
+  const check = chess.inCheck()
+  if (m.isKingsideCastle() || m.isQueensideCastle()) return check ? 'I castle, with check.' : 'I’ll castle, to keep my king safe.'
+  if (m.promotion) return `My pawn becomes a ${NAMES[m.promotion]}${check ? ', with check' : ''}.`
+  if (m.captured) {
+    const what = m.isEnPassant() ? 'your pawn' : m.captured === 'p' ? `your ${m.to} pawn` : `your ${NAMES[m.captured]}`
+    return `I take ${what}${check ? ', with check' : ''}.`
+  }
+  if (check) return `Check, from my ${NAMES[m.piece]}.`
+  if (mode === 'easy' || mode === 'medium') {
+    const idea = boardIdeas(fen, uci, pv).find((i) => /^(Forks|Skewers|Pins|Attacks|Kicks) /.test(i.text))
+    const does = idea && effect(idea.text, present, 'my', 'your')
+    if (does && !/pawn$/.test(does)) return `My ${NAMES[m.piece]} ${does}.`
+  }
+  const home = m.color === 'w' ? '1' : '8'
+  if (PIECE_OUT[m.piece] && m.from[1] === home) return PIECE_OUT[m.piece]!
+  if (m.piece === 'p') return `I push my pawn to ${m.to}.`
+  return `My ${NAMES[m.piece]} goes to ${m.to}.`
 }

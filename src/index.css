@@ -3962,136 +3962,11 @@ svg {
   }
 }
 
-/* Coach (CoachGame.tsx): Cassie's card keeps one height through the game, so the moves under it never shift. Her
-   words get three lines; longer ones scroll on their own, with a fade while there's more below. */
-.coach-card {
-  flex-shrink: 0;
-  height: 170px;
-}
-
-.coach-card.over {
-  height: auto;
-}
-
-.coach-card .rv-talk {
-  flex: 1;
-  min-height: 0;
-  padding: 12px 14px 10px 18px;
-}
-
-.coach-card .rv-said {
-  flex: 1;
-}
-
-.coach-card .coach-face {
-  filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.45));
-}
-
-:root[data-theme='light'] .coach-card .coach-face {
-  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.24));
-}
-
-.coach-words {
-  max-height: 63px;
-  padding-right: 10px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
-  scrollbar-color: var(--border-strong) transparent;
-}
-
-.coach-words.more {
-  mask-image: linear-gradient(#000 68%, transparent);
-}
-
-.coach-words p {
-  margin: 0;
-  line-height: 21px;
-}
-
-.coach-acts {
-  flex-shrink: 0;
-  display: flex;
-  gap: 8px;
-  padding: 0 14px 14px;
-}
-
-.coach-act {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  height: 42px;
-  padding: 0 16px;
-  border: 0;
-  border-radius: 999px;
-  background: none;
-  box-shadow: inset 0 0 0 1.5px var(--border-strong);
-  color: var(--text);
-  font: 700 15px/1 var(--font-ui);
-  white-space: nowrap;
-  transition: scale 0.12s ease-out;
-}
-
-.coach-act:hover:not(:disabled) {
-  background: var(--surface-2);
-}
-
-.coach-act:active:not(:disabled) {
-  scale: 0.96;
-}
-
-.coach-act:disabled {
-  opacity: 0.4;
-}
-
-.coach-act svg {
-  width: 17px;
-  height: 17px;
-}
-
-.coach-act.main {
-  min-width: 140px;
-  margin-left: auto;
-  background: var(--brand);
-  box-shadow: none;
-  color: #ffffff;
-}
-
-.coach-act.main:hover {
-  background: var(--brand);
-  filter: brightness(1.08);
-}
-
 /* Why?'s moves, on a line with their numbers. */
 .play-coach .variation {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-}
-
-/* Before the game (CoachSetup.tsx): her words over the example. */
-.coach-says p {
-  flex: 1;
-  min-width: 0;
-  margin: 0;
-  color: var(--text-2);
-  font: 500 16px/1.3 var(--font-ui);
-  text-wrap: pretty;
-}
-
-.coach-says strong {
-  color: var(--text);
-  font-weight: 750;
-}
-
-.coach-choices {
-  overflow: visible;
-}
-
-.coach-setup {
-  gap: 18px;
-  padding: 16px;
 }
 
 .play-field > h3.play-readout {
@@ -4101,120 +3976,6 @@ svg {
 
 .play-readout span {
   font-variant-numeric: tabular-nums;
-}
-
-/* The marks, on a plate as wide as the most a choice has, so the words line up in the list and in what's picked. */
-.coach-marks {
-  display: inline-flex;
-  flex: none;
-  justify-content: center;
-  gap: 3px;
-  width: 90px;
-  padding: 5px 0;
-  box-sizing: border-box;
-  border-radius: 8px;
-  background: var(--card);
-}
-
-.coach-stop {
-  position: relative;
-}
-
-.coach-stop-now,
-.coach-stop-list button {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  border: 0;
-  color: var(--text);
-  font: 650 15px/1 var(--font-ui);
-  text-align: left;
-}
-
-.coach-stop-now {
-  width: 100%;
-  height: 52px;
-  padding: 0 14px;
-  border-radius: 12px;
-  background: var(--surface-3);
-}
-
-.coach-stop-now:hover {
-  background: var(--surface-4);
-}
-
-.coach-stop-now > .line-icon {
-  width: 18px;
-  height: 18px;
-  margin-left: auto;
-  transition: rotate 0.15s;
-}
-
-.coach-stop.open .coach-stop-now > .line-icon {
-  rotate: 180deg;
-}
-
-.coach-stop-list {
-  position: absolute;
-  z-index: 20;
-  inset: calc(100% + 6px) 0 auto;
-  display: grid;
-  align-content: start;
-  gap: 2px;
-  /* Three choices: a set height, so it can unroll to it. */
-  height: 148px;
-  padding: 6px;
-  box-sizing: border-box;
-  border-radius: 14px;
-  background: var(--surface-3);
-  box-shadow:
-    0 0 0 1px var(--border-strong),
-    0 12px 30px rgba(0, 0, 0, 0.35);
-  overflow: clip;
-  animation: coach-stop-in 0.22s cubic-bezier(0.2, 0.8, 0.3, 1);
-}
-
-.coach-stop-list.leaving {
-  pointer-events: none;
-  animation: coach-stop-out 0.14s ease-in forwards;
-}
-
-/* It unrolls from under its button and rolls back up, its bottom edge and shadow with it. Not scaled, so the words
-   stay still and sharp, and never see-through, so what's under it doesn't show. */
-@keyframes coach-stop-in {
-  from {
-    height: 0;
-  }
-}
-
-@keyframes coach-stop-out {
-  to {
-    height: 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .coach-stop-list,
-  .coach-stop-list.leaving {
-    animation: none;
-  }
-}
-
-.coach-stop-list button {
-  height: 44px;
-  padding: 0 8px;
-  border-radius: 9px;
-  background: none;
-}
-
-.coach-stop-list button:hover,
-.coach-stop-list button:focus-visible {
-  background: var(--surface-4);
-}
-
-.coach-stop-list button.on {
-  background: color-mix(in srgb, var(--link) 16%, var(--card));
-  box-shadow: inset 0 0 0 2px var(--link);
 }
 
 /* A slider in steps (StepSlider.tsx): a dot at each, the track just past the first and the last, and a handle that
@@ -4314,18 +4075,6 @@ svg {
 }
 
 @media (max-width: 1000px) {
-  /* The example's board takes what's left over the choices and Start game (and the bars), so they all show. The
-     choices keep the page's width under it. */
-  .play-layout.play-new:has(.coach-says) {
-    --board-size: min(100vw - 32px, max(200px, 100vh - 530px));
-    grid-template-columns: minmax(0, max(var(--board-size), 480px));
-  }
-
-  .play-new:has(.coach-says) .play-board {
-    width: var(--board-size);
-    justify-self: center;
-  }
-
   .coach-phone {
     gap: 10px;
   }
@@ -13245,7 +12994,7 @@ button.user-avatar.guest:hover {
 :root.page-change[data-swap='computer'] .play-hub .computer-tile,
 :root.page-change[data-swap='friend'] .play-hub .friend-card,
 :root.page-change[data-swap='online'] .play-hub .play-card,
-:root.page-change[data-swap] :is(.play-setup, .coach-card) {
+:root.page-change[data-swap] :is(.play-setup, .cc-chat) {
   view-transition-name: play-card;
 }
 
@@ -23322,6 +23071,465 @@ a.blog-card:not(.latest) .blog-card-desc {
 
   .bc-game.on .bc-acts {
     display: flex;
+  }
+}
+
+/* ── Coach (CoachGame.tsx, CoachSetup.tsx): a chat with Cassie. Her messages on the left with a face by each run,
+   yours on the right in the colour of the page you're on, replies as buttons at the foot ── */
+.cc-chat {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+}
+
+.cc-head {
+  flex: none;
+  padding: 14px 16px 10px;
+}
+
+.cc-head .pill-tabs {
+  display: flex;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.cc-head .pill-tabs button {
+  flex: 1 1 0;
+}
+
+.cc-thread {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+/* Few messages sit at the foot, by the replies. */
+.cc-thread > :first-child {
+  margin-top: auto;
+}
+
+.cc-group {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.cc-col {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.cc-face {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--white-piece);
+  color: var(--black-piece);
+  font: italic 800 15px/1 var(--font-display);
+}
+
+.cc-bubble {
+  max-width: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 9px 13px 10px;
+  border-radius: 6px 16px 16px 16px;
+  background: var(--surface-3);
+  color: var(--text);
+  font: 450 14.5px/1.42 var(--font-ui);
+  text-wrap: pretty;
+}
+
+.cc-bubble + .cc-bubble {
+  border-top-left-radius: 6px;
+}
+
+.cc-bubble b {
+  font-weight: 700;
+}
+
+.cc-bubble b + span::before {
+  content: ' ';
+}
+
+.cc-you {
+  align-self: flex-end;
+  max-width: 75%;
+  margin-top: 8px;
+  padding: 8px 13px;
+  border-radius: 16px 16px 6px 16px;
+  background: var(--here);
+  color: var(--here-ink);
+  font: 600 14px/1.35 var(--font-ui);
+}
+
+.cc-you.cc-move {
+  padding: 6px 12px;
+  font: 600 13.5px/1.3 var(--font-mono);
+}
+
+/* Her typing: three dots, one after another. */
+.cc-dots {
+  display: inline-flex;
+  gap: 4px;
+  padding: 13px 14px;
+}
+
+.cc-dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--muted);
+  animation: cc-dot 1.2s ease-in-out infinite;
+}
+
+.cc-dots i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.cc-dots i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes cc-dot {
+  0%,
+  60%,
+  100% {
+    opacity: 0.35;
+  }
+
+  30% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cc-dots i {
+    animation: none;
+  }
+}
+
+.cc-chips {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 16px 16px;
+  border-top: 1px solid var(--border);
+}
+
+.cc-chips:empty {
+  display: none;
+}
+
+.cc-chips .cc-left {
+  margin-right: auto;
+}
+
+/* No glow: that's for buttons on the page itself, not in a card. */
+.cc-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--surface-3);
+  color: var(--text);
+  font: 650 14px/1 var(--font-ui);
+  cursor: pointer;
+}
+
+.cc-chip:hover:not(:disabled) {
+  background: var(--surface-4);
+}
+
+.cc-chip:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.cc-chip.main {
+  background: var(--brand);
+  color: #fff;
+}
+
+.cc-chip.main:hover:not(:disabled) {
+  background: var(--brand);
+  filter: brightness(1.08);
+}
+
+.cc-chip.side {
+  min-width: 92px;
+}
+
+.cc-chip svg {
+  width: 17px;
+  height: 17px;
+  fill: currentColor;
+}
+
+/* Moves, behind their tab. */
+.cc-moves {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* The eval bar left of the board, the board where it always is. */
+.cc-board {
+  position: relative;
+}
+
+.cc-board > .eval-bar {
+  position: absolute;
+  top: 0;
+  right: calc(100% + 10px);
+  width: 20px;
+  height: 100%;
+}
+
+/* Before the game: Cassie where the board will be, the modes under her name. */
+.cc-start {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.cc-start .cassie-hero {
+  margin: 0;
+  padding-right: 0;
+}
+
+.cc-hero .rv-float {
+  display: block;
+  width: 190px;
+  height: auto;
+}
+
+.cc-hero .rv-float svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.cc-hero .coach-face {
+  filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.4));
+}
+
+:root[data-theme='light'] .cc-hero .coach-face {
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.22));
+}
+
+.cc-hero h2 {
+  margin-top: 12px;
+  font-size: 28px;
+}
+
+.cc-modes {
+  display: flex;
+  width: 440px;
+  max-width: 100%;
+  margin-top: 22px;
+  box-sizing: border-box;
+}
+
+.cc-modes button {
+  flex: 1 1 0;
+  font-size: 15px;
+}
+
+@media (max-width: 1000px) {
+  /* The start: Cassie, the modes, then the chat card. */
+  .play-coach.cc-starting .cc-start {
+    padding: 24px 0 14px;
+  }
+
+  .cc-hero .rv-float {
+    width: 120px;
+  }
+
+  .play-coach.cc-starting .cc-hero h2 {
+    margin-top: 8px;
+    font-size: 24px;
+  }
+
+  .cc-modes {
+    width: calc(100vw - 32px);
+    max-width: none;
+    margin-top: 16px;
+  }
+
+  .cc-modes button {
+    padding: 0 4px;
+    font-size: 14px;
+  }
+
+  .play-coach.cc-starting .play-panel {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .play-coach.cc-starting .coach-phone,
+  .play-coach.cc-starting .an-cards {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .play-coach.cc-starting .coach-phone {
+    padding-bottom: calc(12px + var(--safe-bottom));
+  }
+
+  .play-coach .cc-chat {
+    border-radius: 14px;
+  }
+
+  .play-coach .cc-thread {
+    padding: 4px 12px 10px;
+  }
+
+  .play-coach .cc-chips {
+    padding: 10px 12px 12px;
+    border-top: 0;
+  }
+
+  .play-coach .cc-chip {
+    height: 38px;
+    padding: 0 14px;
+  }
+
+  /* The game: her face and the chat over the board, which sits at the foot over the move strip and the arrows. */
+  .play-coach:not(.cc-starting) > .play-board {
+    flex: 1 1 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .play-coach:not(.cc-starting) > .play-panel {
+    flex: none;
+  }
+
+  .cc-talk {
+    flex: 1 1 0;
+    min-height: 0;
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+    padding: 4px 12px 12px;
+  }
+
+  .cc-talk-face {
+    flex: none;
+  }
+
+  .cc-talk-face .rv-float {
+    display: block;
+    width: 64px;
+    height: auto;
+  }
+
+  .cc-talk-face .rv-float svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .cc-talk-face .coach-face {
+    filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.4));
+  }
+
+  :root[data-theme='light'] .cc-talk-face .coach-face {
+    filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.22));
+  }
+
+  /* Her face level with her last message, over the replies. */
+  .cc-talk:has(.cc-chips:not(:empty)) .cc-talk-face {
+    margin-bottom: 46px;
+  }
+
+  .cc-talk-chat {
+    flex: 1 1 auto;
+    min-width: 0;
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* What's gone up fades under the top bar. */
+  .play-coach .cc-talk .cc-thread {
+    padding: 0;
+    mask-image: linear-gradient(transparent, #000 32px);
+  }
+
+  .play-coach .cc-talk .cc-chips {
+    padding: 10px 0 0;
+  }
+
+  .play-coach .cc-talk .cc-chip {
+    height: 36px;
+  }
+
+  .cc-talk .cc-group {
+    margin-top: 6px;
+  }
+
+  .cc-talk .cc-bubble {
+    background: var(--card);
+  }
+
+  .play-coach .eval-bar.horizontal {
+    height: 8px;
+    margin: 0;
+  }
+
+  .play-coach .eval-bar.horizontal .eval-bar-track {
+    border-radius: 0;
+  }
+
+  .play-coach .eval-bar.horizontal .eval-bar-chip {
+    display: none;
+  }
+
+  /* The foot: Resign, the moves, then back and forward. */
+  .play-coach .an-foot .cassie-strip {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+  }
+
+  .play-coach .an-foot .cassie-strip .move-strip {
+    padding: 0 4px;
+    mask-image: linear-gradient(90deg, transparent, #000 24px);
+  }
+
+  .play-coach .an-foot .rp-steps {
+    flex: none;
   }
 }
 

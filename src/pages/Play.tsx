@@ -160,13 +160,11 @@ export function PlayPage({ active, settings, updateSettings, onOpenAnalysis }: P
   const markOver = useCallback(() => setOverId(online?.id ?? null), [online?.id])
   const [searching, setSearching] = useState<{ since: number; ctrl: AbortController; friend?: string } | null>(null)
   const [onlineNote, setOnlineNote] = useState<string | null>(null)
-  // Phones play full screen: no tab bar while a game is on the board.
   const phone = useMediaQuery('(max-width: 1000px)')
   // A game's gear, with the game's tools: on desktop they come out beside it as you point at it, on a phone it opens a
   // menu of them.
   const menu = (tools: Tool[]) =>
     phone ? <GearMenu tools={tools} onSettings={() => setBoardSettings(true)} /> : <ToolFan tools={tools} onSettings={() => setBoardSettings(true)} always name="Board settings" />
-  useImmersive(active && phone && Boolean(game || online))
   useEffect(() => () => searching?.ctrl.abort(), [searching])
 
   // A rematch started from the game's end: the next game takes its place.
@@ -230,6 +228,8 @@ export function PlayPage({ active, settings, updateSettings, onOpenAnalysis }: P
   // Which part of Play is showing: its front (the ways to play) or one way's setup.
   const pathname = usePathname()
   const view = playView(pathname)
+  // Phones play full screen: no tab bar while a game is on the board, or the coach is asking which side.
+  useImmersive(active && phone && Boolean(game || online || view === 'coach'))
   // The next game from a finished one (its New button or New game tab): the finished game goes, and the search
   // runs on Play online's board, the opponent's place showing it. From another part of Play it goes there first.
   const [seekNext, setSeekNext] = useState(false)
@@ -301,15 +301,17 @@ export function PlayPage({ active, settings, updateSettings, onOpenAnalysis }: P
       practice: from ? { from: from.from } : undefined,
     })
   }
-  /** A game with the coach: no clock, and she checks each of your moves. */
+  /** A game with the coach: no clock, she plays her best, and she checks each of your moves. */
   const startCoach = (s: CoachSetup) => {
     saveCoachSetup(s)
+    setCoachSetup(s)
     const now = Date.now()
     setGame({
       id: `${now.toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
       startFen: DEFAULT_POSITION,
-      color: s.color === 'random' ? (Math.random() < 0.5 ? 'white' : 'black') : s.color,
-      setup: { level: s.level, color: s.color, clock: 'none' },
+      color: s.color,
+      // Her level isn't used: it's kept for the games list, as the strongest.
+      setup: { level: 8, color: s.color, clock: 'none' },
       moves: [],
       clock: null,
       takebacks: 0,
@@ -317,7 +319,7 @@ export function PlayPage({ active, settings, updateSettings, onOpenAnalysis }: P
       outcome: null,
       startedAt: now,
       saved: false,
-      coach: { stop: s.stop, passed: 0, stopped: [], found: [] },
+      coach: { mode: s.mode, passed: 0, stopped: [], found: [], chat: [] },
     })
   }
   // Play it out: a position handed over from a puzzle or a board starts as Play shows (before the first paint).
@@ -341,21 +343,21 @@ export function PlayPage({ active, settings, updateSettings, onOpenAnalysis }: P
   return (
     <div className="play-page">
       {/* Phones: Back and the page's name on a game or a setup; the front and Cassie's setup have no bar. */}
-      {(online || game?.coach || (!game && view !== 'hub' && view !== 'computer')) && (
+      {(online || (!game && view !== 'hub' && view !== 'computer' && view !== 'coach')) && (
         <PageHeader
           // Desktop has the page's heading and actions in the panel, so the board gets the height.
           phoneOnly
           title="Play"
           back={game?.practice ? game.practice.from : game || online ? '/' : '/play'}
-          phoneTitle={online ? 'Online' : game?.coach ? 'Coach' : game ? `${game.practice ? 'Practice · ' : ''}Level ${game.setup.level} · ${levelInfo(game.setup.level).rating}` : view !== 'hub' ? WAY_TITLES[view] : undefined}
-          phoneSub={online ? `On Lichess · you play ${online.color}` : game?.coach ? `Cassie ${levelInfo(game.setup.level).rating} · you play ${game.color}` : game ? `${clockLabel(game.setup.clock)} · you play ${game.color}` : undefined}
+          phoneTitle={online ? 'Online' : game ? `${game.practice ? 'Practice · ' : ''}Level ${game.setup.level} · ${levelInfo(game.setup.level).rating}` : view !== 'hub' ? WAY_TITLES[view] : undefined}
+          phoneSub={online ? `On Lichess · you play ${online.color}` : game ? `${clockLabel(game.setup.clock)} · you play ${game.color}` : undefined}
         >
           {phone && gear}
         </PageHeader>
       )}
       {boardSettings && (
         <SettingsDialog title="Board settings" onClose={() => setBoardSettings(false)}>
-          <BoardOptions settings={settings} onChange={updateSettings} preview play />
+          <BoardOptions settings={settings} onChange={updateSettings} preview play coach={Boolean(game?.coach)} />
         </SettingsDialog>
       )}
       {online ? (
@@ -394,7 +396,6 @@ export function PlayPage({ active, settings, updateSettings, onOpenAnalysis }: P
           setGame={setGame}
           engine={ready ? engine : null}
           settings={settings}
-          onRematch={() => startCoach({ level: game.setup.level, color: game.setup.color, stop: game.coach!.stop })}
           onNewGame={() => {
             clearLiveGame()
             if (view === 'coach') swapPlay(() => setGame(null))
@@ -403,7 +404,6 @@ export function PlayPage({ active, settings, updateSettings, onOpenAnalysis }: P
               navigate('/play/coach')
             }
           }}
-          onLeave={() => navigate('/play')}
           onReview={() => openGame(game, { review: true })}
           onAnalyse={() => openGame(game, { engine: true })}
         />
@@ -430,7 +430,7 @@ export function PlayPage({ active, settings, updateSettings, onOpenAnalysis }: P
           onAnalyse={() => openGame(game, { engine: true })}
         />
       ) : view === 'coach' ? (
-        <CoachSetupView setup={coachSetup} onChange={setCoachSetup} onStart={() => swapPlay(() => startCoach(coachSetup))} nut={nut} settings={settings} phone={phone} active={active} />
+        <CoachSetupView setup={coachSetup} onChange={setCoachSetup} onStart={(s) => swapPlay(() => startCoach(s))} nut={nut} phone={phone} />
       ) : (
         <SetupView
           setup={setup}
