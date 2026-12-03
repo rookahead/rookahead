@@ -4367,7 +4367,7 @@ svg {
 @media (max-width: 1000px) {
   .play-layout.play-new:has(.cassie-setup) {
     box-sizing: border-box;
-    padding: calc(var(--safe-top) + 20px) 16px calc(var(--tabbar-h) + 20px);
+    padding: 20px 16px calc(var(--tabbar-h) + 20px);
   }
 
   .cassie-setup {
@@ -7626,6 +7626,19 @@ button.bc-seat.invite:hover .bc-face {
 
   :root[data-app] .page-header:not(.has-back)::before {
     content: none;
+  }
+
+  /* In the app the bar itself goes up behind the status bar, one piece of glass from the top of the screen: two
+     pieces (the bar, and the strip over it) blurred by different amounts. */
+  :root[data-app] .page-header:not(.has-back) {
+    top: 0;
+    height: calc(var(--nav-h) + var(--safe-top));
+    margin-top: calc(-1 * var(--safe-top));
+    padding-top: var(--safe-top);
+  }
+
+  :root[data-app]:has(.page-header:not(.has-back, :is([hidden], .analysis-host[hidden]) *)) body::before {
+    display: none;
   }
 
   :root[data-app] body::before {
@@ -12835,6 +12848,8 @@ button.user-avatar.guest:hover {
    page showed through it sharp until the change ended. Its group does the blurring instead (below). */
 :root.page-change .tabbar-tabs {
   view-transition-name: tabbar-tabs;
+  /* Some phones' browsers don't blur behind it then (it showed clear on one): fuller, nothing shows sharp. */
+  background: color-mix(in srgb, var(--surface-3) 94%, transparent);
 }
 
 /* Outside the page and the sidebar there's only the background, and whatever lay over the page you left: a
@@ -20466,7 +20481,7 @@ a.you-row:active {
     flex-shrink: 0;
     align-items: center;
     height: clamp(56px, 14.2vw, 68px);
-    padding: var(--safe-top) 12px 0;
+    padding: 0 12px;
   }
 
   .cassie-top .rp-round {
@@ -20483,7 +20498,7 @@ a.you-row:active {
     --logo: 30px;
     position: absolute;
     left: 50%;
-    translate: -50% calc(var(--safe-top) / 2);
+    translate: -50% 0;
   }
 
   /* The board low: the free room goes over Cassie, and what she says grows up into it. */
