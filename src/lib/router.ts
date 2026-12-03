@@ -61,7 +61,8 @@ export function puzzleTheme(pathname: string): string | null {
 }
 
 /** Plain /puzzles: on phones the list of modes, on desktop rated puzzles. */
-export const isPuzzleHub = (pathname: string) => /^\/puzzles\/?$/.test(pathname)
+/** The Puzzles front, its three tabs one page: the dashboard (/puzzles), the themes and your history. */
+export const isPuzzleHub = (pathname: string) => /^\/puzzles(\/(themes|history))?\/?$/.test(pathname)
 
 /** The Settings page's section: /settings/board and so on; plain /settings is none (phones show the list). */
 export function settingsSection(pathname: string): SettingsSection | null {

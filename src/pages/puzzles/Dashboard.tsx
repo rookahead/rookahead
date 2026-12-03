@@ -1,9 +1,11 @@
-// The puzzle dashboard, under the Puzzles front: your rating's line, your themes as a web, the themes you solve least
-// and most, and your numbers.
-import { useState } from 'react'
+// The Puzzles front's Dashboard tab: your numbers in Home's widget tiles, your rating's line, your themes as a web, the
+// themes you solve least and most, and the profile's puzzle numbers.
+import { useState, type ReactNode } from 'react'
+import { GoalRing } from '../../components/HomeWidgets'
 import { Link } from '../../components/Link'
-import { PuzzleCard, PuzzleStats } from '../../components/PuzzleStats'
-import { themeName } from '../../lib/puzzles'
+import { PuzzleCard, PuzzleStats, puzzlePoints } from '../../components/PuzzleStats'
+import { chapterAt } from '../../lib/puzzlePath'
+import { SPRINT_MODES, themeName, type SprintMode } from '../../lib/puzzles'
 import type { PuzzleProgress, ThemeTally } from '../../lib/puzzleStore'
 import { PRACTISE } from './Themes'
 
@@ -113,10 +115,97 @@ function ThemeWeb({ themes, say }: { themes: Theme[]; say: string }) {
   )
 }
 
+const WEEK = 7 * 24 * 60 * 60 * 1000
+
+const num = (n: number) => n.toLocaleString('en-US')
+
+/** One of Home's widget tiles: its picture on top, its name and line at the foot; it opens `to`. */
+function Tile({ picture, name, line, label, to }: { picture: ReactNode; name: string; line: string; label: string; to?: string }) {
+  return (
+    <li className="home-card plan-tile widget">
+      {to && <Link to={to} className="widget-hit" aria-label={label} />}
+      {picture}
+      <strong>{name}</strong>
+      <small>{line}</small>
+    </li>
+  )
+}
+
 /**
- * Your puzzles at a glance, under the Puzzles front: your rating over time and your themes as a web, side by side; the
- * themes you've played enough of, the weaker half to practise and the rest as your strengths, each opening its
- * puzzles; then the profile's puzzle numbers.
+ * Your puzzles in five of Home's widget tiles: the chapter you're on (its XP as a ring), your rating's move this week,
+ * the share you solve (a ring), your best run solved in a row, and your best sprint.
+ */
+function DashTiles({ progress }: { progress: PuzzleProgress }) {
+  const chapter = chapterAt(progress.xp)
+  const rating = Math.round(progress.rating)
+  // This week's move: from the last rating before the week (else the week's first) to now.
+  const points = puzzlePoints(progress)
+  const since = Date.now() - WEEK
+  const before = points.filter((p) => p.at < since).at(-1) ?? points.find((p) => p.at >= since)
+  const change = before ? rating - before.rating : 0
+  const share = progress.played ? Math.round((progress.solved / progress.played) * 100) : 0
+  const sprint = (Object.entries(progress.sprintBest) as [SprintMode, number][]).sort(([, a], [, b]) => b - a)[0]
+  return (
+    <section className="widgets" aria-label="Your numbers">
+      <ul className="widget-grid">
+        <Tile
+          picture={<GoalRing count={chapter.into} of={chapter.need} done={false} text={String(chapter.index + 1)} />}
+          name={`Chapter ${chapter.index + 1}`}
+          line={`${num(chapter.into)} of ${num(chapter.need)} XP`}
+          label={`Chapter ${chapter.index + 1}: ${chapter.into} of ${chapter.need} XP`}
+          to="/puzzles/rated"
+        />
+        <Tile
+          picture={
+            <span className={`rating-move ${change === 0 ? 'flat' : change > 0 ? 'up' : 'down'}`} aria-hidden>
+              <svg viewBox="0 0 24 24">
+                <path d={change === 0 ? 'M3 12h18M14 5l7 7-7 7' : change > 0 ? 'M5 19 19 5M8 5h11v11' : 'M5 5l14 14M19 8v11H8'} />
+              </svg>
+              <b>{Math.abs(change)}</b>
+            </span>
+          }
+          name={num(rating)}
+          line="Rating this week"
+          label={`Puzzle rating ${rating}, ${change >= 0 ? 'up' : 'down'} ${Math.abs(change)} this week`}
+          to="/puzzles/rated"
+        />
+        <Tile
+          picture={<GoalRing count={progress.solved} of={Math.max(1, progress.played)} done={false} text={`${share}%`} />}
+          name="Solved"
+          line={`${num(progress.solved)} of ${num(progress.played)}`}
+          label={`Solved ${progress.solved} of ${progress.played} rated puzzles`}
+          to="/puzzles/history"
+        />
+        <Tile
+          picture={
+            <span className="stat-pic" aria-hidden>
+              <b className={progress.bestStreak ? 'phase' : 'empty'}>{progress.bestStreak ? num(progress.bestStreak) : '–'}</b>
+            </span>
+          }
+          name="Best run"
+          line={progress.streak ? `Now ${num(progress.streak)} in a row` : 'Solved in a row'}
+          label={`Best run ${progress.bestStreak} solved in a row, now ${progress.streak}`}
+        />
+        <Tile
+          picture={
+            <span className="stat-pic" aria-hidden>
+              <b className={sprint ? '' : 'empty'}>{sprint ? num(sprint[1]) : '–'}</b>
+            </span>
+          }
+          name="Sprint best"
+          line={sprint ? SPRINT_MODES[sprint[0]].label : 'Not played yet'}
+          label={sprint ? `Sprint best ${sprint[1]}, ${SPRINT_MODES[sprint[0]].label}` : 'No sprint yet'}
+          to="/puzzles/sprint"
+        />
+      </ul>
+    </section>
+  )
+}
+
+/**
+ * Your puzzles at a glance, the Puzzles front's Dashboard tab: your numbers in tiles; your rating over time and your
+ * themes as a web, side by side; the themes you've played enough of, the weaker half to practise and the rest as your
+ * strengths, each opening its puzzles; then the profile's puzzle numbers.
  */
 export function PuzzleDashboard({ progress }: { progress: PuzzleProgress }) {
   const played = Object.entries(progress.themes ?? {}).filter(([key, t]) => PRACTISE.has(key) && t.played >= MIN_PLAYED)
@@ -134,6 +223,7 @@ export function PuzzleDashboard({ progress }: { progress: PuzzleProgress }) {
       : 'Play a few more rated puzzles and I’ll show you what you solve best, and worst.'
   return (
     <section className="puzzle-dash" aria-label="Your puzzles">
+      <DashTiles progress={progress} />
       <div className="profile-stat-pair dash-top">
         <PuzzleCard progress={progress} />
         {web.length >= 3 && <ThemeWeb themes={web} say={say} />}

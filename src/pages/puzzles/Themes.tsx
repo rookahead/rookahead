@@ -1,7 +1,5 @@
 import { useEffect, useState } from 'react'
-import { CoachFace } from '../../components/CoachFace'
 import { Link } from '../../components/Link'
-import { TypedLine } from '../../components/TypedLine'
 import { fetchThemes } from '../../lib/puzzleData'
 import { themeName } from '../../lib/puzzles'
 import type { PuzzleProgress } from '../../lib/puzzleStore'
@@ -12,7 +10,8 @@ const num = (n: number) => n.toLocaleString('en-US')
 /** The counts, kept once fetched, so coming back shows them on the first frame. */
 let counts: Record<string, number> | null = null
 
-const SAY = 'Pick a kind of puzzle. I’ll find ones near your rating.'
+/** The coach's line over the themes. */
+export const THEMES_SAY = 'Pick a kind of puzzle. I’ll find ones near your rating.'
 
 /** Kinds of puzzle worth practising on their own: Your themes leaves out the phases and the goals and lengths. */
 export const PRACTISE = new Set(THEME_GROUPS.filter((g) => ['Tactics', 'Mates', 'Deeper ideas'].includes(g.name)).flatMap((g) => g.themes.map(([key]) => key)))
@@ -26,12 +25,12 @@ const MAX_YOURS = 10
 const percent = (t: { solved: number; played: number }) => Math.round((t.solved / t.played) * 100)
 
 /**
- * Puzzle themes: the coach's line, as on the Puzzles front; then Your themes, the kinds you've played (from rated
+ * The Puzzles front's Themes tab: Your themes, the kinds you've played (from rated
  * puzzles) weakest first, each with how many you solved and a bar, the weakest with Practise this; then every kind of
  * puzzle, in groups (tactics, mates, deeper ideas, phases, goals), each a card with its line and how many puzzles there
  * are. A card opens puzzles of that kind near your rating (/puzzles/themes/fork).
  */
-export function ThemesView({ progress }: { progress: PuzzleProgress }) {
+export function ThemesBody({ progress }: { progress: PuzzleProgress }) {
   const [shown, setShown] = useState(counts)
   useEffect(() => {
     if (counts) return
@@ -49,19 +48,7 @@ export function ThemesView({ progress }: { progress: PuzzleProgress }) {
     .sort(([, a], [, b]) => percent(a) - percent(b) || b.played - a.played)
     .slice(0, MAX_YOURS)
   return (
-    <main className="themes-page">
-      <header className="home-top start-coach themes-coach" role="status">
-        <div className="home-coach">
-          <span className="home-coach-face">
-            <CoachFace happy={false} moodKey="themes" />
-          </span>
-          <div className="home-welcome">
-            <h1 aria-label={SAY}>
-              <TypedLine text={SAY} />
-            </h1>
-          </div>
-        </div>
-      </header>
+    <div className="themes-body">
       {yours.length > 0 && (
         <section className="themes-group" aria-labelledby="themes-yours">
           <h2 id="themes-yours">Your themes</h2>
@@ -103,6 +90,6 @@ export function ThemesView({ progress }: { progress: PuzzleProgress }) {
           </ul>
         </section>
       ))}
-    </main>
+    </div>
   )
 }

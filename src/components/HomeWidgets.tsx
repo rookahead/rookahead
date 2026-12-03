@@ -468,8 +468,8 @@ function GoalTick() {
   )
 }
 
-/** A goal's ring: the count inside, the arc as far as it has got with a dot at its head, green once it's met. */
-function GoalRing({ count, of, done }: { count: number; of: number; done: boolean }) {
+/** A goal's ring: the count inside (or `text`), the arc as far as it has got with a dot at its head, green once it's met. */
+export function GoalRing({ count, of, done, text }: { count: number; of: number; done: boolean; text?: string }) {
   const r = 26
   const c = 2 * Math.PI * r
   const turn = (count / of) * 2 * Math.PI - Math.PI / 2
@@ -478,9 +478,7 @@ function GoalRing({ count, of, done }: { count: number; of: number; done: boolea
       <circle cx="32" cy="32" r={r} className="track" />
       {count > 0 && <circle cx="32" cy="32" r={r} className="arc" strokeDasharray={`${(count / of) * c} ${c}`} transform="rotate(-90 32 32)" />}
       {!done && <circle cx={32 + r * Math.cos(turn)} cy={32 + r * Math.sin(turn)} r="4" className="head" />}
-      <text x="32" y="37.5">
-        {count}/{of}
-      </text>
+      <text x="32" y="37.5">{text ?? `${count}/${of}`}</text>
     </svg>
   )
 }

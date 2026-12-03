@@ -19,18 +19,6 @@ const SQUARES: [number, number][] = [
   [7, 1],
   [6, 0],
 ]
-/** Phones' wide banner: the board's bottom three ranks, the path zigzagging left to right along them. Its top-left
- * corner stays clear for the chapter's name and XP. */
-const BANNER: [number, number][] = [
-  [0, 2],
-  [1, 1],
-  [2, 2],
-  [3, 1],
-  [4, 2],
-  [5, 1],
-  [6, 2],
-  [7, 1],
-]
 /** Where the chapter you're on sits along the path, so the ones done stay in sight under it. */
 const AT = 3
 
@@ -46,11 +34,11 @@ const HOP_MS = 700
  * path shows the stretch around where you are.
  *
  * `from`: a chapter you've moved on from since the path last showed you. It opens there, then you hop along to the
- * one you're on, and `onHopped` follows once you've landed. `banner`: three ranks as wide as the page (phones).
+ * one you're on, and `onHopped` follows once you've landed.
  */
-export function BoardPath({ progress, settings, from, onHopped, banner = false }: { progress: PuzzleProgress; settings: Settings; from?: number; onHopped?: () => void; banner?: boolean }) {
-  const squares = banner ? BANNER : SQUARES
-  const rows = banner ? 3 : 8
+export function BoardPath({ progress, settings, from, onHopped }: { progress: PuzzleProgress; settings: Settings; from?: number; onHopped?: () => void }) {
+  const squares = SQUARES
+  const rows = 8
   const { light, dark } = boardColors(settings.boardTheme, settings.palette)
   // Your photo or piece; a guest's piece comes from the name their games are under.
   const { avatarUrl, username } = useAccount()
@@ -81,7 +69,7 @@ export function BoardPath({ progress, settings, from, onHopped, banner = false }
   const centre = ([f, r]: [number, number]) => [f + 0.5, r + 0.5]
   const square = squares[Math.min(squares.length - 1, Math.max(0, shown - first))]
   return (
-    <section className={`board-path ${banner ? 'banner' : ''}`} style={{ backgroundImage: boardImage(light, dark), '--rows': rows } as CSSProperties} aria-label="Your puzzle path">
+    <section className="board-path" style={{ backgroundImage: boardImage(light, dark), '--rows': rows } as CSSProperties} aria-label="Your puzzle path">
       <svg className="board-path-line" viewBox={`0 0 8 ${rows}`} aria-hidden>
         <polyline points={squares.map(centre).join(' ')} />
       </svg>

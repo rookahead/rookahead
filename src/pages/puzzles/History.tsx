@@ -1,9 +1,7 @@
 // Puzzle history: the puzzles you finished, newest first, as small boards, as the Legendary moves page has them.
 import { useMemo, useState } from 'react'
-import { CoachFace } from '../../components/CoachFace'
 import { Link } from '../../components/Link'
 import { MiniBoard } from '../../components/MiniBoard'
-import { TypedLine } from '../../components/TypedLine'
 import { sinceFor, type Period } from '../../lib/legendary'
 import { dayLabel } from '../../lib/myGames'
 import { parsePuzzleLine, playerColor, positionAfter, themeName, type Puzzle } from '../../lib/puzzles'
@@ -59,8 +57,17 @@ function HistoryCard({ row, settings }: { row: Row; settings: Settings }) {
   )
 }
 
-/** Every puzzle you've finished (rated, themes and the daily), newest first; one opens on the board to play again. */
-export function HistoryView({ progress, settings }: { progress: PuzzleProgress; settings: Settings }) {
+/** The coach's line over your history: how many you solved of all you've finished. */
+export function historySay(progress: PuzzleProgress) {
+  const all = progress.history ?? []
+  return all.length ? `You solved ${num(all.filter((e) => e.won).length)} of ${num(all.length)}. Tap one to play it again.` : 'The puzzles you finish will collect here.'
+}
+
+/**
+ * The Puzzles front's History tab: every puzzle you've finished (rated, themes and the daily), newest first, to see by
+ * result and time; one opens on the board to play again.
+ */
+export function HistoryBody({ progress, settings }: { progress: PuzzleProgress; settings: Settings }) {
   const [result, setResult] = useState<Result>('all')
   const [period, setPeriod] = useState<Period>('all')
   const rows = useMemo(
@@ -78,69 +85,52 @@ export function HistoryView({ progress, settings }: { progress: PuzzleProgress; 
   const inPeriod = period === 'all' ? rows : rows.filter((r) => r.entry.at != null && r.entry.at >= since)
   const counts = { all: inPeriod.length, solved: inPeriod.filter((r) => r.entry.won).length, missed: inPeriod.filter((r) => !r.entry.won).length }
   const shown = result === 'all' ? inPeriod : inPeriod.filter((r) => r.entry.won === (result === 'solved'))
-  const say = rows.length ? `You solved ${counts.solved} of ${num(counts.all)}. Tap one to play it again.` : 'The puzzles you finish will collect here.'
-  return (
-    <main className="themes-page history-page">
-      <header className="home-top start-coach themes-coach" role="status">
-        <div className="home-coach">
-          <span className="home-coach-face">
-            <CoachFace happy={false} moodKey="history" />
-          </span>
-          <div className="home-welcome">
-            <h1 aria-label={say}>
-              <TypedLine text={say} />
-            </h1>
-          </div>
+  return rows.length === 0 ? (
+    <section className="home-card legendary-empty">
+      <h2>No puzzles yet</h2>
+      <p>Every puzzle you finish, rated or the daily one, collects here to play again.</p>
+      <Link to="/puzzles/rated" className="btn accent-btn">
+        Solve a puzzle
+      </Link>
+    </section>
+  ) : (
+    <section className="home-card games-card" aria-label="Your puzzles">
+      <header className="home-card-head games-toolbar">
+        <div className="filter-chips" role="radiogroup" aria-label="Result">
+          {RESULTS.map(([r, text]) => (
+            <button key={r} role="radio" aria-checked={result === r} className={`filter-chip all ${result === r ? 'on' : ''}`} onClick={() => setResult(r)}>
+              {text}
+              <span className="filter-count">{counts[r]}</span>
+            </button>
+          ))}
+        </div>
+        <div className="filter-chips games-sources" role="radiogroup" aria-label="When">
+          {PERIODS.map(([p, text]) => (
+            <button key={p} role="radio" aria-checked={period === p} className={`filter-chip all ${period === p ? 'on' : ''}`} onClick={() => setPeriod(p)}>
+              {text}
+            </button>
+          ))}
         </div>
       </header>
-      {rows.length === 0 ? (
-        <section className="home-card legendary-empty">
-          <h2>No puzzles yet</h2>
-          <p>Every puzzle you finish, rated or the daily one, collects here to play again.</p>
-          <Link to="/puzzles/rated" className="btn accent-btn">
-            Solve a puzzle
-          </Link>
-        </section>
+      {shown.length ? (
+        <ul className="legendary-grid history-grid">
+          {shown.map((row) => (
+            <li key={row.key}>
+              <HistoryCard row={row} settings={settings} />
+            </li>
+          ))}
+        </ul>
       ) : (
-        <section className="home-card games-card" aria-label="Your puzzles">
-          <header className="home-card-head games-toolbar">
-            <div className="filter-chips" role="radiogroup" aria-label="Result">
-              {RESULTS.map(([r, text]) => (
-                <button key={r} role="radio" aria-checked={result === r} className={`filter-chip all ${result === r ? 'on' : ''}`} onClick={() => setResult(r)}>
-                  {text}
-                  <span className="filter-count">{counts[r]}</span>
-                </button>
-              ))}
-            </div>
-            <div className="filter-chips games-sources" role="radiogroup" aria-label="When">
-              {PERIODS.map(([p, text]) => (
-                <button key={p} role="radio" aria-checked={period === p} className={`filter-chip all ${period === p ? 'on' : ''}`} onClick={() => setPeriod(p)}>
-                  {text}
-                </button>
-              ))}
-            </div>
-          </header>
-          {shown.length ? (
-            <ul className="legendary-grid history-grid">
-              {shown.map((row) => (
-                <li key={row.key}>
-                  <HistoryCard row={row} settings={settings} />
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <div className="games-empty">
-              <svg viewBox="0 0 24 24" aria-hidden>
-                <path d="M8 3v3M16 3v3M4 9h16M5 5h14v15H5z" />
-              </svg>
-              <p>
-                <strong>None in this range</strong>
-                <span>Try a longer stretch of time, or All time.</span>
-              </p>
-            </div>
-          )}
-        </section>
+        <div className="games-empty">
+          <svg viewBox="0 0 24 24" aria-hidden>
+            <path d="M8 3v3M16 3v3M4 9h16M5 5h14v15H5z" />
+          </svg>
+          <p>
+            <strong>None in this range</strong>
+            <span>Try a longer stretch of time, or All time.</span>
+          </p>
+        </div>
       )}
-    </main>
+    </section>
   )
 }

@@ -35,9 +35,7 @@ import { logUse } from '../lib/usage'
 import { BoardPath } from './puzzles/BoardPath'
 import { DailyScore } from './puzzles/Daily'
 import { RatedScore, RecentResults } from './puzzles/Rated'
-import { PuzzleStart } from './puzzles/Start'
-import { ThemesView } from './puzzles/Themes'
-import { HistoryView } from './puzzles/History'
+import { PuzzleHub } from './puzzles/Start'
 import { MistakesView } from './puzzles/Mistakes'
 import { analysePuzzle, AnimationsSwitch, LEFT_KEY, type LeftPuzzle, CassieFace, clockFace, EmptyBoard, CoachHintSwitch, FocusClose, GearFan, lastMoveOf, PuzzleCoach, PuzzleLayout, SettingsMenu, sideName, usePresence, usePuzzleFocus, usePuzzleSolve, useStepKeys, type Tone, type Update, type ViewProps } from './puzzles/shared'
 import { SprintView } from './puzzles/Sprint'
@@ -62,7 +60,8 @@ export function PuzzlesPage({ leaving = false, settings, updateSettings, onOpenA
   const known = theme && THEME_KEYS.has(theme) ? theme : null
   // Plain /puzzles is where the modes start (on a phone too, in one column). A mode opens on its own, with Back to it.
   const phone = useMediaQuery('(max-width: 1000px)')
-  const hub = isPuzzleHub(pathname)
+  // The front's tabs; a theme we don't know shows the Themes tab.
+  const hub = isPuzzleHub(pathname) || (tab === 'themes' && !known)
   useImmersive(phone && !hub)
   const [progress, setProgress] = useState(loadProgress)
   // A sync pass brought progress from the account: carry on from it.
@@ -91,7 +90,7 @@ export function PuzzlesPage({ leaving = false, settings, updateSettings, onOpenA
       {/* Desktop has the page's name at the top of the panel, so the board gets the height. */}
       {/* Phones: a mode's bar has Back; the start page has no bar. */}
       {/* A mode on a phone has the game pages' top (Back, the logo, its settings); the list of themes, a page bar. */}
-      {!hub && phone && !(tab === 'themes' && !known) && tab !== 'history' ? (
+      {!hub && phone ? (
         <CoachTop back={known ? { to: '/puzzles/themes', name: 'Puzzle themes' } : { to: '/puzzles', name: 'Puzzles' }}>
           <span ref={setHeaderSlot} className="page-header-slot" />
         </CoachTop>
@@ -103,15 +102,14 @@ export function PuzzlesPage({ leaving = false, settings, updateSettings, onOpenA
         )
       )}
       {hub ? (
-        <PuzzleStart progress={progress} settings={settings} />
+        <PuzzleHub tab={tab === 'themes' || tab === 'history' ? tab : 'dashboard'} progress={progress} settings={settings} />
       ) : (
         <>
           {tab === 'rated' && <RatedView {...props} />}
           {tab === 'sprint' && <SprintView {...props} />}
           {tab === 'daily' && <DailyView {...props} />}
           {tab === 'mistakes' && <MistakesView {...props} />}
-          {tab === 'history' && <HistoryView progress={progress} settings={settings} />}
-          {tab === 'themes' && (known ? <RatedView key={known} {...props} theme={known} /> : <ThemesView progress={progress} />)}
+          {tab === 'themes' && known && <RatedView key={known} {...props} theme={known} />}
         </>
       )}
     </div>

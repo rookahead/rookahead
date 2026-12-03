@@ -8642,42 +8642,7 @@ button.bc-seat.invite:hover .bc-face {
   pointer-events: none;
 }
 
-/* Desktop Puzzles' start page (puzzles/Start.tsx): rated puzzles as the big card, the other modes as Home's picture
-   tiles, straight on the page like Play's front: no panel round them, starting level with the board and ending
-   with it. */
-.puzzle-start {
-  flex: none;
-  height: var(--board-size);
-  margin-top: calc(var(--player-h) + 10px);
-  display: flex;
-  flex-direction: column;
-  gap: 13px;
-  overflow-y: auto;
-  scrollbar-width: none;
-}
-
-/* The cards keep their height on a short window; the column scrolls instead. */
-.puzzle-start > * {
-  flex-shrink: 0;
-}
-
-.puzzle-front .panel-card {
-  border: 0;
-  border-radius: 0;
-  background: none;
-  overflow: visible;
-}
-
-/* The coach over the board, in the room a player's bar has on Play: Home's greeting (its face, one plain line). The
-   board stays where it was. */
-.puzzle-layout.puzzle-front .play-board {
-  justify-content: flex-start;
-}
-
-.puzzle-front .puzzle-above {
-  height: var(--player-h);
-}
-
+/* The coach over a puzzle's board, in the room a player's bar has on Play. */
 .start-coach {
   height: 100%;
 }
@@ -8939,36 +8904,6 @@ button.bc-seat.invite:hover .bc-face {
 }
 
 /* Puzzle themes (puzzles/Themes.tsx): every kind of puzzle in groups, a card each, as wide a page as Home's. */
-.themes-page {
-  box-sizing: border-box;
-  width: 100%;
-  max-width: 1168px;
-  margin-inline: auto;
-  padding: 26px 20px 48px;
-}
-
-/* The coach's line at the top, as on the Puzzles front. */
-.themes-coach {
-  height: auto;
-  margin-bottom: 8px;
-}
-
-.themes-coach .home-coach {
-  width: 100%;
-}
-
-.themes-coach .home-welcome {
-  order: 0;
-  flex: 1;
-  min-width: 0;
-}
-
-/* The line wraps on a narrow screen rather than ending in an ellipsis. */
-.themes-coach .home-welcome h1 {
-  color: var(--text);
-  white-space: normal;
-}
-
 .themes-group h2 {
   margin: 30px 0 12px;
   font: 700 17px/22px var(--font-display);
@@ -9063,10 +8998,6 @@ button.bc-seat.invite:hover .bc-face {
 }
 
 @media (max-width: 1000px) {
-  .themes-page {
-    padding: 8px 16px calc(var(--tabbar-h, 0px) + 24px);
-  }
-
   .themes-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
@@ -9074,12 +9005,12 @@ button.bc-seat.invite:hover .bc-face {
 }
 
 /* Rated puzzles in Play online's blues: your rating big at the foot, the bar to the next hundred in the button's blue. */
-.puzzle-front .start-grid .rated-tile {
+.puzzle-hub .start-grid .rated-tile {
   background: var(--pc-card);
   color: var(--pc-ink);
 }
 
-.puzzle-front .start-grid .rated-tile:hover {
+.puzzle-hub .start-grid .rated-tile:hover {
   background: color-mix(in srgb, var(--pc-card) 92%, #fff);
 }
 
@@ -9147,12 +9078,12 @@ button.bc-seat.invite:hover .bc-face {
   translate: 0 -6px;
 }
 
-/* Play's and Puzzles' fronts are panels with no card round them: their tiles are Home's, in the cards' own colour. */
-:is(.play-hub, .puzzle-front) .home-tile {
+/* Play's front is a panel with no card round it: its tiles are Home's, in the cards' own colour. */
+.play-hub .home-tile {
   background: var(--card);
 }
 
-:is(.play-hub, .puzzle-front) .home-tile:hover {
+.play-hub .home-tile:hover {
   background: var(--card-hover);
 }
 
@@ -21602,120 +21533,6 @@ a.blog-card:not(.latest) .blog-card-desc {
   }
 }
 
-/* Phones' Puzzles start page (puzzles/Start.tsx), desktop's parts in one column: the coach's line with its face at the
-   right as on Home, your chapters on a wide banner (the board's bottom three ranks), the four tiles two by two, then
-   the themes. No bar at the top. */
-@media (max-width: 1000px) {
-  .puzzles-page .puzzle-front {
-    box-sizing: border-box;
-    max-width: 640px;
-    height: auto;
-    margin: 0 auto;
-    padding: 20px 16px calc(var(--tabbar-h) + 24px);
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 16px;
-    overflow: visible;
-  }
-
-  .puzzle-front :is(.play-board, .play-panel, .panel-card, .puzzle-start, .puzzle-above) {
-    display: contents;
-  }
-
-  .puzzle-front .puzzle-below {
-    display: none;
-  }
-
-  .puzzle-front .start-coach {
-    width: auto;
-    min-width: 0;
-    height: auto;
-    margin: 0;
-    padding: 0 4px;
-  }
-
-  .puzzle-front .start-coach .home-coach {
-    width: 100%;
-    flex-direction: row-reverse;
-    align-items: center;
-    gap: 14px;
-  }
-
-  .puzzle-front .start-coach .home-coach-face {
-    flex: none;
-    width: 66px;
-    height: auto;
-  }
-
-  .puzzle-front .start-coach .coach-face {
-    filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.45));
-  }
-
-  :root[data-theme='light'] .puzzle-front .start-coach .coach-face {
-    filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.24));
-  }
-
-  .puzzle-front .start-coach .home-welcome {
-    flex: 1;
-    min-width: 0;
-    order: 0;
-  }
-
-  /* Its line, up to Home's greeting's size, wrapping: two lines kept for it (the longest fits in two), so the banner
-     doesn't move when it changes. */
-  .puzzle-front .start-coach .home-welcome h1 {
-    min-height: 2.3em;
-    margin: 0;
-    display: flex;
-    align-items: center;
-    font: 700 clamp(17px, 4.8vw, 22px)/1.15 var(--font-display);
-    letter-spacing: -0.02em;
-    white-space: normal;
-    overflow: visible;
-  }
-
-  .puzzle-front .start-coach .home-welcome h1 > span {
-    white-space: normal;
-  }
-
-  /* As wide as the cards, three squares tall; the squares the board's own size. */
-  .board-path.banner {
-    --board-size: calc(min(100vw, 640px) - 32px);
-    height: calc(var(--sq) * var(--rows));
-    border-radius: 16px;
-    background-size: var(--board-size) var(--board-size);
-    background-position: 0 100%;
-  }
-
-  .board-path.banner .path-step {
-    border-radius: 10px;
-    font-size: 16px;
-  }
-
-  /* The chapter and its XP in the banner's top-left corner, where the path never goes. */
-  .board-path.banner .path-step-label {
-    top: calc(10px - (var(--r) + 0.14) * var(--sq));
-    left: calc(10px - (var(--f) + 0.14) * var(--sq));
-    right: auto;
-    translate: none;
-    padding: 6px 10px;
-    font-size: 12px;
-  }
-
-  .board-path.banner .path-step-label strong {
-    font-size: 13px;
-  }
-
-  .puzzle-front .start-grid {
-    gap: 12px;
-  }
-
-  .puzzle-front .themes-entry {
-    border-radius: 16px;
-  }
-}
-
 /* ---- Legendary moves page ---- */
 /* Its own layer: Chessground gives pieces a z-index, which would otherwise lift them over anything laid on the
    board's corner (the W and L on Home's games). */
@@ -23822,50 +23639,26 @@ a.blog-card:not(.latest) .blog-card-desc {
   height: 20px;
 }
 
-/* ═══════════════ Puzzle dashboard and history (puzzles/Dashboard.tsx, History.tsx) ═══════════════
-   The dashboard is the Puzzles front's lower half, across the board and the column: the profile's rating card beside
-   your themes as a web, the themes you solve least and most as two tables (each theme opening its puzzles), then the
-   profile's numbers. The history: the themes page's frame with the Legendary page's small boards, solved in the board's
-   blue and missed in red, two to a row on a phone. */
-.start-entries {
-  flex-shrink: 0;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+/* ═══════════════ The Puzzles front (puzzles/Start.tsx, Dashboard.tsx, History.tsx) ═══════════════
+   Home's frame: the coach's line, then the tabs across the middle column (Dashboard, Themes, History), then the tab;
+   the four modes as Home's tiles in the right column. The dashboard: Home's widget tiles, the profile's rating card
+   beside your themes as a web, the themes you solve least and most as two tables (each theme opening its puzzles),
+   then the profile's numbers. The history: the Legendary page's small boards, solved in the board's blue and missed
+   in red, two to a row on a phone. */
+.hub-tabs {
+  width: 100%;
 }
 
-.start-entries .themes-entry {
-  padding: 0 14px 0 16px;
-  gap: 12px;
-}
-
-.start-entries .themes-entry small {
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.start-entries .themes-entry-go {
-  display: none;
+/* Right under the tabs, the first group's name. */
+.themes-body > .themes-group:first-child h2 {
+  margin-top: 4px;
 }
 
 .puzzle-dash {
-  grid-column: 1 / -1;
+  min-width: 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 20px;
-}
-
-/* Level with the board, not the room kept beside it for an eval bar. */
-@media (min-width: 1001px) {
-  :root:not([data-focus]) .puzzle-dash {
-    margin-left: calc(var(--evalbar-w) + 12px);
-  }
-
-  /* The column is as tall as a game's board with its two player bars; the board here has only the coach's over it, so
-     the dashboard comes up by the other bar, the gap's way under the board. */
-  .puzzle-dash {
-    margin-top: calc(-1 * (var(--player-h) + 10px));
-  }
 }
 
 .dash-top {
@@ -23958,16 +23751,19 @@ a.blog-card:not(.latest) .blog-card-desc {
 @media (max-width: 1000px) {
   .puzzle-dash {
     gap: 14px;
-    margin-top: 8px;
+  }
+
+  /* The coach's line at the size the game pages' coach has, two lines kept for it (the longest fits in two), so the
+     tiles don't move as the tabs change it. */
+  .puzzle-hub .phone-welcome h1 {
+    min-height: 2.3em;
+    display: flex;
+    align-items: center;
+    font-size: clamp(17px, 4.8vw, 22px);
   }
 }
 
-/* Two to a row on a phone leaves no room for their lines: the names say it. */
-@media (max-width: 600px) {
-  .start-entries .themes-entry small {
-    display: none;
-  }
-}
+
 
 .dash-themes td a {
   color: inherit;
@@ -23977,10 +23773,6 @@ a.blog-card:not(.latest) .blog-card-desc {
 
 .dash-themes td a:hover {
   text-decoration: underline;
-}
-
-.history-page .games-card {
-  margin-top: 8px;
 }
 
 .history-card .legendary-meta strong.won {
