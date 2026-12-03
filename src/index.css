@@ -23730,11 +23730,20 @@ a.blog-card:not(.latest) .blog-card-desc {
 }
 
 .dash-top {
+  /* Its width known to the web's insides (below). */
+  container-type: inline-size;
   /* Written out (not repeat()), so it can slide to the open list. */
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   transition:
     grid-template-columns 0.34s cubic-bezier(0.2, 0.8, 0.2, 1),
     column-gap 0.34s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* The web's insides keep the width they have closed (half the row, less the gap and the card's padding) as its
+   column closes and opens: clipped, not squeezed, so it stays as tall and the row's height never moves. */
+.dash-top .dash-web > * {
+  flex: none;
+  width: calc((100cqw - 20px) / 2 - 40px);
 }
 
 .dash-top .dash-web {
@@ -23770,6 +23779,10 @@ a.blog-card:not(.latest) .blog-card-desc {
 
   .dash-top.wide .dash-web {
     display: none;
+  }
+
+  .dash-top .dash-web > * {
+    width: auto;
   }
 }
 
