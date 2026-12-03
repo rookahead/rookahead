@@ -15,7 +15,7 @@ let counts: Record<string, number> | null = null
 const SAY = 'Pick a kind of puzzle. I’ll find ones near your rating.'
 
 /** Kinds of puzzle worth practising on their own: Your themes leaves out the phases and the goals and lengths. */
-const PRACTISE = new Set(THEME_GROUPS.filter((g) => ['Tactics', 'Mates', 'Deeper ideas'].includes(g.name)).flatMap((g) => g.themes.map(([key]) => key)))
+export const PRACTISE = new Set(THEME_GROUPS.filter((g) => ['Tactics', 'Mates', 'Deeper ideas'].includes(g.name)).flatMap((g) => g.themes.map(([key]) => key)))
 
 /** Played this often before a theme shows in Your themes. */
 const MIN_PLAYED = 3

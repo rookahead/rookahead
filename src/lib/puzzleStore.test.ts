@@ -17,6 +17,26 @@ function memoryStorage(): Storage {
 
 const LINE = 'XPBtt r3r1k1/pp3p1R/2nb1p2/8/4B1N1/4P3/PP3P2/2K5_b_-_-_0_25 d6e5,g4h6,g8f8,h7f7 1500 mate,mateIn2'
 
+describe('puzzle history', () => {
+  it('keeps each finished rated puzzle with its time and the rating after it', () => {
+    const p = recordRated(startRated(loadProgress(memoryStorage()), LINE), true, 1, 5000)
+    expect(p.history).toEqual([{ line: LINE, won: true, at: 5000, kind: 'rated', rating: 1530 }])
+    // Counted once: the same result again adds nothing.
+    expect(recordRated(p, true, 1, 6000).history).toHaveLength(1)
+  })
+
+  it('keeps the daily puzzle once it is over, solved or seen', () => {
+    const p = parseProgress({})
+    expect(dailyDone(p, 3, 'seen', 3, LINE, 7000).history).toEqual([{ line: LINE, won: false, at: 7000, kind: 'daily' }])
+    expect(dailyDone(p, 3, 'solved', 3).history).toBeUndefined()
+  })
+
+  it('starts from the last results that have their puzzle, and drops bad entries', () => {
+    expect(parseProgress({ recent: [{ id: 'a', won: true, line: LINE }, { id: 'b', won: false }] }).history).toEqual([{ line: LINE, won: true, kind: 'rated' }])
+    expect(parseProgress({ history: [{ line: LINE, won: false, at: 9, kind: 'daily' }, { line: 3 }, null] }).history).toEqual([{ line: LINE, won: false, at: 9, kind: 'daily' }])
+  })
+})
+
 describe('puzzle progress', () => {
   it('starts at 1500 and survives bad data', () => {
     const s = memoryStorage()

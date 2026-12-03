@@ -11,6 +11,7 @@ import { formatScore, type Color } from '../../lib/evaluation'
 import { puzzleSession } from '../../lib/puzzleAnalysis'
 import { revealSolution, startSolve, tryMove, type Puzzle } from '../../lib/puzzles'
 import type { PuzzleProgress } from '../../lib/puzzleStore'
+import { navigate } from '../../lib/router'
 import { writeSession } from '../../lib/session'
 import type { Settings } from '../../lib/settings'
 import { addLine, createTree, mainline, ROOT_ID, type GameTree } from '../../lib/tree'
@@ -121,6 +122,28 @@ export function FocusClose() {
       <SolidIcon name="close" />
     </button>
   )
+}
+
+/**
+ * The puzzle Rated (or a theme) left for Analysis or Play it out: coming back finds it again, the counted one on its
+ * solution and a past one played again from its start, instead of the next puzzle. Read once, on the way back.
+ */
+export const LEFT_KEY = 'rookahead.ratedLeft.v1'
+
+export interface LeftPuzzle {
+  line: string
+  replay: boolean
+  theme: string | null
+}
+
+/** A past puzzle (Puzzle history), played again on Rated's board: it doesn't count; Next goes back to your puzzles. */
+export function replayPuzzle(line: string) {
+  try {
+    sessionStorage.setItem(LEFT_KEY, JSON.stringify({ line, replay: true, theme: null } satisfies LeftPuzzle))
+  } catch {
+    // Storage unavailable: Rated opens on your next puzzle instead.
+  }
+  navigate('/puzzles/rated')
 }
 
 /** The puzzle piece as a line, for the page's heading. */

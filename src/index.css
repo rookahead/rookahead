@@ -23783,3 +23783,48 @@ a.blog-card:not(.latest) .blog-card-desc {
   width: 20px;
   height: 20px;
 }
+
+/* ═══════════════ Puzzle dashboard and history (puzzles/Dashboard.tsx, History.tsx) ═══════════════
+   The themes page's frame (the coach's line, then cards). The dashboard: the profile's puzzle cards, with the themes
+   you solve least and most as two tables, each theme opening its puzzles. The history: the Legendary page's small
+   boards, solved in the board's blue and missed in red, two to a row on a phone. */
+.dash-cards {
+  display: grid;
+  gap: 16px;
+}
+
+.dash-themes td a {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.dash-themes td a:hover {
+  text-decoration: underline;
+}
+
+.history-page .games-card {
+  margin-top: 8px;
+}
+
+.history-card .legendary-meta strong.won {
+  color: #5b86ea;
+}
+
+.history-card .legendary-meta strong.lost {
+  color: var(--danger);
+}
+
+:root[data-theme='light'] .history-card .legendary-meta strong.won {
+  color: #3c6bd7;
+}
+
+@media (max-width: 600px) {
+  .history-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .history-grid .legendary-meta > span {
+    display: inline;
+  }
+}
