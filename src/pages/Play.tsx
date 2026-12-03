@@ -75,7 +75,7 @@ import { playSound } from '../lib/sound'
 import { formatClockFace, timeSpent } from '../lib/clocks'
 import { addLine, createTree, mainline, ROOT_ID } from '../lib/tree'
 import { CoachGameView } from './play/CoachGame'
-import { CoachSetupView } from './play/CoachSetup'
+import { CoachSetupView, CoachTop } from './play/CoachSetup'
 import { useCassieLine } from './play/cassieLines'
 import { useCassieTalk } from './play/cassieTalk'
 import { OnlineGameView } from './play/OnlineGame'
@@ -230,7 +230,7 @@ export function PlayPage({ active, settings, updateSettings, onOpenAnalysis }: P
   const pathname = usePathname()
   const view = playView(pathname)
   // Phones play full screen: no tab bar while a game is on the board, the coach is asking which side, or on Play online.
-  useImmersive(active && phone && Boolean(game || online || view === 'coach' || view === 'online' || view === 'friend'))
+  useImmersive(active && phone && Boolean(game || online || view === 'coach' || view === 'computer' || view === 'online' || view === 'friend'))
   // The next game from a finished one (its New button or New game tab): the finished game goes, and the search
   // runs on Play online's board, the opponent's place showing it. From another part of Play it goes there first.
   const [seekNext, setSeekNext] = useState(false)
@@ -1104,6 +1104,9 @@ function SetupView({
     )
 
   return (
+    <>
+    {/* A phone's top on Cassie's setup, as on the coach's: Back, the logo, Board settings. */}
+    {phone && isComputer && !picking && <CoachTop>{nut}</CoachTop>}
     <main className={`play-layout play-new ${view === 'hub' ? 'play-hub' : ''}`}>
       {/* A phone has no room for both: the choices come first, all on one screen, and the board arrives with the game. */}
       {/* Against Cassie, no board: Cassie herself, where it would be. */}
@@ -1129,7 +1132,7 @@ function SetupView({
           {!phone && view !== 'hub' ? (
             desktopSetup(view)
           ) : isComputer && !picking ? (
-            // A phone's: desktop's card in one column, Cassie over it, and Start game under it. No bar at the top.
+            // A phone's: desktop's card in one column, Cassie over it, and Start game under it.
             <div className="an cassie-setup">
               {cassieHero}
               <div className="an-cards">
@@ -1188,6 +1191,7 @@ function SetupView({
       </aside>
       {!phone && view === 'hub' && <ScrollHandle target={bodyRef} />}
     </main>
+    </>
   )
 }
 
