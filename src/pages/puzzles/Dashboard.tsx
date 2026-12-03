@@ -2,6 +2,7 @@
 // themes you solve least and most, and the profile's puzzle numbers.
 import { useState, type ReactNode } from 'react'
 import { GoalRing } from '../../components/HomeWidgets'
+import { useMediaQuery } from '../../hooks/useMediaQuery'
 import { Link } from '../../components/Link'
 import { PuzzleCard, PuzzleStats, puzzlePoints } from '../../components/PuzzleStats'
 import { PUZZLE_PIECE } from '../../lib/nav'
@@ -224,6 +225,7 @@ function DashTiles({ progress }: { progress: PuzzleProgress }) {
  */
 export function PuzzleDashboard({ progress }: { progress: PuzzleProgress }) {
   const [wide, setWide] = useState(false)
+  const phone = useMediaQuery('(max-width: 1000px)')
   const played = yourThemes(progress)
   // Weakest first: the weaker half to practise, the rest, best first, your strengths.
   const order = played
@@ -242,9 +244,10 @@ export function PuzzleDashboard({ progress }: { progress: PuzzleProgress }) {
       <DashTiles progress={progress} />
       {/* The rating card opens across the row, its column growing as the web's shrinks away, with a stretch of time to
           choose. The web stays, out of reach, so it can come back the same way. */}
-      <div className={`profile-stat-pair dash-top ${wide ? 'wide' : ''}`}>
-        <PuzzleCard progress={progress} open={wide} onOpen={setWide} />
-        {web.length >= 3 && <ThemeWeb themes={web} say={say} hidden={wide} />}
+      <div className={`profile-stat-pair dash-top ${wide && !phone ? 'wide' : ''}`}>
+        {/* A phone's card is the screen's width already: no opening, the stretch of time always there. */}
+        <PuzzleCard progress={progress} open={wide && !phone} onOpen={phone ? undefined : setWide} ranged={phone} />
+        {web.length >= 3 && <ThemeWeb themes={web} say={say} hidden={wide && !phone} />}
       </div>
       {played.length > 0 && (
         <div className="profile-stat-pair">

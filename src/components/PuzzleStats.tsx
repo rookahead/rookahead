@@ -26,14 +26,16 @@ const RANGES: [Period, string][] = [
 
 /**
  * Your puzzle rating: with two rated puzzles or more in the history, its line; before that, the numbers. Given
- * `onOpen` (the puzzle dashboard), the card is a button while closed: opened, it takes the row's width, with a stretch
- * of time to choose and a button to close it again.
+ * `onOpen` (the puzzle dashboard on desktop), the card is a button while closed: opened, it takes the row's width, with
+ * a stretch of time to choose and a button to close it again. `ranged` (a phone's dashboard, where it's the screen's
+ * width already): the stretch of time to choose, always there.
  */
-export function PuzzleCard({ progress, open = false, onOpen }: { progress: PuzzleProgress; open?: boolean; onOpen?: (open: boolean) => void }) {
+export function PuzzleCard({ progress, open = false, onOpen, ranged = false }: { progress: PuzzleProgress; open?: boolean; onOpen?: (open: boolean) => void; ranged?: boolean }) {
   const [range, setRange] = useState<Period>('all')
   const all = puzzlePoints(progress)
-  // Closed, it's all of it; opened, the stretch chosen.
-  const since = open ? sinceFor(range) : -Infinity
+  // Closed, it's all of it; opened (or always ranged), the stretch chosen.
+  const ranges = open || ranged
+  const since = ranges ? sinceFor(range) : -Infinity
   const points = all.filter((p) => p.at >= since)
   const first = points[0]
   const change = first ? Math.round(progress.rating) - first.rating : 0
@@ -60,14 +62,16 @@ export function PuzzleCard({ progress, open = false, onOpen }: { progress: Puzzl
           )}
         </span>
       </header>
-      {open && onOpen && (
+      {ranges && all.length > 1 && (
         <div className="rating-card-tools">
           <PeriodMenu value={range} options={RANGES} onChange={setRange} />
-          <button className="icon-btn rating-card-close" onClick={() => onOpen(false)} aria-label="Close the rating's line" title="Close">
-            <svg viewBox="0 0 24 24" aria-hidden>
-              <path d="M4 14h6v6M20 10h-6V4M14 10l6-6M4 20l6-6" />
-            </svg>
-          </button>
+          {open && onOpen && (
+            <button className="icon-btn rating-card-close" onClick={() => onOpen(false)} aria-label="Close the rating's line" title="Close">
+              <svg viewBox="0 0 24 24" aria-hidden>
+                <path d="M4 14h6v6M20 10h-6V4M14 10l6-6M4 20l6-6" />
+              </svg>
+            </button>
+          )}
         </div>
       )}
       {points.length > 1 ? (
@@ -82,7 +86,7 @@ export function PuzzleCard({ progress, open = false, onOpen }: { progress: Puzzl
             </span>
           </p>
         </>
-      ) : open ? (
+      ) : ranges && all.length > 1 ? (
         <p className="rating-card-none">Not enough rated puzzles in this stretch. Try a longer one.</p>
       ) : (
         <p className="rating-card-empty">
