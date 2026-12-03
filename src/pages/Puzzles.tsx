@@ -102,7 +102,7 @@ export function PuzzlesPage({ leaving = false, settings, updateSettings, onOpenA
         )
       )}
       {hub ? (
-        <PuzzleHub tab={tab === 'themes' || tab === 'history' ? tab : 'dashboard'} progress={progress} settings={settings} />
+        <PuzzleHub tab={tab === 'themes' || tab === 'history' || tab === 'dashboard' ? tab : 'front'} progress={progress} settings={settings} />
       ) : (
         <>
           {tab === 'rated' && <RatedView {...props} />}
@@ -116,7 +116,7 @@ export function PuzzlesPage({ leaving = false, settings, updateSettings, onOpenA
   )
 }
 
-const MODE_NAMES: Record<PuzzleTab, string> = { rated: 'Rated puzzles', sprint: 'Puzzle Sprint', daily: 'Daily puzzle', mistakes: 'Fix your mistakes', themes: 'Puzzle themes', history: 'Puzzle history' }
+const MODE_NAMES: Record<PuzzleTab, string> = { rated: 'Rated puzzles', sprint: 'Puzzle Sprint', daily: 'Daily puzzle', mistakes: 'Fix your mistakes', themes: 'Puzzle themes', dashboard: 'Puzzle dashboard', history: 'Puzzle history' }
 
 /** The top of the panel: the mode's name with Back to the start page; a theme's name with Back to the themes. */
 function PanelHead({ tab, theme }: { tab: PuzzleTab; theme: string | null }) {

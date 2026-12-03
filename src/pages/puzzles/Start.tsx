@@ -22,16 +22,20 @@ import { THEMES_SAY, ThemesBody } from './Themes'
 
 const num = (n: number) => n.toLocaleString('en-US')
 
-/** The front's three tabs, each its own address: the dashboard, every theme, and your history. */
-export type HubTab = 'dashboard' | 'themes' | 'history'
+/** The front's tabs, each its own address: a phone's Play (the modes), the dashboard, every theme, and your history. */
+type HubTab = 'play' | 'dashboard' | 'themes' | 'history'
 
-const TABS: [HubTab, string][] = [
+/** Desktop has the modes beside the tabs, so three; a phone has them as a tab of their own, first. */
+const DESK_TABS: [HubTab, string][] = [
   ['dashboard', 'Dashboard'],
   ['themes', 'Themes'],
   ['history', 'History'],
 ]
+const PHONE_TABS: [HubTab, string][] = [['play', 'Play'], ...DESK_TABS]
 
-const TAB_PATHS: Record<HubTab, string> = { dashboard: '/puzzles', themes: '/puzzles/themes', history: '/puzzles/history' }
+/** Where each tab lives: plain /puzzles is a phone's Play and desktop's Dashboard. */
+const DESK_PATHS: Record<HubTab, string> = { play: '/puzzles', dashboard: '/puzzles', themes: '/puzzles/themes', history: '/puzzles/history' }
+const PHONE_PATHS: Record<HubTab, string> = { ...DESK_PATHS, dashboard: '/puzzles/dashboard' }
 
 /**
  * The line under the rated tile's rating: how the last rated puzzle moved it; once you've solved three or more in a
@@ -113,19 +117,27 @@ function ModeTiles({ progress, waiting, fixed, done }: { progress: PuzzleProgres
 /**
  * Puzzles, in Home's frame: the coach's line over the middle column, then the tabs across it (the dashboard, every
  * theme, your history, each its own address), then the tab. Beside it, as Home's right column, the four modes as
- * Home's tiles, and under them your weakest theme to practise next. Phones have it in one column: the coach's line
- * with its face at the right, the tiles, Practise next, the tabs, the tab.
+ * Home's tiles, and under them your weakest theme to practise next. Phones have it in one column, the modes a tab of
+ * their own: the coach's line with its face at the right, then the tabs (Play first, pinned as you scroll), then the
+ * tab: Play is the tiles and Practise next.
  */
-export function PuzzleHub({ tab, progress, settings }: { tab: HubTab; progress: PuzzleProgress; settings: Settings }) {
+export function PuzzleHub({ tab: at, progress, settings }: { tab: 'front' | 'dashboard' | 'themes' | 'history'; progress: PuzzleProgress; settings: Settings }) {
   const side = useRef<HTMLElement>(null)
   const phone = useMediaQuery('(max-width: 1000px)')
+  const tab: HubTab = at === 'front' ? (phone ? 'play' : 'dashboard') : at
+  // Above the tabs, where they'd sit unpinned: changing tab with them pinned brings the new one in from its top.
+  const above = useRef<HTMLSpanElement>(null)
+  const go = (t: HubTab) => {
+    if (phone && above.current && above.current.getBoundingClientRect().top < 0) above.current.scrollIntoView({ block: 'start' })
+    navigate((phone ? PHONE_PATHS : DESK_PATHS)[t])
+  }
   const mistakes = useMistakes()
   const waiting = mistakes?.filter((m) => !progress.mistakesSolved.includes(m.id)).length ?? 0
   // None waiting once some are fixed: all fixed (found and loaded, so it isn't said before they're counted).
   const fixed = mistakes != null && progress.mistakesSolved.length > 0
   const { done } = useDailyPuzzle()
 
-  // The coach's line, by tab. On the dashboard, one thing worth doing today: today's puzzle, else your own mistakes,
+  // The coach's line, by tab. On Play and the dashboard, one thing worth doing today: today's puzzle, else your own mistakes,
   // else rated puzzles.
   const say =
     tab === 'themes'
@@ -139,9 +151,15 @@ export function PuzzleHub({ tab, progress, settings }: { tab: HubTab; progress: 
             : 'Ready? Rated puzzles are picked near your rating.'
 
   const tiles = <ModeTiles progress={progress} waiting={waiting} fixed={fixed} done={done} />
+  const tabs = <PillTabs label="Puzzles" large className="hub-tabs" value={tab} options={phone ? PHONE_TABS : DESK_TABS} onChange={go} />
   const body = (
     <>
-      <PillTabs label="Puzzles" large className="hub-tabs" value={tab} options={TABS} onChange={(t) => navigate(TAB_PATHS[t])} />
+      {tab === 'play' && (
+        <>
+          {tiles}
+          <PractiseNext progress={progress} settings={settings} />
+        </>
+      )}
       {tab === 'dashboard' && <PuzzleDashboard progress={progress} />}
       {tab === 'themes' && <ThemesBody progress={progress} />}
       {tab === 'history' && <HistoryBody progress={progress} settings={settings} />}
@@ -161,8 +179,9 @@ export function PuzzleHub({ tab, progress, settings }: { tab: HubTab; progress: 
             <CoachFace happy={false} moodKey={say} />
           </span>
         </div>
-        {tiles}
-        <PractiseNext progress={progress} settings={settings} />
+        <span ref={above} className="hub-tabs-mark" aria-hidden />
+        {/* Pinned at the top as the tab scrolls. */}
+        <div className="hub-tabs-bar">{tabs}</div>
         {body}
       </main>
     )
@@ -183,6 +202,7 @@ export function PuzzleHub({ tab, progress, settings }: { tab: HubTab; progress: 
             </div>
           </div>
         </header>
+        {tabs}
         {body}
       </div>
       <aside ref={side} className="home-side" aria-label="Puzzle modes">

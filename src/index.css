@@ -23649,6 +23649,22 @@ a.blog-card:not(.latest) .blog-card-desc {
   width: 100%;
 }
 
+/* A phone's tabs stay at the top as the tab scrolls, on the page's colour (the status bar has its own cover). */
+.hub-tabs-bar {
+  position: sticky;
+  top: var(--safe-top);
+  z-index: 5;
+  margin: -8px -16px;
+  padding: 8px 16px;
+  background: var(--bg);
+}
+
+.hub-tabs-mark {
+  display: block;
+  height: 0;
+  margin-bottom: calc(-1 * clamp(16px, 4.6vw, 22px));
+}
+
 /* The rating card as tall as the web beside it: its line takes the room. */
 .puzzle-dash .rating-card {
   display: flex;

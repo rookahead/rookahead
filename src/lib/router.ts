@@ -5,7 +5,7 @@ import { startViewTransition } from '../hooks/useSettled'
 import { slidesByHand, tabSlide } from './nav'
 
 export type Route = 'home' | 'analysis' | 'board' | 'bootcamp' | 'editor' | 'games' | 'legendary' | 'play' | 'puzzles' | 'settings' | 'you' | 'blog' | 'auth' | 'player'
-export type PuzzleTab = 'rated' | 'sprint' | 'daily' | 'mistakes' | 'themes' | 'history'
+export type PuzzleTab = 'rated' | 'sprint' | 'daily' | 'mistakes' | 'themes' | 'dashboard' | 'history'
 export type SettingsSection = 'profile' | 'linked' | 'board' | 'appearance' | 'account'
 
 const SECTIONS = 'profile|linked|board|appearance|account'
@@ -21,7 +21,7 @@ export function routeFor(pathname: string): Route {
   if (/^\/board\/?$/.test(pathname)) return 'board'
   if (/^\/bootcamp(\/[a-z2-7]+)?\/?$/.test(pathname)) return 'bootcamp'
   if (/^\/editor\/?$/.test(pathname)) return 'editor'
-  if (/^\/puzzles(\/(rated|sprint|daily|mistakes|history|themes(\/[A-Za-z0-9]+)?))?\/?$/.test(pathname)) return 'puzzles'
+  if (/^\/puzzles(\/(rated|sprint|daily|mistakes|dashboard|history|themes(\/[A-Za-z0-9]+)?))?\/?$/.test(pathname)) return 'puzzles'
   if (/^\/you\/?$/.test(pathname)) return 'you'
   // Phones' Blog tab; on desktop these addresses are the blog itself (App.tsx).
   if (/^\/blog(\/[a-z0-9-]+)?\/?$/.test(pathname)) return 'blog'
@@ -49,9 +49,10 @@ export function playView(pathname: string): PlayView {
 }
 
 /** The Puzzles page's tab: /puzzles (or /puzzles/rated), /puzzles/sprint, /puzzles/daily, /puzzles/mistakes,
- * /puzzles/history, and /puzzles/themes (the list, and /puzzles/themes/fork for one). */
+ * /puzzles/dashboard (a phone's; desktop's is /puzzles), /puzzles/history, and /puzzles/themes (the list, and
+ * /puzzles/themes/fork for one). */
 export function puzzleTab(pathname: string): PuzzleTab {
-  const m = /^\/puzzles\/(rated|sprint|daily|mistakes|history|themes)(\/[A-Za-z0-9]+)?\/?$/.exec(pathname)
+  const m = /^\/puzzles\/(rated|sprint|daily|mistakes|dashboard|history|themes)(\/[A-Za-z0-9]+)?\/?$/.exec(pathname)
   return m && (m[1] === 'themes' || !m[2]) ? (m[1] as PuzzleTab) : 'rated'
 }
 
@@ -61,8 +62,9 @@ export function puzzleTheme(pathname: string): string | null {
 }
 
 /** Plain /puzzles: on phones the list of modes, on desktop rated puzzles. */
-/** The Puzzles front, its three tabs one page: the dashboard (/puzzles), the themes and your history. */
-export const isPuzzleHub = (pathname: string) => /^\/puzzles(\/(themes|history))?\/?$/.test(pathname)
+/** The Puzzles front, its tabs one page: /puzzles (a phone's Play, desktop's Dashboard), the dashboard, the themes and
+ * your history. */
+export const isPuzzleHub = (pathname: string) => /^\/puzzles(\/(dashboard|themes|history))?\/?$/.test(pathname)
 
 /** The Settings page's section: /settings/board and so on; plain /settings is none (phones show the list). */
 export function settingsSection(pathname: string): SettingsSection | null {

@@ -92,7 +92,8 @@ export const TAB_ICONS = {
       <path d="M4 9h10a6 6 0 0 1 0 12h-3" />
     </>
   ),
-  // Puzzle history: a clock turning back.
+  // Puzzle dashboard: three bars. Puzzle history: a clock turning back.
+  dashboard: <path d="M5 20V12M12 20V5M19 20v-6M3 20h18" />,
   history: (
     <>
       <path d="M4 12a8 8 0 1 0 2.3-5.6L4 8.7" />
