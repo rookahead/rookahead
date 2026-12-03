@@ -4,25 +4,18 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { Board } from '../../components/Board'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { Sheet } from '../../components/Sheet'
-import { EngineLines } from '../../components/EngineLines'
-import { EvalBar } from '../../components/EvalBar'
-import { Explorer } from '../../components/Explorer'
-import { TILE_ICONS } from '../../components/IconTile'
 import { Link } from '../../components/Link'
 import { MoveList } from '../../components/MoveList'
 import { MoveStrip } from '../../components/MoveStrip'
-import { FlipIcon, NavIcon, SolidIcon, SoundIcon } from '../../components/NavIcons'
+import { NavIcon, SolidIcon } from '../../components/NavIcons'
 import type { Tool } from '../../components/ToolFan'
 import { PlayerBar } from '../../components/PlayerBar'
 import { ShareDialog } from '../../components/ShareDialog'
-import { ToolIcon } from '../../components/PlayToolIcon'
 import { AvatarFace } from '../../components/UserCard'
 import { useMoveSounds } from '../../hooks/useMoveSounds'
 import { useLowTimeNudge } from '../../hooks/useLowTime'
 import { lowTimeMs } from '../../lib/clock'
 import { playSound } from '../../lib/sound'
-import { terminalState, useLiveAnalysis } from '../../hooks/useAnalysis'
-import type { EngineStatus, StockfishEngine } from '../../engine/Engine'
 import { useAccount } from '../../lib/account'
 import { formatClockFace } from '../../lib/clocks'
 import { endMarks } from '../../lib/gameEnd'
@@ -67,7 +60,11 @@ import { importGames } from '../../lib/myGames'
 import { loadOpeningBook, openingOf, type OpeningBook } from '../../lib/openings'
 import type { Settings } from '../../lib/settings'
 import { storesReplaced } from '../../lib/syncBus'
-import { navigate } from '../../lib/router'
+import { goBack, navigate } from '../../lib/router'
+import { ResultMark } from '../../components/ResultMark'
+import { PieceMorph } from '../../components/PieceMorph'
+import { RookLogo } from '../../components/RookLogo'
+import { StackedWordmark } from '../../components/Wordmark'
 import { encodeShare, toSharedGame } from '../../lib/share'
 import { SPEED_LABEL } from '../../lib/speed'
 import { addLine, createTree, mainline, mainlineToPgn, ROOT_ID } from '../../lib/tree'
@@ -91,7 +88,6 @@ interface Props {
   active: boolean
   /** The gear with the game's tools (Play's `menu`). */
   menu: (tools: Tool[]) => ReactNode
-  onToggleSound: () => void
   /** The finished game's PGN, for the review. */
   onReview: (pgn: string, color: Side) => void
   /** The finished game's PGN, for the Analysis board. */
@@ -104,9 +100,6 @@ interface Props {
   onDone: () => void
   /** The game ended (or is gone from Lichess): nothing left to come back to. */
   onOver: () => void
-  /** Play's engine, on a phone: off while the game is on (Lichess's rule), yours to switch on once it's over. On desktop the knight opens the Analysis board instead. */
-  engine: StockfishEngine | null
-  engineStatus: EngineStatus | null
   /** The time the next game is looked for at ("10+0"). */
   nextClock: string
 }
@@ -119,15 +112,14 @@ const GAME_TABS: { id: GameTab; label: string }[] = [
 ]
 /** How long a new game's face-to-face lasts, ms (index.css times its parts to it). */
 const INTRO_MS = 1900
-const noLine = () => {}
-const noMove = () => {}
+const NO_SHAPES: { orig: Key; dest?: Key; brush: string }[] = []
 
 /**
  * A game against a real player, played on Lichess with your account (Board API) and shown on Rookahead's board.
  * Lichess keeps the moves and the clocks; this page follows them, sends your moves, and has no engine in it
  * (outside help is against Lichess's rules).
  */
-export function OnlineGameView({ started, fresh, settings, phone, active, menu, onToggleSound, onReview, onAnalyse, onAgain, onStarted, onDone, onOver, engine, engineStatus, nextClock }: Props) {
+export function OnlineGameView({ started, fresh, settings, phone, active, menu, onReview, onAnalyse, onAgain, onStarted, onDone, onOver, nextClock }: Props) {
   const [game, setGame] = useState<Game | null>(null)
   const [state, setState] = useState<OnlineState | null>(null)
   const [gone, setGone] = useState<{ claimAt: number } | null>(null)
@@ -140,7 +132,7 @@ export function OnlineGameView({ started, fresh, settings, phone, active, menu, 
     sentNow.current = sent
   })
   const [notice, setNotice] = useState<string | null>(null)
-  const [confirming, setConfirming] = useState<'resign' | 'abort' | null>(null)
+  const [confirming, setConfirming] = useState<'resign' | 'abort' | 'draw' | null>(null)
   const [reviewing, setReviewing] = useState(false)
   // Whose account card is open.
   const [card, setCard] = useState<Side | null>(null)
@@ -151,9 +143,8 @@ export function OnlineGameView({ started, fresh, settings, phone, active, menu, 
 
   // Desktop's pages beside the board: the game's moves, its chat and its facts.
   const [sub, setSub] = useState<GameTab>('moves')
-  // A phone has no room for the tabs: the chat, the game's facts and (after it) the openings open in a sheet from
-  // the foot of the panel.
-  const [phoneSheet, setPhoneSheet] = useState<'chat' | 'info' | 'openings' | null>(null)
+  // A phone has no room for the tabs: the chat and the game's facts open in a sheet from the foot.
+  const [phoneSheet, setPhoneSheet] = useState<'chat' | 'info' | null>(null)
   // The players' chat: what was said before the connection opened, then each line as it comes. Lines from your
   // opponent while the chat isn't showing are counted on its tab.
   const [chat, setChat] = useState<ChatLine[]>([])
@@ -251,7 +242,9 @@ export function OnlineGameView({ started, fresh, settings, phone, active, menu, 
             onGone: (seconds) => setGone(seconds === null ? null : { claimAt: Date.now() + seconds * 1000 }),
             onChat: (l) => {
               setChat((was) => [...was, l])
-              if (!readingNow.current && l.user.toLowerCase() !== yourName.current && l.user !== 'lichess') setUnread((n) => n + 1)
+              if (!readingNow.current && l.user.toLowerCase() !== yourName.current && l.user !== 'lichess') {
+                setUnread((n) => n + 1)
+              }
             },
             onAlive: () => {
               lastHeard = Date.now()
@@ -427,23 +420,6 @@ export function OnlineGameView({ started, fresh, settings, phone, active, menu, 
   // The end gets its own sound (above), not the review's chime on the last move.
   useMoveSounds(tree, shown, settings.soundVolume, false)
 
-  // After the game, a phone's engine can look at it (never before: outside help is against Lichess's rules). Off until
-  // you switch it on; its best move is drawn on the board.
-  const [engineOn, setEngineOn] = useState(false)
-  const analysis = useLiveAnalysis({
-    engine,
-    ready: engineStatus?.state === 'ready',
-    fen: shown.fen,
-    enabled: phone && over && engineOn,
-    // As many lines as a phone's Analysis page (one, unless you changed it), so the game still fits.
-    multiPv: settings.boardLines,
-    depth: settings.liveDepth,
-    paused: !active,
-  })
-  const terminal = useMemo(() => terminalState(shown.fen), [shown.fen])
-  const best = phone && over && engineOn ? analysis.result?.lines[0]?.pv[0] : undefined
-  const shapes = useMemo(() => (best ? [{ orig: best.slice(0, 2) as Key, dest: best.slice(2, 4) as Key, brush: 'best' }] : []), [best])
-
   // A rated game's effect on your rating, once Lichess has filed the game.
   const [afterRating, setAfterRating] = useState<{ rating: number; diff: number } | null>(null)
   const ratedGame = Boolean(game?.rated)
@@ -587,12 +563,6 @@ export function OnlineGameView({ started, fresh, settings, phone, active, menu, 
     else if (done === 'failed') say('Lichess didn’t send the rematch. Your opponent may have left.')
   }
 
-  const status = !state
-    ? 'Connecting to Lichess…'
-    : !live
-      ? (notice ?? (incoming ? `${incoming.from} wants a rematch` : rematch ? 'Rematch offered · waiting…' : endText(state, you)))
-      : (notice ?? (downSince && now - downSince > 1500 ? 'Reconnecting to Lichess…' : offerFromThem ? 'Your opponent offers a draw' : gone ? (canClaim ? 'Your opponent left' : `Your opponent left · ${Math.ceil((gone.claimAt - now) / 1000)} s`) : yourTurn ? 'Your move' : pending ? 'Sending…' : 'Their move'))
-
   const review = async () => {
     setReviewing(true)
     const pgn = await gamePgn(started.id)
@@ -612,7 +582,7 @@ export function OnlineGameView({ started, fresh, settings, phone, active, menu, 
   // Desktop: something to know or answer, at the foot of whichever page is open, so the moves stay where they are.
   const [endTitle, endDetail] = over ? endParts(endText(state!, you)) : ['', '']
   const told = !state
-    ? (notice ?? 'Connecting to Lichess…')
+    ? (notice ?? 'Connecting…')
     : (notice ??
       (over
         ? incoming
@@ -621,7 +591,7 @@ export function OnlineGameView({ started, fresh, settings, phone, active, menu, 
             ? 'Rematch offered. Waiting…'
             : null
         : downSince && now - downSince > 1500
-          ? 'Reconnecting to Lichess…'
+          ? 'Reconnecting…'
           : offerFromThem
             ? `${game?.[other(you)].name ?? 'Your opponent'} offers a draw`
             : gone
@@ -739,7 +709,7 @@ export function OnlineGameView({ started, fresh, settings, phone, active, menu, 
           <AnalyseButton onClick={() => void analyse()} disabled={reviewing || line.length < 2} />
         ) : (
           <>
-            <RoundButton icon="draw" label={offerFromYou ? 'Draw offered' : 'Offer a draw'} onClick={offerDraw} disabled={!live || offerFromYou || offerFromThem || confirmed.length < 2} />
+            <RoundButton icon="draw" label={offerFromYou ? 'Draw offered' : 'Offer a draw'} onClick={() => setConfirming('draw')} disabled={!live || offerFromYou || offerFromThem || confirmed.length < 2} />
             {canAbort ? (
               <RoundButton icon="abort" label="Abort" title="Abort: call the game off before it starts" onClick={() => setConfirming('abort')} />
             ) : (
@@ -752,156 +722,8 @@ export function OnlineGameView({ started, fresh, settings, phone, active, menu, 
     </div>
   )
 
-  const phonePanel = () => (
-    <div className="panel-card">
-      <header className="play-panel-head">
-        <div className="play-panel-title">
-          <strong className={`play-status ${over ? 'over' : ''}`} role="status">
-            {status}
-          </strong>
-          <span className="play-opening muted">
-            {game ? `Online · ${game.initial / 60000}+${game.increment / 1000} · ${game.rated ? 'rated' : 'casual'}` : 'Online'}
-            {opening && shownPly > 0 ? ` · ${opening.name}` : ''}
-          </span>
-        </div>
-      </header>
-      {over && (
-        <EngineLines
-          fen={shown.fen}
-          status={engineStatus}
-          enabled={engineOn}
-          onToggle={() => setEngineOn((on) => !on)}
-          result={engineOn ? analysis.result : null}
-          searching={analysis.searching}
-          maxLines={settings.boardLines}
-          terminal={terminal}
-          reviewing={false}
-          onPlayLine={noLine}
-        />
-      )}
-      <div className="panel-body">
-        <MoveStrip tree={tree} currentId={shown.id} onSelect={(id) => showPly(line.findIndex((n) => n.id === id))} />
-      </div>
-      <nav className="play-nav" aria-label="Move navigation">
-        <button className="ctrl" onClick={() => showPly(0)} disabled={shownPly === 0} aria-label="First move" title="First move (↑)">
-          <NavIcon name="first" />
-        </button>
-        <button className="ctrl" onClick={() => showPly(shownPly - 1)} disabled={shownPly === 0} aria-label="Previous move" title="Previous move (←)">
-          <NavIcon name="prev" />
-        </button>
-        <button className="ctrl" onClick={() => showPly(shownPly + 1)} disabled={viewPly === null} aria-label="Next move" title="Next move (→)">
-          <NavIcon name="next" />
-        </button>
-        <button className="ctrl" onClick={() => showPly(lastPly)} disabled={viewPly === null} aria-label="Last move" title="Back to the game (↓)">
-          <NavIcon name="last" />
-        </button>
-      </nav>
-      {over ? (
-        <div className="result-card">
-          {result && (
-            <button className="btn accent-btn" onClick={() => void review()} disabled={reviewing || confirmed.length < 2}>
-              {reviewing ? 'Getting the game…' : 'Review this game'}
-            </button>
-          )}
-          <div className="result-more">
-            <button className="btn ghost" onClick={onAgain}>
-              <ToolIcon name="plus" />
-              New {nextClock}
-            </button>
-            {rematch ? (
-              <button className="btn ghost" onClick={() => rematch.ctrl.abort()}>
-                Cancel rematch
-              </button>
-            ) : (
-              <button className={`btn ${incoming ? 'primary' : 'ghost'}`} onClick={() => void askRematch()} disabled={!game}>
-                <ToolIcon name="rematch" />
-                {incoming ? 'Accept rematch' : 'Rematch'}
-              </button>
-            )}
-          </div>
-          {incoming && !rematch && (
-            <button className="btn ghost small" onClick={() => void declineChallenge(incoming.id).then(() => setIncoming(null))}>
-              Decline the rematch
-            </button>
-          )}
-        </div>
-      ) : offerFromThem ? (
-        <div className="play-actions online-offer">
-          <button className="btn accent-btn" onClick={() => void answerDraw(started.id, true)}>
-            Accept draw
-          </button>
-          <button className="btn ghost" onClick={() => void answerDraw(started.id, false)}>
-            Decline
-          </button>
-        </div>
-      ) : canClaim ? (
-        <div className="play-actions online-offer">
-          <button className="btn accent-btn" onClick={() => void claimVictory(started.id).then((ok) => ok || say('Couldn’t claim the win yet.'))}>
-            Claim the win
-          </button>
-        </div>
-      ) : (
-        <div className="play-quiet">
-          <button
-            className={`quiet-act ${offerFromYou ? 'active' : ''}`}
-            onClick={offerDraw}
-            disabled={!live || offerFromYou || confirmed.length < 2}
-            title={offerFromYou ? 'Draw offered' : 'Offer a draw'}
-          >
-            <span className="play-tool-half" aria-hidden>
-              ½
-            </span>
-            {offerFromYou ? 'Draw offered' : 'Draw'}
-          </button>
-          {canAbort ? (
-            <button className="quiet-act" onClick={() => setConfirming('abort')} disabled={!state} title="Call the game off before it starts">
-              <ToolIcon name="abort" />
-              Abort
-            </button>
-          ) : (
-            <button className="quiet-act" onClick={() => setConfirming('resign')} disabled={!live}>
-              <ToolIcon name="resign" />
-              Resign
-            </button>
-          )}
-        </div>
-      )}
-      <div className="panel-strip">
-        <button className="icon-btn strip-badged" onClick={() => setPhoneSheet('chat')} aria-label={unread ? `Chat, ${unread} new` : 'Chat'} title="Chat">
-          <svg className="line-icon" viewBox="0 0 24 24" aria-hidden>
-            <path d={CHAT_ICON} />
-          </svg>
-          {unread > 0 && <span className="strip-badge">{unread > 9 ? '9+' : unread}</span>}
-        </button>
-        <button className="icon-btn" onClick={() => setPhoneSheet('info')} aria-label="Game info" title="Game info">
-          <svg className="line-icon" viewBox="0 0 24 24" aria-hidden>
-            <path d={INFO_ICON} />
-          </svg>
-        </button>
-        {over && (
-          <button className="icon-btn" onClick={() => setPhoneSheet('openings')} aria-label="Openings" title="Openings">
-            <svg className="line-icon" viewBox="0 0 24 24" aria-hidden>
-              <path d={TILE_ICONS.openings} />
-            </svg>
-          </button>
-        )}
-        <a className="icon-btn" href={`https://lichess.org/${started.id}`} target="_blank" rel="noreferrer" aria-label="Open on Lichess" title="Open on Lichess">
-          <svg className="line-icon" viewBox="0 0 24 24" aria-hidden>
-            <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
-          </svg>
-        </a>
-        <button className="icon-btn panel-strip-end" onClick={onToggleSound} aria-label={settings.soundVolume === 0 ? 'Sounds on' : 'Sounds off'} title={settings.soundVolume === 0 ? 'Sounds on' : 'Sounds off'}>
-          <SoundIcon muted={settings.soundVolume === 0} />
-        </button>
-        <button className="icon-btn" onClick={() => setFlipped((f) => !f)} aria-label="Flip board" title="Flip board (F)">
-          <FlipIcon />
-        </button>
-      </div>
-    </div>
-  )
-
-  return (
-    <main className="play-layout play-game online-game">
+  const dialogs = (
+    <>
       {confirming === 'resign' && (
         <ConfirmDialog
           title="Resign this game?"
@@ -915,6 +737,20 @@ export function OnlineGameView({ started, fresh, settings, phone, active, menu, 
           onClose={() => setConfirming(null)}
         >
           {game?.rated ? 'Your opponent wins, and it counts for your Lichess rating.' : 'Your opponent wins.'}
+        </ConfirmDialog>
+      )}
+      {confirming === 'draw' && (
+        <ConfirmDialog
+          title="Offer a draw?"
+          confirm="Offer draw"
+          cancel="Keep playing"
+          onConfirm={() => {
+            setConfirming(null)
+            offerDraw()
+          }}
+          onClose={() => setConfirming(null)}
+        >
+          {`${game?.[other(you)].name ?? 'Your opponent'} can accept it or play on.`}
         </ConfirmDialog>
       )}
       {confirming === 'abort' && (
@@ -943,6 +779,184 @@ export function OnlineGameView({ started, fresh, settings, phone, active, menu, 
           getToken={() => encodeShare(toSharedGame(line, headers, orientation, null))}
         />
       )}
+    </>
+  )
+
+  // A phone, in Cassie's frame: round Back and Board settings at the top, your opponent over the board and you under
+  // it, the moves on one line, and the game's buttons with the two arrows at the foot. Once it's over, a card on the
+  // dimmed board says how it went; shut, the board moves up for a card to review the game, with Rematch and a new
+  // game at the foot. The chat and the game's facts open in a sheet.
+  const resultKind = !result ? null : state?.winner == null ? 'draw' : state.winner === you ? 'win' : 'loss'
+  const [endShut, setEndShut] = useState(false)
+  useEffect(() => {
+    if (over && viewPly !== null) setEndShut(true)
+  }, [over, viewPly])
+  const endWords = result ? [endDetail, afterRating && `${afterRating.rating} (${signed(afterRating.diff)})`].filter(Boolean).join(' · ') : game?.rated ? 'No result, and your rating stays the same.' : 'No result.'
+  const endCard = phone && over && !endShut && viewPly === null && (
+    <div className="cassie-end" onClick={(e) => e.target === e.currentTarget && setEndShut(true)}>
+      <section className="cassie-end-card" role="status">
+        <button className="icon-btn rp-round cassie-end-x" onClick={() => setEndShut(true)} aria-label="Close" title="Close">
+          <svg className="line-icon" viewBox="0 0 24 24" aria-hidden>
+            <path d="M6 6l12 12M18 6 6 18" />
+          </svg>
+        </button>
+        {resultKind && <ResultMark result={resultKind} />}
+        <strong>{endTitle}</strong>
+        <p>{endWords}</p>
+        {result ? (
+          <MainAction label={reviewing ? 'One moment…' : 'Review game'} onClick={() => void review()} disabled={reviewing || confirmed.length < 2} />
+        ) : (
+          <MainAction label={`New ${nextClock}`} onClick={onAgain} />
+        )}
+        <div className="cassie-end-two">
+          {result && <QuietAction label={`New ${nextClock}`} onClick={onAgain} />}
+          <QuietAction label="Rematch" onClick={() => void askRematch()} disabled={!game || Boolean(rematch)} />
+        </div>
+      </section>
+    </div>
+  )
+  // Behind a phone's gear, as behind Cassie's: the board's (Share once it's over, Flip), then the game's (its chat
+  // and facts once it's over, Lichess), and Board settings last.
+  const phoneTools: Tool[] = [
+    ...boardTools({ onShare: () => setSharing(true), canShare: line.length > 1, focused, onFocus: toggleFocus, onFlip: () => setFlipped((f) => !f), phone }).filter((t) => over || t.label !== 'Share game'),
+    ...(over
+      ? [
+          { label: unread ? `Chat (${unread} new)` : 'Chat', icon: <SolidIcon name="chat" />, onClick: () => setPhoneSheet('chat') },
+          { label: 'Game info', icon: <SolidIcon name="info" />, onClick: () => setPhoneSheet('info') },
+        ]
+      : []),
+    { label: 'Open on Lichess', icon: <SolidIcon name="out" />, onClick: () => window.open(`https://lichess.org/${started.id}`, '_blank', 'noreferrer') },
+  ]
+  if (phone)
+    return (
+      <>
+        <div className="cassie-top">
+          <BackButton
+            onClick={() => {
+              if (!over) return goBack('/')
+              onDone()
+              navigate('/play')
+            }}
+          />
+          <Link to="/" className="page-header-home cassie-logo" aria-label="Rookahead home">
+            <RookLogo />
+            <StackedWordmark />
+          </Link>
+          <span className="an-end" />
+          {over && <AnalyseButton onClick={() => void analyse()} disabled={reviewing || line.length < 2} />}
+          {menu(phoneTools)}
+        </div>
+        <main className="play-layout play-game online-game">
+          {dialogs}
+          <section className="play-board">
+            <div className="online-bar online-them">
+              {bar(other(orientation))}
+              {cardFor(other(orientation))}
+            </div>
+            <div className={`cassie-board ${introShown ? 'starting' : ''}`}>
+              <Board
+                fen={shown.fen}
+                orientation={orientation}
+                lastMove={lastMove}
+                shapes={NO_SHAPES}
+                theme={settings.boardTheme}
+                coordinates={settings.coordinates}
+                onMove={onMove}
+                locked={!live || viewPly !== null || Boolean(sent?.problem) || (!settings.premoves && (Boolean(pending) || !yourTurn))}
+                premove={settings.premoves ? you : undefined}
+                autoQueen={settings.autoQueen}
+                ends={ends}
+              />
+              {introShown && game && (
+                <div className="cassie-start" aria-hidden>
+                  <PieceMorph />
+                  <p>{[game[other(you)].name, game[other(you)].rating].filter(Boolean).join(' · ')}</p>
+                </div>
+              )}
+              {endCard}
+            </div>
+            <div className="online-bar">
+              {bar(orientation)}
+              {cardFor(orientation)}
+            </div>
+          </section>
+          <aside className="panel play-panel">
+            <div className={`an coach-phone cassie-phone online-phone ${over ? 'over' : ''}`}>
+              {told ? (
+                // Something to know or answer (a draw offer, a rematch, the win to claim, a lost connection): a card in
+                // place of the moves and the buttons, as tall as they are, so the board stays put.
+                <div className={`online-ask ${over ? 'after' : ''}`} role="status">
+                  <p>
+                    {(offerFromThem || offerFromYou) && <SolidIcon name="draw" />}
+                    {told}
+                  </p>
+                  {answers ? <div className="online-ask-acts">{answers}</div> : offerFromYou && <span>Waiting for {game?.[other(you)].name ?? 'your opponent'}</span>}
+                </div>
+              ) : (
+                <>
+                <div className="cassie-strip">
+                  <MoveStrip tree={tree} currentId={shown.id} onSelect={(id) => showPly(line.findIndex((n) => n.id === id))} />
+                </div>
+                {over && result && (
+                  <button className="cassie-review" onClick={() => void review()} disabled={reviewing || confirmed.length < 2}>
+                    {resultKind && <ResultMark result={resultKind} />}
+                    <span className="cassie-review-words">
+                      <strong>{reviewing ? 'One moment…' : 'Review the game'}</strong>
+                      <span>{endWords === endDetail ? `${endTitle} ${endDetail}` : `${endTitle} · ${endWords}`}</span>
+                    </span>
+                    <NavIcon name="next" />
+                  </button>
+                )}
+                <div className="an-foot">
+                  {over ? (
+                    <>
+                      <QuietAction label="Rematch" onClick={() => void askRematch()} disabled={!game || Boolean(rematch)} />
+                      <button className="rv-go cassie-new" onClick={onAgain}>
+                        New {nextClock}
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <button className="icon-btn rp-round" onClick={() => setPhoneSheet('chat')} aria-label={unread ? `Chat, ${unread} new` : 'Chat'} title="Chat">
+                        <SolidIcon name="chat" />
+                        {unread > 0 && <span className="round-count online-unread">{unread > 9 ? '9+' : unread}</span>}
+                      </button>
+                      <RoundButton icon="info" label="Game info" onClick={() => setPhoneSheet('info')} />
+                      <RoundButton icon="draw" label={offerFromYou ? 'Draw offered' : 'Offer a draw'} onClick={() => setConfirming('draw')} disabled={!live || offerFromYou || offerFromThem || confirmed.length < 2} />
+                      {canAbort ? (
+                        <RoundButton icon="abort" label="Abort" title="Abort: call the game off before it starts" onClick={() => setConfirming('abort')} />
+                      ) : (
+                        <RoundButton icon="resign" label="Resign" onClick={() => setConfirming('resign')} disabled={!live} />
+                      )}
+                    </>
+                  )}
+                  <MoveSteps ply={shownPly} last={lastPly} live={viewPly === null} onShow={showPly} />
+                </div>
+                </>
+              )}
+            </div>
+          </aside>
+          {phoneSheet && (
+            <Sheet
+              bottom
+              title={phoneSheet === 'chat' ? 'Chat' : 'Game info'}
+              sub={game ? `${nameOf(game.white)} vs ${nameOf(game.black)}` : undefined}
+              onClose={() => setPhoneSheet(null)}
+            >
+              {phoneSheet === 'chat' ? (
+                <ChatPanel lines={chat} game={game} you={you} over={over ? endText(state!, you) : null} rated={afterRating} onSend={(text) => sendChat(started.id, text)} />
+              ) : (
+                <InfoPanel game={game} state={state} you={you} rated={afterRating} id={started.id} onReview={result ? () => void review() : undefined} reviewing={reviewing} />
+              )}
+            </Sheet>
+          )}
+        </main>
+      </>
+    )
+
+  return (
+    <main className="play-layout play-game online-game">
+      {dialogs}
       {focused && (
         <FocusPlayers onLeave={toggleFocus}>
           {bar(other(orientation))}
@@ -958,15 +972,11 @@ export function OnlineGameView({ started, fresh, settings, phone, active, menu, 
             {cardFor(other(orientation))}
           </div>
         )}
-        {/* A phone's eval bar lies across the top of the board, as in its review. */}
-        {phone && over && engineOn && (
-          <EvalBar horizontal score={terminal?.score ?? analysis.result?.lines[0]?.score ?? null} orientation={orientation} active theme={settings.boardTheme} />
-        )}
         <Board
           fen={shown.fen}
           orientation={orientation}
           lastMove={lastMove}
-          shapes={shapes}
+          shapes={NO_SHAPES}
           theme={settings.boardTheme}
           coordinates={settings.coordinates}
           onMove={onMove}
@@ -994,31 +1004,10 @@ export function OnlineGameView({ started, fresh, settings, phone, active, menu, 
         )}
       </section>
 
-      <aside className="panel play-panel">{phone ? phonePanel() : desktopPanel()}</aside>
-      {phone && phoneSheet && (
-        <Sheet
-          bottom
-          title={phoneSheet === 'chat' ? 'Chat' : phoneSheet === 'info' ? 'Game info' : 'Openings'}
-          sub={phoneSheet === 'openings' ? (opening && shownPly > 0 ? opening.name : 'Starting position') : game ? `${nameOf(game.white)} vs ${nameOf(game.black)}` : undefined}
-          onClose={() => setPhoneSheet(null)}
-        >
-          {phoneSheet === 'chat' ? (
-            <ChatPanel lines={chat} game={game} you={you} over={over ? endText(state!, you) : null} rated={afterRating} onSend={(text) => sendChat(started.id, text)} />
-          ) : phoneSheet === 'openings' ? (
-            <div className="online-openings">
-              <Explorer fen={shown.fen} onPlay={noMove} />
-            </div>
-          ) : (
-            <InfoPanel game={game} state={state} you={you} rated={afterRating} id={started.id} onReview={result ? () => void review() : undefined} reviewing={reviewing} />
-          )}
-        </Sheet>
-      )}
+      <aside className="panel play-panel">{desktopPanel()}</aside>
     </main>
   )
 }
-
-const CHAT_ICON = 'M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-7l-4 3.5V16H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z'
-const INFO_ICON = 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5M12 7.5v.5'
 
 const ago = (days: number) => (days < 1 ? 'today' : days === 1 ? 'yesterday' : days < 60 ? `${days} days ago` : days < 730 ? `${Math.round(days / 30)} months ago` : `${Math.round(days / 365)} years ago`)
 // The country by name: Windows draws flag emoji as two letters.
@@ -1184,8 +1173,10 @@ function ChatPanel({ lines, game, you, over, rated, onSend }: { lines: ChatLine[
         }}
       >
         <input className="setup-input" value={draft} maxLength={CHAT_MAX} placeholder="Send a message…" aria-label="Message" onChange={(e) => setDraft(e.target.value)} />
-        <button className="btn accent-btn small" disabled={!draft.trim()}>
-          Send
+        <button className="online-chat-send" disabled={!draft.trim()} aria-label="Send" title="Send">
+          <svg viewBox="0 0 24 24" aria-hidden>
+            <path d="M12 19V5M6 11l6-6 6 6" />
+          </svg>
         </button>
       </form>
       {failed && <p className="form-error">Lichess didn’t take that message. Try again.</p>}

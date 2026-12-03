@@ -4,6 +4,8 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { CUP, TROPHY } from '../../components/HomePlay'
 import { NavIcon, SolidIcon } from '../../components/NavIcons'
 import { ResultMark } from '../../components/ResultMark'
+import { Sheet } from '../../components/Sheet'
+import { useMediaQuery } from '../../hooks/useMediaQuery'
 import { SPEED_ICON } from '../../components/SpeedIcon'
 import type { Tool } from '../../components/ToolFan'
 import { NavItemIcon } from '../../components/Sidebar'
@@ -218,11 +220,14 @@ export function TimeRows({ groups, value, onPick }: { groups: ClockGroup[]; valu
 
 /**
  * An online game's time and Rated or Casual, side by side as on the Play online card. The time opens the others under
- * it, and picking one closes them; the other block says which of the two it is, and pressing it changes it.
+ * it (in a sheet on a phone), and picking one closes them; the other block says which of the two it is, and pressing
+ * it changes it.
  */
 export function OnlineTime({ groups, value, onPick, rated, onRated }: { groups: ClockGroup[]; value: string; onPick: (value: string) => void; rated: boolean; onRated: (rated: boolean) => void }) {
   const [open, setOpen] = useState(false)
   const group = groups.find((g) => g.clocks.some((c) => c.value === value)) ?? groups[0]
+  // A phone has no room under it: the times open in a sheet from the foot.
+  const phone = useMediaQuery('(max-width: 1000px)')
   return (
     <div>
       <div className="play-times-top">
@@ -245,7 +250,21 @@ export function OnlineTime({ groups, value, onPick, rated, onRated }: { groups: 
           {rated ? 'Rated' : 'Casual'}
         </button>
       </div>
-      {open && (
+      {open && phone && (
+        <Sheet bottom title="Time" onClose={() => setOpen(false)}>
+          <div className="time-sheet">
+            <TimeRows
+              groups={groups}
+              value={value}
+              onPick={(v) => {
+                onPick(v)
+                setOpen(false)
+              }}
+            />
+          </div>
+        </Sheet>
+      )}
+      {open && !phone && (
         <TimeRows
           groups={groups}
           value={value}

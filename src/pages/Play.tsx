@@ -69,7 +69,7 @@ import { goBack, navigate, onReselect, playView, swapPlay, usePathname, type Pla
 import { encodeShare, toSharedGame } from '../lib/share'
 import { writeSession } from '../lib/session'
 import { useAccount } from '../lib/account'
-import { DEFAULT_SETTINGS, type Settings } from '../lib/settings'
+import type { Settings } from '../lib/settings'
 import { playSound } from '../lib/sound'
 import { formatClockFace, timeSpent } from '../lib/clocks'
 import { addLine, createTree, mainline, ROOT_ID } from '../lib/tree'
@@ -228,8 +228,8 @@ export function PlayPage({ active, settings, updateSettings, onOpenAnalysis }: P
   // Which part of Play is showing: its front (the ways to play) or one way's setup.
   const pathname = usePathname()
   const view = playView(pathname)
-  // Phones play full screen: no tab bar while a game is on the board, or the coach is asking which side.
-  useImmersive(active && phone && Boolean(game || online || view === 'coach'))
+  // Phones play full screen: no tab bar while a game is on the board, the coach is asking which side, or on Play online.
+  useImmersive(active && phone && Boolean(game || online || view === 'coach' || view === 'online'))
   // The next game from a finished one (its New button or New game tab): the finished game goes, and the search
   // runs on Play online's board, the opponent's place showing it. From another part of Play it goes there first.
   const [seekNext, setSeekNext] = useState(false)
@@ -342,15 +342,15 @@ export function PlayPage({ active, settings, updateSettings, onOpenAnalysis }: P
 
   return (
     <div className="play-page">
-      {/* Phones: Back and the page's name on a game or a setup; the front and Cassie's setup have no bar. */}
-      {(online || (!game && view !== 'hub' && view !== 'computer' && view !== 'coach')) && (
+      {/* Phones: Back and the page's name on a setup (a friend's). Games, the front, Cassie's and the coach's setups and Play
+          online have their own top. */}
+      {!online && !game && view !== 'hub' && view !== 'computer' && view !== 'coach' && !(phone && view === 'online') && (
         <PageHeader
           // Desktop has the page's heading and actions in the panel, so the board gets the height.
           phoneOnly
           title="Play"
-          back={game?.practice ? game.practice.from : game || online ? '/' : '/play'}
-          phoneTitle={online ? 'Online' : game ? `${game.practice ? 'Practice · ' : ''}Level ${game.setup.level} · ${levelInfo(game.setup.level).rating}` : view !== 'hub' ? WAY_TITLES[view] : undefined}
-          phoneSub={online ? `On Lichess · you play ${online.color}` : game ? `${clockLabel(game.setup.clock)} · you play ${game.color}` : undefined}
+          back="/play"
+          phoneTitle={WAY_TITLES[view]}
         >
           {phone && gear}
         </PageHeader>
@@ -369,12 +369,9 @@ export function PlayPage({ active, settings, updateSettings, onOpenAnalysis }: P
           phone={phone}
           active={active}
           menu={menu}
-          onToggleSound={() => updateSettings({ soundVolume: settings.soundVolume === 0 ? DEFAULT_SETTINGS.soundVolume : 0 })}
           onReview={(pgn, color) => openOnline(pgn, color, { review: true })}
           onAnalyse={(pgn, color) => openOnline(pgn, color, { engine: true })}
           onAgain={searchAgain}
-          engine={ready ? engine : null}
-          engineStatus={status}
           nextClock={onlineSetup.clock}
           onStarted={startRematch}
           onOver={markOver}
@@ -960,6 +957,71 @@ function SetupView({
       </div>
     </div>
   )
+
+  // Play online on a phone: desktop's page in one column, in a game's frame. The opponent's place and the board over
+  // the card with the time and Rated, then Find a game; while it looks, the board blurs under the search's piece and
+  // the card says what it's looking for and for how long, over Cancel.
+  if (phone && view === 'online' && !picking)
+    return (
+      <>
+        <div className="cassie-top">
+          {busyNow ? (
+            <BackButton onClick={onCancel} />
+          ) : (
+            <Link to="/play" className="icon-btn rp-round an-back" aria-label="Back to the ways to play" title="Back to the ways to play">
+              <NavIcon name="back" />
+            </Link>
+          )}
+          <Link to="/" className="page-header-home cassie-logo" aria-label="Rookahead home">
+            <RookLogo />
+            <StackedWordmark />
+          </Link>
+          <span className="an-end" />
+          {nut}
+        </div>
+        <main className="play-layout play-game online-setup-phone">
+          <section className="play-board">
+            {opponent}
+            <div className={`cassie-board play-seek ${busyNow ? 'on' : ''}`}>
+              <Board fen={DEFAULT_POSITION} orientation={orientation} shapes={NO_SHAPES} theme={settings.boardTheme} coordinates={settings.coordinates} onMove={noMove} viewOnly />
+              {busyNow && (
+                <div className="play-seek-over">
+                  <PieceMorph />
+                  <p role="status">Looking for an opponent…</p>
+                </div>
+              )}
+            </div>
+            {you}
+          </section>
+          <aside className="panel play-panel">
+            <div className="an coach-phone cassie-phone online-setup">
+              <div className="an-cards">
+                {challengeCard}
+                {busyNow ? (
+                  <section className="an-card play-search" role="status">
+                    <div className="rv-said">
+                      <strong>{[chosen?.group, clock].filter(Boolean).join(' ')}</strong>
+                      <p>{online.rated ? 'Rated' : 'Casual'}</p>
+                    </div>
+                    <b role="timer" aria-label="Time waited">
+                      {Math.floor(waited / 60)}:{String(waited % 60).padStart(2, '0')}
+                    </b>
+                  </section>
+                ) : (
+                  <section className="an-card play-setup">
+                    <div className="play-setup-in">
+                      {choices}
+                      {problem && <p className="form-error">{problem}</p>}
+                    </div>
+                  </section>
+                )}
+              </div>
+              <div className="rv-start">{mainAction}</div>
+            </div>
+          </aside>
+        </main>
+      </>
+    )
 
   return (
     <main className={`play-layout play-new ${view === 'hub' ? 'play-hub' : ''}`}>

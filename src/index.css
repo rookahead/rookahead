@@ -3933,8 +3933,7 @@ svg {
   padding: 8px 12px 12px;
 }
 
-.an .online-chat-form .setup-input,
-.an .online-chat-form .btn {
+.an .online-chat-form .setup-input {
   border-radius: 999px;
 }
 
@@ -11870,28 +11869,6 @@ button.user-avatar.guest:hover {
   padding: 12px 16px;
 }
 
-/* A count on a panel-strip icon (the phone's Chat). */
-.strip-badged {
-  position: relative;
-}
-
-.strip-badge {
-  position: absolute;
-  top: 2px;
-  right: 0;
-  min-width: 16px;
-  height: 16px;
-  padding: 0 4px;
-  box-sizing: border-box;
-  border-radius: 8px;
-  background: var(--accent);
-  color: var(--bg);
-  font-size: 10px;
-  font-weight: 700;
-  line-height: 16px;
-  text-align: center;
-}
-
 .sheet-inner {
   display: flex;
   flex-direction: column;
@@ -12540,6 +12517,41 @@ button.user-avatar.guest:hover {
   min-width: 0;
 }
 
+/* Send: a round button of the main blue with an arrow up, grey until there's something to send. */
+.online-chat-send {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  align-self: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--brand);
+  color: #ffffff;
+  transition: background 0.15s ease, scale 0.12s ease-out;
+}
+
+.online-chat-send:active:not(:disabled) {
+  scale: 0.94;
+}
+
+.online-chat-send:disabled {
+  background: var(--surface-3);
+  color: var(--muted);
+}
+
+.online-chat-send svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 .online-chat .form-error {
   margin: 0 16px 10px;
 }
@@ -12593,10 +12605,6 @@ button.user-avatar.guest:hover {
 
 .online-info-links .link-btn {
   text-decoration: none;
-}
-
-.online-openings {
-  padding: 4px 0;
 }
 
 .online-pulse {
@@ -12754,21 +12762,6 @@ button.user-avatar.guest:hover {
 .opponent-alert {
   color: var(--danger);
   font-weight: 600;
-}
-
-/* A draw offered to you, or the win to claim: the answer in the tools' place. */
-.online-offer {
-  display: flex;
-  gap: 8px;
-}
-
-/* Both answers the same slim size, side by side, like the buttons after a game. */
-.online-offer .btn {
-  flex: 1;
-  height: 42px;
-  margin: 0;
-  border-radius: 10px;
-  font-size: 15px;
 }
 
 /* Motion: going to another page, the one you're on fades out and the next rises in, all of it as one piece
@@ -13234,10 +13227,6 @@ button.user-avatar.guest:hover {
   }
 }
 
-.result-card {
-  animation: rise-in 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
 .play-layout {
   animation: fade-in 0.25s ease-out;
 }
@@ -13374,20 +13363,6 @@ button.user-avatar.guest:hover {
   grid-area: auto;
   width: var(--panel-w);
   height: var(--column-h);
-}
-
-.play-panel-head {
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  padding: 12px 10px 10px 16px;
-  border-bottom: 1px solid var(--border);
-}
-
-.play-panel-head .icon-btn:disabled {
-  opacity: 0.35;
-  background: transparent;
 }
 
 /* Desktop: a game's page has no bar above it (Share and Board settings are in the panel), so the
@@ -13554,42 +13529,11 @@ button.user-avatar.guest:hover {
   stroke-linejoin: round;
 }
 
-.play-panel-head .muted {
-  font-size: 13px;
-}
-
-.play-status {
-  font-weight: 600;
-}
-
 /* The opening the moves have reached, under the status: one line, cut short if it's long. */
 .play-opening {
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-}
-
-.play-actions,
-.result-card {
-  flex-shrink: 0;
-  padding: 12px;
-  border-top: 1px solid var(--border);
-}
-
-/* Like Analysis's move controls, but it stays in the panel on phones too. */
-.play-nav {
-  flex-shrink: 0;
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 6px;
-  padding: 8px 12px;
-  border-top: 1px solid var(--border);
-}
-
-.play-actions {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
 }
 
 /* The view's actions (Share, Sound, Flip…): plain icons in a row at the panel's foot, on Play and Analysis. */
@@ -13606,101 +13550,6 @@ button.user-avatar.guest:hover {
   margin-left: auto;
 }
 
-.play-tool-half {
-  font-size: 20px;
-  /* About the weight of the line icons beside it. */
-  font-weight: 500;
-  line-height: 1;
-}
-
-.result-card {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.result-card p {
-  margin: 0;
-  font-size: 13px;
-}
-
-.result-card .accent-btn {
-  margin-top: 0;
-}
-
-.result-more {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-}
-
-/* After a game: Review a step up from New and Rematch, all of them slim, as on Chess.com. */
-.result-card .accent-btn {
-  height: 42px;
-  margin-top: 0;
-  border-radius: 10px;
-  font-size: 15px;
-}
-
-.result-more .btn {
-  height: 38px;
-  font-size: 13.5px;
-}
-
-.result-more .btn .line-icon {
-  width: 17px;
-  height: 17px;
-}
-
-/* A game's own actions (Takeback, Hint, Draw, Resign): a quiet row of words with their icons, under the move
-   buttons, rather than another row of boxes. */
-.play-quiet {
-  flex-shrink: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2px;
-  padding: 0 8px 4px;
-}
-
-.quiet-act {
-  height: 34px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 0 10px;
-  border: 0;
-  border-radius: 8px;
-  background: none;
-  color: var(--text-2);
-  font-size: 13.5px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.quiet-act:hover:not(:disabled) {
-  background: var(--tint);
-  color: var(--text);
-}
-
-.quiet-act:disabled {
-  color: var(--muted);
-  opacity: 0.55;
-  cursor: default;
-}
-
-.quiet-act.active {
-  color: var(--accent);
-}
-
-.quiet-act .line-icon {
-  width: 18px;
-  height: 18px;
-}
-
-.quiet-act .play-tool-half {
-  font-size: 17px;
-}
-
 /* How many takebacks or hints so far. */
 .quiet-count {
   min-width: 18px;
@@ -13715,11 +13564,6 @@ button.user-avatar.guest:hover {
   line-height: 18px;
   text-align: center;
   font-variant-numeric: tabular-nums;
-}
-
-/* Play's move buttons: slimmer than Analysis's, the board's actions sitting under them. */
-.play-nav .ctrl {
-  height: 36px;
 }
 
 @media (max-width: 1000px) {
@@ -13996,10 +13840,6 @@ button.user-avatar.guest:hover {
   color: var(--text);
   font: inherit;
   font-size: 13px;
-}
-
-.play-actions.single {
-  grid-template-columns: minmax(0, 1fr);
 }
 
 /* The panel's head on Puzzles has no buttons beside the title: as tall as Analysis's all the same. */
@@ -21104,6 +20944,134 @@ a.you-row:active {
   }
 }
 
+/* ── Play online on a phone: Cassie's frame. Your opponent's bar mirrors yours over the board; something to know or
+   answer (a draw offer, a rematch) takes the place of the moves and the buttons ── */
+@media (max-width: 1000px) {
+
+  /* Your opponent's bar mirrors yours: as far over the board as yours is under it. */
+  .play-game:has(.cassie-phone) .online-them .player-bar,
+  .online-setup-phone .play-board > .player-bar:first-child {
+    padding: 4px 12px 12px;
+  }
+
+  .time-sheet {
+    padding: 4px 16px calc(16px + var(--safe-bottom));
+  }
+
+  /* The times' sheet is as tall as they are (auto would stretch a modal dialog to the screen). */
+  .dialog.sheet.bottom:has(.time-sheet) {
+    height: fit-content;
+  }
+
+  .sheet.bottom:has(.time-sheet) .sheet-inner {
+    height: auto;
+  }
+
+  /* Your opponent's picture in grey: the light accent is yours. */
+  .play-game:has(.cassie-phone) .online-them .player-bar .player-avatar:not(:has(img)),
+  .online-setup-phone .play-board > .player-bar:first-child .player-avatar:not(:has(img)) {
+    background: var(--surface-4);
+    color: var(--text);
+  }
+
+  .online-unread {
+    background: #e5383b;
+    color: #ffffff;
+  }
+
+  .online-ask {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 12px;
+    height: calc(var(--strip-h, 44px) + var(--dock) + 20px);
+    margin: 0 0 calc(8px + var(--safe-bottom));
+    padding: 12px 14px;
+    border-radius: 20px;
+    background: var(--card);
+    box-shadow: var(--card-edge);
+  }
+
+  .online-ask.after {
+    height: auto;
+    margin-top: auto;
+  }
+
+  .online-ask p {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    color: var(--text);
+    font: 700 17px/1.25 var(--font-ui);
+  }
+
+  .online-ask p .solid-icon {
+    flex: none;
+    width: 26px;
+    height: 26px;
+    fill: currentColor;
+  }
+
+  .online-ask > span {
+    padding-left: 36px;
+    color: var(--muted);
+    font: 500 15px/1.3 var(--font-ui);
+  }
+
+  .online-ask-acts {
+    display: flex;
+    gap: 8px;
+  }
+
+  .online-ask-acts .play-answer {
+    flex: 1;
+    height: 48px;
+    font-size: 16px;
+  }
+
+  /* The setup and the search: the board over the card, Find a game (or Cancel) at the foot, all level with the players'
+     pictures and clocks (the panel's own 12px). */
+  .online-setup-phone .play-board {
+    margin-top: auto;
+  }
+
+  .online-setup-phone > .play-panel {
+    flex: none;
+  }
+
+  .online-setup .an-cards {
+    padding: 4px 0 0;
+  }
+
+  .online-setup .play-setup,
+  .online-setup .play-search {
+    border-radius: 18px;
+  }
+
+  .online-setup .play-setup-in {
+    gap: 10px;
+    padding: 12px 14px;
+  }
+
+  .online-setup .rv-start {
+    height: auto;
+    padding: 10px 0 calc(8px + var(--safe-bottom));
+  }
+
+  .online-setup .rv-start .rv-go {
+    width: 100%;
+    height: 54px;
+    justify-content: center;
+    font-size: 17px;
+  }
+
+  .online-setup-phone .play-seek.on {
+    border-radius: 0;
+  }
+}
+
 /* ── Playing the computer on a phone: the board edge to edge, big clocks, the controls under it ── */
 @media (max-width: 1000px) {
   .play-layout.play-game {
@@ -21137,11 +21105,6 @@ a.you-row:active {
 
   .play-game .panel-card {
     border-radius: 16px;
-  }
-
-  /* Share and Board settings are in the page header; the panel's heading is the status and opening. */
-  .play-game .play-panel-head {
-    padding: 10px 16px;
   }
 
   .play-game .panel-body {
@@ -21206,18 +21169,6 @@ a.you-row:active {
     background: none;
   }
 
-  .play-game .play-panel-head {
-    border-bottom: 0;
-  }
-
-  .play-game .play-nav {
-    margin-top: auto;
-    border-top: 0;
-  }
-
-  .play-game .result-card {
-    border-top: 0;
-  }
 }
 
 /* ── Phones' Puzzles tab: streaks, today's puzzle, the modes ── */
