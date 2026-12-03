@@ -5,6 +5,7 @@ import { CUP, TROPHY } from '../../components/HomePlay'
 import { NavIcon, SolidIcon } from '../../components/NavIcons'
 import { ResultMark } from '../../components/ResultMark'
 import { SPEED_ICON } from '../../components/SpeedIcon'
+import type { Tool } from '../../components/ToolFan'
 import { NavItemIcon } from '../../components/Sidebar'
 import { KNIGHT } from '../../lib/nav'
 import type { Speed } from '../../lib/speed'
@@ -92,12 +93,13 @@ export function useFocus(active: boolean, phone: boolean) {
   return { focused, toggleFocus }
 }
 
-export function FocusButton({ on, onClick }: { on: boolean; onClick: () => void }) {
-  return (
-    <button className="icon-btn rp-round" onClick={onClick} aria-pressed={on} aria-label="Focus" title={on ? 'Leave focus (Esc)' : 'Focus: a bigger board, nothing else around it'}>
-      <SolidIcon name={on ? 'unfocus' : 'focus'} />
-    </button>
-  )
+/** A game's tools behind the gear: Share, Focus (desktop) and Flip. */
+export function boardTools({ onShare, canShare, focused, onFocus, onFlip, phone }: { onShare: () => void; canShare: boolean; focused: boolean; onFocus: () => void; onFlip: () => void; phone: boolean }): Tool[] {
+  return [
+    { label: 'Share game', icon: <SolidIcon name="share" />, onClick: onShare, disabled: !canShare },
+    ...(phone ? [] : [{ label: focused ? 'Leave focus' : 'Focus', icon: <SolidIcon name={focused ? 'unfocus' : 'focus'} />, onClick: onFocus }]),
+    { label: 'Flip board', icon: <SolidIcon name="flip" />, onClick: onFlip },
+  ]
 }
 
 /** Focus's column beside the board: your opponent at the top, you at the foot, and the way out in the window's corner. */

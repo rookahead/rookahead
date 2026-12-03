@@ -21355,26 +21355,6 @@ a.you-row:active {
   }
 }
 
-/* Flip and Share, at the top of Board settings on a phone's game against Cassie. */
-.settings-acts {
-  display: flex;
-  gap: 8px;
-  margin-bottom: 14px;
-}
-
-.settings-acts .btn {
-  flex: 1;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-}
-
-.settings-acts svg {
-  width: 20px;
-  height: 20px;
-}
-
 /* ── Playing the computer on a phone: the board edge to edge, big clocks, the controls under it ── */
 @media (max-width: 1000px) {
   .play-layout.play-game {
@@ -23343,4 +23323,52 @@ a.blog-card:not(.latest) .blog-card-desc {
   .bc-game.on .bc-acts {
     display: flex;
   }
+}
+
+/* A phone's gear on a game (GearMenu.tsx): rows as plain as the sidebar's, the icon in the text's colour. */
+.gear-menu {
+  position: fixed;
+  z-index: 70;
+  min-width: 200px;
+  padding: 6px;
+  border-radius: 14px;
+  background: var(--surface-3);
+  box-shadow: var(--shadow-pop);
+}
+
+:root[data-theme='light'] .gear-menu {
+  background: var(--card);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.18);
+}
+
+.gear-menu-row {
+  width: 100%;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--text);
+  font: 600 15px/1 var(--font-ui);
+  text-align: left;
+  cursor: pointer;
+}
+
+.gear-menu-row:hover:not(:disabled),
+.gear-menu-row:focus-visible {
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+}
+
+.gear-menu-row:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.gear-menu-row svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
 }

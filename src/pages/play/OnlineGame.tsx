@@ -12,6 +12,7 @@ import { Link } from '../../components/Link'
 import { MoveList } from '../../components/MoveList'
 import { MoveStrip } from '../../components/MoveStrip'
 import { FlipIcon, NavIcon, SolidIcon, SoundIcon } from '../../components/NavIcons'
+import type { Tool } from '../../components/ToolFan'
 import { PlayerBar } from '../../components/PlayerBar'
 import { ShareDialog } from '../../components/ShareDialog'
 import { ToolIcon } from '../../components/PlayToolIcon'
@@ -70,7 +71,7 @@ import { navigate } from '../../lib/router'
 import { encodeShare, toSharedGame } from '../../lib/share'
 import { SPEED_LABEL } from '../../lib/speed'
 import { addLine, createTree, mainline, mainlineToPgn, ROOT_ID } from '../../lib/tree'
-import { AnalyseButton, BackButton, FocusButton, FocusPlayers, MainAction, MoveSteps, OverActions, QuietAction, ResultCard, RoundButton, signed, useFocus, VsCard } from './parts'
+import { AnalyseButton, BackButton, boardTools, FocusPlayers, MainAction, MoveSteps, OverActions, QuietAction, ResultCard, RoundButton, signed, useFocus, VsCard } from './parts'
 
 const other = (c: Side): Side => (c === 'white' ? 'black' : 'white')
 /** A dropped connection is tried again after this long. */
@@ -88,7 +89,8 @@ interface Props {
   phone: boolean
   /** Play is the page showing: the arrow keys step through the moves. */
   active: boolean
-  gear: ReactNode
+  /** The gear with the game's tools (Play's `menu`). */
+  menu: (tools: Tool[]) => ReactNode
   onToggleSound: () => void
   /** The finished game's PGN, for the review. */
   onReview: (pgn: string, color: Side) => void
@@ -125,7 +127,7 @@ const noMove = () => {}
  * Lichess keeps the moves and the clocks; this page follows them, sends your moves, and has no engine in it
  * (outside help is against Lichess's rules).
  */
-export function OnlineGameView({ started, fresh, settings, phone, active, gear, onToggleSound, onReview, onAnalyse, onAgain, onStarted, onDone, onOver, engine, engineStatus, nextClock }: Props) {
+export function OnlineGameView({ started, fresh, settings, phone, active, menu, onToggleSound, onReview, onAnalyse, onAgain, onStarted, onDone, onOver, engine, engineStatus, nextClock }: Props) {
   const [game, setGame] = useState<Game | null>(null)
   const [state, setState] = useState<OnlineState | null>(null)
   const [gone, setGone] = useState<{ claimAt: number } | null>(null)
@@ -686,16 +688,12 @@ export function OnlineGameView({ started, fresh, settings, phone, active, gear, 
           ))}
         </div>
         <span className="an-end" />
-        {over ? (
-          <RoundButton icon="share" label="Share game" onClick={() => setSharing(true)} disabled={line.length < 2} />
-        ) : (
+        {!over && (
           <a className="icon-btn rp-round" href={`https://lichess.org/${started.id}`} target="_blank" rel="noreferrer" aria-label="Open on Lichess" title="Open on Lichess">
             <SolidIcon name="out" />
           </a>
         )}
-        <FocusButton on={focused} onClick={toggleFocus} />
-        <RoundButton icon="flip" label="Flip board" title="Flip board (F)" onClick={() => setFlipped((f) => !f)} />
-        {gear}
+        {menu(boardTools({ onShare: () => setSharing(true), canShare: over && line.length > 1, focused, onFocus: toggleFocus, onFlip: () => setFlipped((f) => !f), phone }))}
       </div>
       {over && (
         <OverActions>

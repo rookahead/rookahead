@@ -20,10 +20,13 @@ const CLOSE_MS = 280
  * the nut is Settings); Escape, a click elsewhere or leaving takes them back in.
  *
  * By touch (`touch`) there's no pointing: a tap opens them, Settings is one of them, and the nut is an X that closes them.
+ *
+ * `always`: they're behind the nut whatever the room, and come out as you point at it; a click on it is Settings.
  */
-export function ToolFan({ tools: own, onSettings, touch = false }: { tools: Tool[]; onSettings: () => void; touch?: boolean }) {
+export function ToolFan({ tools: own, onSettings, touch = false, always = false, name = 'Settings' }: { tools: Tool[]; onSettings: () => void; touch?: boolean; always?: boolean; name?: string }) {
   const box = useRef<HTMLSpanElement>(null)
-  const [folded, setFolded] = useState(false)
+  const [fits, setFolded] = useState(false)
+  const folded = always ? own.length > 0 : fits
   const [open, setOpen] = useState(false)
   const timer = useRef(0)
   const out = folded && open
@@ -31,6 +34,7 @@ export function ToolFan({ tools: own, onSettings, touch = false }: { tools: Tool
 
   // Whether they fit: what they'd take in a row, and what the header's other parts leave.
   useLayoutEffect(() => {
+    if (always) return
     const el = box.current
     const header = el?.parentElement
     const nut = el?.lastElementChild as HTMLElement | null
@@ -49,7 +53,7 @@ export function ToolFan({ tools: own, onSettings, touch = false }: { tools: Tool
     // The tabs change width when the font arrives.
     void document.fonts?.ready.then(check)
     return () => sizes.disconnect()
-  }, [own.length])
+  }, [own.length, always])
 
   useEffect(() => {
     if (!out) return
@@ -68,7 +72,7 @@ export function ToolFan({ tools: own, onSettings, touch = false }: { tools: Tool
     timer.current = window.setTimeout(() => setOpen(to), ms)
   }
 
-  const label = !folded ? 'Settings' : !open ? 'Tools and settings' : touch ? 'Close' : 'Settings'
+  const label = !folded || always ? name : !open ? 'Tools and settings' : touch ? 'Close' : name
   return (
     <span
       ref={box}
@@ -76,6 +80,9 @@ export function ToolFan({ tools: own, onSettings, touch = false }: { tools: Tool
       style={{ '--count': tools.length } as React.CSSProperties}
       onMouseEnter={() => folded && !touch && soon(true, OPEN_MS)}
       onMouseLeave={() => !touch && soon(false, CLOSE_MS)}
+      // From the keyboard, reaching the nut brings them out, and leaving them all takes them in.
+      onFocus={(e) => always && e.target.matches(':focus-visible') && setOpen(true)}
+      onBlur={(e) => always && !box.current?.contains(e.relatedTarget) && setOpen(false)}
     >
       {tools.map((t, i) => (
         <span key={t.label} className="tool-fan-item" style={{ '--n': tools.length - i } as React.CSSProperties} inert={folded && !open}>
@@ -97,7 +104,7 @@ export function ToolFan({ tools: own, onSettings, touch = false }: { tools: Tool
         className="icon-btn rp-round an-nut"
         onClick={() => {
           clearTimeout(timer.current)
-          if (folded && !open) return setOpen(true)
+          if (folded && !open && !always) return setOpen(true)
           setOpen(false)
           if (!out || !touch) onSettings()
         }}

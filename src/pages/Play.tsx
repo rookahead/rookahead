@@ -8,12 +8,14 @@ import { CassieStage } from '../components/CassieStage'
 import { TypedLine } from '../components/TypedLine'
 import { ConfirmDialog } from '../components/ConfirmDialog'
 import { MoveList } from '../components/MoveList'
-import { FlipIcon, NavIcon, ShareIcon } from '../components/NavIcons'
+import { GearMenu } from '../components/GearMenu'
+import { NavIcon } from '../components/NavIcons'
 import { PageHeader } from '../components/PageHeader'
 import { Captured, PlayerBar } from '../components/PlayerBar'
 import { MoveStrip } from '../components/MoveStrip'
 import { ResultMark } from '../components/ResultMark'
 import { RookLogo } from '../components/RookLogo'
+import { ToolFan, type Tool } from '../components/ToolFan'
 import { StackedWordmark } from '../components/Wordmark'
 import { ROOK_PATH } from '../components/RookCoach'
 import { ScrollArea } from '../components/ScrollArea'
@@ -80,7 +82,7 @@ import { StepSlider } from './play/StepSlider'
 import {
   AnalyseButton,
   BackButton,
-  FocusButton,
+  boardTools,
   FocusPlayers,
   MainAction,
   MoveSteps,
@@ -130,8 +132,6 @@ function restoreGame(): LiveGame | null {
 export function PlayPage({ active, settings, updateSettings, onOpenAnalysis }: Props) {
   const [boardSettings, setBoardSettings] = useState(false)
   const [shareOpen, setShareOpen] = useState(false)
-  // Flip, asked for from Board settings (a phone's game against Cassie): the game turns its board.
-  const [flipAsk, setFlipAsk] = useState(0)
   // Board settings sit by the game's heading (and the setup card's), where your eyes are.
   const gear = (
     <button className="icon-btn panel-gear" onClick={() => setBoardSettings(true)} aria-label="Board settings" title="Board settings">
@@ -162,6 +162,10 @@ export function PlayPage({ active, settings, updateSettings, onOpenAnalysis }: P
   const [onlineNote, setOnlineNote] = useState<string | null>(null)
   // Phones play full screen: no tab bar while a game is on the board.
   const phone = useMediaQuery('(max-width: 1000px)')
+  // A game's gear, with the game's tools: on desktop they come out beside it as you point at it, on a phone it opens a
+  // menu of them.
+  const menu = (tools: Tool[]) =>
+    phone ? <GearMenu tools={tools} onSettings={() => setBoardSettings(true)} /> : <ToolFan tools={tools} onSettings={() => setBoardSettings(true)} always name="Board settings" />
   useImmersive(active && phone && Boolean(game || online))
   useEffect(() => () => searching?.ctrl.abort(), [searching])
 
@@ -351,32 +355,6 @@ export function PlayPage({ active, settings, updateSettings, onOpenAnalysis }: P
       )}
       {boardSettings && (
         <SettingsDialog title="Board settings" onClose={() => setBoardSettings(false)}>
-          {/* A phone's game against Cassie keeps only this at the top: Flip and Share are in here. */}
-          {phone && game && !game.coach && !online && (
-            <div className="settings-acts">
-              <button
-                className="btn ghost"
-                onClick={() => {
-                  setFlipAsk((n) => n + 1)
-                  setBoardSettings(false)
-                }}
-              >
-                <FlipIcon />
-                Flip board
-              </button>
-              <button
-                className="btn ghost"
-                disabled={game.moves.length === 0}
-                onClick={() => {
-                  setBoardSettings(false)
-                  setShareOpen(true)
-                }}
-              >
-                <ShareIcon />
-                Share game
-              </button>
-            </div>
-          )}
           <BoardOptions settings={settings} onChange={updateSettings} preview play />
         </SettingsDialog>
       )}
@@ -388,7 +366,7 @@ export function PlayPage({ active, settings, updateSettings, onOpenAnalysis }: P
           settings={settings}
           phone={phone}
           active={active}
-          gear={nut}
+          menu={menu}
           onToggleSound={() => updateSettings({ soundVolume: settings.soundVolume === 0 ? DEFAULT_SETTINGS.soundVolume : 0 })}
           onReview={(pgn, color) => openOnline(pgn, color, { review: true })}
           onAnalyse={(pgn, color) => openOnline(pgn, color, { engine: true })}
@@ -408,7 +386,7 @@ export function PlayPage({ active, settings, updateSettings, onOpenAnalysis }: P
           key={game.id}
           phone={phone}
           active={active}
-          gear={nut}
+          menu={menu}
           sharing={shareOpen}
           onShare={() => setShareOpen(true)}
           onCloseShare={() => setShareOpen(false)}
@@ -435,11 +413,10 @@ export function PlayPage({ active, settings, updateSettings, onOpenAnalysis }: P
           fresh={game.id === freshGame}
           phone={phone}
           active={active}
-          gear={nut}
+          menu={menu}
           sharing={shareOpen}
           onShare={() => setShareOpen(true)}
           onCloseShare={() => setShareOpen(false)}
-          flipAsk={flipAsk}
           game={game}
           setGame={setGame}
           engine={ready ? engine : null}
@@ -1130,22 +1107,19 @@ interface GameViewProps {
   onAnalyse: () => void
   /** Play is the page showing: the arrow keys step through the moves. */
   active: boolean
-  /** Opens Board settings, in the panel's heading. */
-  gear: ReactNode
+  /** The gear with the game's tools (Play's `menu`), in the panel's heading. */
+  menu: (tools: Tool[]) => ReactNode
   /** Share was clicked: show the share dialog for this game. */
   sharing: boolean
-  /** Share, in the row at the panel's foot. */
   onShare: () => void
   onCloseShare: () => void
   /** Phones: Board settings are in the page header, and the moves are a strip. */
   phone: boolean
   /** Just started here: the players meet over the board first. */
   fresh: boolean
-  /** Counts the times Flip was pressed in Board settings. */
-  flipAsk: number
 }
 
-function GameView({ game, setGame, engine, settings, onRematch, onNewGame, onReview, onAnalyse, active, gear, sharing, onShare, onCloseShare, phone, fresh, flipAsk }: GameViewProps) {
+function GameView({ game, setGame, engine, settings, onRematch, onNewGame, onReview, onAnalyse, active, menu, sharing, onShare, onCloseShare, phone, fresh }: GameViewProps) {
   const level = levelInfo(game.setup.level)
   const { tree, line } = useMemo(() => {
     const t = addLine(createTree(game.startFen), ROOT_ID, game.moves, game.clocks).tree
@@ -1194,14 +1168,9 @@ function GameView({ game, setGame, engine, settings, onRematch, onNewGame, onRev
   const shown = line[shownPly]
   const showPly = useCallback((ply: number) => setViewPly(ply >= lastPly ? null : Math.max(0, ply)), [lastPly])
   const [flipped, setFlipped] = useState(false)
-  const flipsSeen = useRef(flipAsk)
-  useEffect(() => {
-    if (flipAsk === flipsSeen.current) return
-    flipsSeen.current = flipAsk
-    setFlipped((f) => !f)
-  }, [flipAsk])
   const orientation = flipped ? other(game.color) : game.color
   const { focused, toggleFocus } = useFocus(active, phone)
+  const gear = menu(boardTools({ onShare, canShare: game.moves.length > 0, focused, onFocus: toggleFocus, onFlip: () => setFlipped((f) => !f), phone }))
 
   useEffect(() => {
     if (!active) return
@@ -1548,9 +1517,6 @@ function GameView({ game, setGame, engine, settings, onRematch, onNewGame, onRev
         )}
         <h1 className="rv-title">{game.practice ? 'Practice' : 'Play Cassie'}</h1>
         <span className="an-end" />
-        <RoundButton icon="share" label="Share game" onClick={onShare} disabled={game.moves.length === 0} />
-        <FocusButton on={focused} onClick={toggleFocus} />
-        <RoundButton icon="flip" label="Flip board" title="Flip board (F)" onClick={() => setFlipped((f) => !f)} />
         {gear}
       </div>
       )}

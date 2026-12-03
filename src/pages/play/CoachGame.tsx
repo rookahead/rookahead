@@ -13,6 +13,7 @@ import { MoveStrip } from '../../components/MoveStrip'
 import { SolidIcon } from '../../components/NavIcons'
 import { PlayerBar } from '../../components/PlayerBar'
 import { ShareDialog } from '../../components/ShareDialog'
+import type { Tool } from '../../components/ToolFan'
 import { TypedLine } from '../../components/TypedLine'
 import { AvatarFace } from '../../components/UserCard'
 import type { StockfishEngine } from '../../engine/Engine'
@@ -35,7 +36,7 @@ import type { Settings } from '../../lib/settings'
 import { encodeShare, toSharedGame } from '../../lib/share'
 import { playSound } from '../../lib/sound'
 import { addLine, createTree, mainline, pathTo, ROOT_ID, uciToMove } from '../../lib/tree'
-import { AnalyseButton, BackButton, FocusButton, FocusPlayers, MainAction, MoveSteps, OverActions, QuietAction, ResultCard, RoundButton, useFocus } from './parts'
+import { AnalyseButton, BackButton, boardTools, FocusPlayers, MainAction, MoveSteps, OverActions, QuietAction, ResultCard, RoundButton, useFocus } from './parts'
 
 /** How deep she checks a move: the review's own default, so the review of the game says the same. */
 const CHECK_DEPTH = 16
@@ -123,8 +124,8 @@ interface Props {
   settings: Settings
   active: boolean
   phone: boolean
-  /** Board settings, as a round button. */
-  gear: ReactNode
+  /** The gear with the game's tools (Play's `menu`). */
+  menu: (tools: Tool[]) => ReactNode
   sharing: boolean
   onShare: () => void
   onCloseShare: () => void
@@ -136,7 +137,7 @@ interface Props {
   onAnalyse: () => void
 }
 
-export function CoachGameView({ game, setGame, engine, settings, active, phone, gear, sharing, onShare, onCloseShare, onRematch, onNewGame, onLeave, onReview, onAnalyse }: Props) {
+export function CoachGameView({ game, setGame, engine, settings, active, phone, menu, sharing, onShare, onCloseShare, onRematch, onNewGame, onLeave, onReview, onAnalyse }: Props) {
   const coach = game.coach!
   const level = levelInfo(game.setup.level)
   const { tree, line } = useMemo(() => {
@@ -349,6 +350,7 @@ export function CoachGameView({ game, setGame, engine, settings, active, phone, 
   const [flipped, setFlipped] = useState(false)
   const orientation = flipped ? other(game.color) : game.color
   const { focused, toggleFocus } = useFocus(active, phone)
+  const gear = menu(boardTools({ onShare, canShare: game.moves.length > 0, focused, onFocus: toggleFocus, onFlip: () => setFlipped((f) => !f), phone }))
   useEffect(() => {
     if (!active) return
     const onKey = (e: KeyboardEvent) => {
@@ -632,9 +634,6 @@ export function CoachGameView({ game, setGame, engine, settings, active, phone, 
               {game.outcome && <BackButton onClick={onLeave} />}
               <h1 className="sr-only">Coach</h1>
               <span className="an-end" />
-              <RoundButton icon="share" label="Share game" onClick={onShare} disabled={game.moves.length === 0} />
-              <FocusButton on={focused} onClick={toggleFocus} />
-              <RoundButton icon="flip" label="Flip board" title="Flip board (F)" onClick={() => setFlipped((f) => !f)} />
               {gear}
             </div>
             {game.outcome && overActions}
