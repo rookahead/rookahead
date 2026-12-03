@@ -42,7 +42,14 @@ export function startViewTransition(update: () => void, kind?: Kind): ViewTransi
     kinds[kind]++
     root.classList.add(kind)
   }
-  const transition = document.startViewTransition(update)
+  // A page change names the tab bar only once the next page is drawn (index.css, .page-new): named, its glass has
+  // nothing behind it to blur, and the last frame of the page you leave, shown while the next one is made, had a
+  // clear tab bar on a slow phone.
+  if (kind === 'page-change') root.classList.remove('page-new')
+  const transition = document.startViewTransition(() => {
+    if (kind === 'page-change') root.classList.add('page-new')
+    update()
+  })
   current = transition
   const skip = () => transition.skipTransition()
   const key = (e: KeyboardEvent) => SCROLL_KEYS.has(e.key) && skip()
@@ -106,7 +113,7 @@ export function startViewTransition(update: () => void, kind?: Kind): ViewTransi
       removeEventListener('touchstart', skip, input)
       removeEventListener('keydown', key, input)
       // A quick second click starts the next one before this has wound up: its names stay.
-      if (kind && --kinds[kind] === 0) root.classList.remove(kind)
+      if (kind && --kinds[kind] === 0) root.classList.remove(kind, ...(kind === 'page-change' ? ['page-new'] : []))
       if (running === done) running = null
       if (current === transition) current = null
     })

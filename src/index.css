@@ -12840,16 +12840,15 @@ button.user-avatar.guest:hover {
   view-transition-name: sidebar;
 }
 
-:root.page-change .tabbar {
+:root.page-change.page-new .tabbar {
   view-transition-name: tabbar;
 }
 
 /* Its glass pill is a picture of its own: inside the tab bar's picture its blur had nothing behind it to blur, so the
-   page showed through it sharp until the change ended. Its group does the blurring instead (below). */
-:root.page-change .tabbar-tabs {
+   page showed through it sharp until the change ended. Its group does the blurring instead (below). Both are named
+   only in the next page's picture (.page-new, useSettled.ts): the page you leave keeps its real glass to the end. */
+:root.page-change.page-new .tabbar-tabs {
   view-transition-name: tabbar-tabs;
-  /* Some phones' browsers don't blur behind it then (it showed clear on one): fuller, nothing shows sharp. */
-  background: color-mix(in srgb, var(--surface-3) 94%, transparent);
 }
 
 /* Outside the page and the sidebar there's only the background, and whatever lay over the page you left: a
