@@ -11,6 +11,7 @@ import { formatScore, type Color } from '../../lib/evaluation'
 import { puzzleSession } from '../../lib/puzzleAnalysis'
 import { revealSolution, startSolve, tryMove, type Puzzle } from '../../lib/puzzles'
 import type { PuzzleProgress } from '../../lib/puzzleStore'
+import { navigate } from '../../lib/router'
 import { writeSession } from '../../lib/session'
 import type { Settings } from '../../lib/settings'
 import { addLine, createTree, mainline, ROOT_ID, type GameTree } from '../../lib/tree'
@@ -123,6 +124,28 @@ export function FocusClose() {
   )
 }
 
+/**
+ * The puzzle Rated (or a theme) left for Analysis or Play it out: coming back finds it again, the counted one on its
+ * solution and a past one played again from its start, instead of the next puzzle. Read once, on the way back.
+ */
+export const LEFT_KEY = 'rookahead.ratedLeft.v1'
+
+export interface LeftPuzzle {
+  line: string
+  replay: boolean
+  theme: string | null
+}
+
+/** A past puzzle (Puzzle history), played again on Rated's board: it doesn't count; Next goes back to your puzzles. */
+export function replayPuzzle(line: string) {
+  try {
+    sessionStorage.setItem(LEFT_KEY, JSON.stringify({ line, replay: true, theme: null } satisfies LeftPuzzle))
+  } catch {
+    // Storage unavailable: Rated opens on your next puzzle instead.
+  }
+  navigate('/puzzles/rated')
+}
+
 /** The puzzle piece as a line, for the page's heading. */
 export const PUZZLES_ICON = 'M10 3h4v3a2 2 0 1 0 4 0V3h3v7h-3a2 2 0 1 0 0 4h3v7h-7v-3a2 2 0 1 0-4 0v3H3v-7h3a2 2 0 1 0 0-4H3V3z'
 
@@ -131,11 +154,10 @@ export const PUZZLES_ICON = 'M10 3h4v3a2 2 0 1 0 4 0V3h3v7h-3a2 2 0 1 0 0 4h3v7h
  * opens with `head`, the page's name (the page has no bar of its own there, so the board gets the height); a `bare`
  * panel has no card, and its children place `head` themselves.
  */
-export function PuzzleLayout(props: { board: ReactNode; head: ReactNode; above?: ReactNode; below?: ReactNode; hub?: boolean; bare?: boolean; className?: string; children: ReactNode }) {
-  const { board, head, above, below, hub, bare, className = '', children } = props
+export function PuzzleLayout(props: { board: ReactNode; head: ReactNode; above?: ReactNode; below?: ReactNode; bare?: boolean; className?: string; children: ReactNode }) {
+  const { board, head, above, below, bare, className = '', children } = props
   return (
-    // The start page (`hub`) has no panel: its cards sit straight on the page, like Play's front.
-    <main className={`play-layout puzzle-layout ${hub ? 'puzzle-front' : ''} ${className}`}>
+    <main className={`play-layout puzzle-layout ${className}`}>
       <section className="play-board">
         {above && <div className="puzzle-above">{above}</div>}
         {board}

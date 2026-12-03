@@ -92,6 +92,14 @@ export const TAB_ICONS = {
       <path d="M4 9h10a6 6 0 0 1 0 12h-3" />
     </>
   ),
+  // Puzzle dashboard: three bars. Puzzle history: a clock turning back.
+  dashboard: <path d="M5 20V12M12 20V5M19 20v-6M3 20h18" />,
+  history: (
+    <>
+      <path d="M4 12a8 8 0 1 0 2.3-5.6L4 8.7" />
+      <path d="M4 4v4.7h4.7M12 8v4.5l3 2" />
+    </>
+  ),
   // The review's report: a list.
   summary: <path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01" />,
   // The same marks as Game review and Analyze in the sidebar. Game review: the coach's speech bubble,

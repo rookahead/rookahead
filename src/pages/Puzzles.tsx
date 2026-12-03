@@ -35,10 +35,9 @@ import { logUse } from '../lib/usage'
 import { BoardPath } from './puzzles/BoardPath'
 import { DailyScore } from './puzzles/Daily'
 import { RatedScore, RecentResults } from './puzzles/Rated'
-import { PuzzleStart } from './puzzles/Start'
-import { ThemesView } from './puzzles/Themes'
+import { PuzzleHub } from './puzzles/Start'
 import { MistakesView } from './puzzles/Mistakes'
-import { analysePuzzle, AnimationsSwitch, CassieFace, clockFace, EmptyBoard, CoachHintSwitch, FocusClose, GearFan, lastMoveOf, PuzzleCoach, PuzzleLayout, SettingsMenu, sideName, usePresence, usePuzzleFocus, usePuzzleSolve, useStepKeys, type Tone, type Update, type ViewProps } from './puzzles/shared'
+import { analysePuzzle, AnimationsSwitch, LEFT_KEY, type LeftPuzzle, CassieFace, clockFace, EmptyBoard, CoachHintSwitch, FocusClose, GearFan, lastMoveOf, PuzzleCoach, PuzzleLayout, SettingsMenu, sideName, usePresence, usePuzzleFocus, usePuzzleSolve, useStepKeys, type Tone, type Update, type ViewProps } from './puzzles/shared'
 import { SprintView } from './puzzles/Sprint'
 
 interface Props {
@@ -61,7 +60,8 @@ export function PuzzlesPage({ leaving = false, settings, updateSettings, onOpenA
   const known = theme && THEME_KEYS.has(theme) ? theme : null
   // Plain /puzzles is where the modes start (on a phone too, in one column). A mode opens on its own, with Back to it.
   const phone = useMediaQuery('(max-width: 1000px)')
-  const hub = isPuzzleHub(pathname)
+  // The front's tabs; a theme we don't know shows the Themes tab.
+  const hub = isPuzzleHub(pathname) || (tab === 'themes' && !known)
   useImmersive(phone && !hub)
   const [progress, setProgress] = useState(loadProgress)
   // A sync pass brought progress from the account: carry on from it.
@@ -90,7 +90,7 @@ export function PuzzlesPage({ leaving = false, settings, updateSettings, onOpenA
       {/* Desktop has the page's name at the top of the panel, so the board gets the height. */}
       {/* Phones: a mode's bar has Back; the start page has no bar. */}
       {/* A mode on a phone has the game pages' top (Back, the logo, its settings); the list of themes, a page bar. */}
-      {!hub && phone && !(tab === 'themes' && !known) ? (
+      {!hub && phone ? (
         <CoachTop back={known ? { to: '/puzzles/themes', name: 'Puzzle themes' } : { to: '/puzzles', name: 'Puzzles' }}>
           <span ref={setHeaderSlot} className="page-header-slot" />
         </CoachTop>
@@ -102,21 +102,21 @@ export function PuzzlesPage({ leaving = false, settings, updateSettings, onOpenA
         )
       )}
       {hub ? (
-        <PuzzleStart progress={progress} settings={settings} />
+        <PuzzleHub tab={tab === 'themes' || tab === 'history' || tab === 'dashboard' ? tab : 'front'} progress={progress} settings={settings} />
       ) : (
         <>
           {tab === 'rated' && <RatedView {...props} />}
           {tab === 'sprint' && <SprintView {...props} />}
           {tab === 'daily' && <DailyView {...props} />}
           {tab === 'mistakes' && <MistakesView {...props} />}
-          {tab === 'themes' && (known ? <RatedView key={known} {...props} theme={known} /> : <ThemesView progress={progress} />)}
+          {tab === 'themes' && known && <RatedView key={known} {...props} theme={known} />}
         </>
       )}
     </div>
   )
 }
 
-const MODE_NAMES: Record<PuzzleTab, string> = { rated: 'Rated puzzles', sprint: 'Puzzle Sprint', daily: 'Daily puzzle', mistakes: 'Fix your mistakes', themes: 'Puzzle themes' }
+const MODE_NAMES: Record<PuzzleTab, string> = { rated: 'Rated puzzles', sprint: 'Puzzle Sprint', daily: 'Daily puzzle', mistakes: 'Fix your mistakes', themes: 'Puzzle themes', dashboard: 'Puzzle dashboard', history: 'Puzzle history' }
 
 /** The top of the panel: the mode's name with Back to the start page; a theme's name with Back to the themes. */
 function PanelHead({ tab, theme }: { tab: PuzzleTab; theme: string | null }) {
@@ -140,19 +140,6 @@ function PanelHead({ tab, theme }: { tab: PuzzleTab; theme: string | null }) {
 
 const signed = (n: number) => (n >= 0 ? `+${n}` : `−${-n}`)
 
-/** Rated puzzles: the steps of your chapter; with a `theme`, puzzles of that kind near your rating instead. */
-/**
- * The puzzle Rated (or a theme) left for Analysis or Play it out: coming back finds it again, the counted one on its
- * solution and a past one played again from its start, instead of the next puzzle. Read once, on the way back.
- */
-const LEFT_KEY = 'rookahead.ratedLeft.v1'
-
-interface LeftPuzzle {
-  line: string
-  replay: boolean
-  theme: string | null
-}
-
 function takeLeft(theme: string | null): LeftPuzzle | null {
   try {
     const left = JSON.parse(sessionStorage.getItem(LEFT_KEY) ?? 'null') as LeftPuzzle | null
@@ -163,6 +150,7 @@ function takeLeft(theme: string | null): LeftPuzzle | null {
   }
 }
 
+/** Rated puzzles: the steps of your chapter; with a `theme`, puzzles of that kind near your rating instead. */
 function RatedView({ progress, update, settings, head, headerSlot, onOpenAnalysis, theme }: ViewProps & { theme?: string }) {
   const [left] = useState(() => takeLeft(theme ?? null))
   // Back from Analysis to a puzzle that had counted: it opens on its solution, with Next puzzle.
@@ -503,7 +491,7 @@ function DailyView({ progress, update, settings, headerSlot, onOpenAnalysis }: V
       head={null}
       counted={Boolean(entry?.result)}
       finished={entry?.result}
-      onResult={(won) => update((p) => dailyDone(p, day, won ? 'solved' : 'seen', dayNumber(new Date())))}
+      onResult={(won) => update((p) => dailyDone(p, day, won ? 'solved' : 'seen', dayNumber(new Date()), line))}
       onSolved={() => update((p) => recordDay(p, localDayNumber(new Date())))}
       onNext={() => navigate('/puzzles/rated')}
       onAnalyse={(played) => analysePuzzle(puzzle, played, onOpenAnalysis)}

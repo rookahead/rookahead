@@ -5,7 +5,7 @@ import { startViewTransition } from '../hooks/useSettled'
 import { slidesByHand, tabSlide } from './nav'
 
 export type Route = 'home' | 'analysis' | 'board' | 'bootcamp' | 'editor' | 'games' | 'legendary' | 'play' | 'puzzles' | 'settings' | 'you' | 'blog' | 'auth' | 'player'
-export type PuzzleTab = 'rated' | 'sprint' | 'daily' | 'mistakes' | 'themes'
+export type PuzzleTab = 'rated' | 'sprint' | 'daily' | 'mistakes' | 'themes' | 'dashboard' | 'history'
 export type SettingsSection = 'profile' | 'linked' | 'board' | 'appearance' | 'account'
 
 const SECTIONS = 'profile|linked|board|appearance|account'
@@ -21,7 +21,7 @@ export function routeFor(pathname: string): Route {
   if (/^\/board\/?$/.test(pathname)) return 'board'
   if (/^\/bootcamp(\/[a-z2-7]+)?\/?$/.test(pathname)) return 'bootcamp'
   if (/^\/editor\/?$/.test(pathname)) return 'editor'
-  if (/^\/puzzles(\/(rated|sprint|daily|mistakes|themes(\/[A-Za-z0-9]+)?))?\/?$/.test(pathname)) return 'puzzles'
+  if (/^\/puzzles(\/(rated|sprint|daily|mistakes|dashboard|history|themes(\/[A-Za-z0-9]+)?))?\/?$/.test(pathname)) return 'puzzles'
   if (/^\/you\/?$/.test(pathname)) return 'you'
   // Phones' Blog tab; on desktop these addresses are the blog itself (App.tsx).
   if (/^\/blog(\/[a-z0-9-]+)?\/?$/.test(pathname)) return 'blog'
@@ -48,10 +48,11 @@ export function playView(pathname: string): PlayView {
   return m ? (m[1] as PlayView) : 'hub'
 }
 
-/** The Puzzles page's tab: /puzzles (or /puzzles/rated), /puzzles/sprint, /puzzles/daily, /puzzles/mistakes, and
- * /puzzles/themes (the list, and /puzzles/themes/fork for one). */
+/** The Puzzles page's tab: /puzzles (or /puzzles/rated), /puzzles/sprint, /puzzles/daily, /puzzles/mistakes,
+ * /puzzles/dashboard (a phone's; desktop's is /puzzles), /puzzles/history, and /puzzles/themes (the list, and
+ * /puzzles/themes/fork for one). */
 export function puzzleTab(pathname: string): PuzzleTab {
-  const m = /^\/puzzles\/(rated|sprint|daily|mistakes|themes)(\/[A-Za-z0-9]+)?\/?$/.exec(pathname)
+  const m = /^\/puzzles\/(rated|sprint|daily|mistakes|dashboard|history|themes)(\/[A-Za-z0-9]+)?\/?$/.exec(pathname)
   return m && (m[1] === 'themes' || !m[2]) ? (m[1] as PuzzleTab) : 'rated'
 }
 
@@ -61,7 +62,9 @@ export function puzzleTheme(pathname: string): string | null {
 }
 
 /** Plain /puzzles: on phones the list of modes, on desktop rated puzzles. */
-export const isPuzzleHub = (pathname: string) => /^\/puzzles\/?$/.test(pathname)
+/** The Puzzles front, its tabs one page: /puzzles (a phone's Play, desktop's Dashboard), the dashboard, the themes and
+ * your history. */
+export const isPuzzleHub = (pathname: string) => /^\/puzzles(\/(dashboard|themes|history))?\/?$/.test(pathname)
 
 /** The Settings page's section: /settings/board and so on; plain /settings is none (phones show the list). */
 export function settingsSection(pathname: string): SettingsSection | null {
@@ -84,9 +87,22 @@ const pageOf = (pathname: string): string => {
   const route = routeFor(pathname)
   if (route === 'board') return 'analysis'
   if (route === 'games' && /games\/?$/.test(pathname) && typeof matchMedia === 'function' && matchMedia('(max-width: 1000px)').matches) return 'all-games'
-  // Play's front and each way's setup come in like pages of their own.
+  // Play's front and each way's setup come in like pages of their own; so do Puzzles' front, each mode, and a theme's
+  // puzzles.
   if (route === 'play') return `play-${playView(pathname)}`
+  if (route === 'puzzles') return isPuzzleHub(pathname) ? 'puzzles-hub' : `puzzles-${puzzleTab(pathname)}${puzzleTheme(pathname) ? `-${puzzleTheme(pathname)}` : ''}`
   return route
+}
+
+// How far into Puzzles a path is: its front, a mode (or the list of themes), then one theme's puzzles.
+const puzzleDepth = (pathname: string) => (routeFor(pathname) !== 'puzzles' ? 0 : isPuzzleHub(pathname) ? 1 : puzzleTheme(pathname) ? 3 : 2)
+
+/** On a phone, going further into Puzzles slides the next page in from the right, and coming back slides it away, as on Play. */
+function puzzleSlide(from: string, to: string): 'forward' | 'back' | null {
+  const a = puzzleDepth(from)
+  const b = puzzleDepth(to)
+  if (!a || !b || a === b) return null
+  return b > a ? 'forward' : 'back'
 }
 
 // How far into Play a path is: Home, Play's front, then a way's setup (or its game).
@@ -180,7 +196,7 @@ function notify(first?: () => void) {
     // On a phone, Play's Coach, Cassie and Play a friend cards grow into their page, and it shrinks back into its card.
     const zoom = !phone ? undefined : from === 'play-hub' && ZOOMS.has(shownPage) ? ({ way: 'in', card: shownPage.slice('play-'.length) } as const) : shownPage === 'play-hub' && ZOOMS.has(from) ? ({ way: 'out', card: from.slice('play-'.length) } as const) : undefined
     const slide = zoom ? null : phone
-      ? (tabSlide(shownPath, location.pathname) ?? (shownPage === 'all-games' ? 'forward' : from === 'all-games' ? 'back' : playSlide(shownPath, location.pathname)))
+      ? (tabSlide(shownPath, location.pathname) ?? (shownPage === 'all-games' ? 'forward' : from === 'all-games' ? 'back' : (playSlide(shownPath, location.pathname) ?? puzzleSlide(shownPath, location.pathname))))
       : null
     // On a wide screen Play's board stays put, and the card for a way to play grows into its setup's (index.css,
     // :root[data-swap], by the way it's for): the one gone to, or going back to the front, the one left.

@@ -36,6 +36,8 @@ const CALENDAR = ph('M208,32H184V24a8,8,0,0,0-16,0v8H88V24a8,8,0,0,0-16,0v8H48A1
 const BOLT = ph('M213.85,125.46l-112,120a8,8,0,0,1-13.69-7l14.66-73.33L45.19,143.49a8,8,0,0,1-3-13l112-120a8,8,0,0,1,13.69,7L153.18,90.9l57.63,21.61a8,8,0,0,1,3,12.95Z')
 const WARNING = ph('M236.8,188.09,149.35,36.22h0a24.76,24.76,0,0,0-42.7,0L19.2,188.09a23.51,23.51,0,0,0,0,23.72A24.35,24.35,0,0,0,40.55,224h174.9a24.35,24.35,0,0,0,21.33-12.19A23.51,23.51,0,0,0,236.8,188.09ZM120,104a8,8,0,0,1,16,0v40a8,8,0,0,1-16,0Zm8,88a12,12,0,1,1,12-12A12,12,0,0,1,128,192Z')
 const SQUARES = ph('M120,56v48a16,16,0,0,1-16,16H56a16,16,0,0,1-16-16V56A16,16,0,0,1,56,40h48A16,16,0,0,1,120,56Zm80-16H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,200,40Zm-96,96H56a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,104,136Zm96,0H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,200,136Z')
+/** The puzzle history's clock, solid (its hands cut out of the face). */
+export const HISTORY_SOLID = 'M128,24A104,104,0,1,1,127.9,24ZM136,72A8,8,0,0,0,120,72V128A8,8,0,0,0,128,136H176A8,8,0,0,0,176,120H136Z'
 const TEACHER = ph('M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H53.39a8,8,0,0,0,7.23-4.57,48,48,0,0,1,86.76,0,8,8,0,0,0,7.23,4.57H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40ZM104,168a32,32,0,1,1,32-32A32,32,0,0,1,104,168Zm112,32H159.43a63.93,63.93,0,0,0-13.16-16H192a8,8,0,0,0,8-8V80a8,8,0,0,0-8-8H64a8,8,0,0,0-8,8v96a8,8,0,0,0,6,7.75A63.72,63.72,0,0,0,48.57,200H40V56H216Z')
 /** Cassie: a rook with two eyes, as she looks on Play. */
 export const CASSIE: Pick<NavItem, 'icon'> = {
@@ -89,6 +91,7 @@ export const NAV_ITEMS: NavItem[] = [
       { label: 'Daily puzzle', path: '/puzzles/daily', solid: CALENDAR },
       { label: 'Fix your mistakes', path: '/puzzles/mistakes', solid: WARNING },
       { label: 'Puzzle themes', path: '/puzzles/themes', solid: SQUARES },
+      { label: 'Puzzle history', path: '/puzzles/history', solid: ph(HISTORY_SOLID) },
     ],
   },
   // Study: a menu of its own, no page (clicking it opens the menu). Lit up on the pages it holds, and the board editor

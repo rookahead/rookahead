@@ -1,6 +1,8 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { GameDays, GameDaysSkeleton, HomeGames, HomeGamesSkeleton } from '../components/HomeGames'
 import { PillTabs } from '../components/PillTabs'
+import { PuzzleCard, PuzzleStats } from '../components/PuzzleStats'
+import { RatingGraph } from '../components/RatingGraph'
 import { IconTile } from '../components/IconTile'
 import { Link } from '../components/Link'
 import { OpenGameDialog } from '../components/LoadGameDialog'
@@ -25,7 +27,6 @@ import { SITE } from '../lib/pageMeta'
 import { perfsFor, perfStats, type Perf, type RatingPoint, type Results } from '../lib/profile'
 import { profilePath, setPublic, updatePublicStats, usePublicProfile, type PublicStats } from '../lib/publicProfile'
 import { loadProgress, type PuzzleProgress } from '../lib/puzzleStore'
-import { SPRINT_MODES, type SprintMode } from '../lib/puzzles'
 import type { CachedReview } from '../lib/reviewCache'
 import { navigate, usePathname } from '../lib/router'
 import type { Settings } from '../lib/settings'
@@ -540,86 +541,6 @@ function RatingCard({ perf, pending = false }: { perf: Perf; pending?: boolean }
   )
 }
 
-const GRAPH_W = 600
-const GRAPH_H = 150
-
-/** Your rating after each game as one line, with the game under the pointer marked. */
-function RatingGraph({ points }: { points: RatingPoint[] }) {
-  const [at, setAt] = useState<number | null>(null)
-  const ratings = points.map((p) => p.rating)
-  const hi = Math.max(...ratings)
-  const lo = Math.min(...ratings)
-  // A flat line sits in the middle; otherwise the range fills the height with a little room above and below.
-  const span = hi - lo || 20
-  const top = hi + span * 0.12
-  const bottom = lo - span * 0.12
-  const x = (i: number) => (i / (points.length - 1)) * GRAPH_W
-  const y = (r: number) => ((top - r) / (top - bottom)) * GRAPH_H
-  const line = points.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(p.rating).toFixed(1)}`).join('')
-  const area = `${line}L${GRAPH_W} ${GRAPH_H}L0 ${GRAPH_H}Z`
-  const grid = [hi, Math.round((hi + lo) / 2), lo].filter((v, i, a) => a.indexOf(v) === i)
-  const move = (e: PointerEvent<HTMLDivElement>) => {
-    const box = e.currentTarget.getBoundingClientRect()
-    setAt(Math.round(((e.clientX - box.left) / box.width) * (points.length - 1)))
-  }
-  const point = at != null ? points[Math.max(0, Math.min(points.length - 1, at))] : null
-  const i = point ? points.indexOf(point) : 0
-  return (
-    <figure className="rating-graph">
-      <div className="rating-graph-plot" onPointerMove={move} onPointerLeave={() => setAt(null)}>
-        {grid.map((v) => (
-          <span key={v} className="rating-graph-grid" style={{ top: `${(y(v) / GRAPH_H) * 100}%` }}>
-            <small>{v}</small>
-          </span>
-        ))}
-        <svg viewBox={`0 0 ${GRAPH_W} ${GRAPH_H}`} preserveAspectRatio="none" aria-hidden>
-          <path className="rating-graph-area" d={area} />
-          <path className="rating-graph-line" d={line} />
-        </svg>
-        {point && (
-          <>
-            <i className="rating-graph-dot" style={{ left: `${(x(i) / GRAPH_W) * 100}%`, top: `${(y(point.rating) / GRAPH_H) * 100}%` }} />
-            <span className={`rating-graph-tip ${i > points.length / 2 ? 'left' : ''}`} style={{ left: `${(x(i) / GRAPH_W) * 100}%` }}>
-              <b>{point.rating}</b> {day(point.at)}
-            </span>
-          </>
-        )}
-      </div>
-      {/* All on one day, the dates would say it twice. */}
-      {day(points[0].at) !== day(points[points.length - 1].at) && (
-        <figcaption className="rating-graph-dates">
-          <span>{day(points[0].at)}</span>
-          <span>{day(points[points.length - 1].at)}</span>
-        </figcaption>
-      )}
-    </figure>
-  )
-}
-
-/** Your puzzle rating on the overview: no line yet (the puzzles keep only where it stands), so the numbers. */
-function PuzzleCard({ progress }: { progress: PuzzleProgress }) {
-  return (
-    <section className="home-card rating-card" aria-labelledby="rating-head">
-      <header className="rating-card-head">
-        <span>
-          <h2 id="rating-head">Puzzle rating</h2>
-          <small>
-            {progress.solved} solved of {progress.played} · best run {progress.bestStreak}
-          </small>
-        </span>
-        <span className="rating-card-now">
-          <b>{Math.round(progress.rating)}</b>
-        </span>
-      </header>
-      <p className="rating-card-empty">
-        <Link to="/puzzles" className="btn primary">
-          Solve puzzles
-        </Link>
-      </p>
-    </section>
-  )
-}
-
 /** One rating's stats: how your games went, highlights, who you played, and what your reviews say. */
 function PerfStatsView({ perf, reviews }: { perf: Perf; reviews: Record<string, CachedReview> }) {
   const stats = useMemo(() => perfStats(perf), [perf])
@@ -818,65 +739,6 @@ function ReviewsCard({ perf, reviews }: { perf: Perf; reviews: Record<string, Ca
         </table>
       )}
     </section>
-  )
-}
-
-/** Your puzzle numbers: the rating, how many you've solved, your runs, and your Sprint bests. */
-function PuzzleStats({ progress }: { progress: PuzzleProgress }) {
-  const failed = progress.played - progress.solved
-  return (
-    <>
-      <PuzzleCard progress={progress} />
-      <div className="profile-stat-pair">
-        <section className="home-card profile-stat-card" aria-labelledby="puzzle-results-head">
-          <h2 id="puzzle-results-head">Rated puzzles</h2>
-          <ul className="stat-rows">
-            <li>
-              <span>Tried</span>
-              <b>{progress.played}</b>
-              <small />
-            </li>
-            <li>
-              <span>Solved</span>
-              <b>{progress.solved}</b>
-              <small>{pct(progress.solved, progress.played)}</small>
-            </li>
-            <li>
-              <span>Failed</span>
-              <b>{failed}</b>
-              <small>{pct(failed, progress.played)}</small>
-            </li>
-            <li>
-              <span>Mistakes from your games solved</span>
-              <b>{progress.mistakesSolved.length}</b>
-              <small />
-            </li>
-          </ul>
-        </section>
-        <section className="home-card profile-stat-card" aria-labelledby="puzzle-runs-head">
-          <h2 id="puzzle-runs-head">Highlights</h2>
-          <ul className="stat-rows">
-            <li>
-              <span>Longest run</span>
-              <b>{progress.bestStreak}</b>
-              <small>now {progress.streak}</small>
-            </li>
-            <li>
-              <span>Most days in a row</span>
-              <b>{progress.days?.best ?? 0}</b>
-              <small>now {progress.days?.count ?? 0}</small>
-            </li>
-            {(Object.keys(SPRINT_MODES) as SprintMode[]).map((m) => (
-              <li key={m}>
-                <span>Sprint, {SPRINT_MODES[m].label}</span>
-                <b>{progress.sprintBest[m] ?? '–'}</b>
-                <small />
-              </li>
-            ))}
-          </ul>
-        </section>
-      </div>
-    </>
   )
 }
 
