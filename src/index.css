@@ -15949,6 +15949,120 @@ button.user-avatar.guest:hover {
   }
 }
 
+/* The puzzle pages on a phone, as the other game pages: their top (CoachTop) with the settings as a round button, and
+   the foot's buttons as big as Cassie's, the arrows in her pill. */
+@media (max-width: 1000px) {
+  .puzzles-page .cassie-top .page-header-slot {
+    position: relative;
+    display: flex;
+  }
+
+  .puzzles-page .cassie-top .rp-gear {
+    width: var(--round);
+    height: var(--round);
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1.5px var(--border-strong);
+    color: var(--text);
+  }
+
+  :root[data-theme='light'] .puzzles-page .cassie-top .rp-gear {
+    box-shadow: inset 0 0 0 1.5px rgba(0, 0, 0, 0.14);
+  }
+
+  .puzzles-page .cassie-top .rp-gear svg {
+    width: 22.1px;
+    height: 22.1px;
+  }
+
+  /* The page fills the screen down to the pinned foot (its room, and 8px), so what's under the board can reach it. */
+  .puzzles-page .play-layout:has(.rp-bar-foot) {
+    box-sizing: border-box;
+    min-height: calc(100dvh - var(--safe-top, 0px) - clamp(56px, 14.2vw, 68px));
+    padding-bottom: calc(clamp(46px, 12.5vw, 58px) + 26px + var(--safe-bottom));
+    grid-template-rows: auto 1fr;
+    align-content: stretch;
+  }
+
+  .puzzles-page .play-layout:has(.rp-bar-foot) .play-panel {
+    align-self: stretch;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .puzzles-page .rp-under-board {
+    flex: 1;
+  }
+
+  /* Your last results (and this visit's mistakes) in one row at the foot of the room under the board, just over the
+     buttons, inside the page's margins: the last eight (the one you're on among them) across the width. */
+  .puzzles-page .rp-under-board .rp-recent {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 5px;
+    margin: auto 0 0;
+    padding: 2px 0;
+    overflow: hidden;
+  }
+
+  /* An eighth of the row each (less the gaps), so fewer than eight keep the same size, from the left. */
+  .puzzles-page .rp-under-board .rp-recent li {
+    flex: 0 0 calc((100% - 7 * 5px) / 8);
+    min-width: 0;
+    height: 26px;
+  }
+
+  .puzzles-page .rp-under-board .rp-recent:not(.sp-pills) li:nth-last-child(n + 9) {
+    display: none;
+  }
+
+  /* A sprint's run is every puzzle of it: it scrolls sideways, inside the margins, the one you're on kept in view. */
+  .puzzles-page .rp-under-board .sp-pills {
+    overflow-x: auto;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+
+  .puzzles-page .rp-under-board .sp-pills::-webkit-scrollbar {
+    display: none;
+  }
+
+  .puzzles-page .rp-under-board .sp-pills li {
+    flex: none;
+    min-width: 42px;
+  }
+
+  .rp-bar-foot {
+    --dock: clamp(46px, 12.5vw, 58px);
+    --dock-key: calc(var(--dock) - 10px);
+    --dock-ring: color-mix(in srgb, var(--text) 15%, var(--surface-3));
+    gap: 6px;
+    padding: 10px 12px calc(8px + var(--safe-bottom));
+  }
+
+  .rp-bar-foot .rp-go {
+    height: var(--dock);
+  }
+
+  .rp-bar-foot .rp-steps {
+    margin-left: auto;
+    padding: 5px;
+    gap: 4px;
+    background: var(--surface-3);
+  }
+
+  .rp-bar-foot .rp-step {
+    width: var(--dock-key);
+    height: var(--dock-key);
+    background: var(--dock-ring);
+  }
+
+  .rp-bar-foot .rp-step svg {
+    width: 26px;
+    height: 26px;
+  }
+}
+
 /* ═══════════════ Fix your mistakes (puzzles/Mistakes.tsx) ═══════════════
    Rated's page: the mistake's card (its mark, the move, what it cost, where it's from, how many are left), then the
    coach's note in short numbered steps, and this visit's mistakes under the board. Before you try, Why? at the row's

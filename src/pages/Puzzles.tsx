@@ -7,6 +7,7 @@ import { Board } from '../components/Board'
 import { CoachFace } from '../components/CoachFace'
 import { FlipIcon, NavIcon } from '../components/NavIcons'
 import { PageHeader } from '../components/PageHeader'
+import { CoachTop } from './play/CoachSetup'
 import { NavItemIcon } from '../components/Sidebar'
 import { PuzzleIcon } from '../components/PuzzleIcons'
 import { Link } from '../components/Link'
@@ -88,10 +89,17 @@ export function PuzzlesPage({ leaving = false, settings, updateSettings, onOpenA
     <div className="play-page puzzles-page">
       {/* Desktop has the page's name at the top of the panel, so the board gets the height. */}
       {/* Phones: a mode's bar has Back; the start page has no bar. */}
-      {!hub && (
-        <PageHeader phoneOnly title="Puzzles" back={known ? '/puzzles/themes' : '/puzzles'} phoneTitle={known ? themeName(known) : MODE_NAMES[tab]}>
+      {/* A mode on a phone has the game pages' top (Back, the logo, its settings); the list of themes, a page bar. */}
+      {!hub && phone && !(tab === 'themes' && !known) ? (
+        <CoachTop back={known ? { to: '/puzzles/themes', name: 'Puzzle themes' } : { to: '/puzzles', name: 'Puzzles' }}>
           <span ref={setHeaderSlot} className="page-header-slot" />
-        </PageHeader>
+        </CoachTop>
+      ) : (
+        !hub && (
+          <PageHeader phoneOnly title="Puzzles" back="/puzzles" phoneTitle={MODE_NAMES[tab]}>
+            <span ref={setHeaderSlot} className="page-header-slot" />
+          </PageHeader>
+        )
       )}
       {hub ? (
         <PuzzleStart progress={progress} settings={settings} />

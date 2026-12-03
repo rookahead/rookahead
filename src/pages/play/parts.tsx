@@ -24,9 +24,9 @@ export function RoundButton({ icon, label, title = label, onClick, disabled, cou
   )
 }
 
-export function BackButton({ onClick }: { onClick: () => void }) {
+export function BackButton({ onClick, to = 'Play' }: { onClick: () => void; to?: string }) {
   return (
-    <button className="icon-btn rp-round an-back" onClick={onClick} aria-label="Back to Play" title="Back to Play">
+    <button className="icon-btn rp-round an-back" onClick={onClick} aria-label={`Back to ${to}`} title={`Back to ${to}`}>
       <NavIcon name="back" />
     </button>
   )
