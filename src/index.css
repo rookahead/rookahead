@@ -24034,11 +24034,15 @@ a.blog-card:not(.latest) .blog-card-desc {
   }
 
   /* The coach's line at the size the game pages' coach has, two lines kept for it (the longest fits in two), so the
-     tiles don't move as the tabs change it. */
-  .puzzle-hub .phone-welcome h1 {
-    min-height: 2.3em;
+     tabs don't move as they change it. */
+  .puzzle-hub .phone-welcome-text {
+    min-height: calc(2.3 * clamp(17px, 4.8vw, 22px));
     display: flex;
     align-items: center;
+  }
+
+  /* One flowing line (not flex): the typed letters and the room kept for the rest wrap as one, so it never moves. */
+  .puzzle-hub .phone-welcome h1 {
     font-size: clamp(17px, 4.8vw, 22px);
   }
 }
