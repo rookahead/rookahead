@@ -7624,6 +7624,13 @@ button.bc-seat.invite:hover .bc-face {
     backdrop-filter: var(--glass);
   }
 
+  /* Outside the app the bar above it (the status bar of an app installed from the browser, or the browser's own) is
+     the page's colour and can't blur. So the glass starts in that colour and turns to glass by its foot: the two meet
+     without a seam, whatever is under them. */
+  :root:not([data-app]) .page-header:not(.has-back) {
+    background: linear-gradient(var(--bg) 15%, var(--glass-page));
+  }
+
   :root[data-app] .page-header:not(.has-back)::before {
     content: none;
   }
