@@ -129,7 +129,8 @@ const PERSON = 'M230.93,220a8,8,0,0,1-6.93,4H32a8,8,0,0,1-6.92-12c15.23-26.33,38
 
 /** The sidebar's solid icons: Home's rook with a door, the puzzle piece, the Analysis board's knight. */
 export const PHONE_TABS: PhoneTab[] = [
-  { id: 'home', label: 'Home', path: '/', icon: HOME_ICON, routes: ['home', 'legendary', 'play', 'analysis'] },
+  // Play has no tab: it's lit by none, as you've left Home for it (its Play pill brought you).
+  { id: 'home', label: 'Home', path: '/', icon: HOME_ICON, routes: ['home', 'legendary', 'analysis'] },
   { id: 'puzzles', label: 'Puzzles', path: '/puzzles', icon: PUZZLE_PIECE, grid: 256, routes: ['puzzles'] },
   { id: 'analyze', label: 'Analyze', path: '/board', ...KNIGHT, routes: ['board'] },
   { id: 'blog', label: 'Blog', path: '/blog', icon: PAPER, grid: 256, routes: ['blog'] },
