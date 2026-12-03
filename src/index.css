@@ -1512,7 +1512,7 @@ svg {
   gap: 10px;
   padding: 0 16px calc(8px + var(--safe-bottom));
   pointer-events: none;
-  transition: translate 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+  transition: translate 0.24s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .tabbar > * {
@@ -12831,6 +12831,12 @@ button.user-avatar.guest:hover {
   view-transition-name: tabbar;
 }
 
+/* Its glass pill is a picture of its own: inside the tab bar's picture its blur had nothing behind it to blur, so the
+   page showed through it sharp until the change ended. Its group does the blurring instead (below). */
+:root.page-change .tabbar-tabs {
+  view-transition-name: tabbar-tabs;
+}
+
 /* Outside the page and the sidebar there's only the background, and whatever lay over the page you left: a
    dialog you loaded a game from, its backdrop. That goes at once, rather than dimming the next page as it comes. */
 :root.page-change::view-transition-old(root),
@@ -12838,8 +12844,16 @@ button.user-avatar.guest:hover {
 ::view-transition-group(page),
 ::view-transition-group(sidebar),
 ::view-transition-group(tabbar),
+::view-transition-group(tabbar-tabs),
 ::view-transition-new(sidebar) {
   animation: none;
+}
+
+/* The pill's picture has its tint; the group under it blurs the pages' pictures behind, so it's glass all the way. */
+::view-transition-group(tabbar-tabs) {
+  border-radius: 999px;
+  -webkit-backdrop-filter: var(--glass);
+  backdrop-filter: var(--glass);
 }
 
 /* The sidebar has no background of its own, so the page you left's picture of it showed through the new one: both
@@ -12849,11 +12863,13 @@ button.user-avatar.guest:hover {
 }
 
 /* The tab bar stays live through a page change, so its pill keeps gliding and it can slide off for a board. */
-::view-transition-old(tabbar) {
+::view-transition-old(tabbar),
+::view-transition-old(tabbar-tabs) {
   display: none;
 }
 
-::view-transition-new(tabbar) {
+::view-transition-new(tabbar),
+::view-transition-new(tabbar-tabs) {
   animation: none;
 }
 
@@ -12975,7 +12991,8 @@ button.user-avatar.guest:hover {
   animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
-:root[data-zoom]::view-transition-group(tabbar) {
+:root[data-zoom]::view-transition-group(tabbar),
+:root[data-zoom]::view-transition-group(tabbar-tabs) {
   z-index: 2;
 }
 
@@ -19645,11 +19662,15 @@ strong.settings-value {
     --tabbar-h: 0px;
   }
 
-  /* It slides away for a full-screen board, and back. */
+  /* It slides away for a full-screen board, and back. No fade: a see-through bar can't blur (its glass would show
+     clear until the fade ended), and it's off the screen anyway. Hidden once it's gone, for keys and readers. */
   :root[data-immersive] .tabbar {
     translate: 0 calc(100% + 20px);
-    opacity: 0;
+    visibility: hidden;
     pointer-events: none;
+    transition:
+      translate 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+      visibility 0s 0.24s;
   }
 
   .page-header.has-back {
