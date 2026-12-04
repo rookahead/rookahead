@@ -25,8 +25,9 @@ function loadImage(src: string): Promise<HTMLImageElement> {
 
 const svgUrl = (markup: string) => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(markup)}`
 
-/** The board's own piece set: read from the pieces stylesheet the app already loads. */
-let pieces: Promise<Record<string, HTMLImageElement>> | null = null
+/** The board's own piece set: read from the pieces stylesheet the app already loads. A piece with a ring (Contour's
+ * black ones) also has its ring's shape, drawn in the board's light-square colour. */
+let pieces: Promise<{ images: Record<string, HTMLImageElement>; rings: Record<string, HTMLImageElement> }> | null = null
 function loadPieces() {
   pieces ??= (async () => {
     const wrap = document.createElement('div')
@@ -34,6 +35,7 @@ function loadPieces() {
     wrap.style.cssText = 'position:absolute;left:-9999px;width:10px;height:10px'
     document.body.append(wrap)
     const out: Record<string, HTMLImageElement> = {}
+    const rings: Record<string, HTMLImageElement> = {}
     try {
       for (const color of ['white', 'black']) {
         for (const [letter, role] of Object.entries(ROLES)) {
@@ -42,15 +44,36 @@ function loadPieces() {
           wrap.append(el)
           const url = /url\("?(.*?)"?\)$/.exec(getComputedStyle(el).backgroundImage)?.[1]
           if (!url) throw new Error(`No image for the ${color} ${role}`)
-          out[(color === 'white' ? letter.toUpperCase() : letter)] = await loadImage(url)
+          const key = color === 'white' ? letter.toUpperCase() : letter
+          out[key] = await loadImage(url)
+          const ring = /url\("?(.*?)"?\)$/.exec(getComputedStyle(el, '::before').maskImage)?.[1]
+          if (ring) rings[key] = await loadImage(ring)
         }
       }
     } finally {
       wrap.remove()
     }
-    return out
+    return { images: out, rings }
   })()
   return pieces
+}
+
+/** A ring's shape filled with a colour, kept for the next frame of a GIF. */
+const tints = new Map<string, HTMLCanvasElement>()
+function tinted(shape: HTMLImageElement, color: string, size: number) {
+  const key = `${shape.src.length}:${shape.src.slice(-48)}:${color}:${size}`
+  let canvas = tints.get(key)
+  if (!canvas) {
+    canvas = document.createElement('canvas')
+    canvas.width = canvas.height = Math.ceil(size)
+    const ctx = canvas.getContext('2d')!
+    ctx.drawImage(shape, 0, 0, canvas.width, canvas.height)
+    ctx.globalCompositeOperation = 'source-in'
+    ctx.fillStyle = color
+    ctx.fillRect(0, 0, canvas.width, canvas.height)
+    tints.set(key, canvas)
+  }
+  return canvas
 }
 
 const badges = new Map<MoveClass, Promise<HTMLImageElement>>()
@@ -153,9 +176,16 @@ export function drawFrame(canvas: HTMLCanvasElement, spec: FrameSpec, width: num
   board.forEach((row) =>
     row.forEach((cell) => {
       if (!cell) return
-      const img = assets.pieces[cell.color === 'w' ? cell.type.toUpperCase() : cell.type]
+      const key = cell.color === 'w' ? cell.type.toUpperCase() : cell.type
       const o = squareOrigin(cell.square, spec.orientation, sq)
-      ctx.drawImage(img, o.x, by + o.y, sq, sq)
+      const ring = assets.pieces.rings[key]
+      if (ring) {
+        // At 40%, as on the board (scripts/build-pieces.mjs).
+        ctx.globalAlpha = 0.4
+        ctx.drawImage(tinted(ring, spec.theme.light, sq), o.x, by + o.y, sq, sq)
+        ctx.globalAlpha = 1
+      }
+      ctx.drawImage(assets.pieces.images[key], o.x, by + o.y, sq, sq)
     }),
   )
   const badge = spec.cls && spec.lastMove && assets.badges[spec.cls]
