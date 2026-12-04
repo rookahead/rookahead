@@ -13,7 +13,7 @@ export interface NavItem {
   cuts?: { d: string; width?: number }[]
   /** Other pages that light it up (Study: the board editor too). */
   also?: Route[]
-  /** Its own pages, shown beside it when it's pointed at (desktop): straight to one way to play, or one puzzle mode. */
+  /** Its own pages, shown beside it when it's pointed at (desktop): Study's two boards. */
   menu?: NavShortcut[]
 }
 
@@ -24,21 +24,13 @@ export interface NavShortcut {
   solid: Pick<NavItem, 'icon' | 'grid' | 'cuts'>
 }
 
-// The menus' solid icons: Phosphor's fill set (MIT), on its 256 grid, unless drawn here.
-const ph = (icon: string): Pick<NavItem, 'icon' | 'grid'> => ({ icon, grid: 256 })
-const GLOBE = ph('M128,24h0A104,104,0,1,0,232,128,104.12,104.12,0,0,0,128,24Zm78.36,64H170.71a135.28,135.28,0,0,0-22.3-45.6A88.29,88.29,0,0,1,206.37,88ZM216,128a87.61,87.61,0,0,1-3.33,24H174.16a157.44,157.44,0,0,0,0-48h38.51A87.61,87.61,0,0,1,216,128ZM128,43a115.27,115.27,0,0,1,26,45H102A115.11,115.11,0,0,1,128,43ZM102,168H154a115.11,115.11,0,0,1-26,45A115.27,115.27,0,0,1,102,168Zm-3.9-16a140.84,140.84,0,0,1,0-48h59.88a140.84,140.84,0,0,1,0,48Zm50.35,61.6a135.28,135.28,0,0,0,22.3-45.6h35.66A88.29,88.29,0,0,1,148.41,213.6Z')
-const PEOPLE = ph('M64.12,147.8a4,4,0,0,1-4,4.2H16a8,8,0,0,1-7.8-6.17,8.35,8.35,0,0,1,1.62-6.93A67.79,67.79,0,0,1,37,117.51a40,40,0,1,1,66.46-35.8,3.94,3.94,0,0,1-2.27,4.18A64.08,64.08,0,0,0,64,144C64,145.28,64,146.54,64.12,147.8Zm182-8.91A67.76,67.76,0,0,0,219,117.51a40,40,0,1,0-66.46-35.8,3.94,3.94,0,0,0,2.27,4.18A64.08,64.08,0,0,1,192,144c0,1.28,0,2.54-.12,3.8a4,4,0,0,0,4,4.2H240a8,8,0,0,0,7.8-6.17A8.33,8.33,0,0,0,246.17,138.89Zm-89,43.18a48,48,0,1,0-58.37,0A72.13,72.13,0,0,0,65.07,212,8,8,0,0,0,72,224H184a8,8,0,0,0,6.93-12A72.15,72.15,0,0,0,157.19,182.07Z')
+// Solid icons, for the Study menu and the pages that borrow them.
 /** Phosphor's puzzle piece (MIT): Puzzles' own icon. */
 export const PUZZLE_PIECE = 'M165.78,224H208a16,16,0,0,0,16-16V170.35A8,8,0,0,0,212.94,163a23.37,23.37,0,0,1-8.94,1.77c-13.23,0-24-11.1-24-24.73s10.77-24.73,24-24.73a23.37,23.37,0,0,1,8.94,1.77A8,8,0,0,0,224,109.65V72a16,16,0,0,0-16-16H171.78a35.36,35.36,0,0,0,.22-4,36,36,0,0,0-72,0,35.36,35.36,0,0,0,.22,4H64A16,16,0,0,0,48,72v32.22a35.36,35.36,0,0,0-4-.22,36,36,0,0,0,0,72,35.36,35.36,0,0,0,4-.22V208a16,16,0,0,0,16,16h42.22Z'
 /** Rated puzzles: the puzzle piece with a rising arrow cut through it. */
 export const RATED_PIECE: Pick<NavItem, 'icon' | 'grid' | 'cuts'> = { icon: PUZZLE_PIECE, grid: 256, cuts: [{ d: 'M92 190L176 106M120 100H182V162', width: 26 }] }
-const CALENDAR = ph('M208,32H184V24a8,8,0,0,0-16,0v8H88V24a8,8,0,0,0-16,0v8H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM128,168a16,16,0,1,1,16-16A16,16,0,0,1,128,168Zm80-88H48V48H72v8a8,8,0,0,0,16,0V48h80v8a8,8,0,0,0,16,0V48h24Z')
-const BOLT = ph('M213.85,125.46l-112,120a8,8,0,0,1-13.69-7l14.66-73.33L45.19,143.49a8,8,0,0,1-3-13l112-120a8,8,0,0,1,13.69,7L153.18,90.9l57.63,21.61a8,8,0,0,1,3,12.95Z')
-const WARNING = ph('M236.8,188.09,149.35,36.22h0a24.76,24.76,0,0,0-42.7,0L19.2,188.09a23.51,23.51,0,0,0,0,23.72A24.35,24.35,0,0,0,40.55,224h174.9a24.35,24.35,0,0,0,21.33-12.19A23.51,23.51,0,0,0,236.8,188.09ZM120,104a8,8,0,0,1,16,0v40a8,8,0,0,1-16,0Zm8,88a12,12,0,1,1,12-12A12,12,0,0,1,128,192Z')
-const SQUARES = ph('M120,56v48a16,16,0,0,1-16,16H56a16,16,0,0,1-16-16V56A16,16,0,0,1,56,40h48A16,16,0,0,1,120,56Zm80-16H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,200,40Zm-96,96H56a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,104,136Zm96,0H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,200,136Z')
 /** The puzzle history's clock, solid (its hands cut out of the face). */
 export const HISTORY_SOLID = 'M128,24A104,104,0,1,1,127.9,24ZM136,72A8,8,0,0,0,120,72V128A8,8,0,0,0,128,136H176A8,8,0,0,0,176,120H136Z'
-const TEACHER = ph('M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H53.39a8,8,0,0,0,7.23-4.57,48,48,0,0,1,86.76,0,8,8,0,0,0,7.23,4.57H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40ZM104,168a32,32,0,1,1,32-32A32,32,0,0,1,104,168Zm112,32H159.43a63.93,63.93,0,0,0-13.16-16H192a8,8,0,0,0,8-8V80a8,8,0,0,0-8-8H64a8,8,0,0,0-8,8v96a8,8,0,0,0,6,7.75A63.72,63.72,0,0,0,48.57,200H40V56H216Z')
 /** Cassie: a rook with two eyes, as she looks on Play. */
 export const CASSIE: Pick<NavItem, 'icon'> = {
   icon: 'M5 3H8V5.2H10.5V3H13.5V5.2H16V3H19V21H5ZM7.7 13.4A2 1.5 0 0 0 11.7 13.4A2 1.5 0 0 0 7.7 13.4ZM12.3 13.4A2 1.5 0 0 0 16.3 13.4A2 1.5 0 0 0 12.3 13.4Z',
@@ -72,12 +64,6 @@ export const NAV_ITEMS: NavItem[] = [
     // A chess clock: two faces, a button on top for each side.
     icon:
       'M4.5 8.1H19.5A2.4 2.4 0 0 1 21.9 10.5V17.5A2.4 2.4 0 0 1 19.5 19.9H4.5A2.4 2.4 0 0 1 2.1 17.5V10.5A2.4 2.4 0 0 1 4.5 8.1ZM8.2 10.6A3.4 3.4 0 0 0 8.2 17.4A3.4 3.4 0 0 0 8.2 10.6ZM8.2 12.2A1.8 1.8 0 0 1 8.2 15.8A1.8 1.8 0 0 1 8.2 12.2ZM15.8 10.6A3.4 3.4 0 0 0 15.8 17.4A3.4 3.4 0 0 0 15.8 10.6ZM15.8 12.2A1.8 1.8 0 0 1 15.8 15.8A1.8 1.8 0 0 1 15.8 12.2ZM5.5 6.1H8.5A0.9 0.9 0 0 1 8.5 7.9H5.5A0.9 0.9 0 0 1 5.5 6.1ZM6.1 7.9H7.9V8.1H6.1ZM15.5 5.1H18.5A0.9 0.9 0 0 1 18.5 6.9H15.5A0.9 0.9 0 0 1 15.5 5.1ZM16.1 6.9H17.9V8.1H16.1Z',
-    menu: [
-      { label: 'Play online', path: '/play/online', solid: GLOBE },
-      { label: 'Play coach', path: '/play/coach', solid: TEACHER },
-      { label: 'Play Cassie', path: '/play/computer', solid: CASSIE },
-      { label: 'Play a friend', path: '/play/friend', solid: PEOPLE },
-    ],
   },
   {
     id: 'puzzles',
@@ -85,14 +71,6 @@ export const NAV_ITEMS: NavItem[] = [
     path: '/puzzles',
     icon: PUZZLE_PIECE,
     grid: 256,
-    menu: [
-      { label: 'Rated puzzles', path: '/puzzles/rated', solid: RATED_PIECE },
-      { label: 'Puzzle Sprint', path: '/puzzles/sprint', solid: BOLT },
-      { label: 'Daily puzzle', path: '/puzzles/daily', solid: CALENDAR },
-      { label: 'Fix your mistakes', path: '/puzzles/mistakes', solid: WARNING },
-      { label: 'Puzzle themes', path: '/puzzles/themes', solid: SQUARES },
-      { label: 'Puzzle history', path: '/puzzles/history', solid: ph(HISTORY_SOLID) },
-    ],
   },
   // Study: a menu of its own, no page (clicking it opens the menu). Lit up on the pages it holds, and the board editor
   // (opened from them). Our rook in a graduation cap.
