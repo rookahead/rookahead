@@ -1,0 +1,46 @@
+// Builds the board's piece sets. src/pieces.css: Contour, Rookahead's pieces and everyone's default, from the drawings in
+// scripts/pieces/contour. src/pieces-classic.css: the classic Lichess pieces (cburnett, GPL-2.0-or-later, from
+// chessground) wherever the page says data-pieces="classic". src/pieceSets.ts: each set's white knight for the Pieces
+// option to show, Solid's taken from src/pieces-solid.css (kept as it is). Run: node scripts/build-pieces.mjs
+import fs from 'node:fs'
+import path from 'node:path'
+
+const root = path.join(path.dirname(new URL(import.meta.url).pathname), '..')
+const ROLES = ['pawn', 'knight', 'bishop', 'rook', 'queen', 'king']
+
+// Contour: one SVG per piece, drawn on a 64 grid with the piece's foot 10% above the square's bottom edge.
+const dataUrl = (svg) => `url('data:image/svg+xml;base64,${Buffer.from(svg.trim()).toString('base64')}')`
+let own = "/* Contour: Rookahead's pieces and the default, from scripts/pieces/contour (GPL-3.0-or-later, like the rest of the\n   repo). Built by scripts/build-pieces.mjs. */\n"
+for (const color of ['white', 'black'])
+  for (const role of ROLES) {
+    const svg = fs.readFileSync(path.join(root, `scripts/pieces/contour/${color}-${role}.svg`), 'utf8')
+    own += `.cg-wrap piece.${role}.${color},\n.card-piece.${role}.${color} {\n  background-image: ${dataUrl(svg)};\n}\n`
+  }
+fs.writeFileSync(path.join(root, 'src/pieces.css'), own)
+
+const classic = fs.readFileSync(path.join(root, 'node_modules/@lichess-org/chessground/assets/chessground.cburnett.css'), 'utf8')
+const rules = [...classic.matchAll(/\.cg-wrap piece\.(\w+)\.(\w+) \{\s*background-image: (url\([^)]*\));\s*\}/g)]
+if (rules.length !== 12) throw new Error(`expected 12 pieces, found ${rules.length}`)
+
+let css = '/* The classic Lichess pieces (cburnett, GPL-2.0-or-later, by Colin M.L. Burnett), when picked in Board settings.\n   Built by scripts/build-pieces.mjs from chessground\'s copy. */\n'
+for (const [, role, color, url] of rules) {
+  css += `[data-pieces='classic'] .cg-wrap piece.${role}.${color},\n[data-pieces='classic'] .card-piece.${role}.${color} {\n  background-image: ${url};\n}\n`
+}
+fs.writeFileSync(path.join(root, 'src/pieces-classic.css'), css)
+
+// The Pieces option: each set's white knight, as an image of its own.
+const bare = (url) => url.replace(/^url\('?|'?\)$/g, '')
+const knightIn = (file) => {
+  const url = /\.card-piece\.knight\.white \{\s*background-image: (url\([^)]*\));/.exec(fs.readFileSync(path.join(root, file), 'utf8'))?.[1]
+  if (!url) throw new Error(`no white knight in ${file}`)
+  return bare(url)
+}
+const ts = `// Each piece set's white knight, for the Pieces option (BoardOptions.tsx). Built by scripts/build-pieces.mjs.
+export const SET_KNIGHTS = {
+  contour: '${knightIn('src/pieces.css')}',
+  solid: '${knightIn('src/pieces-solid.css')}',
+  classic: '${bare(rules.find(([, role, color]) => role === 'knight' && color === 'white')[3])}',
+}
+`
+fs.writeFileSync(path.join(root, 'src/pieceSets.ts'), ts)
+console.log(`${own.length} + ${css.length} + ${ts.length} bytes`)

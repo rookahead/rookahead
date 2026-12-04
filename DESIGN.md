@@ -336,17 +336,20 @@ from the card's foot. Art never sits behind text.
 
 ### Pieces
 
-The board's pieces are Rookahead's own (src/pieces.css), drawn for it: solid shapes with almost no detail, each on a
-flat plate. White is white with a dark edge (#34343e); black is #34343f with a near-black edge (#17171c) and a soft
-light ring outside it (white at 30%) that lifts it off the dark squares. Edges are about 2.5px on a 90px square, and no
-corner is sharp: outer corners round off, inner ones fill in. Heights as a share of the square, edge included, as drawn: pawn
-and rook 77%, bishop 79.5%, knight 80%, queen 82%, king 85%; on the board (index.css) the rook, knight, queen and king are
-shown smaller about their plate's foot, to rook 75%, knight 78%, queen 77%, king 81.5% (bishop and pawn as drawn). The only details: the knight's eye (a short dash along its forehead,
-light on the black knight), the bishop's curved cut (open, so the board shows through) and the king's cross. The
-queen has four ball-tipped points on a band that flares to the plate; the rook's battlements are a separate block
-over a straight body. The king's cross is a thick plus, as wide as it is tall, its corners kept almost square so it
-reads clearly small; its body is a little narrower than the plate. On the black king the plus is 0.7 thinner on each
-side, since there the dark edge reads as part of the shape and would make it bulky.
+The board's pieces are Contour, Rookahead's own and the default (src/pieces.css, built by scripts/build-pieces.mjs from
+the drawings in scripts/pieces/contour): flat shapes with curved profiles, each standing on the same rounded plate.
+White is #fafaf9 with a dark edge (#2a2b37); black is #34364a with a near-black edge (#16171f) and a light ring all the way
+round it (white at 55%, so it takes the square's colour: light blue on the blue board) that lifts it off the
+dark squares. Edges are 2.3 on the 64 grid, and the few inside lines are as thick as the edge: the plate's top (a low
+arc from corner to corner, where every body stops), the pawn's collar, the rook's line under its battlements, the
+king's crown rim and the queen's band. Drawn to size, so the board shows them as they are: every piece's foot is 10% of
+the square above its bottom edge; heights as a share of the square, edge included: pawn and rook 75%, queen 77%,
+knight 79%, bishop 81.5%, king 83% (the tallest); the plate is 54% wide (the knight's a little wider for its back).
+The king is a thick cross on a crown that widens upward, the queen five ball-tipped points on a band, the bishop a
+mitre with an open slit and a ball that flows into it, the rook a block of battlements over a body that widens to the
+plate. Solid, the first set (src/pieces-solid.css: solid shapes with almost no detail on a flat plate, white #34343e
+edges, black #34343f), and the classic Lichess set (cburnett) can be picked in Board settings; Solid is shown smaller
+about its plate's foot on the board (index.css).
 
 ## Components
 

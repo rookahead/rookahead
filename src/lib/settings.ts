@@ -15,8 +15,8 @@ export const PALETTES: { id: Palette; label: string; swatch: string }[] = [{ id:
 /** 'theme' takes its squares from your colour theme. */
 export type BoardTheme = 'theme' | 'graphite' | 'iris' | 'green' | 'brown' | 'blue' | 'slate'
 
-/** The pieces on every board. */
-export type PieceSet = 'rookahead' | 'classic'
+/** The pieces on every board: Contour (the default), Solid (the first set) or the classic Lichess set. */
+export type PieceSet = 'contour' | 'solid' | 'classic'
 
 export type Animation = 'none' | 'fast' | 'normal' | 'slow'
 
@@ -67,7 +67,7 @@ export interface Settings {
   reviewDepth: number
   showArrows: boolean
   boardTheme: BoardTheme
-  /** The pieces: Rookahead's own, or the classic Lichess set (cburnett). */
+  /** The pieces: Contour, Solid, or the classic Lichess set (cburnett). */
   pieceSet: PieceSet
   coordinates: boolean
   /** Start a review automatically after loading a game. */
@@ -118,7 +118,7 @@ export const DEFAULT_SETTINGS: Settings = {
   reviewDepth: 16,
   showArrows: true,
   boardTheme: 'theme',
-  pieceSet: 'rookahead',
+  pieceSet: 'contour',
   coordinates: true,
   autoReview: true,
   cloudEvals: true,
@@ -163,7 +163,8 @@ function load(): Settings {
       if (!REVIEW_DEPTHS.includes(s.reviewDepth)) s.reviewDepth = DEFAULT_SETTINGS.reviewDepth
       if (!FULL_ENGINE_AVAILABLE) s.engine = 'lite'
       if (!(s.lastMoveColor in LAST_MOVE_COLORS)) s.lastMoveColor = DEFAULT_SETTINGS.lastMoveColor
-      if (s.pieceSet !== 'classic') s.pieceSet = 'rookahead'
+      // 'rookahead' was the only set of our own and everyone's default: it becomes Contour, the new default.
+      if (!['contour', 'solid', 'classic'].includes(s.pieceSet)) s.pieceSet = 'contour'
       if (s.lastMoveStrength != null && !(s.lastMoveStrength >= 0.1 && s.lastMoveStrength <= 1)) s.lastMoveStrength = null
       const was = s.themes ?? 0
       // 1, the tonal themes: Dim folded into Dark.
