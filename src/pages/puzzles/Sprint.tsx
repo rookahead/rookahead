@@ -733,10 +733,10 @@ function SprintPills({ history, playing = false, open = null, onOpen }: { histor
 
 /**
  * The run's card: puzzles solved and the clock, the hearts left (a miss costs one), the time as a bar, and the
- * puzzle's number and rating with your best, or in a run of picked types this puzzle's type. Survival has no clock and
- * no bar.
+ * puzzle's number and rating with your best, or in a run of picked types this puzzle's type (`last`: the one before
+ * it, in a run of several types). Survival has no clock and no bar.
  */
-function RunCard({ score, strikes, left, limit, number, rating, best, type }: { score: number; strikes: number; left: number | null; limit: number | null; number: number; rating?: number; best: number; type?: string }) {
+function RunCard({ score, strikes, left, limit, number, rating, best, type, last }: { score: number; strikes: number; left: number | null; limit: number | null; number: number; rating?: number; best: number; type?: string; last?: boolean }) {
   const low = left !== null && left < 20_000
   const hearts = SPRINT_STRIKES - strikes
   return (
@@ -770,6 +770,7 @@ function RunCard({ score, strikes, left, limit, number, rating, best, type }: { 
         <span>{rating ? <>Puzzle {number} · rated <b>{num(rating)}</b></> : `Puzzle ${number}`}</span>
         {type ? (
           <span>
+            {last && 'Last: '}
             <b>{themeName(type)}</b>
           </span>
         ) : best > 0 ? (
@@ -877,9 +878,14 @@ function SprintRun(props: { mode: SprintMode; themes: string[]; resume?: SavedRu
   const strikes = history.filter((e) => !e.solved).length
   const score = history.length - strikes
   const left = endsAt ? endsAt - now : limit
-  // Which of the picked types this puzzle is (the first of them it has).
-  const type = puzzle ? themes.find((t) => puzzle.themes.includes(t)) : undefined
-  const card = <RunCard score={score} strikes={strikes} left={left} limit={limit} number={history.length + 1} rating={puzzle?.rating} best={best} type={type} />
+  // Which of the picked types a puzzle is (the first of them it has). With several picked, naming this one would give
+  // it away: the card names the one you just finished instead.
+  const mixed = themes.length > 1
+  const lastLine = mixed ? history.at(-1)?.line : undefined
+  const last = useMemo(() => (lastLine ? parsePuzzleLine(lastLine) : null), [lastLine])
+  const shown = mixed ? last : puzzle
+  const type = shown ? themes.find((t) => shown.themes.includes(t)) : undefined
+  const card = <RunCard score={score} strikes={strikes} left={left} limit={limit} number={history.length + 1} rating={puzzle?.rating} best={best} type={type} last={mixed} />
   const pills = <SprintPills history={history} playing />
   const quit = <GoPill label="End run" onClick={() => finish(historyRef.current)} />
 
