@@ -3,6 +3,7 @@ import type { DrawShape } from '@lichess-org/chessground/draw'
 import type { Key } from '@lichess-org/chessground/types'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Board } from '../../components/Board'
+import { HoldButton } from '../../components/HoldButton'
 import { EngineLines } from '../../components/EngineLines'
 import { EvalBar } from '../../components/EvalBar'
 import type { Preview } from '../../components/MovePreview'
@@ -150,9 +151,9 @@ export function useRoomKeys(active: boolean, flip: () => void, step?: (to: StepT
 /** The move buttons, for whoever has the board. */
 export function RoomSteps({ back, more, step }: { back: boolean; more: boolean; step: (to: StepTo) => void }) {
   const button = (to: StepTo, label: string, off: boolean) => (
-    <button className="icon-btn rp-step" onClick={() => step(to)} disabled={off} aria-label={label} title={label}>
+    <HoldButton className="icon-btn rp-step" onStep={() => step(to)} disabled={off} aria-label={label} title={label}>
       <NavIcon name={to} />
-    </button>
+    </HoldButton>
   )
   return (
     <nav className="rp-steps an-end" aria-label="Move navigation">

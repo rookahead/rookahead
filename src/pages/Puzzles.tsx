@@ -1,4 +1,5 @@
 import type { DrawShape } from '@lichess-org/chessground/draw'
+import { HoldButton } from '../components/HoldButton'
 import type { Key } from '@lichess-org/chessground/types'
 import { Chess, type Square } from 'chess.js'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
@@ -702,12 +703,12 @@ function Solver({ kind, puzzle, settings, coachHint, animations, head, score, co
   )
   const steps = (
     <>
-      <button className={phone ? 'ctrl' : 'icon-btn panel-strip-end'} onClick={() => s.step('prev')} disabled={s.ply === 0} aria-label="Previous move" title="Previous move (←)">
+      <HoldButton className={phone ? 'ctrl' : 'icon-btn panel-strip-end'} onStep={() => s.step('prev')} disabled={s.ply === 0} aria-label="Previous move" title="Previous move (←)">
         <NavIcon name="prev" />
-      </button>
-      <button className={phone ? 'ctrl' : 'icon-btn'} onClick={() => s.step('next')} disabled={s.ply >= s.lastPly} aria-label="Next move" title="Next move (→)">
+      </HoldButton>
+      <HoldButton className={phone ? 'ctrl' : 'icon-btn'} onStep={() => s.step('next')} disabled={s.ply >= s.lastPly} aria-label="Next move" title="Next move (→)">
         <NavIcon name="next" />
-      </button>
+      </HoldButton>
     </>
   )
   const themes = themeLabels(puzzle.themes)
@@ -888,12 +889,12 @@ function Solver({ kind, puzzle, settings, coachHint, animations, head, score, co
     )
     const arrows = (
       <span className="rp-steps">
-        <button className="icon-btn rp-step" onClick={() => s.step('prev')} disabled={s.ply === 0} aria-label="Previous move" title="Previous move (←)">
+        <HoldButton className="icon-btn rp-step" onStep={() => s.step('prev')} disabled={s.ply === 0} aria-label="Previous move" title="Previous move (←)">
           <NavIcon name="prev" />
-        </button>
-        <button className="icon-btn rp-step" onClick={() => s.step('next')} disabled={s.ply >= s.lastPly} aria-label="Next move" title="Next move (→)">
+        </HoldButton>
+        <HoldButton className="icon-btn rp-step" onStep={() => s.step('next')} disabled={s.ply >= s.lastPly} aria-label="Next move" title="Next move (→)">
           <NavIcon name="next" />
-        </button>
+        </HoldButton>
       </span>
     )
     return (

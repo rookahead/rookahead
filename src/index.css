@@ -24095,3 +24095,11 @@ a.blog-card:not(.latest) .blog-card-desc {
     display: inline;
   }
 }
+
+/* A held move button keeps stepping (HoldButton): no text selection, callout or panning while a finger rests on it. */
+[data-hold] {
+  touch-action: none;
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+}

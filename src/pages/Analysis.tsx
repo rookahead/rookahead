@@ -1,4 +1,5 @@
 import type { DrawShape } from '@lichess-org/chessground/draw'
+import { HoldButton } from '../components/HoldButton'
 import type { Key } from '@lichess-org/chessground/types'
 import { Chess, DEFAULT_POSITION } from 'chess.js'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
@@ -1297,9 +1298,9 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
   )
   const openingName = (opening ?? infoOpening)?.name ?? ''
   const navButton = (name: 'first' | 'prev' | 'next' | 'last', label: string, key: string, go: () => void, off: boolean) => (
-    <button className="icon-btn rp-step" onClick={go} disabled={off} aria-label={label} title={`${label} (${key})`}>
+    <HoldButton className="icon-btn rp-step" onStep={go} disabled={off} aria-label={label} title={`${label} (${key})`}>
       <NavIcon name={name} />
-    </button>
+    </HoldButton>
   )
   const moveSteps = () => (
     <nav className="rp-steps an-end" aria-label="Move navigation">

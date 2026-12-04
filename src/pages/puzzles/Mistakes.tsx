@@ -1,4 +1,5 @@
 import type { DrawShape } from '@lichess-org/chessground/draw'
+import { HoldButton } from '../../components/HoldButton'
 import type { Key } from '@lichess-org/chessground/types'
 import { Chess } from 'chess.js'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
@@ -655,12 +656,12 @@ function MistakeSolver({ turn, mistake, upcoming, left, fixedToday, visit, engin
 
   const arrows = (
     <span className="rp-steps">
-      <button className="icon-btn rp-step" onClick={() => step('prev')} disabled={ply === 0} aria-label="Previous move" title="Previous move (←)">
+      <HoldButton className="icon-btn rp-step" onStep={() => step('prev')} disabled={ply === 0} aria-label="Previous move" title="Previous move (←)">
         <NavIcon name="prev" />
-      </button>
-      <button className="icon-btn rp-step" onClick={() => step('next')} disabled={ply >= lastPly} aria-label="Next move" title="Next move (→)">
+      </HoldButton>
+      <HoldButton className="icon-btn rp-step" onStep={() => step('next')} disabled={ply >= lastPly} aria-label="Next move" title="Next move (→)">
         <NavIcon name="next" />
-      </button>
+      </HoldButton>
     </span>
   )
 

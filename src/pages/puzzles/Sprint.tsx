@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { HoldButton } from '../../components/HoldButton'
 import { createPortal } from 'react-dom'
 import { Board } from '../../components/Board'
 import { CoachFace } from '../../components/CoachFace'
@@ -501,12 +502,12 @@ function SprintPage(props: { settings: Settings; headerSlot?: HTMLElement | null
 function StepArrows({ step, ply = 0, last = 0 }: { step?: (to: 'prev' | 'next') => void; ply?: number; last?: number }) {
   return (
     <span className="rp-steps">
-      <button className="icon-btn rp-step" onClick={() => step?.('prev')} disabled={!step || ply === 0} aria-label="Previous move" title="Previous move (←)">
+      <HoldButton className="icon-btn rp-step" onStep={() => step?.('prev')} disabled={!step || ply === 0} aria-label="Previous move" title="Previous move (←)">
         <NavIcon name="prev" />
-      </button>
-      <button className="icon-btn rp-step" onClick={() => step?.('next')} disabled={!step || ply >= last} aria-label="Next move" title="Next move (→)">
+      </HoldButton>
+      <HoldButton className="icon-btn rp-step" onStep={() => step?.('next')} disabled={!step || ply >= last} aria-label="Next move" title="Next move (→)">
         <NavIcon name="next" />
-      </button>
+      </HoldButton>
     </span>
   )
 }

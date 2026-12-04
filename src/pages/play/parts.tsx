@@ -2,6 +2,7 @@
 // a finished game's buttons and result, and the setups' times.
 import { useEffect, useState, type ReactNode } from 'react'
 import { CUP, TROPHY } from '../../components/HomePlay'
+import { HoldButton } from '../../components/HoldButton'
 import { NavIcon, SolidIcon } from '../../components/NavIcons'
 import { ResultMark } from '../../components/ResultMark'
 import { Sheet } from '../../components/Sheet'
@@ -44,9 +45,9 @@ export function AnalyseButton({ onClick, disabled }: { onClick: () => void; disa
 /** The four move buttons. `live`: the game's latest position is on the board. */
 export function MoveSteps({ ply, last, live, onShow }: { ply: number; last: number; live: boolean; onShow: (ply: number) => void }) {
   const step = (name: 'first' | 'prev' | 'next' | 'last', label: string, title: string, to: number, off: boolean) => (
-    <button className="icon-btn rp-step" onClick={() => onShow(to)} disabled={off} aria-label={label} title={title}>
+    <HoldButton className="icon-btn rp-step" onStep={() => onShow(to)} disabled={off} aria-label={label} title={title}>
       <NavIcon name={name} />
-    </button>
+    </HoldButton>
   )
   return (
     <nav className="rp-steps an-end" aria-label="Move navigation">
