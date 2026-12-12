@@ -95,13 +95,17 @@ function saveRun(run: SavedRun | null) {
   }
 }
 
-/** A run's results, kept while one of its puzzles is open in Analysis or played out: coming back finds them again. */
+/**
+ * A run's results, kept as they change: a reload, or Back to them, finds them again (the history entry they were
+ * shown in is marked), and so does coming back from one of their puzzles open in Analysis or played out (`left`).
+ */
 const RESULTS_KEY = 'rookahead.sprintResults.v1'
 
 interface SavedResults {
   finished: Finished
   open: number | null
   shown: Shown
+  left?: boolean
 }
 
 function loadResults(): SavedResults | null {
@@ -117,6 +121,11 @@ function loadResults(): SavedResults | null {
 function openInHistory(): number | null {
   const o = (history.state as { sprintOpen?: unknown } | null)?.sprintOpen
   return typeof o === 'number' ? o : null
+}
+
+/** True in the history entry results were shown in: reloading it, or coming Back to it, shows them again. */
+function resultsInHistory(): boolean {
+  return (history.state as { sprintResults?: unknown } | null)?.sprintResults === true
 }
 
 function saveResults(r: SavedResults | null) {
@@ -189,10 +198,13 @@ function formatClock(ms: number) {
 
 /** Puzzle Sprint: as many puzzles as you can, getting harder, until the clock or three mistakes stop you. */
 export function SprintView({ progress, update, settings, updateSettings, headerSlot, onOpenAnalysis }: ViewProps) {
-  // A run left going carries on where it was; results left for one of their puzzles come back (once).
+  // A run left going carries on where it was; results come back after a reload or Back, or (once) from one of their
+  // puzzles opened elsewhere.
   const [saved] = useState(loadRun)
-  const [back] = useState(() => (saved ? null : loadResults()))
-  useEffect(() => saveResults(null), [])
+  const [back] = useState(() => {
+    const r = saved ? null : loadResults()
+    return r && (r.left || resultsInHistory()) ? r : null
+  })
   const [mode, setMode] = useState<SprintMode>(saved?.mode ?? back?.finished.mode ?? '3min')
   // The kinds of puzzle picked (none is every kind: forks only, forks and pins), and what each run does with them.
   const [types, setTypes] = useState(loadTypes)
@@ -209,6 +221,10 @@ export function SprintView({ progress, update, settings, updateSettings, headerS
   const [open, setOpen] = useState<number | null>(back && back.open !== null && openInHistory() === back.open ? back.open : null)
   const [from, setFrom] = useState<number | null>(back?.open ?? null)
   const [shown, setShown] = useState<Shown>(back?.shown ?? 'all')
+  useEffect(() => {
+    saveResults(finished && { finished, open, shown })
+    if (finished && !resultsInHistory()) history.replaceState({ ...(history.state as object | null), sprintResults: true }, '')
+  }, [finished, open, shown])
   const progressRef = useRef(progress)
   useEffect(() => {
     progressRef.current = progress
@@ -329,7 +345,7 @@ export function SprintView({ progress, update, settings, updateSettings, headerS
           menu={menu}
           pills={<SprintPills history={finished.history} open={open} onOpen={openPuzzle} />}
           onBack={closePuzzle}
-          onLeave={() => saveResults({ finished, open, shown })}
+          onLeave={() => saveResults({ finished, open, shown, left: true })}
           onOpenAnalysis={onOpenAnalysis}
         />
       )
