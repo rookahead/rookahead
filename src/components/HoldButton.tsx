@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ButtonHTMLAttributes, type PointerEvent } from 'react'
+import { useEffect, useRef, type ButtonHTMLAttributes, type MouseEvent, type PointerEvent } from 'react'
 
 /** A press steps at once; held this long, it starts stepping again, every FIRST ms at first, speeding up to every FASTEST. */
 const WAIT = 350
@@ -17,8 +17,6 @@ export function HoldButton({ onStep, disabled, onPointerDown, ...rest }: Props) 
   const off = useRef(disabled)
   off.current = disabled
   const timer = useRef<number | undefined>(undefined)
-  // Set when a press has stepped, so the click that ends it doesn't step once more.
-  const pressed = useRef(false)
   const gap = useRef(FIRST)
 
   const stop = () => {
@@ -30,11 +28,7 @@ export function HoldButton({ onStep, disabled, onPointerDown, ...rest }: Props) 
     if (disabled) stop()
   }, [disabled])
 
-  // Let go: the click (if any) comes straight after, so the press is forgotten only once it has had its turn.
-  const end = () => {
-    stop()
-    window.setTimeout(() => (pressed.current = false))
-  }
+  const end = () => stop()
   const tick = () => {
     if (off.current) return stop()
     step.current()
@@ -46,16 +40,16 @@ export function HoldButton({ onStep, disabled, onPointerDown, ...rest }: Props) 
     if (e.button !== 0) return
     stop()
     if (off.current) return
-    pressed.current = true
     step.current()
     gap.current = FIRST
     timer.current = window.setTimeout(tick, WAIT)
     window.addEventListener('pointerup', end, { once: true })
     window.addEventListener('pointercancel', end, { once: true })
   }
-  const click = () => {
-    // A click from the keyboard (or with no press before it) steps here.
-    if (!pressed.current) step.current()
+  // A press has stepped already. Only a click from the keyboard (detail 0) steps here: on a phone the click
+  // after a tap can come late, so a timed guard let it step a second time.
+  const click = (e: MouseEvent<HTMLButtonElement>) => {
+    if (e.detail === 0) step.current()
   }
   return (
     <button
