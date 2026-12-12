@@ -713,9 +713,8 @@ function TypesMenu({ anchor, types, onChange, onClose }: { anchor: HTMLElement; 
 
 /**
  * Each puzzle of the run under the board, as Rated's last twenty: its rating, in the main blue for a solve and red for a
- * miss; the one on the board waits as an empty pill (`playing`). Each opens its puzzle on Lichess in a new tab, during
- * the run too (the clock keeps running); from the results it opens on the board (`onOpen`), where the `open` one is
- * ringed. Beside the panel there's room for two rows: a longer run's scroll, kept at the open pill or the newest.
+ * miss; the one on the board waits as an empty pill (`playing`). During the run they only show how each went; from the
+ * results each opens its puzzle on the board (`onOpen`), where the `open` one is ringed. Beside the panel there's room for two rows: a longer run's scroll, kept at the open pill or the newest.
  */
 function SprintPills({ history, playing = false, open = null, onOpen }: { history: RunEntry[]; playing?: boolean; open?: number | null; onOpen?: (index: number) => void }) {
   const list = useRef<HTMLOListElement>(null)
@@ -737,9 +736,7 @@ function SprintPills({ history, playing = false, open = null, onOpen }: { histor
               {e.rating}
             </button>
           ) : (
-            <a href={`https://lichess.org/training/${e.id}`} target="_blank" rel="noreferrer" title={`${e.solved ? 'Solved' : 'Missed'} · Puzzle ${e.id} on Lichess`}>
-              {e.rating}
-            </a>
+            <span title={e.solved ? 'Solved' : 'Missed'}>{e.rating}</span>
           )}
         </li>
       ))}
@@ -1123,9 +1120,6 @@ function SprintReview(props: { entry: RunEntry; puzzle: Puzzle; settings: Settin
                 </>
               )}
             </span>
-            <a className="sr-link" href={`https://lichess.org/training/${puzzle.id}`} target="_blank" rel="noreferrer">
-              Puzzle {puzzle.id} on Lichess ↗
-            </a>
           </div>
         </section>
       }

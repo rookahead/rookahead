@@ -13658,15 +13658,6 @@ button.user-avatar.guest:hover {
   font-size: 13px;
 }
 
-.puzzle-source {
-  color: var(--muted);
-  font-size: 13px;
-}
-
-.puzzle-source:hover {
-  color: var(--text);
-}
-
 /* Home: today's puzzle. */
 .daily-card {
   display: flex;
@@ -15404,14 +15395,6 @@ button.user-avatar.guest:hover {
   }
 }
 
-.sp-pills a {
-  text-decoration: none;
-}
-
-.sp-pills a:hover {
-  background: rgba(255, 255, 255, 0.14);
-}
-
 /* A finished run: six numbers under a line in its card. */
 .sr-stats {
   margin: 0;
@@ -15526,16 +15509,6 @@ button.user-avatar.guest:hover {
 
 .sr-cap i.lost {
   background: var(--danger);
-}
-
-.sr-link {
-  color: var(--muted);
-  text-decoration: none;
-}
-
-.sr-link:hover {
-  color: var(--text);
-  text-decoration: underline;
 }
 
 /* Phones: after the run's card, two across, scrolling with the page; no big board over them. */

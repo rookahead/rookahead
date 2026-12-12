@@ -724,9 +724,6 @@ function Solver({ kind, puzzle, settings, coachHint, animations, head, score, co
             ))}
             <li>Rated {num(puzzle.rating)}</li>
           </ul>
-          <a className="puzzle-source" href={`https://lichess.org/training/${puzzle.id}`} target="_blank" rel="noreferrer">
-            Puzzle {puzzle.id} from Lichess ↗
-          </a>
         </div>
       )}
       {options && prefs}
