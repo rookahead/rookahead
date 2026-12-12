@@ -3320,13 +3320,18 @@ svg {
 }
 
 /* The header's round buttons (ToolFan.tsx). Without room for them all they go behind the nut, and fan out to its left
-   together, each as far as it has to go, so none passes another; the tabs they'd cover fade meanwhile. */
+   together, each as far as it has to go, so none passes another; the tabs and link they'd cover fade meanwhile. */
 .tool-fan {
   position: relative;
   z-index: 40;
   flex: none;
   display: inline-flex;
   gap: inherit;
+}
+
+/* After a spacer, the spacer alone takes the header's free width: sharing it left a gap before the nut. */
+.an-end ~ .tool-fan {
+  margin-left: 0;
 }
 
 .tool-fan-item {
@@ -3337,7 +3342,7 @@ svg {
   transition: opacity 0.12s;
 }
 
-.an-top:has(> .tool-fan.out) > .an-tabs {
+.an-top:has(> .tool-fan.out) > :is(.an-tabs, a[target]) {
   opacity: 0;
   pointer-events: none;
 }
