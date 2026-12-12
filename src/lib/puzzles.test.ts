@@ -128,6 +128,8 @@ describe('sprintRating', () => {
     expect(sprintRating(0)).toBe(600)
     expect(sprintRating(10)).toBe(1200)
     expect(sprintRating(100)).toBe(2800)
+    expect(sprintRating(0, 1400)).toBe(1400)
+    expect(sprintRating(5, 1400)).toBe(1700)
   })
 })
 

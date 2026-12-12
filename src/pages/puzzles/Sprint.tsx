@@ -1,3 +1,6 @@
+import { Chess, type Square } from 'chess.js'
+import type { DrawShape } from '@lichess-org/chessground/draw'
+import type { Key } from '@lichess-org/chessground/types'
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { HoldButton } from '../../components/HoldButton'
 import { createPortal } from 'react-dom'
@@ -12,7 +15,7 @@ import { useMediaQuery } from '../../hooks/useMediaQuery'
 import { KNIGHT } from '../../lib/nav'
 import { canPlayOut, playItOut } from '../../lib/practice'
 import { nextRatedLine, nextThemeLine } from '../../lib/puzzleData'
-import { parsePuzzleLine, playerColor, puzzleGoal, solvedLine, sprintRating, SPRINT_MODES, SPRINT_STRIKES, themeName, type Puzzle, type SprintMode } from '../../lib/puzzles'
+import { parsePuzzleLine, playerColor, puzzleGoal, solvedLine, sprintRating, SPRINT_MODES, SPRINT_START, SPRINT_STRIKES, themeName, type Puzzle, type SprintMode } from '../../lib/puzzles'
 import { sprintRunTypes, THEME_GROUPS, THEME_KEYS, THEME_ORDER, type SprintEach } from '../../lib/puzzleThemes'
 import { recordSprint } from '../../lib/puzzleStore'
 import type { Settings } from '../../lib/settings'
@@ -31,6 +34,8 @@ interface Finished {
   best: number
   /** What Play again plays: the same types, or the next one. */
   next: string[]
+  /** The first puzzle's rating. */
+  from?: number
 }
 
 /** Quick replies: in a sprint the clock is running. */
@@ -74,6 +79,8 @@ interface SavedRun {
   themes?: string[]
   /** Before a run could have several: one kind, or null for every kind. */
   theme?: string | null
+  /** The first puzzle's rating (older runs started at SPRINT_START). */
+  from?: number
 }
 
 function loadRun(): SavedRun | null {
@@ -185,6 +192,27 @@ function saveEach(each: SprintEach) {
   }
 }
 
+/** The first puzzle's rating, kept for the next visit. Bests are for runs from the easiest start. */
+const START_KEY = 'rookahead.sprintStart.v1'
+const STARTS = [SPRINT_START, 1000, 1400, 1800, 2200]
+
+function loadStart(): number {
+  try {
+    const n = Number(localStorage.getItem(START_KEY))
+    return STARTS.includes(n) ? n : SPRINT_START
+  } catch {
+    return SPRINT_START
+  }
+}
+
+function saveStart(n: number) {
+  try {
+    localStorage.setItem(START_KEY, String(n))
+  } catch {
+    // Storage blocked: the easiest start next time.
+  }
+}
+
 /** "Fork", "Fork, Pin", "Fork, Pin +1": the picked types in a few words. */
 function typesLabel(types: string[], join = ', ') {
   if (types.length <= 2) return types.map(themeName).join(join)
@@ -209,8 +237,9 @@ export function SprintView({ progress, update, settings, updateSettings, headerS
   // The kinds of puzzle picked (none is every kind: forks only, forks and pins), and what each run does with them.
   const [types, setTypes] = useState(loadTypes)
   const [each, setEach] = useState(loadEach)
-  const [running, setRunning] = useState<{ mode: SprintMode; themes: string[]; key: number; resume?: SavedRun } | null>(
-    saved && { mode: saved.mode, themes: saved.themes ?? [], key: 0, resume: saved },
+  const [from, setFrom] = useState(loadStart)
+  const [running, setRunning] = useState<{ mode: SprintMode; themes: string[]; from: number; key: number; resume?: SavedRun } | null>(
+    saved && { mode: saved.mode, themes: saved.themes ?? [], from: saved.from ?? SPRINT_START, key: 0, resume: saved },
   )
   // The one type the last run played, for the next one after it.
   const lastThemes = saved?.themes ?? back?.finished.themes
@@ -219,7 +248,7 @@ export function SprintView({ progress, update, settings, updateSettings, headerS
   // The results: the puzzle open on the big board (its place in the run), the one last looked at, all or only misses.
   // Coming back to the entry a puzzle was open in opens it again; to the results' own, it's only marked in the list.
   const [open, setOpen] = useState<number | null>(back && back.open !== null && openInHistory() === back.open ? back.open : null)
-  const [from, setFrom] = useState<number | null>(back?.open ?? null)
+  const [lastOpen, setLastOpen] = useState<number | null>(back?.open ?? null)
   const [shown, setShown] = useState<Shown>(back?.shown ?? 'all')
   useEffect(() => {
     saveResults(finished && { finished, open, shown })
@@ -237,7 +266,7 @@ export function SprintView({ progress, update, settings, updateSettings, headerS
       const o = openInHistory()
       const at = o !== null && o < played ? o : null
       setOpen(at)
-      if (at !== null) setFrom(at)
+      if (at !== null) setLastOpen(at)
     }
     window.addEventListener('popstate', onPop)
     return () => window.removeEventListener('popstate', onPop)
@@ -248,21 +277,21 @@ export function SprintView({ progress, update, settings, updateSettings, headerS
     setMode(m)
     setFinished(null)
     if (t.length === 1) last.current = t[0]
-    setRunning({ mode: m, themes: t, key: Date.now() })
+    setRunning({ mode: m, themes: t, from, key: Date.now() })
   }
 
   const end = useCallback(
-    (m: SprintMode, t: string[], history: RunEntry[]) => {
+    (m: SprintMode, t: string[], start: number, history: RunEntry[]) => {
       const score = history.filter((e) => e.solved).length
-      // Bests are for runs of every kind.
-      const { progress: next, newBest } = recordSprint(progressRef.current, m, score, undefined, !t.length)
+      // Bests are for runs of every kind from the easiest start.
+      const { progress: next, newBest } = recordSprint(progressRef.current, m, score, undefined, !t.length && start === SPRINT_START)
       update(() => next)
       if (newBest) playSound('end', settings.soundVolume)
       setRunning(null)
       setOpen(null)
-      setFrom(null)
+      setLastOpen(null)
       setShown('all')
-      setFinished({ mode: m, themes: t, history, newBest, best: next.sprintBest[m] ?? 0, next: sprintRunTypes(types, each, last.current) })
+      setFinished({ mode: m, themes: t, history, newBest, best: next.sprintBest[m] ?? 0, next: sprintRunTypes(types, each, last.current), from: start })
     },
     [update, settings.soundVolume, types, each],
   )
@@ -273,8 +302,9 @@ export function SprintView({ progress, update, settings, updateSettings, headerS
         key={running.key}
         mode={running.mode}
         themes={running.themes}
+        from={running.from}
         resume={running.resume}
-        best={running.themes.length ? 0 : (progress.sprintBest[running.mode] ?? 0)}
+        best={running.themes.length || running.from !== SPRINT_START ? 0 : (progress.sprintBest[running.mode] ?? 0)}
         settings={settings}
         coachHint={progress.prefs.coachHint}
         // A run's settings: the ones that don't change its puzzles (they're picked before it starts).
@@ -290,7 +320,7 @@ export function SprintView({ progress, update, settings, updateSettings, headerS
             </label>
           </>
         }
-        onEnd={(h) => end(running.mode, running.themes, h)}
+        onEnd={(h) => end(running.mode, running.themes, running.from, h)}
       />
     )
 
@@ -305,6 +335,10 @@ export function SprintView({ progress, update, settings, updateSettings, headerS
     saveEach(e)
     if (finished) setFinished({ ...finished, next: sprintRunTypes(types, e, last.current) })
   }
+  const pickStart = (n: number) => {
+    setFrom(n)
+    saveStart(n)
+  }
   // Puzzle types, Each run and Coach hint, in the settings button's menu.
   const menu = (
     <>
@@ -312,6 +346,7 @@ export function SprintView({ progress, update, settings, updateSettings, headerS
           (only with several picked: there's nothing to choose otherwise). */}
       <TypesPicker types={types} onChange={pickTypes} />
       {types.length > 1 && <EachPicker each={each} onChange={pickEach} />}
+      <StartPicker from={from} onChange={pickStart} />
       <CoachHintSwitch progress={progress} update={update} />
     </>
   )
@@ -326,7 +361,7 @@ export function SprintView({ progress, update, settings, updateSettings, headerS
       if (open === null) history.pushState(state, '')
       else history.replaceState(state, '')
       setOpen(i)
-      setFrom(i)
+      setLastOpen(i)
       window.scrollTo(0, 0)
     }
     const closePuzzle = () => {
@@ -352,12 +387,15 @@ export function SprintView({ progress, update, settings, updateSettings, headerS
     const score = finished.history.filter((e) => e.solved).length
     // None to show: nothing played, or a run begun before its puzzles were kept.
     const puzzles = finished.history.some((e) => e.line) && (
-      <RunPuzzles history={finished.history} shown={shown} onShown={setShown} from={from} settings={settings} onOpen={openPuzzle} />
+      <RunPuzzles history={finished.history} shown={shown} onShown={setShown} from={lastOpen} settings={settings} onOpen={openPuzzle} />
     )
+    const finishedFrom = finished.from ?? SPRINT_START
+    // A run of every kind from the easiest start: the kind bests are for.
+    const standard = !finished.themes.length && finishedFrom === SPRINT_START
     const say: { tone: string; label: string; line: string } = finished.newBest
       ? { tone: 'good', label: 'New best', line: `${score} solved, your best yet.` }
       : score
-        ? { tone: '', label: 'Run over', line: finished.themes.length ? `${score} solved.` : `${score} solved. Your best is ${finished.best}.` }
+        ? { tone: '', label: 'Run over', line: standard ? `${score} solved. Your best is ${finished.best}.` : `${score} solved.` }
         : { tone: '', label: 'Run over', line: 'None solved this time. Go again?' }
     const again = finished.next.length === 1 && finished.next[0] !== finished.themes[0] ? `Next: ${themeName(finished.next[0])}` : 'Play again'
     return (
@@ -382,8 +420,9 @@ export function SprintView({ progress, update, settings, updateSettings, headerS
             <div className="sp-meta">
               <span>
                 {SPRINT_MODES[finished.mode].label} · {finished.themes.length ? typesLabel(finished.themes, ' + ') : 'All types'}
+                {finishedFrom !== SPRINT_START && ` · From ${num(finishedFrom)}`}
               </span>
-              {!finished.themes.length && finished.best > 0 && (
+              {standard && finished.best > 0 && (
                 <span>
                   Best <b>{finished.best}</b>
                 </span>
@@ -405,7 +444,7 @@ export function SprintView({ progress, update, settings, updateSettings, headerS
       headerSlot={headerSlot}
       board={<EmptyBoard settings={settings} />}
       turn="Puzzle Sprint"
-      line="Puzzles start easy and get harder. Three mistakes end the run."
+      line={from === SPRINT_START ? 'Puzzles start easy and get harder. Three mistakes end the run.' : `Puzzles start at ${num(from)} and get harder. Three mistakes end the run.`}
       moodKey="sprint"
       go={<GoPill next label="Start sprint" onClick={() => start(mode, sprintRunTypes(types, each, last.current))} />}
       modes={modes}
@@ -415,6 +454,7 @@ export function SprintView({ progress, update, settings, updateSettings, headerS
 }
 
 const num = (n: number) => n.toLocaleString('en-US')
+const PIECE_NAMES: Record<string, string> = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' }
 
 /**
  * Sprint's page, as Rated's: the coach over the board (whose move it is, or what's on, over its line); beside the
@@ -642,6 +682,38 @@ function EachPicker({ each, onChange }: { each: SprintEach; onChange: (each: Spr
   )
 }
 
+/** Start at: the first puzzle's rating, from the easiest up; the same kind of menu as Each run. */
+function StartPicker({ from, onChange }: { from: number; onChange: (from: number) => void }) {
+  const [anchor, setAnchor] = useState<HTMLElement | null>(null)
+  const close = useCallback(() => setAnchor(null), [])
+  const label = (n: number) => (n === SPRINT_START ? `Easiest (${n})` : num(n))
+  return (
+    <div className="pref-row">
+      <span>Start at</span>
+      <PickButton label="Start at" value={label(from)} open={Boolean(anchor)} onToggle={(b) => setAnchor(anchor ? null : b)} />
+      {anchor && (
+        <PickMenu anchor={anchor} label="Start at" onClose={close}>
+          {STARTS.map((n) => (
+            <button
+              key={n}
+              className={`sprint-menu-row ${from === n ? 'on' : ''}`}
+              role="menuitemradio"
+              aria-checked={from === n}
+              onClick={() => {
+                onChange(n)
+                close()
+              }}
+            >
+              <span className="sprint-tick round" aria-hidden />
+              {label(n)}
+            </button>
+          ))}
+        </PickMenu>
+      )}
+    </div>
+  )
+}
+
 /**
  * A menu drawn over the page beside its button, so the settings menu (which clips) can't cut it off: above it when
  * there's room, else under it. It closes on a click away, Escape, or the page scrolling or resizing.
@@ -801,8 +873,8 @@ function RunCard({ score, strikes, left, limit, number, rating, best, type, last
  * One run: fetches puzzles up the rating ladder (the next one ahead of time) and keeps the clock. It's saved as it
  * goes, and `resume` carries on from a saved one.
  */
-function SprintRun(props: { mode: SprintMode; themes: string[]; resume?: SavedRun; best: number; settings: Settings; coachHint: boolean; menu: ReactNode; onEnd: (history: RunEntry[]) => void }) {
-  const { mode, themes, resume, best, settings, coachHint, menu, onEnd } = props
+function SprintRun(props: { mode: SprintMode; themes: string[]; from: number; resume?: SavedRun; best: number; settings: Settings; coachHint: boolean; menu: ReactNode; onEnd: (history: RunEntry[]) => void }) {
+  const { mode, themes, from, resume, best, settings, coachHint, menu, onEnd } = props
   const limit = SPRINT_MODES[mode].ms
   const [history, setHistory] = useState<RunEntry[]>(resume?.history ?? [])
   const [line, setLine] = useState<string | null>(resume?.line ?? null)
@@ -830,7 +902,7 @@ function SprintRun(props: { mode: SprintMode; themes: string[]; resume?: SavedRu
   // With several types, each puzzle is one of them at random.
   const fetchFor = (n: number) => {
     const theme = themes.length ? themes[Math.floor(Math.random() * themes.length)] : null
-    return theme ? nextThemeLine(theme, sprintRating(n), ids.current, Math.random, NEAR, NEAR) : nextRatedLine(sprintRating(n), ids.current, Math.random, NEAR, NEAR)
+    return theme ? nextThemeLine(theme, sprintRating(n, from), ids.current, Math.random, NEAR, NEAR) : nextRatedLine(sprintRating(n, from), ids.current, Math.random, NEAR, NEAR)
   }
 
   /** Shows puzzle number `n`, from the line fetched ahead if there is one. */
@@ -866,8 +938,8 @@ function SprintRun(props: { mode: SprintMode; themes: string[]; resume?: SavedRu
 
   // Saved at every step, so leaving the page loses nothing.
   useEffect(() => {
-    if (!ended.current) saveRun({ mode, history, line, endsAt, themes })
-  }, [mode, history, line, endsAt, themes])
+    if (!ended.current) saveRun({ mode, history, line, endsAt, themes, from })
+  }, [mode, history, line, endsAt, themes, from])
 
   // The clock: the run ends when it reaches zero.
   useEffect(() => {
@@ -1035,6 +1107,16 @@ function SprintReview(props: { entry: RunEntry; puzzle: Puzzle; settings: Settin
   const flip = useCallback(() => setFlipped((f) => !f), [])
   useStepKeys(s.step, flip)
   const orientation = flipped ? (color === 'white' ? 'black' : 'white') : color
+  // Hint, twice, as on Rated: first the piece to move, then the move itself. Nothing counts here.
+  const [hint, setHint] = useState<number | null>(null)
+  const hintSquare = hint !== null && hint === s.solve.played.length && s.yourTurn ? puzzle.moves[hint].slice(0, 2) : null
+  const hintPiece = hintSquare ? new Chess(s.node.fen).get(hintSquare as Square)?.type : undefined
+  const onHint = () => {
+    if (!hintSquare) return setHint(s.solve.played.length)
+    setHint(null)
+    s.show()
+  }
+  const shapes: DrawShape[] = hintSquare ? [{ orig: hintSquare as Key, brush: 'suggest' }] : []
 
   const onMove = (move: { from: string; to: string; promotion?: string }) => {
     const r = s.play(move.from + move.to + (move.promotion ?? ''))
@@ -1046,12 +1128,25 @@ function SprintReview(props: { entry: RunEntry; puzzle: Puzzle; settings: Settin
     ? { tone: 'good', label: 'Solved', line: solvedLine(puzzle) }
     : s.wrong || s.lastResult === 'wrong'
       ? { tone: 'bad', label: 'Not that one', line: 'Try again.' }
-      : s.lastResult === 'correct' && !s.viewing
-        ? { tone: 'good', label: 'Best move', line: 'Keep going.' }
-        : { tone: '', label: `${sideName(color)} to move`, line: puzzleGoal(puzzle, coachHint) }
+      : hintSquare
+        ? { tone: '', label: `${sideName(color)} to move`, line: `This ${PIECE_NAMES[hintPiece ?? 'p']} has the move.` }
+        : s.lastResult === 'correct' && !s.viewing
+          ? { tone: 'good', label: 'Best move', line: 'Keep going.' }
+          : { tone: '', label: `${sideName(color)} to move`, line: puzzleGoal(puzzle, coachHint) }
 
   const acts = (
     <>
+      {!s.over && (
+        <button
+          className="icon-btn rp-round"
+          onClick={onHint}
+          disabled={!s.yourTurn}
+          aria-label="Hint"
+          title={hintSquare ? 'Play this one move for you' : 'Show the piece to move'}
+        >
+          <PuzzleIcon name="hint" />
+        </button>
+      )}
       <button
         className="icon-btn rp-round rp-knight"
         onClick={() => {
@@ -1089,7 +1184,7 @@ function SprintReview(props: { entry: RunEntry; puzzle: Puzzle; settings: Settin
           fen={s.node.fen}
           orientation={orientation}
           lastMove={lastMoveOf(s.node)}
-          shapes={[]}
+          shapes={shapes}
           theme={settings.boardTheme}
           coordinates={settings.coordinates}
           onMove={onMove}

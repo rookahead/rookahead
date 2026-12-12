@@ -293,4 +293,5 @@ export const SPRINT_MODES: Record<SprintMode, { label: string; ms: number | null
 export const SPRINT_STRIKES = 3
 
 /** The rating of a run's n-th puzzle (from 0): starts easy and climbs. */
-export const sprintRating = (n: number) => Math.min(2800, 600 + 60 * n)
+export const SPRINT_START = 600
+export const sprintRating = (n: number, from = SPRINT_START) => Math.min(2800, from + 60 * n)
