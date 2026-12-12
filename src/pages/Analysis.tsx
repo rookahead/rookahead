@@ -26,7 +26,7 @@ import { Gear } from '../components/UserCard'
 import { LoadGameDialog, loadError, type LoadRequest } from '../components/LoadGameDialog'
 import { MoveList } from '../components/MoveList'
 import { MoveStrip } from '../components/MoveStrip'
-import { PlayerBar } from '../components/PlayerBar'
+import { Captured, PlayerBar } from '../components/PlayerBar'
 import { clocksAt, formatClockFace, timeSpent } from '../lib/clocks'
 import { canPlayOut, playItOut } from '../lib/practice'
 import { PhaseAccuracy } from '../components/PhaseAccuracy'
@@ -55,7 +55,7 @@ import { classifyGame, verdictColor, withClasses, type GameReport, type MoveClas
 import { coachMood, gameQuip, splitQuip, type RookMood } from '../lib/coach'
 import { moveDetail, moveHeadline } from '../lib/commentary'
 import { type Color } from '../lib/evaluation'
-import { materialState } from '../lib/material'
+import { materialDiff, materialState } from '../lib/material'
 import { reviewMedals } from '../lib/medals'
 import { KNIGHT } from '../lib/nav'
 import { loadOpeningBook, newOpeningAt, openingOf, type OpeningBook } from '../lib/openings'
@@ -1397,6 +1397,21 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
     </>
   )
   const phoneTools = [tools[0], { label: 'Flip board', icon: <SolidIcon name="flip" />, onClick: flip }, ...tools.slice(1)]
+  // Phones have no player bars: the material difference sits at the end of the line under the board.
+  const diff = materialDiff(replayAt?.fen ?? node.fen)
+  const phoneMaterial = (diff.captured.white.length > 0 || diff.captured.black.length > 0) && (
+    <span className="pa-material">
+      {(['white', 'black'] as Color[]).map(
+        (c) =>
+          diff.captured[c].length > 0 && (
+            <span key={c} className="player-material">
+              <Captured pieces={diff.captured[c]} color={c === 'white' ? 'black' : 'white'} />
+              {diff.advantage[c] > 0 && <span className="material-lead">+{diff.advantage[c]}</span>}
+            </span>
+          ),
+      )}
+    </span>
+  )
   const phonePanel = () => (
     <div className="an">
       <div className="an-top">
@@ -1407,7 +1422,12 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
         <ToolFan tools={phoneTools} onSettings={() => openOptions('view')} touch />
       </div>
       <div ref={underBoard} className="pa-under">
-        {shownView === 'moves' && <div className="pa-verdict">{verdictOrTurn}</div>}
+        {shownView === 'moves' && (
+          <div className="pa-verdict">
+            {verdictOrTurn}
+            {phoneMaterial}
+          </div>
+        )}
         {shownView === 'games' ? gamesList() : <section className={`an-card ${shownView === 'moves' ? 'an-moves' : 'an-openings'}`}>{shownView === 'moves' ? movesCard : explorer}</section>}
       </div>
       <Dock

@@ -38,3 +38,17 @@ export function materialState(fen: string): MaterialState {
     advantage: { white: Math.max(0, score), black: Math.max(0, -score) },
   }
 }
+
+/**
+ * Only the difference, as a strip under a board has room for: the pieces each side has taken beyond what the other
+ * has taken of the same kind (a rook for a rook cancels out), cheapest first, and the lead.
+ */
+export function materialDiff(fen: string): MaterialState {
+  const { captured, advantage } = materialState(fen)
+  const count = (pieces: Role[]) => pieces.reduce<Partial<Record<Role, number>>>((n, r) => ({ ...n, [r]: (n[r] ?? 0) + 1 }), {})
+  const white = count(captured.white)
+  const black = count(captured.black)
+  const net = (mine: Partial<Record<Role, number>>, theirs: Partial<Record<Role, number>>) =>
+    (Object.keys(START) as Role[]).flatMap((role) => Array<Role>(Math.max(0, (mine[role] ?? 0) - (theirs[role] ?? 0))).fill(role))
+  return { captured: { white: net(white, black), black: net(black, white) }, advantage }
+}

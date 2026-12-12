@@ -22614,6 +22614,16 @@ a.blog-card:not(.latest) .blog-card-desc {
     display: none;
   }
 
+  /* The material difference, at the line's end. */
+  .phone-board .pa-material {
+    flex: none;
+    margin-left: auto;
+    padding-left: 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
   /* Adding a game: its page, with its own board if it has one, and its one action at the bottom right. */
   .analysis-page.phone-board .player-bar,
   .phone-board .bc-no-eval > .eval-bar {
