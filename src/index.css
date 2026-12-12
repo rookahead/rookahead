@@ -700,6 +700,7 @@ svg {
   justify-content: center;
   gap: 6px;
   white-space: nowrap;
+  text-decoration: none;
   transition: background 0.15s, border-color 0.15s, color 0.15s, scale 0.12s ease-out;
 }
 
@@ -4344,15 +4345,21 @@ svg {
   border-radius: 12px;
 }
 
-/* Desktop: where the board would be, as tall as the board and its bars, Cassie big in the middle of it. */
+/* Desktop: where the board would be, as tall as the board and its bars, Cassie big in the middle of it. In a small
+   window she and her bubble shrink to the board's width. */
 .cassie-room {
+  --room-h: min(220px, var(--board-size) * 0.462);
   height: var(--column-h);
   justify-content: center;
   align-items: center;
 }
 
 .cassie-room .cassie-float {
-  --h: 220px;
+  --h: var(--room-h);
+}
+
+.cassie-room .cassie-hero {
+  --say: min(250px, var(--board-size) - var(--room-h) * 0.97 - 14px);
 }
 
 .cassie-room .cassie-hero h2 {
@@ -19233,6 +19240,7 @@ strong.settings-value {
 /* The Pieces option: the sets side by side, each its white knight on one of your light squares and its name. */
 .piece-picks {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
@@ -19271,6 +19279,18 @@ strong.settings-value {
   --board-size: 300px;
   overflow: hidden;
   border-radius: 10px;
+}
+
+/* No room for the two side by side: the board goes over the options, as on a phone. */
+@container page (max-width: 976px) {
+  .board-settings {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .board-preview {
+    justify-self: center;
+    order: -1;
+  }
 }
 
 /* Appearance: a little sketch of the app in each theme. */
@@ -19460,6 +19480,18 @@ strong.settings-value {
     --board-size: min(320px, calc(100vw - 68px));
     justify-self: center;
     order: -1;
+  }
+}
+
+/* The three sets fit one row on the narrowest phones. */
+@media (max-width: 374px) {
+  .piece-picks,
+  .piece-pick {
+    gap: 6px;
+  }
+
+  .piece-pick {
+    padding-right: 9px;
   }
 }
 
@@ -23411,7 +23443,7 @@ a.blog-card:not(.latest) .blog-card-desc {
 .cc-modes {
   display: flex;
   width: 440px;
-  max-width: 100%;
+  max-width: var(--board-size);
   margin-top: 22px;
   box-sizing: border-box;
 }
