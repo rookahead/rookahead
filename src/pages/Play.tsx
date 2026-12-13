@@ -542,15 +542,20 @@ function SetupView({
   useEffect(() => {
     if (!active || !linked || searching != null) return
     const ctrl = new AbortController()
-    void watchEvents(
-      {
-        onGameStart: (g) => g.id === accepted.current && onStarted(g),
-        onChallenge: (c) => !c.rematchOf && setIncoming((list) => (list.some((x) => x.id === c.id) ? list : [...list, c])),
-        onChallengeGone: (id) => setIncoming((list) => list.filter((x) => x.id !== id)),
-      },
-      ctrl.signal,
-    ).catch(() => {})
+    // Not at once: Home's Play starts a search as this page shows, and Lichess keeps one event stream at a time, so
+    // opening another here would close the search's and its game would start unseen.
+    const wait = setTimeout(() => {
+      void watchEvents(
+        {
+          onGameStart: (g) => g.id === accepted.current && onStarted(g),
+          onChallenge: (c) => !c.rematchOf && setIncoming((list) => (list.some((x) => x.id === c.id) ? list : [...list, c])),
+          onChallengeGone: (id) => setIncoming((list) => list.filter((x) => x.id !== id)),
+        },
+        ctrl.signal,
+      ).catch(() => {})
+    }, 0)
     return () => {
+      clearTimeout(wait)
       ctrl.abort()
       setIncoming([])
     }
