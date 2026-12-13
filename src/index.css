@@ -15910,6 +15910,25 @@ button.user-avatar.guest:hover {
     flex: 1;
   }
 
+  /* Sprint's modes before a run: where they don't all fit under the board they scroll by themselves, the board still.
+     On a screen too short for a row and a half of them (the top, coach, board and foot come to about 115vw + 186px)
+     they keep their full height and the page scrolls instead; svh, so the browser's bar hiding doesn't switch them. */
+  .sp-modes {
+    position: relative;
+    flex: 1 1 0;
+    min-height: clamp(92px, (115vw + 278px + var(--safe-top, 0px) + var(--safe-bottom) - 100svh) * 999, 172px);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .sp-modes .scroll-area {
+    overscroll-behavior: contain;
+  }
+
+  .sp-modes .scroll-handle.inside {
+    right: -10px;
+  }
+
   /* Your last results (and this visit's mistakes) in one row at the foot of the room under the board, just over the
      buttons, inside the page's margins: the last eight (the one you're on among them) across the width. */
   .puzzles-page .rp-under-board .rp-recent {

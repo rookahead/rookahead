@@ -8,6 +8,7 @@ import { Board } from '../../components/Board'
 import { CoachFace } from '../../components/CoachFace'
 import { NavIcon } from '../../components/NavIcons'
 import { PuzzleIcon } from '../../components/PuzzleIcons'
+import { ScrollArea } from '../../components/ScrollArea'
 import { NavItemIcon } from '../../components/Sidebar'
 import { TypedLine } from '../../components/TypedLine'
 import { Gear } from '../../components/UserCard'
@@ -517,7 +518,15 @@ function SprintPage(props: { settings: Settings; headerSlot?: HTMLElement | null
           <div className="rp-under-board">
             {card}
             {puzzles}
-            {modes}
+            {card ? (
+              modes
+            ) : (
+              modes && (
+                <div className="sp-modes">
+                  <ScrollArea label="Sprint modes">{modes}</ScrollArea>
+                </div>
+              )
+            )}
             {pills}
           </div>
           <div className="rp-bar-foot">
