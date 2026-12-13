@@ -191,6 +191,35 @@ export async function gamesOf(site: ImportSite, user: string): Promise<MyGame[]>
   return site === 'chesscom' ? (await chesscom.fetchRecentGames(name)).map((g) => fromChesscom(g, name)) : (await lichess.fetchRecentGames(name)).map((g) => fromLichess(g, name))
 }
 
+/** Lichess's names for the speeds, where they aren't ours. */
+const PERF_NAME: Record<string, string> = { ultrabullet: 'ultraBullet', daily: 'correspondence' }
+/** Games a speed's stats are read from. */
+export const SPEED_GAMES = 50
+/** Lichess has been known not to answer at all: it's given up on, and asked again next time. */
+const SPEED_TIMEOUT_MS = 20_000
+const bySpeed = new Map<string, { at: number; games: Promise<MyGame[]> }>()
+const lastBySpeed = new Map<string, MyGame[]>()
+
+/** A speed's games as they last came (speedGames), or null. */
+export const speedGamesNow = (user: string, speed: string): MyGame[] | null => lastBySpeed.get(`${user.trim().toLowerCase()}:${speed}`) ?? null
+
+/** Your latest online games at one speed, for its stats: the list kept is your latest at any speed, so it can have few of them, or none. */
+export function speedGames(user: string, speed: string): Promise<MyGame[]> {
+  const name = user.trim()
+  const key = `${name.toLowerCase()}:${speed}`
+  const had = bySpeed.get(key)
+  if (had && isFresh(had)) return had.games
+  const link = lichessNow()
+  const token = link && sameUser(link.username, name) ? link.token : undefined
+  const games = lichess.fetchRecentGames(name, SPEED_GAMES, token, PERF_NAME[speed] ?? speed, AbortSignal.timeout(SPEED_TIMEOUT_MS)).then((list) => list.map((g) => fromLichess(g, name)))
+  bySpeed.set(key, { at: Date.now(), games })
+  games.then(
+    (list) => lastBySpeed.set(key, list),
+    () => bySpeed.delete(key),
+  )
+  return games
+}
+
 export interface Usernames {
   chesscom: string
   lichess: string

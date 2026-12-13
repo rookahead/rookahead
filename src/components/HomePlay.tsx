@@ -8,6 +8,7 @@ import { loadLiveOnline, ONLINE_CLOCKS, type OnlineClock } from '../lib/lichessP
 import type { MyGame } from '../lib/myGames'
 import { askForSeek, loadOnlineSetup, saveOnlineSetup } from '../lib/onlineSetup'
 import { loadLiveGame, loadSetup } from '../lib/playStore'
+import { useLichessRatings, withLichess } from '../lib/lichessRatings'
 import { perfsFor } from '../lib/profile'
 import { navigate } from '../lib/router'
 import { useDailyPuzzle } from './DailyCard'
@@ -38,8 +39,9 @@ function usePlay(active: boolean, games: MyGame[]) {
   const linked = canPlay(link)
   const groupOf = (clock: OnlineClock) => CLOCKS.find((c) => c.clock === clock)?.group ?? 'Rapid'
   const group = groupOf(online.clock)
-  // Your Lichess rating at the speed picked, from your own games there.
-  const ratings = useMemo(() => perfsFor(games, 'lichess'), [games])
+  // Your Lichess rating at the speed picked.
+  const { known } = useLichessRatings(link?.username ?? '')
+  const ratings = useMemo(() => withLichess(perfsFor(games, 'lichess'), known), [games, known])
   const rating = ratings.find((p) => p.id === `lichess:${group.toLowerCase()}`)?.rating
 
   const change = (patch: { clock?: OnlineClock; rated?: boolean }) => {

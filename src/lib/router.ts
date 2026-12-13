@@ -13,7 +13,7 @@ const SECTIONS = 'profile|linked|board|appearance|account'
 export function routeFor(pathname: string): Route {
   if (/^\/(analysis|r)\/?$/.test(pathname)) return 'analysis'
   if (/^\/play(\/(online|computer|coach|friend))?\/?$/.test(pathname)) return 'play'
-  // Your profile and its tabs; /games is its Games tab (the address My games had).
+  // Your profile and the pages it opens; /games is All games (the address My games had).
   if (/^\/(games|profile(\/(games|stats|friends))?)\/?$/.test(pathname)) return 'games'
   if (/^\/legendary\/?$/.test(pathname)) return 'legendary'
   // Someone's public profile: rookahead.com/@name.
@@ -82,11 +82,16 @@ export function afterSignIn(back: string): string {
 
 const listeners = new Set<() => void>()
 // Analyze is Game review's page without a game: moving between them isn't a change of page.
-// A phone shows the profile's Games tab (All games) as a page of its own, so it comes in like one.
+// A phone shows what the profile opens (All games, Friends) as pages of their own, so they come in like ones.
+/** The profile, and the profile with one of your ratings opened: its card grows into its stats (index.css, :root[data-rate]). */
+const RATINGS = /^\/profile(\/stats)?\/?$/
+/** On a wide screen, All games grows out of the profile's Recent games card, and shrinks back into it (index.css, :root[data-list]). A phone slides it in. */
+const FRONT = /^\/profile\/?$/
+const ALL_GAMES = /^\/(profile\/)?games\/?$/
 const pageOf = (pathname: string): string => {
   const route = routeFor(pathname)
   if (route === 'board') return 'analysis'
-  if (route === 'games' && /games\/?$/.test(pathname) && typeof matchMedia === 'function' && matchMedia('(max-width: 1140px)').matches) return 'all-games'
+  if (route === 'games' && !RATINGS.test(pathname) && typeof matchMedia === 'function' && matchMedia('(max-width: 1140px)').matches) return 'profile-page'
   // Play's front and each way's setup come in like pages of their own; so do Puzzles' front, each mode, and a theme's
   // puzzles.
   if (route === 'play') return `play-${playView(pathname)}`
@@ -142,13 +147,15 @@ let changes = 0
  * How this change moves, on the root for index.css. A change begun before the last one is over takes its place, so each
  * starts from nothing, and only clears up after itself (the function it returns).
  */
-function markChange(how: { slide?: string | null; swap?: string; swapPieces?: boolean; zoom?: { way: 'in' | 'out'; card: string } }): () => void {
+function markChange(how: { slide?: string | null; swap?: string; swapPieces?: boolean; zoom?: { way: 'in' | 'out'; card: string }; rate?: 'in' | 'out'; list?: 'in' | 'out' }): () => void {
   const { dataset } = document.documentElement
   const n = ++changes
   const clear = () => {
     delete dataset.slide
     delete dataset.swap
     delete dataset.swapPieces
+    delete dataset.rate
+    delete dataset.list
     delete dataset.zoom
     delete dataset.zoomCard
     delete dataset.zoomNew
@@ -156,6 +163,8 @@ function markChange(how: { slide?: string | null; swap?: string; swapPieces?: bo
   clear()
   if (how.slide) dataset.slide = how.slide
   if (how.swap) dataset.swap = how.swap
+  if (how.rate) dataset.rate = how.rate
+  if (how.list) dataset.list = how.list
   if (how.swapPieces) dataset.swapPieces = ''
   if (how.zoom) {
     dataset.zoom = how.zoom.way
@@ -180,8 +189,11 @@ function notify(first?: () => void) {
     shownPath = location.pathname
     listeners.forEach((l) => l())
   }
+  const stats = (path: string) => /\/stats\/?$/.test(path)
+  const rate = RATINGS.test(shownPath) && RATINGS.test(location.pathname) && stats(shownPath) !== stats(location.pathname) ? (stats(shownPath) ? 'out' : 'in') : undefined
+  const gamesWay = FRONT.test(shownPath) && ALL_GAMES.test(location.pathname) ? 'in' : ALL_GAMES.test(shownPath) && FRONT.test(location.pathname) ? 'out' : undefined
   const animate =
-    shownPage !== from &&
+    (shownPage !== from || rate || gamesWay) &&
     from !== 'auth' &&
     shownPage !== 'auth' &&
     typeof document !== 'undefined' &&
@@ -196,14 +208,16 @@ function notify(first?: () => void) {
     // On a phone, Play's Coach, Cassie and Play a friend cards grow into their page, and it shrinks back into its card.
     const zoom = !phone ? undefined : from === 'play-hub' && ZOOMS.has(shownPage) ? ({ way: 'in', card: shownPage.slice('play-'.length) } as const) : shownPage === 'play-hub' && ZOOMS.has(from) ? ({ way: 'out', card: from.slice('play-'.length) } as const) : undefined
     const slide = zoom ? null : phone
-      ? (tabSlide(shownPath, location.pathname) ?? (shownPage === 'all-games' ? 'forward' : from === 'all-games' ? 'back' : (playSlide(shownPath, location.pathname) ?? puzzleSlide(shownPath, location.pathname))))
+      ? (tabSlide(shownPath, location.pathname) ?? (shownPage === 'profile-page' ? 'forward' : from === 'profile-page' ? 'back' : (playSlide(shownPath, location.pathname) ?? puzzleSlide(shownPath, location.pathname))))
       : null
     // On a wide screen Play's board stays put, and the card for a way to play grows into its setup's (index.css,
     // :root[data-swap], by the way it's for): the one gone to, or going back to the front, the one left.
     const swap = !slide && !zoom && from.startsWith('play-') && shownPage.startsWith('play-') ? (shownPage === 'play-hub' ? from : shownPage).slice('play-'.length) : undefined
     // Only the coach's setup has another position on its board. A game stays on it whichever page is asked for.
     const swapPieces = Boolean(swap) && (from === 'play-coach' || shownPage === 'play-coach') && !document.querySelector('.play-game')
-    const done = markChange({ slide, swap, swapPieces, zoom })
+    // Scrolled far down the list its card would fly past on its way back, so the pages just change.
+    const list = phone || (gamesWay === 'out' && leftAt > window.innerHeight / 2) ? undefined : gamesWay
+    const done = markChange({ slide, swap, swapPieces, zoom, rate, list })
     // The page's picture is drawn where the next page sits (at the top, mostly): the one you left is moved
     // back to where you had it scrolled (index.css, ::view-transition-old(page)), so it doesn't jump first.
     const wasAt = leftAt

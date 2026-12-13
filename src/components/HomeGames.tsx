@@ -9,8 +9,9 @@ import { ResultMark } from './ResultMark'
 import { Skel } from './Skeleton'
 import { SpeedIcon } from './SpeedIcon'
 
-/** Games on Home. */
+/** Games on Home, and on the profile. */
 export const HOME_GAMES = 3
+const RECENT_GAMES = 4
 
 /** The hour a game ended, for rows already under their day's heading. */
 const TIME = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' })
@@ -24,6 +25,8 @@ interface Props {
   error?: string
   /** Several games not reviewed yet: how many ("12", "20+"), and the way to review them in one go. */
   unreviewed?: { count: string; review: () => void }
+  /** The profile's list: its own title, and how many games there are in all. */
+  recent?: boolean
 }
 
 /** "6 games · 4 won, 1 lost, 1 drawn · 3 min: 3127 → 3165" */
@@ -39,12 +42,12 @@ function daySummary(day: GameDay): string {
  * Home's My games: your latest games as a plain list, each with when it was played, your accuracy once reviewed
  * and a badge for a Legendary move.
  */
-export function HomeGames({ games, reviews, onOpen, error, unreviewed }: Props) {
-  const shown = games.slice(0, HOME_GAMES)
+export function HomeGames({ games, reviews, onOpen, error, unreviewed, recent = false }: Props) {
+  const shown = games.slice(0, recent ? RECENT_GAMES : HOME_GAMES)
   return (
     <>
       <header className="home-card-head">
-        <h2 id="my-games">My games</h2>
+        <h2 id="my-games">{recent ? 'Recent games' : 'My games'}</h2>
         {/* Several not reviewed: review them in one go (ReviewGamesDialog), a quiet link beside All games. */}
         {unreviewed && (
           <button className="link-btn see-all review-many" onClick={unreviewed.review}>
@@ -52,7 +55,7 @@ export function HomeGames({ games, reviews, onOpen, error, unreviewed }: Props) 
           </button>
         )}
         <button className="link-btn see-all" onClick={() => navigate('/profile/games')}>
-          All games ›
+          {recent ? `All ${games.length}` : 'All games'} ›
         </button>
       </header>
       {error && <p className="games-error">{error}</p>}
@@ -140,13 +143,13 @@ function GameRow({ game, review, onOpen, when = 'day' }: { game: MyGame; review?
 }
 
 /** Home's games on their way: a day's heading and rows the shape of the real ones. */
-export function HomeGamesSkeleton() {
+export function HomeGamesSkeleton({ recent = false }: { recent?: boolean }) {
   return (
     <div className="skel-group" aria-busy aria-label="Loading your games">
       <header className="home-card-head">
-        <h2>My games</h2>
+        <h2>{recent ? 'Recent games' : 'My games'}</h2>
       </header>
-      <GameRowsSkeleton rows={HOME_GAMES} />
+      <GameRowsSkeleton rows={recent ? RECENT_GAMES : HOME_GAMES} />
     </div>
   )
 }

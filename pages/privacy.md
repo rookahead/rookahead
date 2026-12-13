@@ -23,7 +23,7 @@ If you sign up with email, you also choose a password; it is stored only as a se
 
 ## Public profiles are off unless you turn them on
 
-Your profile is private: only you see it. If you choose **Make public** on it, anyone with its link (rookahead.com/@yourname) can see your username, your photo, the month you joined, your online and puzzle ratings, and how many games you've played and reviewed, with your Legendary moves count. It never shows your games, your moves or the people you played. **Make private** takes it down at once, and deleting your account deletes it too.
+Your profile is private: only you see it. If you choose **Make public** in Edit profile, anyone with its link (rookahead.com/@yourname) can see your username, your photo, the month you joined, your online and puzzle ratings, and how many games you've played and reviewed, with your Legendary moves count. It never shows your games, your moves or the people you played. **Make private** takes it down at once, and deleting your account deletes it too.
 
 Anyone can report a public profile's name or photo. A report holds the username, the reason and an optional note, plus your account if you're signed in; we read them only to keep profiles within the rules.
 

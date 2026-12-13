@@ -1,7 +1,10 @@
 import { useRef, useState } from 'react'
+import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { AvatarFace } from '../../components/UserCard'
 import { DefaultFace, PIECE_NAMES, chosenPiece, isPhoto, namePiece } from '../../components/DefaultFace'
 import { changeUsername, chooseAvatarPiece, openAccountPage, removeAvatar, uploadAvatar, useAccount } from '../../lib/account'
+import { SITE } from '../../lib/pageMeta'
+import { profilePath, setPublic, usePublicProfile } from '../../lib/publicProfile'
 import { UsernameField } from '../auth/fields'
 import { Row, Section } from './shared'
 
@@ -76,6 +79,60 @@ function UsernameEditor({ current, onDone }: { current: string; onDone: () => vo
 }
 
 /** Your photo, username and email. */
+/** Who sees your profile: only you, or anyone with its link, which you can copy. */
+function PublicRow({ username }: { username: string }) {
+  const isPublic = usePublicProfile()
+  const [asking, setAsking] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [copied, setCopied] = useState(false)
+  const link = `${SITE}${profilePath(username)}`
+  const turn = async (on: boolean) => {
+    setBusy(true)
+    setError(null)
+    const problem = await setPublic(on)
+    setBusy(false)
+    setError(problem)
+  }
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(link)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 1600)
+    } catch {
+      setError('Couldn’t copy. The link is ' + link)
+    }
+  }
+  return (
+    <>
+      <Row label="Who sees your profile" hint={<strong className="settings-value">{isPublic == null ? '…' : isPublic ? 'Anyone with the link' : 'Only you'}</strong>}>
+        {isPublic && (
+          <button className="btn ghost small" onClick={() => void copy()}>
+            {copied ? 'Copied' : 'Copy link'}
+          </button>
+        )}
+        <button className="btn ghost small" disabled={busy || isPublic == null} onClick={() => (isPublic ? void turn(false) : setAsking(true))}>
+          {isPublic ? 'Make private' : 'Make public'}
+        </button>
+      </Row>
+      {error && <p className="form-error">{error}</p>}
+      {asking && (
+        <ConfirmDialog
+          title="Make your profile public?"
+          confirm="Make public"
+          onConfirm={() => {
+            setAsking(false)
+            void turn(true)
+          }}
+          onClose={() => setAsking(false)}
+        >
+          Anyone with the link sees your username, photo, when you joined, your online and puzzle ratings, and how many games you’ve played and reviewed, with your Legendary moves. Your games stay private. You can make it private again any time.
+        </ConfirmDialog>
+      )}
+    </>
+  )
+}
+
 export function ProfileSection() {
   const { status, account, username, avatarUrl } = useAccount()
   const picker = useRef<HTMLInputElement>(null)
@@ -168,6 +225,8 @@ export function ProfileSection() {
           </button>
         </Row>
       )}
+
+      {username && <PublicRow username={username} />}
 
       <Row label="Email" hint={<span className="settings-value">{account.email}</span>} />
     </Section>

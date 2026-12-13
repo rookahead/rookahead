@@ -72,10 +72,33 @@ export function usePublicProfile(): boolean | null {
   )
 }
 
-/** Turns your public profile on (with these numbers) or off. Returns an error message, or null. */
-export async function setPublic(on: boolean, stats?: PublicStats): Promise<string | null> {
+const STATS_KEY = 'rookahead.publicStats.v1'
+
+/** Keeps your profile's numbers on this device, for when you make it public from Edit profile, where they aren't known. */
+export function keepPublicStats(stats: PublicStats): void {
+  const id = accountNow().account?.id
+  if (!id) return
+  try {
+    localStorage.setItem(STATS_KEY, JSON.stringify({ id, stats }))
+  } catch {
+    // Storage full: the profile sends them itself when it's next opened.
+  }
+}
+
+function keptStats(id: string): PublicStats | undefined {
+  try {
+    const kept = JSON.parse(localStorage.getItem(STATS_KEY) ?? 'null') as { id?: string; stats?: PublicStats } | null
+    return kept?.id === id ? kept.stats : undefined
+  } catch {
+    return undefined
+  }
+}
+
+/** Turns your public profile on (with your numbers as the profile last had them) or off. Returns an error message, or null. */
+export async function setPublic(on: boolean): Promise<string | null> {
   const id = accountNow().account?.id
   if (!id) return 'Sign in first.'
+  const stats = on ? keptStats(id) : undefined
   try {
     const c = await client()
     const { error } = on

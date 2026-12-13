@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { MyGame } from './myGames'
-import { perfsFor, perfStats, speedOf } from './profile'
+import { activity, DAY_MS, perfsFor, perfStats, ratingChange, speedOf } from './profile'
 
 function game(over: Partial<MyGame> & { endedAt: number }): MyGame {
   return {
@@ -86,5 +86,40 @@ describe('perfStats', () => {
     expect(stats.lossStreak).toBe(1)
     expect(stats.bestWin).toEqual({ name: 'p5', rating: 1700, at: 5 })
     expect(stats.opponents).toEqual({ all: 1533, win: 1567, draw: 1500, loss: 1500 })
+  })
+})
+
+describe('ratingChange', () => {
+  const at = (d: number, rating: number) => ({ at: d * DAY_MS, rating })
+
+  it('goes from where the rating stood then', () => {
+    expect(ratingChange([at(1, 1000), at(5, 1040), at(40, 1010), at(50, 1060)], 30 * DAY_MS)).toBe(20)
+  })
+
+  it('goes from the first game when the rating is newer than that', () => {
+    expect(ratingChange([at(35, 1000), at(50, 1060)], 30 * DAY_MS)).toBe(60)
+  })
+
+  it('is nothing for a rating left alone since, and unknown with one game', () => {
+    expect(ratingChange([at(1, 1000), at(5, 1040)], 30 * DAY_MS)).toBe(0)
+    expect(ratingChange([at(1, 1000)])).toBeNull()
+  })
+})
+
+describe('activity', () => {
+  // A Wednesday.
+  const now = new Date(2026, 11, 9, 15)
+  const on = (d: number, hour = 12) => new Date(2026, 11, d, hour).getTime()
+
+  it('has a column a week, Monday first, up to today', () => {
+    const { weeks } = activity([on(9), on(7), on(7), on(7), on(6)], 2, now)
+    expect(weeks).toEqual([
+      [0, 0, 0, 0, 0, 0, 1],
+      [2, 0, 1, null, null, null, null],
+    ])
+  })
+
+  it('counts the days played and the longest run, leaving out older ones', () => {
+    expect(activity([on(9), on(8), on(8, 23), on(6), on(1), new Date(2026, 8, 1).getTime()], 2, now)).toMatchObject({ days: 4, best: 2 })
   })
 })

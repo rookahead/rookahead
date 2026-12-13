@@ -51,6 +51,8 @@ export interface Perf {
   label: string
   /** Newest first. */
   games: MyGame[]
+  /** Every game you've played in it, when the site says: more than the ones kept here. */
+  total?: number
   /** Your rating after your latest rated game in it. */
   rating: number | null
   /** Your rating after each rated game, oldest first. */
@@ -112,6 +114,17 @@ export interface PerfStats {
   opponents: Record<'all' | MyGame['result'], number | null>
 }
 
+/** A speed's stats over every game you've played at it, as Lichess counts them (lichessRatings.ts). */
+export interface PerfTotals {
+  results: Results
+  highest: RatingPoint | null
+  lowest: RatingPoint | null
+  bestWin: { name: string; rating: number; at: number } | null
+  winStreak: number
+  lossStreak: number
+  opponent: number | null
+}
+
 const opponentOf = (g: MyGame) => (g.color === 'white' ? g.black : g.white)
 
 function average(games: MyGame[]): number | null {
@@ -151,5 +164,70 @@ export function perfStats(perf: Perf): PerfStats {
       draw: average(games.filter((g) => g.result === 'draw')),
       loss: average(games.filter((g) => g.result === 'loss')),
     },
+  }
+}
+
+/**
+ * Stats from the games here, with the ones Lichess counts over every game in their place. Highest and lowest take the
+ * graph in too: Lichess leaves out a rating's first, unsettled days, which are on it.
+ */
+export function withTotals(stats: PerfStats, totals: PerfTotals | null): PerfStats {
+  if (!totals) return stats
+  const further = (a: RatingPoint | null, b: RatingPoint | null, way: 1 | -1) => (a && b ? ((b.rating - a.rating) * way > 0 ? b : a) : (a ?? b))
+  return {
+    results: { ...stats.results, all: totals.results },
+    highest: further(totals.highest, stats.highest, 1),
+    lowest: further(totals.lowest, stats.lowest, -1),
+    bestWin: totals.bestWin ?? stats.bestWin,
+    winStreak: Math.max(totals.winStreak, stats.winStreak),
+    lossStreak: Math.max(totals.lossStreak, stats.lossStreak),
+    opponents: { ...stats.opponents, all: totals.opponent ?? stats.opponents.all },
+  }
+}
+
+export const DAY_MS = 86400000
+
+/**
+ * How far a rating moved since `since`: from where it stood then, or from its first game after when it doesn't go back
+ * that far. Null with fewer than two ratings to go between.
+ */
+export function ratingChange(points: RatingPoint[], since = -Infinity): number | null {
+  if (points.length < 2) return null
+  const before = points.findLast((p) => p.at <= since)
+  const from = before ?? points.find((p) => p.at > since)
+  return from ? points[points.length - 1].rating - from.rating : null
+}
+
+export interface Activity {
+  /** A column a week, Monday first, the last one this week's; days still to come are null. How many games and puzzles
+   * that day, in four steps (0 none, 3 plenty). */
+  weeks: (0 | 1 | 2 | 3 | null)[][]
+  /** Days with at least one, and the longest run of them. */
+  days: number
+  best: number
+}
+
+/** The days you played a game or solved puzzles on, over the last `weeks` weeks. */
+export function activity(times: number[], weeks = 12, now = new Date()): Activity {
+  // Days by the calendar, not by 24 hours: a clock change makes one longer or shorter.
+  const dayOf = (d: Date) => Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / DAY_MS)
+  const today = dayOf(now)
+  const first = today - ((now.getDay() + 6) % 7) - (weeks - 1) * 7
+  const counts = new Map<number, number>()
+  for (const t of times) {
+    const day = dayOf(new Date(t))
+    if (day >= first && day <= today) counts.set(day, (counts.get(day) ?? 0) + 1)
+  }
+  let best = 0
+  let run = 0
+  for (let d = first; d <= today; d++) {
+    run = counts.has(d) ? run + 1 : 0
+    best = Math.max(best, run)
+  }
+  const step = (n: number) => (n === 0 ? 0 : n < 3 ? 1 : n < 8 ? 2 : 3)
+  return {
+    weeks: Array.from({ length: weeks }, (_, w) => Array.from({ length: 7 }, (_, i) => (first + w * 7 + i > today ? null : step(counts.get(first + w * 7 + i) ?? 0)))),
+    days: counts.size,
+    best,
   }
 }

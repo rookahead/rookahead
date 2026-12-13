@@ -17307,25 +17307,6 @@ button.chip:hover {
   white-space: nowrap;
 }
 
-/* Who sees your profile, and its link when it's public. */
-.profile-public {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 14px;
-}
-
-.profile-public-link {
-  color: var(--text-2);
-  font-weight: 600;
-  text-decoration: none;
-  overflow-wrap: anywhere;
-}
-
-.profile-public-link:hover {
-  text-decoration: underline;
-}
-
 .profile-name .form-error {
   margin-top: 4px;
 }
@@ -17402,86 +17383,6 @@ button.chip:hover {
   gap: 8px;
 }
 
-.profile-tabs {
-  position: relative;
-  display: flex;
-  gap: 26px;
-  margin: 0 -24px;
-  padding: 0 24px;
-  border-top: 1px solid var(--border);
-}
-
-.profile-tab {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 14px 2px 13px;
-  color: var(--muted);
-  font-size: 14.5px;
-  font-weight: 600;
-  text-decoration: none;
-  box-shadow: inset 0 -2px 0 transparent;
-}
-
-.profile-tab:hover {
-  color: var(--text);
-}
-
-.profile-tab.active {
-  color: var(--text);
-}
-
-/* The underline under the tab picked; it slides to the next one. */
-.profile-tabs-ink {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: var(--w);
-  height: 2px;
-  border-radius: 2px;
-  background: var(--brand);
-  transform: translateX(var(--x));
-  pointer-events: none;
-}
-
-.profile-tabs-ink.moves {
-  transition:
-    transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
-    width 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-/* A tab's content comes in from the side its tab is on. */
-.profile-main.from-right {
-  animation: profile-from-right 0.26s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-.profile-main.from-left {
-  animation: profile-from-left 0.26s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-@keyframes profile-from-right {
-  from {
-    opacity: 0;
-    transform: translateX(24px);
-  }
-}
-
-@keyframes profile-from-left {
-  from {
-    opacity: 0;
-    transform: translateX(-24px);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .profile-tabs-ink.moves,
-  .profile-main.from-right,
-  .profile-main.from-left {
-    transition: none;
-    animation: none;
-  }
-}
-
 .games-card .profile-games-head {
   flex-wrap: wrap;
   gap: 8px 10px;
@@ -17496,23 +17397,6 @@ button.chip:hover {
 
 .profile-games-where {
   margin-left: auto;
-}
-
-.profile-tab-count {
-  color: var(--muted);
-  font-weight: 500;
-  font-size: 12.5px;
-  font-variant-numeric: tabular-nums;
-}
-
-.profile-tab-count.new {
-  min-width: 18px;
-  padding: 0 5px;
-  border-radius: 9px;
-  background: var(--brand);
-  color: var(--brand-ink);
-  font-weight: 650;
-  text-align: center;
 }
 
 /* Friends: add one, answer requests, games they sent, and the list. Row actions are quiet text links. */
@@ -17767,14 +17651,6 @@ button.chip:hover {
   text-align: left;
 }
 
-button.profile-rating:hover {
-  background: var(--card-row);
-}
-
-.profile-rating.on {
-  background: var(--surface-3);
-}
-
 .profile-rating-text {
   flex: 1;
   min-width: 0;
@@ -17811,11 +17687,6 @@ button.profile-rating:hover {
   font-size: 12px;
 }
 
-.profile-rating.add .profile-rating-value {
-  color: var(--muted);
-  font-family: inherit;
-}
-
 .profile-rating-value .up,
 .rating-card-now .up {
   color: var(--win);
@@ -17824,13 +17695,6 @@ button.profile-rating:hover {
 .profile-rating-value .down,
 .rating-card-now .down {
   color: var(--danger);
-}
-
-.profile-note {
-  margin: 10px 10px 0;
-  color: var(--muted);
-  font-size: 12px;
-  line-height: 1.45;
 }
 
 /* A rating's card: the number, how far it moved, and its line. */
@@ -17990,23 +17854,6 @@ button.profile-rating:hover {
   font-weight: 500;
 }
 
-/* Stats: where from and which rating, then a card each. */
-.profile-stats-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px 16px;
-}
-
-.profile-sources {
-  flex: none;
-}
-
-.profile-history {
-  margin: -8px 4px 0;
-  color: var(--muted);
-  font-size: 13px;
-}
 
 .profile-stat-card h2 {
   font-size: 16px;
@@ -18233,16 +18080,6 @@ button.profile-rating:hover {
     font-size: 21px;
   }
 
-  .profile-tabs {
-    margin: 0 -16px;
-    padding: 0 16px;
-  }
-
-  .profile-tab {
-    flex: 1;
-    justify-content: center;
-  }
-
   .profile-games-where {
     width: 100%;
     margin-left: 0;
@@ -18266,6 +18103,766 @@ button.profile-rating:hover {
 
   .rating-card-now b {
     font-size: 26px;
+  }
+}
+
+/* ═══════════════ Your profile (Profile.tsx, profile/Dashboard.tsx) ═══════════════
+   You, a card per rating across the page, then two columns: your latest games and openings, and how you play and the
+   days you played. A rating's card grows into its line and stats, which take the place of all that. */
+.pf-card {
+  padding: 24px 26px;
+}
+
+.pf-card .profile-who {
+  gap: 20px;
+  padding-bottom: 0;
+}
+
+.pf-card .profile-avatar {
+  width: 84px;
+  height: 84px;
+}
+
+.pf-card .link-btn {
+  font-size: inherit;
+}
+
+.pf-card .profile-site {
+  color: var(--muted);
+}
+
+/* Your accounts, a thin line between them. */
+.profile-name .pf-sites {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 3px;
+}
+
+.pf-sites .profile-site + .profile-site {
+  position: relative;
+  padding-left: 13px;
+}
+
+.pf-sites .profile-site + .profile-site::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 1px;
+  height: 14px;
+  translate: 0 -50%;
+  background: var(--muted);
+  opacity: 0.45;
+}
+
+.pf-unseen {
+  min-width: 18px;
+  box-sizing: border-box;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: var(--brand);
+  color: var(--brand-ink);
+  font-size: 12px;
+  line-height: 18px;
+  text-align: center;
+}
+
+.pf-tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.pf-tile {
+  min-width: 0;
+  height: 120px;
+  padding: 0 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+button.pf-tile {
+  cursor: pointer;
+  transition: background 0.18s;
+}
+
+button.pf-tile:hover {
+  background: var(--card-hover);
+}
+
+.pf-tile > svg {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  fill: var(--link);
+}
+
+.pf-tile b {
+  height: 24px;
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  font: 500 20px/24px var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.pf-tile b.none {
+  color: var(--muted);
+}
+
+.pf-tile small {
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 18px;
+  white-space: nowrap;
+}
+
+.pf-now i {
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+}
+
+:is(.pf-now, .pf-openings) .up {
+  color: var(--win);
+}
+
+:is(.pf-now, .pf-openings) .down {
+  color: var(--danger);
+}
+
+/* A rating's card grows into its stats, and shrinks back (router.ts, :root[data-rate]); so does Recent games into All
+   games (:root[data-list]). It keeps its colour and corners
+   all the way: what's on the card goes, then its line comes; the rest of the page fades where it is. */
+:root.page-change[data-rate] :is(.pf-tile.picked, .pf-open),
+:root.page-change[data-list] .profile .games-card {
+  view-transition-name: pf-rate;
+}
+
+::view-transition-group(pf-rate) {
+  border-radius: 18px;
+  background: var(--card);
+  overflow: clip;
+  animation-duration: 0.42s;
+  animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* Each at its own size, not stretched with the card: cut by its edge as it grows. */
+::view-transition-old(pf-rate),
+::view-transition-new(pf-rate) {
+  width: 100%;
+  height: 100%;
+  object-fit: none;
+  object-position: 0 0;
+  mix-blend-mode: normal;
+  animation-timing-function: ease;
+  animation-fill-mode: both;
+}
+
+:root[data-rate='in']::view-transition-old(pf-rate),
+:root[data-rate='out']::view-transition-new(pf-rate) {
+  object-position: 50% 50%;
+}
+
+::view-transition-old(pf-rate) {
+  animation-name: zoom-hide;
+  animation-duration: 0.16s;
+}
+
+::view-transition-new(pf-rate) {
+  animation-name: zoom-show;
+  animation-duration: 0.22s;
+  animation-delay: 0.06s;
+}
+
+:root:is([data-rate='out'], [data-list='out'])::view-transition-old(pf-rate) {
+  animation-duration: 0.22s;
+}
+
+:root:is([data-rate='out'], [data-list='out'])::view-transition-new(pf-rate) {
+  animation-delay: 0.16s;
+}
+
+/* You stay where you are. */
+:root.page-change[data-rate] .pf-card {
+  view-transition-name: pf-you;
+}
+
+:root.page-change[data-rate] .shell-page:has(.pf-card) .page-header {
+  view-transition-name: pf-top;
+}
+
+::view-transition-old(pf-you),
+::view-transition-old(pf-top) {
+  display: none;
+}
+
+::view-transition-new(pf-you),
+::view-transition-new(pf-top) {
+  animation: none;
+}
+
+:root:is([data-rate], [data-list])::view-transition-old(page) {
+  animation: zoom-hide 0.2s ease both;
+}
+
+:root:is([data-rate], [data-list])::view-transition-new(page) {
+  animation: zoom-show 0.22s ease 0.08s both;
+}
+
+.pf-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+  gap: 20px;
+}
+
+/* Both columns end on one line: the last card of the shorter one makes up the difference. */
+.pf-cols > .profile-main > :last-child {
+  flex-grow: 1;
+}
+
+.pf-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 27px;
+}
+
+.pf-head small {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.pf-rating .pf-head {
+  min-height: 36px;
+}
+
+.pf-rating .pf-head h2 {
+  margin-right: auto;
+}
+
+.pf-close {
+  flex: none;
+  margin: 0 -6px 0 -4px;
+}
+
+.pf-close svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+/* Results on their way, as tall as they'll be. */
+.profile-stat-card.skel-group {
+  min-height: 166px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.profile-stat-head .pf-last {
+  margin-right: auto;
+}
+
+/* The big number, how far it moved, and what it is. */
+.pf-now {
+  margin: 12px 0 0;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 14.5px;
+}
+
+.pf-now b {
+  font: 500 30px/34px var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.pf-now i {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.pf-now svg {
+  width: 10px;
+  height: 9px;
+  fill: currentColor;
+}
+
+.pf-now small {
+  color: var(--muted);
+  font-size: 13.5px;
+}
+
+/* A rating's line (RatingLine.tsx): the light blue, as the deep one is too dark to follow on a dark card, over a tint
+   that fades to nothing at its foot. */
+.pf-line {
+  --ink: var(--link);
+  margin: 18px 0 0;
+}
+
+.pf-line-plot {
+  position: relative;
+  height: 200px;
+  margin-left: 42px;
+  touch-action: pan-y;
+}
+
+.pf-line svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.pf-line-ink {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.pf-line-top {
+  stop-color: var(--ink);
+  stop-opacity: 0.26;
+}
+
+.pf-line-foot {
+  stop-color: var(--ink);
+  stop-opacity: 0;
+}
+
+.pf-line-rule {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px solid var(--border);
+}
+
+.pf-line-rule small {
+  position: absolute;
+  right: calc(100% + 10px);
+  top: -9px;
+  color: var(--muted);
+  font: 400 12px/18px var(--font-mono);
+}
+
+.pf-line-dot {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 50%;
+  background: var(--ink);
+  box-shadow: 0 0 0 2px var(--card);
+  pointer-events: none;
+}
+
+.pf-line-dot.away {
+  opacity: 0;
+}
+
+.pf-line-guide {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  margin-left: -0.5px;
+  background: var(--muted);
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.pf-line-tip {
+  position: absolute;
+  top: 4px;
+  translate: 10px 0;
+  padding: 4px 9px;
+  border-radius: 8px;
+  background: var(--surface-4);
+  color: var(--text-2);
+  font-size: 13px;
+  line-height: 18px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.pf-line-tip.left {
+  translate: calc(-100% - 10px) 0;
+}
+
+.pf-line-tip b {
+  margin-right: 3px;
+  color: var(--text);
+  font: 500 13.5px/18px var(--font-mono);
+}
+
+.pf-line figcaption {
+  position: relative;
+  height: 18px;
+  margin: 8px 0 0 42px;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 18px;
+}
+
+.pf-line figcaption span {
+  position: absolute;
+  translate: -50% 0;
+  white-space: nowrap;
+}
+
+.pf-line figcaption .first {
+  translate: 0 0;
+}
+
+.pf-line figcaption .last {
+  translate: -100% 0;
+}
+
+.pf-line .fresh {
+  animation: fade-in 0.35s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pf-line .fresh {
+    animation: none;
+  }
+}
+
+/* The room a line takes, while there isn't one. */
+.pf-graph-room {
+  height: 226px;
+  margin-top: 18px;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.pf-graph-room .btn {
+  text-decoration: none;
+}
+
+.pf-rows {
+  margin: 10px 0 -8px;
+  padding: 0;
+  list-style: none;
+  font-size: 15px;
+}
+
+.pf-rows li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 40px;
+}
+
+.pf-rows li + li {
+  border-top: 1px solid var(--border);
+}
+
+.pf-rows small {
+  order: 1;
+  color: var(--danger);
+  font-size: 13.5px;
+}
+
+.pf-rows span:first-child {
+  flex: 1;
+}
+
+.pf-rows b {
+  font: 400 15px/20px var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.pf-openings {
+  margin: 8px 0 -8px;
+  table-layout: fixed;
+  font-size: 15px;
+}
+
+.pf-openings :is(th, td):nth-child(2) {
+  width: 52px;
+}
+
+.pf-openings :is(th, td):nth-child(3) {
+  width: 72px;
+}
+
+/* A long name is cut short, so every row is one line. */
+.pf-openings td:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pf-openings td {
+  height: 40px;
+  padding: 0;
+}
+
+/* Twelve weeks, a square a day: the more you played that day, the stronger its blue. */
+/* A long name is cut, never which side you had. */
+.pf-opening {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.pf-opening > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pf-opening small {
+  flex: none;
+}
+
+.pf-friends {
+  display: flex;
+  gap: 12px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pf-friends li {
+  flex: 1;
+  min-width: 0;
+}
+
+.pf-friends li:has(> .skel),
+.pf-friends a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.pf-friends .user-avatar {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  overflow: hidden;
+}
+
+.pf-friends .user-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pf-friends a > span:last-child {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.pf-friends :is(strong, small) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pf-friends strong {
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 19px;
+}
+
+.pf-friends a:hover strong {
+  text-decoration: underline;
+}
+
+.pf-friends small {
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 17px;
+}
+
+.pf-friends .friend-online {
+  color: var(--tone-green);
+}
+
+.pf-head h2 .pf-unseen {
+  display: inline-block;
+  margin-left: 8px;
+  font-family: var(--font-ui);
+  letter-spacing: 0;
+  vertical-align: 2px;
+}
+
+/* Your streak, on a tint of its own green. */
+.pf-streak {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 11px 6px 7px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--goal-done) 13%, var(--card));
+  color: var(--goal-done);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  white-space: nowrap;
+}
+
+.pf-months {
+  display: grid;
+  gap: 4px;
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.pf-months span {
+  grid-row: 1;
+  width: 0;
+  white-space: nowrap;
+}
+
+.pf-days {
+  display: grid;
+  grid-template-rows: repeat(7, auto);
+  grid-auto-flow: column;
+  gap: 4px;
+  margin-top: 5px;
+}
+
+.pf-days i {
+  /* Square across the card; on a wide one they stop growing taller. */
+  aspect-ratio: 1;
+  width: 100%;
+  max-height: 34px;
+  border-radius: 5px;
+  background: var(--surface-3);
+}
+
+.pf-days .ahead {
+  background: none;
+}
+
+.pf-days .s1 {
+  background: color-mix(in srgb, var(--brand) 32%, var(--card));
+}
+
+.pf-days .s2 {
+  background: color-mix(in srgb, var(--brand) 62%, var(--card));
+}
+
+.pf-days .s3 {
+  background: var(--brand);
+}
+
+.pf-days-line {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 13.5px;
+}
+
+/* The pages it opens: every game, your friends, and on a phone a rating's stats. */
+.pf-page {
+  max-width: 940px;
+}
+
+.pf-back {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  color: var(--text-2);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.pf-back:hover {
+  color: var(--text);
+}
+
+.pf-back svg {
+  width: 18px;
+  height: 18px;
+}
+
+.pf-stats-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+}
+
+@media (max-width: 1140px) {
+  .pf-card {
+    padding: 18px 16px;
+  }
+
+  .pf-card .profile-who {
+    gap: 14px;
+  }
+
+  .pf-card .profile-avatar {
+    width: 64px;
+    height: 64px;
+  }
+
+  .pf-tiles {
+    gap: 12px;
+  }
+
+  .pf-cols {
+    gap: 14px;
+  }
+
+  .pf-page {
+    max-width: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .pf-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pf-cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Two usernames can be too long for a line: one under the other. */
+  .profile-name .pf-sites {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1px;
+  }
+
+  .pf-sites .profile-site + .profile-site {
+    padding-left: 0;
+  }
+
+  .pf-sites .profile-site + .profile-site::before {
+    content: none;
+  }
+
+  .pf-friends {
+    flex-direction: column;
   }
 }
 

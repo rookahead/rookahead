@@ -79,6 +79,8 @@ export interface Account {
   requestedUsername?: string
   /** Signs in with a password (registered by email, or set one later); Google-only accounts don't. */
   hasPassword: boolean
+  /** When the account was made (ms). */
+  joined?: number
 }
 
 export interface AccountState {
@@ -195,6 +197,7 @@ function accountFrom(session: Session): Account {
     name: typeof name === 'string' && name.trim() ? name.trim() : email.split('@')[0],
     requestedUsername: typeof meta.username === 'string' ? meta.username : undefined,
     hasPassword: meta.has_password === true || (Array.isArray(providers) ? providers.includes('email') : app.provider === 'email'),
+    joined: Date.parse(session.user.created_at) || undefined,
   }
 }
 
