@@ -113,8 +113,9 @@ export function useFriends(): State {
   )
 }
 
-/** Requests to you and games you haven't opened: the dot by your avatar. */
-export const unseenCount = (s: State) => s.friends.filter((f) => f.status === 'pending' && f.incoming).length + s.inbox.filter((g) => !g.seen).length
+/** Requests to you and games you haven't opened; without the kinds you've turned off in the bell (Settings.notifyOff). */
+export const unseenCount = (s: State, off: string[] = []) =>
+  (off.includes('requests') ? 0 : s.friends.filter((f) => f.status === 'pending' && f.incoming).length) + (off.includes('games') ? 0 : s.inbox.filter((g) => !g.seen).length)
 
 export async function requestFriend(name: string): Promise<RequestResult> {
   try {
@@ -198,6 +199,15 @@ export async function shareLichessName(name: string | null): Promise<void> {
 }
 
 const RELATIVE = new Intl.RelativeTimeFormat('en', { numeric: 'auto' })
+
+/** "2 hours ago"; under a minute, "Just now". */
+export function agoText(at: number, now = Date.now()): string {
+  const mins = Math.round((now - at) / 60000)
+  if (mins < 1) return 'Just now'
+  if (mins < 60) return RELATIVE.format(-mins, 'minute')
+  const hours = Math.round(mins / 60)
+  return hours < 24 ? RELATIVE.format(-hours, 'hour') : RELATIVE.format(-Math.round(hours / 24), 'day')
+}
 
 /** "Active 5 minutes ago", "Active yesterday". */
 export function activeText(at: number | null, now = Date.now()): string {

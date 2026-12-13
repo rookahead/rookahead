@@ -1,12 +1,21 @@
 ---
 title: What's new in Rookahead
 description: Every change to how Rookahead grades moves, and the bigger new features, newest first.
-date: 2026-11-30
+date: 2026-12-13
+bell: 2026-12-13 New profile page and share card | 2026-11-30 Play coach, Bootcamp and new verdict badges
 cover: moves 1.e4 e5 2.Nf3 d6 3.d4 Bg4 4.dxe5 Bxf3 5.Qxf3 dxe5 6.Bc4 Nf6 7.Qb3 Qe7 8.Nc3 c6 9.Bg5 b5 10.Nxb5 | badge b5 brilliant
 order: 1
 ---
 
 This page lists every change to the verdict rules, so you can see why a move's verdict might differ from the last time you looked, along with the bigger new features. Newest first. When a rule changes, the reviews you've already saved are graded again with the new rules.
+
+## 13 December 2026
+
+- **A new profile page**, on computers and phones: your ratings at the top, each opening its graph, then your recent games, your activity and your friends.
+- Edit profile opens in a window of its own. Your photo stays with your account when you switch to a piece, so you can go back to it.
+- Share your profile with a card: your name, your ratings and a QR code that opens your profile. Save it as a picture or copy the link.
+- **Notifications:** a bell in the sidebar on computers, and on Home on phones, tells you when someone challenges you, asks to be friends or sends you a game, and when there's something new. Accept a challenge from it and the game starts. Choose what it tells you about in Settings, under Notifications.
+- Friends has its own button in the sidebar.
 
 ## 30 November 2026
 

@@ -121,6 +121,44 @@ async function post(path: string, body?: Record<string, string>): Promise<boolea
   }
 }
 
+// Lichess keeps one event stream open for an account: the newest. A search, a challenge of yours and an online game need
+// theirs, so each holds it, and the listener for challenges to you (challenges.ts) keeps off until they're done. The
+// hold is a lock every tab can see.
+const EVENTS_LOCK = 'rookahead.events.hold'
+let holds = 0
+const holdListeners = new Set<() => void>()
+
+/** Keeps the event stream for the caller until the function it returns is called. */
+export function holdEvents(): () => void {
+  holds++
+  let release = () => {}
+  const until = new Promise<void>((resolve) => (release = resolve))
+  void navigator.locks?.request(EVENTS_LOCK, { mode: 'shared' }, () => until).catch(() => {})
+  holdListeners.forEach((l) => l())
+  let done = false
+  return () => {
+    if (done) return
+    done = true
+    holds--
+    release()
+    holdListeners.forEach((l) => l())
+  }
+}
+/** Whether this tab holds it. */
+holdEvents.held = () => holds > 0
+
+export function onEventsHeld(listener: () => void): () => void {
+  holdListeners.add(listener)
+  return () => holdListeners.delete(listener)
+}
+
+/** Whether any tab holds it. */
+export async function eventsHeldAnywhere(): Promise<boolean> {
+  if (holds > 0) return true
+  const { held } = await navigator.locks.query()
+  return Boolean(held?.some((l) => l.name === EVENTS_LOCK))
+}
+
 /** A game of yours Lichess says has started: its id and your colour. */
 export interface StartedGame {
   id: string
@@ -142,6 +180,11 @@ function startedFrom(line: Record<string, unknown>): StartedGame | null {
  * expired). A board game of yours already being played resolves at once, so a reload goes back to it.
  */
 export async function seek(clock: OnlineClock, rated: boolean, signal: AbortSignal): Promise<StartedGame | null | 'refused'> {
+  const release = holdEvents()
+  return seekOpponent(clock, rated, signal).finally(release)
+}
+
+async function seekOpponent(clock: OnlineClock, rated: boolean, signal: AbortSignal): Promise<StartedGame | null | 'refused'> {
   const [minutes, increment] = clock.split('+')
   const stop = new AbortController()
   const end = () => stop.abort()
@@ -441,6 +484,11 @@ export async function challenge(
  * down: no such player, or they don't take challenges), or null when you called it off with `signal`.
  */
 export async function challengeFriend(username: string, clock: FriendClock, rated: boolean, color: Side | 'random', signal: AbortSignal): Promise<StartedGame | 'declined' | 'failed' | null> {
+  const release = holdEvents()
+  return askFriend(username, clock, rated, color, signal).finally(release)
+}
+
+async function askFriend(username: string, clock: FriendClock, rated: boolean, color: Side | 'random', signal: AbortSignal): Promise<StartedGame | 'declined' | 'failed' | null> {
   const [minutes, increment] = clock.split('+').map(Number)
   const stop = new AbortController()
   const end = () => stop.abort()

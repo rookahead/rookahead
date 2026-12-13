@@ -13,7 +13,8 @@ import { startUsage } from './lib/usage'
 import { heldBy, holdBatch } from './lib/batchReview'
 import { runningInstalled } from './lib/install'
 import { shareLichessName } from './lib/friends'
-import { finishLichess, isLichessReturn, useLichess } from './lib/lichessAuth'
+import { listenForChallenges } from './lib/challenges'
+import { canPlay, finishLichess, isLichessReturn, useLichess } from './lib/lichessAuth'
 import { listenForReturns, setBarIcons } from './lib/nativeApp'
 import { BoardPrefsContext } from './lib/boardPrefs'
 import { regradeStale } from './lib/regrade'
@@ -27,6 +28,7 @@ import { AnalysisPage } from './pages/Analysis'
 import { AuthPage } from './pages/Auth'
 import { BootcampPage } from './pages/Bootcamp'
 import { BlogPage } from './pages/Blog'
+import { NotificationsPage } from './pages/Notifications'
 import { EditorPage } from './pages/Editor'
 import { HomePage } from './pages/Home'
 import { LegendaryPage } from './pages/Legendary'
@@ -206,7 +208,11 @@ export default function App() {
   }, [])
   // Just connected to Lichess with no Lichess username yet: your games and online ratings come from that account.
   // Only as it connects, so clearing the username afterwards sticks.
-  const lichessName = useLichess().link?.username
+  const lichessLink = useLichess().link
+  const lichessName = lichessLink?.username
+  // Challenges to you, for the bell and Play.
+  const canPlayOnline = canPlay(lichessLink)
+  useEffect(() => listenForChallenges(canPlayOnline), [canPlayOnline])
   const settingsNow = useRef(settings)
   settingsNow.current = settings
   useEffect(() => {
@@ -266,7 +272,7 @@ export default function App() {
 
   const openSettings = () => navigate('/settings')
   const userCard = (
-    <UserCard rail={rail} settingsOpen={route === 'settings'} onSettings={openSettings} settings={settings} onChange={updateSettings} tools={<SidebarTools rail={rail} onToggleRail={toggleRail} />} />
+    <UserCard rail={rail} settingsOpen={route === 'settings'} onSettings={openSettings} settings={settings} onChange={updateSettings} tools={<SidebarTools notifyOff={settings.notifyOff} rail={rail} onToggleRail={toggleRail} />} />
   )
 
   // Phones' You tab is your profile, its settings behind a gear (plain /settings is the phones' list of them);
@@ -308,6 +314,7 @@ export default function App() {
             )}
             {appRoute === 'editor' && <EditorPage settings={settings} onOpenAnalysis={openAnalysis} />}
             {appRoute === 'legendary' && <LegendaryPage settings={settings} onOpenAnalysis={openAnalysis} />}
+            {appRoute === 'notifications' && <NotificationsPage notifyOff={settings.notifyOff} />}
             {appRoute === 'player' && <PublicProfilePage name={playerName(pathname) ?? ''} />}
             {(appRoute === 'puzzles' || sliding?.route === 'puzzles') && (
               <div {...slideHost('puzzles')}>
@@ -347,7 +354,7 @@ export default function App() {
             )}
           </ErrorBoundary>
         </div>
-        {phone && appRoute && <TabBar route={appRoute} />}
+        {phone && appRoute && <TabBar route={appRoute} notifyOff={settings.notifyOff} />}
       </div>
       <OpenGameDialog open={gameReviewLoad} onClose={() => setGameReviewLoad(false)} settings={settings} updateSettings={updateSettings} onOpenAnalysis={openAnalysis} />
       {(auth || leaving) && (

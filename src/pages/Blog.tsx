@@ -58,7 +58,7 @@ export function BlogPage({ settings }: { settings: Settings }) {
     return (
       <div className="blog-page reading">
         <PageHeader back="/blog" phoneTitle={post?.title ?? 'Blog'} />
-        <iframe key={slug} className="blog-frame" src={`/blog/${slug}`} title={post?.title ?? 'Post'} />
+        <iframe key={slug} className="blog-frame" src={`/blog/${slug}${location.hash}`} title={post?.title ?? 'Post'} />
       </div>
     )
   }

@@ -326,7 +326,7 @@ export function HomePage({ active, settings, updateSettings, onOpenAnalysis }: P
       <div className="home-page">
         {/* Your visit streak where the logo was; search and the bell at the right. */}
         <PageHeader phoneOnly start={!firstVisit && <StreakCount days={visitDays} />}>
-          <HomeBarButtons />
+          <HomeBarButtons notifyOff={settings.notifyOff} />
         </PageHeader>
         <main className="phone-home">
           <div className={`phone-welcome ${firstVisit ? 'first' : ''}`}>

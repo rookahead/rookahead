@@ -1855,6 +1855,18 @@ kbd {
   }
 }
 
+/* Opened from the app's bell, whose window has just grown into this page's colour. Only faded: moved as well, it would
+   land beside the date it opens at. */
+[data-arriving] body {
+  animation: arrive 0.28s ease-out;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .pill.slide {
     transition-property: opacity;

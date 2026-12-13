@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import { unseenCount, useFriends } from '../lib/friends'
 import { navigate } from '../lib/router'
+import type { NotifyKind } from '../lib/settings'
+import { RookBell, useUnseen } from './Notifications'
 import { PlayerSearch } from './PlayerSearch'
 import { Flame } from './PuzzleIcons'
 
@@ -25,29 +26,19 @@ function SearchIcon() {
   )
 }
 
-/** A bell with the rook's battlements for its top. */
-function RookBell() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden>
-      <path d="M6.6 3.2h2.3v1.9h1.9V3.2h2.4v1.9h1.9V3.2h2.3V9c1 .9 1.4 2.1 1.4 3.4v1.9l1.6 2.3c.5.7 0 1.6-.8 1.6H4.5c-.8 0-1.3-.9-.8-1.6l1.6-2.3v-1.9c0-1.3.5-2.5 1.3-3.4Z" />
-      <path d="M9.5 19.6h5a2.5 2.5 0 0 1-5 0Z" />
-    </svg>
-  )
-}
-
 /**
  * Phones: Home's bar's buttons, round as the board pages' top row. Search finds players (in a box near the top, clear of
- * the keyboard); the bell opens Friends, with a dot while a request or a game from a friend waits.
+ * the keyboard); the bell opens your notifications, with a dot while there's something new.
  */
-export function HomeBarButtons() {
-  const unseen = unseenCount(useFriends())
+export function HomeBarButtons({ notifyOff }: { /** What you've turned off in the bell. */ notifyOff: NotifyKind[] }) {
+  const unseen = useUnseen(notifyOff)
   const [searching, setSearching] = useState(false)
   return (
     <>
       <button className="home-bar-btn" onClick={() => setSearching(true)} aria-label="Search players">
         <SearchIcon />
       </button>
-      <button className="home-bar-btn" onClick={() => navigate('/profile/friends')} aria-label={unseen ? `Notifications: ${unseen} new` : 'Notifications'}>
+      <button className="home-bar-btn" onClick={() => navigate('/notifications')} aria-label={unseen ? `Notifications: ${unseen} new` : 'Notifications'}>
         <RookBell />
         {unseen > 0 && <i className="home-bar-dot" />}
       </button>

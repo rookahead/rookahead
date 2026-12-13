@@ -4,11 +4,11 @@ import { flushSync } from 'react-dom'
 import { startViewTransition } from '../hooks/useSettled'
 import { slidesByHand, tabSlide } from './nav'
 
-export type Route = 'home' | 'analysis' | 'board' | 'bootcamp' | 'editor' | 'games' | 'legendary' | 'play' | 'puzzles' | 'settings' | 'you' | 'blog' | 'auth' | 'player'
+export type Route = 'home' | 'analysis' | 'board' | 'bootcamp' | 'editor' | 'games' | 'legendary' | 'play' | 'puzzles' | 'settings' | 'you' | 'blog' | 'auth' | 'player' | 'notifications'
 export type PuzzleTab = 'rated' | 'sprint' | 'daily' | 'mistakes' | 'themes' | 'dashboard' | 'history'
-export type SettingsSection = 'profile' | 'linked' | 'board' | 'appearance' | 'account'
+export type SettingsSection = 'profile' | 'linked' | 'board' | 'appearance' | 'notifications' | 'account'
 
-const SECTIONS = 'profile|linked|board|appearance|account'
+const SECTIONS = 'profile|linked|board|appearance|notifications|account'
 
 export function routeFor(pathname: string): Route {
   if (/^\/(analysis|r)\/?$/.test(pathname)) return 'analysis'
@@ -16,6 +16,7 @@ export function routeFor(pathname: string): Route {
   // Your profile and the pages it opens; /games is All games (the address My games had).
   if (/^\/(games|profile(\/(games|stats|friends))?)\/?$/.test(pathname)) return 'games'
   if (/^\/legendary\/?$/.test(pathname)) return 'legendary'
+  if (/^\/notifications\/?$/.test(pathname)) return 'notifications'
   // Someone's public profile: rookahead.com/@name.
   if (playerName(pathname)) return 'player'
   if (/^\/board\/?$/.test(pathname)) return 'board'
@@ -180,7 +181,7 @@ function markChange(how: { slide?: string | null; swap?: string; swapPieces?: bo
  * as one view transition (index.css, ::view-transition-*(page)): the page fades out and the next rises in,
  * or they slide along together between a phone's tabs, the sidebar staying put. The sign-in pages have their own slide, so they and reduced motion just switch.
  */
-function notify(first?: () => void) {
+function notify(first?: () => void, opener?: Element | null) {
   const from = shownPage
   shownPage = pageOf(location.pathname)
   if (typeof window !== 'undefined') leftAt = window.scrollY
@@ -193,20 +194,21 @@ function notify(first?: () => void) {
   const rate = RATINGS.test(shownPath) && RATINGS.test(location.pathname) && stats(shownPath) !== stats(location.pathname) ? (stats(shownPath) ? 'out' : 'in') : undefined
   const gamesWay = FRONT.test(shownPath) && ALL_GAMES.test(location.pathname) ? 'in' : ALL_GAMES.test(shownPath) && FRONT.test(location.pathname) ? 'out' : undefined
   const animate =
-    (shownPage !== from || rate || gamesWay) &&
+    (shownPage !== from || rate || gamesWay || opener) &&
     from !== 'auth' &&
     shownPage !== 'auth' &&
     typeof document !== 'undefined' &&
     'startViewTransition' in document &&
     !matchMedia('(prefers-reduced-motion: reduce)').matches
   const phone = typeof matchMedia === 'function' && matchMedia('(max-width: 1140px)').matches
-  if (animate && phone && slidesByHand(shownPath, location.pathname)) flushSync(update)
+  if (animate && phone && !opener && slidesByHand(shownPath, location.pathname)) flushSync(update)
   else if (animate) {
     // On a phone, going to Analyze slides the two pages along together (index.css, :root[data-slide]), and so
     // does going into All games or Play and back out, like the tabs.
     const root = document.documentElement
     // On a phone, Play's Coach, Cassie and Play a friend cards grow into their page, and it shrinks back into its card.
-    const zoom = !phone ? undefined : from === 'play-hub' && ZOOMS.has(shownPage) ? ({ way: 'in', card: shownPage.slice('play-'.length) } as const) : shownPage === 'play-hub' && ZOOMS.has(from) ? ({ way: 'out', card: from.slice('play-'.length) } as const) : undefined
+    // What you opened it with (a notification) does the same on any screen.
+    const zoom = opener ? ({ way: 'in', card: 'opener' } as const) : !phone ? undefined : from === 'play-hub' && ZOOMS.has(shownPage) ? ({ way: 'in', card: shownPage.slice('play-'.length) } as const) : shownPage === 'play-hub' && ZOOMS.has(from) ? ({ way: 'out', card: from.slice('play-'.length) } as const) : undefined
     const slide = zoom ? null : phone
       ? (tabSlide(shownPath, location.pathname) ?? (shownPage === 'profile-page' ? 'forward' : from === 'profile-page' ? 'back' : (playSlide(shownPath, location.pathname) ?? puzzleSlide(shownPath, location.pathname))))
       : null
@@ -216,8 +218,9 @@ function notify(first?: () => void) {
     // Only the coach's setup has another position on its board. A game stays on it whichever page is asked for.
     const swapPieces = Boolean(swap) && (from === 'play-coach' || shownPage === 'play-coach') && !document.querySelector('.play-game')
     // Scrolled far down the list its card would fly past on its way back, so the pages just change.
-    const list = phone || (gamesWay === 'out' && leftAt > window.innerHeight / 2) ? undefined : gamesWay
-    const done = markChange({ slide, swap, swapPieces, zoom, rate, list })
+    const list = zoom || phone || (gamesWay === 'out' && leftAt > window.innerHeight / 2) ? undefined : gamesWay
+    const done = markChange({ slide, swap, swapPieces, zoom, rate: zoom ? undefined : rate, list })
+    opener?.classList.add('zoom-opener')
     // The page's picture is drawn where the next page sits (at the top, mostly): the one you left is moved
     // back to where you had it scrolled (index.css, ::view-transition-old(page)), so it doesn't jump first.
     const wasAt = leftAt
@@ -231,6 +234,7 @@ function notify(first?: () => void) {
       .finished.catch(() => {})
       .finally(() => {
         done()
+        opener?.classList.remove('zoom-opener')
         root.style.removeProperty('--page-was-at')
       })
   } else update()
@@ -260,9 +264,17 @@ export function onReselect(listener: (path: string) => void): () => void {
   return () => reselectListeners.delete(listener)
 }
 
-/** Goes to `path`; `replace` swaps the current history entry (Back skips it). */
-export function navigate(path: string, { replace = false } = {}): void {
+/** What a page is opened from, when it grows out of it: a notification, its window. */
+export interface Opener {
+  from?: Element | null
+  /** Takes it away, as the page comes. */
+  gone?: () => void
+}
+
+/** Goes to `path`; `replace` swaps the current history entry (Back skips it), and with `from` the page grows out of that. */
+export function navigate(path: string, { replace = false, from, gone }: { replace?: boolean } & Opener = {}): void {
   if (path === location.pathname + location.search + location.hash) {
+    gone?.()
     reselectListeners.forEach((l) => l(path))
     return
   }
@@ -270,7 +282,13 @@ export function navigate(path: string, { replace = false } = {}): void {
   if (replace) history.replaceState(history.state, '', path)
   else history.pushState({ inApp: true }, '', path)
   // The page you're leaving is captured where you left it; the next one starts at the top.
-  notify(() => window.scrollTo(0, 0))
+  notify(
+    () => {
+      window.scrollTo(0, 0)
+      gone?.()
+    },
+    from?.isConnected ? from : null,
+  )
 }
 
 /** Phones' Back button: the page you came from, or `fallback` when this page was opened directly. */

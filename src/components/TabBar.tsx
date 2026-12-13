@@ -3,6 +3,7 @@ import { useAccount } from '../lib/account'
 import { unseenCount, useFriends } from '../lib/friends'
 import { PHONE_ACTIONS, PHONE_TABS } from '../lib/nav'
 import type { Route } from '../lib/router'
+import type { NotifyKind } from '../lib/settings'
 import { Link } from './Link'
 import { NavItemIcon } from './Sidebar'
 import { AvatarFace } from './UserCard'
@@ -12,9 +13,9 @@ import { AvatarFace } from './UserCard'
  * icon over its name; the tab you're on is lit by a pill that glides to it. The page's main thing to do is a blue pill
  * over it at the right. Your photo, when you've uploaded one, is the You tab's icon.
  */
-export function TabBar({ route }: { route: Route }) {
+export function TabBar({ route, notifyOff }: { route: Route; /** What you've turned off in the bell. */ notifyOff: NotifyKind[] }) {
   const { account, avatarUrl } = useAccount()
-  const unseen = unseenCount(useFriends())
+  const unseen = unseenCount(useFriends(), notifyOff)
   // A tab lights up at the touch, not when its page has opened, so a page that takes a moment still answers at once.
   const [pressed, setPressed] = useState<string | null>(null)
   useEffect(() => {

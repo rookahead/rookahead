@@ -10,8 +10,12 @@
 //   date: 2026-10-22
 //   cover: moves 1.e4 | badge e4 best     (optional: the board on the post's card)
 //   announce: Explain is here             (optional: the bar over the header while it's the newest post)
+//   bell: 2026-11-30 Play coach | …       (What's new only: the dates the app's bell tells people about, and what it calls each)
 //   ---
 // A ```board block draws a position (see boardSvg below).
+// The app's bell (src/lib/news.ts) has those dates, and the announcements in announcements/<id>.md, which open in a
+// window: a title and a date in the front block, `link: Privacy settings | /settings/privacy` if it has one, then plain
+// paragraphs.
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -24,6 +28,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const SITE = 'https://rookahead.com'
 const POSTS = path.join(root, 'blog')
 const PAGES = path.join(root, 'pages')
+const ANNOUNCEMENTS = path.join(root, 'announcements')
 const PUBLIC = path.join(root, 'public')
 
 // The verdict colours (src/lib/classify.ts). The boards' own colours come from the app (themeCss below).
@@ -242,7 +247,7 @@ function readFront(dir, file, required) {
   )
   for (const key of required) if (!meta[key]) throw new Error(`${file}: no ${key}`)
   meta.title = smarten(meta.title)
-  meta.description = smarten(meta.description)
+  if (meta.description) meta.description = smarten(meta.description)
   return { meta, body: source.slice(m[0].length) }
 }
 
@@ -297,9 +302,10 @@ const THEME = `<script>try{var s=JSON.parse(localStorage.getItem('rookahead.sett
 // the app to open it.
 const FRAMED = `if(window!==top){r.setAttribute('data-framed','');var p=parent.document.documentElement;r.dataset.theme=p.dataset.theme;if(p.dataset.palette)r.dataset.palette=p.dataset.palette;document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a||(a.hash&&a.pathname===location.pathname))return;e.preventDefault();parent.postMessage({rookaheadOpen:a.href},location.origin)})}`
 
-// Before the first paint too: ⌘ for the search shortcut on a Mac, and the announcement gone if you closed it.
+// Before the first paint too: ⌘ for the search shortcut on a Mac, the announcement gone if you closed it, and
+// the page fading in if the app's bell grew into it (src/lib/growInto.ts).
 const headScript = (announce) =>
-  `<script>try{var r=document.documentElement;if(/Mac|iPhone|iPad/.test(navigator.userAgent))r.setAttribute('data-mac','');${FRAMED}if(localStorage.getItem('rookahead.blog.announce')===${JSON.stringify(announce?.slug ?? '')})r.setAttribute('data-announce-closed','')}catch(e){}</script>`
+  `<script>try{var r=document.documentElement;if(/Mac|iPhone|iPad/.test(navigator.userAgent))r.setAttribute('data-mac','');${FRAMED}if(localStorage.getItem('rookahead.blog.announce')===${JSON.stringify(announce?.slug ?? '')})r.setAttribute('data-announce-closed','');if(sessionStorage.getItem('rookahead.blog.arriving')){sessionStorage.removeItem('rookahead.blog.arriving');r.setAttribute('data-arriving','')}}catch(e){}</script>`
 
 // Copy link, closing the announcement, the sidebar's highlight, and the table of contents following the section you're reading.
 const SCRIPT = `<script>
@@ -346,6 +352,25 @@ function mark() {
 }
 if (heads.length) { addEventListener('scroll', mark, { passive: true }); mark() }
 </script>`
+
+/** What the app's bell tells people (src/lib/news.ts), newest first: What's new by its dates, and the announcements. */
+function news(whatsNew) {
+  const updates = (whatsNew.bell ?? '').split('|').filter((s) => s.trim()).map((entry) => {
+    const [, date, title] = /^(\d{4}-\d\d-\d\d) (.+)$/.exec(entry.trim()) ?? []
+    if (!date) throw new Error(`whats-new.md: bell entry "${entry.trim()}" isn't "YYYY-MM-DD Title"`)
+    const heading = new Date(`${date}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
+    // Nobody is told before there's something to read.
+    if (!whatsNew.body.includes(`## ${heading}\n`)) throw new Error(`whats-new.md: the bell lists ${heading}, which has no section`)
+    return { id: `new-${date}`, kind: 'new', title: smarten(title), date, href: `${whatsNew.href}#${slugify(heading)}` }
+  })
+  const files = fs.existsSync(ANNOUNCEMENTS) ? fs.readdirSync(ANNOUNCEMENTS).filter((f) => f.endsWith('.md')) : []
+  const announcements = files.map((file) => {
+    const { meta, body } = readFront(ANNOUNCEMENTS, file, ['title', 'date'])
+    const [label, to] = (meta.link ?? '').split('|').map((s) => s.trim())
+    return { id: file.replace(/\.md$/, ''), kind: 'announcement', title: meta.title, date: meta.date, text: body.trim().split(/\n\s*\n/).map((p) => smarten(p.replace(/\s+/g, ' '))), ...(to ? { link: { label, to } } : {}) }
+  })
+  return [...updates, ...announcements].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 8)
+}
 
 /** The bar over the header: the newest post, its `announce` line if it has one. Not on that post itself. */
 const announceBar = (post) =>
@@ -831,6 +856,7 @@ fs.writeFileSync(path.join(out, 'feed.xml'), feed(posts))
 for (const pg of pages) fs.writeFileSync(path.join(PUBLIC, `${pg.slug}.html`), pg.layout === 'donate' ? await donatePage(pg, posts) : sitePage(pg, posts))
 fs.writeFileSync(path.join(out, 'search.json'), search)
 // The app's Blog tab lists the posts from this.
+fs.writeFileSync(path.join(out, 'news.json'), JSON.stringify(news(posts.find((p) => p.slug === 'whats-new'))))
 fs.writeFileSync(path.join(out, 'posts.json'), JSON.stringify(posts.map((p) => ({ slug: p.slug, title: p.title, description: p.description, date: p.date, minutes: p.minutes, cover: coverData(p.cover) }))))
 fs.writeFileSync(path.join(out, 'search.js'), searchJs)
 fs.writeFileSync(path.join(out, 'theme.css'), theme)

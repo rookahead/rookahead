@@ -52,6 +52,10 @@ export function tintParts(tint: string): { hex: string; opacity: number } {
   return { hex: `#${[r, g, b].map((v) => Math.round(v).toString(16).padStart(2, '0')).join('')}`, opacity: a }
 }
 
+/** What the bell can tell you about (Settings → Notifications). */
+export const NOTIFY_KINDS = ['challenges', 'requests', 'games', 'news', 'announcements'] as const
+export type NotifyKind = (typeof NOTIFY_KINDS)[number]
+
 export interface Settings {
   /** Interface colour scheme; 'system' follows the OS. */
   appearance: Appearance
@@ -102,6 +106,8 @@ export interface Settings {
   /** A game with the coach: the eval bar beside the board (never in Hardcore). */
   coachEvalBar: boolean
   animation: Animation
+  /** What you've turned off in the bell. */
+  notifyOff: NotifyKind[]
   /** How far the settings have come with the theme changes (see load); missing on settings from before them. */
   themes?: number
   /** Home's widget row, in your order (widgets.ts); missing until you change it, which means the default row. */
@@ -138,6 +144,7 @@ export const DEFAULT_SETTINGS: Settings = {
   autoQueen: false,
   coachEvalBar: true,
   animation: 'normal',
+  notifyOff: [],
 }
 
 const KEY = STORE_KEYS.settings
@@ -166,6 +173,7 @@ function load(): Settings {
       // 'rookahead' was the only set of our own and everyone's default: it becomes Contour, the new default.
       if (!['contour', 'solid', 'classic'].includes(s.pieceSet)) s.pieceSet = 'contour'
       if (s.lastMoveStrength != null && !(s.lastMoveStrength >= 0.1 && s.lastMoveStrength <= 1)) s.lastMoveStrength = null
+      if (!Array.isArray(s.notifyOff)) s.notifyOff = []
       const was = s.themes ?? 0
       // 1, the tonal themes: Dim folded into Dark.
       if (was < 1 && (s.appearance as string) === 'dim') s.appearance = 'dark'

@@ -1,7 +1,6 @@
 import { useCallback, useState, type ReactNode } from 'react'
 import { useMediaQuery } from '../hooks/useMediaQuery'
 import { ACCOUNTS_ENABLED, openAccountPage, useAccount, type Account } from '../lib/account'
-import { unseenCount, useFriends } from '../lib/friends'
 import { useRoute } from '../lib/router'
 import { DEFAULT_SETTINGS, type Settings } from '../lib/settings'
 import { AccountMenu } from './AccountMenu'
@@ -13,7 +12,7 @@ interface Props {
   onSettings: () => void
   settings: Settings
   onChange: (patch: Partial<Settings>) => void
-  /** More buttons for the row along the card's foot (the sidebar's: Community, Blog, Collapse). */
+  /** More buttons for the row along the card's foot (the sidebar's: Friends, the bell, Community, Collapse). */
   tools?: ReactNode
 }
 
@@ -58,8 +57,6 @@ export function UserCard({ rail, settingsOpen, onSettings, settings: prefs, onCh
   const closeMenu = useCallback(() => setMenuAt(null), [])
   const guest = status !== 'signed-in'
   const onProfile = useRoute() === 'games'
-  // A friend request or a game from a friend you haven't seen yet.
-  const unseen = unseenCount(useFriends())
   const canSignUp = ACCOUNTS_ENABLED && status === 'guest'
   const dark = prefs.appearance === 'system' ? !systemLight : prefs.appearance !== 'light'
   const muted = prefs.soundVolume === 0
@@ -134,7 +131,6 @@ export function UserCard({ rail, settingsOpen, onSettings, settings: prefs, onCh
         >
           <span className="user-avatar" aria-hidden>
             <AvatarFace account={account} />
-            {unseen > 0 && <span className="unseen-dot" />}
           </span>
           <span className="user-card-text">
             <strong>{username}</strong>

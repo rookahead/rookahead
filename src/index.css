@@ -10908,8 +10908,8 @@ button.user-avatar.guest:hover {
   font-weight: 600;
 }
 
-/* The row over you: theme, sounds, settings, then the sidebar's Community, Blog and Collapse, plain icons that
-   take a tint when pointed at. On the rail only Collapse (to unfold it), on the avatar's line. */
+/* The row over you: theme, sounds, settings, then the sidebar's Friends, the bell, Community and Collapse, plain icons
+   that take a tint when pointed at. On the rail Friends and the bell over Collapse (to unfold it), on the avatar's line. */
 .user-card-tools {
   display: grid;
   grid-auto-flow: column;
@@ -10947,11 +10947,12 @@ button.user-avatar.guest:hover {
 }
 
 .sidebar.rail .user-card-tools {
-  grid-auto-columns: 38px;
+  grid-auto-flow: row;
+  grid-template-columns: 38px;
   padding-left: 5px;
 }
 
-.sidebar.rail .user-card-tools > :not(.sidebar-toggle) {
+.sidebar.rail .user-card-tools > :not(.sidebar-toggle, .friends-btn, .bell-btn) {
   display: none;
 }
 
@@ -12944,6 +12945,17 @@ button.user-avatar.guest:hover {
     min-height: var(--app-h);
     background: var(--bg);
   }
+}
+
+/* The same on any screen for what a page was opened with: a notification, or the window it was in (Opener). */
+:root[data-zoom-card='opener']:not([data-zoom-new]) .zoom-opener,
+:root.page-change[data-zoom-card='opener'][data-zoom-new] .shell-page {
+  view-transition-name: play-zoom;
+}
+
+:root.page-change[data-zoom-card='opener'][data-zoom-new] .shell-page {
+  min-height: var(--app-h);
+  background: var(--bg);
 }
 
 /* Over the front all the way (the tab bar over it), so the front's other cards never cover it as it shrinks. */
@@ -21093,7 +21105,7 @@ a.you-row:active {
   margin-right: -10.7px;
 }
 
-/* Something new from a friend. */
+/* A challenge to you, or something in the news. */
 .home-bar-dot {
   position: absolute;
   top: 8px;
@@ -21103,6 +21115,271 @@ a.you-row:active {
   border-radius: 50%;
   background: var(--brand);
   box-shadow: 0 0 0 2px var(--bg);
+}
+
+/* The bell's list (Notifications.tsx): a row for each thing, its icon, its name over what it is and when, a dot
+   while it's new, and an arrow when it opens the blog; a challenge has its answers. In a window over the sidebar's icons, and on phones a page's card. */
+.bell-btn {
+  position: relative;
+}
+
+.bell-dot {
+  position: absolute;
+  top: 5px;
+  left: calc(50% + 4px);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--brand);
+  box-shadow: 0 0 0 2px var(--bg);
+}
+
+.bell-window {
+  position: fixed;
+  z-index: 70;
+  width: 380px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  border-radius: 16px;
+  outline: none;
+  background: var(--surface);
+  box-shadow: var(--shadow-pop);
+  animation: menu-in 0.14s ease-out;
+}
+
+/* Giving way to the announcement growing out of it. */
+.bell-window.leaving {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s ease-out;
+}
+
+.bell-window header {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 10px 6px 16px;
+}
+
+.bell-window h2 {
+  margin: 0;
+  font: 600 18px/1.2 var(--font-display);
+}
+
+/* What's new opening from the bell: its window grows over the page, and the blog fades in there (growInto.ts). */
+.grow-sheet {
+  position: fixed;
+  z-index: 200;
+  inset: 0;
+  background: var(--bg);
+}
+
+.news-list {
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.news-list li + li {
+  border-top: 1px solid var(--border);
+}
+
+.news-row {
+  box-sizing: border-box;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 64px;
+  padding: 11px 16px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+}
+
+.news-row:focus-visible {
+  outline-offset: -2px;
+}
+
+@media (hover: hover) {
+  :is(a, button).news-row:hover {
+    background: var(--btn);
+  }
+}
+
+.news-settings svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* Icons and faces on one line, the names after them too. */
+.news-list :is(.news-row, .news-none) > svg {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 0 5px;
+  fill: currentColor;
+}
+
+.news-face {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  font-size: 13px;
+}
+
+.news-row > span:not(.skel, .news-answers, .news-face) {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.news-list strong {
+  overflow-wrap: anywhere;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.news-list small {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.news-list i {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--brand);
+}
+
+/* The arrow's as faint as the date: the dot is what's new. */
+.news-list .news-row > .news-out {
+  width: 20px;
+  height: 20px;
+  margin: 0 0 0 -3px;
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.news-answers {
+  flex: none;
+  display: flex;
+  gap: 14px;
+}
+
+.news-answers .link-btn {
+  padding: 8px 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.news-answers .accept {
+  color: var(--link);
+}
+
+.news-none {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 44px 16px 52px;
+  font-weight: 600;
+}
+
+.news-list .news-none > svg {
+  width: 40px;
+  height: 40px;
+  color: var(--muted);
+}
+
+/* Settings → Notifications: a switch for each thing the bell tells you about. */
+.notify-group + .notify-group {
+  margin-top: 18px;
+}
+
+.notify-group h3 {
+  margin: 0 0 8px;
+  color: var(--text-2);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.notify-row {
+  display: block;
+  cursor: pointer;
+}
+
+.announcement-dialog {
+  width: min(440px, calc(100vw - 32px));
+}
+
+.announcement-dialog .window-body {
+  padding-bottom: 20px;
+}
+
+.announcement-dialog p {
+  margin: 0 0 12px;
+  color: var(--text-2);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.announcement-dialog .btn {
+  width: 100%;
+  height: 44px;
+  margin: 8px 0 0;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.news-note {
+  padding: 18px 16px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.news-page {
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.news-page .home-card {
+  padding: 0;
+  overflow: hidden;
+}
+
+.news-page h1 {
+  margin: 0;
+  padding: 18px 16px 10px;
+  font: 600 20px/1.2 var(--font-display);
+}
+
+/* The bar has the name. */
+@media (max-width: 1140px) {
+  .news-page h1 {
+    display: none;
+  }
+
+  .news-page .home-card {
+    margin: 16px 16px calc(var(--tabbar-h) + 24px);
+  }
 }
 
 /* Search players: a box near the top of the screen, clear of the keyboard, the players under it. */

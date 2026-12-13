@@ -47,22 +47,19 @@ import { loadCoachSetup, saveCoachSetup, type CoachSetup } from '../lib/coachPla
 import { clearLiveGame, loadLiveGame, loadSetup, saveLiveGame, saveSetup, takePracticeAsk, type LiveGame, type PlaySetup, type PracticeAsk } from '../lib/playStore'
 import { canPlay, connectLichess, useLichess } from '../lib/lichessAuth'
 import {
-  acceptChallenge,
   challengeFriend,
-  declineChallenge,
   loadLiveOnline,
   FRIEND_CLOCKS,
   ONLINE_CLOCKS,
   saveLiveOnline,
   seek,
-  watchEvents,
-  type IncomingChallenge,
   type FriendClock,
   type OnlineClock,
   type Side,
   type StartedGame,
 } from '../lib/lichessPlay'
 import { useFriends } from '../lib/friends'
+import { answerChallenge, challengerName, takeStarted, useChallenges } from '../lib/challenges'
 import { useLichessOnline } from '../lib/lichessOnline'
 import type { Speed } from '../lib/speed'
 import { loadOnlineSetup, saveOnlineSetup, takeSeekAsk, type OnlineSetup } from '../lib/onlineSetup'
@@ -176,6 +173,23 @@ export function PlayPage({ active, settings, updateSettings, onOpenAnalysis }: P
     setFreshId(g.id)
     setOnline(g)
   }, [])
+  // A challenge you accepted (in the bell, or on Play): its game takes the board. A game against Cassie or the coach
+  // still going is put by, its clock stopped, and is back once the online one is done with.
+  const { started } = useChallenges()
+  const putBy = useRef(false)
+  useEffect(() => {
+    if (!started) return
+    takeStarted()
+    putBy.current = Boolean(game && !game.outcome)
+    setGame(null)
+    startOnline(started)
+  }, [started, game, startOnline])
+  useEffect(() => {
+    // (Only with Play showing: its clock runs from here.)
+    if (online || !active || !putBy.current) return
+    putBy.current = false
+    setGame((g) => g ?? restoreGame())
+  }, [online, active])
   // A finished online game whose analysis or review you went to see: it stays on Play's board meanwhile, so a
   // rematch you offered (or were offered) still stands. One that starts while you're there brings you back to play it.
   const [keptId, setKeptId] = useState<string | null>(null)
@@ -444,7 +458,6 @@ export function PlayPage({ active, settings, updateSettings, onOpenAnalysis }: P
           note={onlineNote}
           onFind={() => void (view === 'friend' ? challengeOne(onlineSetup) : findOpponent(onlineSetup))}
           onCancel={() => searching?.ctrl.abort()}
-          onStarted={startOnline}
           settings={settings}
           phone={phone}
           active={active}
@@ -485,7 +498,6 @@ function SetupView({
   note,
   onFind,
   onCancel,
-  onStarted,
   settings,
   phone,
   active,
@@ -507,8 +519,6 @@ function SetupView({
   /** Find an opponent, or challenge the friend, as the view says. */
   onFind: () => void
   onCancel: () => void
-  /** A game of yours started from a challenge you accepted here. */
-  onStarted: (g: StartedGame) => void
   settings: Settings
   phone: boolean
   active: boolean
@@ -533,42 +543,11 @@ function SetupView({
   }, [searching])
 
   const linked = Boolean(link && canPlay(link))
-  // Challenges to you, from friends (on Rookahead or lichess.org), while Play is showing: accept one and its game starts here.
-  const [incoming, setIncoming] = useState<IncomingChallenge[]>([])
-  const accepted = useRef<string | null>(null)
+  // Challenges to you, from friends or anyone else on Lichess: accept one and its game starts here.
+  const { incoming, answering } = useChallenges()
   // What's in the panel scrolls with Home's thin handle beside it, no scrollbar.
   const bodyRef = useRef<HTMLDivElement>(null)
-  const [answering, setAnswering] = useState(false)
-  useEffect(() => {
-    if (!active || !linked || searching != null) return
-    const ctrl = new AbortController()
-    // Not at once: Home's Play starts a search as this page shows, and Lichess keeps one event stream at a time, so
-    // opening another here would close the search's and its game would start unseen.
-    const wait = setTimeout(() => {
-      void watchEvents(
-        {
-          onGameStart: (g) => g.id === accepted.current && onStarted(g),
-          onChallenge: (c) => !c.rematchOf && setIncoming((list) => (list.some((x) => x.id === c.id) ? list : [...list, c])),
-          onChallengeGone: (id) => setIncoming((list) => list.filter((x) => x.id !== id)),
-        },
-        ctrl.signal,
-      ).catch(() => {})
-    }, 0)
-    return () => {
-      clearTimeout(wait)
-      ctrl.abort()
-      setIncoming([])
-    }
-  }, [active, linked, searching, onStarted])
   const challenger = incoming[0]
-  const answer = async (yes: boolean) => {
-    if (!challenger) return
-    setAnswering(true)
-    if (yes) accepted.current = challenger.id
-    const ok = yes ? await acceptChallenge(challenger.id) : await declineChallenge(challenger.id)
-    setAnswering(false)
-    if (ok || !yes) setIncoming((list) => list.filter((x) => x.id !== challenger.id))
-  }
 
   const isComputer = view === 'computer'
   const onlineSetupShown = !isComputer && view !== 'hub'
@@ -707,7 +686,7 @@ function SetupView({
     <div className="setup-challenge" role="status">
       <p>
         <span>
-          <strong>{challenger.from}</strong> challenges you
+          <strong>{challengerName(challenger, friends)}</strong> challenges you
         </span>
         {challenger.playable ? (
           <span className="muted">{[challenger.clock ?? 'No clock', challenger.rated ? 'Rated' : 'Casual'].join(' · ')}</span>
@@ -717,7 +696,7 @@ function SetupView({
       </p>
       <div className="setup-challenge-actions">
         {challenger.playable ? (
-          <button className="btn accent-btn small" disabled={answering} onClick={() => void answer(true)}>
+          <button className="btn accent-btn small" disabled={answering != null} onClick={() => void answerChallenge(challenger.id, true)}>
             Accept
           </button>
         ) : (
@@ -725,7 +704,7 @@ function SetupView({
             Open on Lichess
           </a>
         )}
-        <button className="btn ghost small" disabled={answering} onClick={() => void answer(false)}>
+        <button className="btn ghost small" disabled={answering != null} onClick={() => void answerChallenge(challenger.id, false)}>
           Decline
         </button>
       </div>

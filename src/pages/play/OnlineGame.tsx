@@ -34,6 +34,7 @@ import {
   firstMoveMs,
   followGame,
   gamePgn,
+  holdEvents,
   LIVE_STATUSES,
   NEW_ACCOUNT_DAYS,
   onlineHeaders,
@@ -532,6 +533,8 @@ export function OnlineGameView({ started, fresh, settings, phone, active, menu, 
   const offerFromYou = state?.drawOffer === you
   const canClaim = gone && now >= gone.claimAt
 
+  // While a game is on the board the event stream is its own, for a rematch.
+  useEffect(() => holdEvents(), [])
   // After the game: a rematch, asked for by you (a challenge kept open until answered) or by your opponent.
   const [rematch, setRematch] = useState<{ ctrl: AbortController } | null>(null)
   const [incoming, setIncoming] = useState<IncomingChallenge | null>(null)
