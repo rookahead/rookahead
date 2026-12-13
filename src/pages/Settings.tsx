@@ -34,7 +34,7 @@ const CHEVRON = icon('M9 6l6 6-6 6')
 
 /** Settings: the sections listed at the left, the open one at the right. On phones the list is its own screen. */
 export function SettingsPage({ settings, updateSettings }: Props) {
-  const phone = useMediaQuery('(max-width: 1000px)')
+  const phone = useMediaQuery('(max-width: 1140px)')
   const pathname = usePathname()
   const { status } = useAccount()
   // Guests have no account to manage (Profile is where they sign up); without accounts there's neither.

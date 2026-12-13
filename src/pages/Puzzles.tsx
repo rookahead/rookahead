@@ -60,7 +60,7 @@ export function PuzzlesPage({ leaving = false, settings, updateSettings, onOpenA
   const theme = tab === 'themes' ? puzzleTheme(pathname) : null
   const known = theme && THEME_KEYS.has(theme) ? theme : null
   // Plain /puzzles is where the modes start (on a phone too, in one column). A mode opens on its own, with Back to it.
-  const phone = useMediaQuery('(max-width: 1000px)')
+  const phone = useMediaQuery('(max-width: 1140px)')
   // The front's tabs; a theme we don't know shows the Themes tab.
   const hub = isPuzzleHub(pathname) || (tab === 'themes' && !known)
   useImmersive(phone && !hub)
@@ -357,7 +357,7 @@ function RatedView({ progress, update, settings, head, headerSlot, onOpenAnalysi
  * load). `gear`: the settings button's place (Rated).
  */
 function PuzzleLoading({ settings, head, error, onRetry, label, score, recent, gear }: { settings: Settings; head: ReactNode; error: boolean; onRetry: () => void; label: string; score: ReactNode; recent?: ReactNode; gear?: boolean }) {
-  const phone = useMediaQuery('(max-width: 1000px)')
+  const phone = useMediaQuery('(max-width: 1140px)')
   const focused = usePuzzleFocus(phone) && Boolean(gear)
   const say = error ? 'Couldn’t load puzzles. Check your connection.' : 'Loading a puzzle…'
   const go = (
@@ -575,7 +575,7 @@ const PIECES = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 
  * board and the rest under it, in the same order.
  */
 function Solver({ kind, puzzle, settings, coachHint, animations, head, score, counted, onResult, onSolved, onNext, autoNext, onAnalyse, points, solveWords: wordsFor, missNote, prefs, boardOverride, rated, hearts, finished, onLeave }: SolverProps) {
-  const phone = useMediaQuery('(max-width: 1000px)')
+  const phone = useMediaQuery('(max-width: 1140px)')
   // Focus is for pages with a settings button to keep it behind (Rated, the themes; not Daily).
   const focused = usePuzzleFocus(phone) && Boolean(rated?.menu)
   const color = playerColor(puzzle)

@@ -27,7 +27,7 @@ interface EditorProps {
 
 /** The board editor at its own address: any position, set up and opened on the analysis board. */
 export function EditorPage({ settings, onOpenAnalysis }: Props) {
-  const phone = useMediaQuery('(max-width: 1000px)')
+  const phone = useMediaQuery('(max-width: 1140px)')
   const [book, setBook] = useState<OpeningBook | null>(null)
   const [value, onChange] = useState<Setup>(() => readSetup(`${START} w KQkq -`)!)
   const [orientation, setOrientation] = useState<Color>('white')

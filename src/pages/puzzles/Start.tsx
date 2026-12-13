@@ -123,7 +123,7 @@ function ModeTiles({ progress, waiting, fixed, done }: { progress: PuzzleProgres
  */
 export function PuzzleHub({ tab: at, progress, settings }: { tab: 'front' | 'dashboard' | 'themes' | 'history'; progress: PuzzleProgress; settings: Settings }) {
   const side = useRef<HTMLElement>(null)
-  const phone = useMediaQuery('(max-width: 1000px)')
+  const phone = useMediaQuery('(max-width: 1140px)')
   const tab: HubTab = at === 'front' ? (phone ? 'play' : 'dashboard') : at
   // Above the tabs, where they'd sit unpinned: changing tab with them pinned brings the new one in from its top.
   const above = useRef<HTMLSpanElement>(null)

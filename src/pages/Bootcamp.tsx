@@ -218,7 +218,7 @@ export function BootcampPage(room: RoomProps) {
   const { active, settings } = room
   const path = usePathname()
   const code = active ? bootcampCode(path) : null
-  const narrow = useMediaQuery('(max-width: 1000px)')
+  const narrow = useMediaQuery('(max-width: 1140px)')
   // Undefined while this tab's own is looked up.
   const [session, setSession] = useState<Session | null | undefined>(undefined)
   const [attempt, setAttempt] = useState(0)
@@ -309,7 +309,7 @@ export function BootcampPage(room: RoomProps) {
     across('panel', 'back', gone, active)
   }
 
-  const note = !ACCOUNTS_ENABLED ? 'Bootcamp isn’t set up on this site.' : !narrow ? null : session ? 'Your bootcamp is still on. Make this window wider to see it.' : 'Bootcamp is on computers for now. Open this page on one to start or join.'
+  const note = !ACCOUNTS_ENABLED ? 'Bootcamp isn’t set up on this site.' : !narrow ? null : session ? 'Your bootcamp is still on. Make this window wider to see it.' : 'Bootcamp needs a computer and a wide window. Open this page in one to start or join.'
   return (
     <div className="analysis-page bootcamp-page">
       {note && (

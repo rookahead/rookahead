@@ -7,7 +7,7 @@ export type Way = 'forward' | 'back'
 let latest = 0
 
 /** On a narrow screen only the phone pages (.phone-board) slide. */
-const canSlide = () => !matchMedia('(max-width: 1000px)').matches || Boolean(document.querySelector('.phone-board:not([hidden], [hidden] *)'))
+const canSlide = () => !matchMedia('(max-width: 1140px)').matches || Boolean(document.querySelector('.phone-board:not([hidden], [hidden] *)'))
 
 /**
  * Makes a change beside the board (under it, on a phone), sliding it across: in from the right going forward, back
@@ -19,7 +19,7 @@ export function across(part: 'panel' | 'cards' | 'sheet' | 'fade', way: Way, upd
   if (!shown || !('startViewTransition' in document) || document.visibilityState === 'hidden' || matchMedia('(prefers-reduced-motion: reduce)').matches || !canSlide()) return update()
   const { dataset } = document.documentElement
   const n = ++latest
-  dataset.across = part === 'sheet' && !matchMedia('(max-width: 1000px)').matches ? 'panel' : part
+  dataset.across = part === 'sheet' && !matchMedia('(max-width: 1140px)').matches ? 'panel' : part
   dataset.way = way
   // One begun before this is over leaves the page marked for this one.
   void startViewTransition(() => flushSync(update))

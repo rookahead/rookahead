@@ -104,7 +104,7 @@ export function HomePage({ active, settings, updateSettings, onOpenAnalysis }: P
   const progress = useMemo(() => loadProgress(), [puzzlesVersion, active])
   const today = localDayNumber(new Date())
   const hour = new Date().getHours()
-  const phone = useMediaQuery('(max-width: 1000px)')
+  const phone = useMediaQuery('(max-width: 1140px)')
 
   const mistakes = useMistakes()
 

@@ -79,7 +79,7 @@ function PuzzleTile({ entry, line, settings, onOpen }: { entry: RunEntry; line: 
  * `from`: the one just looked at, brought back into view.
  */
 export function RunPuzzles({ history, shown, onShown, from, settings, onOpen }: { history: RunEntry[]; shown: Shown; onShown: (s: Shown) => void; from: number | null; settings: Settings; onOpen: (index: number) => void }) {
-  const phone = useMediaQuery('(max-width: 1000px)')
+  const phone = useMediaQuery('(max-width: 1140px)')
   const grid = useRef<HTMLDivElement>(null)
   const [first] = useState(from)
   useEffect(() => {

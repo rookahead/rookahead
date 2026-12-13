@@ -466,7 +466,7 @@ const PIECE_NAMES: Record<string, string> = { p: 'pawn', n: 'knight', b: 'bishop
  */
 function SprintPage(props: { settings: Settings; headerSlot?: HTMLElement | null; board: ReactNode; puzzles?: ReactNode; turn: string; tone?: string; line: string; happy?: boolean; moodKey: string; go: ReactNode; card?: ReactNode; modes?: ReactNode; pills?: ReactNode; arrows?: ReactNode; menu?: ReactNode }) {
   const { headerSlot, board, puzzles, turn, tone = '', line, happy = false, moodKey, go, card, modes, pills, arrows, menu } = props
-  const phone = useMediaQuery('(max-width: 1000px)')
+  const phone = useMediaQuery('(max-width: 1140px)')
   const focused = usePuzzleFocus(phone) && Boolean(menu)
   const [open, setOpen] = useState(false)
   const close = useCallback(() => setOpen(false), [])

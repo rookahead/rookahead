@@ -153,7 +153,7 @@ export function MistakesView({ progress, update, settings, updateSettings, onOpe
  */
 function MistakePage(props: { board: ReactNode; turn: string; tone?: string; line: string; happy?: boolean; moodKey: string; go: ReactNode; card?: ReactNode; note?: ReactNode; pills?: ReactNode; arrows?: ReactNode }) {
   const { board, turn, tone = '', line, happy = false, moodKey, go, card, note, pills, arrows } = props
-  const phone = useMediaQuery('(max-width: 1000px)')
+  const phone = useMediaQuery('(max-width: 1140px)')
   return (
     <PuzzleLayout
       className="puzzle-rated puzzle-mistakes"

@@ -89,7 +89,7 @@ export default function App() {
   useEffect(() => {
     document.title = titleFor(pathname)
   }, [pathname])
-  const phone = useMediaQuery('(max-width: 1000px)')
+  const phone = useMediaQuery('(max-width: 1140px)')
   const { status: accountStatus, needsUsername, account } = useAccount()
   const accountId = account?.id
   const [rail, setRail] = useState(readRail)

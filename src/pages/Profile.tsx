@@ -88,7 +88,7 @@ export function ProfilePage({ active, settings, updateSettings, onOpenAnalysis, 
   const users = { chesscom: settings.chesscomUser, lichess: settings.lichessUser }
   const { games, reviews, loading, errors } = useMyGames(users, active)
   const busy = useSettled(loading && !games.length)
-  const phone = useMediaQuery('(max-width: 1000px)')
+  const phone = useMediaQuery('(max-width: 1140px)')
   const tab = tabFor(usePathname())
   // The tab before: the new one slides in from the side it's on.
   const [was, setWas] = useState({ tab, dir: '' })

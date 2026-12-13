@@ -1702,7 +1702,7 @@ svg {
 
 /* Desktop: no bar above the review page (its title and actions are in the panel), so the board
    gets that height too. */
-@media (min-width: 1001px) {
+@media (min-width: 1141px) {
   .analysis-page .layout {
     --nav-h: 0px;
   }
@@ -1711,7 +1711,7 @@ svg {
 /* Desktop: the board rounds down to whole screen pixels (--board-step), so the column can come out a
    little shorter than the window. Half the room left over goes above it, so it sits in the middle rather
    than high; a page taller than the window starts at the top as before. */
-@media (min-width: 1001px) {
+@media (min-width: 1141px) {
   .layout,
   .play-layout {
     padding-top: calc(var(--pad-y) + max(0px, (100vh - var(--nav-h) - 2 * var(--pad-y) - var(--column-h)) / 2));
@@ -3960,7 +3960,7 @@ svg {
   filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.24));
 }
 
-@media (max-width: 1000px) {
+@media (max-width: 1140px) {
   .player-face {
     width: 38px;
     height: 38px;
@@ -4079,7 +4079,7 @@ svg {
   }
 }
 
-@media (max-width: 1000px) {
+@media (max-width: 1140px) {
   .coach-phone {
     gap: 10px;
   }
@@ -4376,7 +4376,7 @@ svg {
 }
 
 /* A phone's: no bar over it; Cassie, the card, and Start game across the foot of it. */
-@media (max-width: 1000px) {
+@media (max-width: 1140px) {
   .play-layout.play-new:has(.cassie-setup) {
     box-sizing: border-box;
     padding: 20px 16px calc(var(--tabbar-h) + 20px);
@@ -7597,7 +7597,7 @@ button.bc-seat.invite:hover .bc-face {
 }
 
 /* ═══════════════ Narrow screens: one column ═══════════════ */
-@media (max-width: 1000px) {
+@media (max-width: 1140px) {
   :root {
     --pad-x: 16px;
     /* The tab bar's pill and the page's main button over it, and the room they take over the foot of the page. */
@@ -7737,7 +7737,7 @@ button.bc-seat.invite:hover .bc-face {
 }
 
 /* ═══════════════ Phones: board and review on one screen ═══════════════ */
-@media (max-width: 1000px) {
+@media (max-width: 1140px) {
   :root {
     --player-h: 34px;
     /* The pinned move bar; it sits on the tab bar, which handles the home indicator. */
@@ -8861,6 +8861,14 @@ button.bc-seat.invite:hover .bc-face {
   aspect-ratio: 1;
 }
 
+/* In a narrow window, wider than a phone, as tall as Home's: square they'd fill the screen. */
+@media (min-width: 641px) and (max-width: 1140px) {
+  .start-grid.home-grid .home-tile {
+    height: 176px;
+    aspect-ratio: auto;
+  }
+}
+
 /* Under the four: the way to the themes page, a slim card the column's width. */
 .themes-entry {
   flex-shrink: 0;
@@ -9009,7 +9017,7 @@ button.bc-seat.invite:hover .bc-face {
   font-weight: 650;
 }
 
-@media (max-width: 1000px) {
+@media (max-width: 1140px) {
   .themes-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
@@ -9183,7 +9191,7 @@ button.bc-seat.invite:hover .bc-face {
   color: var(--muted);
 }
 
-@media (max-width: 1000px) {
+@media (max-width: 1140px) {
   .home {
     padding: 16px 16px calc(var(--tabbar-h) + 24px);
     gap: 14px;
@@ -11956,7 +11964,7 @@ button.user-avatar.guest:hover {
 
 /* Desktop: the column exactly as tall as the board, level with it: Coach and Cassie, Play online at Home's size, then
    Play a friend under the fold. The column scrolls with Home's thin handle (ScrollHandle.tsx), no scrollbar. */
-@media (min-width: 1001px) {
+@media (min-width: 1141px) {
   .setup-body {
     scrollbar-width: none;
   }
@@ -12054,7 +12062,7 @@ button.user-avatar.guest:hover {
 }
 
 /* A phone's front: the cards a little in from the screen's edges, no corner row (the gear is in the bar). */
-@media (max-width: 1000px) {
+@media (max-width: 1140px) {
   .play-hub .setup-body {
     padding: 4px 0 0;
   }
@@ -12919,7 +12927,7 @@ button.user-avatar.guest:hover {
 /* Play's front to Coach, Cassie or Play a friend on a phone, and back: the card you tap grows into its page, like an
    app opening from its icon, over the front, which stays still; Back shrinks the page into its card again
    (router.ts, :root[data-zoom]). The card is named in one picture and the whole page in the other (data-zoom-new). */
-@media (max-width: 1000px) {
+@media (max-width: 1140px) {
   :root[data-zoom='in']:not([data-zoom-new])[data-zoom-card='coach'] .play-hub .coach-tile,
   :root[data-zoom='in']:not([data-zoom-new])[data-zoom-card='computer'] .play-hub .computer-tile,
   :root[data-zoom='in']:not([data-zoom-new])[data-zoom-card='friend'] .play-hub .friend-card,
@@ -13095,7 +13103,7 @@ button.user-avatar.guest:hover {
 }
 
 /* On phones: what's under the board, with the dock staying over it, or the whole page (Add game and its own). */
-@media (max-width: 1000px) {
+@media (max-width: 1140px) {
   :root[data-across='cards'] .phone-board .pa-under {
     view-transition-name: across;
   }
@@ -13293,7 +13301,7 @@ button.user-avatar.guest:hover {
 
 /* Desktop: Play keeps the review's shape, a place for the eval bar beside the board (empty here) and the same panel
    width, so the board doesn't shift when a game goes on to its review. Focus has its own layout. */
-@media (min-width: 1001px) {
+@media (min-width: 1141px) {
   :root:not([data-focus]) .play-layout {
     --board-size: round(
       down,
@@ -13392,7 +13400,7 @@ button.user-avatar.guest:hover {
 
 /* Desktop: a game's page has no bar above it (Share and Board settings are in the panel), so the
    board gets that height too. */
-@media (min-width: 1001px) {
+@media (min-width: 1141px) {
   .play-layout.play-game,
   .play-layout.play-new {
     --nav-h: 0px;
@@ -13591,7 +13599,7 @@ button.user-avatar.guest:hover {
   font-variant-numeric: tabular-nums;
 }
 
-@media (max-width: 1000px) {
+@media (max-width: 1140px) {
   .play-layout {
     --board-size: min(calc(100vw - 32px), 640px);
     grid-template-columns: minmax(0, var(--board-size));
@@ -13784,7 +13792,7 @@ button.user-avatar.guest:hover {
   height: calc(1em * 1.45);
 }
 
-@media (max-width: 1000px) {
+@media (max-width: 1140px) {
   .puzzle-layout .panel-body {
     min-height: 0;
   }
@@ -14147,7 +14155,7 @@ button.user-avatar.guest:hover {
   transform: translate(0, calc(-100% - 4px));
 }
 
-@media (max-width: 1000px) {
+@media (max-width: 1140px) {
   .board-gain-label {
     padding: 5px 8px;
     font-size: 14px;
@@ -14183,7 +14191,7 @@ button.user-avatar.guest:hover {
   --surface: var(--bg);
 }
 
-@media (max-width: 1000px) {
+@media (max-width: 1140px) {
   .puzzle-above .puzzle-coach {
     min-height: 62px;
     padding: 0 16px;
@@ -14332,7 +14340,7 @@ button.user-avatar.guest:hover {
   font-size: 12px;
 }
 
-@media (min-width: 1001px) {
+@media (min-width: 1141px) {
   /* No bar above the page (its name is in the panel) and no player bars. The panel is as tall as Play's and
      Analysis's (the board and a player bar's room above and below it), reaching past the board at both ends, which
      sits in the middle of it: more room in the panel, and the same panel on every page. */
@@ -14358,7 +14366,7 @@ button.user-avatar.guest:hover {
   }
 }
 
-@media (max-width: 1000px) {
+@media (max-width: 1140px) {
   .puzzle-below {
     min-height: 0;
   }
@@ -14435,7 +14443,7 @@ button.user-avatar.guest:hover {
   font-size: 15px;
 }
 
-@media (min-width: 1001px) {
+@media (min-width: 1141px) {
   .puzzle-layout.puzzle-rated .play-board {
     justify-content: flex-start;
   }
@@ -14463,7 +14471,7 @@ button.user-avatar.guest:hover {
   }
 }
 
-@media (max-width: 1000px) {
+@media (max-width: 1140px) {
   .puzzle-rated .puzzle-above .rp-coach {
     padding: 10px 16px;
   }
@@ -15313,7 +15321,7 @@ button.user-avatar.guest:hover {
 /* Focus on the puzzle pages (desktop): no sidebar (as Play's focus), no coach over the board and no pills under it, so
    the board takes the window's height. Whose move it is sits level with the board's top, by the settings button, and
    the pills go under the card. */
-@media (min-width: 1001px) {
+@media (min-width: 1141px) {
   :root[data-focus] .play-layout.puzzle-layout {
     --pad-y: 16px;
     --board-size: round(
@@ -15394,7 +15402,7 @@ button.user-avatar.guest:hover {
 
 /* Two rows of the run show under the board, and a longer one scrolls in them (the padding keeps the open pill's ring
    from being cut). */
-@media (min-width: 1001px) {
+@media (min-width: 1141px) {
   .rp-recent.sp-pills {
     position: relative;
     max-height: 56px;
@@ -15524,7 +15532,7 @@ button.user-avatar.guest:hover {
 }
 
 /* Phones: after the run's card, two across, scrolling with the page; no big board over them. */
-@media (max-width: 1000px) {
+@media (max-width: 1140px) {
   .sprint-results .rp-under-board {
     margin-top: -12px;
     padding-top: 0;
@@ -15755,7 +15763,7 @@ button.user-avatar.guest:hover {
 }
 
 /* Phones: rating and the last ten under the board, flat on the page; the pill and the arrows pinned at the foot. */
-@media (max-width: 1000px) {
+@media (max-width: 1140px) {
   .puzzles-page .puzzle-rated.play-layout {
     padding-bottom: calc(84px + var(--safe-bottom));
   }
@@ -15867,7 +15875,7 @@ button.user-avatar.guest:hover {
 
 /* The puzzle pages on a phone, as the other game pages: their top (CoachTop) with the settings as a round button, and
    the foot's buttons as big as Cassie's, the arrows in her pill. */
-@media (max-width: 1000px) {
+@media (max-width: 1140px) {
   .puzzles-page .cassie-top .page-header-slot {
     position: relative;
     display: flex;
@@ -16174,7 +16182,7 @@ a.rp-morph {
   min-width: 44px;
 }
 
-@media (max-width: 1000px) {
+@media (max-width: 1140px) {
   .rp-bar-foot .rp-go.mk-go-wide {
     --go-w: min(172px, 100% - 92px);
   }
@@ -16285,7 +16293,7 @@ a.rp-morph {
   height: 260px;
 }
 
-@media (max-width: 1000px) {
+@media (max-width: 1140px) {
   .boot {
     padding: 0 16px;
   }
@@ -16419,7 +16427,7 @@ a.rp-morph {
   height: var(--ring, 60px);
 }
 
-@media (max-width: 1000px) {
+@media (max-width: 1140px) {
   .boot-desk {
     display: none;
   }
@@ -16776,7 +16784,7 @@ button.home-game:hover {
 }
 
 /* Phones: rows a little shorter, their words a little bigger. */
-@media (max-width: 1000px) {
+@media (max-width: 1140px) {
   .home-game {
     height: 70px;
   }
@@ -18181,7 +18189,7 @@ button.profile-rating:hover {
   color: var(--muted);
 }
 
-@media (max-width: 1000px) {
+@media (max-width: 1140px) {
   .profile {
     padding: 16px 16px calc(var(--tabbar-h) + 24px);
     gap: 14px;
@@ -19454,7 +19462,7 @@ strong.settings-value {
   padding: 14px;
 }
 
-@media (max-width: 1000px) {
+@media (max-width: 1140px) {
   .settings-page {
     padding: 16px 16px calc(var(--tabbar-h) + 24px);
   }
@@ -19744,7 +19752,7 @@ strong.settings-value {
   display: none;
 }
 
-@media (max-width: 1000px) {
+@media (max-width: 1140px) {
   /* A board page in use: no tab bar, the room goes to the board. */
   :root[data-immersive] {
     --tabbar-h: 0px;
@@ -20319,7 +20327,7 @@ a.you-row:active {
   white-space: nowrap;
 }
 
-@media (max-width: 1000px) {
+@media (max-width: 1140px) {
   .games-page:not(.legendary-page) .games-toolbar .filter-chips:first-child {
     flex-wrap: nowrap;
     gap: 4px;
@@ -20362,7 +20370,7 @@ a.you-row:active {
 }
 
 /* My games on Home and the You tab: its icons and names line up with the heading. */
-@media (max-width: 1000px) {
+@media (max-width: 1140px) {
   :is(.phone-home, .profile-main) > .games-card:has(> .home-games),
   .phone-home > .games-card:has(> .skel-group) {
     padding: 16px 8px 4px;
@@ -20497,7 +20505,7 @@ a.you-row:active {
   color: var(--muted);
 }
 
-@media (max-width: 1000px) {
+@media (max-width: 1140px) {
   .analysis-page .layout,
   .analysis-page .layout.sized {
     --board-size: min(100vw, 640px);
@@ -20538,7 +20546,7 @@ a.you-row:active {
 
 }
 
-@media (min-width: 641px) and (max-width: 1000px) {
+@media (min-width: 641px) and (max-width: 1140px) {
   .analysis-page .board-cg {
     border-radius: 8px;
   }
@@ -20546,7 +20554,7 @@ a.you-row:active {
 
 /* ── Playing Cassie on a phone: round Back and Board settings at the top; Cassie talking over the board, which sits
    in the middle of the screen; the game's buttons and the two arrows at the foot, as big as Analysis's ── */
-@media (max-width: 1000px) {
+@media (max-width: 1140px) {
   .cassie-top {
     --round: clamp(36px, 10vw, 48px);
     box-sizing: border-box;
@@ -21211,7 +21219,7 @@ a.you-row:active {
 
 /* ── Play online on a phone: Cassie's frame. Your opponent's bar mirrors yours over the board; something to know or
    answer (a draw offer, a rematch) takes the place of the moves and the buttons ── */
-@media (max-width: 1000px) {
+@media (max-width: 1140px) {
 
   /* Your opponent's bar mirrors yours: as far over the board as yours is under it. */
   .play-game:has(.cassie-phone) .online-them .player-bar,
@@ -21338,7 +21346,7 @@ a.you-row:active {
 }
 
 /* ── Playing the computer on a phone: the board edge to edge, big clocks, the controls under it ── */
-@media (max-width: 1000px) {
+@media (max-width: 1140px) {
   .play-layout.play-game {
     --board-size: min(100vw, 640px);
     padding: 6px 0 24px;
@@ -21391,7 +21399,7 @@ a.you-row:active {
   }
 }
 
-@media (min-width: 641px) and (max-width: 1000px) {
+@media (min-width: 641px) and (max-width: 1140px) {
   .play-game .board-cg {
     border-radius: 8px;
   }
@@ -21399,7 +21407,7 @@ a.you-row:active {
 
 /* A phone tall enough for it: the game fills the screen, and the move controls and the game's actions sit
    at the bottom edge, under your thumb, rather than leaving a gap there. A short screen scrolls as before. */
-@media (max-width: 1000px) and (min-height: 560px) {
+@media (max-width: 1140px) and (min-height: 560px) {
   .play-page:has(> .play-game) {
     display: flex;
     flex-direction: column;
@@ -21552,7 +21560,7 @@ a.blog-card:not(.latest) .blog-card-desc {
 }
 
 /* Solving on a phone: the board edge to edge, like a game. */
-@media (max-width: 1000px) {
+@media (max-width: 1140px) {
   .puzzles-page .play-layout {
     --board-size: min(100vw, 640px);
     padding: 6px 0 24px;
@@ -21571,9 +21579,61 @@ a.blog-card:not(.latest) .blog-card-desc {
   }
 }
 
-@media (min-width: 641px) and (max-width: 1000px) {
+@media (min-width: 641px) and (max-width: 1140px) {
   .puzzles-page .board-cg {
     border-radius: 8px;
+  }
+}
+
+/* A narrow window on a computer has the phone's pages, but is often wider than tall: the board takes the height that
+   the rows over and under it leave, so all of it is on screen. */
+@media (min-width: 641px) and (max-width: 1140px) {
+  .puzzles-page .play-layout {
+    --board-size: clamp(280px, calc(var(--app-h) - 248px), 640px);
+  }
+
+  /* Sprint's modes are under it: room for a row and a half. */
+  .puzzles-page .play-layout:has(.sp-modes) {
+    --board-size: clamp(280px, calc(var(--app-h) - 354px), 640px);
+  }
+
+  .sp-modes {
+    min-height: 92px;
+  }
+
+  .play-layout.play-game {
+    --board-size: clamp(280px, calc(var(--app-h) - 358px), 640px);
+  }
+
+  /* Cassie talks over it. */
+  .play-layout.play-game:not(.play-coach, .online-game, .online-setup-phone) {
+    --board-size: clamp(280px, calc(var(--app-h) - 460px), 640px);
+  }
+
+  /* Before a game, the time and Start are under it. */
+  .play-layout.play-game.online-setup-phone {
+    --board-size: clamp(240px, calc(var(--app-h) - 462px), 640px);
+  }
+
+  /* Over a small board, the players and the cards keep a phone's width. */
+  .play-layout.play-game:not(.play-coach) > .play-board {
+    width: max(var(--board-size), 360px);
+  }
+
+  .play-layout.play-game:not(.play-coach) > .play-panel {
+    width: max(var(--board-size) - 24px, 336px);
+  }
+
+  .play-layout.play-game:not(.play-coach) .cassie-board {
+    width: var(--board-size);
+    align-self: center;
+  }
+}
+
+/* Short as well: the moves' strip gives its room to the buttons. */
+@media (min-width: 641px) and (max-width: 1140px) and (max-height: 739px) {
+  .cassie-strip {
+    display: none;
   }
 }
 
@@ -21733,7 +21793,7 @@ a.blog-card:not(.latest) .blog-card-desc {
 }
 
 /* Phones: the bar at the top already says "Legendary moves", beside the back arrow. */
-@media (max-width: 1000px) {
+@media (max-width: 1140px) {
   .legendary-page .home-welcome h1 {
     display: none;
   }
@@ -21781,9 +21841,9 @@ a.blog-card:not(.latest) .blog-card-desc {
   gap: 16px;
 }
 
-@media (max-width: 1000px) {
+@media (max-width: 1140px) {
   .editor-layout {
-    --board-size: calc(100vw - 32px);
+    --board-size: min(calc(100vw - 32px), 640px, max(280px, calc(100dvh - 172px)));
     flex-direction: column;
     align-items: center;
     /* Clear of the tab bar. */
@@ -21792,6 +21852,7 @@ a.blog-card:not(.latest) .blog-card-desc {
 
   .editor-panel {
     width: 100%;
+    max-width: 640px;
   }
 }
 
@@ -22081,7 +22142,7 @@ a.blog-card:not(.latest) .blog-card-desc {
 }
 
 /* Touch screens: the row runs free under the finger and coasts to a stop where it likes, no snapping to a card. */
-@media (max-width: 1000px) {
+@media (max-width: 1140px) {
   .lstrip-row {
     scroll-snap-type: none;
   }
@@ -22414,7 +22475,7 @@ a.blog-card:not(.latest) .blog-card-desc {
   }
 }
 
-@media (max-width: 1000px) {
+@media (max-width: 1140px) {
   .phone-board {
     /* What's out of sight (a board on the report) stays inside it. */
     position: relative;
@@ -23121,7 +23182,7 @@ a.blog-card:not(.latest) .blog-card-desc {
 
 /* One screen: the board stays put and only a list or Cassie's words scroll. On a shorter one, a phone on its side,
    the page scrolls. */
-@media (max-width: 1000px) and (min-height: 480px) {
+@media (max-width: 1140px) and (min-height: 480px) {
   .analysis-page.phone-board {
     height: var(--app-h);
     overflow: hidden;
@@ -23150,13 +23211,13 @@ a.blog-card:not(.latest) .blog-card-desc {
 }
 
 /* A short phone: the room is the moves'. */
-@media (max-width: 1000px) and (min-height: 480px) and (max-height: 680px) {
+@media (max-width: 1140px) and (min-height: 480px) and (max-height: 680px) {
   .phone-board .pa-under .an-opening {
     display: none;
   }
 }
 
-@media (max-width: 1000px) and (max-height: 479px) {
+@media (max-width: 1140px) and (max-height: 479px) {
   .phone-board :is(.pa-under, .an-cards) {
     min-height: 340px;
   }
@@ -23472,7 +23533,7 @@ a.blog-card:not(.latest) .blog-card-desc {
   font-size: 15px;
 }
 
-@media (max-width: 1000px) {
+@media (max-width: 1140px) {
   /* The start: Cassie, the modes, then the chat card. */
   .play-coach.cc-starting .cc-start {
     padding: 24px 0 14px;
@@ -23841,7 +23902,7 @@ a.blog-card:not(.latest) .blog-card-desc {
 }
 
 /* One column on a phone: the web just goes. */
-@media (max-width: 1000px) {
+@media (max-width: 1140px) {
   .dash-top,
   .dash-top.wide {
     grid-template-columns: minmax(0, 1fr);
@@ -23971,7 +24032,7 @@ a.blog-card:not(.latest) .blog-card-desc {
 
 /* A phone has it in the column over the tabs: its words at the left, the board small at the right, so the tabs stay
    near. */
-@media (max-width: 1000px) {
+@media (max-width: 1140px) {
   .practise-next {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 128px;
@@ -24082,7 +24143,7 @@ a.blog-card:not(.latest) .blog-card-desc {
   line-height: 1.45;
 }
 
-@media (max-width: 1000px) {
+@media (max-width: 1140px) {
   .puzzle-dash {
     gap: 14px;
   }

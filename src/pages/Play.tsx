@@ -161,7 +161,7 @@ export function PlayPage({ active, settings, updateSettings, onOpenAnalysis }: P
   const markOver = useCallback(() => setOverId(online?.id ?? null), [online?.id])
   const [searching, setSearching] = useState<{ since: number; ctrl: AbortController; friend?: string } | null>(null)
   const [onlineNote, setOnlineNote] = useState<string | null>(null)
-  const phone = useMediaQuery('(max-width: 1000px)')
+  const phone = useMediaQuery('(max-width: 1140px)')
   // A game's gear, with the game's tools: on desktop they come out beside it as you point at it, on a phone it opens a
   // menu of them.
   const menu = (tools: Tool[]) =>

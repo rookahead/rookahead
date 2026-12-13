@@ -155,7 +155,7 @@ interface Props {
 export function AnalysisPage({ settings, updateSettings, engine, status, active, blank = false }: Props) {
   const ready = status?.state === 'ready'
   // Phones show the board full screen, with the review's parts one at a time under it.
-  const phone = useMediaQuery('(max-width: 1000px)')
+  const phone = useMediaQuery('(max-width: 1140px)')
   // Pointing at a move in a line shows the position after it (only where there's a pointer to point).
   const canHover = useMediaQuery('(hover: hover)')
   const [preview, setPreview] = useState<Preview | null>(null)

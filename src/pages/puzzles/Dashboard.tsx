@@ -225,7 +225,7 @@ function DashTiles({ progress }: { progress: PuzzleProgress }) {
  */
 export function PuzzleDashboard({ progress }: { progress: PuzzleProgress }) {
   const [wide, setWide] = useState(false)
-  const phone = useMediaQuery('(max-width: 1000px)')
+  const phone = useMediaQuery('(max-width: 1140px)')
   const played = yourThemes(progress)
   // Weakest first: the weaker half to practise, the rest, best first, your strengths.
   const order = played

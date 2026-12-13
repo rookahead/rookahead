@@ -86,7 +86,7 @@ const listeners = new Set<() => void>()
 const pageOf = (pathname: string): string => {
   const route = routeFor(pathname)
   if (route === 'board') return 'analysis'
-  if (route === 'games' && /games\/?$/.test(pathname) && typeof matchMedia === 'function' && matchMedia('(max-width: 1000px)').matches) return 'all-games'
+  if (route === 'games' && /games\/?$/.test(pathname) && typeof matchMedia === 'function' && matchMedia('(max-width: 1140px)').matches) return 'all-games'
   // Play's front and each way's setup come in like pages of their own; so do Puzzles' front, each mode, and a theme's
   // puzzles.
   if (route === 'play') return `play-${playView(pathname)}`
@@ -187,7 +187,7 @@ function notify(first?: () => void) {
     typeof document !== 'undefined' &&
     'startViewTransition' in document &&
     !matchMedia('(prefers-reduced-motion: reduce)').matches
-  const phone = typeof matchMedia === 'function' && matchMedia('(max-width: 1000px)').matches
+  const phone = typeof matchMedia === 'function' && matchMedia('(max-width: 1140px)').matches
   if (animate && phone && slidesByHand(shownPath, location.pathname)) flushSync(update)
   else if (animate) {
     // On a phone, going to Analyze slides the two pages along together (index.css, :root[data-slide]), and so
@@ -228,7 +228,7 @@ if (typeof window !== 'undefined') window.addEventListener('popstate', () => not
  * other's and its pieces give way to the next ones, as between Play's pages. Only on a wide screen; otherwise it's just made.
  */
 export function swapPlay(update: () => void): void {
-  if (!('startViewTransition' in document) || matchMedia('(max-width: 1000px), (prefers-reduced-motion: reduce)').matches) return update()
+  if (!('startViewTransition' in document) || matchMedia('(max-width: 1140px), (prefers-reduced-motion: reduce)').matches) return update()
   const done = markChange({ swap: 'game', swapPieces: true })
   void startViewTransition(() => {
     flushSync(update)

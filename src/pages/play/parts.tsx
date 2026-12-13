@@ -228,7 +228,7 @@ export function OnlineTime({ groups, value, onPick, rated, onRated }: { groups: 
   const [open, setOpen] = useState(false)
   const group = groups.find((g) => g.clocks.some((c) => c.value === value)) ?? groups[0]
   // A phone has no room under it: the times open in a sheet from the foot.
-  const phone = useMediaQuery('(max-width: 1000px)')
+  const phone = useMediaQuery('(max-width: 1140px)')
   return (
     <div>
       <div className="play-times-top">
