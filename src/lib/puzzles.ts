@@ -96,6 +96,12 @@ export const dayDate = (day: number) => new Date(DAY_ZERO + (day + 0.5) * 86_400
 /** Whole days since 2026-01-01 on your own calendar, turning over at your midnight: the puzzle streak's days. */
 export const localDayNumber = (date: Date) => Math.floor((Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) - DAY_ZERO) / 86_400_000)
 
+/** Midday on a local day, from its number. */
+export function localNoon(day: number): number {
+  const d = new Date(DAY_ZERO + day * 86_400_000)
+  return new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), 12).getTime()
+}
+
 const PIECE_VALUES = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 }
 const PIECE_NAMES = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' }
 

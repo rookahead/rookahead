@@ -66,6 +66,11 @@ describe('mergePuzzles', () => {
     expect(mergePuzzles(progress({}), progress({ history: [b] })).history).toEqual([b])
   })
 
+  it('keeps every day either device has, one both have from the busier', () => {
+    const m = mergePuzzles(progress({ byDay: { 1: [1500, 2, 1], 2: [1520, 5, 4] } }), progress({ byDay: { 2: [1490, 1, 0], 3: [1530, 1, 1] } }))
+    expect(m.byDay).toEqual({ 1: [1500, 2, 1], 2: [1520, 5, 4], 3: [1530, 1, 1] })
+  })
+
   it('takes the rating from the side with more puzzles played', () => {
     const local = progress({ rating: 1400, played: 10, solved: 5, streak: 1, prefs: { autoNext: true, difficulty: 'easier', rated: true, coachHint: true, animations: true } })
     const remote = progress({ rating: 1700, played: 30, solved: 20, streak: 4 })

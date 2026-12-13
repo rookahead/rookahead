@@ -54,7 +54,12 @@ export interface PuzzleProgress {
   themes?: Record<string, ThemeTally>
   /** The puzzles you finished, oldest first, up to HISTORY_LIMIT: Puzzle history and the Dashboard. */
   history?: HistoryEntry[]
+  /** A line per local day (its number) you finished rated puzzles on, kept for good: the history lets its oldest go. */
+  byDay?: Record<number, PuzzleDay>
 }
+
+/** A day's rated puzzles: your rating after the last, how many you tried, and how many you solved. */
+export type PuzzleDay = [rating: number, tried: number, solved: number]
 
 /**
  * A finished puzzle: the puzzle itself (its line), solved or not, when (ms; missing on the last results from before the
@@ -72,6 +77,20 @@ export interface HistoryEntry {
 export const HISTORY_LIMIT = 300
 
 const logHistory = (history: HistoryEntry[] | undefined, entry: HistoryEntry) => [...(history ?? []), entry].slice(-HISTORY_LIMIT)
+
+const addToDay = (byDay: PuzzleProgress['byDay'], day: number, rating: number, won: boolean): Record<number, PuzzleDay> => {
+  const [, tried, solved] = byDay?.[day] ?? [0, 0, 0]
+  return { ...byDay, [day]: [Math.round(rating), tried + 1, solved + (won ? 1 : 0)] }
+}
+
+/** The days from stored JSON; from before they were kept, the ones the history still has. */
+function parseByDay(v: unknown, history: HistoryEntry[] | undefined): PuzzleProgress['byDay'] {
+  if (v && typeof v === 'object' && !Array.isArray(v))
+    return Object.fromEntries(Object.entries(v).filter(([day, d]) => /^\d+$/.test(day) && Array.isArray(d) && d.length === 3 && d.every((n) => typeof n === 'number' && Number.isFinite(n)))) as Record<number, PuzzleDay>
+  let out: PuzzleProgress['byDay']
+  for (const e of history ?? []) if (e.kind === 'rated' && e.at != null && e.rating != null) out = addToDay(out, localDayNumber(new Date(e.at)), e.rating, e.won)
+  return out
+}
 
 /** The history from stored JSON; from before it was kept, the last rated results that have their puzzle. */
 function parseHistory(v: unknown, recent: RatedResult[]): HistoryEntry[] | undefined {
@@ -197,6 +216,7 @@ export function parseProgress(parsed: unknown): PuzzleProgress {
         .map((r) => ({ id: r.id!, won: r.won!, delta: typeof r.delta === 'number' ? r.delta : undefined, line: typeof r.line === 'string' ? r.line : undefined }))
         .slice(-RECENT_RESULTS)
     : []
+  const history = parseHistory(raw.history, recent)
   return {
     rating: count(raw.rating, 1500),
     played: count(raw.played),
@@ -218,7 +238,8 @@ export function parseProgress(parsed: unknown): PuzzleProgress {
     xp: count(raw.xp, xpFromHistory(count(raw.solved), count(raw.played))),
     recent,
     themes: parseThemes(raw.themes, recent),
-    history: parseHistory(raw.history, recent),
+    history,
+    byDay: parseByDay(raw.byDay, history),
   }
 }
 
@@ -343,6 +364,7 @@ export function recordRated(progress: PuzzleProgress, won: boolean, day = localD
     recent: [...progress.recent, { id: puzzle.id, won, delta, line: current.line }].slice(-RECENT_RESULTS),
     themes: tallyThemes(progress.themes, puzzle.themes, won),
     history: logHistory(progress.history, { line: current.line, won, at, kind: 'rated', rating }),
+    byDay: addToDay(progress.byDay, day, rating, won),
   }
   return won ? recordDay(next, day) : next
 }

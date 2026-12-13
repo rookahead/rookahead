@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest'
+import { puzzlePoints, puzzleTimes } from '../components/PuzzleStats'
+import { localDayNumber } from './puzzles'
 import { dailyDone, dailyMiss, dayStreak, loadProgress, noteVisit, parseProgress, recordDay, recordMistakeSolved, recordRated, recordSprint, recordVisit, saveProgress, solvedOn, startRated, SEEN_LIMIT, tallyThemes, visitStreak } from './puzzleStore'
 
 function memoryStorage(): Storage {
@@ -34,6 +36,32 @@ describe('puzzle history', () => {
   it('starts from the last results that have their puzzle, and drops bad entries', () => {
     expect(parseProgress({ recent: [{ id: 'a', won: true, line: LINE }, { id: 'b', won: false }] }).history).toEqual([{ line: LINE, won: true, kind: 'rated' }])
     expect(parseProgress({ history: [{ line: LINE, won: false, at: 9, kind: 'daily' }, { line: 3 }, null] }).history).toEqual([{ line: LINE, won: false, at: 9, kind: 'daily' }])
+  })
+})
+
+describe('puzzles by day', () => {
+  it('keeps each day’s rating, tried and solved', () => {
+    const first = recordRated(startRated(loadProgress(memoryStorage()), LINE), true, 40, 5000)
+    const second = recordRated({ ...first, current: { line: LINE } }, false, 40, 6000)
+    const next = recordRated({ ...second, current: { line: LINE } }, true, 41, 7000)
+    expect(next.byDay).toEqual({ 40: [Math.round(second.rating), 2, 1], 41: [Math.round(next.rating), 1, 1] })
+    expect(parseProgress(JSON.parse(JSON.stringify(next))).byDay).toEqual(next.byDay)
+  })
+
+  it('starts from the days the history has, and drops bad ones', () => {
+    const at = new Date(2026, 11, 3, 22).getTime()
+    const day = localDayNumber(new Date(at))
+    expect(parseProgress({ history: [{ line: LINE, won: true, at, kind: 'rated', rating: 1905.4 }, { line: LINE, won: true, at, kind: 'daily' }] }).byDay).toEqual({ [day]: [1905, 1, 1] })
+    expect(parseProgress({ byDay: { 5: [1500, 2, 1], 6: ['x', 1, 1], no: [1, 1, 1] } }).byDay).toEqual({ 5: [1500, 2, 1] })
+  })
+
+  it('draws the days from before the history, then each puzzle in it', () => {
+    const at = new Date(2026, 11, 3, 22).getTime()
+    const day = localDayNumber(new Date(at))
+    const p = parseProgress({ history: [{ line: LINE, won: true, at, kind: 'rated', rating: 1905 }], byDay: { [day - 9]: [1800, 3, 2], [day]: [1905, 4, 4] } })
+    expect(puzzlePoints(p).map((x) => x.rating)).toEqual([1800, 1905])
+    expect(localDayNumber(new Date(puzzlePoints(p)[0].at))).toBe(day - 9)
+    expect(puzzleTimes(p)).toHaveLength(4)
   })
 })
 

@@ -1,7 +1,7 @@
 // Merging a store's copy on this device with the copy in the account, for when both have changed
 // (or a guest signs in). Each merge is pure; `null` means that side has nothing yet.
 import { GAMES_LIMIT, type PlayedGame } from './games'
-import { HISTORY_LIMIT, parseProgress, SEEN_LIMIT, type PuzzleProgress } from './puzzleStore'
+import { HISTORY_LIMIT, parseProgress, SEEN_LIMIT, type PuzzleDay, type PuzzleProgress } from './puzzleStore'
 import { REVIEWS_LIMIT, type CachedReview } from './reviewCache'
 import type { Settings } from './settings'
 
@@ -83,6 +83,7 @@ export function mergePuzzles(local: PuzzleProgress, remote: PuzzleProgress): Puz
     recent: lead.recent,
     themes: mergeThemes(local.themes, remote.themes),
     history: mergeHistory(local.history, remote.history),
+    byDay: mergeByDay(local.byDay, remote.byDay),
   }
 }
 
@@ -91,6 +92,14 @@ function mergeHistory(local: PuzzleProgress['history'], remote: PuzzleProgress['
   if (!local || !remote) return local ?? remote
   const byKey = new Map([...remote, ...local].map((e) => [`${e.at ?? ''}|${e.line}`, e]))
   return [...byKey.values()].sort((a, b) => (a.at ?? 0) - (b.at ?? 0)).slice(-HISTORY_LIMIT)
+}
+
+/** Every day either side has; one both have, from the side that did more puzzles on it. */
+function mergeByDay(local: PuzzleProgress['byDay'], remote: PuzzleProgress['byDay']): PuzzleProgress['byDay'] {
+  if (!local || !remote) return local ?? remote
+  const out = { ...remote }
+  for (const [day, d] of Object.entries(local) as unknown as [number, PuzzleDay][]) if (!out[day] || d[1] >= out[day][1]) out[day] = d
+  return out
 }
 
 /** Each theme's tally only grows: the side that has played it more. */

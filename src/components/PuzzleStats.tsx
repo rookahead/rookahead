@@ -5,16 +5,30 @@ import { PeriodMenu } from './PeriodMenu'
 import { RatingGraph } from './RatingGraph'
 import { sinceFor, type Period } from '../lib/legendary'
 import type { RatingPoint } from '../lib/profile'
-import { SPRINT_MODES, type SprintMode } from '../lib/puzzles'
+import { localNoon, SPRINT_MODES, type SprintMode } from '../lib/puzzles'
 import type { PuzzleProgress } from '../lib/puzzleStore'
 
 const pct = (n: number, of: number) => `${Math.round((n / Math.max(1, of)) * 100)}%`
 const signed = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : '±0')
 const SHORT_DATE = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' })
 
-/** Your rating after each rated puzzle the history has a time for. */
+/** The days kept from before the history begins: it has its latest puzzles one by one, and these the rest. */
+function daysBefore(progress: PuzzleProgress): { at: number; rating: number; tried: number }[] {
+  const oldest = progress.history?.find((e) => e.kind === 'rated' && e.at != null)?.at ?? Infinity
+  const from = Number.isFinite(oldest) ? new Date(oldest).setHours(0, 0, 0, 0) : Infinity
+  return Object.entries(progress.byDay ?? {})
+    .map(([day, [rating, tried]]) => ({ at: localNoon(Number(day)), rating, tried }))
+    .filter((d) => d.at < from)
+}
+
+/** When you did puzzles, a time for each: the history's, and the days' from before it. */
+export const puzzleTimes = (progress: PuzzleProgress): number[] => [...daysBefore(progress).flatMap((d) => Array.from({ length: d.tried }, () => d.at)), ...(progress.history ?? []).flatMap((e) => e.at ?? [])]
+
+/** Your rating at the end of each day from before the history begins, then after each rated puzzle in it. */
 export function puzzlePoints(progress: PuzzleProgress): RatingPoint[] {
-  return (progress.history ?? []).flatMap((e) => (e.kind === 'rated' && e.at != null && e.rating != null ? [{ at: e.at, rating: Math.round(e.rating) }] : []))
+  const before = daysBefore(progress).map(({ at, rating }) => ({ at, rating }))
+  const each = (progress.history ?? []).flatMap((e) => (e.kind === 'rated' && e.at != null && e.rating != null ? [{ at: e.at, rating: Math.round(e.rating) }] : []))
+  return [...before, ...each]
 }
 
 const RANGES: [Period, string][] = [
