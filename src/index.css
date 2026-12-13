@@ -4706,9 +4706,9 @@ svg {
   overflow: hidden;
 }
 
+/* Blurred only: scaled, the board measures itself bigger and Chessground puts the pieces off their squares. */
 .play-seek.on .board {
   filter: blur(2.5px);
-  scale: 1.02;
 }
 
 .play-seek-over {

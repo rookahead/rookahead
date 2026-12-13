@@ -1,9 +1,11 @@
 // Builds the board's piece sets. src/pieces.css: Contour, Rookahead's pieces and everyone's default, from the drawings in
 // scripts/pieces/contour. src/pieces-classic.css: the classic Lichess pieces (cburnett, GPL-2.0-or-later, from
 // chessground) wherever the page says data-pieces="classic". src/pieceSets.ts: each set's white knight for the Pieces
-// option to show, Solid's taken from src/pieces-solid.css (kept as it is). Run: node scripts/build-pieces.mjs
+// option to show, Solid's taken from src/pieces-solid.css (kept as it is). src/lib/pieceOutlines.ts: the opponent search's
+// piece (piece-outlines.mjs). Run: node scripts/build-pieces.mjs
 import fs from 'node:fs'
 import path from 'node:path'
+import { buildOutlines } from './piece-outlines.mjs'
 
 const root = path.join(path.dirname(new URL(import.meta.url).pathname), '..')
 const ROLES = ['pawn', 'knight', 'bishop', 'rook', 'queen', 'king']
@@ -64,4 +66,4 @@ export const SET_KNIGHTS = {
 }
 `
 fs.writeFileSync(path.join(root, 'src/pieceSets.ts'), ts)
-console.log(`${own.length} + ${css.length} + ${ts.length} bytes`)
+console.log(`${own.length} + ${css.length} + ${ts.length} + ${buildOutlines(root)} bytes`)
