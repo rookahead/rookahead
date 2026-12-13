@@ -16328,6 +16328,124 @@ a.rp-morph {
   }
 }
 
+/* Most phone pages have a bar of their own, or none: the logo only where the page has it (index.html). */
+:root:not([data-boot-logo]) .boot-head > * {
+  visibility: hidden;
+}
+
+/* The profile's (index.html), in its own layout classes. */
+.boot-you,
+:root[data-boot='profile'] .boot-main {
+  display: none;
+}
+
+:root[data-boot='profile'] .boot {
+  gap: 0;
+  padding: 0 0 0 208px;
+}
+
+:root[data-boot='profile'][data-boot-rail] .boot {
+  padding-left: 84px;
+}
+
+:root[data-boot='profile'] .boot-you {
+  display: block;
+}
+
+.boot-you .profile-name {
+  --h: 71px;
+  height: var(--h);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+}
+
+:root[data-boot-guest] .boot-you .profile-name {
+  --h: 96px;
+}
+
+.boot-you .profile-name .skel {
+  width: min(200px, 80%);
+  height: 24px;
+}
+
+.boot-you .profile-name .skel + .skel {
+  width: min(320px, 100%);
+  height: 14px;
+}
+
+.boot-you .pf-actions .skel {
+  height: 46px;
+  border-radius: 8px;
+}
+
+.boot-you .profile-who > .round,
+.boot-pills {
+  display: none;
+}
+
+.boot-you .pf-cols .home-card {
+  height: 350px;
+  flex-grow: 0;
+}
+
+@media (max-width: 1140px) {
+  :root[data-boot='profile'] .boot,
+  :root[data-boot='profile'][data-boot-rail] .boot {
+    padding: 0;
+  }
+
+  .boot-you .profile-name {
+    --h: 57px;
+    gap: 10px;
+  }
+
+  :root[data-boot-guest] .boot-you .profile-name {
+    --h: 80px;
+  }
+
+  .boot-you .profile-who > .round {
+    display: block;
+    align-self: start;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+  }
+
+  .boot-you .pf-actions .skel {
+    height: 44px;
+  }
+
+  .boot-you .boot-wide {
+    display: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .boot-you .profile-name {
+    --h: 78px;
+  }
+
+  :root[data-boot-guest] .boot-you .profile-name {
+    --h: 101px;
+  }
+
+  .boot-you .boot-pills {
+    display: block;
+    height: 36px;
+    border-radius: 999px;
+  }
+
+  .boot-you .pf-cols .home-card {
+    height: 188px;
+  }
+
+  .boot-you .pf-cols .home-card + .home-card {
+    height: 260px;
+  }
+}
+
 /* Home's loading screen (index.html), when Home is the page opening: Home's own layout classes, so columns,
    gaps and wrapping come out as the app's, and each card as tall as the placeholder that takes its place
    (fixed numbers, as the fonts aren't in yet). */

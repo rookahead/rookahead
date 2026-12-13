@@ -89,7 +89,13 @@
         if (/RookaheadApp/.test(navigator.userAgent)) r.dataset.app = ''
         try {
           // Home's loading screen is Home's own shape (.boot-home): the sidebar as it was left.
-          if (location.pathname === '/') r.dataset.boot = 'home'
+          var path = location.pathname
+          if (path === '/') r.dataset.boot = 'home'
+          // So is the profile's (.boot-you), with a line more for a guest.
+          if (/^\/(you|profile(\/stats)?)\/?$/.test(path)) r.dataset.boot = 'profile'
+          if (!localStorage.getItem('rookahead.auth')) r.dataset.bootGuest = ''
+          // On a phone few pages have the logo over them: a setting, and someone's profile.
+          if (/^\/(@|settings\/.)/.test(path)) r.dataset.bootLogo = ''
           if (localStorage.getItem('rookahead.sidebar') === 'rail') r.dataset.bootRail = ''
           var sync = JSON.parse(localStorage.getItem('rookahead.sync.v1') || 'null')
           // A first visit (no username, no games, not signed in) opens on the welcome card instead.
@@ -121,6 +127,22 @@
           <span class="skel" style="width: 64%; height: 14px"></span>
           <span class="skel boot-card tall"></span>
           <span class="skel boot-card"></span>
+        </div>
+        <!-- The profile: you, the buttons, a card per rating, then the first cards. -->
+        <div class="shell-page boot-you">
+          <div class="profile">
+            <div class="pf-card">
+              <div class="profile-who">
+                <span class="skel profile-avatar"></span>
+                <div class="profile-name"><span class="skel"></span><span class="skel"></span></div>
+                <span class="skel round"></span>
+                <div class="pf-actions"><span class="skel"></span><span class="skel"></span><span class="skel boot-wide"></span></div>
+              </div>
+            </div>
+            <div class="pf-tiles"><div class="home-card pf-tile"></div><div class="home-card pf-tile"></div><div class="home-card pf-tile"></div><div class="home-card pf-tile"></div></div>
+            <span class="skel boot-pills"></span>
+            <div class="pf-cols"><div class="home-card"></div><div class="home-card"></div></div>
+          </div>
         </div>
         <div class="boot-tabs"></div>
       </div>
