@@ -17373,16 +17373,6 @@ button.chip:hover {
   font-weight: 600;
 }
 
-.profile-edit {
-  flex: none;
-  align-self: flex-start;
-}
-
-.profile-guest-actions {
-  display: flex;
-  gap: 8px;
-}
-
 .games-card .profile-games-head {
   flex-wrap: wrap;
   gap: 8px 10px;
@@ -18056,15 +18046,6 @@ button.chip:hover {
     gap: 14px;
   }
 
-  .profile-edit {
-    order: 1;
-    width: 100%;
-  }
-
-  .profile-guest-actions .btn {
-    flex: 1;
-  }
-
   /* All games on a phone: the page's bar has the name and the count, so the card keeps only Where from. */
   .profile-games-full .profile-games-head :is(h2, .profile-games-count) {
     display: none;
@@ -18120,6 +18101,8 @@ button.chip:hover {
 }
 
 .pf-card .profile-who {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   gap: 22px;
   padding-bottom: 0;
 }
@@ -18846,52 +18829,103 @@ button.pf-tile:hover {
 }
 
 .line-btn.round svg {
-  width: 20px;
-  height: 20px;
-}
-
-a.line-btn.round svg {
   width: 22px;
   height: 22px;
 }
 
-.pf-card .profile-edit {
-  align-self: center;
+a.line-btn:not(.round) svg {
+  width: 19px;
+  height: 19px;
 }
 
-.pf-card .profile-edit > .btn:not(.round) {
-  height: 44px;
+/* Under your photo and name, as wide as the cards: every button the same. */
+.pf-actions {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.pf-actions > .btn {
+  height: 46px;
   font-size: 15px;
 }
 
-/* Edit profile, the main one. */
-.pf-card .pf-edit {
-  min-width: 200px;
+/* A window over the page (WindowDialog.tsx): Edit profile. */
+.window-dialog {
+  width: min(520px, calc(100vw - 32px));
 }
 
-.share-profile {
+.window-dialog .dialog-header {
+  padding: 18px 14px 10px 20px;
+}
+
+.window-body {
+  min-height: 0;
+  padding: 0 20px 10px;
+  overflow-y: auto;
+}
+
+.window-body .settings-row:first-child {
+  border-top: 0;
+}
+
+/* The card you share, shown at its own shape from the start, so nothing moves once it's drawn. */
+.window-dialog.share-card-dialog {
+  width: min(400px, calc(100vw - 32px));
+}
+
+.share-card-dialog .window-body {
+  padding-bottom: 20px;
+}
+
+/* On a short screen the card gets smaller, so the buttons stay in sight. */
+.share-card {
   position: relative;
-  flex: none;
+  aspect-ratio: 360 / 456;
+  width: min(100%, calc((100vh - 200px) * 360 / 456));
+  min-width: 220px;
+  margin: 0 auto;
+  border-radius: 18px;
+  background: #ffffff;
+  overflow: hidden;
 }
 
-/* Said under the button, over the page, so nothing moves. */
-.share-said {
+:root[data-theme='light'] .share-card {
+  box-shadow: 0 0 0 1px var(--border);
+}
+
+.share-card canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.share-card p {
   position: absolute;
-  top: calc(100% + 6px);
-  right: 0;
-  z-index: 2;
-  padding: 5px 10px;
-  border-radius: 8px;
-  background: var(--surface-4);
-  color: var(--text);
-  font-size: 13px;
-  line-height: 18px;
-  white-space: nowrap;
-  animation: fade-in 0.15s ease-out;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 24px;
+  color: #6a6a72;
+  text-align: center;
 }
 
-.share-said:empty {
-  display: none;
+.share-card-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.share-card-actions .btn {
+  flex: 1;
+  height: 44px;
+  margin: 0;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 600;
 }
 
 .pf-card > .form-error {
@@ -18961,8 +18995,18 @@ a.line-btn.round svg {
     font-size: 13.5px;
   }
 
-  .pf-card .pf-edit {
-    min-width: 0;
+  /* Level with your name. */
+  .pf-card .round {
+    align-self: start;
+  }
+
+  .pf-actions {
+    gap: 8px;
+  }
+
+  .pf-actions > .btn {
+    height: 44px;
+    padding: 0 8px;
   }
 
   .pf-tiles {
@@ -19043,27 +19087,6 @@ a.line-btn.round svg {
     scrollbar-width: none;
   }
 
-  /* The pieces take a line of their own, under what they're for. */
-  .settings-row:has(.settings-pieces) {
-    flex-direction: column;
-    align-items: stretch;
-  }
-}
-
-/* A narrow window still has room for the buttons beside your name. */
-@media (min-width: 880px) and (max-width: 1140px) {
-  .pf-card .profile-who {
-    flex-wrap: nowrap;
-  }
-
-  .pf-card .profile-edit {
-    order: 0;
-    width: auto;
-  }
-
-  .pf-card .pf-edit {
-    min-width: 170px;
-  }
 }
 
 /* The smallest phones: a rating's name keeps its line, the stretch of time goes under it. */
@@ -19161,39 +19184,6 @@ h2 {
 .latest-accuracy {
   font-family: var(--font-ui);
   font-variant-numeric: tabular-nums;
-}
-
-/* Settings → Profile: your photo is the button that changes it. */
-.account-photo {
-  position: relative;
-  padding: 0;
-  border: 0;
-  overflow: hidden;
-  cursor: pointer;
-}
-
-.account-photo-edit {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  background: rgba(0, 0, 0, 0.5);
-  opacity: 0;
-  transition: opacity 0.12s;
-}
-
-.account-photo:hover .account-photo-edit,
-.account-photo:focus-visible .account-photo-edit {
-  opacity: 1;
-}
-
-.account-photo-edit svg {
-  width: 18px;
-  height: 18px;
-  fill: none;
-  stroke: #fff;
-  stroke-width: 1.8;
-  stroke-linejoin: round;
 }
 
 /* ═══════════════ Settings page ═══════════════ */
@@ -19356,20 +19346,6 @@ h2 {
 strong.settings-value {
   color: var(--text);
   font-weight: 600;
-}
-
-.settings-photo {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.settings-photo .user-avatar {
-  width: 56px;
-  height: 56px;
-  margin-right: 6px;
-  border-radius: 16px;
-  font-size: 22px;
 }
 
 .settings-inline-form {
@@ -22697,26 +22673,67 @@ a.blog-card:not(.latest) .blog-card-desc {
   background: color-mix(in srgb, var(--text) 16%, var(--bg));
 }
 
-/* Settings → Profile: your piece, one of six, the one in use ringed in your colour. */
-.settings-pieces {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+/* Edit profile: your face, your photo or one of six pieces, the one in use ringed in your colour. */
+.settings-row.avatar-row {
+  gap: 12px;
 }
 
-.settings-piece {
-  width: 44px;
-  height: 44px;
+.avatar-row-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.avatar-row-head .settings-row-label {
+  margin-right: auto;
+}
+
+.avatar-row-head .link-btn {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.avatar-row-head .link-btn:hover:not(:disabled) {
+  color: var(--text);
+}
+
+.avatar-tiles {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 60px));
+  gap: 10px;
+}
+
+.avatar-tiles .user-avatar {
+  width: auto;
+  height: auto;
+  aspect-ratio: 1;
   padding: 0;
+  border: 0;
+  border-radius: 26%;
   cursor: pointer;
 }
 
-.settings-piece.active {
+.avatar-tiles .user-avatar.active {
   box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--brand);
 }
 
-.settings-piece:not(.active):hover {
+.avatar-tiles .user-avatar:not(.active):hover {
   filter: brightness(1.15);
+}
+
+/* Where your photo goes. */
+.avatar-tiles .avatar-add {
+  border: 1.5px dashed var(--border-strong);
+  background: none;
+  color: var(--muted);
+}
+
+.avatar-add svg {
+  width: 44%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
 }
 
 /* A mini board playing its last move again (MiniBoard's play): the piece slides in from its own square over what

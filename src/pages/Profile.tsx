@@ -11,6 +11,7 @@ import { Skel } from '../components/Skeleton'
 import { StatTabs } from '../components/StatTabs'
 import { AvatarFace, Gear } from '../components/UserCard'
 import { UsernameForm } from '../components/UsernameForm'
+import { WindowDialog } from '../components/WindowDialog'
 import { useMediaQuery } from '../hooks/useMediaQuery'
 import { useLegendaryMoves } from '../hooks/useLegendaryMoves'
 import { openMyGame, useMyGames } from '../hooks/useMyGames'
@@ -33,6 +34,7 @@ import type { Settings } from '../lib/settings'
 import { useStoreVersion } from '../lib/syncBus'
 import { ActivityCard, averageAccuracy, CloseStats, day, FriendsCard, HowYouPlay, pct, PHASE_GAMES, PHASE_LABEL, RatingCard, RatingTiles, reviewedOf, tilesFor, usePhases, YourOpenings, type Reviewed } from './profile/Dashboard'
 import { FriendsPanel } from './profile/FriendsPanel'
+import { ProfileRows } from './settings/Profile'
 
 const PAGE = 40
 /** A phone shows a few at a time, so it has a much shorter list to draw before the page can open. */
@@ -137,6 +139,8 @@ export function ProfilePage({ active, settings, updateSettings, onOpenAnalysis, 
     }),
     [online, puzzles, games, reviews, legendary],
   )
+  // On the card you share.
+  const ratings = tiles.flatMap((t) => (t.rating == null ? [] : [{ label: t.label, rating: t.rating }]))
   const isPublic = usePublicProfile()
   useEffect(() => {
     if (busy || loading) return
@@ -214,7 +218,7 @@ export function ProfilePage({ active, settings, updateSettings, onOpenAnalysis, 
   return (
     <div className="home-page">
       <main className="profile games-page">
-        <ProfileCard users={users} onLinked={onOpenSettings} />
+        <ProfileCard users={users} phone={phone} ratings={ratings} onLinked={onOpenSettings} />
         {stats ?? (
           <>
             <RatingTiles tiles={tiles} picked={selected} pending={busy || ratingsLoading} onPick={pick} />
@@ -268,9 +272,10 @@ const BackLink = () => (
 )
 
 /** You, at the head of the page: your accounts, and the ways to edit, share and set up. Who sees your profile is in Edit profile. */
-function ProfileCard({ users, onLinked }: { users: { chesscom: string; lichess: string }; onLinked: () => void }) {
+function ProfileCard({ users, phone, ratings, onLinked }: { users: { chesscom: string; lichess: string }; phone: boolean; ratings: { label: string; rating: number }[]; onLinked: () => void }) {
   const { status, account, username } = useAccount()
   const [error, setError] = useState<string | null>(null)
+  const [editing, setEditing] = useState(false)
   const signedIn = status === 'signed-in' && account
   const name = username ?? (signedIn ? account.name : status === 'loading' ? 'Signing in…' : 'Guest')
   return (
@@ -296,10 +301,15 @@ function ProfileCard({ users, onLinked }: { users: { chesscom: string; lichess: 
             )}
           </p>
         </div>
+        {phone && (
+          <Link to="/settings" className="btn line-btn round" aria-label="Settings" title="Settings">
+            <Gear />
+          </Link>
+        )}
         {/* Signing in, the same buttons are there, so nothing moves when you are. */}
-        <div className="profile-edit profile-guest-actions">
+        <div className="pf-actions">
           {status !== 'guest' ? (
-            <button className="btn line-btn pf-edit" onClick={() => navigate('/settings/profile')}>
+            <button className="btn line-btn" disabled={!signedIn} onClick={() => setEditing(true)}>
               <PencilIcon />
               Edit profile
             </button>
@@ -315,13 +325,21 @@ function ProfileCard({ users, onLinked }: { users: { chesscom: string; lichess: 
               </>
             )
           )}
-          <Link to="/settings" className="btn line-btn round" aria-label="Settings" title="Settings">
-            <Gear />
-          </Link>
-          {(username || status === 'loading') && <ShareProfileButton username={username ?? ''} onError={setError} />}
+          {(username || status === 'loading') && <ShareProfileButton username={username ?? ''} ratings={ratings} onError={setError} />}
+          {!phone && (
+            <Link to="/settings" className="btn line-btn">
+              <Gear />
+              Settings
+            </Link>
+          )}
         </div>
       </div>
       {error && <p className="form-error">{error}</p>}
+      {editing && (
+        <WindowDialog title="Edit profile" onClose={() => setEditing(false)}>
+          <ProfileRows />
+        </WindowDialog>
+      )}
     </section>
   )
 }

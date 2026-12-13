@@ -1,10 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
 import { useMediaQuery } from '../hooks/useMediaQuery'
+import { useAccount } from '../lib/account'
+import { download } from '../lib/download'
+import { inApp } from '../lib/install'
 import { canShare, shareLink } from '../lib/nativeApp'
 import { SITE } from '../lib/pageMeta'
+import type { ProfileCard } from '../lib/profileCard'
 import { isProfilePublic, profilePath, setPublic, usePublicProfile } from '../lib/publicProfile'
 import { ConfirmDialog } from './ConfirmDialog'
 import { SolidIcon } from './NavIcons'
+import { WindowDialog } from './WindowDialog'
 
 /** Asks before your profile goes public, saying what it shows. */
 export function GoPublicDialog({ confirm, onConfirm, onClose }: { confirm: string; onConfirm: () => void; onClose: () => void }) {
@@ -15,65 +20,110 @@ export function GoPublicDialog({ confirm, onConfirm, onClose }: { confirm: strin
   )
 }
 
-/** Your profile's link: a phone's own share sheet, or copied. A private profile asks to go public first. */
-export function ShareProfileButton({ username, onError }: { username: string; onError: (message: string | null) => void }) {
-  const isPublic = usePublicProfile()
+const loadCard = () => import('../lib/profileCard')
+
+/** Your card: a code that opens your profile, to share, copy the link of, or save as a picture. */
+function ShareCardDialog({ card, onClose }: { card: ProfileCard; onClose: () => void }) {
+  const canvas = useRef<HTMLCanvasElement>(null)
   const touch = useMediaQuery('(pointer: coarse)')
-  const [asking, setAsking] = useState(false)
-  const [busy, setBusy] = useState(false)
+  const [drawn, setDrawn] = useState(false)
+  const [failed, setFailed] = useState(false)
   const [copied, setCopied] = useState(false)
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
   useEffect(() => () => clearTimeout(timer.current), [])
+  // Drawn once per opening: the dialog is modal, so nothing on it changes underneath.
+  const [spec] = useState(card)
 
-  const send = async () => {
-    const url = `${SITE}${profilePath(username)}`
-    if (touch && canShare()) {
-      try {
-        await shareLink({ title: `${username} on Rookahead`, url })
-        return
-      } catch (e) {
-        // Closed without sharing. Anything else (too long since the tap, say): copied instead.
-        if ((e as Error)?.name === 'AbortError') return
-      }
+  useEffect(() => {
+    let live = true
+    loadCard()
+      .then((m) => m.drawProfileCard(canvas.current!, spec))
+      .then(
+        () => live && setDrawn(true),
+        () => live && setFailed(true),
+      )
+    return () => {
+      live = false
     }
+  }, [spec])
+
+  const copy = async () => {
     try {
-      await navigator.clipboard.writeText(url)
+      await navigator.clipboard.writeText(spec.url)
       setCopied(true)
       clearTimeout(timer.current)
       timer.current = setTimeout(() => setCopied(false), 2000)
     } catch {
-      window.prompt('Copy this', url)
+      window.prompt('Copy this', spec.url)
     }
   }
+  const sheet = touch && canShare()
+  const share = async () => {
+    if (sheet) {
+      try {
+        await shareLink({ title: `${spec.username} on Rookahead`, url: spec.url })
+        return
+      } catch (e) {
+        // Closed without sharing. Anything else: copied instead.
+        if ((e as Error)?.name === 'AbortError') return
+      }
+    }
+    await copy()
+  }
+
+  return (
+    <WindowDialog title="Share profile" className="share-card-dialog" onClose={onClose}>
+      <div className="share-card">
+        <canvas ref={canvas} role="img" aria-label={`A code that opens ${spec.url.replace(/^https?:\/\//, '')}`} />
+        {failed && <p>Couldn’t draw the card. The link still works.</p>}
+      </div>
+      <div className="share-card-actions">
+        <button className="btn accent-btn" onClick={() => void share()}>
+          {copied ? 'Link copied' : sheet ? 'Share' : 'Copy link'}
+        </button>
+        {/* The Android app can't save files. */}
+        {!inApp() && (
+          <button className="btn line-btn" disabled={!drawn} onClick={() => canvas.current?.toBlob((png) => png && download(png, `rookahead-${spec.username}.png`), 'image/png')}>
+            Save image
+          </button>
+        )}
+      </div>
+    </WindowDialog>
+  )
+}
+
+/** Opens your profile's card. A private profile asks to go public first. */
+export function ShareProfileButton({ username, ratings, onError }: { username: string; ratings: ProfileCard['ratings']; onError: (message: string | null) => void }) {
+  const isPublic = usePublicProfile()
+  const { avatarUrl } = useAccount()
+  const [open, setOpen] = useState<'ask' | 'card' | null>(null)
+  const [busy, setBusy] = useState(false)
 
   const press = async () => {
     onError(null)
     const on = isPublic ?? (await isProfilePublic())
     if (on == null) onError('Couldn’t reach Rookahead. Check your connection and try again.')
-    else if (on) await send()
-    else setAsking(true)
+    else setOpen(on ? 'card' : 'ask')
   }
 
   const goPublic = async () => {
-    setAsking(false)
+    setOpen(null)
     setBusy(true)
     const problem = await setPublic(true)
     setBusy(false)
     onError(problem)
-    if (!problem) await send()
+    if (!problem) setOpen('card')
   }
 
   return (
     <>
-      <span className="share-profile">
-        <button className="btn line-btn round" disabled={busy || !username} aria-label="Share profile" title="Share profile" onClick={() => void press()}>
-          <SolidIcon name="share" />
-        </button>
-        <span className="share-said" role="status">
-          {copied && 'Link copied'}
-        </span>
-      </span>
-      {asking && <GoPublicDialog confirm="Make public and share" onConfirm={() => void goPublic()} onClose={() => setAsking(false)} />}
+      {/* Pointed at, the card's drawing starts loading, so it's there as the dialog opens. */}
+      <button className="btn line-btn" disabled={busy || !username} onPointerEnter={() => void loadCard().catch(() => {})} onClick={() => void press()}>
+        <SolidIcon name="share" />
+        Share
+      </button>
+      {open === 'ask' && <GoPublicDialog confirm="Make public and share" onConfirm={() => void goPublic()} onClose={() => setOpen(null)} />}
+      {open === 'card' && <ShareCardDialog card={{ username, avatarUrl, ratings, url: `${SITE}${profilePath(username)}` }} onClose={() => setOpen(null)} />}
     </>
   )
 }

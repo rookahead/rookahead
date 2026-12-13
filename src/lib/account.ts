@@ -602,6 +602,11 @@ export async function deleteAccount(): Promise<string | null> {
 function leave() {
   setChangeHook(undefined)
   cacheProfile(undefined)
+  try {
+    localStorage.removeItem(PHOTO_KEY)
+  } catch {
+    // Nothing was kept.
+  }
   // Everything of the account's goes, except how the app looks here: logging out shouldn't repaint it.
   const look = deviceLook()
   forgetLocal()
@@ -629,25 +634,72 @@ export async function uploadAvatar(file: File): Promise<string | null> {
   if (error) return 'Couldn’t upload the photo. Try again in a moment.'
   // Same file name every time; ?v= makes each upload a new address, so caches can keep it for good.
   const avatarUrl = `${c.storage.from(AVATARS).getPublicUrl(path).data.publicUrl}?v=${Date.now()}`
+  rememberPhoto(id, avatarUrl)
   return saveAvatarUrl(id, avatarUrl)
 }
 
-/** A chess piece as your face, in place of a photo (any uploaded one is deleted). Returns an error message, or null. */
+// Your uploaded photo stays yours while a piece is your face, to go back to. Which it is, kept on this device so
+// Edit profile opens with it; asked again each time, as another device may have changed it.
+const PHOTO_KEY = 'rookahead.photo.v1'
+
+function rememberPhoto(id: string, url: string | null) {
+  try {
+    localStorage.setItem(PHOTO_KEY, JSON.stringify({ id, url }))
+  } catch {
+    // Not remembered: asked for next time.
+  }
+}
+
+/** Your uploaded photo as this device last knew it: null when there's none, undefined when it doesn't know. */
+export function keptPhoto(): string | null | undefined {
+  try {
+    const kept = JSON.parse(localStorage.getItem(PHOTO_KEY) ?? 'null') as { id?: string; url?: string | null } | null
+    return kept && kept.id === state.account?.id ? (kept.url ?? null) : undefined
+  } catch {
+    return undefined
+  }
+}
+
+/** Asks for your uploaded photo, used as your face or not. */
+export async function findPhoto(): Promise<string | null | undefined> {
+  const id = state.account?.id
+  if (!id) return undefined
+  try {
+    const files = (await client()).storage.from(AVATARS)
+    const { data, error } = await files.list(id)
+    if (error || state.account?.id !== id) return keptPhoto()
+    const file = data.find((f) => f.name === 'avatar.webp')
+    const url = file ? `${files.getPublicUrl(avatarPath(id)).data.publicUrl}?v=${Date.parse(file.updated_at ?? file.created_at ?? '') || 0}` : null
+    rememberPhoto(id, url)
+    return url
+  } catch {
+    return keptPhoto()
+  }
+}
+
+/** Your uploaded photo as your face again. Returns an error message, or null. */
+export async function backToPhoto(url: string): Promise<string | null> {
+  const id = state.account?.id
+  return id ? saveAvatarUrl(id, url) : 'Sign in to use your photo.'
+}
+
+/** A chess piece as your face. An uploaded photo is kept, to go back to. Returns an error message, or null. */
 export async function chooseAvatarPiece(piece: string): Promise<string | null> {
   const id = state.account?.id
   if (!id) return 'Sign in to choose a piece.'
-  const c = await client()
-  if (state.avatarUrl && !state.avatarUrl.startsWith('piece:')) await c.storage.from(AVATARS).remove([avatarPath(id)])
+  if (state.avatarUrl && !state.avatarUrl.startsWith('piece:')) rememberPhoto(id, state.avatarUrl)
   return saveAvatarUrl(id, `piece:${piece}`)
 }
 
-/** Back to the piece your username picks. Returns an error message, or null. */
-export async function removeAvatar(): Promise<string | null> {
+/** Deletes your photo. If it was your face, that's the piece your username picks again. Returns an error message, or null. */
+export async function removePhoto(): Promise<string | null> {
   const id = state.account?.id
   if (!id) return null
   const c = await client()
-  await c.storage.from(AVATARS).remove([avatarPath(id)])
-  return saveAvatarUrl(id, null)
+  const { error } = await c.storage.from(AVATARS).remove([avatarPath(id)])
+  if (error) return 'Couldn’t remove the photo. Try again in a moment.'
+  rememberPhoto(id, null)
+  return state.avatarUrl && !state.avatarUrl.startsWith('piece:') ? saveAvatarUrl(id, null) : null
 }
 
 async function saveAvatarUrl(id: string, avatarUrl: string | null): Promise<string | null> {

@@ -1,10 +1,8 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { GoPublicDialog } from '../../components/ShareProfile'
-import { AvatarFace } from '../../components/UserCard'
-import { DefaultFace, PIECE_NAMES, chosenPiece, isPhoto, namePiece } from '../../components/DefaultFace'
-import { changeUsername, chooseAvatarPiece, openAccountPage, removeAvatar, uploadAvatar, useAccount } from '../../lib/account'
-import { SITE } from '../../lib/pageMeta'
-import { profilePath, setPublic, usePublicProfile } from '../../lib/publicProfile'
+import { chosenPiece, DefaultFace, Face, isPhoto, namePiece, PIECE_NAMES, type FacePiece } from '../../components/DefaultFace'
+import { changeUsername, chooseAvatarPiece, findPhoto, keptPhoto, openAccountPage, removePhoto, uploadAvatar, useAccount, backToPhoto } from '../../lib/account'
+import { setPublic, usePublicProfile } from '../../lib/publicProfile'
 import { UsernameField } from '../auth/fields'
 import { Row, Section } from './shared'
 
@@ -78,14 +76,12 @@ function UsernameEditor({ current, onDone }: { current: string; onDone: () => vo
   )
 }
 
-/** Who sees your profile: only you, or anyone with its link, which you can copy. */
-function PublicRow({ username }: { username: string }) {
+/** Whether anyone can open your profile's link. Turning it on says what it shows first. */
+function PublicRow() {
   const isPublic = usePublicProfile()
   const [asking, setAsking] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [copied, setCopied] = useState(false)
-  const link = `${SITE}${profilePath(username)}`
   const turn = async (on: boolean) => {
     setBusy(true)
     setError(null)
@@ -93,26 +89,13 @@ function PublicRow({ username }: { username: string }) {
     setBusy(false)
     setError(problem)
   }
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(link)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 1600)
-    } catch {
-      setError('Couldn’t copy. The link is ' + link)
-    }
-  }
   return (
     <>
-      <Row label="Who sees your profile" hint={<strong className="settings-value">{isPublic == null ? '…' : isPublic ? 'Anyone with the link' : 'Only you'}</strong>}>
-        {isPublic && (
-          <button className="btn ghost small" onClick={() => void copy()}>
-            {copied ? 'Copied' : 'Copy link'}
-          </button>
-        )}
-        <button className="btn ghost small" disabled={busy || isPublic == null} onClick={() => (isPublic ? void turn(false) : setAsking(true))}>
-          {isPublic ? 'Make private' : 'Make public'}
-        </button>
+      <Row label="Public profile">
+        <label className="switch">
+          <input type="checkbox" role="switch" aria-label="Public profile" checked={isPublic ?? false} disabled={busy || isPublic == null} onChange={() => (isPublic ? void turn(false) : setAsking(true))} />
+          <span className="switch-track" />
+        </label>
       </Row>
       {error && <p className="form-error">{error}</p>}
       {asking && (
@@ -129,51 +112,84 @@ function PublicRow({ username }: { username: string }) {
   )
 }
 
-/** Your photo, username and email. */
-export function ProfileSection() {
-  const { status, account, username, avatarUrl } = useAccount()
+/** Your face: your photo or one of six pieces, in one row. A photo stays there when you pick a piece. */
+function AvatarRow() {
+  const { username, avatarUrl } = useAccount()
   const picker = useRef<HTMLInputElement>(null)
-  const [photoBusy, setPhotoBusy] = useState(false)
+  const [kept, setKept] = useState(keptPhoto)
+  // What's being saved: the choice shows at once.
+  const [saving, setSaving] = useState<'photo' | FacePiece | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const [renaming, setRenaming] = useState(false)
+  const using = isPhoto(avatarUrl)
+  const photo = using ? avatarUrl : kept
+  const now = saving ?? (using ? 'photo' : (chosenPiece(avatarUrl) ?? namePiece(username ?? '')))
 
-  if (status === 'guest') return <GuestProfile />
-  if (status === 'loading' || !account) {
-    return (
-      <Section title="Profile">
-        <p className="settings-loading">Signing in…</p>
-      </Section>
-    )
-  }
+  useEffect(() => {
+    let live = true
+    if (!using) void findPhoto().then((url) => live && setKept(url))
+    return () => {
+      live = false
+    }
+  }, [using])
 
-  const photo = async (action: () => Promise<string | null>) => {
-    setPhotoBusy(true)
+  const save = async (choice: 'photo' | FacePiece, action: () => Promise<string | null>) => {
+    setSaving(choice)
     setError(null)
-    const err = await action()
-    setPhotoBusy(false)
-    if (err) setError(err)
+    const problem = await action()
+    setKept(keptPhoto())
+    setSaving(null)
+    setError(problem)
   }
+  const pick = () => picker.current?.click()
 
   return (
-    <Section title="Profile" lead="How you appear on Rookahead.">
-      <Row label="Photo" hint="A square photo works best. It’s shrunk to a small image before it’s saved. Or choose a piece below.">
-        <div className="settings-photo">
-          <button className="user-avatar account-photo" onClick={() => picker.current?.click()} disabled={photoBusy} aria-label={isPhoto(avatarUrl) ? 'Change photo' : 'Add a photo'}>
-            <AvatarFace account={account} />
-            <span className="account-photo-edit" aria-hidden>
-              <svg viewBox="0 0 24 24">
-                <path d="M4 8h3l2-3h6l2 3h3v11H4zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z" />
+    <>
+      <div className="settings-row wide avatar-row">
+        <div className="avatar-row-head">
+          <span className="settings-row-label">Avatar</span>
+          {photo ? (
+            <>
+              <button className="link-btn" disabled={saving != null} onClick={pick}>
+                Change photo
+              </button>
+              <button className="link-btn" disabled={saving != null} onClick={() => void save(using ? namePiece(username ?? '') : now, removePhoto)}>
+                Remove photo
+              </button>
+            </>
+          ) : (
+            photo === null && (
+              <button className="link-btn" disabled={saving != null} onClick={pick}>
+                Add a photo
+              </button>
+            )
+          )}
+        </div>
+        <div className="avatar-tiles" role="radiogroup" aria-label="Avatar">
+          {photo ? (
+            <button role="radio" aria-checked={now === 'photo'} aria-label="Your photo" title="Your photo" className={`user-avatar ${now === 'photo' ? 'active' : ''}`} disabled={saving != null} onClick={() => now !== 'photo' && void save('photo', () => backToPhoto(photo))}>
+              <Face url={photo} name={username ?? ''} />
+            </button>
+          ) : (
+            <button className="user-avatar avatar-add" aria-label="Add a photo" title="Add a photo" disabled={saving != null || photo === undefined} onClick={pick}>
+              <svg viewBox="0 0 24 24" aria-hidden>
+                <path d="M12 5v14M5 12h14" />
               </svg>
-            </span>
-          </button>
-          <button className="btn ghost small" disabled={photoBusy} onClick={() => picker.current?.click()}>
-            {photoBusy ? 'Saving…' : isPhoto(avatarUrl) ? 'Change' : 'Upload'}
-          </button>
-          {isPhoto(avatarUrl) && !photoBusy && (
-            <button className="btn ghost small" onClick={() => void photo(removeAvatar)}>
-              Remove
             </button>
           )}
+          {PIECE_NAMES.map((piece) => (
+            <button
+              key={piece}
+              role="radio"
+              aria-checked={now === piece}
+              aria-label={piece}
+              title={piece[0].toUpperCase() + piece.slice(1)}
+              className={`user-avatar ${now === piece ? 'active' : ''}`}
+              disabled={saving != null}
+              onClick={() => void save(piece, () => chooseAvatarPiece(piece))}
+            >
+              <DefaultFace name="" piece={piece} />
+            </button>
+          ))}
         </div>
         <input
           ref={picker}
@@ -183,34 +199,22 @@ export function ProfileSection() {
           onChange={(e) => {
             const file = e.target.files?.[0]
             e.target.value = ''
-            if (file) void photo(() => uploadAvatar(file))
+            if (file) void save('photo', () => uploadAvatar(file))
           }}
         />
-      </Row>
-      {/* No photo: a piece instead. Yours until you choose is the one your username picks. */}
-      <Row label="Piece" hint="Shown wherever a photo would be, when you don’t have one.">
-        <div className="settings-pieces" role="radiogroup" aria-label="Your piece">
-          {PIECE_NAMES.map((piece) => {
-            const on = !isPhoto(avatarUrl) && (chosenPiece(avatarUrl) ?? namePiece(username ?? '')) === piece
-            return (
-              <button
-                key={piece}
-                role="radio"
-                aria-checked={on}
-                aria-label={piece}
-                title={piece[0].toUpperCase() + piece.slice(1)}
-                className={`user-avatar settings-piece ${on ? 'active' : ''}`}
-                disabled={photoBusy}
-                onClick={() => void photo(() => chooseAvatarPiece(piece))}
-              >
-                <DefaultFace name="" piece={piece} />
-              </button>
-            )
-          })}
-        </div>
-      </Row>
+      </div>
       {error && <p className="form-error">{error}</p>}
+    </>
+  )
+}
 
+/** What you can change about how you appear: the same rows here and in the profile's Edit profile. */
+export function ProfileRows() {
+  const { username } = useAccount()
+  const [renaming, setRenaming] = useState(false)
+  return (
+    <>
+      <AvatarRow />
       {renaming && username ? (
         <Row wide>
           <UsernameEditor current={username} onDone={() => setRenaming(false)} />
@@ -222,9 +226,25 @@ export function ProfileSection() {
           </button>
         </Row>
       )}
+      {username && <PublicRow />}
+    </>
+  )
+}
 
-      {username && <PublicRow username={username} />}
-
+/** Settings → Profile: how you appear, and your email. */
+export function ProfileSection() {
+  const { status, account } = useAccount()
+  if (status === 'guest') return <GuestProfile />
+  if (status === 'loading' || !account) {
+    return (
+      <Section title="Profile">
+        <p className="settings-loading">Signing in…</p>
+      </Section>
+    )
+  }
+  return (
+    <Section title="Profile" lead="How you appear on Rookahead.">
+      <ProfileRows />
       <Row label="Email" hint={<span className="settings-value">{account.email}</span>} />
     </Section>
   )
