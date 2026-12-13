@@ -49,6 +49,13 @@ async function askMine(id: string) {
   }
 }
 
+/** Whether your profile is public, asking again when it isn't known (null: it couldn't be asked, or signed out). */
+export async function isProfilePublic(): Promise<boolean | null> {
+  const id = accountNow().status === 'signed-in' ? accountNow().account?.id : undefined
+  if (id && mine === null) await askMine(id)
+  return mine
+}
+
 /** Whether your profile is public (null: not known, or signed out). */
 export function usePublicProfile(): boolean | null {
   return useSyncExternalStore(

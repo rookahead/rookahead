@@ -1,12 +1,14 @@
 import { useEffect, useMemo, useState } from 'react'
 import { GameDays, GameDaysSkeleton, HomeGames, HomeGamesSkeleton } from '../components/HomeGames'
 import { PillTabs } from '../components/PillTabs'
-import { puzzlePoints, PuzzleStats } from '../components/PuzzleStats'
+import { puzzlePoints, PuzzleStats, puzzleStatTabs, puzzleTimes } from '../components/PuzzleStats'
 import { Link } from '../components/Link'
 import { OpenGameDialog } from '../components/LoadGameDialog'
-import { NavIcon } from '../components/NavIcons'
+import { NavIcon, PencilIcon } from '../components/NavIcons'
 import { PageHeader } from '../components/PageHeader'
+import { ShareProfileButton } from '../components/ShareProfile'
 import { Skel } from '../components/Skeleton'
+import { StatTabs } from '../components/StatTabs'
 import { AvatarFace, Gear } from '../components/UserCard'
 import { UsernameForm } from '../components/UsernameForm'
 import { useMediaQuery } from '../hooks/useMediaQuery'
@@ -29,7 +31,7 @@ import type { CachedReview } from '../lib/reviewCache'
 import { goBack, navigate, usePathname } from '../lib/router'
 import type { Settings } from '../lib/settings'
 import { useStoreVersion } from '../lib/syncBus'
-import { ActivityCard, averageAccuracy, CloseStats, day, FriendsCard, HowYouPlay, pct, PHASE_GAMES, PHASE_LABEL, RatingCard, RatingTiles, reviewedOf, tilesFor, usePhases, YourOpenings } from './profile/Dashboard'
+import { ActivityCard, averageAccuracy, CloseStats, day, FriendsCard, HowYouPlay, pct, PHASE_GAMES, PHASE_LABEL, RatingCard, RatingTiles, reviewedOf, tilesFor, usePhases, YourOpenings, type Reviewed } from './profile/Dashboard'
 import { FriendsPanel } from './profile/FriendsPanel'
 
 const PAGE = 40
@@ -73,6 +75,10 @@ export function ProfilePage({ active, settings, updateSettings, onOpenAnalysis, 
   const { games, reviews, loading, errors } = useMyGames(users, active)
   const busy = useSettled(loading && !games.length)
   const phone = useMediaQuery('(max-width: 1140px)')
+  // One column: what you did lately, and how you play, take turns.
+  const small = useMediaQuery('(max-width: 720px)')
+  const [front, setFront] = useState<'overview' | 'play'>('overview')
+  const [statTab, setStatTab] = useState('highlights')
   const view = viewFor(usePathname())
   const puzzlesVersion = useStoreVersion('puzzles')
   const puzzles = useMemo(() => loadProgress(), [puzzlesVersion])
@@ -105,7 +111,7 @@ export function ProfilePage({ active, settings, updateSettings, onOpenAnalysis, 
     // Lichess says which days you played before the games kept here begin.
     const oldest = Math.min(...games.filter((g) => g.source === 'lichess').map((g) => g.endedAt))
     const before = online.flatMap((p) => p.points.filter((point) => point.at < oldest).map((point) => point.at))
-    return [...games.map((g) => g.endedAt), ...before, ...(puzzles.history ?? []).flatMap((e) => e.at ?? [])]
+    return [...games.map((g) => g.endedAt), ...before, ...puzzleTimes(puzzles)]
   }, [games, online, puzzles])
 
   const open = async (game: MyGame, review?: CachedReview) => {
@@ -145,6 +151,7 @@ export function ProfilePage({ active, settings, updateSettings, onOpenAnalysis, 
     navigate('/profile/stats')
   }
   const close = () => goBack('/profile')
+  const recent = small ? 2 : 4
 
   const bringIn = (
     <section className="home-card accent-card hero-card" aria-labelledby="games-hero">
@@ -156,27 +163,27 @@ export function ProfilePage({ active, settings, updateSettings, onOpenAnalysis, 
 
   let stats
   if (view === 'stats') {
-    const chips = [...all.map((p) => ({ id: p.id, label: p.label })), { id: PUZZLES, label: 'Puzzles' }]
+    const tabs = [...all.map((p) => [p.id, p.label] as const), [PUZZLES, 'Puzzles'] as const]
     stats = (
       <>
-        <div className="pf-stats-bar">
-          {chips.length > 1 && (
-            <div className="filter-chips" role="radiogroup" aria-label="Rating">
-              {chips.map((c) => (
-                <button key={c.id} role="radio" aria-checked={selected === c.id} className={`filter-chip all ${selected === c.id ? 'on' : ''}`} onClick={() => setPicked(c.id)}>
-                  {c.label}
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
+        {tabs.length > 1 && <PillTabs className="pf-stats-tabs" label="Rating" value={selected} options={tabs} onChange={setPicked} />}
         {/* One card for whichever is picked, so its line moves from one rating's to the next's. */}
         {selected === PUZZLES ? (
           <RatingCard label="Puzzle" rating={Math.round(puzzles.rating)} points={puzzleLine} onClose={close} />
         ) : (
           shown?.rating != null && <RatingCard label={shown.label} rating={shown.rating} points={shown.points} highest={totals?.highest?.rating} onClose={close} />
         )}
-        {selected === PUZZLES ? <PuzzleStats progress={puzzles} hideCard /> : shown ? <PerfStatsView key={shown.id} perf={shown} totals={totals} user={users.lichess} reviews={reviews} onClose={close} /> : <StatsSkeleton />}
+        {selected === PUZZLES ? (
+          phone ? (
+            <StatTabs label="Puzzle stats" tabs={puzzleStatTabs(puzzles)} value={statTab} onChange={setStatTab} />
+          ) : (
+            <PuzzleStats progress={puzzles} hideCard />
+          )
+        ) : shown ? (
+          <PerfStatsView key={shown.id} perf={shown} totals={totals} user={users.lichess} reviews={reviews} onClose={close} phone={phone} tab={statTab} onTab={setStatTab} />
+        ) : (
+          <StatsSkeleton />
+        )}
       </>
     )
   }
@@ -206,35 +213,44 @@ export function ProfilePage({ active, settings, updateSettings, onOpenAnalysis, 
 
   return (
     <div className="home-page">
-      {/* Phones: this is the You tab, and its settings are behind the gear. */}
-      <PageHeader phoneOnly>
-        <Link to="/settings" className="icon-btn profile-gear" aria-label="Settings" title="Settings">
-          <Gear />
-        </Link>
-      </PageHeader>
       <main className="profile games-page">
         <ProfileCard users={users} onLinked={onOpenSettings} />
         {stats ?? (
           <>
             <RatingTiles tiles={tiles} picked={selected} pending={busy || ratingsLoading} onPick={pick} />
+            {small && (
+              <PillTabs
+                label="Show"
+                value={front}
+                options={[
+                  ['overview', 'Overview'],
+                  ['play', 'Play style'],
+                ]}
+                onChange={setFront}
+              />
+            )}
             <div className="pf-cols">
-              <div className="profile-main">
-                {none ? (
-                  bringIn
-                ) : (
-                  <section className="home-card games-card" aria-labelledby="my-games">
-                    {/* Home's own list. */}
-                    {busy ? <HomeGamesSkeleton recent /> : <HomeGames games={games} reviews={reviews} error={importError} onOpen={(g, r) => void open(g, r)} recent />}
-                  </section>
-                )}
-                <FriendsCard />
-              </div>
-              <div className="profile-main">
-                <HowYouPlay games={games} reviews={reviews} active={active && !busy} />
-                <YourOpenings games={games} />
-              </div>
+              {(!small || front === 'overview') && (
+                <div className="profile-main">
+                  {none ? (
+                    bringIn
+                  ) : (
+                    <section className="home-card games-card" aria-labelledby="my-games">
+                      {/* Home's own list. */}
+                      {busy ? <HomeGamesSkeleton recent={recent} /> : <HomeGames games={games} reviews={reviews} error={importError} onOpen={(g, r) => void open(g, r)} recent={recent} />}
+                    </section>
+                  )}
+                  <FriendsCard />
+                </div>
+              )}
+              {(!small || front === 'play') && (
+                <div className="profile-main">
+                  <HowYouPlay games={games} reviews={reviews} active={active && !busy} />
+                  <YourOpenings games={games} />
+                </div>
+              )}
             </div>
-            <ActivityCard times={times} streak={Math.max(1, visitStreak(puzzles, localDayNumber(new Date())))} />
+            {(!small || front === 'overview') && <ActivityCard times={times} streak={Math.max(1, visitStreak(puzzles, localDayNumber(new Date())))} />}
           </>
         )}
       </main>
@@ -251,13 +267,14 @@ const BackLink = () => (
   </Link>
 )
 
-/** You, and the accounts your games come from. Who sees your profile is in Edit profile. */
+/** You, at the head of the page: your accounts, and the ways to edit, share and set up. Who sees your profile is in Edit profile. */
 function ProfileCard({ users, onLinked }: { users: { chesscom: string; lichess: string }; onLinked: () => void }) {
   const { status, account, username } = useAccount()
+  const [error, setError] = useState<string | null>(null)
   const signedIn = status === 'signed-in' && account
   const name = username ?? (signedIn ? account.name : status === 'loading' ? 'Signing in…' : 'Guest')
   return (
-    <section className="home-card profile-card pf-card" aria-label="You">
+    <section className="pf-card" aria-label="You">
       <div className="profile-who">
         <span className={`user-avatar profile-avatar ${signedIn || status === 'loading' ? '' : 'guest'}`} aria-hidden>
           <AvatarFace account={account} />
@@ -279,26 +296,32 @@ function ProfileCard({ users, onLinked }: { users: { chesscom: string; lichess: 
             )}
           </p>
         </div>
-        {signedIn ? (
-          <div className="profile-edit profile-guest-actions">
-            <button className="btn ghost" onClick={() => navigate('/settings/profile')}>
+        {/* Signing in, the same buttons are there, so nothing moves when you are. */}
+        <div className="profile-edit profile-guest-actions">
+          {status !== 'guest' ? (
+            <button className="btn line-btn pf-edit" onClick={() => navigate('/settings/profile')}>
+              <PencilIcon />
               Edit profile
             </button>
-          </div>
-        ) : (
-          ACCOUNTS_ENABLED &&
-          status === 'guest' && (
-            <div className="profile-edit profile-guest-actions">
-              <button className="btn primary" onClick={() => openAccountPage('signup')}>
-                Sign up
-              </button>
-              <button className="btn ghost" onClick={() => openAccountPage('login')}>
-                Log in
-              </button>
-            </div>
-          )
-        )}
+          ) : (
+            ACCOUNTS_ENABLED && (
+              <>
+                <button className="btn primary" onClick={() => openAccountPage('signup')}>
+                  Sign up
+                </button>
+                <button className="btn ghost" onClick={() => openAccountPage('login')}>
+                  Log in
+                </button>
+              </>
+            )
+          )}
+          <Link to="/settings" className="btn line-btn round" aria-label="Settings" title="Settings">
+            <Gear />
+          </Link>
+          {(username || status === 'loading') && <ShareProfileButton username={username ?? ''} onError={setError} />}
+        </div>
       </div>
+      {error && <p className="form-error">{error}</p>}
     </section>
   )
 }
@@ -307,7 +330,26 @@ function ProfileCard({ users, onLinked }: { users: { chesscom: string; lichess: 
  * One rating's stats: how your games went, highlights, who you played, and what your reviews say. Over every game where
  * Lichess counts them (`totals`); the rest is read from your latest ones, and says so.
  */
-function PerfStatsView({ perf: kept, totals, user, reviews, onClose }: { perf: Perf; totals: PerfTotals | null; user: string; reviews: Record<string, CachedReview>; onClose: () => void }) {
+function PerfStatsView({
+  perf: kept,
+  totals,
+  user,
+  reviews,
+  onClose,
+  phone,
+  tab,
+  onTab,
+}: {
+  perf: Perf
+  totals: PerfTotals | null
+  user: string
+  reviews: Record<string, CachedReview>
+  onClose: () => void
+  phone: boolean
+  /** On a phone, the highlights and the rest are tabs: the one open, kept from rating to rating. */
+  tab: string
+  onTab: (id: string) => void
+}) {
   // Few of its games are kept here, so its latest ones are fetched. The ones from last time show meanwhile; without any,
   // there's a short wait, so the numbers don't change as you read them, and then the few there are.
   const speed = kept.id.split(':')[1]
@@ -329,6 +371,7 @@ function PerfStatsView({ perf: kept, totals, user, reviews, onClose }: { perf: P
   }, [few, user, speed])
   const perf = useMemo(() => (more && more.length > kept.games.length ? { ...kept, games: more } : kept), [kept, more])
   const stats = useMemo(() => withTotals(perfStats(perf), totals), [perf, totals])
+  const reviewed = useMemo(() => reviewedOf(perf.games, reviews), [perf, reviews])
   const [side, setSide] = useState<'all' | Color>('all')
   // Said beside what's read from some of your games only.
   const last = (perf.total ?? 0) > perf.games.length ? `last ${perf.games.length} games` : null
@@ -360,57 +403,41 @@ function PerfStatsView({ perf: kept, totals, user, reviews, onClose }: { perf: P
             </header>
             <ResultsRow r={r} />
           </section>
-          <div className="profile-stat-pair">
-            <section className="home-card profile-stat-card" aria-labelledby="highlights-head">
-              <h2 id="highlights-head">Highlights</h2>
-              <ul className="stat-rows">
-                {rated && stats.highest && (
-                  <li>
-                    <span>Highest rating</span>
-                    <b>{stats.highest.rating}</b>
-                    <small>{day(stats.highest.at)}</small>
-                  </li>
-                )}
-                {rated && stats.lowest && (
-                  <li>
-                    <span>Lowest rating</span>
-                    <b>{stats.lowest.rating}</b>
-                    <small>{day(stats.lowest.at)}</small>
-                  </li>
-                )}
-                <li>
-                  <span>Best win</span>
-                  <b>{stats.bestWin ? stats.bestWin.rating : '–'}</b>
-                  <small>{stats.bestWin?.name}</small>
-                </li>
-                <li>
-                  <span>Longest win streak</span>
-                  <b>{stats.winStreak}</b>
-                  <small />
-                </li>
-                <li>
-                  <span>Longest losing streak</span>
-                  <b>{stats.lossStreak}</b>
-                  <small />
-                </li>
-              </ul>
-            </section>
-            <section className="home-card profile-stat-card" aria-labelledby="opponents-head">
-              <h2 id="opponents-head">{perf.source === 'rookahead' ? 'Average level' : 'Average opponent'}</h2>
-              <ul className="stat-rows two">
-                {(['all', 'win', 'draw', 'loss'] as const).map((k) => (
-                  <li key={k}>
-                    <span>
-                      {k === 'all' ? 'All games' : k === 'win' ? 'In wins' : k === 'draw' ? 'In draws' : 'In losses'}
-                      {last && !(k === 'all' && totals) && <small> · {last}</small>}
-                    </span>
-                    <b>{stats.opponents[k] ?? '–'}</b>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          </div>
-          {perf.games.length > 0 && <ReviewsCard perf={perf} reviews={reviews} />}
+          {phone ? (
+            <StatTabs
+              label="More stats"
+              value={tab}
+              onChange={onTab}
+              tabs={[
+                ['highlights', 'Highlights', <Highlights perf={perf} stats={stats} />],
+                ['opponents', 'Opponents', <Opponents stats={stats} last={last} all={Boolean(totals)} average />],
+                ...(perf.games.length ? [['accuracy', 'Accuracy', <ReviewAccuracy perf={perf} reviewed={reviewed} count />] as const, ['openings', 'Openings', <Openings perf={perf} />] as const] : []),
+              ]}
+            />
+          ) : (
+            <>
+              <div className="profile-stat-pair">
+                <section className="home-card profile-stat-card" aria-labelledby="highlights-head">
+                  <h2 id="highlights-head">Highlights</h2>
+                  <Highlights perf={perf} stats={stats} />
+                </section>
+                <section className="home-card profile-stat-card" aria-labelledby="opponents-head">
+                  <h2 id="opponents-head">{perf.source === 'rookahead' ? 'Average level' : 'Average opponent'}</h2>
+                  <Opponents stats={stats} last={last} all={Boolean(totals)} />
+                </section>
+              </div>
+              {perf.games.length > 0 && (
+                <section className="home-card profile-stat-card" aria-labelledby="reviews-head">
+                  <header className="profile-stat-head">
+                    <h2 id="reviews-head">From your reviews</h2>
+                    <small>{reviewedCount(perf, reviewed)}</small>
+                  </header>
+                  <ReviewAccuracy perf={perf} reviewed={reviewed} />
+                  <Openings perf={perf} />
+                </section>
+              )}
+            </>
+          )}
         </>
       )}
     </>
@@ -448,61 +475,117 @@ function ResultsRow({ r }: { r: Results }) {
   )
 }
 
-/** What your reviews of a rating's games say: your accuracy, by phase, and how your openings went. */
-function ReviewsCard({ perf, reviews }: { perf: Perf; reviews: Record<string, CachedReview> }) {
-  const reviewed = useMemo(() => reviewedOf(perf.games, reviews), [perf, reviews])
+type Stats = ReturnType<typeof perfStats>
+
+function Highlights({ perf, stats }: { perf: Perf; stats: Stats }) {
+  const rated = perf.rating != null
+  return (
+    <ul className="stat-rows">
+      {rated && stats.highest && (
+        <li>
+          <span>Highest rating</span>
+          <b>{stats.highest.rating}</b>
+          <small>{day(stats.highest.at)}</small>
+        </li>
+      )}
+      {rated && stats.lowest && (
+        <li>
+          <span>Lowest rating</span>
+          <b>{stats.lowest.rating}</b>
+          <small>{day(stats.lowest.at)}</small>
+        </li>
+      )}
+      <li>
+        <span>Best win</span>
+        <b>{stats.bestWin ? stats.bestWin.rating : '–'}</b>
+        <small>{stats.bestWin?.name}</small>
+      </li>
+      <li>
+        <span>Longest win streak</span>
+        <b>{stats.winStreak}</b>
+        <small />
+      </li>
+      <li>
+        <span>Longest losing streak</span>
+        <b>{stats.lossStreak}</b>
+        <small />
+      </li>
+    </ul>
+  )
+}
+
+/** How strong the players you met were. `all`: the first is over every game. `average`: with no heading to say so. */
+function Opponents({ stats, last, all, average = false }: { stats: Stats; last: string | null; all: boolean; average?: boolean }) {
+  return (
+    <ul className="stat-rows two">
+      {(['all', 'win', 'draw', 'loss'] as const).map((k) => (
+        <li key={k}>
+          <span>
+            {k === 'all' ? (average ? 'Average' : 'All games') : k === 'win' ? 'In wins' : k === 'draw' ? 'In draws' : 'In losses'}
+            {last && !(k === 'all' && all) && <small> · {last}</small>}
+          </span>
+          <b>{stats.opponents[k] ?? '–'}</b>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+const reviewedCount = (perf: Perf, reviewed: Reviewed[]) => `${reviewed.length} of ${(perf.total ?? 0) > perf.games.length ? `your last ${perf.games.length}` : perf.games.length} reviewed`
+
+/** Your accuracy in a rating's games, from your reviews of them, and by phase. `count`: says how many those are. */
+function ReviewAccuracy({ perf, reviewed, count = false }: { perf: Perf; reviewed: Reviewed[]; count?: boolean }) {
   const accuracy = averageAccuracy(reviewed)
   const latest = useMemo(() => reviewed.slice(0, PHASE_GAMES), [reviewed])
   const phases = usePhases(latest)
-  const openings = useMemo(() => byOpening(perf.games, 5), [perf])
+  if (!reviewed.length) return <p className="profile-stat-empty">Review a few of these games and your accuracy shows here, by phase of the game.</p>
   return (
-    <section className="home-card profile-stat-card" aria-labelledby="reviews-head">
-      <header className="profile-stat-head">
-        <h2 id="reviews-head">From your reviews</h2>
-        <small>
-          {reviewed.length} of {(perf.total ?? 0) > perf.games.length ? `your last ${perf.games.length}` : perf.games.length} reviewed
-        </small>
-      </header>
-      {reviewed.length ? (
-        <div className="profile-phases">
-          <span>
-            <small>Accuracy</small>
-            <b>{accuracy != null ? accuracy.toFixed(1) : '–'}</b>
+    <>
+      <div className="profile-phases">
+        <span>
+          <small>Accuracy</small>
+          <b>{accuracy != null ? accuracy.toFixed(1) : '–'}</b>
+        </span>
+        {PHASES.map((p) => (
+          <span key={p}>
+            <small>{PHASE_LABEL[p]}</small>
+            <b>{phases === undefined ? <Skel w="40px" h="18px" /> : (phases.accuracy[p]?.toFixed(1) ?? '–')}</b>
           </span>
-          {PHASES.map((p) => (
-            <span key={p}>
-              <small>{PHASE_LABEL[p]}</small>
-              <b>{phases === undefined ? <Skel w="40px" h="18px" /> : (phases.accuracy[p]?.toFixed(1) ?? '–')}</b>
-            </span>
-          ))}
-        </div>
-      ) : (
-        <p className="profile-stat-empty">Review a few of these games and your accuracy shows here, by phase of the game.</p>
-      )}
-      {openings.length > 0 && (
-        <table className="profile-openings">
-          <thead>
-            <tr>
-              <th>Opening</th>
-              <th>Games</th>
-              <th>Win rate</th>
-            </tr>
-          </thead>
-          <tbody>
-            {openings.map((o) => (
-              <tr key={o.key}>
-                <td>
-                  {o.label}
-                  <small> as {o.color === 'white' ? 'White' : 'Black'}</small>
-                </td>
-                <td>{o.games}</td>
-                <td>{pct(o.won, o.games)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
-    </section>
+        ))}
+      </div>
+      {count && <p className="stat-tabs-note">{reviewedCount(perf, reviewed)}</p>}
+    </>
+  )
+}
+
+/** The openings you play most in a rating's games, and how often you win with them. */
+function Openings({ perf }: { perf: Perf }) {
+  const openings = useMemo(() => byOpening(perf.games, 5), [perf])
+  if (!openings.length) return null
+  return (
+    <table className="profile-openings">
+      <thead>
+        <tr>
+          <th>Opening</th>
+          <th>Games</th>
+          <th>Win rate</th>
+        </tr>
+      </thead>
+      <tbody>
+        {openings.map((o) => (
+          <tr key={o.key}>
+            <td title={o.label}>
+              <span className="pf-opening">
+                <span>{o.label}</span>
+                <small>as {o.color === 'white' ? 'White' : 'Black'}</small>
+              </span>
+            </td>
+            <td>{o.games}</td>
+            <td>{pct(o.won, o.games)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
   )
 }
 

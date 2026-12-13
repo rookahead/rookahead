@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { ConfirmDialog } from '../../components/ConfirmDialog'
+import { GoPublicDialog } from '../../components/ShareProfile'
 import { AvatarFace } from '../../components/UserCard'
 import { DefaultFace, PIECE_NAMES, chosenPiece, isPhoto, namePiece } from '../../components/DefaultFace'
 import { changeUsername, chooseAvatarPiece, openAccountPage, removeAvatar, uploadAvatar, useAccount } from '../../lib/account'
@@ -78,7 +78,6 @@ function UsernameEditor({ current, onDone }: { current: string; onDone: () => vo
   )
 }
 
-/** Your photo, username and email. */
 /** Who sees your profile: only you, or anyone with its link, which you can copy. */
 function PublicRow({ username }: { username: string }) {
   const isPublic = usePublicProfile()
@@ -117,22 +116,20 @@ function PublicRow({ username }: { username: string }) {
       </Row>
       {error && <p className="form-error">{error}</p>}
       {asking && (
-        <ConfirmDialog
-          title="Make your profile public?"
+        <GoPublicDialog
           confirm="Make public"
           onConfirm={() => {
             setAsking(false)
             void turn(true)
           }}
           onClose={() => setAsking(false)}
-        >
-          Anyone with the link sees your username, photo, when you joined, your online and puzzle ratings, and how many games you’ve played and reviewed, with your Legendary moves. Your games stay private. You can make it private again any time.
-        </ConfirmDialog>
+        />
       )}
     </>
   )
 }
 
+/** Your photo, username and email. */
 export function ProfileSection() {
   const { status, account, username, avatarUrl } = useAccount()
   const picker = useRef<HTMLInputElement>(null)

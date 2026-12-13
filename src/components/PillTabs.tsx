@@ -32,6 +32,9 @@ export function PillTabs<T extends string | number>({ label, value, options, onC
     fill.style.transitionDuration = slide && placed.current ? '' : '0s'
     fill.style.width = `${on.offsetWidth}px`
     fill.style.translate = `${on.offsetLeft}px 0`
+    // A row wider than its place scrolls to the choice made.
+    const row = box.current!
+    if (row.scrollWidth > row.clientWidth) row.scrollLeft = on.offsetLeft - (row.clientWidth - on.offsetWidth) / 2
     placed.current = true
   }
   useLayoutEffect(() => place(true), [value])

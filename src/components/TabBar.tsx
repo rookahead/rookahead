@@ -20,8 +20,8 @@ export function TabBar({ route }: { route: Route }) {
   useEffect(() => {
     setPressed(null)
   }, [route])
-  // Load a game belongs with your games, not with your friends.
-  const action = route === 'games' && /\/friends\/?$/.test(location.pathname) ? undefined : PHONE_ACTIONS[route]
+  // Load a game belongs with your games, not with your friends or over a rating's stats.
+  const action = route === 'games' && /\/(friends|stats)\/?$/.test(location.pathname) ? undefined : PHONE_ACTIONS[route]
   const lit = PHONE_TABS.findIndex((tab) => (pressed ? pressed === tab.id : tab.routes.includes(route)))
   return (
     <nav className="tabbar" aria-label="Main">

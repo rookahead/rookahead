@@ -3,6 +3,7 @@ import { useState, type KeyboardEvent } from 'react'
 import { Link } from './Link'
 import { PeriodMenu } from './PeriodMenu'
 import { RatingGraph } from './RatingGraph'
+import type { StatTab } from './StatTabs'
 import { sinceFor, type Period } from '../lib/legendary'
 import type { RatingPoint } from '../lib/profile'
 import { localNoon, SPRINT_MODES, type SprintMode } from '../lib/puzzles'
@@ -113,61 +114,81 @@ export function PuzzleCard({ progress, open = false, onOpen, ranged = false }: {
   )
 }
 
-/** Your puzzle numbers: the rating, how many you've solved, your runs, and your Sprint bests. */
-export function PuzzleStats({ progress, hideCard = false }: { progress: PuzzleProgress; hideCard?: boolean }) {
+/** Your rated puzzles: tried, solved, failed. */
+function PuzzleResults({ progress }: { progress: PuzzleProgress }) {
   const failed = progress.played - progress.solved
+  return (
+    <ul className="stat-rows">
+      <li>
+        <span>Tried</span>
+        <b>{progress.played}</b>
+        <small />
+      </li>
+      <li>
+        <span>Solved</span>
+        <b>{progress.solved}</b>
+        <small>{pct(progress.solved, progress.played)}</small>
+      </li>
+      <li>
+        <span>Failed</span>
+        <b>{failed}</b>
+        <small>{pct(failed, progress.played)}</small>
+      </li>
+      <li>
+        <span>Mistakes from your games solved</span>
+        <b>{progress.mistakesSolved.length}</b>
+        <small />
+      </li>
+    </ul>
+  )
+}
+
+/** Your runs, and your Sprint bests. */
+function PuzzleHighlights({ progress }: { progress: PuzzleProgress }) {
+  return (
+    <ul className="stat-rows">
+      <li>
+        <span>Longest run</span>
+        <b>{progress.bestStreak}</b>
+        <small>now {progress.streak}</small>
+      </li>
+      <li>
+        <span>Most days in a row</span>
+        <b>{progress.days?.best ?? 0}</b>
+        <small>now {progress.days?.count ?? 0}</small>
+      </li>
+      {(Object.keys(SPRINT_MODES) as SprintMode[]).map((m) => (
+        <li key={m}>
+          <span>Sprint, {SPRINT_MODES[m].label}</span>
+          <b>{progress.sprintBest[m] ?? '–'}</b>
+          <small />
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+/** Your puzzle numbers, a card each. */
+export function PuzzleStats({ progress, hideCard = false }: { progress: PuzzleProgress; hideCard?: boolean }) {
   return (
     <>
       {!hideCard && <PuzzleCard progress={progress} />}
       <div className="profile-stat-pair">
         <section className="home-card profile-stat-card" aria-labelledby="puzzle-results-head">
           <h2 id="puzzle-results-head">Rated puzzles</h2>
-          <ul className="stat-rows">
-            <li>
-              <span>Tried</span>
-              <b>{progress.played}</b>
-              <small />
-            </li>
-            <li>
-              <span>Solved</span>
-              <b>{progress.solved}</b>
-              <small>{pct(progress.solved, progress.played)}</small>
-            </li>
-            <li>
-              <span>Failed</span>
-              <b>{failed}</b>
-              <small>{pct(failed, progress.played)}</small>
-            </li>
-            <li>
-              <span>Mistakes from your games solved</span>
-              <b>{progress.mistakesSolved.length}</b>
-              <small />
-            </li>
-          </ul>
+          <PuzzleResults progress={progress} />
         </section>
         <section className="home-card profile-stat-card" aria-labelledby="puzzle-runs-head">
           <h2 id="puzzle-runs-head">Highlights</h2>
-          <ul className="stat-rows">
-            <li>
-              <span>Longest run</span>
-              <b>{progress.bestStreak}</b>
-              <small>now {progress.streak}</small>
-            </li>
-            <li>
-              <span>Most days in a row</span>
-              <b>{progress.days?.best ?? 0}</b>
-              <small>now {progress.days?.count ?? 0}</small>
-            </li>
-            {(Object.keys(SPRINT_MODES) as SprintMode[]).map((m) => (
-              <li key={m}>
-                <span>Sprint, {SPRINT_MODES[m].label}</span>
-                <b>{progress.sprintBest[m] ?? '–'}</b>
-                <small />
-              </li>
-            ))}
-          </ul>
+          <PuzzleHighlights progress={progress} />
         </section>
       </div>
     </>
   )
 }
+
+/** The same numbers as tabs, for a phone's profile (StatTabs.tsx). */
+export const puzzleStatTabs = (progress: PuzzleProgress): StatTab[] => [
+  ['results', 'Rated puzzles', <PuzzleResults progress={progress} />],
+  ['runs', 'Highlights', <PuzzleHighlights progress={progress} />],
+]

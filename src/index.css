@@ -10829,8 +10829,7 @@ a.see-all {
   text-overflow: ellipsis;
 }
 
-.user-card-gear svg,
-.profile-gear svg {
+.user-card-gear svg {
   width: 20px;
   height: 20px;
   fill: none;
@@ -17220,7 +17219,8 @@ button.chip:hover {
 
 .result-bar .win,
 .result-dot.win::before {
-  background: var(--win);
+  /* The blue of a win's cup (.game-res). */
+  background: var(--brand);
 }
 
 .result-bar .loss,
@@ -17976,8 +17976,8 @@ button.chip:hover {
   flex-direction: column;
   gap: 4px;
   padding: 12px 14px;
+  border: 1px solid var(--border-strong);
   border-radius: 12px;
-  background: var(--card-row);
 }
 
 .profile-phases small {
@@ -18003,6 +18003,11 @@ button.chip:hover {
   margin-top: 16px;
   border-collapse: collapse;
   font-size: 13.5px;
+}
+
+/* Its first column takes what the numbers leave, so a long name is cut instead of pushing them out. */
+.profile-openings td:first-child {
+  max-width: 0;
 }
 
 .profile-openings th {
@@ -18109,18 +18114,28 @@ button.chip:hover {
 /* ═══════════════ Your profile (Profile.tsx, profile/Dashboard.tsx) ═══════════════
    You, a card per rating across the page, then two columns: your latest games and openings, and how you play and the
    days you played. A rating's card grows into its line and stats, which take the place of all that. */
+/* No card: you're the page's head. */
 .pf-card {
-  padding: 24px 26px;
+  padding: 4px 0 6px;
 }
 
 .pf-card .profile-who {
-  gap: 20px;
+  gap: 22px;
   padding-bottom: 0;
 }
 
 .pf-card .profile-avatar {
-  width: 84px;
-  height: 84px;
+  width: 104px;
+  height: 104px;
+  border-radius: 26px;
+}
+
+.pf-card .profile-name h1 {
+  font-size: 30px;
+}
+
+.pf-card .profile-name p {
+  font-size: 15px;
 }
 
 .pf-card .link-btn {
@@ -18196,7 +18211,6 @@ button.pf-tile:hover {
 
 .pf-tile > svg {
   flex: none;
-  width: 28px;
   height: 28px;
   fill: var(--link);
 }
@@ -18292,17 +18306,11 @@ button.pf-tile:hover {
   view-transition-name: pf-you;
 }
 
-:root.page-change[data-rate] .shell-page:has(.pf-card) .page-header {
-  view-transition-name: pf-top;
-}
-
-::view-transition-old(pf-you),
-::view-transition-old(pf-top) {
+::view-transition-old(pf-you) {
   display: none;
 }
 
-::view-transition-new(pf-you),
-::view-transition-new(pf-top) {
+::view-transition-new(pf-you) {
   animation: none;
 }
 
@@ -18614,7 +18622,6 @@ button.pf-tile:hover {
   padding: 0;
 }
 
-/* Twelve weeks, a square a day: the more you played that day, the stronger its blue. */
 /* A long name is cut, never which side you had. */
 .pf-opening {
   display: flex;
@@ -18626,6 +18633,7 @@ button.pf-tile:hover {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .pf-opening small {
@@ -18723,6 +18731,7 @@ button.pf-tile:hover {
   white-space: nowrap;
 }
 
+/* A column a week, a square a day: the more you played that day, the stronger its blue. */
 .pf-months {
   display: grid;
   gap: 4px;
@@ -18803,16 +18812,135 @@ button.pf-tile:hover {
   height: 18px;
 }
 
-.pf-stats-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px 16px;
+/* An outlined button with its icon, the line Game review has in the sidebar: pointed at, it turns the light accent. */
+.btn.line-btn {
+  gap: 8px;
+  border: 1px solid #474747;
+  background: none;
+  color: var(--text);
+}
+
+:root[data-theme='light'] .btn.line-btn {
+  border-width: 1.5px;
+  border-color: #bbbbbb;
+}
+
+.btn.line-btn:is(:hover, :active, :focus-visible):not(:disabled),
+:root[data-theme='light'] .btn.line-btn:is(:hover, :active, :focus-visible):not(:disabled) {
+  border-color: var(--link);
+}
+
+.line-btn svg {
+  flex: none;
+  width: 17px;
+  height: 17px;
+}
+
+/* Only its icon, in a circle. The nut leaves room in its square, so it's drawn larger. */
+.btn.line-btn.round {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+}
+
+.line-btn.round svg {
+  width: 20px;
+  height: 20px;
+}
+
+a.line-btn.round svg {
+  width: 22px;
+  height: 22px;
+}
+
+.pf-card .profile-edit {
+  align-self: center;
+}
+
+.pf-card .profile-edit > .btn:not(.round) {
+  height: 44px;
+  font-size: 15px;
+}
+
+/* Edit profile, the main one. */
+.pf-card .pf-edit {
+  min-width: 200px;
+}
+
+.share-profile {
+  position: relative;
+  flex: none;
+}
+
+/* Said under the button, over the page, so nothing moves. */
+.share-said {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 2;
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: var(--surface-4);
+  color: var(--text);
+  font-size: 13px;
+  line-height: 18px;
+  white-space: nowrap;
+  animation: fade-in 0.15s ease-out;
+}
+
+.share-said:empty {
+  display: none;
+}
+
+.pf-card > .form-error {
+  margin-top: 12px;
+}
+
+/* A card of stats as tabs (StatTabs.tsx). */
+.stat-tabs .pill-tabs {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.stat-tabs-panels {
+  display: grid;
+  margin: 6px 0 -8px;
+}
+
+.stat-tabs-panels > div {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+
+.stat-tabs-panels > div:not(.on) {
+  visibility: hidden;
+}
+
+.stat-tabs-panels .stat-rows {
+  margin-top: 0;
+}
+
+.stat-tabs-panels .profile-openings {
+  margin-top: 10px;
+}
+
+.stat-tabs-note {
+  margin: 12px 0 8px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+/* The ratings, over the one that's open. */
+.pf-stats-tabs {
+  align-self: flex-start;
+  max-width: 100%;
 }
 
 @media (max-width: 1140px) {
   .pf-card {
-    padding: 18px 16px;
+    padding: 0 0 2px;
   }
 
   .pf-card .profile-who {
@@ -18820,8 +18948,21 @@ button.pf-tile:hover {
   }
 
   .pf-card .profile-avatar {
-    width: 64px;
-    height: 64px;
+    width: 68px;
+    height: 68px;
+    border-radius: 18px;
+  }
+
+  .pf-card .profile-name h1 {
+    font-size: 22px;
+  }
+
+  .pf-card .profile-name p {
+    font-size: 13.5px;
+  }
+
+  .pf-card .pf-edit {
+    min-width: 0;
   }
 
   .pf-tiles {
@@ -18838,8 +18979,38 @@ button.pf-tile:hover {
 }
 
 @media (max-width: 720px) {
+  /* All in one row. */
   .pf-tiles {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .pf-tile {
+    height: 88px;
+    padding: 0 4px;
+    border-radius: 16px;
+  }
+
+  .pf-tile > svg {
+    scale: 0.8;
+    margin: -3px 0;
+  }
+
+  .pf-tile b {
+    margin-top: 6px;
+    font-size: 17px;
+    line-height: 22px;
+    height: 22px;
+  }
+
+  .pf-tile small {
+    margin-top: 0;
+    font-size: 12px;
+    line-height: 16px;
+  }
+
+  /* No room for the site; its stats name it. */
+  .pf-tile small span {
+    display: none;
   }
 
   .pf-cols {
@@ -18863,6 +19034,66 @@ button.pf-tile:hover {
 
   .pf-friends {
     flex-direction: column;
+  }
+
+  /* As wide as the cards under them; with more ratings than fit, they scroll. */
+  .pf-stats-tabs {
+    align-self: stretch;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  /* The pieces take a line of their own, under what they're for. */
+  .settings-row:has(.settings-pieces) {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+/* A narrow window still has room for the buttons beside your name. */
+@media (min-width: 880px) and (max-width: 1140px) {
+  .pf-card .profile-who {
+    flex-wrap: nowrap;
+  }
+
+  .pf-card .profile-edit {
+    order: 0;
+    width: auto;
+  }
+
+  .pf-card .pf-edit {
+    min-width: 170px;
+  }
+}
+
+/* The smallest phones: a rating's name keeps its line, the stretch of time goes under it. */
+@media (max-width: 350px) {
+  .pf-open .pf-head {
+    flex-wrap: wrap;
+  }
+
+  .pf-open .pill-tabs {
+    order: 1;
+    width: 100%;
+  }
+
+  .pf-now {
+    flex-wrap: wrap;
+  }
+
+  .stat-tabs .pill-tabs button {
+    padding: 0 2px;
+    font-size: 12.5px;
+  }
+
+  /* The side goes under an opening's name, which then fits. */
+  .profile-openings:not(.pf-openings) .pf-opening {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .profile-openings:not(.pf-openings) .pf-opening > span {
+    max-width: 100%;
   }
 }
 

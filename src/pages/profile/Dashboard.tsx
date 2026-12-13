@@ -5,7 +5,6 @@ import { Face } from '../../components/DefaultFace'
 import { PillTabs } from '../../components/PillTabs'
 import { Flame } from '../../components/PuzzleIcons'
 import { RatingLine } from '../../components/RatingLine'
-import { NavItemIcon } from '../../components/Sidebar'
 import { Skel } from '../../components/Skeleton'
 import { SPEED_ICON } from '../../components/SpeedIcon'
 import { useMediaQuery } from '../../hooks/useMediaQuery'
@@ -62,25 +61,33 @@ export function tilesFor(perfs: Perf[], puzzles: number): Tile[] {
   return [...speeds, { id: 'puzzles', label: 'Puzzles', icon: 'puzzles', rating: Math.round(puzzles) }]
 }
 
+/** Each tile's icon cropped to its drawing, and how wide that is: the thin ones are drawn larger, so they all look one size. */
+const TILE_ICON: Record<Tile['icon'], [d: string, crop: string, width: number]> = {
+  bullet: [SPEED_ICON.bullet, '1.5 7.5 21 9', 33],
+  blitz: [SPEED_ICON.blitz, '4.8 1.8 14.4 20.4', 19.5],
+  rapid: [SPEED_ICON.rapid, '1 3.45 20 18.05', 26],
+  classical: [SPEED_ICON.classical, '.6 7.5 22.7 13', 30],
+  daily: [SPEED_ICON.daily, '1.8 2.8 20.4 18.4', 26],
+  untimed: [SPEED_ICON.untimed, '3.2 8.2 17.6 7.6', 30],
+  puzzles: [PUZZLE_PIECE, '8 16 216 208', 22.5],
+}
+
 /** Your ratings, a card each: one grows into its stats (index.css, :root[data-rate]). `picked`: the one last opened. */
 export function RatingTiles({ tiles, picked, pending, onPick }: { tiles: Tile[]; picked: string; pending: boolean; onPick: (id: string) => void }) {
   return (
     <div className="pf-tiles" role="group" aria-label="Ratings">
       {tiles.map((t) => {
         const waiting = pending && t.rating == null
+        const [d, crop, width] = TILE_ICON[t.icon]
         const inside = (
           <>
-            {t.icon === 'puzzles' ? (
-              <NavItemIcon item={{ icon: PUZZLE_PIECE, grid: 256 }} />
-            ) : (
-              <svg viewBox="0 0 24 24" aria-hidden>
-                <path d={SPEED_ICON[t.icon]} />
-              </svg>
-            )}
+            <svg viewBox={crop} width={width} aria-hidden>
+              <path d={d} />
+            </svg>
             <b className={t.rating == null ? 'none' : ''}>{waiting ? <Skel w="52px" h="18px" /> : (t.rating ?? '–')}</b>
             <small>
               {t.label}
-              {t.chesscom && ' · Chess.com'}
+              {t.chesscom && <span> · Chess.com</span>}
             </small>
           </>
         )
