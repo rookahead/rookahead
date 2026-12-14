@@ -75,3 +75,20 @@ export function saveReviews(entries: Record<string, CachedReview>, storage = def
     // Storage full or unavailable: the review just won't be remembered.
   }
 }
+
+/** Files reviews under another key, each [from, to]: the newer one stays where there's one under both. */
+export function moveReviews(moves: [from: string, to: string][], storage = defaultStorage()): void {
+  const all = loadReviews(storage)
+  const found = moves.filter(([from, to]) => all[from] && from !== to)
+  if (!found.length) return
+  for (const [from, to] of found) {
+    if (!all[to] || all[from].at > all[to].at) all[to] = all[from]
+    delete all[from]
+  }
+  try {
+    storage?.setItem(KEY, JSON.stringify(all))
+    markChanged('reviews', storage)
+  } catch {
+    // Storage unavailable: they're moved next time.
+  }
+}

@@ -10,6 +10,8 @@ export interface ChesscomPlayer {
 export interface ChesscomGame {
   url: string
   pgn: string
+  /** The link Chess.com's own PGN had, when it wasn't `url`: reviews may be saved under it (myGames.ts). */
+  link?: string
   timeClass: string
   timeControl: string
   endTime: number
@@ -63,12 +65,24 @@ export function openingFromEcoUrl(url?: string): string | undefined {
   return name.replace(/-/g, ' ').trim() || undefined
 }
 
-/** One game as the list keeps it, or null for a variant or a game with no moves. */
+const LINK_TAG = /^\[Link "([^"]*)"\]/m
+
+/** The link in a PGN's tags. */
+export const linkInPgn = (pgn: string): string | undefined => LINK_TAG.exec(pgn)?.[1]
+
+/**
+ * One game as the list keeps it, or null for a variant or a game with no moves. Since December 2026 the PGN links to
+ * the game by another id than the list does (/live/0c495c21-f773-… for /live/189581891490). Reviews are saved under
+ * the PGN's link and looked up by the list's, so the PGN gets the list's.
+ */
 function toGame(g: ApiGame): ChesscomGame | null {
   if (g.rules !== 'chess' || !g.pgn) return null
+  const link = linkInPgn(g.pgn)
+  const other = link !== undefined && link !== g.url
   return {
     url: g.url,
-    pgn: g.pgn,
+    pgn: other ? g.pgn.replace(LINK_TAG, () => `[Link "${g.url}"]`) : g.pgn,
+    link: other ? link : undefined,
     timeClass: g.time_class,
     timeControl: g.time_control,
     endTime: g.end_time,

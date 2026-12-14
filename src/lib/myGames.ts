@@ -9,7 +9,7 @@ import { movesInPgn } from './home'
 import { levelInfo } from './levels'
 import * as lichess from './lichess'
 import { lichessNow } from './lichessAuth'
-import { gameKey, type CachedReview } from './reviewCache'
+import { gameKey, moveReviews, type CachedReview } from './reviewCache'
 import { mainline, treeFromPgn } from './tree'
 
 export type GameSource = 'rookahead' | 'chesscom' | 'lichess'
@@ -106,6 +106,8 @@ export async function importGames(site: ImportSite, user: string, storage = defa
         ? { user: name, at, fullAt: had.fullAt, games: merged(await chesscom.fetchGamesSince(name, had.at, at), had.games) }
         : { user: name, at, fullAt: at, games: await chesscom.fetchRecentGames(name) }
     saveImportCache({ ...loadImportCache(storage), chesscom: entry }, storage)
+    // Reviews saved under the link in a game's PGN go to the one it's listed by (chesscom.ts, toGame).
+    moveReviews(entry.games.map((g) => [g.link ?? chesscom.linkInPgn(g.pgn) ?? g.url, g.url]), storage)
   } else {
     // Lichess sends you your own games faster when it knows it's you.
     const link = lichessNow()

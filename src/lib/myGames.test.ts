@@ -4,7 +4,7 @@ import type { PlayedGame } from './games'
 import type { LichessGame } from './lichess'
 import { cachedFor, dayLabel, finalPosition, FRESH_MS, FULL_MS, gameStats, importGames, isFresh, loadImportCache, myGames, type ImportCache, type MyGame } from './myGames'
 import { mainline, treeFromPgn } from './tree'
-import type { CachedReview } from './reviewCache'
+import { loadReviews, type CachedReview } from './reviewCache'
 
 function memoryStorage(): Storage {
   const data = new Map<string, string>()
@@ -135,6 +135,18 @@ describe('importGames', () => {
     await importGames('chesscom', 'bijoy_v9', s)
     expect(fetch.mock.calls[0][0]).toMatch(/\/archives$/)
     expect(loadImportCache(s).chesscom?.games).toEqual([])
+  })
+
+  it('puts reviews saved under a Chess.com game’s other link back with the game', async () => {
+    const s = memoryStorage()
+    const link = 'https://www.chess.com/game/live/0c495c21-f773-11f1-a000-30a4d401000f'
+    const other = 'https://www.chess.com/game/live/7'
+    const review = (at: number) => ({ token: '1.abc', at }) as CachedReview
+    s.setItem('rookahead.reviews.v1', JSON.stringify({ [link]: review(5), [other]: review(4) }))
+    const api = { ...cc, pgn: cc.pgn.replace(cc.url, link), rules: 'chess', time_class: cc.timeClass, time_control: cc.timeControl, end_time: cc.endTime }
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => Response.json(url.endsWith('/archives') ? { archives: ['m'] } : { games: [api] })))
+    await importGames('chesscom', 'bijoy_v9', s)
+    expect(loadReviews(s)).toEqual({ [cc.url]: review(5), [other]: review(4) })
   })
 
   it('passes the site’s error on and caches nothing', async () => {

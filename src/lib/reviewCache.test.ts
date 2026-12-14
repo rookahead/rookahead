@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { gameKey, loadReviews, saveReview, type CachedReview } from './reviewCache'
+import { gameKey, loadReviews, moveReviews, saveReview, type CachedReview } from './reviewCache'
 import { addLine, createTree, mainline, ROOT_ID } from './tree'
 
 function memoryStorage(): Storage {
@@ -39,6 +39,17 @@ describe('review cache', () => {
     expect(Object.keys(all)).toHaveLength(300)
     expect(all.k0).toBeUndefined()
     expect(all.k300).toBeDefined()
+  })
+
+  it('moves reviews to another key, keeping the newer of two, and writes nothing when there are none to move', () => {
+    const s = memoryStorage()
+    s.setItem('rookahead.reviews.v1', JSON.stringify({ a: entry(5), one: entry(3), b: entry(2), two: entry(4) }))
+    moveReviews([['a', 'one'], ['b', 'two'], ['missing', 'three']], s)
+    expect(loadReviews(s)).toEqual({ one: entry(5), two: entry(4) })
+    let writes = 0
+    s.setItem = () => void writes++
+    moveReviews([['a', 'one']], s)
+    expect(writes).toBe(0)
   })
 
   it('treats corrupt storage as empty', () => {
