@@ -21616,13 +21616,6 @@ a.you-row:active {
   font: 600 22px/1.2 var(--font-display);
 }
 
-.bell-window header .icon-btn svg {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.2;
-  stroke-linecap: round;
-}
-
 /* On a card, as on the phone's page. */
 .bell-window .news-list {
   margin: 0 14px;
@@ -22364,7 +22357,7 @@ a.you-row:active {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 14px 14px 10px 20px;
+  padding: 16px 14px 8px 20px;
 }
 
 .chat-list-head h1 {
@@ -22473,6 +22466,17 @@ a.you-row:active {
 
 .chat-head .person-btn.watch {
   color: var(--link);
+}
+
+.chat-head .chat-leave {
+  margin-left: 6px;
+}
+
+/* No chat open: only the way out. */
+.chat-head.bare {
+  justify-content: flex-end;
+  padding-top: 16px;
+  border: 0;
 }
 
 .chat-lines {

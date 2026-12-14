@@ -6,7 +6,7 @@ import { ChatList, MessagesGuest, NewMessageButton, SearchBox } from '../compone
 import { MiniBoard } from '../components/MiniBoard'
 import { NavIcon } from '../components/NavIcons'
 import { PageHeader } from '../components/PageHeader'
-import { BLOCK, DOTS, MESSAGES_ICON, PERSON, SEND } from '../components/PeopleIcons'
+import { BLOCK, CROSS, DOTS, MESSAGES_ICON, PERSON, SEND } from '../components/PeopleIcons'
 import { Skel } from '../components/Skeleton'
 import { useMediaQuery } from '../hooks/useMediaQuery'
 import { useAccount } from '../lib/account'
@@ -88,11 +88,25 @@ export function MessagesPage({ name, settings, onOpenAnalysis }: Props) {
         {list}
       </section>
       <section className="chat-card" aria-label={name ?? 'Chat'}>
-        {pane || <div className="chat-empty">{MESSAGES_ICON}{loaded && <p>{chats.length ? 'Pick a chat' : 'No messages yet'}</p>}</div>}
+        {pane || (
+          <>
+            <header className="chat-head bare">
+              <LeaveButton />
+            </header>
+            <div className="chat-empty">{MESSAGES_ICON}{loaded && <p>{chats.length ? 'Pick a chat' : 'No messages yet'}</p>}</div>
+          </>
+        )}
       </section>
     </main>
   )
 }
+
+/** Out of Messages, to where you were. */
+const LeaveButton = () => (
+  <button className="btn line-btn round news-settings chat-leave" onClick={() => goBack('/')} aria-label="Close messages" title="Close">
+    {CROSS}
+  </button>
+)
 
 function ChatPane({ name, phone, theme, onOpenAnalysis }: { name: string; phone: boolean; theme: BoardTheme; onOpenAnalysis: () => void }) {
   const low = name.toLowerCase()
@@ -150,6 +164,7 @@ function ChatPane({ name, phone, theme, onOpenAnalysis }: { name: string; phone:
             ]}
           />
         )}
+        {!phone && <LeaveButton />}
       </header>
       <Lines name={name} thread={thread} theme={theme} onAgain={(m) => void send(m.text, m.key)} onOpenAnalysis={onOpenAnalysis} />
       {error && (

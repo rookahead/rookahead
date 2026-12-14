@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
+import { CROSS } from './PeopleIcons'
 
 interface Props {
   /** The button in the sidebar's row it opened from. */
@@ -90,7 +91,7 @@ export function SideWindow({ anchor, title, action, className = '', leaving = fa
           <h2>{title}</h2>
           {action}
           <button
-            className="icon-btn"
+            className="btn line-btn round news-settings"
             onClick={() => {
               setClosing(true)
               anchor.focus({ preventScroll: true })
@@ -98,9 +99,7 @@ export function SideWindow({ anchor, title, action, className = '', leaving = fa
             aria-label="Close"
             title="Close"
           >
-            <svg viewBox="0 0 24 24" aria-hidden>
-              <path d="M6 6l12 12M18 6L6 18" />
-            </svg>
+            {CROSS}
           </button>
         </header>
         {children}

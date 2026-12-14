@@ -52,6 +52,8 @@ export const EYE = svg(
   />,
 )
 export const PLUS = svg(<path d="M12 5v14M5 12h14" />, true)
+/** Close: the plus turned, a little larger, as it looks smaller. */
+export const CROSS = svg(<path d="M6.3 6.3l11.4 11.4M17.7 6.3 6.3 17.7" />, true)
 export const TICK = svg(<path d="M5 12.5 10 17.5 19 7.5" />, true)
 export const DOTS = svg(
   <>
