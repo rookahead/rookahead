@@ -21523,13 +21523,24 @@ a.you-row:active {
   box-shadow: 0 0 0 2px var(--bg);
 }
 
-/* A panel out of the sidebar (SideWindow.tsx): as tall as the window, the list in it scrolling between its name and its
-   foot. `left` is the sidebar's edge. */
-.bell-window {
+/* Where the panel out of the sidebar shows (SideWindow.tsx): from the sidebar's edge, `left`, so sliding out and back
+   it's cut there, and the room for its shadow. Clipped, not hidden: what's focused in it could scroll it. */
+.side-window {
   position: fixed;
   z-index: 70;
   top: 0;
   bottom: 0;
+  width: 490px;
+  overflow: clip;
+  pointer-events: none;
+}
+
+/* As tall as the window, the list in it scrolling between its name and its foot. */
+.bell-window {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
   box-sizing: border-box;
   width: 400px;
   display: flex;
@@ -21540,25 +21551,42 @@ a.you-row:active {
   outline: none;
   background: var(--bg);
   box-shadow: 24px 0 60px rgba(0, 0, 0, 0.28);
-  clip-path: inset(0 -90px 0 0);
-  transition-property: transform, clip-path;
-  transition-duration: 0.26s;
-  transition-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+  pointer-events: auto;
+  transition:
+    transform 0.26s cubic-bezier(0.32, 0.72, 0, 1),
+    box-shadow 0.26s;
 }
 
-/* Cut at the sidebar's edge all the way, as it has nothing behind it to come out from under. */
 @starting-style {
   .bell-window:not(.instead) {
     transform: translateX(-100%);
-    clip-path: inset(0 0 0 100%);
   }
 }
 
+/* Back the way it came, quicker as it goes, so no thin line of it is left beside the sidebar. */
 .bell-window.closing {
-  transform: translateX(-100%);
-  clip-path: inset(0 0 0 100%);
+  transform: translateX(-101%);
+  box-shadow: 24px 0 60px rgba(0, 0, 0, 0);
   pointer-events: none;
-  transition-duration: 0.2s;
+  transition-duration: 0.22s;
+  transition-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
+}
+
+/* The sidebar has no edge to go behind, so what's in the panel melts away there. */
+.side-window::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 28px;
+  background: linear-gradient(to right, var(--bg), transparent);
+  opacity: 0;
+}
+
+.side-window:has(> .closing)::after {
+  opacity: 1;
+  transition: opacity 0.06s;
 }
 
 @media (prefers-reduced-motion: reduce) {

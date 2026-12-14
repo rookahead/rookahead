@@ -421,7 +421,7 @@ Game review card: several unreviewed games show as a "Review N games" link in My
 
 **The bell, Friends and Messages** open a panel out of the sidebar (SideWindow.tsx): 400px wide, as tall as the window, on
 `--bg` with its right corners rounded, over the page, which stays put. Its name and foot stay while the list scrolls. It slides
-out in 0.26s and back in 0.2s; another of the three takes its place at once.
+out in 0.26s and back, speeding up, in 0.22s, melting away at the sidebar's edge; another of the three takes its place at once.
 
 **Sidebar item**: Cabin 600, 16px, 34px tall with 8px between, radius 8px, a solid 20px icon (the same on its page and off it). The
 words and icons are white, on every row; the current page is filled with the board's light square, muted and darkened

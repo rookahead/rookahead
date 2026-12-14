@@ -16,9 +16,9 @@ interface Props {
 
 /** The buttons that open one. */
 const OPENERS = '.bell-btn, .friends-btn, .msg-btn'
-/** As long as its transition (index.css). */
-const CLOSE_MS = 200
-/** The one that's open, or sliding back in. */
+/** Gone once it has slid back, or by now if that was never heard. */
+const CLOSE_MS = 600
+/** The one that's open, or closing. */
 let showing: { closing: boolean; toggle: () => void; gone: () => void } | null = null
 
 /** For a button that opens one: what it's open from, the click, and closing it at once, as for a page that opens from it. */
@@ -84,25 +84,27 @@ export function SideWindow({ anchor, title, action, className = '', leaving = fa
   }, [anchor])
   const left = Math.round((anchor.closest('.sidebar') ?? anchor).getBoundingClientRect().right)
   return createPortal(
-    <div ref={root} className={`bell-window ${instead ? 'instead' : ''} ${closing ? 'closing' : ''} ${className} ${leaving ? 'leaving' : ''}`} role="dialog" aria-label={title} tabIndex={-1} style={{ left }}>
-      <header>
-        <h2>{title}</h2>
-        {action}
-        <button
-          className="icon-btn"
-          onClick={() => {
-            setClosing(true)
-            anchor.focus({ preventScroll: true })
-          }}
-          aria-label="Close"
-          title="Close"
-        >
-          <svg viewBox="0 0 24 24" aria-hidden>
-            <path d="M6 6l12 12M18 6L6 18" />
-          </svg>
-        </button>
-      </header>
-      {children}
+    <div className="side-window" style={{ left }}>
+      <div ref={root} className={`bell-window ${instead ? 'instead' : ''} ${closing ? 'closing' : ''} ${className} ${leaving ? 'leaving' : ''}`} role="dialog" aria-label={title} tabIndex={-1} onTransitionEnd={(e) => closing && e.target === root.current && e.propertyName === 'transform' && onClose()}>
+        <header>
+          <h2>{title}</h2>
+          {action}
+          <button
+            className="icon-btn"
+            onClick={() => {
+              setClosing(true)
+              anchor.focus({ preventScroll: true })
+            }}
+            aria-label="Close"
+            title="Close"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden>
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
+          </button>
+        </header>
+        {children}
+      </div>
     </div>,
     document.body,
   )
