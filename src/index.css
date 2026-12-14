@@ -21523,19 +21523,48 @@ a.you-row:active {
   box-shadow: 0 0 0 2px var(--bg);
 }
 
+/* A panel out of the sidebar (SideWindow.tsx): as tall as the window, the list in it scrolling between its name and its
+   foot. `left` is the sidebar's edge. */
 .bell-window {
   position: fixed;
   z-index: 70;
-  width: 380px;
+  top: 0;
+  bottom: 0;
+  box-sizing: border-box;
+  width: 400px;
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  border: 1px solid var(--border-strong);
-  border-radius: 16px;
+  border-right: 1px solid var(--border-strong);
+  border-radius: 0 24px 24px 0;
   outline: none;
-  background: var(--surface);
-  box-shadow: var(--shadow-pop);
-  animation: menu-in 0.14s ease-out;
+  background: var(--bg);
+  box-shadow: 24px 0 60px rgba(0, 0, 0, 0.28);
+  clip-path: inset(0 -90px 0 0);
+  transition-property: transform, clip-path;
+  transition-duration: 0.26s;
+  transition-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* Cut at the sidebar's edge all the way, as it has nothing behind it to come out from under. */
+@starting-style {
+  .bell-window:not(.instead) {
+    transform: translateX(-100%);
+    clip-path: inset(0 0 0 100%);
+  }
+}
+
+.bell-window.closing {
+  transform: translateX(-100%);
+  clip-path: inset(0 0 0 100%);
+  pointer-events: none;
+  transition-duration: 0.2s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bell-window {
+    transition: none;
+  }
 }
 
 /* Giving way to the announcement growing out of it. */
@@ -21549,13 +21578,35 @@ a.you-row:active {
   flex: none;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 10px 10px 6px 16px;
+  gap: 8px;
+  padding: 24px 14px 14px;
 }
 
 .bell-window h2 {
+  flex: 1;
   margin: 0;
-  font: 600 18px/1.2 var(--font-display);
+  font: 600 22px/1.2 var(--font-display);
+}
+
+.bell-window header .icon-btn svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+/* On a card, as on the phone's page. */
+.bell-window .news-list {
+  margin: 0 14px;
+  border-radius: 16px;
+  background: var(--card);
+  overscroll-behavior: contain;
+}
+
+.bell-window .news-foot {
+  margin-top: auto;
+  padding: 6px 18px 10px;
+  border: 0;
 }
 
 /* What's new opening from the bell: its window grows over the page, and the blog fades in there (growInto.ts). */
@@ -21838,15 +21889,6 @@ a.you-row:active {
 }
 
 /* ═══════════════ Friends and Messages (Friends.tsx, Messages.tsx and their pages) ═══════════════ */
-/* Their windows over the sidebar's icons, the bell's, always the same height: the list scrolls in it. */
-.people-window {
-  height: 500px;
-}
-
-.people-window:has(.people-guest) {
-  height: auto;
-}
-
 .people-tabs {
   display: flex;
   margin: 6px 16px 8px;
@@ -21869,6 +21911,7 @@ a.you-row:active {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+  overscroll-behavior: contain;
   scrollbar-width: thin;
   scrollbar-color: var(--surface-4) transparent;
 }
@@ -21949,7 +21992,7 @@ a.you-row:active {
 }
 
 .people-window {
-  --behind: var(--surface);
+  --behind: var(--bg);
 }
 
 .person-text {

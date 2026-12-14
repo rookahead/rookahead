@@ -419,6 +419,10 @@ Play online card's pale blue under navy words, with a navy count). At the foot, 
 Support button, Search, a row of four icons, each drawn as tall as the others (Friends, Messages, the bell, Settings), and your card, which goes to your profile. Settings opens a menu over the row: All settings, the theme, Collapse and Log out. Home has no
 Game review card: several unreviewed games show as a "Review N games" link in My games' header.
 
+**The bell, Friends and Messages** open a panel out of the sidebar (SideWindow.tsx): 400px wide, as tall as the window, on
+`--bg` with its right corners rounded, over the page, which stays put. Its name and foot stay while the list scrolls. It slides
+out in 0.26s and back in 0.2s; another of the three takes its place at once.
+
 **Sidebar item**: Cabin 600, 16px, 34px tall with 8px between, radius 8px, a solid 20px icon (the same on its page and off it). The
 words and icons are white, on every row; the current page is filled with the board's light square, muted and darkened
 (#56689c), under the same white word and icon (in light, a white pill under the same dark word), and a grey background

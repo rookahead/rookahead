@@ -13,7 +13,7 @@ import { Link } from './Link'
 import { plain } from './Notifications'
 import { BUBBLE, EYE, FRIENDS_ICON, PLUS, Ringed, SWORDS } from './PeopleIcons'
 import { PillTabs } from './PillTabs'
-import { SideWindow } from './SideWindow'
+import { SideWindow, useSideWindow } from './SideWindow'
 import { Skel } from './Skeleton'
 import { WindowDialog } from './WindowDialog'
 
@@ -304,15 +304,12 @@ export const FriendTabs = ({ tab, waiting, onTab }: { tab: Tab; waiting: number;
 /** Friends in the sidebar's row of icons, with a dot while a request waits, and its window. */
 export function FriendsButton({ notifyOff }: { /** What you've turned off. */ notifyOff: NotifyKind[] }) {
   const waiting = unseenCount(useFriends(), notifyOff)
-  const [at, setAt] = useState<HTMLElement | null>(null)
+  const { at, onClick, onClose } = useSideWindow()
   return (
     <>
       <button
         className={`icon-btn solid friends-btn ${at ? 'active' : ''}`}
-        onClick={(e) => {
-          const el = e.currentTarget
-          setAt((open) => (open ? null : el))
-        }}
+        onClick={onClick}
         aria-label={waiting ? `Friends: ${waiting} new` : 'Friends'}
         aria-haspopup="dialog"
         aria-expanded={Boolean(at)}
@@ -321,7 +318,7 @@ export function FriendsButton({ notifyOff }: { /** What you've turned off. */ no
         {FRIENDS_ICON}
         {waiting > 0 && <i className="bell-dot" />}
       </button>
-      {at && <FriendsWindow anchor={at} onClose={() => setAt(null)} />}
+      {at && <FriendsWindow anchor={at} onClose={onClose} />}
     </>
   )
 }

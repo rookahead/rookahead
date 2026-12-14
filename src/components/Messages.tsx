@@ -8,7 +8,7 @@ import { leaveFor, messagesPath, PeopleGuest, PeopleSkeleton, PersonFace, Presen
 import { Link } from './Link'
 import { plain } from './Notifications'
 import { MESSAGES_ICON, PLUS, SEARCH } from './PeopleIcons'
-import { SideWindow } from './SideWindow'
+import { SideWindow, useSideWindow } from './SideWindow'
 import { WindowDialog } from './WindowDialog'
 
 // Your chats with friends: the sidebar's window with the latest of them, and the parts its page (pages/Messages.tsx) shares.
@@ -134,15 +134,12 @@ export const MessagesGuest = () => <PeopleGuest title="Message your friends">Wri
 /** Messages in the sidebar's row of icons, with a dot while there's something new, and its window. */
 export function MessagesButton({ notifyOff }: { /** What you've turned off. */ notifyOff: NotifyKind[] }) {
   const unseen = useUnseenMessages(notifyOff)
-  const [at, setAt] = useState<HTMLElement | null>(null)
+  const { at, onClick, onClose } = useSideWindow()
   return (
     <>
       <button
         className={`icon-btn solid msg-btn ${at ? 'active' : ''}`}
-        onClick={(e) => {
-          const el = e.currentTarget
-          setAt((open) => (open ? null : el))
-        }}
+        onClick={onClick}
         aria-label={unseen ? `Messages: ${unseen} new` : 'Messages'}
         aria-haspopup="dialog"
         aria-expanded={Boolean(at)}
@@ -151,7 +148,7 @@ export function MessagesButton({ notifyOff }: { /** What you've turned off. */ n
         {MESSAGES_ICON}
         {unseen > 0 && <i className="bell-dot" />}
       </button>
-      {at && <MessagesWindow anchor={at} onClose={() => setAt(null)} />}
+      {at && <MessagesWindow anchor={at} onClose={onClose} />}
     </>
   )
 }

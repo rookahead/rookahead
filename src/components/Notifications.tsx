@@ -14,7 +14,7 @@ import { Face } from './DefaultFace'
 import { Link } from './Link'
 import { SWORDS_PATH } from './PeopleIcons'
 import { noteFrom, PUBLIC_DATE, PUBLIC_ID, PUBLIC_TITLE } from './PublicNote'
-import { SideWindow } from './SideWindow'
+import { SideWindow, useSideWindow } from './SideWindow'
 import { Skel } from './Skeleton'
 import { Gear } from './UserCard'
 import { WindowDialog } from './WindowDialog'
@@ -313,16 +313,13 @@ export function AnnouncementDialog({ item, from, onClose }: { item: Announcement
 /** The bell in the sidebar's row of icons, and its window over them. */
 export function BellButton({ notifyOff }: { notifyOff: NotifyKind[] }) {
   const unseen = useUnseen(notifyOff)
-  const [at, setAt] = useState<HTMLElement | null>(null)
+  const { at, onClick, onClose } = useSideWindow()
   const [reading, setReading] = useState<{ item: Announcement; from: DOMRect } | null>(null)
   return (
     <>
       <button
         className={`icon-btn solid bell-btn ${at ? 'active' : ''}`}
-        onClick={(e) => {
-          const el = e.currentTarget
-          setAt((open) => (open ? null : el))
-        }}
+        onClick={onClick}
         aria-label={unseen ? `Notifications: ${unseen} new` : 'Notifications'}
         aria-haspopup="dialog"
         aria-expanded={Boolean(at)}
@@ -335,7 +332,7 @@ export function BellButton({ notifyOff }: { notifyOff: NotifyKind[] }) {
         <BellWindow
           anchor={at}
           off={notifyOff}
-          onClose={() => setAt(null)}
+          onClose={onClose}
           onAnnouncement={(item, from) => setReading({ item, from })}
         />
       )}
