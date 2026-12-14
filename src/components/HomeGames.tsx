@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { howItEnded, type GameDay } from '../lib/homeGames'
 import { dayLabel, type MyGame } from '../lib/myGames'
 import type { CachedReview } from '../lib/reviewCache'
@@ -62,7 +63,7 @@ export function HomeGames({ games, reviews, onOpen, error, unreviewed, recent, t
       {error && <p className="games-error">{error}</p>}
       <ul className="home-games">
         {shown.map((g) => (
-          <li key={`${g.source}:${g.key}`}>
+          <li key={`${g.source}:${g.id ?? g.key}`}>
             <GameRow game={g} review={reviews[g.key]} onOpen={onOpen} theirs={Boolean(theirs)} />
           </li>
         ))}
@@ -72,7 +73,7 @@ export function HomeGames({ games, reviews, onOpen, error, unreviewed, recent, t
 }
 
 /** Games under a heading per day (how the day went, and your rating through it), each row with the hour it ended. */
-export function GameDays({ days, reviews, onOpen, theirs }: { days: GameDay[]; reviews: Record<string, CachedReview>; onOpen: Props['onOpen']; theirs?: boolean }) {
+export function GameDays({ days, reviews, onOpen, theirs, menu, fresh }: { days: GameDay[]; reviews: Record<string, CachedReview>; onOpen: Props['onOpen']; theirs?: boolean; /** What a row offers besides opening it. */ menu?: (game: MyGame) => ReactNode; /** One just added: it lights up. */ fresh?: string | null }) {
   return days.map((day) => (
     <section key={day.label} className="home-day" aria-label={day.label}>
       <h3 className="home-day-head">
@@ -81,8 +82,9 @@ export function GameDays({ days, reviews, onOpen, theirs }: { days: GameDay[]; r
       </h3>
       <ul className="home-games">
         {day.games.map((g) => (
-          <li key={`${g.source}:${g.key}`}>
+          <li key={`${g.source}:${g.id ?? g.key}`} className={g.id && g.id === fresh ? 'fresh' : undefined}>
             <GameRow game={g} review={reviews[g.key]} onOpen={onOpen} when="time" theirs={theirs} />
+            {menu?.(g)}
           </li>
         ))}
       </ul>
@@ -96,13 +98,14 @@ function GameRow({ game, review, onOpen, when = 'day', theirs }: { game: MyGame;
   const legendary = review?.brilliant[game.color] ?? 0
   const medals = gameMedals(game, review)
   const ended = howItEnded(game)
-  const at = when === 'day' ? dayLabel(game.endedAt) : TIME.format(game.endedAt)
+  // Of one you added only the day is known: its clock says more than a made-up hour.
+  const at = when === 'day' ? dayLabel(game.endedAt) : game.source === 'added' ? game.time : TIME.format(game.endedAt)
   return (
     <button
       className="home-game"
       onClick={() => onOpen(game, review)}
       title={[ended, game.opening].filter(Boolean).join(' · ') || undefined}
-      aria-label={`${WORD[game.result]} against ${opponent.name}, ${game.time}, ${at}${ended ? `, ${ended}` : ''}. ${legendary ? `${legendary} Legendary ${legendary === 1 ? 'move' : 'moves'}. ` : ''}${medals.length ? `${medals.filter((m) => m !== 'legendary').map((m) => MEDALS[m].label).join(', ')}. ` : ''}${theirs ? `${review && mine != null ? `${mine.toFixed(1)} accuracy. ` : ''}Open the game` : review ? `Your accuracy ${mine != null ? mine.toFixed(1) : 'unknown'}: open the review` : 'Review it'}`}
+      aria-label={`${WORD[game.result]} against ${opponent.name}, ${game.time}${at === game.time ? '' : `, ${at}`}${ended ? `, ${ended}` : ''}. ${legendary ? `${legendary} Legendary ${legendary === 1 ? 'move' : 'moves'}. ` : ''}${medals.length ? `${medals.filter((m) => m !== 'legendary').map((m) => MEDALS[m].label).join(', ')}. ` : ''}${theirs ? `${review && mine != null ? `${mine.toFixed(1)} accuracy. ` : ''}Open the game` : review ? `Your accuracy ${mine != null ? mine.toFixed(1) : 'unknown'}: open the review` : 'Review it'}`}
     >
       {/* How it went, in the result's colour. */}
       <ResultMark result={game.result} />

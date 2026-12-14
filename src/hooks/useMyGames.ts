@@ -30,6 +30,7 @@ function refresh(site: ImportSite, user: string): Promise<void> {
  * finished on Chess.com or Lichess, most of the time. */
 export function useMyGames(users: Usernames, active = true) {
   const gamesVersion = useStoreVersion('games')
+  const addedVersion = useStoreVersion('added')
   const reviewsVersion = useStoreVersion('reviews')
   const [cacheVersion, setCacheVersion] = useState(0)
   // Loading from the first frame for each site the effect below will fetch, so Home never takes an empty
@@ -71,7 +72,7 @@ export function useMyGames(users: Usernames, active = true) {
     }
   }, [users.chesscom, users.lichess, active, back])
 
-  const games = useMemo(() => myGames(users, loadImportCache()), [users.chesscom, users.lichess, cacheVersion, gamesVersion])
+  const games = useMemo(() => myGames(users, loadImportCache()), [users.chesscom, users.lichess, cacheVersion, gamesVersion, addedVersion])
   const reviews = useMemo(() => loadReviews(), [reviewsVersion])
   const busy = SITES.some((s) => loading[s])
   return { games, reviews, loading: busy, errors, reload: () => setCacheVersion((v) => v + 1) }

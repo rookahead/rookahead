@@ -386,6 +386,13 @@ an icon for how fast it was (a bullet, a bolt, a rabbit, a turtle, a paper plane
 tooltip), when, and your accuracy once reviewed. Hairlines between rows start at the name. Pointed at, a row dims to
 70%: no fill, no movement. The same rows on phones (Home, the You tab, All games), 70px tall, the words a size up.
 
+**My games** (/profile/games): the title and a round + (Add game), then one outlined bar 52px tall: the search, and the
+filters behind the sliders. Filters on are pills in `--here` under it, each taking itself off. **Add game** is a 480px window in
+two steps: Make moves (a real board, 45px squares at most) or Paste PGN, then the details, filled in from the game. A game you
+added shows its clock where others show the hour, and has a dots menu.
+
+**Flip board** is one icon everywhere: an arrow up and an arrow down, the same drawing either way up.
+
 **`step-slider`**: a choice in steps (Coach strength, Play Cassie's level), its name and rating at the heading's right
 end ("5 (1600)"). A grey 8px track with a 4px dot at every step, both ends too, and a 26px handle: the
 main blue with a white middle. The track is blue up to it, its dots there white. It only rests on a dot, gliding between them (0.18s). A native range input does the work.

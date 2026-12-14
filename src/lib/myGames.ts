@@ -1,6 +1,7 @@
-// "My games": one list, newest first, of games played here and games imported by username from
-// Chess.com and Lichess. Each row carries where it came from, like a phone's call log.
+// "My games": one list, newest first, of games played here, games imported by username from
+// Chess.com and Lichess, and games you added yourself. Each row carries where it came from, like a phone's call log.
 import { Chess } from 'chess.js'
+import { loadAdded, type AddedGame } from './addedGames'
 import * as chesscom from './chesscom'
 import { clockLabel } from './clock'
 import type { Color } from './evaluation'
@@ -12,15 +13,17 @@ import { lichessNow } from './lichessAuth'
 import { gameKey, moveReviews, type CachedReview } from './reviewCache'
 import { mainline, treeFromPgn } from './tree'
 
-export type GameSource = 'rookahead' | 'chesscom' | 'lichess'
-export type ImportSite = Exclude<GameSource, 'rookahead'>
+export type GameSource = 'rookahead' | 'chesscom' | 'lichess' | 'added'
+export type ImportSite = Exclude<GameSource, 'rookahead' | 'added'>
 
-export const SOURCE_LABEL: Record<GameSource, string> = { rookahead: 'Rookahead', chesscom: 'Chess.com', lichess: 'Lichess' }
+export const SOURCE_LABEL: Record<GameSource, string> = { rookahead: 'Rookahead', chesscom: 'Chess.com', lichess: 'Lichess', added: 'Added' }
 
 export interface MyGame {
   /** The review cache's key for this game. */
   key: string
   source: GameSource
+  /** A game you added: which, to change or remove it. Two can have the same moves, and so the same key. */
+  id?: string
   pgn: string
   white: { name: string; rating?: number }
   black: { name: string; rating?: number }
@@ -187,6 +190,26 @@ function fromPlayed(game: PlayedGame): MyGame {
   }
 }
 
+/** A game you added, as a row of the list. */
+export function fromAdded(game: AddedGame): MyGame {
+  const you = { name: 'You' }
+  const them = { name: game.opponent, rating: game.rating }
+  return {
+    key: game.key,
+    id: game.id,
+    source: 'added',
+    pgn: game.pgn,
+    white: game.color === 'white' ? you : them,
+    black: game.color === 'black' ? you : them,
+    color: game.color,
+    result: game.result,
+    time: game.time,
+    moves: movesInPgn(game.pgn),
+    endedAt: game.playedAt,
+    opening: game.opening,
+  }
+}
+
 /** Someone else's game against Cassie or the coach, with their name where their own copy says "You". */
 export function theirPlayed(game: PlayedGame, name: string): MyGame {
   const pgn = game.pgn.replace(/^(\[(?:White|Black|Termination) ")You\b/gm, (_, tag: string) => tag + name)
@@ -235,13 +258,16 @@ export interface Usernames {
   lichess: string
 }
 
-/** Every game, newest first: played here, plus the cached imports of the current usernames. */
-export function myGames(users: Usernames, cache: ImportCache, played: PlayedGame[] = loadGames()): MyGame[] {
+/** Every game, newest first: played here, the cached imports of the current usernames, and the ones you added (an
+ * added one that's since been imported too is the imported one). */
+export function myGames(users: Usernames, cache: ImportCache, played: PlayedGame[] = loadGames(), added: AddedGame[] = loadAdded()): MyGame[] {
   const rows = played.map(fromPlayed)
   const cc = cachedFor(cache, 'chesscom', users.chesscom)
   if (cc) rows.push(...cc.games.map((g) => fromChesscom(g, users.chesscom)))
   const li = cachedFor(cache, 'lichess', users.lichess)
   if (li) rows.push(...li.games.map((g) => fromLichess(g, users.lichess)))
+  const imported = new Set(rows.flatMap((g) => (g.source === 'rookahead' ? [] : [g.key])))
+  rows.push(...added.filter((g) => !imported.has(g.key)).map(fromAdded))
   return rows.sort((a, b) => b.endedAt - a.endedAt)
 }
 

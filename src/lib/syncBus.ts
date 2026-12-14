@@ -10,6 +10,7 @@ export const STORE_KEYS: Record<StoreKey, string> = {
   games: 'rookahead.games.v1',
   reviews: 'rookahead.reviews.v1',
   bell: 'rookahead.bell.v1',
+  added: 'rookahead.added.v1',
 }
 export const SYNCED = Object.keys(STORE_KEYS) as StoreKey[]
 export const SYNC_KEY = 'rookahead.sync.v1'
@@ -53,7 +54,7 @@ export function setChangeHook(hook: (() => void) | undefined): void {
 /** A store was saved on this device: remember it needs pushing. Guests have nothing to push. */
 export function markChanged(key: StoreKey, storage = defaultStorage()): void {
   // Home and My games stay mounted, so they have to hear about this device's own games and reviews too.
-  if (key === 'games' || key === 'reviews') storesReplaced([key])
+  if (key === 'games' || key === 'reviews' || key === 'added') storesReplaced([key])
   const meta = readMeta(storage)
   if (!meta.user) return
   meta.dirty[key] = Date.now()
@@ -61,9 +62,9 @@ export function markChanged(key: StoreKey, storage = defaultStorage()): void {
   changeHook?.()
 }
 
-// Each store's version goes up when a sync pass rewrites it (or, for games and reviews, this device saves one), so
+// Each store's version goes up when a sync pass rewrites it (or, for games, yours added and reviews, this device saves one), so
 // pages holding it re-read.
-const versions: Record<StoreKey, number> = { settings: 0, puzzles: 0, games: 0, reviews: 0, bell: 0 }
+const versions: Record<StoreKey, number> = { settings: 0, puzzles: 0, games: 0, reviews: 0, bell: 0, added: 0 }
 const listeners = new Set<() => void>()
 
 export function storesReplaced(keys: StoreKey[]): void {

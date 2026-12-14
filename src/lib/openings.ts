@@ -42,7 +42,7 @@ function listOpenings({ names, positions }: BookData): NamedOpening[] {
 }
 
 /** For searching: no accents, and one kind of apostrophe. */
-const plain = (s: string) =>
+export const plain = (s: string) =>
   s
     .normalize('NFD')
     .replace(/\p{M}/gu, '')

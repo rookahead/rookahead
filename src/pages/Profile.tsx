@@ -6,7 +6,6 @@ import { MyFriends } from '../components/FriendCards'
 import { Link } from '../components/Link'
 import { OpenGameDialog } from '../components/LoadGameDialog'
 import { NavIcon, PencilIcon } from '../components/NavIcons'
-import { PageHeader } from '../components/PageHeader'
 import { ShareProfileButton } from '../components/ShareProfile'
 import { Skel } from '../components/Skeleton'
 import { StatTabs } from '../components/StatTabs'
@@ -20,7 +19,7 @@ import { ACCOUNTS_ENABLED, openAccountPage, useAccount } from '../lib/account'
 import type { Color } from '../lib/evaluation'
 import { byOpening } from '../lib/gameRecord'
 import { gameDays } from '../lib/homeGames'
-import { SOURCE_LABEL, SPEED_GAMES, speedGames, speedGamesNow, type GameSource, type MyGame } from '../lib/myGames'
+import { SOURCE_LABEL, SPEED_GAMES, speedGames, speedGamesNow, type MyGame } from '../lib/myGames'
 import { useLichessRatings, useLichessTotals, withLichess } from '../lib/lichessRatings'
 import { LOAD_GAME_EVENT } from '../lib/nav'
 import { PHASES } from '../lib/phases'
@@ -32,6 +31,7 @@ import { goBack, navigate, playerName, usePathname } from '../lib/router'
 import type { Settings } from '../lib/settings'
 import { useStoreVersion } from '../lib/syncBus'
 import { ActivityCard, averageAccuracy, CloseStats, day, HowYouPlay, pct, PHASE_GAMES, PHASE_LABEL, RatingCard, RatingTiles, reviewedOf, tilesFor, usePhases, YourOpenings, type Reviewed } from './profile/Dashboard'
+import { MyGames } from './profile/MyGames'
 import { ProfileRows } from './settings/Profile'
 
 const PAGE = 40
@@ -42,8 +42,7 @@ const STATS_WAIT_MS = 3500
 
 /** The profile itself, and the pages it opens: every game, a rating's stats. */
 type View = 'overview' | 'games' | 'stats'
-type Show = 'all' | 'unreviewed' | MyGame['result']
-type SourceFilter = 'all' | GameSource
+type Show = 'all' | MyGame['result']
 
 const PUZZLES = 'puzzles'
 
@@ -52,8 +51,6 @@ const viewFor = (path: string): View => (playerName(path) ? 'overview' : /\/stat
 
 // The rating whose stats you opened, so a refresh there shows it again.
 const PICKED_KEY = 'rookahead.profile.rating'
-
-const matches = (g: MyGame, s: Show, reviews: Record<string, CachedReview>) => (s === 'all' ? true : s === 'unreviewed' ? !reviews[g.key] : g.result === s)
 
 interface Props {
   /** It stays mounted: whether it's the page on screen. */
@@ -142,18 +139,8 @@ export function ProfilePage({ active, settings, updateSettings, onOpenAnalysis, 
 
   const loadDialog = <OpenGameDialog open={loadOpen} onClose={() => setLoadOpen(false)} settings={settings} updateSettings={updateSettings} onOpenAnalysis={onOpenAnalysis} />
 
-  // Every game is a page of its own, with a way back here.
-  if (view === 'games')
-    return (
-      <div className="home-page">
-        <PageHeader phoneOnly back="/profile" phoneTitle="Games" phoneSub={games.length ? `${games.length} games` : undefined} />
-        <main className="profile games-page pf-page profile-games-full">
-          {!phone && <BackLink />}
-          {none ? bringIn : <GamesCard games={games} reviews={reviews} busy={busy} phone={phone} error={importError} onOpen={(g, r) => void open(g, r)} />}
-        </main>
-        {loadDialog}
-      </div>
-    )
+  // Every game is a page of its own.
+  if (view === 'games') return <MyGames games={games} reviews={reviews} busy={!none && !games.length} phone={phone} error={importError} settings={settings} none={bringIn} onOpen={(g, r) => void open(g, r)} />
 
   return (
     <div className="home-page">
@@ -651,58 +638,35 @@ function StatsSkeleton() {
   )
 }
 
-/** Every game in one list, newest first and grouped by day, in Home's rows; chips to narrow it. */
-export function GamesCard({
-  title = 'Games',
-  theirs,
-  games,
-  reviews,
-  busy,
-  phone,
-  error,
-  onOpen,
-}: {
-  title?: string
-  /** Someone else's: nothing about reviewing them, and no Where from. */
-  theirs?: boolean
-  games: MyGame[]
-  reviews: Record<string, CachedReview>
-  busy: boolean
-  phone: boolean
-  error?: string
-  onOpen: (game: MyGame, review?: CachedReview) => void
-}) {
+/** Someone else's games in one list, newest first and grouped by day, in Home's rows; chips to narrow it. (Yours: profile/MyGames.tsx.) */
+export function GamesCard({ title, games, reviews, busy, phone, onOpen }: { title: string; games: MyGame[]; reviews: Record<string, CachedReview>; busy: boolean; phone: boolean; onOpen: (game: MyGame) => void }) {
   const [show, setShow] = useState<Show>('all')
-  const [source, setSource] = useState<SourceFilter>('all')
   const pageSize = phone ? PHONE_PAGE : PAGE
   const [shown, setShown] = useState(pageSize)
-  const narrowed = useMemo(() => games.filter((g) => source === 'all' || g.source === source), [games, source])
-  const filtered = useMemo(() => narrowed.filter((g) => matches(g, show, reviews)), [narrowed, show, reviews])
+  const matching = (s: Show) => (s === 'all' ? games : games.filter((g) => g.result === s))
+  const filtered = useMemo(() => matching(show), [games, show])
   // Filtered, a day's heading counts the games that match, and leaves out a rating the other games moved too.
-  const narrow = show !== 'all' || source !== 'all'
+  const narrow = show !== 'all'
   // In the list's deps: left open overnight, Today has become Yesterday.
   const today = new Date().toDateString()
   const days = useMemo(
     () => gameDays(filtered.slice(0, shown), narrow ? filtered : games).map((d) => (narrow ? { ...d, rating: null } : d)),
     [filtered, shown, games, narrow, today],
   )
-  const count = (s: Show) => narrowed.filter((g) => matches(g, s, reviews)).length
-  const sources = (['lichess', 'chesscom', 'rookahead'] as const).filter((s) => games.some((g) => g.source === s))
-  const reset = () => setShown(pageSize)
 
   const chip = (id: Show, label: string) => (
     <button
       key={id}
       role="radio"
       aria-checked={show === id}
-      className={`filter-chip ${id === 'all' || id === 'unreviewed' ? 'all' : id} ${show === id ? 'on' : ''}`}
+      className={`filter-chip ${id} ${show === id ? 'on' : ''}`}
       onClick={() => {
         setShow(id)
-        reset()
+        setShown(pageSize)
       }}
     >
       {label}
-      {id !== 'all' && !phone && <span className="filter-count">{count(id)}</span>}
+      {id !== 'all' && !phone && <span className="filter-count">{matching(id).length}</span>}
     </button>
   )
 
@@ -711,7 +675,7 @@ export function GamesCard({
       <section className="home-card games-card skel-group" aria-busy aria-label="Loading your games">
         <header className="home-card-head games-toolbar">
           <span className="filter-chips">
-            {(theirs ? [44, 74, 84, 76] : [44, 118, 74, 84, 76]).map((w, i) => (
+            {[44, 74, 84, 76].map((w, i) => (
               <Skel key={i} w={`${w}px`} h="30px" className="skel-pill" />
             ))}
           </span>
@@ -722,42 +686,27 @@ export function GamesCard({
 
   return (
     <section className="home-card games-card" aria-labelledby="games-head">
-      {/* Where from in a row of its own, so the chips' changing counts below never move it. */}
       <header className="home-card-head profile-games-head">
         <h2 id="games-head">{title}</h2>
-        <span className="profile-games-count">{narrowed.length}</span>
-        {sources.length > 1 && !theirs && (
-          <PillTabs
-            className="profile-games-where"
-            label="Where from"
-            value={source}
-            options={(['all', ...sources] as const).map((s) => [s, s === 'all' ? 'Everywhere' : s === 'lichess' ? 'Online' : s === 'rookahead' ? 'Cassie' : SOURCE_LABEL[s]] as const)}
-            onChange={(s) => {
-              setSource(s)
-              reset()
-            }}
-          />
-        )}
+        <span className="profile-games-count">{games.length}</span>
       </header>
       <div className="home-card-head games-toolbar">
         <div className="filter-chips" role="radiogroup" aria-label="Show">
           {chip('all', 'All')}
-          {!theirs && chip('unreviewed', phone ? 'To review' : 'Not reviewed')}
           {chip('win', phone ? 'Won' : 'Wins')}
           {chip('loss', phone ? 'Lost' : 'Losses')}
           {chip('draw', phone ? 'Drawn' : 'Draws')}
         </div>
       </div>
-      {error && <p className="games-error">{error}</p>}
       {days.length ? (
-        <GameDays days={days} reviews={reviews} onOpen={onOpen} theirs={theirs} />
+        <GameDays days={days} reviews={reviews} onOpen={onOpen} theirs />
       ) : (
         <div className="games-empty">
           <svg viewBox="0 0 24 24" aria-hidden>
             <path d="M4 5h16l-6 7.5V19l-4-2v-4.5z" />
           </svg>
           <p>
-            <strong>{show === 'unreviewed' ? 'Every one of these games is reviewed' : 'No games match'}</strong>
+            <strong>No games match</strong>
             <span>Try another filter, or All.</span>
           </p>
         </div>

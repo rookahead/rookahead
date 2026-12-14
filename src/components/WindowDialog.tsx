@@ -1,16 +1,19 @@
 import { useEffect, useRef, type ReactNode } from 'react'
+import { NavIcon } from './NavIcons'
 
 interface Props {
   title: string
   className?: string
   /** Where what opened it is on the screen: the window grows out of there. */
   from?: DOMRect
+  /** A window of several steps: back to the one before, or null on the first. Its title is in the middle. */
+  onBack?: (() => void) | null
   onClose: () => void
   children: ReactNode
 }
 
 /** A small window over the page: its title, a way to close it, and what's in it. Mounted only while open. */
-export function WindowDialog({ title, className = '', from, onClose, children }: Props) {
+export function WindowDialog({ title, className = '', from, onBack, onClose, children }: Props) {
   const dialog = useRef<HTMLDialogElement>(null)
 
   useEffect(() => {
@@ -49,7 +52,14 @@ export function WindowDialog({ title, className = '', from, onClose, children }:
       }}
     >
       <div className="dialog-inner">
-        <header className="dialog-header">
+        <header className={`dialog-header ${onBack === undefined ? '' : 'steps'}`}>
+          {onBack ? (
+            <button className="icon-btn" onClick={onBack} aria-label="Back">
+              <NavIcon name="back" />
+            </button>
+          ) : (
+            onBack === null && <span />
+          )}
           <h2>{title}</h2>
           <button className="icon-btn" onClick={() => dialog.current?.close()} aria-label="Close">
             ✕

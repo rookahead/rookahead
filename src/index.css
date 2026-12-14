@@ -17463,6 +17463,373 @@ button.chip:hover {
   font-weight: 600;
 }
 
+/* My games: its name and a way to add one, then the search with the filters in it (profile/MyGames.tsx). */
+.my-games-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+}
+
+.my-games-top h1 {
+  margin: 0;
+  font: 700 26px/32px var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+.my-games-add svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.my-games-bar {
+  box-sizing: border-box;
+  flex: none;
+  display: flex;
+  align-items: center;
+  height: 52px;
+  padding-right: 6px;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 12px;
+}
+
+.my-games-bar:focus-within {
+  border-color: var(--text-2);
+}
+
+.my-games-bar label {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-left: 16px;
+  color: var(--muted);
+  cursor: text;
+}
+
+.my-games-bar svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+.my-games-bar input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  color: var(--text);
+  font: 400 16px/1 var(--font-ui);
+}
+
+.my-games-bar input::placeholder {
+  color: var(--muted);
+}
+
+.my-games-bar .icon-btn {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  color: var(--text);
+}
+
+.my-games-bar .icon-btn.on {
+  color: var(--link);
+}
+
+.my-games-bar .icon-btn svg {
+  width: 22px;
+  height: 22px;
+  stroke-width: 2;
+}
+
+/* The filters that are on, each a pill that takes it off. */
+.my-games-on {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.my-games-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--here);
+  color: var(--here-ink);
+  font: 600 13.5px/1 var(--font-ui);
+}
+
+.my-games-pill span {
+  font-size: 11px;
+  opacity: 0.75;
+}
+
+.my-games-pill:hover span {
+  opacity: 1;
+}
+
+.my-games-on .link-btn {
+  margin-left: 6px;
+  font: 600 13.5px/1 var(--font-ui);
+}
+
+.my-games .games-card {
+  padding-top: 18px;
+}
+
+.my-games .games-empty {
+  justify-content: center;
+}
+
+/* A game you added has its own menu, over the end of its row. */
+.home-games li:has(> .my-game-dots) {
+  position: relative;
+}
+
+.home-games li:has(> .my-game-dots) .home-game {
+  padding-right: 56px;
+}
+
+.my-game-dots {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  width: 40px;
+  height: 40px;
+  translate: 0 -50%;
+  border-radius: 50%;
+  color: var(--text-2);
+}
+
+.my-game-dots svg {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+
+/* One just added. */
+.home-games li.fresh .home-game {
+  border-radius: 10px;
+  animation: game-added 1.8s ease-out;
+}
+
+@keyframes game-added {
+  0%,
+  45% {
+    background: var(--here);
+  }
+}
+
+/* Adding a game, and the filters: one form. */
+.window-dialog.add-game-dialog,
+.window-dialog.filters-dialog {
+  width: min(480px, calc(100vw - 32px));
+}
+
+/* It only fades: a board measures itself as it comes in, and grown or moved it would put its pieces a little off. */
+.window-dialog.add-game-dialog {
+  transform: none;
+}
+
+.window-dialog :is(.add-game, .add-game-field .input) {
+  box-sizing: border-box;
+}
+
+:is(.add-game-dialog, .filters-dialog) .window-body {
+  padding-bottom: 20px;
+}
+
+/* Back, the title in the middle, and the way out. */
+.window-dialog .dialog-header.steps {
+  display: grid;
+  grid-template-columns: 40px 1fr 40px;
+  justify-items: center;
+  padding: 14px 14px 10px;
+}
+
+.add-game {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.add-game .btn:not(.round) {
+  width: 100%;
+  height: 46px;
+  margin: 0;
+  justify-content: center;
+  font-size: 15px;
+}
+
+/* Squares of whole screen pixels, as every board's, and the whole window in sight on a short screen. */
+.add-game-board {
+  align-self: center;
+  width: round(down, min(100%, 360px, max(240px, 100dvh - 320px)), var(--board-step));
+  container-type: inline-size;
+}
+
+.add-game-board .board {
+  --board-size: 100cqw;
+}
+
+.add-game-steps {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+.add-game-steps .btn.line-btn.round {
+  width: 40px;
+  height: 40px;
+}
+
+.add-game-steps .btn:disabled {
+  opacity: 0.35;
+}
+
+.add-game-steps .line-icon {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.add-game-steps svg {
+  width: 20px;
+  height: 20px;
+}
+
+.input.add-game-pgn {
+  height: max(160px, min(416px, 100dvh - 264px));
+  padding: 14px;
+  border-radius: 12px;
+  background: none;
+  font: 400 14px/1.55 var(--font-mono);
+  resize: none;
+}
+
+.add-game-field {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.add-game-field > span:first-child {
+  color: var(--text-2);
+  font: 600 14px/1.2 var(--font-ui);
+}
+
+.add-game-field .input {
+  height: 44px;
+  padding: 0 14px;
+  border-radius: 10px;
+  background: none;
+  font-size: 16px;
+}
+
+.add-game-field input[type='date'] {
+  padding-right: 10px;
+}
+
+.add-game-field input::-webkit-date-and-time-value {
+  text-align: left;
+}
+
+.add-game-select {
+  position: relative;
+}
+
+.add-game-select select {
+  padding-right: 38px;
+  appearance: none;
+}
+
+.add-game-select option,
+.add-game-select optgroup {
+  background: var(--surface);
+  color: var(--text);
+}
+
+.add-game-select svg {
+  position: absolute;
+  top: 13px;
+  right: 12px;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  color: var(--text-2);
+  pointer-events: none;
+}
+
+.add-game-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+}
+
+.add-game .line-btn:disabled {
+  opacity: 0.45;
+}
+
+/* A date with its calendar is wider than a clock: side by side on the narrowest phones too. */
+@media (max-width: 400px) {
+  .add-game-pair.when {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  }
+}
+
+.add-game-pair.who {
+  grid-template-columns: minmax(0, 1fr) 104px;
+}
+
+.add-game-foot {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.add-game-foot.one {
+  grid-template-columns: 1fr;
+}
+
+.add-game .form-error {
+  margin: 0;
+}
+
+/* More choices than fit scroll along. */
+.filters-dialog .pill-tabs {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.filters-dialog .pill-tabs button {
+  flex: 1 0 auto;
+}
+
 .games-card .profile-games-head {
   flex-wrap: wrap;
   gap: 8px 10px;
@@ -17473,10 +17840,6 @@ button.chip:hover {
   color: var(--muted);
   font-size: 14px;
   font-variant-numeric: tabular-nums;
-}
-
-.profile-games-where {
-  margin-left: auto;
 }
 
 /* A friend request sent, a game sent. */
@@ -18014,11 +18377,6 @@ button.chip:hover {
 
   .profile-name h1 {
     font-size: 21px;
-  }
-
-  .profile-games-where {
-    width: 100%;
-    margin-left: 0;
   }
 
   .profile-cols,

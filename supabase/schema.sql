@@ -2,7 +2,7 @@
 
 create table if not exists public.user_stores (
   user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
-  key text not null check (key in ('settings', 'puzzles', 'games', 'reviews', 'bell')),
+  key text not null check (key in ('settings', 'puzzles', 'games', 'reviews', 'bell', 'added')),
   data jsonb not null check (pg_column_size(data) < 2000000),
   rev integer not null default 1,
   updated_at timestamptz not null default now(),

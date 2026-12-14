@@ -85,7 +85,7 @@ export function PublicProfilePage({ name, view, onOpenAnalysis }: { name: string
         <main className={`profile games-page pf-page ${view === 'games' ? 'profile-games-full' : ''}`}>
           {!phone && <BackLink to={home} label={shownName} />}
           {view === 'games' ? (
-            <GamesCard title={title} theirs games={games} reviews={player?.reviews ?? {}} busy={!player || waiting} phone={phone} onOpen={open} />
+            <GamesCard title={title} games={games} reviews={player?.reviews ?? {}} busy={!player || waiting} phone={phone} onOpen={open} />
           ) : (
             player && <AllFriends player={player} title={title} />
           )}

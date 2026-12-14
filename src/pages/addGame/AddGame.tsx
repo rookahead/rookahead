@@ -8,7 +8,7 @@ import { ScrollArea } from '../../components/ScrollArea'
 import { useMyGames } from '../../hooks/useMyGames'
 import { across, useTabsAcross } from '../../lib/across'
 import type { Color } from '../../lib/evaluation'
-import { gamesOf, SOURCE_LABEL, type GameSource, type ImportSite, type MyGame } from '../../lib/myGames'
+import { gamesOf, SOURCE_LABEL, type ImportSite, type MyGame } from '../../lib/myGames'
 import { gameFromFen, gameFromPgn, readFen, readPgn, type AddResult, type NewGame } from '../../lib/newGames'
 import type { OpeningBook } from '../../lib/openings'
 import type { Settings } from '../../lib/settings'
@@ -327,7 +327,8 @@ function MakeMoves({ settings, active, solo, error, made, onMade, orientation, o
 }
 
 const WON = { win: 'Won', loss: 'Lost', draw: 'Drew' }
-const SITES: GameSource[] = ['rookahead', 'chesscom', 'lichess']
+type From = 'rookahead' | ImportSite
+const SITES: From[] = ['rookahead', 'chesscom', 'lichess']
 const NOTHING: Record<ImportSite, string> = { chesscom: 'No standard games in the last few months.', lichess: 'No standard games yet.' }
 /** Looked up this visit. Never saved as your own username: it can be a student's. */
 const lookedUp: Partial<Record<ImportSite, string>> = {}
@@ -349,7 +350,7 @@ interface YourGamesProps {
 /** Games played here, or any player's from Chess.com or Lichess. */
 function YourGames({ settings, solo, onPick }: YourGamesProps) {
   const own: Record<ImportSite, string> = { chesscom: settings.chesscomUser, lichess: settings.lichessUser }
-  const [site, goSite] = useTabsAcross<GameSource>(SITES, 'rookahead')
+  const [site, goSite] = useTabsAcross<From>(SITES, 'rookahead')
   const [names, setNames] = useState<Record<ImportSite, string>>({ chesscom: lookedUp.chesscom ?? own.chesscom, lichess: lookedUp.lichess ?? own.lichess })
   const [searches, setSearches] = useState<Partial<Record<ImportSite, Search>>>({})
   const [added, setAdded] = useState<ReadonlySet<string>>(() => new Set())
@@ -380,7 +381,7 @@ function YourGames({ settings, solo, onPick }: YourGamesProps) {
       show({ user, games: [], error: err instanceof Error ? err.message : `Could not reach ${SOURCE_LABEL[on]}.` })
     }
   }
-  const choose = (to: GameSource) => {
+  const choose = (to: From) => {
     goSite(to)
     if (to !== 'rookahead' && !searches[to]) void find(to, names[to])
   }
@@ -397,7 +398,7 @@ function YourGames({ settings, solo, onPick }: YourGamesProps) {
   }
   return (
     <>
-      <PillTabs large label="Where they were played" value={site} options={SITES.map((s): [GameSource, string] => [s, SOURCE_LABEL[s]])} onChange={choose} />
+      <PillTabs large label="Where they were played" value={site} options={SITES.map((s): [From, string] => [s, SOURCE_LABEL[s]])} onChange={choose} />
       <section className="an-card ag-fill across-cards" aria-busy={search?.games === null}>
         {site !== 'rookahead' && (
           <form
