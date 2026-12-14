@@ -213,12 +213,21 @@ async function listen(me: string): Promise<() => void> {
     void refreshChats()
     for (const name of Object.keys(state.threads)) void loadThread(name)
   }
+  let soon: ReturnType<typeof setTimeout> | undefined
+  // Read on another device: each message says so, so they're waited for and asked about once.
+  const readElsewhere = () => {
+    clearTimeout(soon)
+    soon = setTimeout(() => void refreshChats(), 400)
+  }
   const to = { event: 'INSERT', schema: 'public', filter: `recipient=eq.${me}` } as const
+  const read = { ...to, event: 'UPDATE' } as const
   const ch = c
     // A name of its own each time: the last one may still be closing.
     .channel(`messages:${me}:${++opened}`)
     .on('postgres_changes', { ...to, table: 'messages' }, arrived)
     .on('postgres_changes', { ...to, table: 'shared_games' }, arrived)
+    .on('postgres_changes', { ...read, table: 'messages' }, readElsewhere)
+    .on('postgres_changes', { ...read, table: 'shared_games' }, readElsewhere)
     .subscribe()
   return () => void c.removeChannel(ch)
 }

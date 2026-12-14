@@ -1,6 +1,8 @@
 import { useEffect, useSyncExternalStore } from 'react'
+import { KEPT, parseBell, readIdsOf, type Bell } from './bellStore'
+import { markChanged, onStoreReplaced, STORE_KEYS } from './syncBus'
 
-// The bell's news: What's new and announcements, listed by the blog's build (scripts/build-blog.mjs, /blog/news.json). What you've read and cleared is kept on this device.
+// The bell's news: What's new and announcements, listed by the blog's build (scripts/build-blog.mjs, /blog/news.json). What you've read and cleared is kept here, and goes with your account to your other devices (bellStore.ts).
 
 interface Item {
   id: string
@@ -34,12 +36,12 @@ interface State {
   loaded: boolean
 }
 
-const KEY = 'rookahead.news.v1'
-const CLEARED_KEY = 'rookahead.news.cleared.v1'
+const KEY = STORE_KEYS.bell
+/** Where they were kept before they went with the account. */
+const OLD_KEY = 'rookahead.news.v1'
+const OLD_CLEARED_KEY = 'rookahead.news.cleared.v1'
 /** Left by the blog's What's new page as it's opened (scripts/build-blog.mjs): the ids it shows. */
 const READ_KEY = 'rookahead.news.read.v1'
-/** As many ids as are kept. */
-const KEPT = 300
 /** Before anything is read here, only news this recent counts as new. */
 const RECENT_MS = 14 * 86_400_000
 
@@ -52,12 +54,45 @@ function readIds(key: string): string[] | null {
   }
 }
 
-function keep(key: string, ids: string[]) {
+/** What's kept on this device. */
+function readBell(): Bell {
   try {
-    localStorage.setItem(key, JSON.stringify(ids))
+    const raw = localStorage.getItem(KEY)
+    if (raw !== null) return parseBell(JSON.parse(raw))
   } catch {
-    // Not kept; they count as new again next time.
+    // Unreadable: as if nothing was.
   }
+  const seen = readIds(OLD_KEY)
+  return { marks: seen && Object.fromEntries(seen.map((id, i) => [id, i + 1])), cleared: readIds(OLD_CLEARED_KEY) ?? [] }
+}
+
+/** False when there's no room for it. */
+function store(next: Bell): boolean {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(next))
+    localStorage.removeItem(OLD_KEY)
+    localStorage.removeItem(OLD_CLEARED_KEY)
+    return true
+  } catch {
+    return false
+  }
+}
+
+let bell = readBell()
+// Moved over at once, so the first sync has it.
+if (bell.marks && readIds(OLD_KEY)) store(bell)
+/** Other tabs, or the account, changed it. */
+const reread = () => {
+  bell = readBell()
+  setState({ seen: readIdsOf(bell), cleared: bell.cleared })
+}
+onStoreReplaced('bell', reread)
+
+function keep(next: Bell) {
+  bell = next
+  setState({ seen: readIdsOf(bell), cleared: bell.cleared })
+  // Not kept: they count as new again next time.
+  if (store(next)) markChanged('bell')
 }
 
 export const newsTime = (item: NewsItem) => new Date(`${item.date}T12:00:00`).getTime()
@@ -70,7 +105,7 @@ export function unseenNews(items: NewsItem[], seen: string[] | null, now = Date.
   return items.filter((n) => (seen ? !seen.includes(n.id) : now - newsTime(n) < RECENT_MS))
 }
 
-let state: State = { items: [], seen: readIds(KEY), cleared: readIds(CLEARED_KEY) ?? [], failed: false, loaded: false }
+let state: State = { items: [], seen: readIdsOf(bell), cleared: bell.cleared, failed: false, loaded: false }
 const listeners = new Set<() => void>()
 const setState = (patch: Partial<State>) => {
   state = { ...state, ...patch }
@@ -109,8 +144,7 @@ function watch() {
   if (watching) return
   watching = true
   window.addEventListener('storage', (e) => {
-    if (e.key === KEY) setState({ seen: readIds(KEY) })
-    else if (e.key === CLEARED_KEY) setState({ cleared: readIds(CLEARED_KEY) ?? [] })
+    if (e.key === KEY) reread()
     else if (e.key === READ_KEY) readOnBlog()
   })
   window.addEventListener('pageshow', readOnBlog)
@@ -136,10 +170,12 @@ const readSoFar = (now = Date.now()) => {
   return state.seen ?? state.items.filter((n) => !fresh.includes(n)).map((n) => n.id)
 }
 
-function setSeen(ids: string[]) {
-  const seen = ids.slice(-KEPT)
-  setState({ seen })
-  keep(KEY, seen)
+/** Marks these read or unread as of now, and the rest of what's read so far with them the first time. */
+function mark(ids: string[], read: boolean) {
+  const marks = { ...(bell.marks ?? Object.fromEntries(readSoFar().map((id) => [id, 1]))) }
+  // Later than whatever each had, whatever the clock says.
+  for (const id of ids) marks[id] = Math.max(Date.now(), Math.abs(marks[id] ?? 0) + 1) * (read ? 1 : -1)
+  return marks
 }
 
 /** Read before the news came: kept until it has, as what's read so far can't be told without it. */
@@ -153,10 +189,10 @@ export function markRead(ids: string[]): void {
   }
   const seen = readSoFar()
   const more = ids.filter((id) => !seen.includes(id))
-  if (more.length || !state.seen) setSeen([...seen, ...more])
+  if (more.length || !state.seen) keep({ ...bell, marks: mark(more, true) })
 }
 
-export const markUnread = (ids: string[]): void => setSeen(readSoFar().filter((id) => !ids.includes(id)))
+export const markUnread = (ids: string[]): void => keep({ ...bell, marks: mark(ids, false) })
 
 /** Opening What's new shows every change there, so all of it is read. */
 export const markNewsRead = (): void => markRead(state.items.filter((n) => n.kind === 'new').map((n) => n.id))
@@ -164,7 +200,5 @@ export const markNewsRead = (): void => markRead(state.items.filter((n) => n.kin
 /** Out of the bell for good. (What's new stays on the blog.) */
 export function clearNews(ids: string[]): void {
   markRead(ids)
-  const cleared = [...new Set([...state.cleared, ...ids])].slice(-KEPT)
-  setState({ cleared })
-  keep(CLEARED_KEY, cleared)
+  keep({ ...bell, cleared: [...new Set([...bell.cleared, ...ids])].slice(-KEPT) })
 }

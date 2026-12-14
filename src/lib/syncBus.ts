@@ -9,6 +9,7 @@ export const STORE_KEYS: Record<StoreKey, string> = {
   puzzles: 'rookahead.puzzles.v1',
   games: 'rookahead.games.v1',
   reviews: 'rookahead.reviews.v1',
+  bell: 'rookahead.bell.v1',
 }
 export const SYNCED = Object.keys(STORE_KEYS) as StoreKey[]
 export const SYNC_KEY = 'rookahead.sync.v1'
@@ -62,13 +63,23 @@ export function markChanged(key: StoreKey, storage = defaultStorage()): void {
 
 // Each store's version goes up when a sync pass rewrites it (or, for games and reviews, this device saves one), so
 // pages holding it re-read.
-const versions: Record<StoreKey, number> = { settings: 0, puzzles: 0, games: 0, reviews: 0 }
+const versions: Record<StoreKey, number> = { settings: 0, puzzles: 0, games: 0, reviews: 0, bell: 0 }
 const listeners = new Set<() => void>()
 
 export function storesReplaced(keys: StoreKey[]): void {
   if (!keys.length) return
   for (const k of keys) versions[k]++
   listeners.forEach((l) => l())
+}
+
+/** Calls `then` each time `key` is replaced on this device, for a store kept outside React. */
+export function onStoreReplaced(key: StoreKey, then: () => void): void {
+  let at = versions[key]
+  listeners.add(() => {
+    if (versions[key] === at) return
+    at = versions[key]
+    then()
+  })
 }
 
 /** Bumps when `key` is replaced on this device: put it in the deps of whatever reads it. */

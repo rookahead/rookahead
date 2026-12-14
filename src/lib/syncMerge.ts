@@ -1,11 +1,12 @@
 // Merging a store's copy on this device with the copy in the account, for when both have changed
 // (or a guest signs in). Each merge is pure; `null` means that side has nothing yet.
+import { mergeBell, parseBell } from './bellStore'
 import { GAMES_LIMIT, type PlayedGame } from './games'
 import { HISTORY_LIMIT, parseProgress, SEEN_LIMIT, type PuzzleDay, type PuzzleProgress } from './puzzleStore'
 import { REVIEWS_LIMIT, type CachedReview } from './reviewCache'
 import type { Settings } from './settings'
 
-export type StoreKey = 'settings' | 'puzzles' | 'games' | 'reviews'
+export type StoreKey = 'settings' | 'puzzles' | 'games' | 'reviews' | 'bell'
 
 /** Every game from both sides, newest first. */
 export function mergeGames(local: PlayedGame[] | null, remote: PlayedGame[] | null): PlayedGame[] {
@@ -128,5 +129,7 @@ export function mergeStore(key: StoreKey, local: unknown, remote: unknown, local
       return mergePuzzles(parseProgress(local), parseProgress(remote))
     case 'settings':
       return mergeSettings(local as Settings, remote as Settings, localAt, remoteAt)
+    case 'bell':
+      return mergeBell(parseBell(local), parseBell(remote))
   }
 }

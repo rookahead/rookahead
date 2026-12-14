@@ -49,6 +49,22 @@ const get = (s: Storage, key: StoreKey) => JSON.parse(s.getItem(STORE_KEYS[key])
 const game = (id: string, endedAt: number) => ({ id, endedAt })
 
 describe('syncOnce', () => {
+  it('brings what was read on one device to the other, and both when each read something', async () => {
+    const [phone, desk] = [memoryStorage(), memoryStorage()]
+    const { remote } = fakeRemote()
+    put(phone, 'bell', { marks: { a: 10 }, cleared: [] })
+    await syncOnce(remote, 'u1', phone)
+    expect(await syncOnce(remote, 'u1', desk)).toEqual(['bell'])
+    expect(get(desk, 'bell').marks).toEqual({ a: 10 })
+    // Offline, each marks one; then a comes unread on the desk.
+    put(phone, 'bell', { marks: { a: 10, b: 20 }, cleared: ['b'] })
+    markChanged('bell', phone)
+    put(desk, 'bell', { marks: { a: -30, c: 25 }, cleared: [] })
+    markChanged('bell', desk)
+    for (const s of [phone, desk, phone]) await syncOnce(remote, 'u1', s)
+    expect(get(phone, 'bell')).toEqual({ marks: { a: -30, b: 20, c: 25 }, cleared: ['b'] })
+    expect(get(desk, 'bell')).toEqual(get(phone, 'bell'))
+  })
   it('uploads a guest’s data on first sign-in to an empty account', async () => {
     const s = memoryStorage()
     put(s, 'games', [game('a', 1)])

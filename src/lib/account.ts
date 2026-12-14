@@ -292,17 +292,22 @@ export async function changeUsername(name: string): Promise<string | null> {
   return null
 }
 
+/** Coming back syncs again after this long away from it: short, as what you read on your phone should be read here too. */
+const BACK_MS = 5_000
+/** And this often while it's open. */
+const EVERY_MS = 120_000
 let watching = false
-/** Syncs when the tab comes back, when it's left with changes, and when the connection returns. */
+/** Syncs when the tab comes back, now and then while it's open, when it's left with changes, and when the connection returns. */
 function watchForSync() {
   if (watching) return
   watching = true
   window.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible' && Date.now() - lastPass > 30_000) void runSync()
+    if (document.visibilityState === 'visible' && Date.now() - lastPass > BACK_MS) void runSync()
     // Leaving: push now rather than in 2 s, while the page is surely still running.
     if (document.visibilityState === 'hidden' && Object.keys(readMeta().dirty).length) void runSync()
   })
   window.addEventListener('online', () => void runSync())
+  setInterval(() => document.visibilityState === 'visible' && Date.now() - lastPass > EVERY_MS / 2 && void runSync(), EVERY_MS)
 }
 
 /** Reads the address once for a sign-in callback. A device that's signed in gets its session. */
