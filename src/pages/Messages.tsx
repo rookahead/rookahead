@@ -46,7 +46,7 @@ export function MessagesPage({ name, settings, onOpenAnalysis }: Props) {
   if (status === 'guest')
     return (
       <div className="home-page">
-        <PageHeader phoneOnly back="/" phoneTitle="Messages" />
+        <PageHeader phoneOnly centred back="/" phoneTitle="Messages" />
         <main className="profile friends-page guest">
           <section className="home-card people-card">
             <MessagesGuest />
@@ -70,7 +70,7 @@ export function MessagesPage({ name, settings, onOpenAnalysis }: Props) {
   if (phone)
     return (
       <div className="home-page">
-        <PageHeader phoneOnly back="/" phoneTitle="Messages">
+        <PageHeader phoneOnly centred back="/" phoneTitle="Messages">
           <NewMessageButton />
         </PageHeader>
         <main className="profile friends-page">

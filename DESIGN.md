@@ -406,7 +406,7 @@ dimmed, the O's solid eyes with pupils looking ahead) over AHEAD in white, set 9
 board, and Bootcamp with its tent), Game review (the game you were just on, or Load a game; a soft wash of the board's light square, its word and icon
 in that blue, and a pill of it at the row's end counting this week's games not reviewed yet, up to 99+; in light, the
 Play online card's pale blue under navy words, with a navy count). At the foot, the pink
-Support button, Search, a row of four icons, each drawn as tall as the others (Friends, Messages, the bell, Settings), and your card, which goes to your profile. Settings opens a menu over the row: the theme, Collapse, All settings and Log out. Home has no
+Support button, Search, a row of four icons, each drawn as tall as the others (Friends, Messages, the bell, Settings), and your card, which goes to your profile. Settings opens a menu over the row: All settings, the theme, Collapse and Log out. Home has no
 Game review card: several unreviewed games show as a "Review N games" link in My games' header.
 
 **Sidebar item**: Cabin 600, 16px, 34px tall with 8px between, radius 8px, a solid 20px icon (the same on its page and off it). The

@@ -35,7 +35,7 @@ export function FriendsPage() {
 
   return (
     <div className="home-page">
-      <PageHeader phoneOnly back="/profile" phoneTitle="Friends">
+      <PageHeader phoneOnly centred back="/profile" phoneTitle="Friends">
         {!guest && <AddFriendButton />}
       </PageHeader>
       <main className={`profile friends-page ${guest ? 'guest' : ''}`}>

@@ -20769,6 +20769,23 @@ strong.settings-value {
     overflow: hidden;
     text-overflow: ellipsis;
   }
+
+  /* Its name in the middle of the screen, whatever is at either end. */
+  .page-header.has-back.centred {
+    border-bottom: 0;
+  }
+
+  .centred .page-header-phone-title {
+    position: absolute;
+    inset-inline: 60px;
+    text-align: center;
+    pointer-events: none;
+  }
+
+  .centred .page-header-phone-title strong {
+    font: 700 19px/24px var(--font-display);
+    letter-spacing: -0.02em;
+  }
 }
 
 /* ── The You tab ── */
