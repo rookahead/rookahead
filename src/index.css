@@ -19331,24 +19331,6 @@ a.line-btn:not(.round) svg {
   fill: currentColor;
 }
 
-.friend-card-do .person-btn {
-  width: 40px;
-  height: 40px;
-  border: 1px solid #474747;
-  border-radius: 50%;
-  color: var(--text);
-}
-
-:root[data-theme='light'] .friend-card-do .person-btn {
-  border: 1.5px solid #bbbbbb;
-}
-
-.friend-card-do .person-btn:hover,
-:root[data-theme='light'] .friend-card-do .person-btn:hover {
-  border-color: var(--link);
-  background: none;
-}
-
 .friend-card-skel {
   margin-bottom: 14px;
   border-radius: 18px;
@@ -22019,42 +22001,49 @@ a.you-row:active {
   color: var(--text-2);
 }
 
-.person-btn svg {
+.person-btn > svg {
   width: 20px;
   height: 20px;
   fill: currentColor;
 }
 
-/* In the Friends window's rows: circled, as on the friend cards. */
-.person-row > .person-btn {
+/* One in its circle, the two drawn as one picture (Ringed, PeopleIcons.tsx). */
+.person-btn:has(> .ringed) {
   width: 40px;
   height: 40px;
-  border: 1px solid #474747;
   border-radius: 50%;
   color: var(--text);
 }
 
-:root[data-theme='light'] .person-row > .person-btn {
-  border: 1.5px solid #bbbbbb;
+.person-btn.watch:has(> .ringed) {
+  color: var(--link);
+}
+
+.person-btn:has(> .ringed) > .ringed {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.ringed .ring {
+  fill: none;
+  stroke: #474747;
+  stroke-width: 1;
+}
+
+:root[data-theme='light'] .ringed .ring {
+  stroke: #bbbbbb;
+  stroke-width: 1.5;
+}
+
+.person-btn.my-games-add {
+  width: 44px;
+  height: 44px;
 }
 
 .person-row > .person-btn + .person-btn {
   margin-left: 6px;
-}
-
-/* A box that lands on whole screen pixels at every zoom, so the drawing stays in the circle's middle; drawn over its
-   edges to the size it should be. */
-:is(.person-row > .person-btn, .friend-card-do .person-btn) svg {
-  width: 16px;
-  height: 16px;
-  overflow: visible;
-  transform: scale(1.14);
-}
-
-.person-row > .person-btn.watch svg {
-  width: 16px;
-  height: 16px;
-  transform: scale(1.43);
 }
 
 /* Their game's on now. */
@@ -22062,7 +22051,7 @@ a.you-row:active {
   color: var(--link);
 }
 
-.person-btn.watch svg {
+.person-btn.watch > svg {
   width: 23px;
   height: 23px;
 }
@@ -22073,14 +22062,16 @@ a.you-row:active {
     color: var(--text);
   }
 
-  .person-btn.watch:hover {
-    color: var(--link);
+  .person-btn:has(> .ringed):hover {
+    background: none;
   }
 
-  .person-row > .person-btn:hover,
-  :root[data-theme='light'] .person-row > .person-btn:hover {
-    border-color: var(--link);
-    background: none;
+  .person-btn:hover > .ringed .ring {
+    stroke: var(--link);
+  }
+
+  .person-btn.watch:hover {
+    color: var(--link);
   }
 
   :is(a, button).person-row:hover {

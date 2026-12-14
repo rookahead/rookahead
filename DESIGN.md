@@ -391,7 +391,9 @@ filters behind the sliders. Filters on are pills in `--here` under it, each taki
 two steps: Make moves (a real board, 45px squares at most) or Paste PGN, then the details, filled in from the game. A game you
 added shows its clock where others show the hour, and has a dots menu.
 
-**Flip board** is one icon everywhere: an arrow up and an arrow down, the same drawing either way up.
+**Flip board** is one icon everywhere: two arrows chasing each other round a square, the same drawing either way up.
+**An icon in its own circle** (the Friends window, the friend cards, Add game) is one picture, circle and all (`Ringed`,
+PeopleIcons.tsx): a border and an icon apart can round to different screen pixels when the browser is zoomed.
 
 **`step-slider`**: a choice in steps (Coach strength, Play Cassie's level), its name and rating at the heading's right
 end ("5 (1600)"). A grey 8px track with a 4px dot at every step, both ends too, and a 26px handle: the

@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { cloneElement, type ReactElement, type ReactNode, type SVGProps } from 'react'
 
 // Friends and messages: their icons, solid unless they're lines (index.css, svg.solid and svg.line).
 // `box`: for the ones that stand in a row, so each drawing is 18 of its 24 tall and in the middle (the bell's and the
@@ -6,6 +6,15 @@ import type { ReactNode } from 'react'
 const svg = (d: ReactNode, line = false, box = '0 0 24 24') => (
   <svg viewBox={box} className={line ? 'line' : 'solid'} aria-hidden>
     {d}
+  </svg>
+)
+
+/** An icon in its circle, drawn as one picture, `size` of its 40 across. Apart (a border round a button, the icon inside),
+ * a zoomed browser could round the two to different screen pixels, and the icon sat off the middle. */
+export const Ringed = ({ icon, size = 18.24 }: { icon: ReactElement<SVGProps<SVGSVGElement>>; size?: number }) => (
+  <svg className="ringed" viewBox="0 0 40 40" aria-hidden>
+    <circle className="ring" cx="20" cy="20" r="19.25" />
+    {cloneElement(icon, { x: 20 - size / 2, y: 20 - size / 2, width: size, height: size })}
   </svg>
 )
 
@@ -29,7 +38,7 @@ export const MESSAGES_ICON = svg(
 export const BUBBLE = svg(
   <path d="M5 3.2h14a2.6 2.6 0 0 1 2.6 2.6v9.1a2.6 2.6 0 0 1-2.6 2.6h-6.4l-4.9 3.9a.8.8 0 0 1-1.3-.62V17.5H5a2.6 2.6 0 0 1-2.6-2.6V5.8A2.6 2.6 0 0 1 5 3.2z" />,
   false,
-  '1.6 .85 20.8 20.8',
+  '1.6 .6 20.8 20.8',
 )
 /** Challenge: two swords crossed, the one behind broken where they meet. */
 export const SWORDS_PATH =

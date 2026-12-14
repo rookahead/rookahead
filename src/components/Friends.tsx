@@ -11,7 +11,7 @@ import { ConfirmDialog } from './ConfirmDialog'
 import { Face } from './DefaultFace'
 import { Link } from './Link'
 import { plain } from './Notifications'
-import { BUBBLE, EYE, FRIENDS_ICON, PLUS, SWORDS } from './PeopleIcons'
+import { BUBBLE, EYE, FRIENDS_ICON, PLUS, Ringed, SWORDS } from './PeopleIcons'
 import { PillTabs } from './PillTabs'
 import { SideWindow } from './SideWindow'
 import { Skel } from './Skeleton'
@@ -71,7 +71,7 @@ export function NoLichessDialog({ name, onAsk, onClose }: { name: string; /** Of
 }
 
 /** Play them, or watch the game they're in. */
-export function PlayOrWatch({ friend: f, presence, words = false, onGo }: { friend: { username: string; lichess: string | null }; presence: Presence; /** With its word, rather than the icon alone. */ words?: boolean; onGo?: () => void }) {
+export function PlayOrWatch({ friend: f, presence, words = false, ringed = false, onGo }: { friend: { username: string; lichess: string | null }; presence: Presence; /** With its word, rather than the icon alone. */ words?: boolean; /** In a circle. */ ringed?: boolean; onGo?: () => void }) {
   const [asking, setAsking] = useState<Element | null>(null)
   const label = presence.game ? 'Watch' : 'Challenge'
   return (
@@ -87,7 +87,7 @@ export function PlayOrWatch({ friend: f, presence, words = false, onGo }: { frie
           leaveFor('/play/friend', e.currentTarget, onGo)
         }}
       >
-        {presence.game ? EYE : SWORDS}
+        {ringed ? presence.game ? <Ringed icon={EYE} size={22.9} /> : <Ringed icon={SWORDS} /> : presence.game ? EYE : SWORDS}
         {words && label}
       </button>
       {asking && <NoLichessDialog name={f.username} onAsk={() => leaveFor(messagesPath(f.username), asking, onGo)} onClose={() => setAsking(null)} />}
@@ -97,7 +97,7 @@ export function PlayOrWatch({ friend: f, presence, words = false, onGo }: { frie
 
 export const MessageButton = ({ name, onGo }: { name: string; onGo?: () => void }) => (
   <button className="person-btn" aria-label={`Message ${name}`} title="Message" onClick={(e) => leaveFor(messagesPath(name), e.currentTarget, onGo)}>
-    {BUBBLE}
+    <Ringed icon={BUBBLE} />
   </button>
 )
 
@@ -365,7 +365,7 @@ function FriendsWindow({ anchor, onClose }: { anchor: HTMLElement; onClose: () =
                       <PresenceLine presence={f.presence} />
                     </span>
                   </Link>
-                  <PlayOrWatch friend={f} presence={f.presence} onGo={onClose} />
+                  <PlayOrWatch friend={f} presence={f.presence} ringed onGo={onClose} />
                   <MessageButton name={f.username} onGo={onClose} />
                 </li>
               ))
