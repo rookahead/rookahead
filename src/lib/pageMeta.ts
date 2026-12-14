@@ -62,7 +62,10 @@ export function titleFor(pathname: string): string {
   if (/^\/(analysis|r)$/.test(path)) return 'Game review · Rookahead'
   if (/^\/bootcamp\//.test(path)) return 'Bootcamp · Rookahead'
   if (path === '/you') return 'You · Rookahead'
-  if (/^\/profile(\/(games|stats|friends))?$/.test(path)) return 'Profile · Rookahead'
+  if (/^\/(profile\/)?friends$/.test(path)) return 'Friends · Rookahead'
+  if (/^\/messages(\/|$)/.test(path)) return 'Messages · Rookahead'
+  if (/^\/watch\//.test(path)) return 'Watch · Rookahead'
+  if (/^\/profile(\/(games|stats))?$/.test(path)) return 'Profile · Rookahead'
   const player = /^\/(?:@|%40)([A-Za-z0-9_-]+)(?:\/(?:games|stats|friends))?$/.exec(path)
   if (player) return `${player[1]} · Rookahead`
   if (/^\/(signup|login|reset-password)$/.test(path)) return 'Sign in · Rookahead'

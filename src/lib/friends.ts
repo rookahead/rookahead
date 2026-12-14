@@ -1,10 +1,11 @@
 import { useSyncExternalStore } from 'react'
 import { accountNow, client, subscribeAccount } from './account'
+import { dropChat, refreshChats } from './chat'
 
 // Friends: you add someone by their Rookahead username, they accept, and you're friends until either of you
 // removes it. Friends see each other's username, photo, Lichess username and when they last opened Rookahead,
-// and can send each other games. Everything goes through the database's own functions (supabase/schema.sql:
-// request_friend, my_friends, my_inbox), so nobody reads another account's rows.
+// and can write to each other and send games (chat.ts). Everything goes through the database's own functions
+// (supabase/schema.sql: request_friend, my_friends, block_player), so nobody reads another account's rows.
 
 export interface Friend {
   /** The friendship (or request). */
@@ -20,31 +21,19 @@ export interface Friend {
   since: number
   /** When they last opened Rookahead (friends only). */
   activeAt: number | null
+  /** Their puzzle rating (friends only). */
+  puzzles: number | null
 }
 
-export interface InboxGame {
-  id: number
-  from: string
-  fromAvatar: string | null
-  /** A share-link token: the game, with its review when it had one. */
-  token: string
-  ply: number | null
-  title: string
-  note: string
-  at: number
-  seen: boolean
-}
-
-export type RequestResult = 'sent' | 'accepted' | 'already' | 'self' | 'not-found' | 'busy' | 'error'
+export type RequestResult = 'sent' | 'accepted' | 'already' | 'self' | 'not-found' | 'blocked' | 'busy' | 'error'
 
 interface State {
   friends: Friend[]
-  inbox: InboxGame[]
   /** Not asked yet (or signed out). */
   loaded: boolean
 }
 
-let state: State = { friends: [], inbox: [], loaded: false }
+let state: State = { friends: [], loaded: false }
 const listeners = new Set<() => void>()
 const setState = (patch: Partial<State>) => {
   state = { ...state, ...patch }
@@ -53,13 +42,13 @@ const setState = (patch: Partial<State>) => {
 
 const time = (v: unknown) => (typeof v === 'string' ? Date.parse(v) : NaN)
 
-/** Asks the database for your friends and the games they sent you. */
+/** Asks the database for your friends and requests. */
 export async function refreshFriends(): Promise<void> {
-  if (accountNow().status !== 'signed-in') return setState({ friends: [], inbox: [], loaded: false })
+  if (accountNow().status !== 'signed-in') return setState({ friends: [], loaded: false })
   try {
     const c = await client()
-    const [f, g] = await Promise.all([c.rpc('my_friends'), c.rpc('my_inbox')])
-    if (f.error || g.error) return
+    const f = await c.rpc('my_friends')
+    if (f.error) return
     setState({
       loaded: true,
       friends: ((f.data ?? []) as Record<string, unknown>[]).map((r) => ({
@@ -72,17 +61,7 @@ export async function refreshFriends(): Promise<void> {
         incoming: r.incoming === true,
         since: time(r.since),
         activeAt: Number.isNaN(time(r.active_at)) ? null : time(r.active_at),
-      })),
-      inbox: ((g.data ?? []) as Record<string, unknown>[]).map((r) => ({
-        id: Number(r.id),
-        from: String(r.sender_name),
-        fromAvatar: (r.sender_avatar as string | null) ?? null,
-        token: String(r.token),
-        ply: typeof r.ply === 'number' ? r.ply : null,
-        title: String(r.title ?? ''),
-        note: String(r.note ?? ''),
-        at: time(r.created_at),
-        seen: r.seen_at != null,
+        puzzles: typeof r.puzzles === 'number' ? Math.round(r.puzzles) : null,
       })),
     })
   } catch {
@@ -113,9 +92,8 @@ export function useFriends(): State {
   )
 }
 
-/** Requests to you and games you haven't opened; without the kinds you've turned off in the bell (Settings.notifyOff). */
-export const unseenCount = (s: State, off: string[] = []) =>
-  (off.includes('requests') ? 0 : s.friends.filter((f) => f.status === 'pending' && f.incoming).length) + (off.includes('games') ? 0 : s.inbox.filter((g) => !g.seen).length)
+/** Requests to you; none when you've turned them off in the bell (Settings.notifyOff). */
+export const unseenCount = (s: State, off: string[] = []) => (off.includes('requests') ? 0 : s.friends.filter((f) => f.status === 'pending' && f.incoming).length)
 
 export async function requestFriend(name: string): Promise<RequestResult> {
   try {
@@ -123,7 +101,7 @@ export async function requestFriend(name: string): Promise<RequestResult> {
     const { data, error } = await c.rpc('request_friend', { name: name.trim().replace(/^@/, '') })
     if (error) return 'error'
     void refreshFriends()
-    return (['sent', 'accepted', 'already', 'self', 'not-found', 'busy'] as const).find((r) => r === data) ?? 'error'
+    return (['sent', 'accepted', 'already', 'self', 'not-found', 'blocked', 'busy'] as const).find((r) => r === data) ?? 'error'
   } catch {
     return 'error'
   }
@@ -153,6 +131,47 @@ export async function removeFriend(id: number): Promise<boolean> {
   }
 }
 
+/** Blocks someone: you're no longer friends, and neither can find, open, add or write to the other. */
+export async function blockPlayer(name: string): Promise<boolean> {
+  try {
+    const c = await client()
+    const { data, error } = await c.rpc('block_player', { name })
+    if (error || data !== true) return false
+    const same = (f: Friend) => f.username.toLowerCase() === name.toLowerCase()
+    setState({ friends: state.friends.filter((f) => !same(f)) })
+    dropChat(name)
+    return true
+  } catch {
+    return false
+  }
+}
+
+export interface Blocked {
+  username: string
+  avatarUrl: string | null
+}
+
+/** Who you've blocked; null when it couldn't be asked. */
+export async function blockedPlayers(): Promise<Blocked[] | null> {
+  try {
+    const c = await client()
+    const { data, error } = await c.rpc('my_blocks')
+    return error ? null : ((data ?? []) as Record<string, unknown>[]).map((r) => ({ username: String(r.username), avatarUrl: (r.avatar_url as string | null) ?? null }))
+  } catch {
+    return null
+  }
+}
+
+export async function unblockPlayer(name: string): Promise<boolean> {
+  try {
+    const c = await client()
+    const { error } = await c.rpc('unblock_player', { name })
+    return !error
+  } catch {
+    return false
+  }
+}
+
 /** Sends a friend a game. Returns an error message, or null. */
 export async function sendGame(to: Friend, game: { token: string; ply: number | null; title: string; note: string }): Promise<string | null> {
   try {
@@ -160,33 +179,11 @@ export async function sendGame(to: Friend, game: { token: string; ply: number | 
     const { error } = await c.from('shared_games').insert({ recipient: to.userId, token: game.token, ply: game.ply, title: game.title.slice(0, 120), note: game.note.trim().slice(0, 280) })
     if (error?.code === 'P0001') return 'You’ve sent a lot of games this hour. Try again later.'
     if (error?.code === '42501') return `You and ${to.username} aren’t friends any more.`
-    return error ? 'Couldn’t send it. Check your connection and try again.' : null
+    if (error) return 'Couldn’t send it. Check your connection and try again.'
+    void refreshChats()
+    return null
   } catch {
     return 'Couldn’t send it. Check your connection and try again.'
-  }
-}
-
-export const markSeen = (id: number): Promise<void> => setGamesSeen([id], true)
-
-/** Games sent to you, marked seen or new again. */
-export async function setGamesSeen(ids: number[], seen: boolean): Promise<void> {
-  if (!ids.length) return
-  setState({ inbox: state.inbox.map((g) => (ids.includes(g.id) ? { ...g, seen } : g)) })
-  try {
-    const c = await client()
-    await c.from('shared_games').update({ seen_at: seen ? new Date().toISOString() : null }).in('id', ids)
-  } catch {
-    // It shows as it was next time; fine.
-  }
-}
-
-export async function deleteInboxGame(id: number): Promise<void> {
-  setState({ inbox: state.inbox.filter((g) => g.id !== id) })
-  try {
-    const c = await client()
-    await c.from('shared_games').delete().eq('id', id)
-  } catch {
-    // Comes back next refresh; fine.
   }
 }
 

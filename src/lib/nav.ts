@@ -115,7 +115,7 @@ export const PHONE_TABS: PhoneTab[] = [
   { id: 'puzzles', label: 'Puzzles', path: '/puzzles', icon: PUZZLE_PIECE, grid: 256, routes: ['puzzles'] },
   { id: 'analyze', label: 'Analyze', path: '/board', ...KNIGHT, routes: ['board'] },
   { id: 'blog', label: 'Blog', path: '/blog', icon: PAPER, grid: 256, routes: ['blog'] },
-  { id: 'you', label: 'You', path: '/profile', icon: PERSON, grid: 256, routes: ['games', 'you', 'settings'] },
+  { id: 'you', label: 'You', path: '/profile', icon: PERSON, grid: 256, routes: ['games', 'friends', 'you', 'settings'] },
 ]
 
 /** Review's Load a game, asked for from the tab bar. */

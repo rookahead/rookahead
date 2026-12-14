@@ -324,7 +324,7 @@ export function FriendsCard() {
             </span>
           )}
         </h2>
-        <Link to="/profile/friends" className="link-btn see-all">
+        <Link to="/friends" className="link-btn see-all">
           {mine.length ? `All ${mine.length}` : state.loaded ? 'Add a friend' : 'All'} ›
         </Link>
       </header>

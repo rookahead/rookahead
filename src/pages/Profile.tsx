@@ -31,7 +31,6 @@ import { goBack, navigate, playerName, usePathname } from '../lib/router'
 import type { Settings } from '../lib/settings'
 import { useStoreVersion } from '../lib/syncBus'
 import { ActivityCard, averageAccuracy, CloseStats, day, FriendsCard, HowYouPlay, pct, PHASE_GAMES, PHASE_LABEL, RatingCard, RatingTiles, reviewedOf, tilesFor, usePhases, YourOpenings, type Reviewed } from './profile/Dashboard'
-import { FriendsPanel } from './profile/FriendsPanel'
 import { ProfileRows } from './settings/Profile'
 
 const PAGE = 40
@@ -40,16 +39,15 @@ const PHONE_PAGE = 15
 /** How long a rating's stats wait for its games before showing the ones there are. */
 const STATS_WAIT_MS = 3500
 
-/** The profile itself, and the pages it opens: every game, a rating's stats, your friends. */
-type View = 'overview' | 'games' | 'stats' | 'friends'
+/** The profile itself, and the pages it opens: every game, a rating's stats. */
+type View = 'overview' | 'games' | 'stats'
 type Show = 'all' | 'unreviewed' | MyGame['result']
 type SourceFilter = 'all' | GameSource
 
 const PUZZLES = 'puzzles'
 
-/** /profile, /profile/games (or the old /games), /profile/stats, /profile/friends. (Someone else's have the same endings.) */
-const viewFor = (path: string): View => (playerName(path) ? 'overview' : /\/stats\/?$/.test(path) ? 'stats' : /\/friends\/?$/.test(path) ? 'friends' : /games\/?$/.test(path) ? 'games' : 'overview')
-const VIEW_TITLE: Record<View, string> = { overview: 'Profile', games: 'Games', stats: 'Stats', friends: 'Friends' }
+/** /profile, /profile/games (or the old /games), /profile/stats. (Someone else's have the same endings.) */
+const viewFor = (path: string): View => (playerName(path) ? 'overview' : /\/stats\/?$/.test(path) ? 'stats' : /games\/?$/.test(path) ? 'games' : 'overview')
 
 // The rating whose stats you opened, so a refresh there shows it again.
 const PICKED_KEY = 'rookahead.profile.rating'
@@ -68,7 +66,7 @@ interface Props {
 /**
  * Your profile: who you are, a card per rating (online play goes through Lichess, so those are your Lichess ratings,
  * and our puzzles), your latest games, your openings, how you play and the days you played. A rating's card grows into
- * its stats, in place of the rest; All games and Friends are pages of their own.
+ * its stats, in place of the rest; All games is a page of its own.
  */
 export function ProfilePage({ active, settings, updateSettings, onOpenAnalysis, onOpenSettings }: Props) {
   const users = { chesscom: settings.chesscomUser, lichess: settings.lichessUser }
@@ -143,22 +141,14 @@ export function ProfilePage({ active, settings, updateSettings, onOpenAnalysis, 
 
   const loadDialog = <OpenGameDialog open={loadOpen} onClose={() => setLoadOpen(false)} settings={settings} updateSettings={updateSettings} onOpenAnalysis={onOpenAnalysis} />
 
-  // Every game and your friends are pages of their own, with a way back here.
-  if (view === 'games' || view === 'friends')
+  // Every game is a page of its own, with a way back here.
+  if (view === 'games')
     return (
       <div className="home-page">
-        <PageHeader phoneOnly back="/profile" phoneTitle={VIEW_TITLE[view]} phoneSub={view === 'games' && games.length ? `${games.length} games` : undefined} />
-        <main className={`profile games-page pf-page ${view === 'games' ? 'profile-games-full' : ''}`}>
+        <PageHeader phoneOnly back="/profile" phoneTitle="Games" phoneSub={games.length ? `${games.length} games` : undefined} />
+        <main className="profile games-page pf-page profile-games-full">
           {!phone && <BackLink />}
-          {view === 'games' ? (
-            none ? (
-              bringIn
-            ) : (
-              <GamesCard games={games} reviews={reviews} busy={busy} phone={phone} error={importError} onOpen={(g, r) => void open(g, r)} />
-            )
-          ) : (
-            <FriendsPanel onOpenAnalysis={onOpenAnalysis} />
-          )}
+          {none ? bringIn : <GamesCard games={games} reviews={reviews} busy={busy} phone={phone} error={importError} onOpen={(g, r) => void open(g, r)} />}
         </main>
         {loadDialog}
       </div>

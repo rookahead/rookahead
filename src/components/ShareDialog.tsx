@@ -256,7 +256,7 @@ function EmbedTab({ url, size, onSize, title }: { url: string; size: EmbedSize; 
   )
 }
 
-/** Sends this game (or this move of it) to a friend on Rookahead, with a note; it shows in their Friends tab. */
+/** Sends this game (or this move of it) to a friend on Rookahead, with a note; it shows in your chat. */
 function SendToFriend({ token, ply, title }: { token: string | null; ply: number | null; title: string }) {
   const { friends, loaded } = useFriends()
   const mine = friends.filter((f) => f.status === 'accepted')
@@ -269,7 +269,7 @@ function SendToFriend({ token, ply, title }: { token: string | null; ply: number
   if (!mine.length)
     return (
       <p className="muted">
-        No friends yet. Add them under Profile → Friends, then send them games from here.
+        No friends yet. Add them from Friends, then send them games from here.
       </p>
     )
   const send = async () => {
@@ -312,7 +312,7 @@ function SendToFriend({ token, ply, title }: { token: string | null; ply: number
         aria-label="Note"
       />
       {error && <p className="form-error">{error}</p>}
-      {sent && <p className="friends-ok">Sent to {sent}. It’s in their Friends tab.</p>}
+      {sent && <p className="friends-ok">Sent to {sent}</p>}
       <div className="form-actions">
         <button className="btn primary" disabled={!to || !token || sending} onClick={() => void send()}>
           {sending ? 'Sending…' : to ? `Send to ${to.username}` : 'Pick a friend'}

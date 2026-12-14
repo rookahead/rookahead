@@ -2,9 +2,9 @@
 import { useSyncExternalStore } from 'react'
 import { flushSync } from 'react-dom'
 import { startViewTransition } from '../hooks/useSettled'
-import { slidesByHand, tabSlide } from './nav'
+import { PHONE_TABS, slidesByHand, tabSlide } from './nav'
 
-export type Route = 'home' | 'analysis' | 'board' | 'bootcamp' | 'editor' | 'games' | 'legendary' | 'play' | 'puzzles' | 'settings' | 'you' | 'blog' | 'auth' | 'player' | 'notifications'
+export type Route = 'home' | 'analysis' | 'board' | 'bootcamp' | 'editor' | 'games' | 'legendary' | 'play' | 'puzzles' | 'settings' | 'you' | 'blog' | 'auth' | 'player' | 'notifications' | 'friends' | 'messages' | 'watch'
 export type PuzzleTab = 'rated' | 'sprint' | 'daily' | 'mistakes' | 'themes' | 'dashboard' | 'history'
 export type SettingsSection = 'profile' | 'linked' | 'board' | 'appearance' | 'notifications' | 'privacy' | 'account'
 
@@ -14,7 +14,11 @@ export function routeFor(pathname: string): Route {
   if (/^\/(analysis|r)\/?$/.test(pathname)) return 'analysis'
   if (/^\/play(\/(online|computer|coach|friend))?\/?$/.test(pathname)) return 'play'
   // Your profile and the pages it opens; /games is All games (the address My games had).
-  if (/^\/(games|profile(\/(games|stats|friends))?)\/?$/.test(pathname)) return 'games'
+  if (/^\/(games|profile(\/(games|stats))?)\/?$/.test(pathname)) return 'games'
+  // (/profile/friends is the address Friends had.)
+  if (/^\/(profile\/)?friends\/?$/.test(pathname)) return 'friends'
+  if (/^\/messages(\/[A-Za-z0-9_-]+)?\/?$/.test(pathname)) return 'messages'
+  if (watchedId(pathname)) return 'watch'
   if (/^\/legendary\/?$/.test(pathname)) return 'legendary'
   if (/^\/notifications\/?$/.test(pathname)) return 'notifications'
   // Someone's public profile: rookahead.com/@name.
@@ -39,6 +43,12 @@ export const playerName = (pathname: string): string | null => PLAYER.exec(pathn
 
 /** Which page of it. */
 export const playerView = (pathname: string) => (PLAYER.exec(pathname)?.[2] ?? 'front') as 'front' | 'games' | 'stats' | 'friends'
+
+/** Whose chat an address opens (/messages/<name>), or null. */
+export const chatName = (pathname: string): string | null => /^\/messages\/([A-Za-z0-9_-]+)\/?$/.exec(pathname)?.[1] ?? null
+
+/** The Lichess game in /watch/<id>, or null. */
+export const watchedId = (pathname: string): string | null => /^\/watch\/([A-Za-z0-9]{8})\/?$/.exec(pathname)?.[1] ?? null
 
 /** The code in a bootcamp's address (/bootcamp/<code>), or null. */
 export const bootcampCode = (pathname: string): string | null => /^\/bootcamp\/([a-z2-7]{16})\/?$/.exec(pathname)?.[1] ?? null
@@ -85,7 +95,7 @@ export function afterSignIn(back: string): string {
 
 const listeners = new Set<() => void>()
 // Analyze is Game review's page without a game: moving between them isn't a change of page.
-// A phone shows what the profile opens (All games, Friends) as pages of their own, so they come in like ones.
+// A phone shows what the profile opens (All games) as a page of its own, so it comes in like one.
 /** The profile (yours or someone's), and the profile with one of its ratings opened: its card grows into its stats (index.css, :root[data-rate]). */
 const RATINGS = /^\/(?:profile|(?:@|%40)[\w-]+)(\/stats)?\/?$/
 /** On a wide screen, All games grows out of the profile's Recent games card, and shrinks back into it (index.css, :root[data-list]). A phone slides it in. */
@@ -98,6 +108,8 @@ const pageOf = (pathname: string): string => {
   // Play's front and each way's setup come in like pages of their own; so do Puzzles' front, each mode, and a theme's
   // puzzles.
   if (route === 'play') return `play-${playView(pathname)}`
+  // A phone's open chat is a screen of its own; a wide one's sits beside the list, so changing it isn't a change of page.
+  if (route === 'messages' && chatName(pathname) && typeof matchMedia === 'function' && matchMedia('(max-width: 1140px)').matches) return 'chat'
   if (route === 'player') return /^(front|stats)$/.test(playerView(pathname)) ? `player-${playerName(pathname)}` : 'player-page'
   if (route === 'puzzles') return isPuzzleHub(pathname) ? 'puzzles-hub' : `puzzles-${puzzleTab(pathname)}${puzzleTheme(pathname) ? `-${puzzleTheme(pathname)}` : ''}`
   return route
@@ -127,6 +139,9 @@ function playSlide(from: string, to: string): 'forward' | 'back' | null {
   if (a === b || (a === 0 && from !== '/') || (b === 0 && to !== '/')) return null
   return b > a ? 'forward' : 'back'
 }
+/** On a phone these slide in over where you were, and back out of the way on Back (or to a tab). */
+const SLID = new Set(['friends', 'messages', 'chat', 'watch'])
+
 let shownPage = typeof location === 'undefined' ? 'home' : pageOf(location.pathname)
 // The path the app shows. It moves on with the redraw, not with the address: a page that re-renders between the
 // two (a dialog closing) would otherwise switch pages early, before the view transition has taken its picture of
@@ -182,9 +197,9 @@ function markChange(how: { slide?: string | null; swap?: string; swapPieces?: bo
 /**
  * Tells the app the address changed (running `first` just before it redraws). Going to another page plays
  * as one view transition (index.css, ::view-transition-*(page)): the page fades out and the next rises in,
- * or they slide along together between a phone's tabs, the sidebar staying put. The sign-in pages have their own slide, so they and reduced motion just switch.
+ * or they slide along together between a phone's tabs (`back`: the other way, on Back), the sidebar staying put. The sign-in pages have their own slide, so they and reduced motion just switch.
  */
-function notify(first?: () => void, opener?: Element | null) {
+function notify(first?: () => void, opener?: Element | null, back = false) {
   const from = shownPage
   shownPage = pageOf(location.pathname)
   if (typeof window !== 'undefined') leftAt = window.scrollY
@@ -215,7 +230,7 @@ function notify(first?: () => void, opener?: Element | null) {
     // What you opened it with (a notification) does the same on any screen.
     const zoom = opener ? ({ way: 'in', card: 'opener' } as const) : !phone ? undefined : from === 'play-hub' && ZOOMS.has(shownPage) ? ({ way: 'in', card: shownPage.slice('play-'.length) } as const) : shownPage === 'play-hub' && ZOOMS.has(from) ? ({ way: 'out', card: from.slice('play-'.length) } as const) : undefined
     const slide = zoom ? null : phone
-      ? (tabSlide(shownPath, location.pathname) ?? (shownPage === 'profile-page' || shownPage === 'player-page' ? 'forward' : from === 'profile-page' || from === 'player-page' ? 'back' : (playSlide(shownPath, location.pathname) ?? puzzleSlide(shownPath, location.pathname))))
+      ? (tabSlide(shownPath, location.pathname) ?? (shownPage === 'profile-page' || shownPage === 'player-page' ? 'forward' : from === 'profile-page' || from === 'player-page' ? 'back' : (playSlide(shownPath, location.pathname) ?? puzzleSlide(shownPath, location.pathname) ?? (SLID.has(from) || SLID.has(shownPage) ? (back || PHONE_TABS.some((t) => t.path === location.pathname) ? 'back' : 'forward') : null))))
       : null
     // On a wide screen Play's board stays put, and the card for a way to play grows into its setup's (index.css,
     // :root[data-swap], by the way it's for): the one gone to, or going back to the front, the one left.
@@ -244,7 +259,7 @@ function notify(first?: () => void, opener?: Element | null) {
       })
   } else update()
 }
-if (typeof window !== 'undefined') window.addEventListener('popstate', () => notify())
+if (typeof window !== 'undefined') window.addEventListener('popstate', () => notify(undefined, null, true))
 
 /**
  * A change on Play that isn't a change of address (the coach's setup into its game, and back): one's card becomes the
@@ -293,6 +308,7 @@ export function navigate(path: string, { replace = false, from, gone }: { replac
       gone?.()
     },
     from?.isConnected ? from : null,
+    replace,
   )
 }
 

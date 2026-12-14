@@ -154,23 +154,27 @@ export function usePlayerPage(name: string): PlayerPage {
 /** How many friends the page shows in its row. */
 export const FRIENDS_SHOWN = 12
 
-/** The first of their friends, their online ratings coming once Lichess has said (one question for all of them). */
+/** The first of their friends, with their ratings. */
 export function useFriendRatings(player: Player | null | undefined | false): PlayerFriend[] {
+  return useRatings(useMemo(() => (player ? player.friends.slice(0, FRIENDS_SHOWN) : []), [player]))
+}
+
+/** Each with the rating they play for online once Lichess has said (one question for all of them); their puzzle rating until then. */
+export function useRatings<T extends Pick<PlayerFriend, 'lichess' | 'rating'>>(first: T[]): T[] {
   const [online, setOnline] = useState<Awaited<ReturnType<typeof mainRatings>>>({})
-  const first = useMemo(() => (player ? player.friends.slice(0, FRIENDS_SHOWN) : []), [player])
+  const names = first.flatMap((f) => f.lichess ?? []).join(',')
   useEffect(() => {
-    const names = first.flatMap((f) => f.lichess ?? [])
-    if (!names.length) return
+    if (!names) return
     let live = true
     // Offline or busy: their puzzle ratings stay.
-    mainRatings(names).then(
+    mainRatings(names.split(',')).then(
       (r) => live && setOnline(r),
       () => {},
     )
     return () => {
       live = false
     }
-  }, [first])
+  }, [names])
   return first.map((f) => {
     const r = f.lichess ? online[f.lichess.toLowerCase()] : undefined
     return r ? { ...f, rating: { icon: r.speed === 'ultrabullet' ? 'bullet' : r.speed, value: r.rating } } : f

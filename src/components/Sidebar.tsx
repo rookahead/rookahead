@@ -1,9 +1,11 @@
 import { useEffect, useId, useRef, useState, type FocusEvent, type ReactNode } from 'react'
-import { unseenCount, useFriends } from '../lib/friends'
+import { useAccount } from '../lib/account'
 import { NAV_ITEMS, type NavItem } from '../lib/nav'
-import { usePathname, type Route } from '../lib/router'
+import type { Route } from '../lib/router'
 import type { NotifyKind } from '../lib/settings'
+import { FriendsButton } from './Friends'
 import { Link } from './Link'
+import { MessagesButton } from './Messages'
 import { BellButton } from './Notifications'
 import { useReviewBadge } from '../lib/reviewBadge'
 import { RookLogo } from './RookLogo'
@@ -11,34 +13,36 @@ import { StackedWordmark } from './Wordmark'
 import { PlayerSearch } from './PlayerSearch'
 import { DISCORD_URL } from '../lib/links'
 
-// The card row's icons: Discord's own mark, and two people and a panel (Phosphor, MIT).
+// The card row's icons: Discord's own mark, and a panel (Phosphor, MIT).
 const DISCORD =
   'M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z'
-const FRIENDS =
-  'M164.47,195.63a8,8,0,0,1-6.7,12.37H10.23a8,8,0,0,1-6.7-12.37,95.83,95.83,0,0,1,47.22-37.71,60,60,0,1,1,66.5,0A95.83,95.83,0,0,1,164.47,195.63Zm87.91-.15a95.87,95.87,0,0,0-47.13-37.56A60,60,0,0,0,144.7,54.59a4,4,0,0,0-1.33,6A75.83,75.83,0,0,1,147,150.53a4,4,0,0,0,1.07,5.53,112.32,112.32,0,0,1,29.85,30.83,23.92,23.92,0,0,1,3.65,16.47,4,4,0,0,0,3.95,4.64h60.3a8,8,0,0,0,7.73-5.93A8.22,8.22,0,0,0,252.38,195.48Z'
 const PANEL = 'M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40Zm0,160H88V56H216V200Z'
 
 const HEART = 'M12 20s-7-4.4-8.9-8.8C1.7 8 3.6 4.5 7 4.5c2 0 3.5 1.1 5 2.8 1.5-1.7 3-2.8 5-2.8 3.4 0 5.3 3.5 3.9 6.7C19 15.6 12 20 12 20z'
 
-/** The sidebar's buttons in the user card's row (UserCard, tools): Friends, the bell, the Discord, folding the sidebar. */
+/** Discord's own mark. */
+export const DISCORD_MARK = (
+  <svg viewBox="0 0 24 24" aria-hidden>
+    <path d={DISCORD} />
+  </svg>
+)
+
+/**
+ * The sidebar's buttons in the user card's row (UserCard, tools): Friends, Messages, the bell, folding the sidebar. A
+ * guest has no messages, and the Discord in their place: signed in, it's in the account menu.
+ */
 export function SidebarTools({ rail, notifyOff, onToggleRail }: { rail: boolean; /** What you've turned off in the bell. */ notifyOff: NotifyKind[]; onToggleRail: () => void }) {
-  const here = /^\/profile\/friends\/?$/.test(usePathname())
-  // Requests waiting for your answer, and games you haven't opened.
-  const waiting = unseenCount(useFriends(), notifyOff)
+  const guest = useAccount().status === 'guest'
   return (
     <>
-      <Link to="/profile/friends" className={`icon-btn solid friends-btn ${here ? 'active' : ''}`} aria-current={here ? 'page' : undefined} aria-label={waiting ? `Friends: ${waiting} new` : 'Friends'} title="Friends">
-        <svg viewBox="0 0 256 256" aria-hidden>
-          <path d={FRIENDS} />
-        </svg>
-        {waiting > 0 && <i className="bell-dot" />}
-      </Link>
+      <FriendsButton notifyOff={notifyOff} />
+      {!guest && <MessagesButton notifyOff={notifyOff} />}
       <BellButton notifyOff={notifyOff} />
-      <a className="icon-btn solid" href={DISCORD_URL} target="_blank" rel="noopener noreferrer" aria-label="Community (Discord)" title="Community">
-        <svg viewBox="0 0 24 24" aria-hidden>
-          <path d={DISCORD} />
-        </svg>
-      </a>
+      {guest && (
+        <a className="icon-btn solid" href={DISCORD_URL} target="_blank" rel="noopener noreferrer" aria-label="Community (Discord)" title="Community">
+          {DISCORD_MARK}
+        </a>
+      )}
       <button className="icon-btn solid sidebar-toggle" onClick={onToggleRail} aria-label={rail ? 'Expand sidebar' : 'Collapse sidebar'} title={rail ? 'Expand' : 'Collapse'}>
         <svg viewBox="0 0 256 256" aria-hidden>
           <path d={PANEL} fillRule="evenodd" />

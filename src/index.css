@@ -10908,8 +10908,8 @@ button.user-avatar.guest:hover {
   font-weight: 600;
 }
 
-/* The row over you: theme, sounds, settings, then the sidebar's Friends, the bell, Community and Collapse, plain icons
-   that take a tint when pointed at. On the rail Friends and the bell over Collapse (to unfold it), on the avatar's line. */
+/* The row over you: theme, sounds, settings, then the sidebar's Friends, Messages, the bell and Collapse, plain icons
+   that take a tint when pointed at. On the rail Friends, Messages and the bell over Collapse (to unfold it), on the avatar's line. */
 .user-card-tools {
   display: grid;
   grid-auto-flow: column;
@@ -10952,7 +10952,7 @@ button.user-avatar.guest:hover {
   padding-left: 5px;
 }
 
-.sidebar.rail .user-card-tools > :not(.sidebar-toggle, .friends-btn, .bell-btn) {
+.sidebar.rail .user-card-tools > :not(.sidebar-toggle, .friends-btn, .msg-btn, .bell-btn) {
   display: none;
 }
 
@@ -17484,143 +17484,18 @@ button.chip:hover {
   margin-left: auto;
 }
 
-/* Friends: add one, answer requests, games they sent, and the list. Row actions are quiet text links. */
-.friends-card {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.friends-card h2 {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.friends-count {
-  color: var(--muted);
-  font-size: 14px;
-  font-weight: 500;
-}
-
-.friends-add {
-  display: flex;
-  gap: 8px;
-}
-
-.friends-add .input {
-  flex: 1;
-  min-width: 0;
-}
-
+/* A friend request sent, a game sent. */
 .friends-ok {
   margin: 0;
   color: var(--tone-green);
   font-size: 13px;
 }
 
-.friends-sub {
-  margin: 6px 0 0;
-  color: var(--text-2);
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.friends-list {
-  display: flex;
-  flex-direction: column;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.friend-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 0;
-  border-top: 1px solid var(--border);
-}
-
-.friend-row:first-child {
-  border-top: 0;
-}
-
-.friend-avatar {
-  width: 36px;
-  height: 36px;
-  overflow: hidden;
-}
-
-.friend-avatar img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.friend-text {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.friend-text strong,
-.friend-name {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--text);
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.friend-name:hover {
-  text-decoration: underline;
-}
-
-.friend-text small {
-  color: var(--muted);
-  font-size: 12.5px;
-}
-
 .friend-online {
   color: var(--tone-green);
 }
 
-.friend-new {
-  padding: 1px 7px;
-  border-radius: 999px;
-  background: var(--brand);
-  color: var(--brand-ink);
-  font-size: 11px;
-  font-weight: 650;
-}
-
-.friend-note {
-  margin-top: 2px;
-  color: var(--text-2);
-  font-size: 13.5px;
-  font-style: italic;
-}
-
-.friend-actions {
-  flex: none;
-  display: flex;
-  gap: 14px;
-}
-
-.friend-actions .link-btn.strong {
-  color: var(--link);
-  font-weight: 600;
-}
-
-.friend-actions .link-btn.danger {
-  color: var(--danger);
-}
-
-/* A friend request or a game from a friend not seen yet, on your avatar. */
+/* A friend request not answered yet, on your avatar. */
 .user-avatar,
 .tab-icon {
   position: relative;
@@ -19899,6 +19774,16 @@ strong.settings-value {
   color: var(--text-2);
 }
 
+.account-menu-item.community {
+  text-decoration: none;
+}
+
+/* Filled, as its mark is. */
+.account-menu-item.community svg {
+  fill: currentColor;
+  stroke: none;
+}
+
 .account-menu-item.danger,
 .account-menu-item.danger svg {
   color: var(--danger);
@@ -21289,7 +21174,7 @@ a.you-row:active {
 
 /* The bell's list (Notifications.tsx): a row for each thing, its icon, its name over what it is and when, a dot
    while it's new, and an arrow when it opens the blog; a challenge has its answers. In a window over the sidebar's icons, and on phones a page's card. */
-:is(.bell-btn, .friends-btn) {
+:is(.bell-btn, .friends-btn, .msg-btn) {
   position: relative;
 }
 
@@ -21393,6 +21278,15 @@ a.you-row:active {
 .line-btn.news-settings svg {
   width: 20px;
   height: 20px;
+}
+
+.line-btn.news-settings svg.line {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
 }
 
 /* Read: its name as quiet as it's old. */
@@ -21606,6 +21500,933 @@ a.you-row:active {
 
   .news-page .home-card {
     margin: 16px 16px calc(var(--tabbar-h) + 24px);
+  }
+}
+
+/* ═══════════════ Friends and Messages (Friends.tsx, Messages.tsx and their pages) ═══════════════ */
+/* Their windows over the sidebar's icons, the bell's, always the same height: the list scrolls in it. */
+.people-window {
+  height: 500px;
+}
+
+.people-window:has(.people-guest) {
+  height: auto;
+}
+
+.people-tabs {
+  display: flex;
+  margin: 6px 16px 8px;
+}
+
+.people-tabs b {
+  display: inline-block;
+  box-sizing: border-box;
+  min-width: 18px;
+  height: 18px;
+  margin: -4px 0 -4px 6px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: var(--brand);
+  color: #ffffff;
+  font: 700 11px/18px var(--font-ui);
+}
+
+.people-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--surface-4) transparent;
+}
+
+.people {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.people-none {
+  margin: 0;
+  padding: 28px 16px;
+  color: var(--muted);
+  font: 400 14.5px/1.4 var(--font-ui);
+  text-align: center;
+}
+
+.people-sub {
+  padding: 12px 16px 4px;
+  color: var(--muted);
+  font: 600 13px/18px var(--font-ui);
+}
+
+.person-row {
+  box-sizing: border-box;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 60px;
+  padding: 8px 10px 8px 16px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  text-align: left;
+  text-decoration: none;
+}
+
+.person-row > .person-face {
+  margin-right: 9px;
+}
+
+.person-link {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.person-face {
+  position: relative;
+  flex: none;
+  --face: 38px;
+}
+
+.person-face .user-avatar {
+  display: grid;
+  width: var(--face);
+  height: var(--face);
+  border-radius: calc(var(--face) * 0.28);
+}
+
+/* Around now: a green dot on the photo's corner, cut out of what's behind it. */
+.person-face.here::after {
+  content: '';
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--goal-done);
+  box-shadow: 0 0 0 3px var(--behind, var(--card));
+}
+
+.people-window {
+  --behind: var(--surface);
+}
+
+.person-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.person-text :is(strong, small) {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.person-text strong {
+  font: 600 15px/20px var(--font-ui);
+}
+
+.person-text small {
+  color: var(--muted);
+  font: 400 13px/18px var(--font-ui);
+}
+
+.person-text small.here {
+  color: var(--goal-done);
+}
+
+.person-btn {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--text-2);
+}
+
+.person-btn svg {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+
+/* Their game's on now. */
+.person-btn.watch {
+  color: var(--link);
+}
+
+.person-btn.watch svg {
+  width: 23px;
+  height: 23px;
+}
+
+@media (hover: hover) {
+  .person-btn:hover {
+    background: var(--btn);
+    color: var(--text);
+  }
+
+  .person-btn.watch:hover {
+    color: var(--link);
+  }
+
+  :is(a, button).person-row:hover {
+    background: var(--btn);
+    --behind: var(--btn);
+  }
+
+  .person-link:hover strong {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+}
+
+.person-answers {
+  flex: none;
+  display: flex;
+  gap: 14px;
+  padding: 0 6px 0 8px;
+}
+
+.person-answers .link-btn {
+  padding: 8px 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.person-answers .accept {
+  color: var(--link);
+}
+
+/* Not signed in. */
+.people-guest {
+  display: grid;
+  gap: 8px;
+  padding: 10px 16px 18px;
+}
+
+.friends-page .people-guest {
+  padding: 22px 20px;
+}
+
+.people-guest h2 {
+  margin: 0;
+  font: 700 19px/24px var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+.people-guest p {
+  margin: 0 0 8px;
+  color: var(--text-2);
+  font: 400 15px/22px var(--font-ui);
+}
+
+.add-friend {
+  display: grid;
+  gap: 10px;
+}
+
+.add-friend .input,
+.add-friend .btn {
+  height: 44px;
+  margin: 0;
+}
+
+.add-friend :is(.friends-ok, .form-error) {
+  margin: 0;
+  font-size: 14px;
+}
+
+.add-friend-dialog,
+.new-message-dialog {
+  width: min(400px, calc(100vw - 32px));
+}
+
+.new-message-dialog .people {
+  max-height: min(420px, 60vh);
+  margin: 0 -16px;
+  overflow-y: auto;
+}
+
+.people-search {
+  box-sizing: border-box;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 42px;
+  margin: 2px 16px 8px;
+  padding: 0 13px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  color: var(--muted);
+}
+
+.new-message-dialog .people-search {
+  margin: 0 0 8px;
+}
+
+.people-search:focus-within {
+  border-color: var(--text-2);
+}
+
+.people-search svg {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+.people-search input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  color: var(--text);
+  font: 400 15px/1 var(--font-ui);
+}
+
+/* The page: your friends, and adding one and the requests beside them. */
+.friends-page:not(.guest) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  align-items: start;
+}
+
+.friends-page h1 {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font: 700 26px/32px var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+.friends-page h1 span {
+  padding: 0 9px;
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--text-2);
+  font: 500 14px/22px var(--font-ui);
+  letter-spacing: 0;
+}
+
+.people-card {
+  padding: 8px 0;
+}
+
+.friends-page.guest .people-card {
+  width: 100%;
+  max-width: 560px;
+}
+
+.friends-side {
+  display: grid;
+  gap: 20px;
+}
+
+.friends-side h2 {
+  margin-bottom: 12px;
+}
+
+:is(.friends-side, .notify-group) .person-row {
+  padding: 8px 0;
+}
+
+.friends-side .people-sub {
+  padding: 12px 0 2px;
+}
+
+.friends-side .people-none {
+  padding: 0;
+  text-align: left;
+}
+
+.people.big .person-row {
+  gap: 8px;
+  min-height: 84px;
+  padding: 14px 20px;
+}
+
+.people.big li + li {
+  border-top: 1px solid var(--border);
+}
+
+.people.big .person-face {
+  --face: 56px;
+}
+
+.people.big .person-face.here::after {
+  width: 12px;
+  height: 12px;
+}
+
+.people.big .person-link {
+  gap: 16px;
+}
+
+.people.big .person-text strong {
+  font: 600 17px/22px var(--font-ui);
+}
+
+.people.big .person-text small {
+  font: 400 14px/20px var(--font-ui);
+}
+
+.person-rating {
+  flex: none;
+  width: 80px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-2);
+  font: 500 14px/1 var(--font-mono);
+}
+
+.person-rating svg {
+  width: 18px;
+  height: 18px;
+  fill: var(--link);
+}
+
+.person-play {
+  width: 124px;
+  height: 40px;
+  margin: 0;
+  border-radius: 8px;
+  font-size: 14.5px;
+}
+
+/* Nothing to play them on: their rating keeps its column. */
+.person-row:not(:has(.person-play)) > .person-rating {
+  margin-right: 132px;
+}
+
+.person-play svg {
+  width: 17px;
+  height: 17px;
+  fill: currentColor;
+}
+
+.people.big .person-btn:not(.dots) {
+  width: 40px;
+  height: 40px;
+  border: 1px solid #474747;
+  border-radius: 50%;
+  color: var(--text);
+}
+
+:root[data-theme='light'] .people.big .person-btn:not(.dots) {
+  border: 1.5px solid #bbbbbb;
+}
+
+.people.big .person-btn:not(.dots):hover,
+:root[data-theme='light'] .people.big .person-btn:not(.dots):hover {
+  border-color: var(--link);
+  background: none;
+}
+
+.people.big .person-btn:not(.dots) svg {
+  width: 19px;
+  height: 19px;
+}
+
+.people.big .person-btn.watch {
+  color: var(--link);
+}
+
+.people.big .person-btn.dots {
+  width: 32px;
+}
+
+@media (max-width: 1140px) {
+  .friends-page:not(.guest) {
+    display: block;
+  }
+
+  .profile.friends-page {
+    padding: 14px 12px calc(var(--tabbar-h) + 24px);
+  }
+
+  .friends-page .people-tabs {
+    margin: 6px 14px;
+  }
+
+  .people.big .person-row {
+    min-height: 72px;
+    padding: 12px 8px 12px 14px;
+  }
+
+  .people.big .person-face {
+    --face: 46px;
+  }
+
+  .people.big .person-link {
+    gap: 12px;
+  }
+
+  .people.big .person-text strong {
+    font-size: 16px;
+  }
+}
+
+/* The smallest wide screens: the names need the room more. */
+@media (min-width: 1141px) and (max-width: 1320px) {
+  .friends-page:not(.guest) {
+    grid-template-columns: minmax(0, 1fr) 280px;
+  }
+}
+
+/* Messages on a wide screen: the chats, and the open one beside them, as tall as the window. */
+.messages-page {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1240px;
+  height: 100vh;
+  margin: 0 auto;
+  padding: 26px var(--pad-x) 26px 12px;
+  display: grid;
+  grid-template-columns: 340px minmax(0, 1fr);
+  gap: 20px;
+  animation: fade-in 0.2s ease-out;
+}
+
+.chat-card {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 18px;
+  background: var(--card);
+  box-shadow: var(--card-edge);
+}
+
+.chat-list-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 14px 10px 20px;
+}
+
+.chat-list-head h1 {
+  margin: 0;
+  font: 700 19px/24px var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+.messages-page .chat-row {
+  width: auto;
+  margin: 0 8px;
+  padding: 8px;
+  border-radius: 12px;
+}
+
+.messages-page .chat-row.on {
+  background: var(--here);
+  color: var(--here-ink);
+  --behind: var(--here);
+}
+
+.messages-page .chat-row.on :is(small, time) {
+  color: inherit;
+  opacity: 0.8;
+}
+
+.chat-row.new small {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.chat-end {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 3px;
+  padding: 0 6px 0 8px;
+}
+
+.chat-end time {
+  color: var(--muted);
+  font: 400 12.5px/18px var(--font-ui);
+}
+
+.chat-row:not(.new) .chat-end {
+  justify-content: flex-start;
+  padding-top: 3px;
+}
+
+.chat-end b {
+  box-sizing: border-box;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: var(--brand);
+  color: #ffffff;
+  font: 700 12px/20px var(--font-ui);
+  text-align: center;
+}
+
+.chat-empty {
+  flex: 1;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 12px;
+  color: var(--muted);
+}
+
+.chat-empty svg {
+  width: 40px;
+  height: 40px;
+  fill: currentColor;
+}
+
+.chat-empty p {
+  margin: 0;
+  font: 500 15px/20px var(--font-ui);
+}
+
+.chat-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 12px 14px 12px 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.chat-head .person-face {
+  --face: 44px;
+}
+
+.chat-head .person-text strong {
+  font: 600 16.5px/21px var(--font-ui);
+}
+
+.chat-head .person-btn {
+  width: 40px;
+  height: 40px;
+  color: var(--text);
+}
+
+.chat-head .person-btn.watch {
+  color: var(--link);
+}
+
+.chat-lines {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  /* Messages.tsx keeps your place when earlier ones load; the browser doing it as well moved it twice. */
+  overflow-anchor: none;
+  display: flex;
+  flex-direction: column;
+  outline: none;
+  scrollbar-width: thin;
+  scrollbar-color: var(--surface-4) transparent;
+}
+
+/* The latest at the foot while there are few, as in any chat. */
+.chat-lines > div {
+  margin-top: auto;
+  padding: 16px 20px 8px;
+}
+
+.chat-group {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.chat-group.me {
+  align-items: flex-end;
+}
+
+.chat-group h3 {
+  align-self: center;
+  margin: 10px 0 6px;
+  color: var(--muted);
+  font: 500 12.5px/18px var(--font-ui);
+}
+
+.chat-group p {
+  box-sizing: border-box;
+  max-width: min(440px, 78%);
+  margin: 0;
+  padding: 9px 13px 10px;
+  border-radius: 16px;
+  background: var(--surface-3);
+  color: var(--text);
+  font: 450 14.5px/1.42 var(--font-ui);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  text-wrap: pretty;
+}
+
+.chat-group.me p {
+  background: var(--here);
+  color: var(--here-ink);
+}
+
+.chat-group > :is(p, .chat-game):nth-last-child(2) {
+  border-bottom-left-radius: 6px;
+}
+
+.chat-group.me > :is(p, .chat-game):nth-last-child(2) {
+  border-bottom-left-radius: 16px;
+  border-bottom-right-radius: 6px;
+}
+
+.chat-group p.failed {
+  opacity: 0.6;
+}
+
+.chat-group time,
+.chat-failed {
+  margin: 1px 4px 8px;
+  color: var(--muted);
+  font: 400 12px/18px var(--font-ui);
+}
+
+.chat-failed {
+  display: flex;
+  gap: 10px;
+  color: var(--danger);
+}
+
+.chat-failed .link-btn {
+  color: var(--text);
+  font: 600 12.5px/18px var(--font-ui);
+}
+
+.chat-skel {
+  display: block;
+  margin: 0 0 14px;
+  border-radius: 16px;
+}
+
+.chat-skel.me {
+  margin-left: auto;
+}
+
+/* A game sent: the position it's about, whose it was, and the way into its review. */
+.chat-game {
+  box-sizing: border-box;
+  width: 236px;
+  max-width: 78%;
+  padding: 8px;
+  border-radius: 16px;
+  background: var(--surface-3);
+  color: var(--text);
+}
+
+.chat-game-board {
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 9px;
+  background: var(--surface-4);
+}
+
+.chat-game-board .mini-board {
+  width: 100%;
+  border-radius: 0;
+}
+
+.chat-game strong {
+  display: block;
+  margin: 9px 6px 0;
+  font: 600 14.5px/20px var(--font-ui);
+  overflow-wrap: anywhere;
+}
+
+.chat-game small {
+  display: block;
+  min-height: 18px;
+  margin: 0 6px 9px;
+  color: var(--muted);
+  font: 400 13.5px/18px var(--font-ui);
+}
+
+.chat-game q {
+  display: block;
+  margin: 0 6px 10px;
+  font: 450 14px/1.4 var(--font-ui);
+  overflow-wrap: anywhere;
+  quotes: none;
+}
+
+.chat-game .btn {
+  width: 100%;
+  background: var(--surface-4);
+  color: var(--text);
+}
+
+:root[data-theme='light'] .chat-game .btn {
+  background: var(--card);
+}
+
+.chat-form {
+  flex: none;
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 8px 16px 16px;
+}
+
+.chat-form .input {
+  box-sizing: border-box;
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  min-height: 44px;
+  max-height: 140px;
+  padding: 11px 14px;
+  border-radius: 10px;
+  font: 400 15px/20px var(--font-ui);
+  resize: none;
+  scrollbar-width: thin;
+}
+
+.chat-form .online-chat-send {
+  align-self: flex-end;
+}
+
+.chat-error {
+  margin: 0 20px 4px;
+}
+
+.chat-closed {
+  flex: none;
+  margin: 0;
+  padding: 14px 20px 20px;
+  color: var(--muted);
+  font: 400 14.5px/20px var(--font-ui);
+  text-align: center;
+}
+
+/* A phone's chat has the screen, down to the keyboard. */
+.chat-screen {
+  box-sizing: border-box;
+  height: var(--screen-h, 100dvh);
+  display: flex;
+  flex-direction: column;
+  padding: var(--safe-top, 0px) 0 env(safe-area-inset-bottom, 0px);
+  background: var(--bg);
+  --behind: var(--bg);
+}
+
+.chat-screen .chat-head {
+  padding: 8px 8px 8px 6px;
+}
+
+.chat-back {
+  width: 44px;
+  height: 44px;
+}
+
+.chat-back svg {
+  width: 22px;
+  height: 22px;
+  fill: currentColor;
+}
+
+.chat-screen .person-face {
+  --face: 36px;
+}
+
+.chat-screen .chat-lines > div {
+  padding: 12px 14px 6px;
+}
+
+.chat-screen .chat-form {
+  padding: 8px 12px 12px;
+}
+
+/* 16px, or an iPhone zooms in on it. */
+.chat-screen .chat-form .input {
+  background: var(--surface-2);
+  font-size: 16px;
+}
+
+:root[data-theme='light'] .chat-screen .chat-form .input,
+:root[data-theme='light'] .chat-screen .chat-group:not(.me) p,
+:root[data-theme='light'] .chat-screen .chat-game {
+  background: var(--card);
+}
+
+:root[data-theme='light'] .chat-screen .chat-game .btn {
+  background: var(--surface-3);
+}
+
+/* A friend's game, watched (Watch.tsx): Play's board, and beside it what it is and how it ended. */
+.watch-page .play-layout {
+  --panel-w: 300px;
+}
+
+.watch-card {
+  display: grid;
+  gap: 6px;
+  align-self: center;
+}
+
+.watch-card h1 {
+  margin: 0;
+  font: 700 19px/24px var(--font-display);
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.watch-card p {
+  margin: 0;
+  color: var(--muted);
+  font: 400 14.5px/20px var(--font-ui);
+}
+
+.watch-card strong {
+  min-height: 22px;
+  font: 600 15.5px/22px var(--font-ui);
+}
+
+.watch-card .btn {
+  height: 44px;
+  margin-top: 6px;
+}
+
+@media (min-width: 1141px) {
+  .watch-page .play-layout {
+    --nav-h: 0px;
+  }
+}
+
+/* Only its result, once there is one. */
+@media (max-width: 1140px) {
+  .watch-card:not(:has(.btn)) {
+    display: none;
   }
 }
 

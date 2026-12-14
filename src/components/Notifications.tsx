@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react'
+import { useState, type MouseEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { useMediaQuery } from '../hooks/useMediaQuery'
 import { answerChallenge, challengerName, useChallenges } from '../lib/challenges'
-import { acceptFriend, agoText, removeFriend, setGamesSeen, useFriends, type Friend, type InboxGame } from '../lib/friends'
+import { acceptFriend, agoText, removeFriend, useFriends, type Friend } from '../lib/friends'
 import { growInto, prefetchPage } from '../lib/growInto'
 import type { IncomingChallenge } from '../lib/lichessPlay'
 import { dayLabel } from '../lib/myGames'
@@ -13,13 +13,14 @@ import { clearNews, markNewsRead, markRead, markUnread, newsOn, newsTime, unseen
 import { Face } from './DefaultFace'
 import { Link } from './Link'
 import { noteFrom, PUBLIC_DATE, PUBLIC_ID, PUBLIC_TITLE } from './PublicNote'
+import { SideWindow } from './SideWindow'
 import { Skel } from './Skeleton'
 import { Gear } from './UserCard'
 import { WindowDialog } from './WindowDialog'
 
-// The bell: challenges to you, friend requests, games from friends, What's new (opening its post) and announcements
-// (opening in a window), less what you've turned off (Settings → Notifications). A window over the sidebar on a wide
-// screen, a page of its own (/notifications) on a phone.
+// The bell: challenges to you, friend requests, What's new (opening its post) and announcements (opening in a window),
+// less what you've turned off (Settings → Notifications). What friends write and send has its own place (Messages.tsx).
+// A window over the sidebar on a wide screen, a page of its own (/notifications) on a phone.
 
 /** A bell with the rook's battlements for its top. */
 export function RookBell() {
@@ -51,26 +52,20 @@ const NEW = <i role="img" aria-label="Unread" />
 
 const challengeId = (c: IncomingChallenge) => `challenge-${c.id}`
 const requestId = (f: Friend) => `request-${f.id}`
-const gameId = (g: InboxGame) => `game-${g.id}`
-/** Games sent to you stay in the list this long. (They're on the Friends page until you remove them.) */
-const GAMES_MS = 30 * 86_400_000
-
 /** What's in the bell, less what you've turned off or cleared, and what of it is unread. */
 function useBell(off: NotifyKind[]) {
   const { items, seen, cleared, loaded, failed } = useNews()
   const incoming = useChallenges().incoming
-  const { friends, inbox } = useFriends()
+  const { friends } = useFriends()
   const challenges = off.includes('challenges') ? [] : incoming
   const asks = off.includes('requests') ? [] : friends.filter((f) => f.status === 'pending' && f.incoming)
-  const games = off.includes('games') ? [] : inbox.filter((g) => Date.now() - g.at < GAMES_MS && !cleared.includes(gameId(g)))
   const news = newsOn(items, off).filter((n) => !cleared.includes(n.id))
   // Your profile goes public within the week: said here until it has.
   const goesPublic = publicFrom(useVisibility()) ?? 0
   const soon = goesPublic > Date.now() && !cleared.includes(PUBLIC_ID)
-  // A game's seen on your account, the rest on this device.
   const rest = [...challenges.map(challengeId), ...asks.map(requestId), ...(soon ? [PUBLIC_ID] : [])]
-  const unread = new Set([...rest.filter((id) => !seen?.includes(id)), ...games.filter((g) => !g.seen).map(gameId), ...unseenNews(news, seen).map((n) => n.id)])
-  return { challenges, asks, games, news, goesPublic, soon, unread, loaded, failed }
+  const unread = new Set([...rest.filter((id) => !seen?.includes(id)), ...unseenNews(news, seen).map((n) => n.id)])
+  return { challenges, asks, news, goesPublic, soon, unread, loaded, failed }
 }
 
 /** How many things in the bell are unread. */
@@ -112,7 +107,7 @@ function RequestRow({ friend: f, unread }: { friend: Friend; unread: boolean }) 
 }
 
 /** A plain click, not one for a new tab. */
-const plain = (e: MouseEvent) => e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey
+export const plain = (e: MouseEvent) => e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey
 
 /** What a page opened from here grows out of: the bell's window, or on its page the row (the list, for the button in the bar). */
 const openerOf = (el: Element) => el.closest('.bell-window') ?? el.closest('.news-row') ?? document.querySelector('.news-page .home-card')
@@ -159,24 +154,19 @@ interface ListProps {
   off: NotifyKind[]
   /** `from`: where it was opened from, for its window to grow out of. */
   onAnnouncement: (a: Announcement, from: DOMRect) => void
-  /** The list is being left for a page: a challenge's game, Friends, a post. */
+  /** The list is being left for a page: a challenge's game, a post. */
   onGo?: () => void
 }
 
 export function NotificationList({ off, onAnnouncement, onGo }: ListProps) {
-  const { challenges, asks, games, news, goesPublic, soon, unread, loaded, failed } = useBell(off)
+  const { challenges, asks, news, goesPublic, soon, unread, loaded, failed } = useBell(off)
   const phone = useMediaQuery('(max-width: 1140px)')
   // A request or a challenge waits for its answer, so only the rest can be cleared.
-  const clearable = [...games.map(gameId), ...(soon ? [PUBLIC_ID] : []), ...news.map((n) => n.id)]
+  const clearable = [...(soon ? [PUBLIC_ID] : []), ...news.map((n) => n.id)]
   const ids = [...challenges.map(challengeId), ...asks.map(requestId), ...clearable]
   const markAll = (read: boolean) => {
-    void setGamesSeen(games.filter((g) => g.seen !== read).map((g) => g.id), read)
     if (read) markRead(ids)
     else markUnread(ids)
-  }
-  const clear = () => {
-    void setGamesSeen(games.filter((g) => !g.seen).map((g) => g.id), true)
-    clearNews(clearable)
   }
   return (
     <>
@@ -186,25 +176,6 @@ export function NotificationList({ off, onAnnouncement, onGo }: ListProps) {
         ))}
         {asks.map((f) => (
           <RequestRow key={f.id} friend={f} unread={unread.has(requestId(f))} />
-        ))}
-        {games.map((g) => (
-          <li key={`game-${g.id}`}>
-            <Link
-              className={rowClass(!g.seen)}
-              to="/profile/friends"
-              onClick={(e) => {
-                openPage(e, '/profile/friends', onGo)
-                void setGamesSeen([g.id], true)
-              }}
-            >
-              {face(g.from, g.fromAvatar)}
-              <span>
-                <strong>{g.from} sent you a game</strong>
-                <small>{agoText(g.at)}</small>
-              </span>
-              {!g.seen && NEW}
-            </Link>
-          </li>
         ))}
         {soon && (
           <li>
@@ -303,7 +274,7 @@ export function NotificationList({ off, onAnnouncement, onGo }: ListProps) {
           {unread.size > 0 ? 'Mark all read' : 'Mark all unread'}
         </button>
         {clearable.length > 0 && (
-          <button className="link-btn" onClick={clear}>
+          <button className="link-btn" onClick={() => clearNews(clearable)}>
             Clear
           </button>
         )}
@@ -374,53 +345,20 @@ export function BellButton({ notifyOff }: { notifyOff: NotifyKind[] }) {
   )
 }
 
-/** Drawn over the page, so the sidebar (which scrolls, and so clips) can't cut it off. */
 function BellWindow({ anchor, off, onClose, onAnnouncement }: { anchor: HTMLElement; off: NotifyKind[]; onClose: () => void; onAnnouncement: ListProps['onAnnouncement'] }) {
-  const root = useRef<HTMLDivElement>(null)
   // An announcement is growing out of it.
   const [leaving, setLeaving] = useState(false)
-  const close = useRef(onClose)
-  close.current = onClose
-  useEffect(() => {
-    root.current?.focus({ preventScroll: true })
-    const gone = () => close.current()
-    const onDown = (e: PointerEvent) => {
-      const target = e.target as Node
-      if (!root.current?.contains(target) && !anchor.contains(target)) gone()
-    }
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return
-      gone()
-      anchor.focus()
-    }
-    document.addEventListener('pointerdown', onDown)
-    window.addEventListener('keydown', onKey)
-    window.addEventListener('resize', gone)
-    return () => {
-      document.removeEventListener('pointerdown', onDown)
-      window.removeEventListener('keydown', onKey)
-      window.removeEventListener('resize', gone)
-    }
-  }, [anchor])
-  // Against the row it opened from, at the sidebar's own edge.
-  const row = (anchor.parentElement ?? anchor).getBoundingClientRect()
-  const style: CSSProperties = { left: Math.round(row.left), bottom: Math.round(window.innerHeight - row.top + 8), maxHeight: Math.round(row.top - 20) }
-  return createPortal(
-    <div ref={root} className={`bell-window ${leaving ? 'leaving' : ''}`} role="dialog" aria-label="Notifications" tabIndex={-1} style={style}>
-      <header>
-        <h2>Notifications</h2>
-        <NotifySettings onGo={onClose} />
-      </header>
+  return (
+    <SideWindow anchor={anchor} title="Notifications" action={<NotifySettings onGo={onClose} />} leaving={leaving} onClose={onClose}>
       <NotificationList
         off={off}
         onAnnouncement={(item, from) => {
           onAnnouncement(item, from)
           setLeaving(true)
-          setTimeout(() => close.current(), 120)
+          setTimeout(onClose, 120)
         }}
         onGo={onClose}
       />
-    </div>,
-    document.body,
+    </SideWindow>
   )
 }

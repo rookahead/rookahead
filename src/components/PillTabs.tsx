@@ -1,11 +1,11 @@
-import { useLayoutEffect, useRef } from 'react'
+import { useLayoutEffect, useRef, type ReactNode } from 'react'
 
 interface Props<T extends string | number> {
   label: string
   /** One that isn't among the options fills none of them. */
   value: T
   /** Its third part turns a choice off. */
-  options: (readonly [T, string, boolean?])[]
+  options: (readonly [T, ReactNode, boolean?])[]
   onChange: (value: T) => void
   /** Taller, for the main choice on a page. */
   large?: boolean

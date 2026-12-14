@@ -9,7 +9,7 @@ const GROUPS: { title: string; friends?: boolean; kinds: [NotifyKind, string][] 
     friends: true,
     kinds: [
       ['requests', 'Friend requests'],
-      ['games', 'Games friends send you'],
+      ['games', 'Messages'],
     ],
   },
   {
@@ -21,12 +21,12 @@ const GROUPS: { title: string; friends?: boolean; kinds: [NotifyKind, string][] 
   },
 ]
 
-/** What the bell tells you about, each on until you turn it off. */
+/** What you're told about (the bell, and the dots on Friends and Messages), each on until you turn it off. */
 export function NotificationsSection({ settings, onChange }: { settings: Settings; onChange: (patch: Partial<Settings>) => void }) {
   const guest = useAccount().status === 'guest'
   const off = settings.notifyOff
   return (
-    <Section title="Notifications" lead="What the bell tells you about.">
+    <Section title="Notifications" lead="What Rookahead tells you about.">
       {GROUPS.filter((g) => !(g.friends && guest)).map((g) => (
         <section key={g.title} className="notify-group" aria-label={g.title}>
           <h3>{g.title}</h3>

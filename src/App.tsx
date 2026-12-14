@@ -20,7 +20,7 @@ import { BoardPrefsContext } from './lib/boardPrefs'
 import { regradeStale } from './lib/regrade'
 import { titleFor } from './lib/pageMeta'
 import { slidesByHand, tabSlide } from './lib/nav'
-import { navigate, playerName, playerView, routeFor, scrollLeftAt, settingsSection, usePathname, useRoute, type Route } from './lib/router'
+import { chatName, navigate, playerName, playerView, routeFor, scrollLeftAt, settingsSection, usePathname, useRoute, watchedId, type Route } from './lib/router'
 import { recentGame } from './lib/session'
 import { useSettings } from './lib/settings'
 import { useStoreVersion } from './lib/syncBus'
@@ -30,14 +30,17 @@ import { BootcampPage } from './pages/Bootcamp'
 import { BlogPage } from './pages/Blog'
 import { NotificationsPage } from './pages/Notifications'
 import { EditorPage } from './pages/Editor'
+import { FriendsPage } from './pages/Friends'
 import { HomePage } from './pages/Home'
 import { LegendaryPage } from './pages/Legendary'
+import { MessagesPage } from './pages/Messages'
 import { PlayPage } from './pages/Play'
 import { ProfilePage } from './pages/Profile'
 import { PublicNote } from './components/PublicNote'
 import { PublicProfilePage } from './pages/PublicProfile'
 import { PuzzlesPage } from './pages/Puzzles'
 import { SettingsPage } from './pages/Settings'
+import { WatchPage } from './pages/Watch'
 import { YouPage } from './pages/You'
 
 /** Whether the sidebar is collapsed to a rail ('rail') or full ('expanded', the default), on every page. */
@@ -318,6 +321,9 @@ export default function App() {
             {appRoute === 'legendary' && <LegendaryPage settings={settings} onOpenAnalysis={openAnalysis} />}
             {appRoute && !auth && <PublicNote route={appRoute} />}
             {appRoute === 'notifications' && <NotificationsPage notifyOff={settings.notifyOff} />}
+            {appRoute === 'friends' && <FriendsPage />}
+            {appRoute === 'messages' && <MessagesPage name={chatName(pathname)} settings={settings} onOpenAnalysis={openAnalysis} />}
+            {appRoute === 'watch' && <WatchPage id={watchedId(pathname) ?? ''} settings={settings} onOpenAnalysis={openAnalysis} />}
             {appRoute === 'player' && <PublicProfilePage key={playerName(pathname)} name={playerName(pathname) ?? ''} view={playerView(pathname)} onOpenAnalysis={openAnalysis} />}
             {(appRoute === 'puzzles' || sliding?.route === 'puzzles') && (
               <div {...slideHost('puzzles')}>

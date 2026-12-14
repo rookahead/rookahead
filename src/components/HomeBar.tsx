@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { navigate } from '../lib/router'
 import type { NotifyKind } from '../lib/settings'
+import { useUnseenMessages } from './Messages'
 import { RookBell, useUnseen } from './Notifications'
+import { MESSAGES_ICON } from './PeopleIcons'
 import { PlayerSearch } from './PlayerSearch'
 import { Flame } from './PuzzleIcons'
 
@@ -28,15 +30,20 @@ function SearchIcon() {
 
 /**
  * Phones: Home's bar's buttons, round as the board pages' top row. Search finds players (in a box near the top, clear of
- * the keyboard); the bell opens your notifications, with a dot while there's something new.
+ * the keyboard); Messages and the bell open their pages, each with a dot while there's something new.
  */
 export function HomeBarButtons({ notifyOff }: { /** What you've turned off in the bell. */ notifyOff: NotifyKind[] }) {
   const unseen = useUnseen(notifyOff)
+  const messages = useUnseenMessages(notifyOff)
   const [searching, setSearching] = useState(false)
   return (
     <>
       <button className="home-bar-btn" onClick={() => setSearching(true)} aria-label="Search players">
         <SearchIcon />
+      </button>
+      <button className="home-bar-btn" onClick={() => navigate('/messages')} aria-label={messages ? `Messages: ${messages} new` : 'Messages'}>
+        {MESSAGES_ICON}
+        {messages > 0 && <i className="home-bar-dot" />}
       </button>
       <button className="home-bar-btn" onClick={() => navigate('/notifications')} aria-label={unseen ? `Notifications: ${unseen} new` : 'Notifications'}>
         <RookBell />

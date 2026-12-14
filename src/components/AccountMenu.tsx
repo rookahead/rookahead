@@ -3,7 +3,9 @@ import { createPortal } from 'react-dom'
 import { logOut, useAccount } from '../lib/account'
 import { logOutWarnings } from '../lib/logOutWarnings'
 import { unseenCount, useFriends } from '../lib/friends'
+import { DISCORD_URL } from '../lib/links'
 import { navigate } from '../lib/router'
+import { DISCORD_MARK } from './Sidebar'
 import { AvatarFace, Gear } from './UserCard'
 
 interface Props {
@@ -86,7 +88,7 @@ export function AccountMenu({ anchor, placement, onClose }: Props) {
         {icon(PROFILE)}
         Profile
       </button>
-      <button className="account-menu-item" role="menuitem" onClick={() => go('/profile/friends')}>
+      <button className="account-menu-item" role="menuitem" onClick={() => go('/friends')}>
         {icon(FRIENDS)}
         Friends
         {unseen > 0 && <span className="account-menu-count">{unseen}</span>}
@@ -95,6 +97,10 @@ export function AccountMenu({ anchor, placement, onClose }: Props) {
         <Gear />
         Settings
       </button>
+      <a className="account-menu-item community" role="menuitem" href={DISCORD_URL} target="_blank" rel="noopener noreferrer" onClick={onClose}>
+        {DISCORD_MARK}
+        Community
+      </a>
       <div className="account-menu-sep" />
       {confirming.length ? (
         <div className="account-menu-confirm">

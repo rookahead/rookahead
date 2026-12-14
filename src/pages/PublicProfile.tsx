@@ -1,12 +1,14 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { Face } from '../components/DefaultFace'
+import { messagesPath, PartDialog } from '../components/Friends'
 import { MenuButton } from '../components/GearMenu'
 import { HomeGames, HomeGamesSkeleton } from '../components/HomeGames'
 import { Link } from '../components/Link'
 import { puzzleTimes } from '../components/PuzzleStats'
 import { NavIcon } from '../components/NavIcons'
 import { PageHeader } from '../components/PageHeader'
+import { BLOCK, BUBBLE, DOTS, FLAG, PLUS, SHARE, SWORD, TICK } from '../components/PeopleIcons'
 import { ShareCardDialog } from '../components/ShareProfile'
 import { Skel } from '../components/Skeleton'
 import { useMediaQuery } from '../hooks/useMediaQuery'
@@ -32,24 +34,6 @@ const JOINED = new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric'
 const PICKED_KEY = 'rookahead.player.rating'
 /** Weeks of activity: the card is as wide as a phone's on any screen. */
 const WEEKS = 12
-
-const svg = (d: ReactNode, line = false) => (
-  <svg viewBox="0 0 24 24" className={line ? 'line' : 'solid'} aria-hidden>
-    {d}
-  </svg>
-)
-const PLUS = svg(<path d="M12 5v14M5 12h14" />, true)
-const TICK = svg(<path d="M5 12.5 10 17.5 19 7.5" />, true)
-const SWORD = svg(<path d="M20.5 3.5l-.6 4.3-8.7 8.7 1.3 1.3-1.6 1.6-2.3-2.3-3 3a1.5 1.5 0 0 1-2.1 0 1.5 1.5 0 0 1 0-2.1l3-3-2.3-2.3 1.6-1.6 1.3 1.3 8.7-8.7Z" />)
-const DOTS = svg(
-  <>
-    <circle cx="12" cy="5.5" r="1.9" />
-    <circle cx="12" cy="12" r="1.9" />
-    <circle cx="12" cy="18.5" r="1.9" />
-  </>,
-)
-const FLAG = svg(<path d="M6 21V4M6 4.5h11.5l-2.5 4 2.5 4H6" />, true)
-const SHARE = svg(<path d="M13.5 4.2v4C7 8.8 3.6 12.6 2.8 19c2.6-3.3 5.9-4.8 10.7-4.8v4.1l7.8-7.05z" />)
 
 /**
  * Someone's profile (rookahead.com/@name): who they are, their ratings, games, activity and friends, as your own page
@@ -181,12 +165,18 @@ const NoGames = () => (
   </>
 )
 
-/** Who they are, then what you can do: be friends, play them, and behind the dots share or report. On a phone it's centred, with Back at the left. */
+/** Who they are, then what you can do: be friends, play them, write to them, and behind the dots share, block or report. On a phone it's centred, with Back at the left. */
 function PlayerHead({ name, player, own, ratings, onReport }: { name: string; player: Player | undefined; own: boolean; ratings: { label: string; rating: number }[]; onReport: () => void }) {
   const phone = useMediaQuery('(max-width: 1140px)')
+  const signedIn = useAccount().status === 'signed-in'
   const [sharing, setSharing] = useState(false)
+  const [blocking, setBlocking] = useState(false)
   // Private, its link and card open nothing for anyone else.
-  const rows = [...(player?.isPublic ? [{ label: 'Share', icon: SHARE, onClick: () => setSharing(true) }] : []), ...(own ? [] : [{ label: 'Report', icon: FLAG, onClick: onReport }])]
+  const rows = [
+    ...(player?.isPublic ? [{ label: 'Share', icon: SHARE, onClick: () => setSharing(true) }] : []),
+    ...(!own && signedIn && player ? [{ label: 'Block', icon: BLOCK, onClick: () => setBlocking(true) }] : []),
+    ...(own ? [] : [{ label: 'Report', icon: FLAG, onClick: onReport }]),
+  ]
   return (
     <section className="pf-card player-head" aria-label={name}>
       <div className="profile-who">
@@ -219,6 +209,8 @@ function PlayerHead({ name, player, own, ratings, onReport }: { name: string; pl
         {own ? <OwnLine /> : <PlayerActions name={name} player={player} />}
       </div>
       {sharing && player && <ShareCardDialog card={{ username: player.username, avatarUrl: player.avatarUrl, ratings, url: `${SITE}${profilePath(player.username)}` }} onClose={() => setSharing(false)} />}
+      {/* Their page is gone for you too: to Friends. */}
+      {blocking && <PartDialog kind="block" name={name} onDone={() => navigate('/friends', { replace: true })} onClose={() => setBlocking(false)} />}
     </section>
   )
 }
@@ -236,7 +228,7 @@ function OwnLine() {
   )
 }
 
-/** Add friend (or where that stands), and Challenge: once you're friends, the first of them. */
+/** Add friend (or where that stands) and Challenge; once you're friends, Challenge and Message. */
 function PlayerActions({ name, player }: { name: string; player: Player | undefined }) {
   const { status } = useAccount()
   const { friends, loaded } = useFriends()
@@ -264,7 +256,6 @@ function PlayerActions({ name, player }: { name: string; player: Player | undefi
     askForFriend(player.lichess)
     navigate('/play/friend')
   }
-  if (!waiting && isFriend && !player.lichess) return null
   return (
     <>
       <div className="pf-actions">
@@ -286,6 +277,12 @@ function PlayerActions({ name, player }: { name: string; player: Player | undefi
               <button className={`btn ${isFriend ? 'accent-btn' : 'line-btn'}`} onClick={challenge}>
                 {SWORD}
                 Challenge
+              </button>
+            )}
+            {isFriend && (
+              <button className={`btn ${player.lichess ? 'line-btn' : 'accent-btn'}`} onClick={() => navigate(messagesPath(name))}>
+                {BUBBLE}
+                Message
               </button>
             )}
           </>
