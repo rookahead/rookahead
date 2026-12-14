@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { Face } from '../components/DefaultFace'
 import { messagesPath, PartDialog } from '../components/Friends'
+import { FriendStrip, TheirFriendCard } from '../components/FriendCards'
 import { MenuButton } from '../components/GearMenu'
 import { HomeGames, HomeGamesSkeleton } from '../components/HomeGames'
 import { Link } from '../components/Link'
@@ -12,13 +13,12 @@ import { BLOCK, BUBBLE, DOTS, FLAG, PLUS, SHARE, SWORD, TICK } from '../componen
 import { ShareCardDialog } from '../components/ShareProfile'
 import { Skel } from '../components/Skeleton'
 import { useMediaQuery } from '../hooks/useMediaQuery'
-import { useRowEdges } from '../hooks/useRowEdges'
 import { ACCOUNTS_ENABLED, openAccountPage, useAccount } from '../lib/account'
 import { acceptFriend, requestFriend, useFriends } from '../lib/friends'
 import type { MyGame } from '../lib/myGames'
 import { askForFriend } from '../lib/onlineSetup'
 import { SITE } from '../lib/pageMeta'
-import { useFriendRatings, usePlayerPage, type Player, type PlayerFriend } from '../lib/playerPage'
+import { useFriendRatings, usePlayerPage, type Player } from '../lib/playerPage'
 import { perfsFor } from '../lib/profile'
 import { isPublic, profilePath, reportProfile, useVisibility, type ReportReason } from '../lib/publicProfile'
 import { localDayNumber } from '../lib/puzzles'
@@ -26,7 +26,7 @@ import { visitStreak } from '../lib/puzzleStore'
 import { NOTE_MAX } from '../lib/reports'
 import { goBack, navigate } from '../lib/router'
 import { writeSession } from '../lib/session'
-import { ActivityCard, RatingTiles, TILE_ICON, tilesFor } from './profile/Dashboard'
+import { ActivityCard, RatingTiles, tilesFor } from './profile/Dashboard'
 import { BackLink, GamesCard, openRating, RatingStats } from './Profile'
 
 const JOINED = new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric' })
@@ -87,7 +87,7 @@ export function PublicProfilePage({ name, view, onOpenAnalysis }: { name: string
           {view === 'games' ? (
             <GamesCard title={title} theirs games={games} reviews={player?.reviews ?? {}} busy={!player || waiting} phone={phone} onOpen={open} />
           ) : (
-            player && <AllFriends player={player} />
+            player && <AllFriends player={player} title={title} />
           )}
         </main>
       </div>
@@ -103,7 +103,26 @@ export function PublicProfilePage({ name, view, onOpenAnalysis }: { name: string
   }
   const recent = small ? 2 : 4
   const busy = !player || (waiting && !games.length)
-  const strip = player && <FriendStrip friends={friends} count={player.friends.length} all={`${home}/friends`} />
+  const strip = player && (
+    <FriendStrip
+      count={player.friends.length}
+      all={
+        player.friends.length > friends.length && (
+          <Link to={`${home}/friends`} className="link-btn see-all">
+            All ›
+          </Link>
+        )
+      }
+      none="No friends to show yet"
+      cards={friends.length}
+    >
+      {friends.map((f) => (
+        <li key={f.username}>
+          <TheirFriendCard friend={f} />
+        </li>
+      ))}
+    </FriendStrip>
+  )
   return (
     <div className="home-page">
       <main className="profile games-page player-page">
@@ -293,94 +312,22 @@ function PlayerActions({ name, player }: { name: string; player: Player | undefi
   )
 }
 
-/** Their friends whose own profile you could open, as cards in a row you swipe or step through: a face, a rating, and the way to them. */
-function FriendStrip({ friends, count, all }: { friends: PlayerFriend[]; count: number; all: string }) {
-  const row = useRef<HTMLUListElement>(null)
-  const edges = useRowEdges(row, friends.length)
-  const step = (dir: 1 | -1) => row.current?.scrollBy({ left: dir * row.current.clientWidth * 0.8, behavior: 'smooth' })
-  return (
-    <section className="lstrip friend-strip" aria-labelledby="friends-head">
-      <header className="lstrip-head">
-        <h2 id="friends-head">Friends</h2>
-        {count > 0 && <span className="friend-count">{count}</span>}
-        {count > friends.length && (
-          <Link to={all} className="link-btn see-all">
-            All ›
-          </Link>
-        )}
-      </header>
-      {friends.length ? (
-        <div className={`lstrip-view ${edges.className}`}>
-          <ul className="lstrip-row" ref={row}>
-            {friends.map((f) => (
-              <li key={f.username}>
-                <Link to={profilePath(f.username)} className="friend-card">
-                  <span className="user-avatar" aria-hidden>
-                    <Face url={f.avatarUrl} name={f.username} />
-                  </span>
-                  <strong>{f.username}</strong>
-                  <span className="friend-card-rating">
-                    {f.rating && (
-                      <>
-                        <svg viewBox={TILE_ICON[f.rating.icon][1]} role="img" aria-label={f.rating.icon}>
-                          <path d={TILE_ICON[f.rating.icon][0]} />
-                        </svg>
-                        {f.rating.value}
-                      </>
-                    )}
-                  </span>
-                  <span className="friend-card-go">View profile</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-          {edges.left && (
-            <button className="lstrip-arrow left" onClick={() => step(-1)} aria-label="Earlier friends">
-              <svg viewBox="0 0 24 24" aria-hidden>
-                <path d="M15 5l-7 7 7 7" />
-              </svg>
-            </button>
-          )}
-          {edges.right && (
-            <button className="lstrip-arrow right" onClick={() => step(1)} aria-label="More friends">
-              <svg viewBox="0 0 24 24" aria-hidden>
-                <path d="M9 5l7 7-7 7" />
-              </svg>
-            </button>
-          )}
-        </div>
-      ) : (
-        <p className="home-card friend-none">No friends to show yet</p>
-      )}
-    </section>
-  )
-}
-
 /** All of them, on a page of their own. */
-function AllFriends({ player }: { player: Player }) {
+function AllFriends({ player, title }: { player: Player; title: string }) {
+  if (!player.friends.length) return <p className="home-card friend-none">No friends to show yet</p>
   return (
-    <section className="home-card player-friends" aria-labelledby="friends-head">
-      <header className="pf-head">
-        <h2 id="friends-head">Friends</h2>
+    <section className="friend-strip">
+      <header className="lstrip-head">
+        <h2>{title}</h2>
+        <span className="friend-count">{player.friends.length}</span>
       </header>
-      {player.friends.length ? (
-        <ul className="pf-friends">
-          {player.friends.map((f) => (
-            <li key={f.username}>
-              <Link to={profilePath(f.username)}>
-                <span className="user-avatar" aria-hidden>
-                  <Face url={f.avatarUrl} name={f.username} />
-                </span>
-                <span>
-                  <strong>{f.username}</strong>
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className="pf-days-line">No friends to show yet</p>
-      )}
+      <ul className="friend-grid">
+        {player.friends.map((f) => (
+          <li key={f.username}>
+            <TheirFriendCard friend={f} />
+          </li>
+        ))}
+      </ul>
     </section>
   )
 }

@@ -13,11 +13,15 @@ export function MenuButton({ className, name, icon, rows }: { className: string;
   const button = useRef<HTMLButtonElement>(null)
   const menu = useRef<HTMLDivElement>(null)
   const [at, setAt] = useState<{ top: number; right: number } | null>(null)
+  const [up, setUp] = useState<number | null>(null)
   const open = Boolean(at)
 
   // Opened, its first row has the focus.
   useLayoutEffect(() => {
-    if (!open) return
+    if (!open) return setUp(null)
+    // No room under the button: over it.
+    const b = button.current?.getBoundingClientRect()
+    if (b && menu.current && b.bottom + 6 + menu.current.offsetHeight > window.innerHeight - 8 && b.top > window.innerHeight / 2) setUp(Math.round(window.innerHeight - b.top + 6))
     menu.current?.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus({ preventScroll: true })
   }, [open])
   useEffect(() => {
@@ -53,7 +57,7 @@ export function MenuButton({ className, name, icon, rows }: { className: string;
       </button>
       {at &&
         createPortal(
-          <div ref={menu} className="gear-menu" style={at} role="menu" aria-label={name}>
+          <div ref={menu} className={`gear-menu ${up === null ? '' : 'up'}`} style={up === null ? at : { bottom: up, right: at.right }} role="menu" aria-label={name}>
             {rows.map((t) => (
               <button
                 key={t.label}

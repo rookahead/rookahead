@@ -20,7 +20,7 @@ export function StreakCount({ days }: { days: number }) {
 /** A magnifier, its lens with a glint. */
 function SearchIcon() {
   return (
-    <svg viewBox="0 0 24 24" aria-hidden>
+    <svg viewBox=".37 .37 24.27 24.27" aria-hidden>
       <path fillRule="evenodd" d="M10.6 3.4a7.2 7.2 0 1 1 0 14.4 7.2 7.2 0 0 1 0-14.4Zm0 2.7a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z" />
       <path d="M8 9.4a2.9 2.9 0 0 1 2.4-2.1.7.7 0 0 1 .2 1.4 1.5 1.5 0 0 0-1.3 1.1.7.7 0 0 1-1.3-.4Z" />
       <path className="home-bar-stroke" d="M16 16 19.9 19.9" />

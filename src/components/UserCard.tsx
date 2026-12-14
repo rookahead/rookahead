@@ -1,18 +1,16 @@
 import { useCallback, useState, type ReactNode } from 'react'
-import { useMediaQuery } from '../hooks/useMediaQuery'
 import { ACCOUNTS_ENABLED, openAccountPage, useAccount, type Account } from '../lib/account'
 import { useRoute } from '../lib/router'
-import { DEFAULT_SETTINGS, type Settings } from '../lib/settings'
+import type { Settings } from '../lib/settings'
 import { AccountMenu } from './AccountMenu'
 import { Face } from './DefaultFace'
 
 interface Props {
   rail: boolean
-  settingsOpen: boolean
   onSettings: () => void
   settings: Settings
   onChange: (patch: Partial<Settings>) => void
-  /** More buttons for the row along the card's foot (the sidebar's: Friends, the bell, Community, Collapse). */
+  /** The row of icons over it (Sidebar.tsx, SidebarTools). */
   tools?: ReactNode
 }
 
@@ -28,16 +26,6 @@ export const Gear = () => (
   </svg>
 )
 
-const icon = (d: string) => (
-  <svg viewBox="0 0 24 24" aria-hidden>
-    <path d={d} />
-  </svg>
-)
-const SUN = 'M12 3v2M12 19v2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M3 12h2M19 12h2M5.6 18.4 7 17M17 7l1.4-1.4M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z'
-const MOON = 'M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z'
-const SPEAKER = 'M4 9.5h3.5L12 5.5v13l-4.5-4H4zM15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11'
-const MUTED = 'M4 9.5h3.5L12 5.5v13l-4.5-4H4zM16 9.5l5 5M21 9.5l-5 5'
-
 /** Your photo or chosen piece, else your name's piece on grey (DefaultFace); `?` for a guest. */
 export function AvatarFace({ account }: { account: Account | null }) {
   const { avatarUrl, username } = useAccount()
@@ -46,46 +34,22 @@ export function AvatarFace({ account }: { account: Account | null }) {
 }
 
 /**
- * Who you are and the way into settings, at the foot of the sidebar, with no box of its own: a row of plain icons
- * (theme, sounds, settings, and the sidebar's), then you on the menu's lines. Guests get the way to sign up.
+ * Who you are and the way into settings, at the foot of the sidebar, with no box of its own: the sidebar's row of
+ * icons, then you on the menu's lines. Guests get the way to sign up.
  */
-export function UserCard({ rail, settingsOpen, onSettings, settings: prefs, onChange, tools }: Props) {
+export function UserCard({ rail, onSettings, settings, onChange, tools }: Props) {
   const { status, account, username, needsUsername, sync } = useAccount()
-  const systemLight = useMediaQuery('(prefers-color-scheme: light)')
   // The account menu is open against this button.
   const [menuAt, setMenuAt] = useState<HTMLElement | null>(null)
   const closeMenu = useCallback(() => setMenuAt(null), [])
   const guest = status !== 'signed-in'
   const onProfile = useRoute() === 'games'
   const canSignUp = ACCOUNTS_ENABLED && status === 'guest'
-  const dark = prefs.appearance === 'system' ? !systemLight : prefs.appearance !== 'light'
-  const muted = prefs.soundVolume === 0
-  // Over you, for everyone: the theme, sounds, settings, and the sidebar's own buttons. On the rail
-  // only the last of those (unfolding it) shows (index.css).
-  const toolsRow = (
-    <div className="user-card-tools">
-      <button className="icon-btn" onClick={() => onChange({ appearance: dark ? 'light' : 'dark' })} aria-label={dark ? 'Light theme' : 'Dark theme'} title={dark ? 'Light theme' : 'Dark theme'}>
-        {icon(dark ? SUN : MOON)}
-      </button>
-      <button
-        className="icon-btn"
-        onClick={() => onChange({ soundVolume: muted ? DEFAULT_SETTINGS.soundVolume : 0 })}
-        aria-label={muted ? 'Sounds on' : 'Sounds off'}
-        title={muted ? 'Sounds on' : 'Sounds off'}
-      >
-        {icon(muted ? MUTED : SPEAKER)}
-      </button>
-      <button className={`icon-btn ${settingsOpen ? 'active' : ''}`} onClick={onSettings} aria-label="Settings" title="Settings">
-        <Gear />
-      </button>
-      {tools}
-    </div>
-  )
   // Expanded, a guest gets the row, then real buttons side by side: Sign up (the one coloured thing) and Log in.
   if (canSignUp && !rail) {
     return (
       <div className="user-card guest-card">
-        {toolsRow}
+        {tools}
         <div className="guest-card-buttons">
           <button className="btn accent-btn guest-signup" onClick={() => openAccountPage('signup')}>
             Sign up
@@ -117,7 +81,7 @@ export function UserCard({ rail, settingsOpen, onSettings, settings: prefs, onCh
   if ((status === 'signed-in' && account && !needsUsername && username) || restoring) {
     return (
       <div className="user-card stacked">
-        {toolsRow}
+        {tools}
         <button
           className={`user-card-who ${menuAt || onProfile ? 'active' : ''}`}
           onClick={(e) => {
@@ -138,14 +102,14 @@ export function UserCard({ rail, settingsOpen, onSettings, settings: prefs, onCh
             {sync === 'offline' && <span className="user-card-sync offline">Offline · will sync later</span>}
           </span>
         </button>
-        {menuAt && <AccountMenu anchor={menuAt} placement="up" onClose={closeMenu} />}
+        {menuAt && <AccountMenu anchor={menuAt} placement="up" settings={settings} onChange={onChange} onClose={closeMenu} />}
       </div>
     )
   }
   // Anyone else (and a guest on the rail): the avatar and a line, then the row.
   return (
     <div className="user-card stacked">
-      {toolsRow}
+      {tools}
       <div className="user-card-top">
       {avatar}
       {status === 'signed-in' && account ? (

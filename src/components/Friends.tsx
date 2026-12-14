@@ -72,9 +72,10 @@ export function PlayOrWatch({ friend: f, presence, words = false, onGo }: { frie
   )
 }
 
-export const MessageButton = ({ name, onGo }: { name: string; onGo?: () => void }) => (
-  <button className="person-btn" aria-label={`Message ${name}`} title="Message" onClick={(e) => leaveFor(messagesPath(name), e.currentTarget, onGo)}>
+export const MessageButton = ({ name, words = false, onGo }: { name: string; words?: boolean; onGo?: () => void }) => (
+  <button className={words ? 'btn line-btn person-play' : 'person-btn'} aria-label={words ? undefined : `Message ${name}`} title={words ? undefined : 'Message'} onClick={(e) => leaveFor(messagesPath(name), e.currentTarget, onGo)}>
     {BUBBLE}
+    {words && 'Message'}
   </button>
 )
 

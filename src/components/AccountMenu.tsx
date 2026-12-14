@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { createPortal } from 'react-dom'
+import { useMediaQuery } from '../hooks/useMediaQuery'
 import { logOut, useAccount } from '../lib/account'
 import { logOutWarnings } from '../lib/logOutWarnings'
-import { unseenCount, useFriends } from '../lib/friends'
 import { DISCORD_URL } from '../lib/links'
 import { navigate } from '../lib/router'
+import { DEFAULT_SETTINGS, type Settings } from '../lib/settings'
 import { DISCORD_MARK } from './Sidebar'
 import { AvatarFace, Gear } from './UserCard'
 
@@ -13,12 +14,17 @@ interface Props {
   anchor: HTMLElement
   /** 'up' from the sidebar's foot, 'down' from the phone's header. */
   placement: 'up' | 'down'
+  settings: Settings
+  onChange: (patch: Partial<Settings>) => void
   onClose: () => void
 }
 
 const LOG_OUT = 'M9 4H5v16h4M14 8l4 4-4 4M18 12H9'
 export const PROFILE = 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20a7.5 7.5 0 0 1 15 0'
-const FRIENDS = 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20a6.5 6.5 0 0 1 13 0M16 4.3a3.5 3.5 0 0 1 0 6.4M18 14a6.5 6.5 0 0 1 3.5 6'
+const SUN = 'M12 3v2M12 19v2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M3 12h2M19 12h2M5.6 18.4 7 17M17 7l1.4-1.4M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z'
+const MOON = 'M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z'
+const SPEAKER = 'M4 9.5h3.5L12 5.5v13l-4.5-4H4zM15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11'
+const MUTED = 'M4 9.5h3.5L12 5.5v13l-4.5-4H4zM16 9.5l5 5M21 9.5l-5 5'
 
 const icon = (d: string) => (
   <svg viewBox="0 0 24 24" aria-hidden>
@@ -26,10 +32,11 @@ const icon = (d: string) => (
   </svg>
 )
 
-/** Who you're signed in as, with the ways to your profile, settings, and out. Drawn over the page,
+/** Who you're signed in as, with the ways to your profile, settings, and out, and the theme and sounds. Drawn over the page,
  *  so the sidebar (which scrolls, and so clips) can't cut it off. */
-export function AccountMenu({ anchor, placement, onClose }: Props) {
+export function AccountMenu({ anchor, placement, settings, onChange, onClose }: Props) {
   const { account, username } = useAccount()
+  const systemLight = useMediaQuery('(prefers-color-scheme: light)')
   const root = useRef<HTMLDivElement>(null)
   const [confirming, setConfirming] = useState<string[]>([])
   const [busy, setBusy] = useState(false)
@@ -72,7 +79,8 @@ export function AccountMenu({ anchor, placement, onClose }: Props) {
     else void leave()
   }
 
-  const unseen = unseenCount(useFriends())
+  const dark = settings.appearance === 'system' ? !systemLight : settings.appearance !== 'light'
+  const muted = settings.soundVolume === 0
 
   return createPortal(
     <div ref={root} className={`account-menu ${placement}`} style={style} role="menu" aria-label="Account">
@@ -88,14 +96,18 @@ export function AccountMenu({ anchor, placement, onClose }: Props) {
         {icon(PROFILE)}
         Profile
       </button>
-      <button className="account-menu-item" role="menuitem" onClick={() => go('/friends')}>
-        {icon(FRIENDS)}
-        Friends
-        {unseen > 0 && <span className="account-menu-count">{unseen}</span>}
-      </button>
       <button className="account-menu-item" role="menuitem" onClick={() => go('/settings')}>
         <Gear />
         Settings
+      </button>
+      {/* These two stay open: you see (or hear) what they did. */}
+      <button className="account-menu-item" role="menuitem" onClick={() => onChange({ appearance: dark ? 'light' : 'dark' })}>
+        {icon(dark ? SUN : MOON)}
+        {dark ? 'Light theme' : 'Dark theme'}
+      </button>
+      <button className="account-menu-item" role="menuitem" onClick={() => onChange({ soundVolume: muted ? DEFAULT_SETTINGS.soundVolume : 0 })}>
+        {icon(muted ? MUTED : SPEAKER)}
+        {muted ? 'Sounds on' : 'Sounds off'}
       </button>
       <a className="account-menu-item community" role="menuitem" href={DISCORD_URL} target="_blank" rel="noopener noreferrer" onClick={onClose}>
         {DISCORD_MARK}

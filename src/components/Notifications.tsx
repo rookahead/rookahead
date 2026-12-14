@@ -25,7 +25,7 @@ import { WindowDialog } from './WindowDialog'
 /** A bell with the rook's battlements for its top. */
 export function RookBell() {
   return (
-    <svg viewBox="0 0 24 24" aria-hidden>
+    <svg viewBox="-.55 .05 25.2 25.2" aria-hidden>
       <path d="M6.6 3.2h2.3v1.9h1.9V3.2h2.4v1.9h1.9V3.2h2.3V9c1 .9 1.4 2.1 1.4 3.4v1.9l1.6 2.3c.5.7 0 1.6-.8 1.6H4.5c-.8 0-1.3-.9-.8-1.6l1.6-2.3v-1.9c0-1.3.5-2.5 1.3-3.4Z" />
       <path d="M9.5 19.6h5a2.5 2.5 0 0 1-5 0Z" />
     </svg>

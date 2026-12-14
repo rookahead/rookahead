@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { GameDays, GameDaysSkeleton, HomeGames, HomeGamesSkeleton } from '../components/HomeGames'
 import { PillTabs } from '../components/PillTabs'
 import { puzzlePoints, PuzzleStats, puzzleStatTabs, puzzleTimes } from '../components/PuzzleStats'
+import { MyFriends } from '../components/FriendCards'
 import { Link } from '../components/Link'
 import { OpenGameDialog } from '../components/LoadGameDialog'
 import { NavIcon, PencilIcon } from '../components/NavIcons'
@@ -30,7 +31,7 @@ import type { CachedReview } from '../lib/reviewCache'
 import { goBack, navigate, playerName, usePathname } from '../lib/router'
 import type { Settings } from '../lib/settings'
 import { useStoreVersion } from '../lib/syncBus'
-import { ActivityCard, averageAccuracy, CloseStats, day, FriendsCard, HowYouPlay, pct, PHASE_GAMES, PHASE_LABEL, RatingCard, RatingTiles, reviewedOf, tilesFor, usePhases, YourOpenings, type Reviewed } from './profile/Dashboard'
+import { ActivityCard, averageAccuracy, CloseStats, day, HowYouPlay, pct, PHASE_GAMES, PHASE_LABEL, RatingCard, RatingTiles, reviewedOf, tilesFor, usePhases, YourOpenings, type Reviewed } from './profile/Dashboard'
 import { ProfileRows } from './settings/Profile'
 
 const PAGE = 40
@@ -183,7 +184,7 @@ export function ProfilePage({ active, settings, updateSettings, onOpenAnalysis, 
                       {busy ? <HomeGamesSkeleton recent={recent} /> : <HomeGames games={games} reviews={reviews} error={importError} onOpen={(g, r) => void open(g, r)} recent={recent} />}
                     </section>
                   )}
-                  <FriendsCard />
+                  <MyFriends />
                 </div>
               )}
               {(!small || front === 'play') && (

@@ -1,8 +1,10 @@
 import type { ReactNode } from 'react'
 
 // Friends and messages: their icons, solid unless they're lines (index.css, svg.solid and svg.line).
-const svg = (d: ReactNode, line = false) => (
-  <svg viewBox="0 0 24 24" className={line ? 'line' : 'solid'} aria-hidden>
+// `box`: for the ones that stand in a row, so each drawing is 18 of its 24 tall and in the middle (the bell's and the
+// magnifier's are too, and the nut is as drawn).
+const svg = (d: ReactNode, line = false, box = '0 0 24 24') => (
+  <svg viewBox={box} className={line ? 'line' : 'solid'} aria-hidden>
     {d}
   </svg>
 )
@@ -13,10 +15,14 @@ export const FRIENDS_ICON = svg(
     <path d="M8.7 3.4a3.9 3.9 0 0 1 2.6 6.8h.5a.95.95 0 0 1 0 1.9h-.75c.25 2.7 1.5 4.6 3.3 6.1.5.4.65.8.65 1.4v.4c0 .7-.5 1.2-1.2 1.2H3.6c-.7 0-1.2-.5-1.2-1.2v-.4c0-.6.15-1 .65-1.4 1.8-1.5 3.05-3.4 3.3-6.1H5.6a.95.95 0 0 1 0-1.9h.5A3.9 3.9 0 0 1 8.7 3.4Z" />
     <path d="M15.6 5.1a3.5 3.5 0 0 1 2.5 5.9h.4a.9.9 0 0 1 0 1.8h-.65c.2 2.3 1.3 3.95 2.9 5.25.45.35.6.75.6 1.25v.7c0 .65-.45 1.2-1.1 1.2h-3.1c.2-.4.3-.9.3-1.4v-.4c0-1.05-.35-1.9-1.15-2.55-1.35-1.1-2.2-2.4-2.6-4.05.75-.4 1.2-1.15 1.2-2 0-.75-.35-1.4-.9-1.85.45-.85.65-1.75.6-2.7a5.7 5.7 0 0 0-.2-1.1c.4-.05.8-.05 1.2-.05Z" />
   </>,
+  false,
+  '0 .43 23.73 23.73',
 )
 /** Messages: a speech bubble with the rook's battlements along its top, as the bell has. */
 export const MESSAGES_ICON = svg(
   <path d="M2.4 4.4c0-.65.5-1.2 1.2-1.2h2.7v2.5h3.3V3.2h4.8v2.5h3.3V3.2h2.7c.7 0 1.2.55 1.2 1.2v10.5a2.6 2.6 0 0 1-2.6 2.6h-6.4l-4.9 3.9a.8.8 0 0 1-1.3-.62V17.5H5a2.6 2.6 0 0 1-2.6-2.6Z" />,
+  false,
+  '-.25 .14 24.51 24.51',
 )
 /** Write to someone: the bubble plain, for a small button. */
 export const BUBBLE = svg(

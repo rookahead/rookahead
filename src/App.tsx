@@ -277,7 +277,13 @@ export default function App() {
 
   const openSettings = () => navigate('/settings')
   const userCard = (
-    <UserCard rail={rail} settingsOpen={route === 'settings'} onSettings={openSettings} settings={settings} onChange={updateSettings} tools={<SidebarTools notifyOff={settings.notifyOff} rail={rail} onToggleRail={toggleRail} />} />
+    <UserCard
+      rail={rail}
+      onSettings={openSettings}
+      settings={settings}
+      onChange={updateSettings}
+      tools={<SidebarTools notifyOff={settings.notifyOff} rail={rail} settingsOpen={route === 'settings'} onSettings={openSettings} onToggleRail={toggleRail} />}
+    />
   )
 
   // Phones' You tab is your profile, its settings behind a gear (plain /settings is the phones' list of them);
@@ -293,7 +299,7 @@ export default function App() {
       <div className="shell" hidden={!appRoute}>
         {!phone && appRoute && <Sidebar
             route={appRoute}
-            rail={rail}
+            rail={rail} onToggleRail={toggleRail}
             footer={userCard}
             onGameReview={onGameReview}
           />}

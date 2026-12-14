@@ -9,6 +9,7 @@ import { MessagesButton } from './Messages'
 import { BellButton } from './Notifications'
 import { useReviewBadge } from '../lib/reviewBadge'
 import { RookLogo } from './RookLogo'
+import { Gear } from './UserCard'
 import { StackedWordmark } from './Wordmark'
 import { PlayerSearch } from './PlayerSearch'
 import { DISCORD_URL } from '../lib/links'
@@ -27,28 +28,37 @@ export const DISCORD_MARK = (
   </svg>
 )
 
+/** Folds the sidebar to a rail of icons, and back. */
+const RailToggle = ({ rail, onToggle }: { rail: boolean; onToggle: () => void }) => (
+  <button className="icon-btn solid sidebar-toggle" onClick={onToggle} aria-label={rail ? 'Expand sidebar' : 'Collapse sidebar'} title={rail ? 'Expand' : 'Collapse'}>
+    <svg viewBox="0 0 256 256" aria-hidden>
+      <path d={PANEL} fillRule="evenodd" />
+    </svg>
+  </button>
+)
+
 /**
- * The sidebar's buttons in the user card's row (UserCard, tools): Friends, Messages, the bell, folding the sidebar. A
- * guest has no messages, and the Discord in their place: signed in, it's in the account menu.
+ * The user card's row (UserCard, tools): Friends, Messages, the bell and Settings. A guest has no messages, and
+ * Discord in their place: signed in, it's in the account menu. Folded to a rail, the way to unfold it is here too.
  */
-export function SidebarTools({ rail, notifyOff, onToggleRail }: { rail: boolean; /** What you've turned off in the bell. */ notifyOff: NotifyKind[]; onToggleRail: () => void }) {
+export function SidebarTools({ rail, notifyOff, settingsOpen, onSettings, onToggleRail }: { rail: boolean; /** What you've turned off in the bell. */ notifyOff: NotifyKind[]; settingsOpen: boolean; onSettings: () => void; onToggleRail: () => void }) {
   const guest = useAccount().status === 'guest'
   return (
-    <>
+    <div className="user-card-tools">
       <FriendsButton notifyOff={notifyOff} />
-      {!guest && <MessagesButton notifyOff={notifyOff} />}
-      <BellButton notifyOff={notifyOff} />
-      {guest && (
-        <a className="icon-btn solid" href={DISCORD_URL} target="_blank" rel="noopener noreferrer" aria-label="Community (Discord)" title="Community">
+      {guest ? (
+        <a className="icon-btn solid community-btn" href={DISCORD_URL} target="_blank" rel="noopener noreferrer" aria-label="Community (Discord)" title="Community">
           {DISCORD_MARK}
         </a>
+      ) : (
+        <MessagesButton notifyOff={notifyOff} />
       )}
-      <button className="icon-btn solid sidebar-toggle" onClick={onToggleRail} aria-label={rail ? 'Expand sidebar' : 'Collapse sidebar'} title={rail ? 'Expand' : 'Collapse'}>
-        <svg viewBox="0 0 256 256" aria-hidden>
-          <path d={PANEL} fillRule="evenodd" />
-        </svg>
+      <BellButton notifyOff={notifyOff} />
+      <button className={`icon-btn solid settings-btn ${settingsOpen ? 'active' : ''}`} onClick={onSettings} aria-label="Settings" title="Settings">
+        <Gear />
       </button>
-    </>
+      {rail && <RailToggle rail onToggle={onToggleRail} />}
+    </div>
   )
 }
 
@@ -56,6 +66,7 @@ interface Props {
   route: Route
   /** Icons only; the full sidebar is the default. */
   rail: boolean
+  onToggleRail: () => void
   /** The user card. */
   footer: ReactNode
   /** Game review was clicked: true when it was handled here (Load a game opened) instead of going there. */
@@ -83,11 +94,11 @@ export function NavItemIcon({ item }: { item: Pick<NavItem, 'icon' | 'grid' | 'c
 }
 
 /**
- * Desktop navigation: a floating panel, full window height, with the collapse button and the user card at
- * the bottom. Collapsing folds it to a rail of icons at once: the icons, logo and avatar keep their places
+ * Desktop navigation: a floating panel, full window height, with the collapse button beside the logo
+ * and the user card at the bottom. Collapsing folds it to a rail of icons at once: the icons, logo and avatar keep their places
  * while the words fade. The logo is the way Home in both.
  */
-export function Sidebar({ route, rail, footer, onGameReview }: Props) {
+export function Sidebar({ route, rail, onToggleRail, footer, onGameReview }: Props) {
   const toReview = useReviewBadge()
   // An item's own pages, beside it while it's pointed at (or focused). A moment's wait before it opens (passing over
   // on the way down doesn't flash it) and before it closes (time to cross the gap into it).
@@ -143,6 +154,7 @@ export function Sidebar({ route, rail, footer, onGameReview }: Props) {
           <RookLogo />
           <StackedWordmark className="sidebar-wordmark" />
         </Link>
+        {!rail && <RailToggle rail={false} onToggle={onToggleRail} />}
       </div>
       <nav className="sidebar-nav" aria-label="Main">
         {NAV_ITEMS.map((item) => {

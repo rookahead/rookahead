@@ -10908,18 +10908,17 @@ button.user-avatar.guest:hover {
   font-weight: 600;
 }
 
-/* The row over you: theme, sounds, settings, then the sidebar's Friends, Messages, the bell and Collapse, plain icons
-   that take a tint when pointed at. On the rail Friends, Messages and the bell over Collapse (to unfold it), on the avatar's line. */
+/* The row over you: Friends, Messages, the bell and Settings, plain icons that take a tint when pointed at. On the rail
+   the first three over the way to unfold it, on the avatar's line. */
 .user-card-tools {
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
-  gap: 4px;
 }
 
 .user-card-tools .icon-btn {
   width: auto;
-  height: 34px;
+  height: 38px;
   border-radius: 9px;
   background: none;
   color: var(--muted);
@@ -10931,17 +10930,43 @@ button.user-avatar.guest:hover {
   color: var(--text);
 }
 
+/* Each drawing as tall as the others in its square, 16.5px here (PeopleIcons.tsx). */
 .user-card-tools svg {
-  width: 18px;
-  height: 18px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+  width: 22px;
+  height: 22px;
+  fill: currentColor;
+  stroke: none;
 }
 
-.user-card-tools .icon-btn.solid svg {
+/* Wider than it's tall: as wide as the widest of them. */
+.user-card-tools .community-btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+.user-card-tools .sidebar-toggle svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* Beside the logo, out of the way until it's wanted. */
+.sidebar-head .sidebar-toggle {
+  width: 34px;
+  height: 34px;
+  margin-left: auto;
+  border-radius: 9px;
+  background: none;
+  color: var(--muted);
+}
+
+.sidebar-head .sidebar-toggle:hover {
+  background: var(--btn);
+  color: var(--text);
+}
+
+.sidebar-head .sidebar-toggle svg {
+  width: 20px;
+  height: 20px;
   fill: currentColor;
   stroke: none;
 }
@@ -16586,17 +16611,16 @@ a.rp-morph {
     display: grid;
   }
 
-  /* The icons' places (.home-bar-btn: 44px each, the drawing in the middle). */
+  /* The icons' places (.home-bar-btn: 40px wide each, the drawing in the middle). */
   .boot-bar-btns {
     display: flex;
-    gap: 4px;
-    margin: 0 -10.7px 0 auto;
+    margin: 0 -9.2px 0 auto;
   }
 
   .boot-bar-btns .skel {
     width: 24px;
     height: 24px;
-    margin: 10px;
+    margin: 10px 8px;
   }
 
   /* The greeting, or the coach where she's taller (Phone Home, below). */
@@ -18578,74 +18602,6 @@ button.pf-tile:hover {
   flex: none;
 }
 
-.pf-friends {
-  display: flex;
-  gap: 12px;
-  margin: 14px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.pf-friends li {
-  flex: 1;
-  min-width: 0;
-}
-
-.pf-friends li:has(> .skel),
-.pf-friends a {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  color: inherit;
-  text-decoration: none;
-}
-
-.pf-friends .user-avatar {
-  flex: none;
-  width: 38px;
-  height: 38px;
-  border-radius: 11px;
-  overflow: hidden;
-}
-
-.pf-friends .user-avatar img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.pf-friends a > span:last-child {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-}
-
-.pf-friends :is(strong, small) {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.pf-friends strong {
-  font-size: 14.5px;
-  font-weight: 600;
-  line-height: 19px;
-}
-
-.pf-friends a:hover strong {
-  text-decoration: underline;
-}
-
-.pf-friends small {
-  color: var(--muted);
-  font-size: 12.5px;
-  line-height: 17px;
-}
-
-.pf-friends .friend-online {
-  color: var(--tone-green);
-}
-
 .pf-head h2 .pf-unseen {
   display: inline-block;
   margin-left: 8px;
@@ -18963,11 +18919,123 @@ a.line-btn:not(.round) svg {
   font-size: 14.5px;
 }
 
-/* All their friends, four to a row. */
-.player-friends .pf-friends {
+/* All of them, as many to a row as fit. */
+.friend-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 14px 8px;
+  grid-template-columns: repeat(auto-fill, minmax(188px, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* One of yours (FriendCards.tsx): what you can do with them along its foot, the rest behind the dots in its corner. */
+.friend-card.mine {
+  position: relative;
+}
+
+.friend-card-who {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: inherit;
+  text-decoration: none;
+}
+
+.friend-card-who .person-face {
+  --face: 68px;
+}
+
+.friend-card-who .person-face.here::after {
+  width: 13px;
+  height: 13px;
+}
+
+.friend-card-who small {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted);
+  font: 400 13.5px/20px var(--font-ui);
+}
+
+.friend-card-who small.here {
+  color: var(--goal-done);
+}
+
+.friend-card.mine .friend-card-rating {
+  color: var(--text-2);
+}
+
+.friend-card.mine > .dots {
+  position: absolute;
+  top: 8px;
+  right: 6px;
+  width: 34px;
+  height: 34px;
+}
+
+.friend-card-do {
+  width: 100%;
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.friend-card-do .person-play {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  margin: 0;
+  padding: 0 6px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.friend-card-do .person-play svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+}
+
+.friend-card-do .person-btn {
+  width: 40px;
+  height: 40px;
+  border: 1px solid #474747;
+  border-radius: 50%;
+  color: var(--text);
+}
+
+:root[data-theme='light'] .friend-card-do .person-btn {
+  border: 1.5px solid #bbbbbb;
+}
+
+.friend-card-do .person-btn:hover,
+:root[data-theme='light'] .friend-card-do .person-btn:hover {
+  border-color: var(--link);
+  background: none;
+}
+
+.friend-card-do .person-btn svg {
+  width: 19px;
+  height: 19px;
+}
+
+.friend-card-skel {
+  margin-bottom: 14px;
+  border-radius: 18px;
+}
+
+.friend-card.mine:has(.skel) {
+  min-height: 206px;
+}
+
+.friend-card.mine:has(.skel) .friend-card-do {
+  margin-top: auto;
 }
 
 /* A window over the page (WindowDialog.tsx): Edit profile. */
@@ -19244,15 +19312,6 @@ a.line-btn:not(.round) svg {
 
   .pf-sites .profile-site + .profile-site::before {
     content: none;
-  }
-
-  .pf-friends {
-    flex-direction: column;
-  }
-
-  .player-friends .pf-friends {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
   }
 
   /* As wide as the cards under them; with more ratings than fit, they scroll. */
@@ -21123,7 +21182,7 @@ a.you-row:active {
 /* Home's bar on a phone (HomeBar.tsx): the streak at the left, the icons at the right, no backgrounds. */
 .home-bar-btn {
   position: relative;
-  width: 44px;
+  width: 40px;
   height: 44px;
   display: grid;
   place-items: center;
@@ -21140,7 +21199,6 @@ a.you-row:active {
   width: 26px;
   height: 26px;
   fill: currentColor;
-  translate: 0 -0.6px;
 }
 
 .home-bar-btn .home-bar-stroke {
@@ -21156,15 +21214,15 @@ a.you-row:active {
 }
 
 .page-header-actions:has(.home-bar-btn) {
-  gap: 4px;
-  margin-right: -10.7px;
+  gap: 0;
+  margin-right: -9.2px;
 }
 
 /* A challenge to you, or something in the news. */
 .home-bar-dot {
   position: absolute;
   top: 8px;
-  right: 8px;
+  right: 6px;
   width: 9px;
   height: 9px;
   border-radius: 50%;
@@ -21180,7 +21238,7 @@ a.you-row:active {
 
 .bell-dot {
   position: absolute;
-  top: 5px;
+  top: 6px;
   left: calc(50% + 4px);
   width: 8px;
   height: 8px;
@@ -21861,103 +21919,6 @@ a.you-row:active {
   text-align: left;
 }
 
-.people.big .person-row {
-  gap: 8px;
-  min-height: 84px;
-  padding: 14px 20px;
-}
-
-.people.big li + li {
-  border-top: 1px solid var(--border);
-}
-
-.people.big .person-face {
-  --face: 56px;
-}
-
-.people.big .person-face.here::after {
-  width: 12px;
-  height: 12px;
-}
-
-.people.big .person-link {
-  gap: 16px;
-}
-
-.people.big .person-text strong {
-  font: 600 17px/22px var(--font-ui);
-}
-
-.people.big .person-text small {
-  font: 400 14px/20px var(--font-ui);
-}
-
-.person-rating {
-  flex: none;
-  width: 80px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--text-2);
-  font: 500 14px/1 var(--font-mono);
-}
-
-.person-rating svg {
-  width: 18px;
-  height: 18px;
-  fill: var(--link);
-}
-
-.person-play {
-  width: 124px;
-  height: 40px;
-  margin: 0;
-  border-radius: 8px;
-  font-size: 14.5px;
-}
-
-/* Nothing to play them on: their rating keeps its column. */
-.person-row:not(:has(.person-play)) > .person-rating {
-  margin-right: 132px;
-}
-
-.person-play svg {
-  width: 17px;
-  height: 17px;
-  fill: currentColor;
-}
-
-.people.big .person-btn:not(.dots) {
-  width: 40px;
-  height: 40px;
-  border: 1px solid #474747;
-  border-radius: 50%;
-  color: var(--text);
-}
-
-:root[data-theme='light'] .people.big .person-btn:not(.dots) {
-  border: 1.5px solid #bbbbbb;
-}
-
-.people.big .person-btn:not(.dots):hover,
-:root[data-theme='light'] .people.big .person-btn:not(.dots):hover {
-  border-color: var(--link);
-  background: none;
-}
-
-.people.big .person-btn:not(.dots) svg {
-  width: 19px;
-  height: 19px;
-}
-
-.people.big .person-btn.watch {
-  color: var(--link);
-}
-
-.people.big .person-btn.dots {
-  width: 32px;
-}
-
 @media (max-width: 1140px) {
   .friends-page:not(.guest) {
     display: block;
@@ -21968,25 +21929,9 @@ a.you-row:active {
   }
 
   .friends-page .people-tabs {
-    margin: 6px 14px;
+    margin: 0 0 12px;
   }
 
-  .people.big .person-row {
-    min-height: 72px;
-    padding: 12px 8px 12px 14px;
-  }
-
-  .people.big .person-face {
-    --face: 46px;
-  }
-
-  .people.big .person-link {
-    gap: 12px;
-  }
-
-  .people.big .person-text strong {
-    font-size: 16px;
-  }
 }
 
 /* The smallest wide screens: the names need the room more. */
@@ -24443,7 +24388,22 @@ a.blog-card:not(.latest) .blog-card-desc {
   }
 
   .friend-strip .lstrip-row > li {
-    flex-basis: 156px;
+    flex-basis: 164px;
+  }
+
+  .friend-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .friend-card.mine {
+    padding: 16px 10px 10px;
+  }
+
+  /* The words need the room. */
+  .friend-card-do .person-btn ~ .person-play svg,
+  .friend-card-do .person-play:has(~ .person-btn) svg {
+    display: none;
   }
 
   .lstrip-view.more-left {

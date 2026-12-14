@@ -1,20 +1,16 @@
 // The profile's cards: a tile per rating, a rating's line, how you play, your openings, and the days you played.
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from '../../components/Link'
-import { Face } from '../../components/DefaultFace'
 import { PillTabs } from '../../components/PillTabs'
 import { Flame } from '../../components/PuzzleIcons'
 import { RatingLine } from '../../components/RatingLine'
 import { Skel } from '../../components/Skeleton'
 import { SPEED_ICON } from '../../components/SpeedIcon'
 import { useMediaQuery } from '../../hooks/useMediaQuery'
-import { useAccount } from '../../lib/account'
 import type { Color } from '../../lib/evaluation'
-import { activeText, unseenCount, useFriends } from '../../lib/friends'
 import { byOpening } from '../../lib/gameRecord'
 import type { MyGame } from '../../lib/myGames'
 import { PUZZLE_PIECE } from '../../lib/nav'
-import { profilePath } from '../../lib/publicProfile'
 import { gamePhases, PHASES, phaseAccuracy, weakestPhase, type Phase } from '../../lib/phases'
 import { activity, DAY_MS, ratingChange, type Perf, type RatingPoint } from '../../lib/profile'
 import type { CachedReview } from '../../lib/reviewCache'
@@ -23,8 +19,6 @@ import type { Speed } from '../../lib/speed'
 
 /** Reviewed games your accuracy by phase is read from. */
 export const PHASE_GAMES = 20
-/** Friends on the profile: the ones around most lately. */
-const FRIENDS = 3
 
 export const pct = (n: number, of: number) => `${Math.round((n / Math.max(1, of)) * 100)}%`
 const SHORT_DATE = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' })
@@ -302,61 +296,6 @@ export function YourOpenings({ games }: { games: MyGame[] }) {
           })}
         </tbody>
       </table>
-    </section>
-  )
-}
-
-/** A few of your friends, the ones around most lately, and the way to all of them. */
-export function FriendsCard() {
-  const { status } = useAccount()
-  const state = useFriends()
-  if (status !== 'signed-in') return null
-  const mine = state.friends.filter((f) => f.status === 'accepted').sort((a, b) => (b.activeAt ?? 0) - (a.activeAt ?? 0))
-  const unseen = unseenCount(state)
-  return (
-    <section className="home-card" aria-labelledby="friends-head">
-      <header className="pf-head">
-        <h2 id="friends-head">
-          Friends
-          {unseen > 0 && (
-            <span className="pf-unseen" aria-label={`${unseen} new`}>
-              {unseen}
-            </span>
-          )}
-        </h2>
-        <Link to="/friends" className="link-btn see-all">
-          {mine.length ? `All ${mine.length}` : state.loaded ? 'Add a friend' : 'All'} ›
-        </Link>
-      </header>
-      {state.loaded && !mine.length ? (
-        <p className="pf-days-line">No friends yet</p>
-      ) : (
-        <ul className="pf-friends" aria-busy={!state.loaded}>
-          {state.loaded
-            ? mine.slice(0, FRIENDS).map((f) => {
-                const active = activeText(f.activeAt)
-                return (
-                  <li key={f.id}>
-                    <Link to={profilePath(f.username)}>
-                      <span className="user-avatar" aria-hidden>
-                        <Face url={f.avatarUrl} name={f.username} />
-                      </span>
-                      <span>
-                        <strong>{f.username}</strong>
-                        <small className={active === 'Active now' ? 'friend-online' : ''}>{active}</small>
-                      </span>
-                    </Link>
-                  </li>
-                )
-              })
-            : Array.from({ length: FRIENDS }, (_, i) => (
-                <li key={i}>
-                  <Skel w="38px" h="38px" />
-                  <Skel w="90px" h="14px" />
-                </li>
-              ))}
-        </ul>
-      )}
     </section>
   )
 }
