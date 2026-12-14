@@ -18991,11 +18991,6 @@ a.line-btn:not(.round) svg {
   background: none;
 }
 
-.friend-card-do .person-btn svg {
-  width: 16.5px;
-  height: 16.5px;
-}
-
 .friend-card-skel {
   margin-bottom: 14px;
   border-radius: 18px;
@@ -21689,9 +21684,19 @@ a.you-row:active {
   margin-left: 6px;
 }
 
-.person-row > .person-btn svg {
-  width: 18.5px;
-  height: 18.5px;
+/* A box that lands on whole screen pixels at every zoom, so the drawing stays in the circle's middle; drawn over its
+   edges to the size it should be. */
+:is(.person-row > .person-btn, .friend-card-do .person-btn) svg {
+  width: 16px;
+  height: 16px;
+  overflow: visible;
+  transform: scale(1.14);
+}
+
+.person-row > .person-btn.watch svg {
+  width: 16px;
+  height: 16px;
+  transform: scale(1.43);
 }
 
 /* Their game's on now. */
