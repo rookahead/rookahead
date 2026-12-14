@@ -19,15 +19,6 @@ export function NavIcon({ name }: { name: keyof typeof PATHS }) {
   )
 }
 
-/** Flip board: a rounded square turning round, the same everywhere (move controls, headers, menus). */
-export function FlipIcon() {
-  return (
-    <svg className="line-icon" viewBox="0 0 24 24" aria-hidden>
-      <path d="M5 14.5v-6A3.5 3.5 0 0 1 8.5 5H16m-2-2 2 2-2 2m5 2.5v6a3.5 3.5 0 0 1-3.5 3.5H8m2-2-2 2 2 2" />
-    </svg>
-  )
-}
-
 /** Sounds on or off: the speaker, crossed out when muted. */
 export function SoundIcon({ muted }: { muted: boolean }) {
   return (
@@ -84,12 +75,14 @@ const SOLID = {
       <path d="M8.1 10.6h12.4a1.2 1.2 0 0 1 1.1 1.6l-2.2 6.5a2 2 0 0 1-1.9 1.3H4.4a1 1 0 0 1-.95-1.3l2.75-6.8a2 2 0 0 1 1.9-1.3z" />
     </>
   ),
+  // The sides change ends: one arrow going down round the corner, the other up.
   flip: (
-    <>
+    <g transform="rotate(90 12 12)">
       <path className="thick" d="M5 13.5V9.2a3.7 3.7 0 0 1 3.7-3.7H14M19 10.5v4.3a3.7 3.7 0 0 1-3.7 3.7H10" />
       <path d="M13.5 1.6v7.8l5.6-3.9zM10.5 14.6v7.8l-5.6-3.9z" />
-    </>
+    </g>
   ),
+  bin: <path d="M216,48H176V40a24,24,0,0,0-24-24H104A24,24,0,0,0,80,40v8H40a8,8,0,0,0,0,16h8V208a16,16,0,0,0,16,16H192a16,16,0,0,0,16-16V64h8a8,8,0,0,0,0-16ZM112,168a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Zm48,0a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Zm0-120H96V40a8,8,0,0,1,8-8h48a8,8,0,0,1,8,8Z" />,
   takeback: (
     <>
       <path className="thick" d="M9 8.5h5.2a5.2 5.2 0 0 1 0 10.4H8" />
@@ -124,6 +117,7 @@ const SOLID_BOX: Record<keyof typeof SOLID, string> = {
   newBoard: '-1.01 -1.01 26.12 26.12',
   load: '0.04 -0.06 24.13 24.13',
   flip: '0.64 0.64 22.73 22.73',
+  bin: '-10 -18 276 276',
   takeback: '1.07 1.87 20.86 20.86',
   hint: '1.24 1.24 21.53 21.53',
   out: '-1.36 -1.36 26.72 26.72',

@@ -6,7 +6,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { Board } from '../components/Board'
 import { CoachFace } from '../components/CoachFace'
-import { FlipIcon, NavIcon } from '../components/NavIcons'
+import { NavIcon, SolidIcon } from '../components/NavIcons'
 import { PageHeader } from '../components/PageHeader'
 import { CoachTop } from './play/CoachSetup'
 import { NavItemIcon } from '../components/Sidebar'
@@ -777,7 +777,7 @@ function Solver({ kind, puzzle, settings, coachHint, animations, head, score, co
         </button>
       )}
       <button className="icon-btn" onClick={flip} aria-label="Flip board" title="Flip board (F)">
-        <FlipIcon />
+        <SolidIcon name="flip" />
       </button>
       {s.over && canPlayOut(s.node.fen) && (
         <button className="icon-btn strip-label" onClick={() => playItOut(s.node.fen, orientation)} title="Play this position on against the coach">
