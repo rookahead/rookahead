@@ -13,7 +13,9 @@ This page lists every change to the verdict rules, so you can see why a move's v
 
 - **Messages:** write to your friends on Rookahead and send them games, which open on the board. Messages arrive as they're sent. Open them from the sidebar on computers, or from the top of Home on phones.
 - **Friends** has a page of its own: see who's around, message or challenge them, and answer requests. Games with friends are played on Lichess, so you both need Lichess connected.
-- **Watch:** when a friend is in a game on Lichess, press the eye to follow it live on Rookahead.
+- **Watch:** you can now spectate your friends when they play online, on Rookahead or even on Lichess. Press the eye next to their name.
+- **Add game:** save any game to My games, even one you played over the board. Press + there, then make the moves or paste a PGN. You can edit its details or remove it later. Games you add don't show on your public profile.
+- **My games** has a new look: search by player or opening, and filter by result, review, speed, where it's from and when you played. Other people's games pages look the same.
 - Block someone from your friends, and neither of you can message, add or see the other. Undo it in Settings, under Privacy.
 - **Profiles are public**, with a new page: anyone can open rookahead.com/@yourname and find you by your username. It shows your ratings, your activity, your friends, and your games on Rookahead and Lichess, which open on the board. Nothing from Chess.com. If you already had an account, yours goes public a week after we tell you.
 - Keep your profile private in Settings, under Privacy. Your friends still see it.
