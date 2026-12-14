@@ -1,210 +1,387 @@
-import { useEffect, useRef, useState } from 'react'
-import { Link } from '../components/Link'
-import { PageHeader } from '../components/PageHeader'
-import { Skel } from '../components/Skeleton'
-import { useAccount } from '../lib/account'
-import { acceptFriend, requestFriend, useFriends } from '../lib/friends'
-import { fetchPublicProfile, reportProfile, type PublicProfile, type ReportReason } from '../lib/publicProfile'
-import { NOTE_MAX } from '../lib/reports'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { flushSync } from 'react-dom'
 import { Face } from '../components/DefaultFace'
+import { MenuButton } from '../components/GearMenu'
+import { HomeGames, HomeGamesSkeleton } from '../components/HomeGames'
+import { Link } from '../components/Link'
+import { puzzleTimes } from '../components/PuzzleStats'
+import { NavIcon } from '../components/NavIcons'
+import { PageHeader } from '../components/PageHeader'
+import { ShareCardDialog } from '../components/ShareProfile'
+import { Skel } from '../components/Skeleton'
+import { useMediaQuery } from '../hooks/useMediaQuery'
+import { useRowEdges } from '../hooks/useRowEdges'
+import { ACCOUNTS_ENABLED, openAccountPage, useAccount } from '../lib/account'
+import { acceptFriend, requestFriend, useFriends } from '../lib/friends'
+import type { MyGame } from '../lib/myGames'
+import { askForFriend } from '../lib/onlineSetup'
+import { SITE } from '../lib/pageMeta'
+import { useFriendRatings, usePlayerPage, type Player, type PlayerFriend } from '../lib/playerPage'
+import { perfsFor } from '../lib/profile'
+import { isPublic, profilePath, reportProfile, useVisibility, type ReportReason } from '../lib/publicProfile'
+import { localDayNumber } from '../lib/puzzles'
+import { visitStreak } from '../lib/puzzleStore'
+import { NOTE_MAX } from '../lib/reports'
+import { goBack, navigate } from '../lib/router'
+import { writeSession } from '../lib/session'
+import { ActivityCard, RatingTiles, TILE_ICON, tilesFor } from './profile/Dashboard'
+import { BackLink, GamesCard, openRating, RatingStats } from './Profile'
 
 const JOINED = new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric' })
+/** The rating whose stats were opened, so a refresh there shows it again. */
+const PICKED_KEY = 'rookahead.player.rating'
+/** Weeks of activity: the card is as wide as a phone's on any screen. */
+const WEEKS = 12
+
+const svg = (d: ReactNode, line = false) => (
+  <svg viewBox="0 0 24 24" className={line ? 'line' : 'solid'} aria-hidden>
+    {d}
+  </svg>
+)
+const PLUS = svg(<path d="M12 5v14M5 12h14" />, true)
+const TICK = svg(<path d="M5 12.5 10 17.5 19 7.5" />, true)
+const SWORD = svg(<path d="M20.5 3.5l-.6 4.3-8.7 8.7 1.3 1.3-1.6 1.6-2.3-2.3-3 3a1.5 1.5 0 0 1-2.1 0 1.5 1.5 0 0 1 0-2.1l3-3-2.3-2.3 1.6-1.6 1.3 1.3 8.7-8.7Z" />)
+const DOTS = svg(
+  <>
+    <circle cx="12" cy="5.5" r="1.9" />
+    <circle cx="12" cy="12" r="1.9" />
+    <circle cx="12" cy="18.5" r="1.9" />
+  </>,
+)
+const FLAG = svg(<path d="M6 21V4M6 4.5h11.5l-2.5 4 2.5 4H6" />, true)
+const SHARE = svg(<path d="M13.5 4.2v4C7 8.8 3.6 12.6 2.8 19c2.6-3.3 5.9-4.8 10.7-4.8v4.1l7.8-7.05z" />)
 
 /**
- * Someone's public profile (rookahead.com/@name), seen by anyone: who they are, their ratings (online,
- * that is Lichess, and puzzles) and three counts. Never their games. Visitors can report it; its owner
- * sees it as others do, with the way back to their own profile.
+ * Someone's profile (rookahead.com/@name): who they are, their ratings, games, activity and friends, as your own page
+ * shows yours. Their games and friends have pages of their own. Nothing from Chess.com. Private, only their friends (and
+ * they) get it; its owner sees it as others do, with the way back to their own.
  */
-export function PublicProfilePage({ name }: { name: string }) {
+export function PublicProfilePage({ name, view, onOpenAnalysis }: { name: string; view: 'front' | 'games' | 'stats' | 'friends'; onOpenAnalysis: () => void }) {
+  const { player, games, perfs, waiting, gameTimes } = usePlayerPage(name)
   const { username } = useAccount()
-  // undefined: asking; null: no public profile by that name; false: couldn't ask.
-  const [profile, setProfile] = useState<PublicProfile | null | undefined | false>(undefined)
+  const phone = useMediaQuery('(max-width: 1140px)')
+  const small = useMediaQuery('(max-width: 720px)')
   const [reporting, setReporting] = useState(false)
-  useEffect(() => {
-    let live = true
-    setProfile(undefined)
-    void fetchPublicProfile(name).then((p) => live && setProfile(p === undefined ? false : p))
-    return () => {
-      live = false
-    }
-  }, [name])
-  const own = Boolean(username && profile && username.toLowerCase() === profile.username.toLowerCase())
+  const [picked, setPickedNow] = useState(() => sessionStorage.getItem(PICKED_KEY))
+  const [statTab, setStatTab] = useState('highlights')
+  const friends = useFriendRatings(player)
+  const puzzles = player ? player.puzzles : null
+  const times = useMemo(() => [...gameTimes, ...(puzzles ? puzzleTimes(puzzles) : [])], [gameTimes, puzzles])
+  const computer = useMemo(() => perfsFor(games, 'rookahead'), [games])
 
-  let body
-  if (profile === undefined) body = <PlayerSkeleton />
-  else if (!profile)
-    body = (
-      <section className="home-card player-missing">
-        <h1>{profile === null ? 'No public profile here' : 'Couldn’t load this profile'}</h1>
-        <p>{profile === null ? `@${name} hasn’t made a profile public, or there’s no player by that name.` : 'Check your connection and try again.'}</p>
-        <Link to="/" className="btn primary">
-          Go to Rookahead
-        </Link>
-      </section>
+  if (player === null || player === false)
+    return (
+      <div className="home-page">
+        <PageHeader phoneOnly />
+        <main className="profile player-page">
+          <section className="home-card player-missing">
+            <h1>{player === null ? 'No profile here' : 'Couldn’t load this profile'}</h1>
+            <p>{player === null ? `@${name} is private, or there’s no player by that name.` : 'Check your connection and try again.'}</p>
+            <Link to="/" className="btn primary">
+              Go to Rookahead
+            </Link>
+          </section>
+        </main>
+      </div>
     )
-  else {
-    const { stats } = profile
-    body = (
-      <>
-        <section className="home-card profile-card" aria-label={profile.username}>
-          <div className="profile-who">
-            <span className="user-avatar profile-avatar" aria-hidden>
-              <Face url={profile.avatarUrl} name={profile.username} />
-            </span>
-            <div className="profile-name">
-              <h1>{profile.username}</h1>
-              <p>Joined {JOINED.format(profile.joined)}</p>
-              {own && (
-                <p className="profile-linked">
-                  This is how others see your profile.
-                  <Link to="/profile" className="link-btn">
-                    Your profile
-                  </Link>
-                </p>
-              )}
-            </div>
-            {!own && (
-              <div className="player-actions">
-                {username && <FriendButton name={profile.username} />}
-                <button className="link-btn player-report" onClick={() => setReporting(true)}>
-                  Report
-                </button>
-              </div>
-            )}
-          </div>
-        </section>
-        <div className="profile-cols">
-          <aside className="profile-side" aria-label="Ratings">
-            <section className="home-card profile-ratings" aria-labelledby="ratings-head">
-              <h2 id="ratings-head">Ratings</h2>
-              <ul>
-                {stats.online.map((r) => (
-                  <li key={r.label}>
-                    <span className="profile-rating">
-                      <span className="profile-rating-text">
-                        <strong>{r.label}</strong>
-                        <small>
-                          Online · {r.games} {r.games === 1 ? 'game' : 'games'}
-                        </small>
-                      </span>
-                      <span className="profile-rating-value">
-                        <b>{r.rating}</b>
-                      </span>
-                    </span>
-                  </li>
-                ))}
-                <li>
-                  <span className="profile-rating">
-                    <span className="profile-rating-text">
-                      <strong>Puzzles</strong>
-                      <small>{stats.puzzles.solved} solved</small>
-                    </span>
-                    <span className="profile-rating-value">
-                      <b>{stats.puzzles.rating}</b>
-                    </span>
-                  </span>
-                </li>
-              </ul>
-            </section>
-          </aside>
-          <div className="profile-main">
-            <section className="home-card player-counts" aria-label="Counts">
-              <Count n={stats.games} label={stats.games === 1 ? 'Game' : 'Games'} />
-              <Count n={stats.reviewed} label="Reviewed" />
-              <Count n={stats.legendary} label="Legendary" />
-            </section>
-            {!own && (
-              <section className="home-card accent-card hero-card" aria-labelledby="player-cta">
-                <h2 id="player-cta">Review your own games</h2>
-                <p>Rookahead reviews your chess games for free. No limit, no account needed.</p>
-                <Link to="/" className="btn accent-btn">
-                  Try Rookahead
-                </Link>
-              </section>
-            )}
-          </div>
-        </div>
-      </>
+
+  const shownName = player?.username ?? name
+  const home = profilePath(shownName)
+  const open = (g: MyGame) => {
+    writeSession({ pgn: g.pgn, orientation: g.color, currentPly: 0, evals: {}, watching: true })
+    onOpenAnalysis()
+  }
+
+  if (view === 'games' || view === 'friends') {
+    const title = `${shownName}’s ${view}`
+    const count = player ? (view === 'games' ? games.length : player.friends.length) : 0
+    return (
+      <div className="home-page">
+        <PageHeader phoneOnly back={home} phoneTitle={title} phoneSub={count ? `${count} ${count === 1 ? view.slice(0, -1) : view}` : undefined} />
+        <main className={`profile games-page pf-page ${view === 'games' ? 'profile-games-full' : ''}`}>
+          {!phone && <BackLink to={home} label={shownName} />}
+          {view === 'games' ? (
+            <GamesCard title={title} theirs games={games} reviews={player?.reviews ?? {}} busy={!player || waiting} phone={phone} onOpen={open} />
+          ) : (
+            player && <AllFriends player={player} />
+          )}
+        </main>
+      </div>
     )
   }
 
+  const tiles = tilesFor(perfs, puzzles?.rating ?? null)
+  const all = [...perfs, ...computer]
+  const selected = openRating(all, perfs, puzzles || picked !== 'puzzles' ? picked : null)
+  const pick = (id: string) => {
+    setPickedNow(id)
+    sessionStorage.setItem(PICKED_KEY, id)
+  }
+  const recent = small ? 2 : 4
+  const busy = !player || (waiting && !games.length)
   return (
     <div className="home-page">
-      <PageHeader phoneOnly />
-      <main className="profile player-page">{body}</main>
-      {reporting && profile && <ReportProfileDialog username={profile.username} onClose={() => setReporting(false)} />}
+      <main className="profile games-page player-page">
+        <PlayerHead name={shownName} player={player} own={username?.toLowerCase() === shownName.toLowerCase()} ratings={tiles.flatMap((t) => (t.rating == null ? [] : [{ label: t.label, rating: t.rating }]))} onReport={() => setReporting(true)} />
+        {view === 'stats' ? (
+          <RatingStats
+            theirs
+            perfs={all}
+            puzzles={puzzles}
+            // Nothing to show until it's known which there are.
+            selected={!player || (waiting && selected === 'puzzles' && picked !== 'puzzles') ? '' : selected}
+            onPick={pick}
+            user={player?.lichess ?? ''}
+            reviews={player?.reviews ?? {}}
+            phone={phone}
+            tab={statTab}
+            onTab={setStatTab}
+            onClose={() => goBack(home)}
+          />
+        ) : (
+          <>
+            <RatingTiles
+              tiles={tiles}
+              picked={selected}
+              pending={waiting}
+              onPick={(id) => {
+                // Before the page changes: the card picked is the one that grows.
+                flushSync(() => pick(id))
+                navigate(`${home}/stats`)
+              }}
+            />
+            <div className="pf-cols">
+              <div className="profile-main">
+                <section className="home-card games-card" aria-labelledby="my-games">
+                  {busy ? <HomeGamesSkeleton recent={recent} /> : games.length ? <HomeGames games={games} reviews={player.reviews} onOpen={open} recent={recent} theirs={`${home}/games`} /> : <NoGames />}
+                </section>
+              </div>
+              <div className="profile-main">
+                <ActivityCard times={times} streak={puzzles ? visitStreak(puzzles, localDayNumber(new Date())) : 0} weeks={WEEKS} />
+              </div>
+            </div>
+            {player && <FriendStrip friends={friends} count={player.friends.length} all={`${home}/friends`} />}
+          </>
+        )}
+      </main>
+      {reporting && <ReportProfileDialog username={shownName} onClose={() => setReporting(false)} />}
     </div>
   )
 }
 
-/** Add them as a friend, or where that stands: asked, asking you, or friends already. */
-function FriendButton({ name }: { name: string }) {
-  const { friends } = useFriends()
+const NoGames = () => (
+  <>
+    <header className="home-card-head">
+      <h2 id="my-games">Recent games</h2>
+    </header>
+    <p className="pf-days-line">No games yet</p>
+  </>
+)
+
+/** Who they are, then what you can do: be friends, play them, and behind the dots share or report. On a phone it's centred, with Back at the left. */
+function PlayerHead({ name, player, own, ratings, onReport }: { name: string; player: Player | undefined; own: boolean; ratings: { label: string; rating: number }[]; onReport: () => void }) {
+  const phone = useMediaQuery('(max-width: 1140px)')
+  const [sharing, setSharing] = useState(false)
+  // Private, its link and card open nothing for anyone else.
+  const rows = [...(player?.isPublic ? [{ label: 'Share', icon: SHARE, onClick: () => setSharing(true) }] : []), ...(own ? [] : [{ label: 'Report', icon: FLAG, onClick: onReport }])]
+  return (
+    <section className="pf-card player-head" aria-label={name}>
+      <div className="profile-who">
+        {phone && (
+          <button className="btn line-btn round player-back" onClick={() => goBack('/')} aria-label="Back">
+            <NavIcon name="back" />
+          </button>
+        )}
+        <span className="user-avatar profile-avatar" aria-hidden>
+          {player && <Face url={player.avatarUrl} name={player.username} />}
+        </span>
+        <div className="profile-name">
+          <h1>{name}</h1>
+          <p className="pf-sites">
+            {player ? (
+              <>
+                {player.lichess && (
+                  <a className="link-btn profile-site" href={`https://lichess.org/@/${player.lichess}`} target="_blank" rel="noreferrer">
+                    Lichess <b>{player.lichess}</b>
+                  </a>
+                )}
+                <span className="profile-site">Joined {JOINED.format(player.joined)}</span>
+              </>
+            ) : (
+              <Skel w="160px" h="15px" />
+            )}
+          </p>
+        </div>
+        {rows.length > 0 && <MenuButton className={phone ? 'btn line-btn round player-dots' : 'icon-btn player-dots'} name="More" icon={DOTS} rows={rows} />}
+        {own ? <OwnLine /> : <PlayerActions name={name} player={player} />}
+      </div>
+      {sharing && player && <ShareCardDialog card={{ username: player.username, avatarUrl: player.avatarUrl, ratings, url: `${SITE}${profilePath(player.username)}` }} onClose={() => setSharing(false)} />}
+    </section>
+  )
+}
+
+/** On your own: who sees it, and the way back to yours. */
+function OwnLine() {
+  const visibility = useVisibility()
+  return (
+    <p className="player-own">
+      {visibility === null || isPublic(visibility) ? 'This is how others see your profile.' : 'Only your friends can see your profile now.'}
+      <Link to="/profile" className="link-btn">
+        Your profile
+      </Link>
+    </p>
+  )
+}
+
+/** Add friend (or where that stands), and Challenge: once you're friends, the first of them. */
+function PlayerActions({ name, player }: { name: string; player: Player | undefined }) {
+  const { status } = useAccount()
+  const { friends, loaded } = useFriends()
   const [busy, setBusy] = useState(false)
-  const [note, setNote] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(null)
   const f = friends.find((x) => x.username.toLowerCase() === name.toLowerCase())
-  if (f?.status === 'accepted') return <span className="player-friend">Friends</span>
-  if (f && !f.incoming) return <span className="player-friend">Request sent</span>
-  const act = async () => {
+  const isFriend = f?.status === 'accepted'
+  // Not known yet whether you're friends: the buttons wait, so none turns into another.
+  const waiting = !player || status === 'loading' || (status === 'signed-in' && !loaded)
+  const add = async () => {
+    if (status !== 'signed-in') return openAccountPage('signup')
     setBusy(true)
-    if (f) await acceptFriend(f.id)
-    else {
+    setError(null)
+    if (f) {
+      if (!(await acceptFriend(f.id))) setError('Couldn’t accept it. Check your connection and try again.')
+    } else {
       const r = await requestFriend(name)
-      if (r !== 'sent' && r !== 'accepted' && r !== 'already') setNote('Couldn’t send it. Try again.')
+      if (r === 'busy') setError('You’ve sent a lot of requests this hour. Try again later.')
+      else if (r !== 'sent' && r !== 'accepted' && r !== 'already') setError('Couldn’t send the request. Check your connection and try again.')
     }
     setBusy(false)
   }
+  const challenge = () => {
+    if (!player?.lichess) return
+    askForFriend(player.lichess)
+    navigate('/play/friend')
+  }
+  if (!waiting && isFriend && !player.lichess) return null
   return (
     <>
-      <button className="btn primary small" disabled={busy} onClick={() => void act()}>
-        {f ? 'Accept friend request' : 'Add friend'}
-      </button>
-      {note && <span className="form-error">{note}</span>}
-    </>
-  )
-}
-
-function Count({ n, label }: { n: number; label: string }) {
-  return (
-    <span className="player-count">
-      <b>{n.toLocaleString('en-US')}</b>
-      <small>{label}</small>
-    </span>
-  )
-}
-
-function PlayerSkeleton() {
-  return (
-    <>
-      <section className="home-card profile-card skel-group" aria-busy aria-label="Loading">
-        <div className="profile-who">
-          <span className="user-avatar profile-avatar" aria-hidden />
-          <div className="profile-name">
-            <Skel w="160px" h="26px" />
-            <Skel w="120px" h="13px" />
-          </div>
-        </div>
-      </section>
-      <div className="profile-cols">
-        <aside className="profile-side">
-          <section className="home-card profile-ratings skel-group" aria-hidden>
-            <Skel w="80px" h="18px" />
-            <Skel w="100%" h="44px" />
-            <Skel w="100%" h="44px" />
-          </section>
-        </aside>
-        <div className="profile-main">
-          <section className="home-card player-counts skel-group" aria-hidden>
-            {[0, 1, 2].map((i) => (
-              <span key={i} className="player-count">
-                <Skel w="48px" h="26px" />
-                <Skel w="70px" h="12px" />
-              </span>
-            ))}
-          </section>
-        </div>
+      <div className="pf-actions">
+        {waiting ? (
+          <>
+            <Skel w="100%" h="46px" />
+            <Skel w="100%" h="46px" />
+          </>
+        ) : (
+          <>
+            {!isFriend && ACCOUNTS_ENABLED && (
+              <button className="btn accent-btn" disabled={busy || Boolean(f && !f.incoming)} onClick={() => void add()}>
+                {f ? TICK : PLUS}
+                {!f ? 'Add friend' : f.incoming ? 'Accept request' : 'Request sent'}
+              </button>
+            )}
+            {/* Online games are Lichess's: without an account there they can't be challenged. */}
+            {player.lichess && (
+              <button className={`btn ${isFriend ? 'accent-btn' : 'line-btn'}`} onClick={challenge}>
+                {SWORD}
+                Challenge
+              </button>
+            )}
+          </>
+        )}
       </div>
+      {error && <p className="form-error player-own">{error}</p>}
     </>
+  )
+}
+
+/** Their friends whose own profile you could open, as cards in a row you swipe or step through: a face, a rating, and the way to them. */
+function FriendStrip({ friends, count, all }: { friends: PlayerFriend[]; count: number; all: string }) {
+  const row = useRef<HTMLUListElement>(null)
+  const edges = useRowEdges(row, friends.length)
+  const step = (dir: 1 | -1) => row.current?.scrollBy({ left: dir * row.current.clientWidth * 0.8, behavior: 'smooth' })
+  return (
+    <section className="lstrip friend-strip" aria-labelledby="friends-head">
+      <header className="lstrip-head">
+        <h2 id="friends-head">Friends</h2>
+        {count > 0 && <span className="friend-count">{count}</span>}
+        {count > friends.length && (
+          <Link to={all} className="link-btn see-all">
+            All ›
+          </Link>
+        )}
+      </header>
+      {friends.length ? (
+        <div className={`lstrip-view ${edges.className}`}>
+          <ul className="lstrip-row" ref={row}>
+            {friends.map((f) => (
+              <li key={f.username}>
+                <Link to={profilePath(f.username)} className="friend-card">
+                  <span className="user-avatar" aria-hidden>
+                    <Face url={f.avatarUrl} name={f.username} />
+                  </span>
+                  <strong>{f.username}</strong>
+                  <span className="friend-card-rating">
+                    {f.rating && (
+                      <>
+                        <svg viewBox={TILE_ICON[f.rating.icon][1]} role="img" aria-label={f.rating.icon}>
+                          <path d={TILE_ICON[f.rating.icon][0]} />
+                        </svg>
+                        {f.rating.value}
+                      </>
+                    )}
+                  </span>
+                  <span className="friend-card-go">View profile</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          {edges.left && (
+            <button className="lstrip-arrow left" onClick={() => step(-1)} aria-label="Earlier friends">
+              <svg viewBox="0 0 24 24" aria-hidden>
+                <path d="M15 5l-7 7 7 7" />
+              </svg>
+            </button>
+          )}
+          {edges.right && (
+            <button className="lstrip-arrow right" onClick={() => step(1)} aria-label="More friends">
+              <svg viewBox="0 0 24 24" aria-hidden>
+                <path d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+          )}
+        </div>
+      ) : (
+        <p className="home-card friend-none">No friends to show yet</p>
+      )}
+    </section>
+  )
+}
+
+/** All of them, on a page of their own. */
+function AllFriends({ player }: { player: Player }) {
+  return (
+    <section className="home-card player-friends" aria-labelledby="friends-head">
+      <header className="pf-head">
+        <h2 id="friends-head">Friends</h2>
+      </header>
+      {player.friends.length ? (
+        <ul className="pf-friends">
+          {player.friends.map((f) => (
+            <li key={f.username}>
+              <Link to={profilePath(f.username)}>
+                <span className="user-avatar" aria-hidden>
+                  <Face url={f.avatarUrl} name={f.username} />
+                </span>
+                <span>
+                  <strong>{f.username}</strong>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="pf-days-line">No friends to show yet</p>
+      )}
+    </section>
   )
 }
 

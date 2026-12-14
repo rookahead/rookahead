@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { readStats } from './publicProfile'
-import { playerName, routeFor } from './router'
+import { isPublic, publicFrom, WEEK_MS } from './publicProfile'
+import { playerName, playerView, routeFor } from './router'
 
 describe('public profile addresses', () => {
   it('reads the username after the @', () => {
@@ -14,17 +14,30 @@ describe('public profile addresses', () => {
     expect(playerName('/@bad.name')).toBeNull()
     expect(playerName('/profile')).toBeNull()
     expect(routeFor('/@a/b')).toBe('home')
+    expect(routeFor('/@melon/b')).toBe('home')
   })
 })
 
-describe('readStats', () => {
-  it('keeps what a public profile shows', () => {
-    const stats = { online: [{ label: 'Blitz', rating: 1886, games: 40 }], puzzles: { rating: 1612, solved: 90 }, games: 652, reviewed: 31, legendary: 4 }
-    expect(readStats(stats)).toEqual(stats)
+describe('their pages', () => {
+  it('has their games and friends', () => {
+    expect([playerName('/@melon/games'), playerView('/@melon/games')]).toEqual(['melon', 'games'])
+    expect(playerView('/%40melon/friends/')).toBe('friends')
+    expect(playerView('/@melon')).toBe('front')
+  })
+})
+
+describe('who can see it', () => {
+  const now = Date.UTC(2026, 11, 21)
+  it('is a week after being told, for an account from before', () => {
+    expect(isPublic('untold', now)).toBe(false)
+    expect(isPublic({ hidden: false, toldAt: now - WEEK_MS + 1000 }, now)).toBe(false)
+    expect(isPublic({ hidden: false, toldAt: now - WEEK_MS }, now)).toBe(true)
+    expect(publicFrom({ hidden: false, toldAt: now })).toBe(now + WEEK_MS)
   })
 
-  it('makes do with an empty or broken row', () => {
-    expect(readStats(null)).toEqual({ online: [], puzzles: { rating: 1500, solved: 0 }, games: 0, reviewed: 0, legendary: 0 })
-    expect(readStats({ online: [null, { rating: 3 }, { label: 'Rapid', rating: '9' }], games: 'x' }).online).toEqual([{ label: 'Rapid', rating: 0, games: 0 }])
+  it('is everyone for a new account, and nobody once it is private', () => {
+    expect(isPublic({ hidden: false, toldAt: null }, now)).toBe(true)
+    expect(isPublic({ hidden: true, toldAt: null }, now)).toBe(false)
+    expect(isPublic(null, now)).toBe(false)
   })
 })

@@ -115,7 +115,7 @@ export function PuzzleCard({ progress, open = false, onOpen, ranged = false }: {
 }
 
 /** Your rated puzzles: tried, solved, failed. */
-function PuzzleResults({ progress }: { progress: PuzzleProgress }) {
+function PuzzleResults({ progress, theirs }: { progress: PuzzleProgress; theirs?: boolean }) {
   const failed = progress.played - progress.solved
   return (
     <ul className="stat-rows">
@@ -134,11 +134,13 @@ function PuzzleResults({ progress }: { progress: PuzzleProgress }) {
         <b>{failed}</b>
         <small>{pct(failed, progress.played)}</small>
       </li>
-      <li>
-        <span>Mistakes from your games solved</span>
-        <b>{progress.mistakesSolved.length}</b>
-        <small />
-      </li>
+      {!theirs && (
+        <li>
+          <span>Mistakes from your games solved</span>
+          <b>{progress.mistakesSolved.length}</b>
+          <small />
+        </li>
+      )}
     </ul>
   )
 }
@@ -168,15 +170,15 @@ function PuzzleHighlights({ progress }: { progress: PuzzleProgress }) {
   )
 }
 
-/** Your puzzle numbers, a card each. */
-export function PuzzleStats({ progress, hideCard = false }: { progress: PuzzleProgress; hideCard?: boolean }) {
+/** Your puzzle numbers (or someone's), a card each. */
+export function PuzzleStats({ progress, hideCard = false, theirs }: { progress: PuzzleProgress; hideCard?: boolean; theirs?: boolean }) {
   return (
     <>
       {!hideCard && <PuzzleCard progress={progress} />}
       <div className="profile-stat-pair">
         <section className="home-card profile-stat-card" aria-labelledby="puzzle-results-head">
           <h2 id="puzzle-results-head">Rated puzzles</h2>
-          <PuzzleResults progress={progress} />
+          <PuzzleResults progress={progress} theirs={theirs} />
         </section>
         <section className="home-card profile-stat-card" aria-labelledby="puzzle-runs-head">
           <h2 id="puzzle-runs-head">Highlights</h2>
@@ -188,7 +190,7 @@ export function PuzzleStats({ progress, hideCard = false }: { progress: PuzzlePr
 }
 
 /** The same numbers as tabs, for a phone's profile (StatTabs.tsx). */
-export const puzzleStatTabs = (progress: PuzzleProgress): StatTab[] => [
-  ['results', 'Rated puzzles', <PuzzleResults progress={progress} />],
+export const puzzleStatTabs = (progress: PuzzleProgress, theirs?: boolean): StatTab[] => [
+  ['results', 'Rated puzzles', <PuzzleResults progress={progress} theirs={theirs} />],
   ['runs', 'Highlights', <PuzzleHighlights progress={progress} />],
 ]

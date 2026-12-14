@@ -54,3 +54,16 @@ export function takeSeekAsk(): boolean {
   asked = false
   return was
 }
+
+// Someone's profile: Challenge opens Play a friend with their Lichess username filled in.
+let friendAsked: string | null = null
+
+export const askForFriend = (lichess: string) => {
+  friendAsked = lichess
+}
+
+export function takeFriendAsk(): string | null {
+  const was = friendAsked
+  friendAsked = null
+  return was
+}

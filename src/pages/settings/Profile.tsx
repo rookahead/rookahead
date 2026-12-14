@@ -1,8 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { GoPublicDialog } from '../../components/ShareProfile'
 import { chosenPiece, DefaultFace, Face, isPhoto, namePiece, PIECE_NAMES, type FacePiece } from '../../components/DefaultFace'
 import { changeUsername, chooseAvatarPiece, findPhoto, keptPhoto, openAccountPage, removePhoto, uploadAvatar, useAccount, backToPhoto } from '../../lib/account'
-import { setPublic, usePublicProfile } from '../../lib/publicProfile'
 import { UsernameField } from '../auth/fields'
 import { Row, Section } from './shared'
 
@@ -73,42 +71,6 @@ function UsernameEditor({ current, onDone }: { current: string; onDone: () => vo
         </button>
       </div>
     </form>
-  )
-}
-
-/** Whether anyone can open your profile's link. Turning it on says what it shows first. */
-function PublicRow() {
-  const isPublic = usePublicProfile()
-  const [asking, setAsking] = useState(false)
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  const turn = async (on: boolean) => {
-    setBusy(true)
-    setError(null)
-    const problem = await setPublic(on)
-    setBusy(false)
-    setError(problem)
-  }
-  return (
-    <>
-      <Row label="Public profile">
-        <label className="switch">
-          <input type="checkbox" role="switch" aria-label="Public profile" checked={isPublic ?? false} disabled={busy || isPublic == null} onChange={() => (isPublic ? void turn(false) : setAsking(true))} />
-          <span className="switch-track" />
-        </label>
-      </Row>
-      {error && <p className="form-error">{error}</p>}
-      {asking && (
-        <GoPublicDialog
-          confirm="Make public"
-          onConfirm={() => {
-            setAsking(false)
-            void turn(true)
-          }}
-          onClose={() => setAsking(false)}
-        />
-      )}
-    </>
   )
 }
 
@@ -226,7 +188,6 @@ export function ProfileRows() {
           </button>
         </Row>
       )}
-      {username && <PublicRow />}
     </>
   )
 }

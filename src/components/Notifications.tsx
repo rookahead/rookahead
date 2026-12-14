@@ -6,11 +6,13 @@ import { acceptFriend, agoText, removeFriend, unseenCount, useFriends, type Frie
 import { growInto, prefetchPage } from '../lib/growInto'
 import type { IncomingChallenge } from '../lib/lichessPlay'
 import { dayLabel } from '../lib/myGames'
+import { publicFrom, useVisibility, WEEK_MS } from '../lib/publicProfile'
 import { navigate } from '../lib/router'
 import type { NotifyKind } from '../lib/settings'
 import { markNewsSeen, newsOn, newsTime, unseenNews, useNews, type Announcement } from '../lib/news'
 import { Face } from './DefaultFace'
 import { Link } from './Link'
+import { noteFrom } from './PublicNote'
 import { Skel } from './Skeleton'
 import { Gear } from './UserCard'
 import { WindowDialog } from './WindowDialog'
@@ -145,6 +147,10 @@ export function NotificationList({ off, onAnnouncement, onGo }: ListProps) {
   const games = off.includes('games') ? [] : friends.inbox.filter((g) => !g.seen)
   const { items: all, seen, loaded, failed } = useNews()
   const items = newsOn(all, off)
+  // Your profile goes public within the week: said here until it has.
+  const visibility = useVisibility()
+  const goesPublic = publicFrom(visibility) ?? 0
+  const soon = goesPublic > Date.now()
   const phone = useMediaQuery('(max-width: 1140px)')
   // Seen as the list opens, but still marked new in it until it's closed.
   const [fresh, setFresh] = useState<string[] | null>(null)
@@ -173,6 +179,17 @@ export function NotificationList({ off, onAnnouncement, onGo }: ListProps) {
           </Link>
         </li>
       ))}
+      {soon && (
+        <li>
+          <button className="news-row" onClick={(e) => onAnnouncement(noteFrom(goesPublic), openerOf(e.currentTarget)!.getBoundingClientRect())}>
+            {icon(MEGAPHONE)}
+            <span>
+              <strong>Profiles are going public</strong>
+              <small>Announcement · {dayLabel(goesPublic - WEEK_MS)}</small>
+            </span>
+          </button>
+        </li>
+      )}
       {items.map((n) => {
         const inside = (
           <>
@@ -225,7 +242,7 @@ export function NotificationList({ off, onAnnouncement, onGo }: ListProps) {
           </li>
         ))}
       {failed && !loaded && <li className="news-note">The news didn’t load. Check your connection.</li>}
-      {loaded && !items.length && !incoming.length && !asks.length && !games.length && (
+      {loaded && !items.length && !soon && !incoming.length && !asks.length && !games.length && (
         <li className="news-none">
           <RookBell />
           You’re all caught up

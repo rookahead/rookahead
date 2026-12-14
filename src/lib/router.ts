@@ -6,9 +6,9 @@ import { slidesByHand, tabSlide } from './nav'
 
 export type Route = 'home' | 'analysis' | 'board' | 'bootcamp' | 'editor' | 'games' | 'legendary' | 'play' | 'puzzles' | 'settings' | 'you' | 'blog' | 'auth' | 'player' | 'notifications'
 export type PuzzleTab = 'rated' | 'sprint' | 'daily' | 'mistakes' | 'themes' | 'dashboard' | 'history'
-export type SettingsSection = 'profile' | 'linked' | 'board' | 'appearance' | 'notifications' | 'account'
+export type SettingsSection = 'profile' | 'linked' | 'board' | 'appearance' | 'notifications' | 'privacy' | 'account'
 
-const SECTIONS = 'profile|linked|board|appearance|notifications|account'
+const SECTIONS = 'profile|linked|board|appearance|notifications|privacy|account'
 
 export function routeFor(pathname: string): Route {
   if (/^\/(analysis|r)\/?$/.test(pathname)) return 'analysis'
@@ -31,12 +31,14 @@ export function routeFor(pathname: string): Route {
   return 'home'
 }
 
-/** The username in a public profile's address (/@name), or null. */
-export function playerName(pathname: string): string | null {
-  // Some browsers send the @ as %40.
-  const m = /^\/(?:@|%40)([A-Za-z0-9][A-Za-z0-9_-]{2,19})\/?$/.exec(pathname)
-  return m ? m[1] : null
-}
+// Some browsers send the @ as %40.
+const PLAYER = /^\/(?:@|%40)([A-Za-z0-9][A-Za-z0-9_-]{2,19})(?:\/(games|stats|friends))?\/?$/
+
+/** The username in a public profile's address (/@name, /@name/games, /@name/stats, /@name/friends), or null. */
+export const playerName = (pathname: string): string | null => PLAYER.exec(pathname)?.[1] ?? null
+
+/** Which page of it. */
+export const playerView = (pathname: string) => (PLAYER.exec(pathname)?.[2] ?? 'front') as 'front' | 'games' | 'stats' | 'friends'
 
 /** The code in a bootcamp's address (/bootcamp/<code>), or null. */
 export const bootcampCode = (pathname: string): string | null => /^\/bootcamp\/([a-z2-7]{16})\/?$/.exec(pathname)?.[1] ?? null
@@ -84,11 +86,11 @@ export function afterSignIn(back: string): string {
 const listeners = new Set<() => void>()
 // Analyze is Game review's page without a game: moving between them isn't a change of page.
 // A phone shows what the profile opens (All games, Friends) as pages of their own, so they come in like ones.
-/** The profile, and the profile with one of your ratings opened: its card grows into its stats (index.css, :root[data-rate]). */
-const RATINGS = /^\/profile(\/stats)?\/?$/
+/** The profile (yours or someone's), and the profile with one of its ratings opened: its card grows into its stats (index.css, :root[data-rate]). */
+const RATINGS = /^\/(?:profile|(?:@|%40)[\w-]+)(\/stats)?\/?$/
 /** On a wide screen, All games grows out of the profile's Recent games card, and shrinks back into it (index.css, :root[data-list]). A phone slides it in. */
-const FRONT = /^\/profile\/?$/
-const ALL_GAMES = /^\/(profile\/)?games\/?$/
+const FRONT = /^\/(?:profile|(?:@|%40)[\w-]+)\/?$/
+const ALL_GAMES = /^\/(?:(?:profile|(?:@|%40)[\w-]+)\/)?games\/?$/
 const pageOf = (pathname: string): string => {
   const route = routeFor(pathname)
   if (route === 'board') return 'analysis'
@@ -96,6 +98,7 @@ const pageOf = (pathname: string): string => {
   // Play's front and each way's setup come in like pages of their own; so do Puzzles' front, each mode, and a theme's
   // puzzles.
   if (route === 'play') return `play-${playView(pathname)}`
+  if (route === 'player') return /^(front|stats)$/.test(playerView(pathname)) ? `player-${playerName(pathname)}` : 'player-page'
   if (route === 'puzzles') return isPuzzleHub(pathname) ? 'puzzles-hub' : `puzzles-${puzzleTab(pathname)}${puzzleTheme(pathname) ? `-${puzzleTheme(pathname)}` : ''}`
   return route
 }
@@ -191,8 +194,10 @@ function notify(first?: () => void, opener?: Element | null) {
     listeners.forEach((l) => l())
   }
   const stats = (path: string) => /\/stats\/?$/.test(path)
-  const rate = RATINGS.test(shownPath) && RATINGS.test(location.pathname) && stats(shownPath) !== stats(location.pathname) ? (stats(shownPath) ? 'out' : 'in') : undefined
-  const gamesWay = FRONT.test(shownPath) && ALL_GAMES.test(location.pathname) ? 'in' : ALL_GAMES.test(shownPath) && FRONT.test(location.pathname) ? 'out' : undefined
+  // Yours and someone else's are two pages, not one.
+  const same = playerName(shownPath) === playerName(location.pathname)
+  const rate = same && RATINGS.test(shownPath) && RATINGS.test(location.pathname) && stats(shownPath) !== stats(location.pathname) ? (stats(shownPath) ? 'out' : 'in') : undefined
+  const gamesWay = !same ? undefined : FRONT.test(shownPath) && ALL_GAMES.test(location.pathname) ? 'in' : ALL_GAMES.test(shownPath) && FRONT.test(location.pathname) ? 'out' : undefined
   const animate =
     (shownPage !== from || rate || gamesWay || opener) &&
     from !== 'auth' &&
@@ -210,7 +215,7 @@ function notify(first?: () => void, opener?: Element | null) {
     // What you opened it with (a notification) does the same on any screen.
     const zoom = opener ? ({ way: 'in', card: 'opener' } as const) : !phone ? undefined : from === 'play-hub' && ZOOMS.has(shownPage) ? ({ way: 'in', card: shownPage.slice('play-'.length) } as const) : shownPage === 'play-hub' && ZOOMS.has(from) ? ({ way: 'out', card: from.slice('play-'.length) } as const) : undefined
     const slide = zoom ? null : phone
-      ? (tabSlide(shownPath, location.pathname) ?? (shownPage === 'profile-page' ? 'forward' : from === 'profile-page' ? 'back' : (playSlide(shownPath, location.pathname) ?? puzzleSlide(shownPath, location.pathname))))
+      ? (tabSlide(shownPath, location.pathname) ?? (shownPage === 'profile-page' || shownPage === 'player-page' ? 'forward' : from === 'profile-page' || from === 'player-page' ? 'back' : (playSlide(shownPath, location.pathname) ?? puzzleSlide(shownPath, location.pathname))))
       : null
     // On a wide screen Play's board stays put, and the card for a way to play grows into its setup's (index.css,
     // :root[data-swap], by the way it's for): the one gone to, or going back to the front, the one left.

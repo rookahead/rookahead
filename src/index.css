@@ -17441,44 +17441,9 @@ button.chip:hover {
   margin-top: 4px;
 }
 
-/* Someone's public profile (rookahead.com/@name): their ratings beside three counts. */
-.player-report {
-  flex: none;
-  align-self: flex-start;
-  color: var(--muted);
-  font-size: 13.5px;
-}
-
-.player-counts {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
-}
-
-.player-count {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.player-count b {
-  font-size: 26px;
-  font-weight: 650;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.01em;
-}
-
-.player-count small {
-  color: var(--muted);
-  font-size: 13px;
-}
-
+/* Someone's profile that isn't there, or is private. */
 .player-page a.btn {
   text-decoration: none;
-}
-
-.player-page .hero-card .btn {
-  align-self: flex-start;
 }
 
 .player-missing {
@@ -17689,21 +17654,6 @@ button.chip:hover {
   font-size: 11.5px;
   font-weight: 650;
   text-align: center;
-}
-
-/* On someone's public profile: add them, or where that stands, beside Report. */
-.player-actions {
-  flex: none;
-  align-self: flex-start;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
-.player-friend {
-  color: var(--muted);
-  font-size: 13.5px;
-  font-weight: 600;
 }
 
 .friends-guest-actions {
@@ -18982,6 +18932,169 @@ a.line-btn:not(.round) svg {
   font-size: 15px;
 }
 
+/* Someone else's profile (PublicProfile.tsx): yours, with what you can do with them. */
+.player-page .pf-actions svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+
+.player-page .pf-actions svg.line,
+.gear-menu-row svg.line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.player-page .pf-actions .btn {
+  margin: 0;
+  gap: 8px;
+  border-radius: 8px;
+  font-weight: 600;
+}
+
+.player-head .player-own {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin: 0;
+  font-size: 14.5px;
+}
+
+.player-own:not(.form-error) {
+  color: var(--muted);
+}
+
+.player-head a.profile-site {
+  text-decoration: none;
+}
+
+.player-dots {
+  align-self: start;
+  width: 44px;
+  height: 44px;
+}
+
+.player-dots svg {
+  width: 22px;
+  height: 22px;
+  fill: currentColor;
+}
+
+.gear-menu-row svg.solid {
+  fill: currentColor;
+}
+
+/* No games yet: under its heading. */
+.player-page .games-card > .pf-days-line {
+  margin: 0;
+  padding: 0 12px 10px;
+}
+
+/* Their friends, a card each in a row you swipe (the Legendary moves' row). */
+.friend-strip .lstrip-head {
+  gap: 8px;
+}
+
+.friend-count {
+  padding: 1px 9px;
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--text-2);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.friend-strip .lstrip-row > li {
+  flex: 0 0 188px;
+}
+
+.friend-card {
+  box-sizing: border-box;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 18px 14px 14px;
+  border-radius: 16px;
+  background: var(--card);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.friend-card:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: -2px;
+}
+
+.friend-card .user-avatar {
+  width: 68px;
+  height: 68px;
+  border-radius: 18px;
+}
+
+.friend-card strong {
+  max-width: 100%;
+  margin-top: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.friend-card-rating {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 20px;
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.friend-card-rating svg {
+  width: auto;
+  height: 13px;
+  fill: currentColor;
+}
+
+.friend-card-go {
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 14px;
+  padding: 9px 0;
+  border-radius: 8px;
+  background: var(--surface-3);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  text-align: center;
+}
+
+.friend-card:hover .friend-card-go {
+  background: color-mix(in srgb, var(--text) 8%, var(--surface-3));
+}
+
+.friend-none {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14.5px;
+}
+
+/* All their friends, four to a row. */
+.player-friends .pf-friends {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px 8px;
+}
+
 /* A window over the page (WindowDialog.tsx): Edit profile. */
 .window-dialog {
   width: min(520px, calc(100vw - 32px));
@@ -19139,6 +19252,54 @@ a.line-btn:not(.round) svg {
     padding: 0 8px;
   }
 
+  .player-page .games-card > .pf-days-line {
+    padding: 0 8px 8px;
+  }
+
+  /* Someone else: centred, Back and the dots at the sides. */
+  .player-head .profile-who {
+    grid-template-columns: 40px minmax(0, 1fr) 40px;
+    gap: 10px 0;
+    justify-items: center;
+    text-align: center;
+  }
+
+  .player-head .profile-avatar {
+    width: 84px;
+    height: 84px;
+    border-radius: 22px;
+    grid-column: 2;
+  }
+
+  .player-head .btn.round {
+    width: 40px;
+    height: 40px;
+  }
+
+  .player-head .player-dots {
+    grid-area: 1 / 3;
+  }
+
+  .player-head .profile-name {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+
+  .player-head .profile-name h1 {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .player-head .pf-actions {
+    width: 100%;
+    margin-top: 6px;
+  }
+
+  .player-head .player-own,
+  .player-head .pf-sites {
+    justify-content: center;
+  }
+
   .pf-tiles {
     gap: 12px;
   }
@@ -19202,12 +19363,21 @@ a.line-btn:not(.round) svg {
     padding-left: 0;
   }
 
+  .player-head .pf-sites {
+    align-items: center;
+  }
+
   .pf-sites .profile-site + .profile-site::before {
     content: none;
   }
 
   .pf-friends {
     flex-direction: column;
+  }
+
+  .player-friends .pf-friends {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
   }
 
   /* As wide as the cards under them; with more ratings than fit, they scroll. */
@@ -21348,6 +21518,29 @@ a.you-row:active {
   font-weight: 600;
 }
 
+/* The note that profiles go public: answered by its button, so it has no other way out to choose from. */
+.public-note .dialog-header .icon-btn {
+  display: none;
+}
+
+.public-note .window-body > div {
+  outline: none;
+}
+
+.public-note .link-btn {
+  display: block;
+  margin: 14px auto 0;
+  font-size: 14px;
+}
+
+.confirm-body > p {
+  margin: 0;
+}
+
+.confirm-body > p + p {
+  margin-top: 10px;
+}
+
 .news-note {
   padding: 18px 16px;
   color: var(--muted);
@@ -23392,6 +23585,10 @@ a.blog-card:not(.latest) .blog-card-desc {
 @media (max-width: 640px) {
   .lstrip-row > li {
     flex-basis: min(296px, 78vw);
+  }
+
+  .friend-strip .lstrip-row > li {
+    flex-basis: 156px;
   }
 
   .lstrip-view.more-left {

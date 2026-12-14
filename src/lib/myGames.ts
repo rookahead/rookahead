@@ -185,6 +185,14 @@ function fromPlayed(game: PlayedGame): MyGame {
   }
 }
 
+/** Someone else's game against Cassie or the coach, with their name where their own copy says "You". */
+export function theirPlayed(game: PlayedGame, name: string): MyGame {
+  const pgn = game.pgn.replace(/^(\[(?:White|Black|Termination) ")You\b/gm, (_, tag: string) => tag + name)
+  const g = fromPlayed(game)
+  const computer = { ...(g.color === 'white' ? g.black : g.white), name: /^\[(?:White|Black) "Coach\b/m.test(pgn) ? 'Coach' : 'Cassie' }
+  return { ...g, pgn, white: g.color === 'white' ? { name } : computer, black: g.color === 'black' ? { name } : computer }
+}
+
 /** Any player's recent games on a site (a student's, say): shown, and not kept. */
 export async function gamesOf(site: ImportSite, user: string): Promise<MyGame[]> {
   const name = user.trim()

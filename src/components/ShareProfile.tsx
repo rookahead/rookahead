@@ -6,24 +6,15 @@ import { inApp } from '../lib/install'
 import { canShare, shareLink } from '../lib/nativeApp'
 import { SITE } from '../lib/pageMeta'
 import type { ProfileCard } from '../lib/profileCard'
-import { isProfilePublic, profilePath, setPublic, usePublicProfile } from '../lib/publicProfile'
+import { isPublic, myVisibility, profilePath, setHidden } from '../lib/publicProfile'
 import { ConfirmDialog } from './ConfirmDialog'
 import { SolidIcon } from './NavIcons'
 import { WindowDialog } from './WindowDialog'
 
-/** Asks before your profile goes public, saying what it shows. */
-export function GoPublicDialog({ confirm, onConfirm, onClose }: { confirm: string; onConfirm: () => void; onClose: () => void }) {
-  return (
-    <ConfirmDialog title="Make your profile public?" confirm={confirm} onConfirm={onConfirm} onClose={onClose}>
-      Anyone with the link sees your username, photo, when you joined, your online and puzzle ratings, and how many games you’ve played and reviewed, with your Legendary moves. Your games stay private. You can make it private again any time.
-    </ConfirmDialog>
-  )
-}
-
 const loadCard = () => import('../lib/profileCard')
 
-/** Your card: a code that opens your profile, to share, copy the link of, or save as a picture. */
-function ShareCardDialog({ card, onClose }: { card: ProfileCard; onClose: () => void }) {
+/** A profile's card (yours, or someone's): a code that opens it, to share, copy the link of, or save as a picture. */
+export function ShareCardDialog({ card, onClose }: { card: ProfileCard; onClose: () => void }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const touch = useMediaQuery('(pointer: coarse)')
   const [drawn, setDrawn] = useState(false)
@@ -92,24 +83,23 @@ function ShareCardDialog({ card, onClose }: { card: ProfileCard; onClose: () => 
   )
 }
 
-/** Opens your profile's card. A private profile asks to go public first. */
+/** Opens your profile's card. One that's private, or not public yet, asks to go public first. */
 export function ShareProfileButton({ username, ratings, onError }: { username: string; ratings: ProfileCard['ratings']; onError: (message: string | null) => void }) {
-  const isPublic = usePublicProfile()
   const { avatarUrl } = useAccount()
   const [open, setOpen] = useState<'ask' | 'card' | null>(null)
   const [busy, setBusy] = useState(false)
 
   const press = async () => {
     onError(null)
-    const on = isPublic ?? (await isProfilePublic())
-    if (on == null) onError('Couldn’t reach Rookahead. Check your connection and try again.')
-    else setOpen(on ? 'card' : 'ask')
+    const now = await myVisibility()
+    if (now == null) onError('Couldn’t reach Rookahead. Check your connection and try again.')
+    else setOpen(isPublic(now) ? 'card' : 'ask')
   }
 
   const goPublic = async () => {
     setOpen(null)
     setBusy(true)
-    const problem = await setPublic(true)
+    const problem = await setHidden(false)
     setBusy(false)
     onError(problem)
     if (!problem) setOpen('card')
@@ -122,7 +112,11 @@ export function ShareProfileButton({ username, ratings, onError }: { username: s
         <SolidIcon name="share" />
         Share
       </button>
-      {open === 'ask' && <GoPublicDialog confirm="Make public and share" onConfirm={() => void goPublic()} onClose={() => setOpen(null)} />}
+      {open === 'ask' && (
+        <ConfirmDialog title="Make your profile public?" confirm="Make public" onConfirm={() => void goPublic()} onClose={() => setOpen(null)}>
+          Your card opens your profile, so anyone has to be able to see it: your photo, join date, ratings, activity and friends, and your Rookahead and Lichess games.
+        </ConfirmDialog>
+      )}
       {open === 'card' && <ShareCardDialog card={{ username, avatarUrl, ratings, url: `${SITE}${profilePath(username)}` }} onClose={() => setOpen(null)} />}
     </>
   )

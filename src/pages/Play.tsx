@@ -62,7 +62,7 @@ import { useFriends } from '../lib/friends'
 import { answerChallenge, challengerName, takeStarted, useChallenges } from '../lib/challenges'
 import { useLichessOnline } from '../lib/lichessOnline'
 import type { Speed } from '../lib/speed'
-import { loadOnlineSetup, saveOnlineSetup, takeSeekAsk, type OnlineSetup } from '../lib/onlineSetup'
+import { loadOnlineSetup, saveOnlineSetup, takeFriendAsk, takeSeekAsk, type OnlineSetup } from '../lib/onlineSetup'
 import { goBack, navigate, onReselect, playView, swapPlay, usePathname, type PlayView } from '../lib/router'
 import { encodeShare, toSharedGame } from '../lib/share'
 import { writeSession } from '../lib/session'
@@ -269,6 +269,11 @@ export function PlayPage({ active, settings, updateSettings, onOpenAnalysis }: P
     const asked = loadOnlineSetup()
     setOnlineSetup(asked)
     if (!online && !game && !searching) void findOpponent(asked)
+  })
+  // Challenge on someone's profile: theirs is the name filled in.
+  useLayoutEffect(() => {
+    const friend = active && view === 'friend' ? takeFriendAsk() : null
+    if (friend) setOnlineSetup((s) => ({ ...s, friend }))
   })
   // Moving between them after a game has ended: the game is saved, so the setup comes back.
   const [lastPath, setLastPath] = useState(pathname)

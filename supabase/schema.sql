@@ -235,10 +235,8 @@ join auth.users u on u.id = e.user_id
 left join public.profiles p on p.id = e.user_id
 order by e.at desc;
 
--- Public profiles: off until you turn it on (Profile → Make public), and only what the page shows is here:
--- your app copies your ratings and counts in as they change. Your username, photo and joined date come
--- from `profiles`; nobody reads either table directly, only the public_profile() function below. Turning
--- it off deletes your row.
+-- Public profiles (rookahead.com/@name): who has one is at the end of this file, with the functions that read them, as
+-- they need friendships too. Nobody reads the table directly. `stats` is what the page showed before December 2026.
 create table if not exists public.public_profiles (
   id uuid primary key default auth.uid() references public.profiles (id) on delete cascade,
   stats jsonb not null default '{}' check (jsonb_typeof(stats) = 'object' and pg_column_size(stats) < 2000),
@@ -258,44 +256,6 @@ create policy "Own row: delete" on public.public_profiles for delete to authenti
 
 revoke all on public.public_profiles from anon, authenticated;
 grant select, insert, update, delete on public.public_profiles to authenticated;
-
--- A public profile by username (any case), for anyone; nothing for a username that isn't public.
-create or replace function public.public_profile(name text)
-returns table (username text, avatar_url text, joined timestamptz, stats jsonb, updated_at timestamptz)
-language sql
-stable
-security definer
-set search_path = ''
-as $$
-  select p.username, p.avatar_url, p.created_at, pp.stats, pp.updated_at
-  from public.profiles p
-  join public.public_profiles pp on pp.id = p.id
-  where lower(p.username) = lower(name);
-$$;
-
-revoke execute on function public.public_profile(text) from public;
-grant execute on function public.public_profile(text) to anon, authenticated;
-
--- Searching players from the sidebar: public profiles whose username starts with the words typed (any case),
--- shortest names first, eight at most. Only usernames and photos, which their public pages show anyway.
-create or replace function public.search_public_profiles(q text)
-returns table (username text, avatar_url text)
-language sql
-stable
-security definer
-set search_path = ''
-as $$
-  select p.username, p.avatar_url
-  from public.profiles p
-  join public.public_profiles pp on pp.id = p.id
-  where length(trim(q)) between 1 and 20
-    and lower(p.username) like replace(replace(replace(lower(trim(q)), '\', '\\'), '%', '\%'), '_', '\_') || '%'
-  order by length(p.username), lower(p.username)
-  limit 8;
-$$;
-
-revoke execute on function public.search_public_profiles(text) from public;
-grant execute on function public.search_public_profiles(text) to anon, authenticated;
 
 -- "Report this profile": anyone may send one, about a public profile's name or photo. Nobody can read them
 -- back through the API; read them in the dashboard (Table Editor → profile_reports).
@@ -549,3 +509,144 @@ $$;
 
 revoke execute on function public.my_inbox() from public, anon;
 grant execute on function public.my_inbox() to authenticated;
+
+-- Everyone's profile is public. An account made since is from the start (the sign-up page says so, and the app adds
+-- its row). One from before is told first, and public a week later: `told_at` is when the app showed it the note. No
+-- row: not told yet, so private. `hidden`: kept private in Settings → Privacy; friends still see it.
+alter table public.public_profiles add column if not exists told_at timestamptz;
+alter table public.public_profiles add column if not exists hidden boolean not null default false;
+
+-- Whether anyone may see this account's profile. Only for the functions below: not callable through the API.
+create or replace function public.profile_is_public(who uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1 from public.public_profiles
+    where id = who and not hidden and (told_at is null or told_at <= now() - interval '7 days')
+  );
+$$;
+revoke execute on function public.profile_is_public(uuid) from public, anon, authenticated;
+
+-- Whether these two are friends. Only for the functions below: not callable through the API.
+create or replace function public.are_friends(a uuid, b uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1 from public.friendships
+    where least(requester, addressee) = least(a, b) and greatest(requester, addressee) = greatest(a, b) and status = 'accepted'
+  );
+$$;
+revoke execute on function public.are_friends(uuid, uuid) from public, anon, authenticated;
+
+-- The note was shown: your week begins, unless it had, or you'd chosen already.
+create or replace function public.start_public_week()
+returns table (told_at timestamptz, hidden boolean)
+language plpgsql
+set search_path = ''
+as $$
+begin
+  insert into public.public_profiles (id, told_at) values (auth.uid(), now()) on conflict (id) do nothing;
+  return query select pp.told_at, pp.hidden from public.public_profiles pp where pp.id = auth.uid();
+end;
+$$;
+revoke execute on function public.start_public_week() from public, anon;
+grant execute on function public.start_public_week() to authenticated;
+
+-- A player's page (rookahead.com/@name), for anyone when it's public, and for its owner and their friends always;
+-- null otherwise, the same as for a name nobody has. Their games played on Rookahead, how each reviewed game went
+-- (accuracy and Legendary moves, not the review), their puzzle results (not the puzzles), and those of their friends
+-- whose own page the visitor could open. Nothing from Chess.com.
+create or replace function public.player_page(name text)
+returns jsonb
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select jsonb_build_object(
+    'username', p.username,
+    'avatar_url', p.avatar_url,
+    'joined', p.created_at,
+    'lichess', p.lichess,
+    'public', public.profile_is_public(p.id),
+    'games', (
+      select jsonb_agg(g - 'hints')
+      from public.user_stores s, jsonb_array_elements(case when jsonb_typeof(s.data) = 'array' then s.data else '[]' end) g
+      where s.user_id = p.id and s.key = 'games' and jsonb_typeof(g) = 'object'
+    ),
+    'reviews', (
+      select jsonb_object_agg(r.key, jsonb_build_object('accuracy', r.value -> 'accuracy', 'brilliant', r.value -> 'brilliant', 'backToBack', r.value -> 'backToBack', 'at', r.value -> 'at'))
+      from public.user_stores s, jsonb_each(case when jsonb_typeof(s.data) = 'object' then s.data else '{}' end) r
+      where s.user_id = p.id and s.key = 'reviews' and jsonb_typeof(r.value) = 'object' and r.key not ilike '%chess.com%'
+    ),
+    'puzzles', (
+      select jsonb_build_object(
+        'rating', s.data -> 'rating', 'played', s.data -> 'played', 'solved', s.data -> 'solved', 'streak', s.data -> 'streak', 'bestStreak', s.data -> 'bestStreak',
+        'sprintBest', s.data -> 'sprintBest', 'days', s.data -> 'days', 'visits', s.data -> 'visits', 'byDay', s.data -> 'byDay',
+        'history', (
+          select jsonb_agg(jsonb_build_object('line', '', 'won', h.e -> 'won', 'at', h.e -> 'at', 'kind', h.e -> 'kind', 'rating', h.e -> 'rating') order by h.n)
+          from jsonb_array_elements(case when jsonb_typeof(s.data -> 'history') = 'array' then s.data -> 'history' else '[]' end) with ordinality h(e, n)
+          where jsonb_typeof(h.e) = 'object'
+        )
+      )
+      from public.user_stores s
+      where s.user_id = p.id and s.key = 'puzzles' and jsonb_typeof(s.data) = 'object'
+    ),
+    'friends', (
+      select jsonb_agg(jsonb_build_object('username', o.username, 'avatar_url', o.avatar_url, 'lichess', o.lichess, 'puzzles', z.data -> 'rating') order by lower(o.username))
+      from public.friendships f
+      join public.profiles o on o.id = case when f.requester = p.id then f.addressee else f.requester end
+      left join public.user_stores z on z.user_id = o.id and z.key = 'puzzles'
+      where p.id in (f.requester, f.addressee) and f.status = 'accepted'
+        and (public.profile_is_public(o.id) or o.id = auth.uid())
+    )
+  )
+  from public.profiles p
+  where lower(p.username) = lower(name)
+    and (public.profile_is_public(p.id) or p.id = auth.uid() or public.are_friends(p.id, auth.uid()));
+$$;
+revoke execute on function public.player_page(text) from public;
+grant execute on function public.player_page(text) to anon, authenticated;
+
+-- The two from before, by the same rule. (public_profile is what apps not updated yet still ask.)
+create or replace function public.public_profile(name text)
+returns table (username text, avatar_url text, joined timestamptz, stats jsonb, updated_at timestamptz)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select p.username, p.avatar_url, p.created_at, pp.stats, pp.updated_at
+  from public.profiles p
+  join public.public_profiles pp on pp.id = p.id
+  where lower(p.username) = lower(name) and public.profile_is_public(p.id);
+$$;
+
+create or replace function public.search_public_profiles(q text)
+returns table (username text, avatar_url text)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select p.username, p.avatar_url
+  from public.profiles p
+  where length(trim(q)) between 1 and 20
+    and lower(p.username) like replace(replace(replace(lower(trim(q)), '\', '\\'), '%', '\%'), '_', '\_') || '%'
+    and (public.profile_is_public(p.id) or public.are_friends(p.id, auth.uid()))
+  order by length(p.username), lower(p.username)
+  limit 8;
+$$;
+
+revoke execute on function public.public_profile(text) from public;
+grant execute on function public.public_profile(text) to anon, authenticated;
+revoke execute on function public.search_public_profiles(text) from public;
+grant execute on function public.search_public_profiles(text) to anon, authenticated;

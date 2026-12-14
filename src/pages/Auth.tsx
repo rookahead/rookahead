@@ -336,7 +336,7 @@ export function AuthPage() {
         </form>
         {register && (
           <p className="auth-fine">
-            You’ll pick a username next. We use your email only for your account: confirming it, and resetting your password.{' '}
+            Your profile is public. You’ll pick a username next. We use your email only for your account: confirming it, and resetting your password.{' '}
             <a href="/privacy">Privacy</a>
           </p>
         )}

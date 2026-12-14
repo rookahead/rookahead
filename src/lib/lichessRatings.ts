@@ -113,6 +113,25 @@ async function refresh(user: string) {
   }
 }
 
+/** Anyone's, asked for now and not kept: what's kept is yours. Without someone signed in, Lichess's history is often empty (useTheirLine in Profile.tsx draws the games instead). */
+export async function ratingsOf(user: string): Promise<LichessRatings> {
+  const name = encodeURIComponent(user)
+  const [account, history] = await Promise.all([get(name), get(`${name}/rating-history`, lichessNow()?.token).catch(() => null)])
+  return readRatings(user, account, history)
+}
+
+/** Several players' ratings at the speed each plays most, by their username in small letters. */
+export async function mainRatings(users: string[]): Promise<Record<string, { speed: Speed; rating: number }>> {
+  const res = await fetch(`${API}s`, { method: 'POST', body: users.join(',') })
+  if (!res.ok) throw new Error(`Lichess returned ${res.status}`)
+  return Object.fromEntries(
+    ((await res.json()) as { id: string }[]).flatMap((account) => {
+      const [most] = (Object.entries(readRatings(account.id, account, null).speeds) as [Speed, { rating: number; games: number }][]).sort(([, a], [, b]) => b.games - a.games)
+      return most ? [[account.id.toLowerCase(), { speed: most[0], rating: most[1].rating }]] : []
+    }),
+  )
+}
+
 /** Lichess's ratings for `user` (kept from last time, then asked for again), and whether the first ones are on their way. */
 export function useLichessRatings(user: string, active = true): { known: LichessRatings | null; loading: boolean } {
   const name = user.trim()
@@ -172,8 +191,8 @@ function keptTotals(user: string): KeptTotals {
   return { user, speeds: {} }
 }
 
-/** Every game you've played at one speed, as Lichess counts them: the ones from last time at once, then asked for again. Null `speed` asks for none. */
-export function useLichessTotals(user: string, speed: string | null): PerfTotals | null {
+/** Every game you've played at one speed, as Lichess counts them: the ones from last time at once, then asked for again. Null `speed` asks for none. `theirs`: someone else's, which aren't kept (what's kept is yours). */
+export function useLichessTotals(user: string, speed: string | null, theirs = false): PerfTotals | null {
   const name = user.trim()
   const key = name && speed ? `${name.toLowerCase()}:${speed}` : null
   const [got, setGot] = useState<{ key: string; totals: PerfTotals } | null>(null)
@@ -191,6 +210,7 @@ export function useLichessTotals(user: string, speed: string | null): PerfTotals
         const totals = readTotals(answer)
         if (!totals) return
         if (live) setGot({ key, totals })
+        if (theirs) return
         const all = keptTotals(name)
         localStorage.setItem(TOTALS_KEY, JSON.stringify({ ...all, speeds: { ...all.speeds, [speed]: { at: Date.now(), totals } } }))
       })
@@ -199,7 +219,7 @@ export function useLichessTotals(user: string, speed: string | null): PerfTotals
     return () => {
       live = false
     }
-  }, [key, name, speed])
+  }, [key, name, speed, theirs])
   if (!key || !speed) return null
   return got?.key === key ? got.totals : (keptTotals(name).speeds[speed]?.totals ?? null)
 }

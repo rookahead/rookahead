@@ -1,13 +1,19 @@
 ---
 title: What's new in Rookahead
 description: Every change to how Rookahead grades moves, and the bigger new features, newest first.
-date: 2026-12-13
+date: 2026-12-14
 bell: 2026-12-13 New profile page and share card | 2026-11-30 Play coach, Bootcamp and new verdict badges
 cover: moves 1.e4 e5 2.Nf3 d6 3.d4 Bg4 4.dxe5 Bxf3 5.Qxf3 dxe5 6.Bc4 Nf6 7.Qb3 Qe7 8.Nc3 c6 9.Bg5 b5 10.Nxb5 | badge b5 brilliant
 order: 1
 ---
 
 This page lists every change to the verdict rules, so you can see why a move's verdict might differ from the last time you looked, along with the bigger new features. Newest first. When a rule changes, the reviews you've already saved are graded again with the new rules.
+
+## 14 December 2026
+
+- **Profiles are public**, with a new page: anyone can open rookahead.com/@yourname and find you by your username. It shows your ratings, your activity, your friends, and your games on Rookahead and Lichess, which open on the board. Nothing from Chess.com. If you already had an account, yours goes public a week after we tell you.
+- Keep your profile private in Settings, under Privacy. Your friends still see it.
+- Add a friend or challenge them from their profile.
 
 ## 13 December 2026
 

@@ -269,6 +269,9 @@ export async function chooseUsername(name: string): Promise<string | null> {
   }
   if (error?.code === '23514') return 'That username isn’t allowed.'
   if (error) return error.message
+  // A new account's profile is public from the start: the sign-up page says so. (Not added, the account is told like one
+  // from before, and goes public a week later.)
+  await c.from('public_profiles').insert({})
   cacheProfile(state.account?.id, { username: name, avatarUrl: state.avatarUrl })
   setState({ username: name, needsUsername: false })
   return null

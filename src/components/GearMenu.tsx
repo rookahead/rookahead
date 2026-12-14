@@ -1,11 +1,15 @@
-// A phone's gear on a game: a tap opens a short menu under it, a row for each of the game's tools and Board settings
-// last, each its icon and its name.
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+// A button that opens a short menu under it, a row each for what it offers. A phone's gear on a game: the game's tools and
+// Board settings last. Someone's profile: its three dots.
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import type { Tool } from './ToolFan'
 import { Gear } from './UserCard'
 
 export function GearMenu({ tools, onSettings, name = 'Board settings' }: { tools: Tool[]; onSettings: () => void; name?: string }) {
+  return <MenuButton className="icon-btn rp-round an-nut" name={name} icon={<Gear />} rows={[...tools, { label: name, icon: <Gear />, onClick: onSettings }]} />
+}
+
+export function MenuButton({ className, name, icon, rows }: { className: string; name: string; icon: ReactNode; rows: Tool[] }) {
   const button = useRef<HTMLButtonElement>(null)
   const menu = useRef<HTMLDivElement>(null)
   const [at, setAt] = useState<{ top: number; right: number } | null>(null)
@@ -37,16 +41,15 @@ export function GearMenu({ tools, onSettings, name = 'Board settings' }: { tools
     }
   }, [open])
 
-  // Under the gear, its right edge in line with the gear's.
+  // Under the button, its right edge in line with the button's.
   const toggle = () => {
     const r = button.current?.getBoundingClientRect()
     setAt(open || !r ? null : { top: Math.round(r.bottom + 6), right: Math.round(window.innerWidth - r.right) })
   }
-  const rows: Tool[] = [...tools, { label: name, icon: <Gear />, onClick: onSettings }]
   return (
     <>
-      <button ref={button} className="icon-btn rp-round an-nut" onClick={toggle} aria-haspopup="menu" aria-expanded={open} aria-label={name} title={name}>
-        <Gear />
+      <button ref={button} className={className} onClick={toggle} aria-haspopup="menu" aria-expanded={open} aria-label={name} title={name}>
+        {icon}
       </button>
       {at &&
         createPortal(

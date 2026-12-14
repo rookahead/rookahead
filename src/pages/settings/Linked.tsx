@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { shareLichessName } from '../../lib/friends'
 import { canPlay, connectLichess, disconnectLichess, useLichess } from '../../lib/lichessAuth'
 import { cachedFor, importGames, loadImportCache, SOURCE_LABEL, type ImportSite } from '../../lib/myGames'
 import type { Settings } from '../../lib/settings'
@@ -139,7 +140,7 @@ function LichessSignIn() {
             </button>
           )}
           {link ? (
-            <button className="btn ghost small" onClick={() => void disconnectLichess()}>
+            <button className="btn ghost small" onClick={() => void Promise.all([disconnectLichess(), shareLichessName(null)])}>
               Disconnect
             </button>
           ) : (

@@ -1,12 +1,12 @@
 ---
 title: Privacy
 description: What Rookahead does and doesn't collect: optional accounts, games analysed on your device, cookieless analytics.
-updated: 2026-11-30
+updated: 2026-12-14
 ---
 
 <div class="note">
 
-**In short:** You can use almost all of Rookahead without an account: only friends, public profiles and starting a bootcamp need one. If you make one, we keep your email, your name and your progress so it follows you to other devices, plus a simple log of when you use the app. Games are analysed on your own device. Visits are counted without cookies.
+**In short:** You can use almost all of Rookahead without an account: only friends, public profiles and starting a bootcamp need one. If you make one, we keep your email, your name and your progress so it follows you to other devices, plus a simple log of when you use the app. Your profile is public unless you make it private. Games are analysed on your own device. Visits are counted without cookies.
 
 </div>
 
@@ -21,15 +21,17 @@ Reviews, puzzles, the analysis board and playing all work without signing up, an
 
 If you sign up with email, you also choose a password; it is stored only as a secure hash, never as the password itself. Accounts are stored by Supabase, our database provider, and account emails (confirming your address, resetting your password) are sent through Resend. Signing in keeps a login token in your browser's storage; it isn't a tracking cookie. You can delete your account, and everything in it, at any time under Settings → Delete account.
 
-## Public profiles are off unless you turn them on
+## Your profile is public unless you make it private
 
-Your profile is private: only you see it. If you choose **Make public** in Edit profile, anyone with its link (rookahead.com/@yourname) can see your username, your photo, the month you joined, your online and puzzle ratings, and how many games you've played and reviewed, with your Legendary moves count. It never shows your games, your moves or the people you played. **Make private** takes it down at once, and deleting your account deletes it too.
+If you have an account, anyone can open your profile at rookahead.com/@yourname and find you by your username. They see your username, your photo, the month you joined, your puzzle rating and results, the days you played and your streak, your friends whose own profiles are public, and the games you played on Rookahead against Cassie or the coach, with your accuracy in the ones you reviewed. If you've connected Lichess, they also see your Lichess username, ratings and games, which their browser asks Lichess for. Your profile never shows your email, or anything from Chess.com.
+
+Turn on **Private profile** under Settings → Privacy and it stops at once: only your friends can open your profile then. Accounts made before this change are told first, and their profiles become public a week after they've seen the note. Deleting your account deletes your profile too.
 
 Anyone can report a public profile's name or photo. A report holds the username, the reason and an optional note, plus your account if you're signed in; we read them only to keep profiles within the rules.
 
 ## Friends
 
-With an account you can add friends by their Rookahead username; you're friends once they accept, and either of you can remove it at any time. Friends see each other's username, photo, Lichess username (if you've connected Lichess) and when you last opened Rookahead. Games you send a friend, with your note, are stored for the two of you and deleted when either of you removes them or deletes their account. Nobody else can see your friends or the games you send.
+With an account you can add friends by their Rookahead username; you're friends once they accept, and either of you can remove it at any time. Friends see each other's username, photo, Lichess username (if you've connected Lichess) and when you last opened Rookahead, and can open each other's profile even when it's private. Games you send a friend, with your note, are stored for the two of you and deleted when either of you removes them or deletes their account. Your public profile lists your friends whose own profiles are public. Nobody else can see when you last opened Rookahead or the games you send.
 
 ## Bootcamps
 

@@ -44,6 +44,7 @@ export function YouPage({ settings, updateSettings }: Props) {
     { to: '/settings/linked', label: 'Linked accounts', hint: 'Chess.com, Lichess', d: 'M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1', show: true },
     { to: '/settings/appearance', label: 'Appearance', d: 'M12 3a9 9 0 1 0 0 18zM12 3a9 9 0 0 1 0 18', show: true },
     { to: '/settings/notifications', label: 'Notifications', d: 'M6.6 3.2h2.3v1.9h1.9V3.2h2.4v1.9h1.9V3.2h2.3V9c1 .9 1.4 2.1 1.4 3.4v1.9l1.6 2.3c.5.7 0 1.6-.8 1.6H4.5c-.8 0-1.3-.9-.8-1.6l1.6-2.3v-1.9c0-1.3.5-2.5 1.3-3.4ZM9.5 20.8h5', show: true },
+    { to: '/settings/privacy', label: 'Privacy', d: 'M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z', show: ACCOUNTS_ENABLED && Boolean(signedIn) },
     { to: '/settings/account', label: 'Account', hint: 'Email, password', d: 'M6 10V8a6 6 0 0 1 12 0v2M5 10h14v10H5zM12 14v2', show: ACCOUNTS_ENABLED && Boolean(signedIn) },
   ]
 

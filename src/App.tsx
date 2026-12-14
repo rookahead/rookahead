@@ -20,7 +20,7 @@ import { BoardPrefsContext } from './lib/boardPrefs'
 import { regradeStale } from './lib/regrade'
 import { titleFor } from './lib/pageMeta'
 import { slidesByHand, tabSlide } from './lib/nav'
-import { navigate, playerName, routeFor, scrollLeftAt, settingsSection, usePathname, useRoute, type Route } from './lib/router'
+import { navigate, playerName, playerView, routeFor, scrollLeftAt, settingsSection, usePathname, useRoute, type Route } from './lib/router'
 import { recentGame } from './lib/session'
 import { useSettings } from './lib/settings'
 import { useStoreVersion } from './lib/syncBus'
@@ -34,6 +34,7 @@ import { HomePage } from './pages/Home'
 import { LegendaryPage } from './pages/Legendary'
 import { PlayPage } from './pages/Play'
 import { ProfilePage } from './pages/Profile'
+import { PublicNote } from './components/PublicNote'
 import { PublicProfilePage } from './pages/PublicProfile'
 import { PuzzlesPage } from './pages/Puzzles'
 import { SettingsPage } from './pages/Settings'
@@ -218,10 +219,11 @@ export default function App() {
   useEffect(() => {
     if (lichessName && !settingsNow.current.lichessUser.trim()) updateSettings({ lichessUser: lichessName })
   }, [lichessName, updateSettings])
-  // Your Lichess username on your account, so friends can challenge you there (off again when you disconnect).
+  // Your Lichess username on your account, so friends can challenge you there and your profile has your games. Only
+  // disconnecting takes it off (Linked.tsx): Lichess is connected per browser, so one without it says nothing.
   const signedInId = accountStatus === 'signed-in' ? accountId : null
   useEffect(() => {
-    if (signedInId) void shareLichessName(lichessName ?? null)
+    if (signedInId && lichessName) void shareLichessName(lichessName)
   }, [signedInId, lichessName])
   // The Android app: a sign-in finished in its Chrome tab comes back here.
   useEffect(
@@ -314,8 +316,9 @@ export default function App() {
             )}
             {appRoute === 'editor' && <EditorPage settings={settings} onOpenAnalysis={openAnalysis} />}
             {appRoute === 'legendary' && <LegendaryPage settings={settings} onOpenAnalysis={openAnalysis} />}
+            {appRoute && !auth && <PublicNote route={appRoute} />}
             {appRoute === 'notifications' && <NotificationsPage notifyOff={settings.notifyOff} />}
-            {appRoute === 'player' && <PublicProfilePage name={playerName(pathname) ?? ''} />}
+            {appRoute === 'player' && <PublicProfilePage key={playerName(pathname)} name={playerName(pathname) ?? ''} view={playerView(pathname)} onOpenAnalysis={openAnalysis} />}
             {(appRoute === 'puzzles' || sliding?.route === 'puzzles') && (
               <div {...slideHost('puzzles')}>
                 <PuzzlesPage leaving={sliding?.route === 'puzzles'} settings={settings} updateSettings={updateSettings} onOpenAnalysis={openAnalysis} />

@@ -48,7 +48,7 @@ const speedIn = (id: string) => id.split(':')[1]
  * The three speeds most people play, then puzzles. A speed you have no rating in gives its place to another you do have
  * one in (Classical, Daily).
  */
-export function tilesFor(perfs: Perf[], puzzles: number): Tile[] {
+export function tilesFor(perfs: Perf[], puzzles: number | null): Tile[] {
   const rated = perfs.filter((p) => p.rating != null)
   const usual = ['rapid', 'blitz', 'bullet']
   const others = rated.filter((p, i) => !usual.includes(speedIn(p.id)) && rated.findIndex((q) => speedIn(q.id) === speedIn(p.id)) === i)
@@ -58,11 +58,11 @@ export function tilesFor(perfs: Perf[], puzzles: number): Tile[] {
     const name = speedIn(perf.id)
     return { id: perf.id, label: perf.label, icon: name === 'ultrabullet' ? 'bullet' : (name as Speed), rating: perf.rating, chesscom: perf.source === 'chesscom' }
   })
-  return [...speeds, { id: 'puzzles', label: 'Puzzles', icon: 'puzzles', rating: Math.round(puzzles) }]
+  return [...speeds, { id: puzzles == null ? null : 'puzzles', label: 'Puzzles', icon: 'puzzles', rating: puzzles == null ? null : Math.round(puzzles) }]
 }
 
 /** Each tile's icon cropped to its drawing, and how wide that is: the thin ones are drawn larger, so they all look one size. */
-const TILE_ICON: Record<Tile['icon'], [d: string, crop: string, width: number]> = {
+export const TILE_ICON: Record<Tile['icon'], [d: string, crop: string, width: number]> = {
   bullet: [SPEED_ICON.bullet, '1.5 7.5 21 9', 33],
   blitz: [SPEED_ICON.blitz, '4.8 1.8 14.4 20.4', 19.5],
   rapid: [SPEED_ICON.rapid, '1 3.45 20 18.05', 26],
@@ -119,7 +119,7 @@ export function CloseStats({ onClose }: { onClose: () => void }) {
 type Range = '30' | '90' | 'all'
 
 /** A rating opened: where it is now, how far it moved over the time picked, and its line. */
-export function RatingCard({ label, rating, points, highest = 0, onClose }: { label: string; rating: number; points: RatingPoint[]; /** Your highest, when it's known from more than these points. */ highest?: number; onClose: () => void }) {
+export function RatingCard({ label, rating, points, highest = 0, theirs, waiting, onClose }: { label: string; rating: number; points: RatingPoint[]; /** Your highest, when it's known from more than these points. */ highest?: number; theirs?: boolean; /** Its line is on the way. */ waiting?: boolean; onClose: () => void }) {
   const now = Date.now()
   const within = (r: Range) => (r === 'all' ? points : points.filter((p) => p.at >= now - Number(r) * DAY_MS))
   // 90 days, unless you haven't played it enough in them.
@@ -168,7 +168,11 @@ export function RatingCard({ label, rating, points, highest = 0, onClose }: { la
         <RatingLine points={shown} />
       ) : (
         <div className="pf-graph-room">
-          {puzzles ? (
+          {waiting ? (
+            <Skel w="100%" h="100%" />
+          ) : theirs ? (
+            <p>Not enough rated {puzzles ? 'puzzles' : 'games'} yet for a line.</p>
+          ) : puzzles ? (
             <Link to="/puzzles/rated" className="btn primary">
               Solve puzzles
             </Link>
@@ -359,11 +363,11 @@ export function FriendsCard() {
 
 const MONTH = new Intl.DateTimeFormat('en-GB', { month: 'short' })
 
-/** The days you played a game or solved puzzles on, and your streak: a year of them across a wide screen, fewer on a small one. */
-export function ActivityCard({ times, streak }: { times: number[]; streak: number }) {
+/** The days you played a game or solved puzzles on, and your streak: a year of them across a wide screen, fewer on a small one (or `weeks`). */
+export function ActivityCard({ times, streak, weeks: wanted }: { times: number[]; streak: number; weeks?: number }) {
   const phone = useMediaQuery('(max-width: 720px)')
   const narrow = useMediaQuery('(max-width: 1140px)')
-  const count = phone ? 12 : narrow ? 26 : 52
+  const count = wanted ?? (phone ? 12 : narrow ? 26 : 52)
   const today = new Date().toDateString()
   const { weeks, days } = useMemo(() => activity(times, count), [times, count, today])
   // Each month's name over the first week that begins in it; one too close to the next (or the edge) is left out.
@@ -380,10 +384,12 @@ export function ActivityCard({ times, streak }: { times: number[]; streak: numbe
     <section className="home-card" aria-labelledby="activity-head">
       <header className="pf-head">
         <h2 id="activity-head">Activity</h2>
-        <span className="pf-streak" title="Days in a row you’ve opened Rookahead">
-          <Flame size={20} />
-          {streak}-day streak
-        </span>
+        {streak > 0 && (
+          <span className="pf-streak" title="Days in a row on Rookahead">
+            <Flame size={20} />
+            {streak}-day streak
+          </span>
+        )}
       </header>
       <div className="pf-months" style={columns} aria-hidden>
         {months.map(({ name, w }) => (
