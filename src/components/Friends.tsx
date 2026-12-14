@@ -11,7 +11,7 @@ import { ConfirmDialog } from './ConfirmDialog'
 import { Face } from './DefaultFace'
 import { Link } from './Link'
 import { plain } from './Notifications'
-import { BUBBLE, EYE, FRIENDS_ICON, PLUS, SWORD } from './PeopleIcons'
+import { BUBBLE, EYE, FRIENDS_ICON, PLUS, SWORDS } from './PeopleIcons'
 import { PillTabs } from './PillTabs'
 import { SideWindow } from './SideWindow'
 import { Skel } from './Skeleton'
@@ -87,7 +87,7 @@ export function PlayOrWatch({ friend: f, presence, words = false, onGo }: { frie
           leaveFor('/play/friend', e.currentTarget, onGo)
         }}
       >
-        {presence.game ? EYE : SWORD}
+        {presence.game ? EYE : SWORDS}
         {words && label}
       </button>
       {asking && <NoLichessDialog name={f.username} onAsk={() => leaveFor(messagesPath(f.username), asking, onGo)} onClose={() => setAsking(null)} />}

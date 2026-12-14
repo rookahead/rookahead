@@ -12,6 +12,7 @@ import type { NotifyKind } from '../lib/settings'
 import { clearNews, markNewsRead, markRead, markUnread, newsOn, newsTime, unseenNews, useNews, type Announcement } from '../lib/news'
 import { Face } from './DefaultFace'
 import { Link } from './Link'
+import { SWORDS_PATH } from './PeopleIcons'
 import { noteFrom, PUBLIC_DATE, PUBLIC_ID, PUBLIC_TITLE } from './PublicNote'
 import { SideWindow } from './SideWindow'
 import { Skel } from './Skeleton'
@@ -33,7 +34,6 @@ export function RookBell() {
 }
 
 // Solid, on 24×24: crossed swords' one sword, a megaphone, a four-pointed star; and an arrow out, for what opens the blog.
-const SWORD = 'M20.5 3.5l-.6 4.3-8.7 8.7 1.3 1.3-1.6 1.6-2.3-2.3-3 3a1.5 1.5 0 0 1-2.1 0 1.5 1.5 0 0 1 0-2.1l3-3-2.3-2.3 1.6-1.6 1.3 1.3 8.7-8.7Z'
 const MEGAPHONE =
   'M19.5 3.6v15.2c0 .8-.9 1.2-1.5.7-2.2-1.8-4.3-2.7-6.5-2.9H9.7l1 3.7c.2.7-.3 1.3-1 1.3H8.2c-.5 0-.9-.3-1-.8L6.1 16.4A5 5 0 0 1 6.5 6.4h5c2.2-.2 4.3-1.1 6.5-2.9.6-.5 1.5-.7 1.5.1Z'
 const STAR = 'M12 2.5l2.3 6.2c.2.5.5.8 1 1l6.2 2.3-6.2 2.3c-.5.2-.8.5-1 1L12 21.5l-2.3-6.2c-.2-.5-.5-.8-1-1L2.5 12l6.2-2.3c.5-.2.8-.5 1-1Z'
@@ -124,7 +124,7 @@ function ChallengeRow({ challenge: c, unread, onGo }: { challenge: IncomingChall
   const { answering } = useChallenges()
   return (
     <li className={rowClass(unread)} onClick={() => markRead([challengeId(c)])}>
-      {icon(SWORD)}
+      {icon(SWORDS_PATH)}
       <span>
         <strong>{challengerName(c, friends)} challenges you</strong>
         <small>{[c.clock ?? 'No clock', c.rated ? 'Rated' : 'Casual'].join(' · ')}</small>

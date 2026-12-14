@@ -9,7 +9,7 @@ import { Link } from '../components/Link'
 import { puzzleTimes } from '../components/PuzzleStats'
 import { NavIcon } from '../components/NavIcons'
 import { PageHeader } from '../components/PageHeader'
-import { BLOCK, BUBBLE, DOTS, FLAG, PLUS, SHARE, SWORD, TICK } from '../components/PeopleIcons'
+import { BLOCK, BUBBLE, DOTS, FLAG, PLUS, SHARE, SWORDS, TICK } from '../components/PeopleIcons'
 import { ShareCardDialog } from '../components/ShareProfile'
 import { Skel } from '../components/Skeleton'
 import { useMediaQuery } from '../hooks/useMediaQuery'
@@ -296,7 +296,7 @@ function PlayerActions({ name, player }: { name: string; player: Player | undefi
             {/* Online games are Lichess's: a friend without an account there can be asked to connect one. */}
             {(player.lichess || isFriend) && (
               <button className={`btn ${isFriend ? 'accent-btn' : 'line-btn'}`} onClick={challenge}>
-                {SWORD}
+                {SWORDS}
                 Challenge
               </button>
             )}
