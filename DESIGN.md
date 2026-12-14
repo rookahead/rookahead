@@ -765,6 +765,7 @@ Nothing moves when a page arrives: the first frame is the final frame. Everythin
 
 - Desktop: 920px of page width and up, two columns.
 - Phone: one column in the desktop's order, the same parts; no phone-only designs.
+- A phone page you go into has one bar (`--bar-h`, 56–68px): Back in a circle at the left (`--bar-round`, 36–48px), the page's name in the middle (19px, the display face, a line under it if needed), its own button at the right in the same circle. No line under the bar. The board pages' bars use the same sizes.
 
 ### Touch targets
 

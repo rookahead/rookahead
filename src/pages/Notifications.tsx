@@ -9,7 +9,7 @@ export function NotificationsPage({ notifyOff }: { notifyOff: NotifyKind[] }) {
   const [reading, setReading] = useState<{ item: Announcement; from: DOMRect } | null>(null)
   return (
     <div className="news-page">
-      <PageHeader phoneOnly centred back="/" phoneTitle="Notifications">
+      <PageHeader phoneOnly back="/" phoneTitle="Notifications">
         <NotifySettings />
       </PageHeader>
       <section className="home-card" aria-labelledby="news-head">

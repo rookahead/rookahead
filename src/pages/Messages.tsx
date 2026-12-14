@@ -46,7 +46,7 @@ export function MessagesPage({ name, settings, onOpenAnalysis }: Props) {
   if (status === 'guest')
     return (
       <div className="home-page">
-        <PageHeader phoneOnly centred back="/" phoneTitle="Messages" />
+        <PageHeader phoneOnly back="/" phoneTitle="Messages" />
         <main className="profile friends-page guest">
           <section className="home-card people-card">
             <MessagesGuest />
@@ -70,7 +70,7 @@ export function MessagesPage({ name, settings, onOpenAnalysis }: Props) {
   if (phone)
     return (
       <div className="home-page">
-        <PageHeader phoneOnly centred back="/" phoneTitle="Messages">
+        <PageHeader phoneOnly back="/" phoneTitle="Messages">
           <NewMessageButton />
         </PageHeader>
         <main className="profile friends-page">
@@ -127,7 +127,7 @@ function ChatPane({ name, phone, theme, onOpenAnalysis }: { name: string; phone:
     <>
       <header className="chat-head">
         {phone && (
-          <button className="icon-btn chat-back" onClick={() => goBack('/messages')} aria-label="Back">
+          <button className="icon-btn rp-round chat-back" onClick={() => goBack('/messages')} aria-label="Back">
             <NavIcon name="back" />
           </button>
         )}

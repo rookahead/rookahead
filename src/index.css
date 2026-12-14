@@ -108,6 +108,9 @@
   --font-display: 'Elms Sans Variable', 'Elms Sans', var(--font-ui);
 
   --nav-h: 56px;
+  /* A phone page's bar with Back in it, and its round buttons: the same on every page. */
+  --bar-h: clamp(56px, 14.2vw, 68px);
+  --bar-round: clamp(36px, 10vw, 48px);
   --player-h: 48px;
   --gap: 24px;
   --pad-x: 28px;
@@ -20731,32 +20734,68 @@ strong.settings-value {
   }
 
   .page-header.has-back {
-    gap: 4px;
-    padding-left: 6px;
+    height: var(--bar-h);
+    padding: 0 clamp(8px, 2.5vw, 12px);
+    border-bottom: 0;
   }
 
-  .page-header-back {
+  /* Back and what's at the other end: round and as large as the board pages'. */
+  .page-header-back,
+  .page-header.has-back .btn.round,
+  .chat-back {
+    flex: none;
     display: grid;
-    width: 44px;
-    height: 44px;
+    place-items: center;
+    width: var(--bar-round);
+    height: var(--bar-round);
+    color: var(--text);
   }
 
-  .page-header-back svg {
-    width: 22px;
-    height: 22px;
+  .page-header.has-back .btn.round {
+    border: 0;
+    box-shadow: inset 0 0 0 1.5px var(--border-strong);
+  }
+
+  :root[data-theme='light'] .page-header.has-back .btn.round {
+    box-shadow: inset 0 0 0 1.5px rgba(0, 0, 0, 0.14);
+  }
+
+  .page-header-back svg,
+  .chat-back svg {
+    width: calc(var(--bar-round) * 0.68);
+    height: calc(var(--bar-round) * 0.68);
     fill: currentColor;
   }
 
+  :is(.page-header-back, .chat-back, .cassie-top .an-back) .line-icon * {
+    stroke-width: 2.1;
+  }
+
+  .page-header.has-back .btn.round svg {
+    width: calc(var(--bar-round) * 0.56);
+    height: calc(var(--bar-round) * 0.56);
+  }
+
+  .page-header.has-back .btn.round svg.line {
+    width: calc(var(--bar-round) * 0.5);
+    height: calc(var(--bar-round) * 0.5);
+    stroke-width: 2.4;
+  }
+
+  /* The page's name in the middle of the screen, whatever is at either end. */
   .page-header-phone-title {
-    min-width: 0;
+    position: absolute;
+    inset-inline: calc(var(--bar-round) + 22px);
     display: flex;
     flex-direction: column;
     line-height: 1.25;
+    text-align: center;
+    pointer-events: none;
   }
 
   .page-header-phone-title strong {
-    font-size: 15px;
-    font-weight: 700;
+    font: 700 19px/24px var(--font-display);
+    letter-spacing: -0.02em;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -20768,23 +20807,6 @@ strong.settings-value {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-  }
-
-  /* Its name in the middle of the screen, whatever is at either end. */
-  .page-header.has-back.centred {
-    border-bottom: 0;
-  }
-
-  .centred .page-header-phone-title {
-    position: absolute;
-    inset-inline: 60px;
-    text-align: center;
-    pointer-events: none;
-  }
-
-  .centred .page-header-phone-title strong {
-    font: 700 19px/24px var(--font-display);
-    letter-spacing: -0.02em;
   }
 }
 
@@ -22216,18 +22238,11 @@ a.you-row:active {
 }
 
 .chat-screen .chat-head {
-  padding: 8px 8px 8px 6px;
-}
-
-.chat-back {
-  width: 44px;
-  height: 44px;
-}
-
-.chat-back svg {
-  width: 22px;
-  height: 22px;
-  fill: currentColor;
+  box-sizing: border-box;
+  /* And its line under it. */
+  height: calc(var(--bar-h) + 1px);
+  gap: clamp(5px, 1.7vw, 8px);
+  padding: 0 clamp(8px, 2.5vw, 12px);
 }
 
 .chat-screen .person-face {
@@ -22678,18 +22693,29 @@ a.you-row:active {
    in the middle of the screen; the game's buttons and the two arrows at the foot, as big as Analysis's ── */
 @media (max-width: 1140px) {
   .cassie-top {
-    --round: clamp(36px, 10vw, 48px);
+    --round: var(--bar-round);
     box-sizing: border-box;
     display: flex;
     flex-shrink: 0;
     align-items: center;
-    height: clamp(56px, 14.2vw, 68px);
-    padding: 0 12px;
+    height: var(--bar-h);
+    padding: 0 clamp(8px, 2.5vw, 12px);
   }
 
   .cassie-top .rp-round {
     width: var(--round);
     height: var(--round);
+    color: var(--text);
+  }
+
+  .cassie-top .an-back svg {
+    width: calc(var(--round) * 0.68);
+    height: calc(var(--round) * 0.68);
+  }
+
+  .cassie-top :is(.an-nut, .rp-gear) svg {
+    width: calc(var(--round) * 0.56);
+    height: calc(var(--round) * 0.56);
   }
 
   /* A small logo in the middle. */
@@ -24358,8 +24384,8 @@ a.blog-card:not(.latest) .blog-card-desc {
 
 /* Their sizes follow the phone's width: many are set to show more, 480px wide rather than 360. */
 .phone-board {
-  --pa-top: clamp(56px, 14.2vw, 68px);
-  --pa-round: clamp(36px, 10vw, 48px);
+  --pa-top: var(--bar-h);
+  --pa-round: var(--bar-round);
   --pa-word: clamp(15px, 4.5vw, 21px);
   --pa-row: clamp(29px, 7.4vw, 35px);
   --dock: clamp(52px, 13vw, 62px);

@@ -16,20 +16,18 @@ interface Props {
   back?: string
   /** Phones: in the logo's place (Home's streak). */
   start?: ReactNode
-  /** Phones: the page's name beside the Back button, with a line under it. */
+  /** Phones: the page's name in the middle of the bar, with a line under it. */
   phoneTitle?: ReactNode
   phoneSub?: ReactNode
-  /** Phones: the page's name larger, in the middle of the bar, with no line under it. */
-  centred?: boolean
 }
 
 /** The bar at the top of a page: its title and actions; on phones the logo (home), or Back on a full-screen page, or `start`. */
-export function PageHeader({ title, children, phoneOnly, back, phoneTitle, phoneSub, start, centred }: Props) {
+export function PageHeader({ title, children, phoneOnly, back, phoneTitle, phoneSub, start }: Props) {
   return (
-    <header className={`page-header ${phoneOnly ? 'phone-only' : ''} ${back ? 'has-back' : ''} ${centred ? 'centred' : ''}`}>
+    <header className={`page-header ${phoneOnly ? 'phone-only' : ''} ${back ? 'has-back' : ''}`}>
       {back ? (
         <>
-          <button className="icon-btn page-header-back" onClick={() => goBack(back)} aria-label="Back">
+          <button className="icon-btn rp-round page-header-back" onClick={() => goBack(back)} aria-label="Back">
             <NavIcon name="back" />
           </button>
           <span className="page-header-phone-title">
