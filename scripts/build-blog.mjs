@@ -13,6 +13,7 @@
 //   bell: 2026-11-30 Play coach | …       (What's new only: the dates the app's bell tells people about, and what it calls each)
 //   ---
 // A ```board block draws a position (see boardSvg below).
+// The bell can tell of a date more than once: list the newest first, and leave the ones already told as they are.
 // The app's bell (src/lib/news.ts) has those dates, and the announcements in announcements/<id>.md, which open in a
 // window: a title and a date in the front block, `link: Privacy settings | /settings/privacy` if it has one, then plain
 // paragraphs.
@@ -355,13 +356,15 @@ if (heads.length) { addEventListener('scroll', mark, { passive: true }); mark() 
 
 /** What the app's bell tells people (src/lib/news.ts), newest first: What's new by its dates, and the announcements. */
 function news(whatsNew) {
-  const updates = (whatsNew.bell ?? '').split('|').filter((s) => s.trim()).map((entry) => {
+  const updates = (whatsNew.bell ?? '').split('|').filter((s) => s.trim()).map((entry, i, all) => {
     const [, date, title] = /^(\d{4}-\d\d-\d\d) (.+)$/.exec(entry.trim()) ?? []
     if (!date) throw new Error(`whats-new.md: bell entry "${entry.trim()}" isn't "YYYY-MM-DD Title"`)
     const heading = new Date(`${date}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
     // Nobody is told before there's something to read.
     if (!whatsNew.body.includes(`## ${heading}\n`)) throw new Error(`whats-new.md: the bell lists ${heading}, which has no section`)
-    return { id: `new-${date}`, kind: 'new', title: smarten(title), date, href: `${whatsNew.href}#${slugify(heading)}` }
+    // A day can have several, the newest listed first: the first one told keeps the plain id, as people have read it.
+    const before = all.slice(i + 1).filter((e) => e.trim().startsWith(`${date} `)).length
+    return { id: `new-${date}${before ? `-${before + 1}` : ''}`, kind: 'new', title: smarten(title), date, href: `${whatsNew.href}#${slugify(heading)}` }
   })
   const files = fs.existsSync(ANNOUNCEMENTS) ? fs.readdirSync(ANNOUNCEMENTS).filter((f) => f.endsWith('.md')) : []
   const announcements = files.map((file) => {
