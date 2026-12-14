@@ -17477,7 +17477,17 @@ button.chip:hover {
   letter-spacing: -0.02em;
 }
 
-.my-games-add svg {
+.my-games-top h1 a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.my-games-top h1 a:hover {
+  color: var(--link);
+}
+
+.btn.line-btn.round > svg.line,
+.my-games-add svg.line {
   fill: none;
   stroke: currentColor;
   stroke-width: 2;
@@ -17828,18 +17838,6 @@ button.chip:hover {
 
 .filters-dialog .pill-tabs button {
   flex: 1 0 auto;
-}
-
-.games-card .profile-games-head {
-  flex-wrap: wrap;
-  gap: 8px 10px;
-  padding-bottom: 14px;
-}
-
-.profile-games-count {
-  color: var(--muted);
-  font-size: 14px;
-  font-variant-numeric: tabular-nums;
 }
 
 /* A friend request sent, a game sent. */
@@ -18357,15 +18355,6 @@ button.chip:hover {
   .profile-who {
     flex-wrap: wrap;
     gap: 14px;
-  }
-
-  /* All games on a phone: the page's bar has the name and the count, so the card keeps only Where from. */
-  .profile-games-full .profile-games-head :is(h2, .profile-games-count) {
-    display: none;
-  }
-
-  .profile-games-full .profile-games-head:not(:has(.pill-tabs)) {
-    display: none;
   }
 
   .profile-avatar {

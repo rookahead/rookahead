@@ -1,12 +1,13 @@
-// My games (/profile/games): every game of yours, searched and filtered, and the ones you add yourself.
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+// My games (/profile/games): every game of yours, searched and filtered, and the ones you add yourself. Someone else's
+// (/@name/games) has the same list.
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { AddGameDialog } from '../../components/AddGameDialog'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { MenuButton } from '../../components/GearMenu'
 import { GameDays, GameDaysSkeleton } from '../../components/HomeGames'
 import { PencilIcon, SolidIcon } from '../../components/NavIcons'
 import { PageHeader } from '../../components/PageHeader'
-import { DOTS, PLUS, SEARCH } from '../../components/PeopleIcons'
+import { DOTS, PLUS, Ringed, SEARCH } from '../../components/PeopleIcons'
 import { PillTabs } from '../../components/PillTabs'
 import { WindowDialog } from '../../components/WindowDialog'
 import { useAccount } from '../../lib/account'
@@ -32,27 +33,26 @@ const SLIDERS = (
   </svg>
 )
 
-interface Props {
+interface ListProps {
   games: MyGame[]
   reviews: Record<string, CachedReview>
   /** Still fetching, with none to show. */
   busy: boolean
   phone: boolean
   error?: string
-  settings: Settings
-  /** In the list's place when you have none: the way to bring them in. */
-  none: ReactNode
+  /** Someone else's: nothing about reviewing them. */
+  theirs?: boolean
   onOpen: (game: MyGame, review?: CachedReview) => void
+  menu?: (game: MyGame) => ReactNode
+  /** One just added, by its id. */
+  fresh?: string | null
 }
 
-export function MyGames({ games, reviews, busy, phone, error, settings, none, onOpen }: Props) {
-  const { username } = useAccount()
+/** Games newest first and grouped by day, in Home's rows, under a search with the filters in it. */
+export function GamesList({ games, reviews, busy, phone, error, theirs = false, onOpen, menu, fresh = null }: ListProps) {
   const [search, setSearch] = useState('')
   const [filters, setFilters] = useState<Filters>(ALL)
   const [filtering, setFiltering] = useState(false)
-  const [adding, setAdding] = useState<'new' | AddedGame | null>(null)
-  const [removing, setRemoving] = useState<MyGame | null>(null)
-  const [fresh, setFresh] = useState<string | null>(null)
   const pageSize = phone ? PHONE_PAGE : PAGE
   const [shown, setShown] = useState(pageSize)
   const list = useRef<HTMLElement>(null)
@@ -75,10 +75,104 @@ export function MyGames({ games, reviews, busy, phone, error, settings, none, on
     setSearch('')
   }
 
-  // One just added can be far down the list, by the day it was played: go to it, and light it up.
+  // One just added can be far down the list, by the day it was played: go to it (it lights up).
+  const sought = useRef<string | null>(null)
+  useLayoutEffect(() => {
+    if (!fresh) return
+    sought.current = fresh
+    clear()
+    setShown(Math.max(pageSize, games.findIndex((g) => g.id === fresh) + 1))
+  }, [fresh])
+  useLayoutEffect(() => {
+    const row = sought.current && list.current?.querySelector('li.fresh')
+    if (!row) return
+    sought.current = null
+    row.scrollIntoView({ block: 'center' })
+  })
+
+  return (
+    <>
+      <div className="my-games-bar">
+        <label>
+          {SEARCH}
+          <input
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value)
+              setShown(pageSize)
+            }}
+            placeholder="Search player or opening"
+            aria-label="Search player or opening"
+            spellCheck={false}
+            autoComplete="off"
+            enterKeyHint="search"
+          />
+        </label>
+        <button className={`icon-btn ${narrowed(filters) ? 'on' : ''}`} onClick={() => setFiltering(true)} aria-label="Filters" title="Filters">
+          {SLIDERS}
+        </button>
+      </div>
+      {narrowed(filters) && (
+        <div className="my-games-on">
+          {chosen(filters).map(([key, label]) => (
+            <button key={key} className="my-games-pill" onClick={() => change({ ...filters, [key]: 'all' })} aria-label={`Remove ${label}`}>
+              {label}
+              <span aria-hidden>✕</span>
+            </button>
+          ))}
+          <button className="link-btn" onClick={() => change(ALL)}>
+            Clear all
+          </button>
+        </div>
+      )}
+      <section ref={list} className={`home-card games-card ${busy ? 'skel-group' : ''}`} aria-label="Games" aria-busy={busy || undefined}>
+        {error && <p className="games-error">{error}</p>}
+        {busy ? (
+          <GameDaysSkeleton rows={8} />
+        ) : days.length ? (
+          <GameDays days={days} reviews={reviews} onOpen={onOpen} theirs={theirs} menu={menu} fresh={fresh} />
+        ) : (
+          <div className="games-empty">
+            <p>
+              <strong>{narrow ? 'No games match' : 'No games yet'}</strong>
+            </p>
+            {narrow && (
+              <button className="btn line-btn" onClick={clear}>
+                Clear all
+              </button>
+            )}
+          </div>
+        )}
+        {!busy && filtered.length > shown && (
+          <button className="btn ghost games-older" onClick={() => setShown((n) => n + pageSize)}>
+            Show older games
+          </button>
+        )}
+      </section>
+      {filtering && <FiltersDialog filters={filters} games={games} theirs={theirs} onApply={change} onClose={() => setFiltering(false)} />}
+    </>
+  )
+}
+
+interface Props {
+  games: MyGame[]
+  reviews: Record<string, CachedReview>
+  busy: boolean
+  phone: boolean
+  error?: string
+  settings: Settings
+  /** In the list's place when you have none: the way to bring them in. */
+  none: ReactNode
+  onOpen: (game: MyGame, review?: CachedReview) => void
+}
+
+export function MyGames({ games, reviews, busy, phone, error, settings, none, onOpen }: Props) {
+  const { username } = useAccount()
+  const [adding, setAdding] = useState<'new' | AddedGame | null>(null)
+  const [removing, setRemoving] = useState<MyGame | null>(null)
+  const [fresh, setFresh] = useState<string | null>(null)
   useEffect(() => {
     if (!fresh) return
-    list.current?.querySelector('li.fresh')?.scrollIntoView({ block: 'center' })
     const out = setTimeout(() => setFresh(null), FRESH_MS)
     return () => clearTimeout(out)
   }, [fresh])
@@ -86,8 +180,6 @@ export function MyGames({ games, reviews, busy, phone, error, settings, none, on
     setAdding(null)
     const row = fromAdded(game)
     if (review) return onOpen(row, reviews[row.key])
-    clear()
-    setShown(Math.max(pageSize, games.filter((g) => g.id !== game.id && g.endedAt > game.playedAt).length + 1))
     setFresh(game.id)
   }
 
@@ -103,12 +195,12 @@ export function MyGames({ games, reviews, busy, phone, error, settings, none, on
         ]}
       />
     )
+  // On a phone it's one of the bar's buttons.
   const plus = (
-    <button className="btn line-btn round my-games-add" onClick={() => setAdding('new')} aria-label="Add game" title="Add game">
-      {PLUS}
+    <button className={phone ? 'btn line-btn round' : 'person-btn my-games-add'} onClick={() => setAdding('new')} aria-label="Add game" title="Add game">
+      {phone ? PLUS : <Ringed icon={PLUS} size={20} />}
     </button>
   )
-  const empty = !games.length && !busy
 
   return (
     <div className="home-page">
@@ -122,69 +214,8 @@ export function MyGames({ games, reviews, busy, phone, error, settings, none, on
             {plus}
           </div>
         )}
-        {empty ? (
-          none
-        ) : (
-          <>
-            <div className="my-games-bar">
-              <label>
-                {SEARCH}
-                <input
-                  value={search}
-                  onChange={(e) => {
-                    setSearch(e.target.value)
-                    setShown(pageSize)
-                  }}
-                  placeholder="Search player or opening"
-                  aria-label="Search player or opening"
-                  spellCheck={false}
-                  autoComplete="off"
-                  enterKeyHint="search"
-                />
-              </label>
-              <button className={`icon-btn ${narrowed(filters) ? 'on' : ''}`} onClick={() => setFiltering(true)} aria-label="Filters" title="Filters">
-                {SLIDERS}
-              </button>
-            </div>
-            {narrowed(filters) && (
-              <div className="my-games-on">
-                {chosen(filters).map(([key, label]) => (
-                  <button key={key} className="my-games-pill" onClick={() => change({ ...filters, [key]: 'all' })} aria-label={`Remove ${label}`}>
-                    {label}
-                    <span aria-hidden>✕</span>
-                  </button>
-                ))}
-                <button className="link-btn" onClick={() => change(ALL)}>
-                  Clear all
-                </button>
-              </div>
-            )}
-            <section ref={list} className={`home-card games-card ${busy ? 'skel-group' : ''}`} aria-label="Games" aria-busy={busy || undefined}>
-              {error && <p className="games-error">{error}</p>}
-              {busy ? (
-                <GameDaysSkeleton rows={8} />
-              ) : days.length ? (
-                <GameDays days={days} reviews={reviews} onOpen={onOpen} menu={menu} fresh={fresh} />
-              ) : (
-                <div className="games-empty">
-                  <p>
-                    <strong>No games match</strong>
-                  </p>
-                  <button className="btn line-btn" onClick={clear}>
-                    Clear all
-                  </button>
-                </div>
-              )}
-              {!busy && filtered.length > shown && (
-                <button className="btn ghost games-older" onClick={() => setShown((n) => n + pageSize)}>
-                  Show older games
-                </button>
-              )}
-            </section>
-          </>
-        )}
+        {!games.length && !busy ? none : <GamesList {...{ games, reviews, busy, phone, error, onOpen, menu, fresh }} />}
       </main>
-      {filtering && <FiltersDialog filters={filters} games={games} onApply={change} onClose={() => setFiltering(false)} />}
       {adding && <AddGameDialog settings={settings} username={username} games={games} edit={adding === 'new' ? undefined : adding} onSaved={saved} onClose={() => setAdding(null)} />}
       {removing && (
         <ConfirmDialog
@@ -205,7 +236,7 @@ export function MyGames({ games, reviews, busy, phone, error, settings, none, on
 }
 
 /** The choices that narrow the list; nothing changes until they're applied. */
-function FiltersDialog({ filters, games, onApply, onClose }: { filters: Filters; games: MyGame[]; onApply: (f: Filters) => void; onClose: () => void }) {
+function FiltersDialog({ filters, games, theirs, onApply, onClose }: { filters: Filters; games: MyGame[]; theirs: boolean; onApply: (f: Filters) => void; onClose: () => void }) {
   const [pick, setPick] = useState(filters)
   const speeds = speedsIn(games)
   const sources = sourcesIn(games)
@@ -219,7 +250,7 @@ function FiltersDialog({ filters, games, onApply, onClose }: { filters: Filters;
     <WindowDialog title="Filters" className="filters-dialog" onClose={onClose}>
       <div className="add-game">
         {row('result', 'Result', [['all', 'All'], ['win', 'Wins'], ['loss', 'Losses'], ['draw', 'Draws']])}
-        {row('review', 'Review', [['all', 'All'], ['to', 'To review'], ['done', 'Reviewed']])}
+        {!theirs && row('review', 'Review', [['all', 'All'], ['to', 'To review'], ['done', 'Reviewed']])}
         {speeds.length > 1 && row('speed', 'Speed', [['all', 'All'], ...speeds.map((s) => [s, SPEED_LABEL[s]] as const)])}
         {sources.length > 1 && row('source', 'Where from', [['all', 'Everywhere'], ...sources.map((s) => [s, SOURCE_NAME[s]] as const)])}
         {row('when', 'Played', [['all', 'All time'], ['week', 'This week'], ['month', 'This month']])}

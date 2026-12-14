@@ -27,7 +27,8 @@ import { NOTE_MAX } from '../lib/reports'
 import { goBack, navigate } from '../lib/router'
 import { writeSession } from '../lib/session'
 import { ActivityCard, RatingTiles, tilesFor } from './profile/Dashboard'
-import { BackLink, GamesCard, openRating, RatingStats } from './Profile'
+import { GamesList } from './profile/MyGames'
+import { BackLink, openRating, RatingStats } from './Profile'
 
 const JOINED = new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric' })
 /** The rating whose stats were opened, so a refresh there shows it again. */
@@ -78,14 +79,21 @@ export function PublicProfilePage({ name, view, onOpenAnalysis }: { name: string
 
   if (view === 'games' || view === 'friends') {
     const title = `${shownName}’s ${view}`
-    const count = player ? (view === 'games' ? games.length : player.friends.length) : 0
+    const count = view === 'friends' && player ? player.friends.length : 0
     return (
       <div className="home-page">
-        <PageHeader phoneOnly back={home} phoneTitle={title} phoneSub={count ? `${count} ${count === 1 ? view.slice(0, -1) : view}` : undefined} />
-        <main className={`profile games-page pf-page ${view === 'games' ? 'profile-games-full' : ''}`}>
-          {!phone && <BackLink to={home} label={shownName} />}
+        <PageHeader phoneOnly back={home} phoneTitle={title} phoneSub={count ? `${count} ${count === 1 ? 'friend' : 'friends'}` : undefined} />
+        <main className={`profile games-page pf-page ${view === 'games' ? 'my-games' : ''}`}>
+          {!phone && view === 'friends' && <BackLink to={home} label={shownName} />}
+          {!phone && view === 'games' && (
+            <div className="my-games-top">
+              <h1>
+                <Link to={home}>{shownName}’s</Link> games
+              </h1>
+            </div>
+          )}
           {view === 'games' ? (
-            <GamesCard title={title} games={games} reviews={player?.reviews ?? {}} busy={!player || waiting} phone={phone} onOpen={open} />
+            <GamesList theirs games={games} reviews={player?.reviews ?? {}} busy={!player || waiting} phone={phone} onOpen={open} />
           ) : (
             player && <AllFriends player={player} title={title} />
           )}

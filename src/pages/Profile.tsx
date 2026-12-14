@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { GameDays, GameDaysSkeleton, HomeGames, HomeGamesSkeleton } from '../components/HomeGames'
+import { HomeGames, HomeGamesSkeleton } from '../components/HomeGames'
 import { PillTabs } from '../components/PillTabs'
 import { puzzlePoints, PuzzleStats, puzzleStatTabs, puzzleTimes } from '../components/PuzzleStats'
 import { MyFriends } from '../components/FriendCards'
@@ -18,7 +18,6 @@ import { useSettled } from '../hooks/useSettled'
 import { ACCOUNTS_ENABLED, openAccountPage, useAccount } from '../lib/account'
 import type { Color } from '../lib/evaluation'
 import { byOpening } from '../lib/gameRecord'
-import { gameDays } from '../lib/homeGames'
 import { SOURCE_LABEL, SPEED_GAMES, speedGames, speedGamesNow, type MyGame } from '../lib/myGames'
 import { useLichessRatings, useLichessTotals, withLichess } from '../lib/lichessRatings'
 import { LOAD_GAME_EVENT } from '../lib/nav'
@@ -34,15 +33,11 @@ import { ActivityCard, averageAccuracy, CloseStats, day, HowYouPlay, pct, PHASE_
 import { MyGames } from './profile/MyGames'
 import { ProfileRows } from './settings/Profile'
 
-const PAGE = 40
-/** A phone shows a few at a time, so it has a much shorter list to draw before the page can open. */
-const PHONE_PAGE = 15
 /** How long a rating's stats wait for its games before showing the ones there are. */
 const STATS_WAIT_MS = 3500
 
 /** The profile itself, and the pages it opens: every game, a rating's stats. */
 type View = 'overview' | 'games' | 'stats'
-type Show = 'all' | MyGame['result']
 
 const PUZZLES = 'puzzles'
 
@@ -634,88 +629,6 @@ function StatsSkeleton() {
       <Skel w="90px" h="18px" />
       <Skel w="60%" h="44px" />
       <Skel w="100%" h="8px" />
-    </section>
-  )
-}
-
-/** Someone else's games in one list, newest first and grouped by day, in Home's rows; chips to narrow it. (Yours: profile/MyGames.tsx.) */
-export function GamesCard({ title, games, reviews, busy, phone, onOpen }: { title: string; games: MyGame[]; reviews: Record<string, CachedReview>; busy: boolean; phone: boolean; onOpen: (game: MyGame) => void }) {
-  const [show, setShow] = useState<Show>('all')
-  const pageSize = phone ? PHONE_PAGE : PAGE
-  const [shown, setShown] = useState(pageSize)
-  const matching = (s: Show) => (s === 'all' ? games : games.filter((g) => g.result === s))
-  const filtered = useMemo(() => matching(show), [games, show])
-  // Filtered, a day's heading counts the games that match, and leaves out a rating the other games moved too.
-  const narrow = show !== 'all'
-  // In the list's deps: left open overnight, Today has become Yesterday.
-  const today = new Date().toDateString()
-  const days = useMemo(
-    () => gameDays(filtered.slice(0, shown), narrow ? filtered : games).map((d) => (narrow ? { ...d, rating: null } : d)),
-    [filtered, shown, games, narrow, today],
-  )
-
-  const chip = (id: Show, label: string) => (
-    <button
-      key={id}
-      role="radio"
-      aria-checked={show === id}
-      className={`filter-chip ${id} ${show === id ? 'on' : ''}`}
-      onClick={() => {
-        setShow(id)
-        setShown(pageSize)
-      }}
-    >
-      {label}
-      {id !== 'all' && !phone && <span className="filter-count">{matching(id).length}</span>}
-    </button>
-  )
-
-  if (busy)
-    return (
-      <section className="home-card games-card skel-group" aria-busy aria-label="Loading your games">
-        <header className="home-card-head games-toolbar">
-          <span className="filter-chips">
-            {[44, 74, 84, 76].map((w, i) => (
-              <Skel key={i} w={`${w}px`} h="30px" className="skel-pill" />
-            ))}
-          </span>
-        </header>
-        <GameDaysSkeleton rows={8} />
-      </section>
-    )
-
-  return (
-    <section className="home-card games-card" aria-labelledby="games-head">
-      <header className="home-card-head profile-games-head">
-        <h2 id="games-head">{title}</h2>
-        <span className="profile-games-count">{games.length}</span>
-      </header>
-      <div className="home-card-head games-toolbar">
-        <div className="filter-chips" role="radiogroup" aria-label="Show">
-          {chip('all', 'All')}
-          {chip('win', phone ? 'Won' : 'Wins')}
-          {chip('loss', phone ? 'Lost' : 'Losses')}
-          {chip('draw', phone ? 'Drawn' : 'Draws')}
-        </div>
-      </div>
-      {days.length ? (
-        <GameDays days={days} reviews={reviews} onOpen={onOpen} theirs />
-      ) : (
-        <div className="games-empty">
-          <svg viewBox="0 0 24 24" aria-hidden>
-            <path d="M4 5h16l-6 7.5V19l-4-2v-4.5z" />
-          </svg>
-          <p>
-            <strong>No games match</strong>
-            <span>Try another filter, or All.</span>
-          </p>
-        </div>
-      )}
-      {filtered.length > shown && (
-        <button className="btn ghost games-older" onClick={() => setShown((n) => n + pageSize)}>
-          Show older games
-        </button>
-      )}
     </section>
   )
 }
