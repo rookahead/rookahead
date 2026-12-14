@@ -280,9 +280,7 @@ export default function App() {
     <UserCard
       rail={rail}
       onSettings={openSettings}
-      settings={settings}
-      onChange={updateSettings}
-      tools={<SidebarTools notifyOff={settings.notifyOff} rail={rail} settingsOpen={route === 'settings'} onSettings={openSettings} onToggleRail={toggleRail} />}
+      tools={<SidebarTools rail={rail} onToggleRail={toggleRail} settings={settings} onChange={updateSettings} settingsOpen={route === 'settings'} onSettings={openSettings} />}
     />
   )
 
@@ -299,7 +297,7 @@ export default function App() {
       <div className="shell" hidden={!appRoute}>
         {!phone && appRoute && <Sidebar
             route={appRoute}
-            rail={rail} onToggleRail={toggleRail}
+            rail={rail}
             footer={userCard}
             onGameReview={onGameReview}
           />}

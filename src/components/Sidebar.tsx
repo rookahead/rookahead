@@ -1,48 +1,51 @@
-import { useEffect, useId, useRef, useState, type FocusEvent, type ReactNode } from 'react'
+import { useCallback, useEffect, useId, useRef, useState, type FocusEvent, type ReactNode } from 'react'
 import { useAccount } from '../lib/account'
 import { NAV_ITEMS, type NavItem } from '../lib/nav'
 import type { Route } from '../lib/router'
-import type { NotifyKind } from '../lib/settings'
+import type { Settings } from '../lib/settings'
 import { FriendsButton } from './Friends'
 import { Link } from './Link'
 import { MessagesButton } from './Messages'
 import { BellButton } from './Notifications'
 import { useReviewBadge } from '../lib/reviewBadge'
 import { RookLogo } from './RookLogo'
+import { SettingsMenu } from './SettingsMenu'
 import { Gear } from './UserCard'
 import { StackedWordmark } from './Wordmark'
 import { PlayerSearch } from './PlayerSearch'
 import { DISCORD_URL } from '../lib/links'
 
-// The card row's icons: Discord's own mark, and a panel (Phosphor, MIT).
+// Discord's own mark, for a guest's row.
 const DISCORD =
   'M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z'
-const PANEL = 'M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40Zm0,160H88V56H216V200Z'
 
 const HEART = 'M12 20s-7-4.4-8.9-8.8C1.7 8 3.6 4.5 7 4.5c2 0 3.5 1.1 5 2.8 1.5-1.7 3-2.8 5-2.8 3.4 0 5.3 3.5 3.9 6.7C19 15.6 12 20 12 20z'
 
 /** Discord's own mark. */
-export const DISCORD_MARK = (
+const DISCORD_MARK = (
   <svg viewBox="0 0 24 24" aria-hidden>
     <path d={DISCORD} />
   </svg>
 )
 
-/** Folds the sidebar to a rail of icons, and back. */
-const RailToggle = ({ rail, onToggle }: { rail: boolean; onToggle: () => void }) => (
-  <button className="icon-btn solid sidebar-toggle" onClick={onToggle} aria-label={rail ? 'Expand sidebar' : 'Collapse sidebar'} title={rail ? 'Expand' : 'Collapse'}>
-    <svg viewBox="0 0 256 256" aria-hidden>
-      <path d={PANEL} fillRule="evenodd" />
-    </svg>
-  </button>
-)
+interface ToolsProps {
+  rail: boolean
+  onToggleRail: () => void
+  settings: Settings
+  onChange: (patch: Partial<Settings>) => void
+  settingsOpen: boolean
+  onSettings: () => void
+}
 
 /**
- * The user card's row (UserCard, tools): Friends, Messages, the bell and Settings. A guest has no messages, and
- * Discord in their place: signed in, it's in the account menu. Folded to a rail, the way to unfold it is here too.
+ * The user card's row (UserCard, tools): Friends, Messages, the bell and Settings, which opens a menu. A guest has no
+ * messages, and Discord in their place.
  */
-export function SidebarTools({ rail, notifyOff, settingsOpen, onSettings, onToggleRail }: { rail: boolean; /** What you've turned off in the bell. */ notifyOff: NotifyKind[]; settingsOpen: boolean; onSettings: () => void; onToggleRail: () => void }) {
+export function SidebarTools({ rail, onToggleRail, settings, onChange, settingsOpen, onSettings }: ToolsProps) {
   const guest = useAccount().status === 'guest'
+  const [menuAt, setMenuAt] = useState<HTMLElement | null>(null)
+  const closeMenu = useCallback(() => setMenuAt(null), [])
+  const { notifyOff } = settings
   return (
     <div className="user-card-tools">
       <FriendsButton notifyOff={notifyOff} />
@@ -54,10 +57,20 @@ export function SidebarTools({ rail, notifyOff, settingsOpen, onSettings, onTogg
         <MessagesButton notifyOff={notifyOff} />
       )}
       <BellButton notifyOff={notifyOff} />
-      <button className={`icon-btn solid settings-btn ${settingsOpen ? 'active' : ''}`} onClick={onSettings} aria-label="Settings" title="Settings">
+      <button
+        className={`icon-btn solid settings-btn ${settingsOpen || menuAt ? 'active' : ''}`}
+        onClick={(e) => {
+          const at = e.currentTarget
+          setMenuAt((open) => (open ? null : at))
+        }}
+        aria-haspopup="menu"
+        aria-expanded={Boolean(menuAt)}
+        aria-label="Settings"
+        title="Settings"
+      >
         <Gear />
       </button>
-      {rail && <RailToggle rail onToggle={onToggleRail} />}
+      {menuAt && <SettingsMenu anchor={menuAt} rail={rail} onToggleRail={onToggleRail} settings={settings} onChange={onChange} onAll={onSettings} onClose={closeMenu} />}
     </div>
   )
 }
@@ -66,7 +79,6 @@ interface Props {
   route: Route
   /** Icons only; the full sidebar is the default. */
   rail: boolean
-  onToggleRail: () => void
   /** The user card. */
   footer: ReactNode
   /** Game review was clicked: true when it was handled here (Load a game opened) instead of going there. */
@@ -94,11 +106,11 @@ export function NavItemIcon({ item }: { item: Pick<NavItem, 'icon' | 'grid' | 'c
 }
 
 /**
- * Desktop navigation: a floating panel, full window height, with the collapse button beside the logo
- * and the user card at the bottom. Collapsing folds it to a rail of icons at once: the icons, logo and avatar keep their places
+ * Desktop navigation: a floating panel, full window height, with the logo at the top
+ * and the user card at the bottom. Collapsing (in its Settings menu) folds it to a rail of icons at once: the icons, logo and avatar keep their places
  * while the words fade. The logo is the way Home in both.
  */
-export function Sidebar({ route, rail, onToggleRail, footer, onGameReview }: Props) {
+export function Sidebar({ route, rail, footer, onGameReview }: Props) {
   const toReview = useReviewBadge()
   // An item's own pages, beside it while it's pointed at (or focused). A moment's wait before it opens (passing over
   // on the way down doesn't flash it) and before it closes (time to cross the gap into it).
@@ -154,7 +166,6 @@ export function Sidebar({ route, rail, onToggleRail, footer, onGameReview }: Pro
           <RookLogo />
           <StackedWordmark className="sidebar-wordmark" />
         </Link>
-        {!rail && <RailToggle rail={false} onToggle={onToggleRail} />}
       </div>
       <nav className="sidebar-nav" aria-label="Main">
         {NAV_ITEMS.map((item) => {

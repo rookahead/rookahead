@@ -1,15 +1,12 @@
-import { useCallback, useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { ACCOUNTS_ENABLED, openAccountPage, useAccount, type Account } from '../lib/account'
 import { useRoute } from '../lib/router'
-import type { Settings } from '../lib/settings'
-import { AccountMenu } from './AccountMenu'
 import { Face } from './DefaultFace'
+import { Link } from './Link'
 
 interface Props {
   rail: boolean
   onSettings: () => void
-  settings: Settings
-  onChange: (patch: Partial<Settings>) => void
   /** The row of icons over it (Sidebar.tsx, SidebarTools). */
   tools?: ReactNode
 }
@@ -37,11 +34,8 @@ export function AvatarFace({ account }: { account: Account | null }) {
  * Who you are and the way into settings, at the foot of the sidebar, with no box of its own: the sidebar's row of
  * icons, then you on the menu's lines. Guests get the way to sign up.
  */
-export function UserCard({ rail, onSettings, settings, onChange, tools }: Props) {
+export function UserCard({ rail, onSettings, tools }: Props) {
   const { status, account, username, needsUsername, sync } = useAccount()
-  // The account menu is open against this button.
-  const [menuAt, setMenuAt] = useState<HTMLElement | null>(null)
-  const closeMenu = useCallback(() => setMenuAt(null), [])
   const guest = status !== 'signed-in'
   const onProfile = useRoute() === 'games'
   const canSignUp = ACCOUNTS_ENABLED && status === 'guest'
@@ -74,25 +68,14 @@ export function UserCard({ rail, onSettings, settings, onChange, tools }: Props)
       {face}
     </span>
   )
-  // Signed in: you (avatar and name) are the button for the account menu, with Log out one click away. While a
-  // reload restores the session, the same row shows from the username kept on this device (its menu opens once
-  // it's back), so the card doesn't show another layout for a moment first.
+  // Signed in: you (avatar and name) are the way to your profile. While a reload restores the session, the same row
+  // shows from the username kept on this device, so the card doesn't show another layout for a moment first.
   const restoring = status === 'loading' && !!username
   if ((status === 'signed-in' && account && !needsUsername && username) || restoring) {
     return (
       <div className="user-card stacked">
         {tools}
-        <button
-          className={`user-card-who ${menuAt || onProfile ? 'active' : ''}`}
-          onClick={(e) => {
-            if (restoring) return
-            const at = e.currentTarget
-            setMenuAt((open) => (open ? null : at))
-          }}
-          aria-haspopup="menu"
-          aria-expanded={Boolean(menuAt)}
-          title="Account"
-        >
+        <Link to="/profile" className={`user-card-who ${onProfile ? 'active' : ''}`} aria-current={onProfile ? 'page' : undefined} title="Your profile">
           <span className="user-avatar" aria-hidden>
             <AvatarFace account={account} />
           </span>
@@ -101,8 +84,7 @@ export function UserCard({ rail, onSettings, settings, onChange, tools }: Props)
             {/* Syncing is normally invisible; only changes stuck on this device are worth a line. */}
             {sync === 'offline' && <span className="user-card-sync offline">Offline · will sync later</span>}
           </span>
-        </button>
-        {menuAt && <AccountMenu anchor={menuAt} placement="up" settings={settings} onChange={onChange} onClose={closeMenu} />}
+        </Link>
       </div>
     )
   }

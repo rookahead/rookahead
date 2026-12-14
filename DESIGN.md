@@ -406,7 +406,7 @@ dimmed, the O's solid eyes with pupils looking ahead) over AHEAD in white, set 9
 board, and Bootcamp with its tent), Game review (the game you were just on, or Load a game; a soft wash of the board's light square, its word and icon
 in that blue, and a pill of it at the row's end counting this week's games not reviewed yet, up to 99+; in light, the
 Play online card's pale blue under navy words, with a navy count). At the foot, the pink
-Support button, Search, a row of four icons, each drawn as tall as the others (Friends, Messages, the bell, Settings), and your card, whose menu has the theme, sounds and Community. Collapse is beside the logo. Home has no
+Support button, Search, a row of four icons, each drawn as tall as the others (Friends, Messages, the bell, Settings), and your card, which goes to your profile. Settings opens a menu over the row: the theme, Collapse, All settings and Log out. Home has no
 Game review card: several unreviewed games show as a "Review N games" link in My games' header.
 
 **Sidebar item**: Cabin 600, 16px, 34px tall with 8px between, radius 8px, a solid 20px icon (the same on its page and off it). The
@@ -704,7 +704,7 @@ challenged at blitz too; Lichess lets no app play bullet. Looking for someone (o
 outlined, a card with the time and how long it's been, and the board softly blurred (2.5px, with filter: Firefox can leave
 backdrop-filter undrawn) and darkened, with the search's piece (see Motion) and a line of words on it.
 
-**Player pictures**: circles, beside the board and in the sidebar (and the account menu it opens). Without a photo, the
+**Player pictures**: circles, beside the board and in the sidebar. Without a photo, the
 name's initial in the display font's italic, 800, half the circle's width: white on black for Black, black on white
 for White.
 
