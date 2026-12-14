@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { Face } from '../components/DefaultFace'
-import { messagesPath, PartDialog } from '../components/Friends'
+import { messagesPath, NoLichessDialog, PartDialog } from '../components/Friends'
 import { FriendStrip, TheirFriendCard } from '../components/FriendCards'
 import { MenuButton } from '../components/GearMenu'
 import { HomeGames, HomeGamesSkeleton } from '../components/HomeGames'
@@ -253,6 +253,7 @@ function PlayerActions({ name, player }: { name: string; player: Player | undefi
   const { friends, loaded } = useFriends()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [asking, setAsking] = useState(false)
   const f = friends.find((x) => x.username.toLowerCase() === name.toLowerCase())
   const isFriend = f?.status === 'accepted'
   // Not known yet whether you're friends: the buttons wait, so none turns into another.
@@ -271,7 +272,8 @@ function PlayerActions({ name, player }: { name: string; player: Player | undefi
     setBusy(false)
   }
   const challenge = () => {
-    if (!player?.lichess) return
+    if (!player) return
+    if (!player.lichess) return setAsking(true)
     askForFriend(player.lichess)
     navigate('/play/friend')
   }
@@ -291,15 +293,15 @@ function PlayerActions({ name, player }: { name: string; player: Player | undefi
                 {!f ? 'Add friend' : f.incoming ? 'Accept request' : 'Request sent'}
               </button>
             )}
-            {/* Online games are Lichess's: without an account there they can't be challenged. */}
-            {player.lichess && (
+            {/* Online games are Lichess's: a friend without an account there can be asked to connect one. */}
+            {(player.lichess || isFriend) && (
               <button className={`btn ${isFriend ? 'accent-btn' : 'line-btn'}`} onClick={challenge}>
                 {SWORD}
                 Challenge
               </button>
             )}
             {isFriend && (
-              <button className={`btn ${player.lichess ? 'line-btn' : 'accent-btn'}`} onClick={() => navigate(messagesPath(name))}>
+              <button className="btn line-btn" onClick={() => navigate(messagesPath(name))}>
                 {BUBBLE}
                 Message
               </button>
@@ -308,6 +310,7 @@ function PlayerActions({ name, player }: { name: string; player: Player | undefi
         )}
       </div>
       {error && <p className="form-error player-own">{error}</p>}
+      {asking && player && <NoLichessDialog name={player.username} onAsk={() => navigate(messagesPath(player.username))} onClose={() => setAsking(false)} />}
     </>
   )
 }

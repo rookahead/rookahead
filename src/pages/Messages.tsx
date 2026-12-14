@@ -12,6 +12,7 @@ import { useMediaQuery } from '../hooks/useMediaQuery'
 import { useAccount } from '../lib/account'
 import { clockTime, groupMessages, loadThread, MESSAGE_MAX, readChat, sendMessage, useChats, useThread, type Message, type SentGame } from '../lib/chat'
 import type { MoveClass } from '../lib/classify'
+import { keepDraft, useDraft } from '../lib/drafts'
 import { useImmersive } from '../lib/immersive'
 import { exportPgn } from '../lib/pgn'
 import { presenceOf, useOnLichess } from '../lib/playingNow'
@@ -92,9 +93,6 @@ export function MessagesPage({ name, settings, onOpenAnalysis }: Props) {
     </main>
   )
 }
-
-/** What you were writing to each, kept while the app is open. */
-const drafts = new Map<string, string>()
 
 function ChatPane({ name, phone, theme, onOpenAnalysis }: { name: string; phone: boolean; theme: BoardTheme; onOpenAnalysis: () => void }) {
   const low = name.toLowerCase()
@@ -279,12 +277,9 @@ function Lines({ name, thread, theme, onAgain, onOpenAnalysis }: { name: string;
 }
 
 function Composer({ name, focus, onSend }: { name: string; focus: boolean; onSend: (text: string) => void }) {
-  const [text, setText] = useState(() => drafts.get(name) ?? '')
+  const text = useDraft(name)
   const box = useRef<HTMLTextAreaElement>(null)
-  const write = (t: string) => {
-    setText(t)
-    drafts.set(name, t)
-  }
+  const write = (t: string) => keepDraft(name, t)
   // As tall as what's in it, up to its max-height.
   useLayoutEffect(() => {
     const el = box.current!

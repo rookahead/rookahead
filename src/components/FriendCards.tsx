@@ -74,8 +74,7 @@ export function MyFriendCard({ friend: f }: { friend: RatedFriend }) {
       <Rating rating={f.rating} />
       <div className="friend-card-do">
         <PlayOrWatch friend={f} presence={f.presence} words />
-        {/* Nothing to play them on: writing to them has the row. */}
-        <MessageButton name={f.username} words={!f.lichess} />
+        <MessageButton name={f.username} />
       </div>
       {asking && <PartDialog kind={asking} name={f.username} friendship={f.id} onClose={() => setAsking(null)} />}
     </article>

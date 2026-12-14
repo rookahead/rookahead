@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { ACCOUNTS_ENABLED, openAccountPage, useAccount } from '../lib/account'
 import { acceptFriend, agoText, blockPlayer, removeFriend, requestFriend, unseenCount, useFriends, type Friend, type RequestResult } from '../lib/friends'
+import { suggestDraft } from '../lib/drafts'
 import { askForFriend } from '../lib/onlineSetup'
 import { presenceOf, useOnLichess, type Presence } from '../lib/playingNow'
 import { profilePath } from '../lib/publicProfile'
@@ -51,31 +52,52 @@ export const leaveFor = (path: string, el: Element, gone?: () => void) => naviga
 
 export const messagesPath = (name: string) => `/messages/${name}`
 
-/** Play them, or watch the game they're in. Nothing without a Lichess account: that's where online games are. */
-export function PlayOrWatch({ friend: f, presence, words = false, onGo }: { friend: { username: string; lichess: string | null }; presence: Presence; /** With its word, rather than the icon alone. */ words?: boolean; onGo?: () => void }) {
-  if (!f.lichess) return null
-  const label = presence.game ? 'Watch' : 'Challenge'
+/** Challenging a friend who hasn't connected Lichess, where online games are: ask them to. */
+export function NoLichessDialog({ name, onAsk, onClose }: { name: string; /** Off to the chat. */ onAsk: () => void; onClose: () => void }) {
   return (
-    <button
-      className={`${words ? `btn ${presence.game ? 'accent-btn' : 'line-btn'} person-play` : 'person-btn'} ${presence.game ? 'watch' : ''}`}
-      aria-label={words ? undefined : `${label} ${f.username}`}
-      title={words ? undefined : label}
-      onClick={(e) => {
-        if (presence.game) return leaveFor(`/watch/${presence.game.id}`, e.currentTarget, onGo)
-        askForFriend(f.lichess!)
-        leaveFor('/play/friend', e.currentTarget, onGo)
+    <ConfirmDialog
+      title={`${name} hasn’t connected Lichess`}
+      confirm="Message"
+      onConfirm={() => {
+        suggestDraft(name, 'Want to play? Connect Lichess in your Rookahead settings and I’ll challenge you.')
+        onClose()
+        onAsk()
       }}
+      onClose={onClose}
     >
-      {presence.game ? EYE : SWORD}
-      {words && label}
-    </button>
+      <p>Games with friends are played on Lichess. Ask them to connect it, then you can challenge them.</p>
+    </ConfirmDialog>
   )
 }
 
-export const MessageButton = ({ name, words = false, onGo }: { name: string; words?: boolean; onGo?: () => void }) => (
-  <button className={words ? 'btn line-btn person-play' : 'person-btn'} aria-label={words ? undefined : `Message ${name}`} title={words ? undefined : 'Message'} onClick={(e) => leaveFor(messagesPath(name), e.currentTarget, onGo)}>
+/** Play them, or watch the game they're in. */
+export function PlayOrWatch({ friend: f, presence, words = false, onGo }: { friend: { username: string; lichess: string | null }; presence: Presence; /** With its word, rather than the icon alone. */ words?: boolean; onGo?: () => void }) {
+  const [asking, setAsking] = useState<Element | null>(null)
+  const label = presence.game ? 'Watch' : 'Challenge'
+  return (
+    <>
+      <button
+        className={`${words ? `btn ${presence.game ? 'accent-btn' : 'line-btn'} person-play` : 'person-btn'} ${presence.game ? 'watch' : ''}`}
+        aria-label={words ? undefined : `${label} ${f.username}`}
+        title={words ? undefined : label}
+        onClick={(e) => {
+          if (presence.game) return leaveFor(`/watch/${presence.game.id}`, e.currentTarget, onGo)
+          if (!f.lichess) return setAsking(e.currentTarget)
+          askForFriend(f.lichess)
+          leaveFor('/play/friend', e.currentTarget, onGo)
+        }}
+      >
+        {presence.game ? EYE : SWORD}
+        {words && label}
+      </button>
+      {asking && <NoLichessDialog name={f.username} onAsk={() => leaveFor(messagesPath(f.username), asking, onGo)} onClose={() => setAsking(null)} />}
+    </>
+  )
+}
+
+export const MessageButton = ({ name, onGo }: { name: string; onGo?: () => void }) => (
+  <button className="person-btn" aria-label={`Message ${name}`} title="Message" onClick={(e) => leaveFor(messagesPath(name), e.currentTarget, onGo)}>
     {BUBBLE}
-    {words && 'Message'}
   </button>
 )
 
