@@ -339,10 +339,11 @@ from the card's foot. Art never sits behind text.
 The board's pieces are Contour, Rookahead's own and the default (src/pieces.css, built by scripts/build-pieces.mjs from
 the drawings in scripts/pieces/contour): flat shapes with curved profiles, each standing on the same rounded plate.
 White is #fafaf9 with a dark edge (#2a2b37); black is #34364a with a near-black edge (#16171f) and a light ring all the way
-round it (white at 55%, so it takes the square's colour: light blue on the blue board) that lifts it off the
-dark squares. Edges are 2.3 on the 64 grid, and the few inside lines are as thick as the edge: the plate's top (a low
+round it (the board's light squares at 40%) that lifts it off the
+dark squares. Edges are 1.7 on the 64 grid, and the few inside lines are as thick as the edge: the plate's top (a low
 arc from corner to corner, where every body stops), the pawn's collar, the rook's line under its battlements, the
-king's crown rim and the queen's band. Drawn to size, so the board shows them as they are: every piece's foot is 10% of
+king's crown rim and the queen's band. A soft shade, lit from the top left, runs down the right of each part
+(head, body, plate) and ends in an arc: #d8d9e1 on white (plate #e1e2e8), #212333 on black (plate #272939). Drawn to size, so the board shows them as they are: every piece's foot is 10% of
 the square above its bottom edge; heights as a share of the square, edge included: pawn and rook 75%, queen 77%,
 knight 79%, bishop 81.5%, king 83% (the tallest); the plate is 54% wide (the knight's a little wider for its back).
 The king is a thick cross on a crown that widens upward, the queen five ball-tipped points on a band, the bishop a
