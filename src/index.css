@@ -21289,7 +21289,7 @@ a.you-row:active {
 
 /* The bell's list (Notifications.tsx): a row for each thing, its icon, its name over what it is and when, a dot
    while it's new, and an arrow when it opens the blog; a challenge has its answers. In a window over the sidebar's icons, and on phones a page's card. */
-.bell-btn {
+:is(.bell-btn, .friends-btn) {
   position: relative;
 }
 
@@ -21384,9 +21384,36 @@ a.you-row:active {
   }
 }
 
-.news-settings svg {
+/* Hollow and round, as every page's; smaller, for a window's head. */
+.btn.line-btn.news-settings {
+  width: 36px;
+  height: 36px;
+}
+
+.line-btn.news-settings svg {
   width: 20px;
   height: 20px;
+}
+
+/* Read: its name as quiet as it's old. */
+.news-row:not(.unread) strong {
+  color: var(--text-2);
+  font-weight: 500;
+}
+
+/* Under the list, whatever its length. */
+.news-foot {
+  flex: none;
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 16px;
+  border-top: 1px solid var(--border);
+}
+
+.news-foot .link-btn {
+  padding: 10px 0;
+  font-size: 14px;
+  font-weight: 600;
 }
 
 /* Icons and faces on one line, the names after them too. */
@@ -21432,6 +21459,13 @@ a.you-row:active {
   height: 9px;
   border-radius: 50%;
   background: var(--brand);
+}
+
+/* The dot's place is kept once it's read, so the dots and the arrows each keep to one line. */
+.news-row:not(.unread)::after {
+  content: '';
+  flex: none;
+  width: 9px;
 }
 
 /* The arrow's as faint as the date: the dot is what's new. */

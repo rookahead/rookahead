@@ -1,15 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
-import type { Announcement } from '../lib/news'
+import { markRead, type Announcement } from '../lib/news'
 import { startPublicWeek, useVisibility } from '../lib/publicProfile'
 import { navigate, type Route } from '../lib/router'
 import { WindowDialog } from './WindowDialog'
 
+export const PUBLIC_ID = 'public-profiles'
 /** Its name, in the bell too. */
 export const PUBLIC_TITLE = 'Bring your friends'
 
 /** What it's for, then plainly what becomes public and when. */
 const note = (when: string): Announcement => ({
-  id: 'public-profiles',
+  id: PUBLIC_ID,
   kind: 'announcement',
   title: PUBLIC_TITLE,
   date: '',
@@ -48,6 +49,7 @@ export function PublicNote({ route }: { route: Route }) {
         if (document.querySelector('dialog[open]')) return wait()
         setOpen(true)
         void startPublicWeek()
+        markRead([PUBLIC_ID])
       }, WAIT_MS)
     }
     wait()

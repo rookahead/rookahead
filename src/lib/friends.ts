@@ -166,13 +166,17 @@ export async function sendGame(to: Friend, game: { token: string; ply: number | 
   }
 }
 
-export async function markSeen(id: number): Promise<void> {
-  setState({ inbox: state.inbox.map((g) => (g.id === id ? { ...g, seen: true } : g)) })
+export const markSeen = (id: number): Promise<void> => setGamesSeen([id], true)
+
+/** Games sent to you, marked seen or new again. */
+export async function setGamesSeen(ids: number[], seen: boolean): Promise<void> {
+  if (!ids.length) return
+  setState({ inbox: state.inbox.map((g) => (ids.includes(g.id) ? { ...g, seen } : g)) })
   try {
     const c = await client()
-    await c.from('shared_games').update({ seen_at: new Date().toISOString() }).eq('id', id)
+    await c.from('shared_games').update({ seen_at: seen ? new Date().toISOString() : null }).in('id', ids)
   } catch {
-    // It shows as new again next time; fine.
+    // It shows as it was next time; fine.
   }
 }
 

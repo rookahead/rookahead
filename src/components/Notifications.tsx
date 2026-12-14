@@ -2,17 +2,17 @@ import { useEffect, useRef, useState, type CSSProperties, type MouseEvent } from
 import { createPortal } from 'react-dom'
 import { useMediaQuery } from '../hooks/useMediaQuery'
 import { answerChallenge, challengerName, useChallenges } from '../lib/challenges'
-import { acceptFriend, agoText, removeFriend, unseenCount, useFriends, type Friend } from '../lib/friends'
+import { acceptFriend, agoText, removeFriend, setGamesSeen, useFriends, type Friend, type InboxGame } from '../lib/friends'
 import { growInto, prefetchPage } from '../lib/growInto'
 import type { IncomingChallenge } from '../lib/lichessPlay'
 import { dayLabel } from '../lib/myGames'
 import { publicFrom, useVisibility } from '../lib/publicProfile'
 import { navigate } from '../lib/router'
 import type { NotifyKind } from '../lib/settings'
-import { markNewsSeen, newsOn, newsTime, unseenNews, useNews, type Announcement } from '../lib/news'
+import { clearNews, markNewsRead, markRead, markUnread, newsOn, newsTime, unseenNews, useNews, type Announcement } from '../lib/news'
 import { Face } from './DefaultFace'
 import { Link } from './Link'
-import { noteFrom, PUBLIC_DATE, PUBLIC_TITLE } from './PublicNote'
+import { noteFrom, PUBLIC_DATE, PUBLIC_ID, PUBLIC_TITLE } from './PublicNote'
 import { Skel } from './Skeleton'
 import { Gear } from './UserCard'
 import { WindowDialog } from './WindowDialog'
@@ -47,14 +47,34 @@ const ARROW_OUT = (
     <path d="M7.5 16.5 16.5 7.5M9 7.5h7.5V15" />
   </svg>
 )
-const NEW = <i role="img" aria-label="New" />
+const NEW = <i role="img" aria-label="Unread" />
 
-/** How many things you haven't seen: challenges and requests waiting for an answer, games from friends, and news. */
-export function useUnseen(off: NotifyKind[]): number {
-  const { items, seen } = useNews()
-  const challenges = useChallenges().incoming.length
-  return (off.includes('challenges') ? 0 : challenges) + unseenCount(useFriends(), off) + unseenNews(newsOn(items, off), seen).length
+const challengeId = (c: IncomingChallenge) => `challenge-${c.id}`
+const requestId = (f: Friend) => `request-${f.id}`
+const gameId = (g: InboxGame) => `game-${g.id}`
+/** Games sent to you stay in the list this long. (They're on the Friends page until you remove them.) */
+const GAMES_MS = 30 * 86_400_000
+
+/** What's in the bell, less what you've turned off or cleared, and what of it is unread. */
+function useBell(off: NotifyKind[]) {
+  const { items, seen, cleared, loaded, failed } = useNews()
+  const incoming = useChallenges().incoming
+  const { friends, inbox } = useFriends()
+  const challenges = off.includes('challenges') ? [] : incoming
+  const asks = off.includes('requests') ? [] : friends.filter((f) => f.status === 'pending' && f.incoming)
+  const games = off.includes('games') ? [] : inbox.filter((g) => Date.now() - g.at < GAMES_MS && !cleared.includes(gameId(g)))
+  const news = newsOn(items, off).filter((n) => !cleared.includes(n.id))
+  // Your profile goes public within the week: said here until it has.
+  const goesPublic = publicFrom(useVisibility()) ?? 0
+  const soon = goesPublic > Date.now() && !cleared.includes(PUBLIC_ID)
+  // A game's seen on your account, the rest on this device.
+  const rest = [...challenges.map(challengeId), ...asks.map(requestId), ...(soon ? [PUBLIC_ID] : [])]
+  const unread = new Set([...rest.filter((id) => !seen?.includes(id)), ...games.filter((g) => !g.seen).map(gameId), ...unseenNews(news, seen).map((n) => n.id)])
+  return { challenges, asks, games, news, goesPublic, soon, unread, loaded, failed }
 }
+
+/** How many things in the bell are unread. */
+export const useUnseen = (off: NotifyKind[]): number => useBell(off).unread.size
 
 const face = (name: string, url: string | null) => (
   <span className="user-avatar news-face" aria-hidden>
@@ -62,7 +82,9 @@ const face = (name: string, url: string | null) => (
   </span>
 )
 
-function RequestRow({ friend: f }: { friend: Friend }) {
+const rowClass = (unread: boolean) => `news-row ${unread ? 'unread' : ''}`
+
+function RequestRow({ friend: f, unread }: { friend: Friend; unread: boolean }) {
   // Until the list comes back without it.
   const [busy, setBusy] = useState(false)
   const accept = async () => {
@@ -70,7 +92,7 @@ function RequestRow({ friend: f }: { friend: Friend }) {
     if (!(await acceptFriend(f.id))) setBusy(false)
   }
   return (
-    <li className="news-row">
+    <li className={rowClass(unread)} onClick={() => markRead([requestId(f)])}>
       {face(f.username, f.avatarUrl)}
       <span>
         <strong>{f.username} wants to be friends</strong>
@@ -84,6 +106,7 @@ function RequestRow({ friend: f }: { friend: Friend }) {
           Decline
         </button>
       </span>
+      {unread && NEW}
     </li>
   )
 }
@@ -101,11 +124,11 @@ function openPage(e: MouseEvent<HTMLElement>, to: string, gone?: () => void) {
   navigate(to, { from: openerOf(e.currentTarget), gone })
 }
 
-function ChallengeRow({ challenge: c, onGo }: { challenge: IncomingChallenge; onGo?: () => void }) {
+function ChallengeRow({ challenge: c, unread, onGo }: { challenge: IncomingChallenge; unread: boolean; onGo?: () => void }) {
   const { friends } = useFriends()
   const { answering } = useChallenges()
   return (
-    <li className="news-row">
+    <li className={rowClass(unread)} onClick={() => markRead([challengeId(c)])}>
       {icon(SWORD)}
       <span>
         <strong>{challengerName(c, friends)} challenges you</strong>
@@ -126,6 +149,7 @@ function ChallengeRow({ challenge: c, onGo }: { challenge: IncomingChallenge; on
           Decline
         </button>
       </span>
+      {unread && NEW}
     </li>
   )
 }
@@ -140,88 +164,112 @@ interface ListProps {
 }
 
 export function NotificationList({ off, onAnnouncement, onGo }: ListProps) {
-  const challenges = useChallenges().incoming
-  const incoming = off.includes('challenges') ? [] : challenges
-  const friends = useFriends()
-  const asks = off.includes('requests') ? [] : friends.friends.filter((f) => f.status === 'pending' && f.incoming)
-  const games = off.includes('games') ? [] : friends.inbox.filter((g) => !g.seen)
-  const { items: all, seen, loaded, failed } = useNews()
-  const items = newsOn(all, off)
-  // Your profile goes public within the week: said here until it has.
-  const visibility = useVisibility()
-  const goesPublic = publicFrom(visibility) ?? 0
-  const soon = goesPublic > Date.now()
+  const { challenges, asks, games, news, goesPublic, soon, unread, loaded, failed } = useBell(off)
   const phone = useMediaQuery('(max-width: 1140px)')
-  // Seen as the list opens, but still marked new in it until it's closed.
-  const [fresh, setFresh] = useState<string[] | null>(null)
-  useEffect(() => {
-    if (!loaded || fresh) return
-    setFresh(unseenNews(all, seen).map((n) => n.id))
-    markNewsSeen()
-  }, [loaded, fresh, all, seen])
+  // A request or a challenge waits for its answer, so only the rest can be cleared.
+  const clearable = [...games.map(gameId), ...(soon ? [PUBLIC_ID] : []), ...news.map((n) => n.id)]
+  const ids = [...challenges.map(challengeId), ...asks.map(requestId), ...clearable]
+  const markAll = (read: boolean) => {
+    void setGamesSeen(games.filter((g) => g.seen !== read).map((g) => g.id), read)
+    if (read) markRead(ids)
+    else markUnread(ids)
+  }
+  const clear = () => {
+    void setGamesSeen(games.filter((g) => !g.seen).map((g) => g.id), true)
+    clearNews(clearable)
+  }
   return (
-    <ul className="news-list" aria-busy={!loaded && !failed}>
-      {incoming.map((c) => (
-        <ChallengeRow key={c.id} challenge={c} onGo={onGo} />
-      ))}
-      {asks.map((f) => (
-        <RequestRow key={f.id} friend={f} />
-      ))}
-      {games.map((g) => (
-        <li key={`game-${g.id}`}>
-          <Link className="news-row" to="/profile/friends" onClick={(e) => openPage(e, '/profile/friends', onGo)}>
-            {face(g.from, g.fromAvatar)}
-            <span>
-              <strong>{g.from} sent you a game</strong>
-              <small>{agoText(g.at)}</small>
-            </span>
-            {NEW}
-          </Link>
-        </li>
-      ))}
-      {soon && (
-        <li>
-          <button className="news-row" onClick={(e) => onAnnouncement(noteFrom(goesPublic), openerOf(e.currentTarget)!.getBoundingClientRect())}>
-            {icon(MEGAPHONE)}
-            <span>
-              <strong>{PUBLIC_TITLE}</strong>
-              <small>Your profile goes public on {PUBLIC_DATE.format(goesPublic)}</small>
-            </span>
-          </button>
-        </li>
-      )}
-      {items.map((n) => {
-        const inside = (
-          <>
-            {icon(n.kind === 'new' ? STAR : MEGAPHONE)}
-            <span>
-              <strong>{n.title}</strong>
-              <small>
-                {n.kind === 'new' ? 'What’s new' : 'Announcement'} · {dayLabel(newsTime(n))}
-              </small>
-            </span>
-            {fresh?.includes(n.id) && NEW}
-            {n.kind === 'new' && ARROW_OUT}
+    <>
+      <ul className="news-list" aria-busy={!loaded && !failed}>
+        {challenges.map((c) => (
+          <ChallengeRow key={c.id} challenge={c} unread={unread.has(challengeId(c))} onGo={onGo} />
+        ))}
+        {asks.map((f) => (
+          <RequestRow key={f.id} friend={f} unread={unread.has(requestId(f))} />
+        ))}
+        {games.map((g) => (
+          <li key={`game-${g.id}`}>
+            <Link
+              className={rowClass(!g.seen)}
+              to="/profile/friends"
+              onClick={(e) => {
+                openPage(e, '/profile/friends', onGo)
+                void setGamesSeen([g.id], true)
+              }}
+            >
+              {face(g.from, g.fromAvatar)}
+              <span>
+                <strong>{g.from} sent you a game</strong>
+                <small>{agoText(g.at)}</small>
+              </span>
+              {!g.seen && NEW}
+            </Link>
+          </li>
+        ))}
+        {soon && (
+          <li>
+            <button
+              className={rowClass(unread.has(PUBLIC_ID))}
+              onClick={(e) => {
+                onAnnouncement(noteFrom(goesPublic), openerOf(e.currentTarget)!.getBoundingClientRect())
+                markRead([PUBLIC_ID])
+              }}
+            >
+              {icon(MEGAPHONE)}
+              <span>
+                <strong>{PUBLIC_TITLE}</strong>
+                <small>Your profile goes public on {PUBLIC_DATE.format(goesPublic)}</small>
+              </span>
+              {unread.has(PUBLIC_ID) && NEW}
+            </button>
+          </li>
+        )}
+        {news.map((n) => {
+          const inside = (
+            <>
+              {icon(n.kind === 'new' ? STAR : MEGAPHONE)}
+              <span>
+                <strong>{n.title}</strong>
+                <small>
+                  {n.kind === 'new' ? 'What’s new' : 'Announcement'} · {dayLabel(newsTime(n))}
+                </small>
+              </span>
+              {n.kind === 'new' && ARROW_OUT}
+              {unread.has(n.id) && NEW}
           </>
         )
         return (
           <li key={n.id}>
             {n.kind === 'announcement' ? (
-              <button className="news-row" onClick={(e) => onAnnouncement(n, openerOf(e.currentTarget)!.getBoundingClientRect())}>
+              <button
+                className={rowClass(unread.has(n.id))}
+                onClick={(e) => {
+                  onAnnouncement(n, openerOf(e.currentTarget)!.getBoundingClientRect())
+                  markRead([n.id])
+                }}
+              >
                 {inside}
               </button>
             ) : phone ? (
               // Phones show the blog in the app; on a wide screen it's a site of its own.
-              <Link className="news-row" to={n.href} onClick={(e) => openPage(e, n.href)}>
+              <Link
+                className={rowClass(unread.has(n.id))}
+                to={n.href}
+                onClick={(e) => {
+                  openPage(e, n.href)
+                  markNewsRead()
+                }}
+              >
                 {inside}
               </Link>
             ) : (
               <a
-                className="news-row"
+                className={rowClass(unread.has(n.id))}
                 href={n.href}
                 onPointerEnter={() => prefetchPage(n.href)}
                 onFocus={() => prefetchPage(n.href)}
                 onClick={(e) => {
+                  markNewsRead()
                   if (!plain(e)) return
                   e.preventDefault()
                   growInto(n.href, e.currentTarget.closest('.bell-window, .home-card'), onGo)
@@ -242,19 +290,32 @@ export function NotificationList({ off, onAnnouncement, onGo }: ListProps) {
           </li>
         ))}
       {failed && !loaded && <li className="news-note">The news didn’t load. Check your connection.</li>}
-      {loaded && !items.length && !soon && !incoming.length && !asks.length && !games.length && (
+      {loaded && !ids.length && (
         <li className="news-none">
           <RookBell />
           You’re all caught up
         </li>
       )}
     </ul>
+    {ids.length > 0 && (
+      <footer className="news-foot">
+        <button className="link-btn" onClick={() => markAll(unread.size > 0)}>
+          {unread.size > 0 ? 'Mark all read' : 'Mark all unread'}
+        </button>
+        {clearable.length > 0 && (
+          <button className="link-btn" onClick={clear}>
+            Clear
+          </button>
+        )}
+      </footer>
+    )}
+    </>
   )
 }
 
 /** The way to choose what's in the list. */
 export const NotifySettings = ({ onGo }: { onGo?: () => void }) => (
-  <Link to="/settings/notifications" className="icon-btn news-settings" onClick={(e) => openPage(e, '/settings/notifications', onGo)} aria-label="Notification settings" title="Notification settings">
+  <Link to="/settings/notifications" className="btn line-btn round news-settings" onClick={(e) => openPage(e, '/settings/notifications', onGo)} aria-label="Notification settings" title="Notification settings">
     <Gear />
   </Link>
 )

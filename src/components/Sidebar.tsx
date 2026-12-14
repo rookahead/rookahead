@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState, type FocusEvent, type ReactNode } from 'react'
+import { unseenCount, useFriends } from '../lib/friends'
 import { NAV_ITEMS, type NavItem } from '../lib/nav'
 import { usePathname, type Route } from '../lib/router'
 import type { NotifyKind } from '../lib/settings'
@@ -22,12 +23,15 @@ const HEART = 'M12 20s-7-4.4-8.9-8.8C1.7 8 3.6 4.5 7 4.5c2 0 3.5 1.1 5 2.8 1.5-1
 /** The sidebar's buttons in the user card's row (UserCard, tools): Friends, the bell, the Discord, folding the sidebar. */
 export function SidebarTools({ rail, notifyOff, onToggleRail }: { rail: boolean; /** What you've turned off in the bell. */ notifyOff: NotifyKind[]; onToggleRail: () => void }) {
   const here = /^\/profile\/friends\/?$/.test(usePathname())
+  // Requests waiting for your answer, and games you haven't opened.
+  const waiting = unseenCount(useFriends(), notifyOff)
   return (
     <>
-      <Link to="/profile/friends" className={`icon-btn solid friends-btn ${here ? 'active' : ''}`} aria-current={here ? 'page' : undefined} aria-label="Friends" title="Friends">
+      <Link to="/profile/friends" className={`icon-btn solid friends-btn ${here ? 'active' : ''}`} aria-current={here ? 'page' : undefined} aria-label={waiting ? `Friends: ${waiting} new` : 'Friends'} title="Friends">
         <svg viewBox="0 0 256 256" aria-hidden>
           <path d={FRIENDS} />
         </svg>
+        {waiting > 0 && <i className="bell-dot" />}
       </Link>
       <BellButton notifyOff={notifyOff} />
       <a className="icon-btn solid" href={DISCORD_URL} target="_blank" rel="noopener noreferrer" aria-label="Community (Discord)" title="Community">

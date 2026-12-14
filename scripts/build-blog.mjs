@@ -372,6 +372,10 @@ function news(whatsNew) {
   return [...updates, ...announcements].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 8)
 }
 
+/** Opening What's new is reading all of it: told to the app's bell (src/lib/news.ts). */
+const readScript = (whatsNew) =>
+  `\n    <script>try{localStorage.setItem('rookahead.news.read.v1',${JSON.stringify(JSON.stringify(news(whatsNew).filter((n) => n.kind === 'new').map((n) => n.id)))})}catch(e){}</script>`
+
 /** The bar over the header: the newest post, its `announce` line if it has one. Not on that post itself. */
 const announceBar = (post) =>
   post
@@ -574,7 +578,7 @@ ${html}
     canonical: url,
     type: 'article',
     current: post.slug === 'whats-new' ? 'whats-new' : 'posts',
-    head: `\n    <meta property="article:published_time" content="${post.date}" />\n    <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>`,
+    head: `${post.slug === 'whats-new' ? readScript(post) : ''}\n    <meta property="article:published_time" content="${post.date}" />\n    <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>`,
     body,
     defs: used.size ? pieceDefs(used) : '',
     announce: post === posts[0] ? null : posts[0],
