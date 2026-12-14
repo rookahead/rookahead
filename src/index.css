@@ -18992,8 +18992,8 @@ a.line-btn:not(.round) svg {
 }
 
 .friend-card-do .person-btn svg {
-  width: 19px;
-  height: 19px;
+  width: 16.5px;
+  height: 16.5px;
 }
 
 .friend-card-skel {
@@ -21672,6 +21672,28 @@ a.you-row:active {
   fill: currentColor;
 }
 
+/* In the Friends window's rows: circled, as on the friend cards. */
+.person-row > .person-btn {
+  width: 40px;
+  height: 40px;
+  border: 1px solid #474747;
+  border-radius: 50%;
+  color: var(--text);
+}
+
+:root[data-theme='light'] .person-row > .person-btn {
+  border: 1.5px solid #bbbbbb;
+}
+
+.person-row > .person-btn + .person-btn {
+  margin-left: 6px;
+}
+
+.person-row > .person-btn svg {
+  width: 18.5px;
+  height: 18.5px;
+}
+
 /* Their game's on now. */
 .person-btn.watch {
   color: var(--link);
@@ -21690,6 +21712,12 @@ a.you-row:active {
 
   .person-btn.watch:hover {
     color: var(--link);
+  }
+
+  .person-row > .person-btn:hover,
+  :root[data-theme='light'] .person-row > .person-btn:hover {
+    border-color: var(--link);
+    background: none;
   }
 
   :is(a, button).person-row:hover {

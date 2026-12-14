@@ -24,9 +24,11 @@ export const MESSAGES_ICON = svg(
   false,
   '-.25 .14 24.51 24.51',
 )
-/** Write to someone: the bubble plain, for a small button. */
+/** Write to someone: the bubble plain, for a small button. It fills its box as the swords fill theirs, beside it. */
 export const BUBBLE = svg(
   <path d="M5 3.2h14a2.6 2.6 0 0 1 2.6 2.6v9.1a2.6 2.6 0 0 1-2.6 2.6h-6.4l-4.9 3.9a.8.8 0 0 1-1.3-.62V17.5H5a2.6 2.6 0 0 1-2.6-2.6V5.8A2.6 2.6 0 0 1 5 3.2z" />,
+  false,
+  '1.6 1.98 20.8 20.8',
 )
 /** Challenge: two swords crossed, the one behind broken where they meet. */
 export const SWORDS_PATH =
