@@ -4,19 +4,25 @@ import { startPublicWeek, useVisibility } from '../lib/publicProfile'
 import { navigate, type Route } from '../lib/router'
 import { WindowDialog } from './WindowDialog'
 
-/** From when, in its words. */
+/** Its name, in the bell too. */
+export const PUBLIC_TITLE = 'Bring your friends'
+
+/** What it's for, then plainly what becomes public and when. */
 const note = (when: string): Announcement => ({
   id: 'public-profiles',
   kind: 'announcement',
-  title: 'Profiles are going public',
+  title: PUBLIC_TITLE,
   date: '',
-  text: [`${when}, anyone can open your profile and find you by your username.`, 'They see your photo, join date, ratings, activity and friends, and your Rookahead and Lichess games.'],
+  text: [
+    'Add friends, challenge them to a game, and share your profile with anyone.',
+    `Your profile goes public ${when}. Anyone can then find you by your username and see your photo, join date, ratings, activity, friends, and your Rookahead and Lichess games.`,
+  ],
   link: { label: 'Privacy settings', to: '/settings/privacy' },
 })
-const DATE = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long' })
+export const PUBLIC_DATE = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long' })
 
 /** The note as the bell lists it, during its week. */
-export const noteFrom = (publicFrom: number) => note(`From ${DATE.format(publicFrom)}`)
+export const noteFrom = (publicFrom: number) => note(`on ${PUBLIC_DATE.format(publicFrom)}`)
 
 /** Where it may come up by itself: never over a board, a game or a puzzle. */
 const QUIET: Route[] = ['home', 'games', 'notifications']
@@ -57,7 +63,7 @@ export function PublicNote({ route }: { route: Route }) {
     if (open) words.current?.focus()
   }, [open])
   if (!open) return null
-  const { title, text, link } = note('In a week')
+  const { title, text, link } = note('in a week')
   const close = () => {
     closed = true
     setOpen(false)

@@ -6,13 +6,13 @@ import { acceptFriend, agoText, removeFriend, unseenCount, useFriends, type Frie
 import { growInto, prefetchPage } from '../lib/growInto'
 import type { IncomingChallenge } from '../lib/lichessPlay'
 import { dayLabel } from '../lib/myGames'
-import { publicFrom, useVisibility, WEEK_MS } from '../lib/publicProfile'
+import { publicFrom, useVisibility } from '../lib/publicProfile'
 import { navigate } from '../lib/router'
 import type { NotifyKind } from '../lib/settings'
 import { markNewsSeen, newsOn, newsTime, unseenNews, useNews, type Announcement } from '../lib/news'
 import { Face } from './DefaultFace'
 import { Link } from './Link'
-import { noteFrom } from './PublicNote'
+import { noteFrom, PUBLIC_DATE, PUBLIC_TITLE } from './PublicNote'
 import { Skel } from './Skeleton'
 import { Gear } from './UserCard'
 import { WindowDialog } from './WindowDialog'
@@ -184,8 +184,8 @@ export function NotificationList({ off, onAnnouncement, onGo }: ListProps) {
           <button className="news-row" onClick={(e) => onAnnouncement(noteFrom(goesPublic), openerOf(e.currentTarget)!.getBoundingClientRect())}>
             {icon(MEGAPHONE)}
             <span>
-              <strong>Profiles are going public</strong>
-              <small>Announcement · {dayLabel(goesPublic - WEEK_MS)}</small>
+              <strong>{PUBLIC_TITLE}</strong>
+              <small>Your profile goes public on {PUBLIC_DATE.format(goesPublic)}</small>
             </span>
           </button>
         </li>
