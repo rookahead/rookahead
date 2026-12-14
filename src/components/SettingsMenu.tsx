@@ -75,6 +75,17 @@ export function SettingsMenu({ anchor, rail, onToggleRail, settings, onChange, o
 
   return createPortal(
     <div ref={root} className="account-menu" style={style} role="menu" aria-label="Settings">
+      <button
+        className="account-menu-item"
+        role="menuitem"
+        onClick={() => {
+          onClose()
+          onAll()
+        }}
+      >
+        <Gear />
+        All settings
+      </button>
       {/* Stays open: you see what it did. */}
       <button className="account-menu-item" role="menuitem" onClick={() => onChange({ appearance: dark ? 'light' : 'dark' })}>
         {icon(dark ? SUN : MOON)}
@@ -90,17 +101,6 @@ export function SettingsMenu({ anchor, rail, onToggleRail, settings, onChange, o
       >
         {icon(PANEL)}
         {rail ? 'Expand sidebar' : 'Collapse sidebar'}
-      </button>
-      <button
-        className="account-menu-item"
-        role="menuitem"
-        onClick={() => {
-          onClose()
-          onAll()
-        }}
-      >
-        <Gear />
-        All settings
       </button>
       {signedIn && <div className="account-menu-sep" />}
       {!signedIn ? null : confirming.length ? (
