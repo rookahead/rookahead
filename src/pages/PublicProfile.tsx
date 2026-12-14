@@ -119,6 +119,7 @@ export function PublicProfilePage({ name, view, onOpenAnalysis }: { name: string
   }
   const recent = small ? 2 : 4
   const busy = !player || (waiting && !games.length)
+  const strip = player && <FriendStrip friends={friends} count={player.friends.length} all={`${home}/friends`} />
   return (
     <div className="home-page">
       <main className="profile games-page player-page">
@@ -155,12 +156,14 @@ export function PublicProfilePage({ name, view, onOpenAnalysis }: { name: string
                 <section className="home-card games-card" aria-labelledby="my-games">
                   {busy ? <HomeGamesSkeleton recent={recent} /> : games.length ? <HomeGames games={games} reviews={player.reviews} onOpen={open} recent={recent} theirs={`${home}/games`} /> : <NoGames />}
                 </section>
+                {/* In one column, before the activity. */}
+                {small && strip}
               </div>
               <div className="profile-main">
                 <ActivityCard times={times} streak={puzzles ? visitStreak(puzzles, localDayNumber(new Date())) : 0} weeks={WEEKS} />
               </div>
             </div>
-            {player && <FriendStrip friends={friends} count={player.friends.length} all={`${home}/friends`} />}
+            {!small && strip}
           </>
         )}
       </main>
