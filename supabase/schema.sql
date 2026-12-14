@@ -353,8 +353,87 @@ drop trigger if exists friendships_accepted_at on public.friendships;
 create trigger friendships_accepted_at before update on public.friendships for each row execute function public.friendships_accepted_at();
 revoke execute on function public.friendships_accepted_at() from public, anon, authenticated;
 
+-- Blocking someone: you stop being friends, and neither can find, open, add or message the other. Nobody reads the
+-- table; block_player, unblock_player and my_blocks do it.
+create table if not exists public.blocks (
+  blocker uuid not null references public.profiles (id) on delete cascade,
+  blocked uuid not null references public.profiles (id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (blocker, blocked),
+  check (blocker <> blocked)
+);
+create index if not exists blocks_blocked on public.blocks (blocked);
+alter table public.blocks enable row level security;
+revoke all on public.blocks from anon, authenticated;
+
+-- Whether either has blocked the other. Only for the functions below: not callable through the API.
+create or replace function public.is_blocked(a uuid, b uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (select 1 from public.blocks where (blocker = a and blocked = b) or (blocker = b and blocked = a));
+$$;
+revoke execute on function public.is_blocked(uuid, uuid) from public, anon, authenticated;
+
+-- False when there's nobody by that name (or it's you).
+create or replace function public.block_player(name text)
+returns boolean
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  me uuid := auth.uid();
+  them uuid;
+begin
+  select id into them from public.profiles where lower(username) = lower(name);
+  if me is null or them is null or them = me then
+    return false;
+  end if;
+  insert into public.blocks (blocker, blocked) values (me, them) on conflict do nothing;
+  delete from public.friendships
+  where least(requester, addressee) = least(me, them) and greatest(requester, addressee) = greatest(me, them);
+  return true;
+end;
+$$;
+revoke execute on function public.block_player(text) from public, anon;
+grant execute on function public.block_player(text) to authenticated;
+
+create or replace function public.unblock_player(name text)
+returns void
+language sql
+security definer
+set search_path = ''
+as $$
+  delete from public.blocks b using public.profiles p
+  where b.blocker = auth.uid() and b.blocked = p.id and lower(p.username) = lower(name);
+$$;
+revoke execute on function public.unblock_player(text) from public, anon;
+grant execute on function public.unblock_player(text) to authenticated;
+
+-- Who you've blocked, newest first.
+create or replace function public.my_blocks()
+returns table (username text, avatar_url text)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select p.username, p.avatar_url
+  from public.blocks b
+  join public.profiles p on p.id = b.blocked
+  where b.blocker = auth.uid()
+  order by b.created_at desc;
+$$;
+revoke execute on function public.my_blocks() from public, anon;
+grant execute on function public.my_blocks() to authenticated;
+
 -- Asks `name` to be your friend. Says what happened: sent, accepted (they had already asked you), already
--- (friends, or asked), self, not-found, or busy (too many requests in an hour).
+-- (friends, or asked), self, not-found (also when they've blocked you), blocked (you've blocked them), or busy (too
+-- many requests in an hour).
 create or replace function public.request_friend(name text)
 returns text
 language plpgsql
@@ -376,6 +455,12 @@ begin
   if them = me then
     return 'self';
   end if;
+  if exists (select 1 from public.blocks where blocker = me and blocked = them) then
+    return 'blocked';
+  end if;
+  if public.is_blocked(me, them) then
+    return 'not-found';
+  end if;
   select * into existing from public.friendships
   where least(requester, addressee) = least(me, them) and greatest(requester, addressee) = greatest(me, them);
   if found then
@@ -396,7 +481,8 @@ $$;
 revoke execute on function public.request_friend(text) from public, anon;
 grant execute on function public.request_friend(text) to authenticated;
 
--- Your friends and requests, with what friends may see of each other.
+-- Your friends and requests, with what friends may see of each other. (Dropped first, as what it returns has grown.)
+drop function if exists public.my_friends();
 create or replace function public.my_friends()
 returns table (
   id bigint,
@@ -407,7 +493,8 @@ returns table (
   status text,
   incoming boolean,
   since timestamptz,
-  active_at timestamptz
+  active_at timestamptz,
+  puzzles jsonb
 )
 language sql
 stable
@@ -423,7 +510,8 @@ as $$
     f.status,
     f.addressee = auth.uid(),
     coalesce(f.accepted_at, f.created_at),
-    case when f.status = 'accepted' then (select max(e.at) from public.usage_events e where e.user_id = p.id and e.event = 'open') end
+    case when f.status = 'accepted' then (select max(e.at) from public.usage_events e where e.user_id = p.id and e.event = 'open') end,
+    case when f.status = 'accepted' then (select z.data -> 'rating' from public.user_stores z where z.user_id = p.id and z.key = 'puzzles') end
   from public.friendships f
   join public.profiles p on p.id = case when f.requester = auth.uid() then f.addressee else f.requester end
   where auth.uid() in (f.requester, f.addressee);
@@ -510,6 +598,197 @@ $$;
 revoke execute on function public.my_inbox() from public, anon;
 grant execute on function public.my_inbox() to authenticated;
 
+-- Messages between friends. A chat is these and the games the two have sent each other (my_thread). Only friends can
+-- send; what was said stays readable to both until an account is deleted, or hidden while one has blocked the other.
+create table if not exists public.messages (
+  id bigint generated always as identity primary key,
+  sender uuid not null default auth.uid() references public.profiles (id) on delete cascade,
+  recipient uuid not null references public.profiles (id) on delete cascade,
+  body text not null check (length(body) <= 1000 and length(btrim(body)) > 0),
+  created_at timestamptz not null default now(),
+  seen_at timestamptz,
+  check (sender <> recipient)
+);
+create index if not exists messages_recipient on public.messages (recipient, created_at desc);
+create index if not exists messages_sender on public.messages (sender, created_at desc);
+create index if not exists messages_pair on public.messages (least(sender, recipient), greatest(sender, recipient), created_at desc);
+create index if not exists shared_games_pair on public.shared_games (least(sender, recipient), greatest(sender, recipient), created_at desc);
+create index if not exists shared_games_sender on public.shared_games (sender, created_at desc);
+
+alter table public.messages enable row level security;
+
+drop policy if exists "Either side: read" on public.messages;
+create policy "Either side: read" on public.messages for select to authenticated using ((select auth.uid()) in (sender, recipient));
+
+-- Sent with send_message() and marked seen with read_chat() only.
+revoke all on public.messages from anon, authenticated;
+grant select on public.messages to authenticated;
+
+-- A ceiling per sender, so one account can't flood a friend.
+create or replace function public.messages_limit()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if (select count(*) from public.messages where sender = new.sender and created_at > now() - interval '10 minutes') >= 100 then
+    raise exception 'Too many messages right now' using errcode = 'P0001';
+  end if;
+  new.created_at := now();
+  new.seen_at := null;
+  return new;
+end;
+$$;
+
+drop trigger if exists messages_limit on public.messages;
+create trigger messages_limit before insert on public.messages for each row execute function public.messages_limit();
+revoke execute on function public.messages_limit() from public, anon, authenticated;
+
+-- Both are sent to the app as they arrive, to whoever may read them (the policies above).
+do $$
+begin
+  if not exists (select 1 from pg_publication_tables where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'messages') then
+    alter publication supabase_realtime add table public.messages;
+  end if;
+  if not exists (select 1 from pg_publication_tables where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'shared_games') then
+    alter publication supabase_realtime add table public.shared_games;
+  end if;
+end;
+$$;
+
+-- Your chats, the latest first: who with, the last thing said or sent, and how many you haven't seen.
+create or replace function public.my_chats()
+returns table (
+  username text,
+  avatar_url text,
+  lichess text,
+  friends boolean,
+  active_at timestamptz,
+  last_at timestamptz,
+  last_text text,
+  last_game boolean,
+  last_mine boolean,
+  unseen bigint
+)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  with said as (
+    select case when m.sender = auth.uid() then m.recipient else m.sender end as who, m.created_at, left(m.body, 140) as body, false as game, m.sender = auth.uid() as mine, m.seen_at
+    from public.messages m
+    where m.sender = auth.uid() or m.recipient = auth.uid()
+    union all
+    select case when g.sender = auth.uid() then g.recipient else g.sender end, g.created_at, g.title, true, g.sender = auth.uid(), g.seen_at
+    from public.shared_games g
+    where g.sender = auth.uid() or g.recipient = auth.uid()
+  ),
+  last as (select distinct on (s.who) s.* from said s order by s.who, s.created_at desc),
+  new as (select s.who, count(*) as n from said s where not s.mine and s.seen_at is null group by s.who)
+  select
+    p.username,
+    p.avatar_url,
+    case when public.are_friends(p.id, auth.uid()) then p.lichess end,
+    public.are_friends(p.id, auth.uid()),
+    case when public.are_friends(p.id, auth.uid()) then (select max(e.at) from public.usage_events e where e.user_id = p.id and e.event = 'open') end,
+    l.created_at,
+    l.body,
+    l.game,
+    l.mine,
+    coalesce(n.n, 0)
+  from last l
+  join public.profiles p on p.id = l.who
+  left join new n on n.who = l.who
+  where not public.is_blocked(p.id, auth.uid())
+  order by l.created_at desc
+  limit 200;
+$$;
+revoke execute on function public.my_chats() from public, anon;
+grant execute on function public.my_chats() to authenticated;
+
+-- One chat, the latest first, 50 at a time: those before `before`.
+create or replace function public.my_thread(name text, before timestamptz default null)
+returns table (id bigint, mine boolean, at timestamptz, seen boolean, body text, token text, ply smallint, title text, note text)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  with them as (
+    select p.id from public.profiles p
+    where lower(p.username) = lower(name) and auth.uid() is not null and not public.is_blocked(p.id, auth.uid())
+  )
+  (
+    select m.id, m.sender = auth.uid(), m.created_at, m.seen_at is not null, m.body, null::text, null::smallint, null::text, null::text
+    from public.messages m, them
+    where least(m.sender, m.recipient) = least(them.id, auth.uid()) and greatest(m.sender, m.recipient) = greatest(them.id, auth.uid())
+      and (before is null or m.created_at < before)
+    order by m.created_at desc
+    limit 50
+  )
+  union all
+  (
+    select g.id, g.sender = auth.uid(), g.created_at, g.seen_at is not null, null, g.token, g.ply, g.title, g.note
+    from public.shared_games g, them
+    where least(g.sender, g.recipient) = least(them.id, auth.uid()) and greatest(g.sender, g.recipient) = greatest(them.id, auth.uid())
+      and (before is null or g.created_at < before)
+    order by g.created_at desc
+    limit 50
+  )
+  order by 3 desc
+  limit 50;
+$$;
+revoke execute on function public.my_thread(text, timestamptz) from public, anon;
+grant execute on function public.my_thread(text, timestamptz) to authenticated;
+
+-- Sends a friend a message. Says what happened: sent, not-friends, or busy (too many in ten minutes).
+create or replace function public.send_message(name text, body text)
+returns text
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  them uuid;
+begin
+  select p.id into them from public.profiles p where lower(p.username) = lower(name);
+  if auth.uid() is null or them is null or not public.are_friends(them, auth.uid()) then
+    return 'not-friends';
+  end if;
+  insert into public.messages (sender, recipient, body) values (auth.uid(), them, btrim(send_message.body));
+  return 'sent';
+exception when sqlstate 'P0001' then
+  return 'busy';
+end;
+$$;
+revoke execute on function public.send_message(text, text) from public, anon;
+grant execute on function public.send_message(text, text) to authenticated;
+
+-- A chat was opened: what was sent to you there is seen. Without a name, all of them.
+create or replace function public.read_chat(name text default null)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  them uuid;
+begin
+  if name is not null then
+    select p.id into them from public.profiles p where lower(p.username) = lower(name);
+    if them is null then
+      return;
+    end if;
+  end if;
+  update public.messages set seen_at = now() where recipient = auth.uid() and seen_at is null and (them is null or sender = them);
+  update public.shared_games set seen_at = now() where recipient = auth.uid() and seen_at is null and (them is null or sender = them);
+end;
+$$;
+revoke execute on function public.read_chat(text) from public, anon;
+grant execute on function public.read_chat(text) to authenticated;
+
 -- Everyone's profile is public. An account made since is from the start (the sign-up page says so, and the app adds
 -- its row). One from before is told first, and public a week later: `told_at` is when the app showed it the note. No
 -- row: not told yet, so private. `hidden`: kept private in Settings → Privacy; friends still see it.
@@ -561,9 +840,9 @@ revoke execute on function public.start_public_week() from public, anon;
 grant execute on function public.start_public_week() to authenticated;
 
 -- A player's page (rookahead.com/@name), for anyone when it's public, and for its owner and their friends always;
--- null otherwise, the same as for a name nobody has. Their games played on Rookahead, how each reviewed game went
--- (accuracy and Legendary moves, not the review), their puzzle results (not the puzzles), and those of their friends
--- whose own page the visitor could open. Nothing from Chess.com.
+-- null otherwise (and when one of you blocked the other), the same as for a name nobody has. Their games played on
+-- Rookahead, how each reviewed game went (accuracy and Legendary moves, not the review), their puzzle results (not the
+-- puzzles), and those of their friends whose own page the visitor could open. Nothing from Chess.com.
 create or replace function public.player_page(name text)
 returns jsonb
 language sql
@@ -607,11 +886,13 @@ as $$
       left join public.user_stores z on z.user_id = o.id and z.key = 'puzzles'
       where p.id in (f.requester, f.addressee) and f.status = 'accepted'
         and (public.profile_is_public(o.id) or o.id = auth.uid())
+        and not public.is_blocked(o.id, auth.uid())
     )
   )
   from public.profiles p
   where lower(p.username) = lower(name)
-    and (public.profile_is_public(p.id) or p.id = auth.uid() or public.are_friends(p.id, auth.uid()));
+    and (public.profile_is_public(p.id) or p.id = auth.uid() or public.are_friends(p.id, auth.uid()))
+    and not public.is_blocked(p.id, auth.uid());
 $$;
 revoke execute on function public.player_page(text) from public;
 grant execute on function public.player_page(text) to anon, authenticated;
@@ -627,7 +908,7 @@ as $$
   select p.username, p.avatar_url, p.created_at, pp.stats, pp.updated_at
   from public.profiles p
   join public.public_profiles pp on pp.id = p.id
-  where lower(p.username) = lower(name) and public.profile_is_public(p.id);
+  where lower(p.username) = lower(name) and public.profile_is_public(p.id) and not public.is_blocked(p.id, auth.uid());
 $$;
 
 create or replace function public.search_public_profiles(q text)
@@ -642,6 +923,7 @@ as $$
   where length(trim(q)) between 1 and 20
     and lower(p.username) like replace(replace(replace(lower(trim(q)), '\', '\\'), '%', '\%'), '_', '\_') || '%'
     and (public.profile_is_public(p.id) or public.are_friends(p.id, auth.uid()))
+    and not public.is_blocked(p.id, auth.uid())
   order by length(p.username), lower(p.username)
   limit 8;
 $$;
