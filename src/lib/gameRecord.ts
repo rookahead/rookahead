@@ -1,9 +1,10 @@
 // The My games page's numbers: how your games went, your rating through them, and your games by time control and
 // by opening.
 import type { Color } from './evaluation'
-import { ratingAfter, ratingBefore, samePool } from './homeGames'
+import { ratingAfter } from './homeGames'
 import { SOURCE_LABEL, type MyGame } from './myGames'
-import { SPEED_LABEL, speedOf, type Speed } from './speed'
+import type { Perf } from './profile'
+import type { Speed } from './speed'
 
 export interface Results {
   won: number
@@ -26,49 +27,47 @@ const RATING_POINTS = 30
 const WEEK_MS = 7 * 86400000
 
 export interface RatingLine {
-  /** "10 min", with the site when you have games from more than one. */
+  /** "Blitz", with the site when your ratings are from more than one. */
   label: string
   /** Its speed: blitz, rapid… */
   speed: Speed
   now: number
-  /** Your rating after each of your latest games in that time control, oldest first. */
+  /** Where it stood along the way, oldest first, ending where it is now. */
   points: number[]
   /** How far it moved: in the last 7 days when where it stood then is known, else across the points. */
   change: number
   over: 'week' | 'points'
 }
 
-const rated = (g: MyGame) => g.source !== 'rookahead' && ratingAfter(g) != null
-const speedOfGame = (g: MyGame) => speedOf(g.time, g.source)
-
-/** The speeds you have a rating in, fastest first: what the Rating widget can follow. */
-export function ratedSpeeds(games: MyGame[]): Speed[] {
-  const have = new Set(games.filter(rated).map(speedOfGame))
-  return (['bullet', 'blitz', 'rapid', 'classical', 'daily'] as const).filter((s) => have.has(s))
+/** A rating's speed for Home's tile; UltraBullet goes with Bullet. */
+const tileSpeed = (perf: Perf): Speed => {
+  const speed = perf.id.split(':')[1]
+  return speed === 'ultrabullet' ? 'bullet' : (speed as Speed)
 }
 
 /**
- * Your rating in one speed (or, without one, your latest rated game's), on the site you last played it on: where
- * it stands and how it got there.
+ * Home's rating, as the profile has it (`perfs`: its ratings, Lichess's own numbers in them): the one at `speed`, or
+ * without one the rating you played in last. How far it moved this week, else across its points.
  */
-export function ratingLine(games: MyGame[], now = Date.now(), speed?: Speed): RatingLine | null {
-  const latest = games.find((g) => rated(g) && (!speed || speedOfGame(g) === speed))
-  if (!latest) return null
-  const pool = games.filter((g) => samePool(g, latest))
-  const points = pool.flatMap((g) => ratingAfter(g) ?? []).slice(0, RATING_POINTS).reverse()
-  const current = points[points.length - 1]
-  // Where it stood a week ago: after the last game before then, else before the first game since.
-  const before = pool.find((g) => g.endedAt <= now - WEEK_MS)
-  const since = pool.filter((g) => g.endedAt > now - WEEK_MS)
-  const then = before ? ratingAfter(before) : since.length ? ratingBefore(since[since.length - 1], games) : null
-  const label = poolLabel(latest, games)
-  const base = { label, speed: speedOfGame(latest), now: current, points }
-  return then == null ? { ...base, change: current - points[0], over: 'points' } : { ...base, change: current - then, over: 'week' }
+export function perfLine(perfs: Perf[], speed?: Speed, now = Date.now()): RatingLine | null {
+  const rated = perfs.filter((p) => p.rating != null)
+  const latest = (p: Perf) => p.games[0]?.endedAt ?? 0
+  const perf = speed ? rated.find((p) => tileSpeed(p) === speed) : rated.reduce<Perf | undefined>((a, p) => (!a || latest(p) > latest(a) ? p : a), undefined)
+  if (!perf || perf.rating == null) return null
+  const sites = new Set(rated.map((p) => p.source)).size > 1
+  const label = sites ? `${perf.label}, ${SOURCE_LABEL[perf.source]}` : perf.label
+  const points = perf.points.slice(-RATING_POINTS).map((p) => p.rating)
+  if (points[points.length - 1] !== perf.rating) points.push(perf.rating)
+  const base = { label, speed: tileSpeed(perf), now: perf.rating, points: points.slice(-RATING_POINTS) }
+  const before = perf.points.findLast((p) => p.at <= now - WEEK_MS)
+  if (before) return { ...base, change: perf.rating - before.rating, over: 'week' }
+  return { ...base, change: perf.rating - base.points[0], over: 'points' }
 }
 
-const poolLabel = (g: MyGame, all: MyGame[]) => {
-  const speed = SPEED_LABEL[speedOfGame(g)]
-  return new Set(all.map((x) => x.source)).size > 1 ? `${speed}, ${SOURCE_LABEL[g.source]}` : speed
+/** The speeds Home's rating can follow: the profile's ratings. */
+export const perfSpeeds = (perfs: Perf[]): Speed[] => {
+  const have = new Set(perfs.filter((p) => p.rating != null).map(tileSpeed))
+  return (['bullet', 'blitz', 'rapid', 'classical', 'daily'] as const).filter((s) => have.has(s))
 }
 
 export interface Group extends Results {

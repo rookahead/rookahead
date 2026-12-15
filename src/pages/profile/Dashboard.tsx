@@ -7,6 +7,7 @@ import { RatingLine } from '../../components/RatingLine'
 import { Skel } from '../../components/Skeleton'
 import { SPEED_ICON } from '../../components/SpeedIcon'
 import { useMediaQuery } from '../../hooks/useMediaQuery'
+import { transitionsDone } from '../../hooks/useSettled'
 import type { Color } from '../../lib/evaluation'
 import { byOpening } from '../../lib/gameRecord'
 import type { MyGame } from '../../lib/myGames'
@@ -209,6 +210,8 @@ export function usePhases(points: Reviewed[], active = true): PhasesRead | undef
     if (!active || phasesRead.has(key)) return
     let live = true
     void (async () => {
+      // After the page has arrived, so its animation never stalls for it.
+      await transitionsDone()
       const games: { game: SharedGame; color: Color }[] = []
       for (const p of points) {
         const game = await decodeSaved(p.review.token)

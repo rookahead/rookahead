@@ -1,8 +1,9 @@
 // Your ratings as Lichess has them: where each speed stands now, and where it stood on every day you played it. Your
 // games alone can't say: only the latest thirty are kept, so a speed you haven't played in a while has none.
-import { useEffect, useState, useSyncExternalStore } from 'react'
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { lichessNow } from './lichessAuth'
-import { SPEED_LABEL, type Perf, type PerfTotals, type RatingPoint, type Speed } from './profile'
+import type { MyGame } from './myGames'
+import { perfsFor, SPEED_LABEL, type Perf, type PerfTotals, type RatingPoint, type Speed } from './profile'
 
 const API = 'https://lichess.org/api/user'
 const KEY = 'rookahead.lichessRatings.v1'
@@ -143,6 +144,18 @@ export function useLichessRatings(user: string, active = true): { known: Lichess
     if (active && name && !(have && same(have.user, name) && Date.now() - have.at < FRESH_MS)) void refresh(name)
   }, [name, active])
   return { known, loading: Boolean(name) && !known && done !== name }
+}
+
+/**
+ * Your ratings, as the profile and Home show them: online play goes through Lichess, so your Lichess ratings (Lichess's
+ * own numbers, then your games'); Chess.com's, from the games brought in, stand in only for someone with none of those.
+ */
+export function useYourRatings(games: MyGame[], lichessUser: string, active = true) {
+  const { known, loading } = useLichessRatings(lichessUser, active)
+  const online = useMemo(() => withLichess(perfsFor(games, 'lichess'), known), [games, known])
+  const chesscom = useMemo(() => perfsFor(games, 'chesscom'), [games])
+  const here = useMemo(() => (online.some((p) => p.rating != null) ? online : [...online, ...chesscom]), [online, chesscom])
+  return { online, here, loading }
 }
 
 const TOTALS_KEY = 'rookahead.lichessTotals.v1'

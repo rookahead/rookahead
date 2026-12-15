@@ -15,7 +15,7 @@ import { ScrollHandle } from '../components/ScrollHandle'
 import { Skel } from '../components/Skeleton'
 import { UsernameForm } from '../components/UsernameForm'
 import { useMediaQuery } from '../hooks/useMediaQuery'
-import { transitionsDone, useSettled } from '../hooks/useSettled'
+import { useSettled } from '../hooks/useSettled'
 import { useMistakes } from '../hooks/useMistakes'
 import { openMyGame, useMyGames } from '../hooks/useMyGames'
 import { ACCOUNTS_ENABLED, openAccountPage, useAccount } from '../lib/account'
@@ -24,24 +24,20 @@ import { tallyToday } from '../lib/dailyTally'
 import { dismissedNudges, dismissNudge, pickGuestNudge } from '../lib/guestNudge'
 import { greeting, nudges } from '../lib/home'
 import { hasLegendary } from '../lib/legendary'
-import { ratedSpeeds, ratingLine } from '../lib/gameRecord'
+import { perfLine, perfSpeeds } from '../lib/gameRecord'
+import { useYourRatings } from '../lib/lichessRatings'
 import { loadOnlineSetup } from '../lib/onlineSetup'
 import { speedOf } from '../lib/speed'
 import { gameStats, type MyGame } from '../lib/myGames'
-import { gamePhases, WEAKEST_MIN_REVIEWED, weakestPhase, type Phase } from '../lib/phases'
+import { WEAKEST_MIN_REVIEWED } from '../lib/phases'
 import { localDayNumber } from '../lib/puzzles'
 import { setReviewBadge } from '../lib/reviewBadge'
 import { dayStreak, loadProgress, visitStreak } from '../lib/puzzleStore'
 import type { CachedReview } from '../lib/reviewCache'
-import { decodeSaved, type SharedGame } from '../lib/share'
 import type { Settings } from '../lib/settings'
 import { useStoreVersion } from '../lib/syncBus'
 import { cleanWidgets } from '../lib/widgets'
-
-/** Reviewed games your weakest phase is read from. */
-const RECENT_GAMES = 10
-/** The last reading of your weakest phase, and what it was read from. */
-let phasesRead: { key: string; weakest: { phase: Phase; accuracy: number } | null; reviewed: number } | null = null
+import { PHASE_GAMES, reviewedOf, usePhases } from './profile/Dashboard'
 
 /** Your latest games, for the line under the greeting. */
 const FORM_GAMES = 10
@@ -107,45 +103,11 @@ export function HomePage({ active, settings, updateSettings, onOpenAnalysis }: P
 
   const mistakes = useMistakes()
 
-  // Your latest reviewed games, oldest first, for your weakest phase.
-  const points = useMemo(
-    () =>
-      games
-        .flatMap((game) => {
-          const review = reviews[game.key]
-          return review?.accuracy[game.color] != null ? [{ game, review }] : []
-        })
-        .slice(0, RECENT_GAMES)
-        .reverse(),
-    [games, reviews],
-  )
-  // Your weakest phase means replaying your last reviewed games. It's kept between visits, so Home opens with it;
-  // new reviews read one game at a time after the page has arrived, so the page's animation never stalls for it.
-  const phasesKey = points.map((p) => `${p.game.key}:${p.review.at}`).join()
-  const [phases, setPhases] = useState(phasesRead)
-  useEffect(() => {
-    if (phasesRead?.key === phasesKey) return setPhases(phasesRead)
-    let live = true
-    void (async () => {
-      await transitionsDone()
-      const read: { game: SharedGame; color: Color }[] = []
-      for (const p of points) {
-        const game = await decodeSaved(p.review.token)
-        if (!live) return
-        if (!game) continue
-        gamePhases(game, p.game.color)
-        read.push({ game, color: p.game.color })
-        await new Promise((next) => setTimeout(next))
-        if (!live) return
-      }
-      phasesRead = { key: phasesKey, weakest: weakestPhase(read), reviewed: read.length }
-      setPhases(phasesRead)
-    })()
-    return () => {
-      live = false
-    }
-  }, [points, phasesKey])
-  const known = phases?.key === phasesKey ? phases : undefined
+  // Your weakest phase, read from the same reviews as the profile's How you play (and kept between visits, so Home
+  // opens with it).
+  const latestReviewed = useMemo(() => reviewedOf(games, reviews).slice(0, PHASE_GAMES), [games, reviews])
+  const phases = usePhases(latestReviewed, active)
+  const weakest = phases && (phases.weakest ? { phase: phases.weakest, accuracy: phases.accuracy[phases.weakest]! } : null)
 
   const open = async (game: MyGame, review?: CachedReview, ply?: number) => {
     await openMyGame(game, review, ply ? { ply } : undefined)
@@ -172,7 +134,9 @@ export function HomePage({ active, settings, updateSettings, onOpenAnalysis }: P
   const [dismissed, setDismissed] = useState(dismissedNudges)
   const saveNudge =
     ACCOUNTS_ENABLED && account.status === 'guest' ? pickGuestNudge({ streak, reviews: Object.keys(reviews).length, dismissed }) : null
-  const rating = useMemo(() => ratingLine(games), [games])
+  // Your ratings as the profile has them: Lichess's own numbers, not only the games brought in.
+  const { here: ratings } = useYourRatings(games, users.lichess, active)
+  const rating = useMemo(() => perfLine(ratings), [ratings])
   const lastGames = games.slice(0, FORM_GAMES)
   const lineTurn = useLineTurn(active)
   // The right column scrolls by itself; its handle shows only while it moves.
@@ -299,11 +263,11 @@ export function HomePage({ active, settings, updateSettings, onOpenAnalysis }: P
     mistakesFixed: progress.today?.day === today ? progress.today.mistakes : 0,
     mistakesWaiting: mistakes ? mistakes.length : null,
     daily: progress.daily?.day === today ? progress.daily.result : undefined,
-    ratingFor: (speed) => (speed ? ratingLine(games, undefined, speed) : rating),
-    speeds: ratedSpeeds(games),
-    weakest: known?.weakest,
-    reviewed: known?.reviewed ?? 0,
-    phaseNeeds: WEAKEST_MIN_REVIEWED - (known?.reviewed ?? 0),
+    ratingFor: (speed) => (speed ? perfLine(ratings, speed) : rating),
+    speeds: perfSpeeds(ratings),
+    weakest,
+    reviewed: phases ? latestReviewed.length : 0,
+    phaseNeeds: WEAKEST_MIN_REVIEWED - (phases ? latestReviewed.length : 0),
   }
 
   const widgetRow = waiting ? (

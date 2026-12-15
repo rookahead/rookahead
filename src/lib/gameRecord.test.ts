@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { byOpening, byTimeControl, openingFamily, ratedSpeeds, ratingLine, results } from './gameRecord'
+import { byOpening, byTimeControl, openingFamily, perfLine, results } from './gameRecord'
 import type { MyGame } from './myGames'
+import type { Perf } from './profile'
 
 const NOW = new Date(2026, 9, 24, 21, 0).getTime()
 const DAY = 86400000
@@ -44,45 +45,6 @@ describe('results', () => {
   })
 })
 
-describe('ratingLine', () => {
-  it("follows your latest game's time control, oldest first", () => {
-    const games = [rated(1, 1530), rated(2, 1700, { time: '3 min' }), rated(3, 1510), rated(40, 1490)]
-    const line = ratingLine(games, NOW)!
-    expect(line.label).toBe('Rapid')
-    expect(line.points).toEqual([1490, 1510, 1530])
-    expect([line.change, line.over]).toEqual([40, 'week'])
-  })
-
-  it('pools a speed across its clocks, as the sites rate it: 3 min and 3 | 2 are both blitz', () => {
-    const games = [rated(1, 1720, { time: '3 | 2' }), rated(2, 1530), rated(3, 1700, { time: '3 min' })]
-    const line = ratingLine(games, NOW, 'blitz')!
-    expect([line.label, line.now, line.points]).toEqual(['Blitz', 1720, [1700, 1720]])
-    expect(ratingLine(games, NOW, 'rapid')!.now).toBe(1530)
-    expect(ratingLine(games, NOW, 'bullet')).toBeNull()
-  })
-
-  it('lists the speeds you have a rating in, fastest first', () => {
-    expect(ratedSpeeds([rated(1, 1530), rated(2, 1700, { time: '3 min' }), game({ endedAt: 0, source: 'rookahead', time: '1 min' })])).toEqual(['blitz', 'rapid'])
-  })
-
-  it('takes where a week ago stood from the rating before the first game since, for want of an older one', () => {
-    // Lichess's ratings are from before each game.
-    const lichess = { source: 'lichess' as const, pgn: '[WhiteRatingDiff "+8"]\n\n1. e4 1-0' }
-    const line = ratingLine([rated(1, 1530, lichess), rated(3, 1510, lichess)], NOW)!
-    expect([line.change, line.over]).toEqual([28, 'week'])
-  })
-
-  it("falls back to the change across its points when a week ago isn't known", () => {
-    // Chess.com's are after each game, so the first game's own start isn't known.
-    const line = ratingLine([rated(1, 1530), rated(3, 1510)], NOW)!
-    expect([line.change, line.over]).toEqual([20, 'points'])
-  })
-
-  it('is null without a rated game', () => {
-    expect(ratingLine([game({ endedAt: 0, source: 'rookahead' })], NOW)).toBeNull()
-  })
-})
-
 describe('byTimeControl', () => {
   it('groups by site and time control, most played first, with your latest rating', () => {
     const games = [rated(1, 1530, { time: '3 min' }), rated(2, 1520), rated(3, 1510, { result: 'loss' }), rated(4, 1600, { source: 'lichess' })]
@@ -111,5 +73,36 @@ describe('byOpening', () => {
       ['Italian Game', 'white', 2, 2, 0],
       ['French Defense', 'white', 1, 1, 0],
     ])
+  })
+})
+
+describe('perfLine', () => {
+  const DAY = 86400000
+  const now = Date.UTC(2026, 11, 15)
+  const perf = (id: string, rating: number, points: [number, number][], endedAt = 0): Perf => ({
+    id,
+    source: id.startsWith('chesscom') ? 'chesscom' : 'lichess',
+    label: id.split(':')[1],
+    games: endedAt ? ([{ endedAt }] as MyGame[]) : [],
+    rating,
+    points: points.map(([daysAgo, r]) => ({ at: now - daysAgo * DAY, rating: r })),
+  })
+
+  it('moves over the week from the rating a week ago, ending on the live number', () => {
+    const line = perfLine([perf('lichess:blitz', 1620, [[10, 1580], [8, 1590], [2, 1610]])], 'blitz', now)!
+    expect(line.now).toBe(1620)
+    expect(line.change).toBe(30)
+    expect(line.over).toBe('week')
+    expect(line.points.at(-1)).toBe(1620)
+  })
+
+  it('without a speed, follows the rating last played in', () => {
+    const perfs = [perf('lichess:rapid', 1700, [[20, 1690]], now - 5 * DAY), perf('lichess:blitz', 1500, [[20, 1490]], now - DAY)]
+    expect(perfLine(perfs, undefined, now)!.speed).toBe('blitz')
+  })
+
+  it('counts UltraBullet as bullet, and has nothing for a speed not rated', () => {
+    expect(perfLine([perf('lichess:ultrabullet', 1400, [])], 'bullet', now)!.now).toBe(1400)
+    expect(perfLine([perf('lichess:ultrabullet', 1400, [])], 'rapid', now)).toBeNull()
   })
 })

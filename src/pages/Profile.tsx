@@ -19,7 +19,7 @@ import { ACCOUNTS_ENABLED, openAccountPage, useAccount } from '../lib/account'
 import type { Color } from '../lib/evaluation'
 import { byOpening } from '../lib/gameRecord'
 import { SOURCE_LABEL, SPEED_GAMES, speedGames, speedGamesNow, type MyGame } from '../lib/myGames'
-import { useLichessRatings, useLichessTotals, withLichess } from '../lib/lichessRatings'
+import { useLichessTotals, useYourRatings } from '../lib/lichessRatings'
 import { LOAD_GAME_EVENT } from '../lib/nav'
 import { PHASES } from '../lib/phases'
 import { perfsFor, perfStats, ratingPoints, withTotals, type Perf, type PerfTotals, type Results } from '../lib/profile'
@@ -74,13 +74,9 @@ export function ProfilePage({ active, settings, updateSettings, onOpenAnalysis, 
   const puzzlesVersion = useStoreVersion('puzzles')
   const puzzles = useMemo(() => loadProgress(), [puzzlesVersion])
 
-  const { known, loading: ratingsLoading } = useLichessRatings(users.lichess, active)
-  const online = useMemo(() => withLichess(perfsFor(games, 'lichess'), known), [games, known])
-  const chesscom = useMemo(() => perfsFor(games, 'chesscom'), [games])
+  // Your ratings are the ones you play for here: online, through Lichess (Home's rating is one of them too).
+  const { online, here, loading: ratingsLoading } = useYourRatings(games, users.lichess, active)
   const computer = useMemo(() => perfsFor(games, 'rookahead'), [games])
-  // Your ratings are the ones you play for here: online, through Lichess. Chess.com's (from the games brought in) stand in
-  // only for someone with none of those.
-  const here = online.some((p) => p.rating != null) ? online : [...online, ...chesscom]
   const [picked, setPickedNow] = useState<string | null>(() => sessionStorage.getItem(PICKED_KEY))
   const setPicked = (id: string) => {
     setPickedNow(id)
