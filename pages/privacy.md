@@ -17,6 +17,7 @@ Reviews, puzzles, the analysis board and playing all work without signing up, an
 - your email address and your username, used only for your account (we never send newsletters or share them);
 - if you sign in with Google, the name and profile picture link Google gives us;
 - your progress: puzzle rating and streaks, games you played here, your review history and your settings, so they are the same on every device;
+- if you connect Lichess while signed in, that connection, encrypted ([more below](#connecting-your-lichess-account));
 - a usage log: when you open Rookahead, start or finish a review, solve a puzzle, open Explain or finish a game against the computer, with the kind of device (app, phone or computer). It never holds your moves, your games or anything you type. We use it only to see whether people come back and which parts of Rookahead they use; it is never shared or sold, and it is deleted with your account.
 
 If you sign up with email, you also choose a password; it is stored only as a secure hash, never as the password itself. Accounts are stored by Supabase, our database provider, and account emails (confirming your address, resetting your password) are sent through Resend. Signing in keeps a login token in your browser's storage; it isn't a tracking cookie. You can delete your account, and everything in it, at any time under Settings → Delete account.
@@ -29,7 +30,7 @@ You can delete your Rookahead account yourself, in the Android app or on rookahe
 2. Open **Settings**, then **Account**. On phones, Settings is the gear on the You tab.
 3. Next to **Delete account**, press **Delete**, then **Delete forever**.
 
-**Deleted straight away:** your email, username and photo, your profile, your games and reviews, your puzzle progress, your settings, your friends, the messages and games you and your friends sent each other, and your usage log.
+**Deleted straight away:** your email, username and photo, your profile, your games and reviews, your puzzle progress, your settings, your Lichess connection, your friends, the messages and games you and your friends sent each other, and your usage log.
 
 **Kept, but no longer linked to you:** feedback and reports you sent, with any screenshots, so we can still fix what they're about.
 
@@ -67,7 +68,7 @@ When you load games by Chess.com or Lichess username, your browser fetches that 
 
 ## Connecting your Lichess account
 
-If you choose **Connect Lichess**, you sign in on lichess.org itself and Lichess gives your browser a token for your account. The token stays in your browser's storage only: it is never sent to Rookahead's servers or stored in your Rookahead account, and we never see your Lichess password. Your browser uses it to ask Lichess's opening explorer about the position on your board (Lichess requires a signed-in account for that), and to play the online games you start in Play: finding an opponent, sending your moves and following the game all happen between your browser and Lichess, as on lichess.org, and those games are Lichess games under its own rules and privacy policy. **Disconnect** under Settings → Linked accounts deletes the token here and asks Lichess to cancel it.
+If you choose **Connect Lichess**, you sign in on lichess.org itself and Lichess gives your browser a token for your account. We never see your Lichess password. The token is kept in your browser's storage. If you're signed in to Rookahead, it is also kept on your account, encrypted, so your other devices are connected when you sign in there; only your own account can read it back. Without an account it stays in your browser and is never sent to Rookahead's servers. The same goes for a connection you made before 15 December 2026, unless you choose **Use on all devices** under Settings → Linked accounts. Your browser uses the token to ask Lichess's opening explorer about the position on your board (Lichess requires a signed-in account for that), and to play the online games you start in Play: finding an opponent, sending your moves and following the game all happen between your browser and Lichess, as on lichess.org, and those games are Lichess games under its own rules and privacy policy. **Disconnect** under Settings → Linked accounts deletes the token here and from your account, and asks Lichess to cancel it. Deleting your account does the same.
 
 ## Lichess cloud evals
 

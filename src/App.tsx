@@ -14,6 +14,7 @@ import { heldBy, holdBatch } from './lib/batchReview'
 import { runningInstalled } from './lib/install'
 import { shareLichessName } from './lib/friends'
 import { listenForChallenges } from './lib/challenges'
+import { followLichessAccount } from './lib/lichessAccount'
 import { canPlay, finishLichess, isLichessReturn, useLichess } from './lib/lichessAuth'
 import { listenForReturns, setBarIcons } from './lib/nativeApp'
 import { BoardPrefsContext } from './lib/boardPrefs'
@@ -209,6 +210,7 @@ export default function App() {
   useEffect(() => {
     void startAccounts()
     startUsage()
+    followLichessAccount()
     // Back from Lichess after Connect Lichess (lichessAuth.ts).
     if (isLichessReturn(location.pathname)) void finishLichess(location.pathname + location.search)
   }, [])
@@ -225,7 +227,7 @@ export default function App() {
     if (lichessName && !settingsNow.current.lichessUser.trim()) updateSettings({ lichessUser: lichessName })
   }, [lichessName, updateSettings])
   // Your Lichess username on your account, so friends can challenge you there and your profile has your games. Only
-  // disconnecting takes it off (Linked.tsx): Lichess is connected per browser, so one without it says nothing.
+  // disconnecting takes it off (lichessAccount.ts): a browser can be without the connection, so one that is says nothing.
   const signedInId = accountStatus === 'signed-in' ? accountId : null
   useEffect(() => {
     if (signedInId && lichessName) void shareLichessName(lichessName)

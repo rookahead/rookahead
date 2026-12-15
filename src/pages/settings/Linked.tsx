@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import { shareLichessName } from '../../lib/friends'
-import { canPlay, connectLichess, disconnectLichess, useLichess } from '../../lib/lichessAuth'
+import { useAccount } from '../../lib/account'
+import { disconnectEverywhere, shareWithDevices } from '../../lib/lichessAccount'
+import { canPlay, connectLichess, useLichess } from '../../lib/lichessAuth'
 import { cachedFor, importGames, loadImportCache, SOURCE_LABEL, type ImportSite } from '../../lib/myGames'
 import type { Settings } from '../../lib/settings'
 import { Section } from './shared'
@@ -117,6 +118,17 @@ export function LinkedSection({ settings, onChange }: { settings: Settings; onCh
 /** Signing in with Lichess itself (not just a username): it opens the opening explorer, and later online play. */
 function LichessSignIn() {
   const { link, busy, error } = useLichess()
+  const signedIn = useAccount().status === 'signed-in'
+  const [working, setWorking] = useState(false)
+  const [problem, setProblem] = useState<string | null>(null)
+  const run = async (action: () => Promise<string | null>) => {
+    setWorking(true)
+    setProblem(null)
+    setProblem(await action())
+    setWorking(false)
+  }
+  // Connected before connections were kept on the account: only here, until you say so.
+  const onlyHere = signedIn && link && !link.account && !link.fresh && canPlay(link)
   return (
     <div className="linked-site lichess linked-signin">
       <div className="linked-head">
@@ -125,8 +137,8 @@ function LichessSignIn() {
           <span>
             {link ? (
               <>
-                Connected as <b>{link.username}</b>.{' '}
-                {canPlay(link) ? 'Online play and the opening explorer use it.' : 'Allow playing too, for online games.'}
+                Connected as <b>{link.username}</b>
+                {!canPlay(link) ? '. Allow playing too, for online games.' : link.account ? ' on all your devices' : onlyHere ? ' on this device only' : ''}
               </>
             ) : (
               'Opens online play and the opening explorer in Analysis. Your password stays with Lichess.'
@@ -139,8 +151,13 @@ function LichessSignIn() {
               Allow playing
             </button>
           )}
+          {onlyHere && (
+            <button className="btn primary small" disabled={working} onClick={() => void run(async () => ((await shareWithDevices()) ? null : 'Couldn’t save it to your account. Try again in a moment.'))}>
+              Use on all devices
+            </button>
+          )}
           {link ? (
-            <button className="btn ghost small" onClick={() => void Promise.all([disconnectLichess(), shareLichessName(null)])}>
+            <button className="btn ghost small" disabled={working} onClick={() => void run(disconnectEverywhere)}>
               Disconnect
             </button>
           ) : (
@@ -150,7 +167,7 @@ function LichessSignIn() {
           )}
         </div>
       </div>
-      {error && <p className="form-error">{error}</p>}
+      {(problem ?? error) && <p className="form-error">{problem ?? error}</p>}
     </div>
   )
 }

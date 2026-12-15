@@ -20470,8 +20470,22 @@ strong.settings-value {
   margin-top: 10px;
 }
 
-/* No dot of its own: its text lines up with the sites' names above. */
+/* No dot of its own: its text lines up with the sites' names above, and so do its buttons once they're under it. */
+.linked-signin .linked-head {
+  flex-wrap: wrap;
+}
+
 .linked-signin .linked-text {
+  flex-basis: 230px;
+  padding-left: 22px;
+}
+
+.linked-signin .linked-text span {
+  white-space: normal;
+}
+
+.linked-signin .linked-actions {
+  flex-wrap: wrap;
   padding-left: 22px;
 }
 

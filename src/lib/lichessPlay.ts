@@ -121,7 +121,35 @@ async function post(path: string, body?: Record<string, string>): Promise<boolea
   }
 }
 
-// Lichess keeps one event stream open for an account: the newest. A search, a challenge of yours and an online game need
+/** An event stream that ended is opened again after this long, doubling while it keeps ending at once. */
+const REOPEN_MS = 500
+const REOPEN_MAX_MS = 8000
+
+const pause = (ms: number, signal: AbortSignal) =>
+  new Promise<void>((resolve) => {
+    if (signal.aborted) return resolve()
+    const t = setTimeout(resolve, ms)
+    signal.addEventListener('abort', () => (clearTimeout(t), resolve()), { once: true })
+  })
+
+/**
+ * Your account's events until `signal` stops it, opening the stream again whenever it ends: Lichess keeps one per
+ * connection, so another device of yours with the same one can take it. As it opens, Lichess tells again of the games
+ * going and the challenges waiting, so nothing is missed in between.
+ */
+async function eventsUntil(onLine: (line: Record<string, unknown>) => void, signal: AbortSignal): Promise<number> {
+  let wait = REOPEN_MS
+  for (;;) {
+    const opened = Date.now()
+    const status = await stream(`${API}/stream/event`, {}, onLine, signal).catch(() => 0)
+    if (signal.aborted || status === 401 || status === 403) return status
+    await pause(status === 429 ? 60_000 : wait, signal)
+    if (signal.aborted) return status
+    wait = Date.now() - opened > 10_000 ? REOPEN_MS : Math.min(wait * 2, REOPEN_MAX_MS)
+  }
+}
+
+// Lichess keeps one event stream open for a connection: the newest. A search, a challenge of yours and an online game need
 // theirs, so each holds it, and the listener for challenges to you (challenges.ts) keeps off until they're done. The
 // hold is a lock every tab can see.
 const EVENTS_LOCK = 'rookahead.events.hold'
@@ -192,18 +220,13 @@ async function seekOpponent(clock: OnlineClock, rated: boolean, signal: AbortSig
   let found: StartedGame | null = null
   let refused = false
   // Lichess's advice: the event stream first, then the seek, so a game that starts at once isn't missed.
-  const events = stream(
-    `${API}/stream/event`,
-    {},
-    (line) => {
-      const g = startedFrom(line)
-      if (g && !found) {
-        found = g
-        end()
-      }
-    },
-    stop.signal,
-  ).catch(() => 0)
+  const events = eventsUntil((line) => {
+    const g = startedFrom(line)
+    if (g && !found) {
+      found = g
+      end()
+    }
+  }, stop.signal)
   // A moment for the event stream to open (and report a game already going) before seeking.
   await new Promise((r) => setTimeout(r, 400))
   if (!stop.signal.aborted) {
@@ -430,21 +453,20 @@ export interface EventHandlers {
   onChallengeGone: (id: string) => void
 }
 
-/** Follows the events reaching your account (games starting, challenges) until `signal` stops it. */
-export function watchEvents(handlers: EventHandlers, signal: AbortSignal): Promise<number> {
-  return stream(
-    `${API}/stream/event`,
-    {},
-    (line) => {
-      const started = startedFrom(line)
-      if (started) return handlers.onGameStart(started)
-      const c = line.challenge as Record<string, unknown> | undefined
-      if (!c || typeof c.id !== 'string') return
-      if (line.type === 'challenge' && c.direction === 'in') handlers.onChallenge(incomingFrom(c))
-      else if (line.type === 'challengeCanceled' || line.type === 'challengeDeclined') handlers.onChallengeGone(c.id)
-    },
-    signal,
-  )
+/**
+ * Follows the events reaching your account (games starting, challenges) until `signal` stops it, or, unless it's to
+ * `keep` the stream, until that ends.
+ */
+export function watchEvents(handlers: EventHandlers, signal: AbortSignal, keep = false): Promise<number> {
+  const onLine = (line: Record<string, unknown>) => {
+    const started = startedFrom(line)
+    if (started) return handlers.onGameStart(started)
+    const c = line.challenge as Record<string, unknown> | undefined
+    if (!c || typeof c.id !== 'string') return
+    if (line.type === 'challenge' && c.direction === 'in') handlers.onChallenge(incomingFrom(c))
+    else if (line.type === 'challengeCanceled' || line.type === 'challengeDeclined') handlers.onChallengeGone(c.id)
+  }
+  return keep ? eventsUntil(onLine, signal) : stream(`${API}/stream/event`, {}, onLine, signal)
 }
 
 /**
@@ -499,20 +521,15 @@ async function askFriend(username: string, clock: FriendClock, rated: boolean, c
   // Games already going when the stream opens (a correspondence game on lichess.org, say) aren't this one.
   const before = new Set<string>()
   // As with a seek: the event stream first, so a game that starts at once isn't missed.
-  const events = stream(
-    `${API}/stream/event`,
-    {},
-    (line) => {
-      const g = startedFrom(line)
-      if (!g || found) return
-      if (!sent) before.add(g.id)
-      else if (g.id === challengeId || (!challengeId && !before.has(g.id))) {
-        found = g
-        end()
-      }
-    },
-    stop.signal,
-  ).catch(() => 0)
+  const events = eventsUntil((line) => {
+    const g = startedFrom(line)
+    if (!g || found) return
+    if (!sent) before.add(g.id)
+    else if (g.id === challengeId || (!challengeId && !before.has(g.id))) {
+      found = g
+      end()
+    }
+  }, stop.signal)
   await new Promise((r) => setTimeout(r, 400))
   let done = 'canceled'
   if (!stop.signal.aborted) {

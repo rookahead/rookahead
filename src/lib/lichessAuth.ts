@@ -4,9 +4,9 @@ import { appState, openInBrowser } from './nativeApp'
 import { navigate } from './router'
 
 // Connect Lichess: you sign in on lichess.org itself (OAuth with PKCE, made for apps with no server of their
-// own), and Lichess hands back a token that stays in this browser only. Rookahead never sees your password,
-// and the token never reaches our database. It opens Lichess's opening explorer (which wants a signed-in
-// player) and online play, which goes through Lichess's Board API (the board:play permission).
+// own), and Lichess hands back a token, kept in this browser and, when you're signed in, on your account, encrypted, for
+// your other devices (lichessAccount.ts). Rookahead never sees your password. It opens Lichess's opening explorer
+// (which wants a signed-in player) and online play, which goes through Lichess's Board API (the board:play permission).
 
 const LICHESS = 'https://lichess.org'
 /** Lichess asks for any name that's ours; it shows on its "allow access" page. */
@@ -23,10 +23,14 @@ export interface LichessLink {
   token: string
   /** The permissions it was given; a connection from before online play has none. */
   scopes: string[]
+  /** The Rookahead account it's kept on, for every device signed in to it; without one it's this browser's alone. */
+  account?: string
+  /** Just made, and not on the account yet. */
+  fresh?: boolean
 }
 
 /** Whether the connection can play games (connected before online play, it can't until you allow it again). */
-export const canPlay = (link: LichessLink | null) => Boolean(link?.scopes.includes('board:play'))
+export const canPlay = (link: Pick<LichessLink, 'scopes'> | null) => Boolean(link?.scopes.includes('board:play'))
 
 interface State {
   link: LichessLink | null
@@ -39,7 +43,7 @@ function saved(): LichessLink | null {
   try {
     const raw = JSON.parse(localStorage.getItem(KEY) ?? 'null')
     return raw && typeof raw.token === 'string' && typeof raw.username === 'string'
-      ? { token: raw.token, username: raw.username, scopes: Array.isArray(raw.scopes) ? raw.scopes.filter((x: unknown) => typeof x === 'string') : [] }
+      ? { token: raw.token, username: raw.username, scopes: Array.isArray(raw.scopes) ? raw.scopes.filter((x: unknown) => typeof x === 'string') : [], ...(typeof raw.account === 'string' && { account: raw.account }), ...(raw.fresh === true && { fresh: true }) }
       : null
   } catch {
     return null
@@ -61,6 +65,17 @@ function keep(link: LichessLink | null) {
     // Not kept past this visit; fine.
   }
   setState({ link })
+  linkListeners.forEach((l) => l(link))
+}
+
+const linkListeners = new Set<(link: LichessLink | null) => void>()
+/** Hears each new connection, and null when it goes. */
+export const onLichessLink = (listener: (link: LichessLink | null) => void) => void linkListeners.add(listener)
+
+/** Puts the account's connection here, or takes this one away. */
+export function keepLichess(link: LichessLink | null): void {
+  keep(link)
+  setState({ error: null })
 }
 
 /** Your Lichess connection, and whether one is being made. */
@@ -141,7 +156,7 @@ export async function finishLichess(path: string): Promise<void> {
     if (!me.ok) throw new Error(`account ${me.status}`)
     const { username } = (await me.json()) as { username?: string }
     if (!username) throw new Error('no username')
-    keep({ token, username, scopes: pending.scopes ?? [] })
+    keep({ token, username, scopes: pending.scopes ?? [], fresh: true })
     setState({ busy: false })
   } catch {
     setState({ busy: false, error: 'Couldn’t finish connecting to Lichess. Try again.' })
@@ -153,16 +168,26 @@ export async function disconnectLichess(): Promise<void> {
   const link = state.link
   keep(null)
   setState({ error: null })
-  if (!link) return
+  if (link) await revokeLichess(link.token)
+}
+
+/** Asks Lichess to cancel a token. */
+export async function revokeLichess(token: string): Promise<void> {
   try {
-    await fetch(`${LICHESS}/api/token`, { method: 'DELETE', headers: { Authorization: `Bearer ${link.token}` } })
+    await fetch(`${LICHESS}/api/token`, { method: 'DELETE', headers: { Authorization: `Bearer ${token}` } })
   } catch {
     // Offline: the token stays valid on Lichess until it expires, but nothing here has it any more.
   }
 }
 
+let refused: ((link: LichessLink) => void) | undefined
+/** Hears of a connection Lichess turned down, once it's gone from here. */
+export const onLichessRefused = (listener: (link: LichessLink) => void) => void (refused = listener)
+
 /** Lichess turned the token down (revoked there, or expired): connect again. */
 export function lichessTokenRefused() {
+  const { link } = state
   keep(null)
   setState({ error: 'Your Lichess connection ended. Connect again to keep using it.' })
+  if (link) refused?.(link)
 }

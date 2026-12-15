@@ -6,6 +6,7 @@ import { navigate, type Opener } from './router'
 // Challenges to you on Lichess, wherever you are in the app: the bell lists them, and Play shows the first. They come
 // on your account's event stream, and Lichess keeps one of those at a time, so this one gives way to a search, a
 // challenge of yours or an online game (holdEvents), in this tab or another, and only the tab you're looking at listens.
+// Another device with the same connection (lichessAccount.ts) can take it too: those take it back at once, this one slowly.
 
 interface State {
   incoming: IncomingChallenge[]

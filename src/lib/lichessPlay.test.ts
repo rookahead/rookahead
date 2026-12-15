@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest'
-import { endParts, firstMoveMs, incomingFrom, onlineHeaders, speedOf, type OnlineGame } from './lichessPlay'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { keepLichess } from './lichessAuth'
+import { endParts, firstMoveMs, incomingFrom, onlineHeaders, seek, speedOf, type OnlineGame } from './lichessPlay'
 
 const base = { id: 'abcd1234', direction: 'in', challenger: { name: 'Friend' }, rated: true, variant: { key: 'standard' } }
 
@@ -82,5 +83,51 @@ describe('onlineHeaders', () => {
     expect(onlineHeaders(game, { ...state, status: 'draw', winner: null })).toMatchObject({ Result: '1/2-1/2', Termination: 'Normal' })
     expect(onlineHeaders(game, { ...state, status: 'outoftime' })).toMatchObject({ Result: '0-1', Termination: 'Time forfeit' })
     expect(onlineHeaders(game, { ...state, status: 'aborted', winner: null })).toMatchObject({ Result: '*', Termination: 'Abandoned' })
+  })
+})
+
+describe('a search, with your other device on the same connection', () => {
+  const line = (o: object) => new TextEncoder().encode(JSON.stringify(o) + '\n')
+  const opens: ReadableStreamDefaultController<Uint8Array>[] = []
+  let seeking: ReadableStreamDefaultController<Uint8Array>
+  beforeEach(() => {
+    vi.useFakeTimers()
+    opens.length = 0
+    keepLichess({ username: 'Rookie', token: 'shared', scopes: ['board:play'] })
+    vi.stubGlobal('fetch', async (url: string, init: RequestInit) => {
+      const body = new ReadableStream<Uint8Array>({
+        start(c) {
+          if (url.endsWith('/stream/event')) opens.push(c)
+          else seeking = c
+          init.signal?.addEventListener('abort', () => {
+            try {
+              c.error(new DOMException('', 'AbortError'))
+            } catch {
+              // Closed already.
+            }
+          })
+        },
+      })
+      return new Response(body, { status: 200 })
+    })
+  })
+  afterEach(() => {
+    keepLichess(null)
+    vi.useRealTimers()
+    vi.unstubAllGlobals()
+  })
+
+  it('takes the stream back when the other device opens one, and still gets its game', async () => {
+    const found = seek('10+0', true, new AbortController().signal)
+    await vi.advanceTimersByTimeAsync(5000)
+    expect(opens).toHaveLength(1)
+    opens[0].close()
+    await vi.advanceTimersByTimeAsync(600)
+    expect(opens).toHaveLength(2)
+    // Paired in that very moment: the new stream tells of the game as it opens.
+    seeking.close()
+    opens[1].enqueue(line({ type: 'gameStart', game: { gameId: 'game0001', color: 'black', compat: { board: true } } }))
+    await vi.advanceTimersByTimeAsync(100)
+    expect(await found).toEqual({ id: 'game0001', color: 'black' })
   })
 })

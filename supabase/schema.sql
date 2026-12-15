@@ -1019,3 +1019,90 @@ create policy "Feedback: upload" on storage.objects for insert to authenticated
   with check (bucket_id = 'feedback' and name ~ '^[0-9a-f-]{36}/[0-2]\.jpg$');
 create policy "Feedback: read own" on storage.objects for select to authenticated
   using (bucket_id = 'feedback' and exists (select 1 from public.feedback f where f.user_id = (select auth.uid()) and storage.objects.name = any (f.shots)));
+
+-- One Lichess connection for all your devices. Lichess's token lets the app play as you, so it's kept encrypted in
+-- Supabase Vault, whose key isn't in the database or its backups; the row here only points at it. Nothing reads
+-- either but the three functions below, each for the signed-in user's own.
+create schema if not exists private;
+revoke all on schema private from public, anon, authenticated;
+
+create table if not exists private.lichess_links (
+  user_id uuid primary key references auth.users (id) on delete cascade,
+  secret_id uuid not null,
+  username text not null check (username ~ '^[A-Za-z0-9_-]{2,30}$'),
+  scopes text[] not null default '{}' check (cardinality(scopes) <= 10),
+  saved_at timestamptz not null default now()
+);
+alter table private.lichess_links enable row level security;
+revoke all on private.lichess_links from public, anon, authenticated;
+
+-- The token goes with its row: disconnected, replaced, or the account deleted.
+create or replace function private.lichess_links_secret()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  delete from vault.secrets where id = old.secret_id;
+  return old;
+end;
+$$;
+revoke execute on function private.lichess_links_secret() from public, anon, authenticated;
+
+drop trigger if exists lichess_links_secret on private.lichess_links;
+create trigger lichess_links_secret after delete on private.lichess_links for each row execute function private.lichess_links_secret();
+
+-- Keeps your connection, in place of any before it.
+create or replace function public.save_lichess(token text, username text, scopes text[])
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  me uuid := auth.uid();
+begin
+  if me is null then
+    raise exception 'Not signed in' using errcode = '42501';
+  end if;
+  if token is null or token !~ '^[A-Za-z0-9_-]{8,200}$' then
+    raise exception 'Not a Lichess token' using errcode = '22023';
+  end if;
+  delete from private.lichess_links l where l.user_id = me;
+  insert into private.lichess_links (user_id, secret_id, username, scopes)
+  values (me, vault.create_secret(token), save_lichess.username, coalesce(save_lichess.scopes, '{}'));
+end;
+$$;
+revoke execute on function public.save_lichess(text, text, text[]) from public, anon;
+grant execute on function public.save_lichess(text, text, text[]) to authenticated;
+
+-- Your connection, for a device of yours; no row when there is none.
+create or replace function public.my_lichess()
+returns table (token text, username text, scopes text[])
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select s.decrypted_secret, l.username, l.scopes
+  from private.lichess_links l
+  join vault.decrypted_secrets s on s.id = l.secret_id
+  where l.user_id = auth.uid();
+$$;
+revoke execute on function public.my_lichess() from public, anon;
+grant execute on function public.my_lichess() to authenticated;
+
+-- Disconnects it everywhere. With a token, only if it's still that one: another device may have connected again since.
+create or replace function public.forget_lichess(only_token text default null)
+returns void
+language sql
+security definer
+set search_path = ''
+as $$
+  delete from private.lichess_links l
+  where l.user_id = auth.uid()
+    and (only_token is null or exists (select 1 from vault.decrypted_secrets s where s.id = l.secret_id and s.decrypted_secret = only_token));
+$$;
+revoke execute on function public.forget_lichess(text) from public, anon;
+grant execute on function public.forget_lichess(text) to authenticated;

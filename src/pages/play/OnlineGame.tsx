@@ -548,6 +548,7 @@ export function OnlineGameView({ started, fresh, settings, phone, active, menu, 
         onChallengeGone: (id) => setIncoming((c) => (c?.id === id ? null : c)),
       },
       ctrl.signal,
+      true,
     ).catch(() => {})
     return () => ctrl.abort()
   }, [over, started.id, onStarted])

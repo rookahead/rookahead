@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { logOutWarnings } from '../../lib/logOutWarnings'
-import { deleteAccount, logOut, PASSWORD_MIN, setPassword, useAccount } from '../../lib/account'
+import { logOut, PASSWORD_MIN, setPassword, useAccount } from '../../lib/account'
+import { deleteWithLichess } from '../../lib/lichessAccount'
 import { PasswordField } from '../auth/fields'
 import { Row, Section } from './shared'
 
@@ -118,7 +119,7 @@ export function AccountSection() {
               <button className="btn small ghost" onClick={() => setConfirming(null)}>
                 Cancel
               </button>
-              <button className="btn small danger-btn" disabled={busy} onClick={() => void run(deleteAccount)}>
+              <button className="btn small danger-btn" disabled={busy} onClick={() => void run(deleteWithLichess)}>
                 {busy ? 'Deleting…' : 'Delete forever'}
               </button>
             </div>
