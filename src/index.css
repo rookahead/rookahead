@@ -1091,6 +1091,214 @@ svg {
   display: none;
 }
 
+/* Test the Android app (TestApp.tsx): a small card over Support, in Play online's navy, a phone rising from its foot with
+   the rook on it. In a window too short for it, and on the rail, it's a button like Support, with the robot's head. */
+.test-app {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: 88px;
+  box-sizing: border-box;
+  padding: 0 0 0 14px;
+  border: 0;
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--pc-card);
+  color: var(--pc-ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.test-app:hover {
+  background: color-mix(in srgb, var(--pc-card) 82%, var(--pc-go));
+}
+
+.test-app-words {
+  font: 700 16.5px/21px var(--font-display);
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.test-app-words span {
+  display: block;
+}
+
+.test-app-android {
+  display: none;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+
+/* Its screen is the app's icon: the board's light blue, the rook in the board's blue. */
+.test-app-phone {
+  position: absolute;
+  top: 15px;
+  right: 12px;
+  width: 54px;
+  height: 104px;
+  box-sizing: border-box;
+  border: 3px solid currentColor;
+  border-radius: 12px;
+  background: #a5b9e8;
+  transform: rotate(10deg);
+  transition: transform 0.2s ease-out;
+}
+
+.test-app:hover .test-app-phone {
+  transform: rotate(6deg) translateY(-4px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .test-app .test-app-phone {
+    transform: rotate(10deg);
+    transition: none;
+  }
+}
+
+.test-app-phone::before {
+  content: '';
+  position: absolute;
+  top: 4px;
+  left: 17px;
+  width: 14px;
+  height: 3px;
+  border-radius: 2px;
+  background: currentColor;
+}
+
+.test-app-phone svg {
+  position: absolute;
+  top: 17px;
+  left: 8px;
+  width: 32px;
+  height: 32px;
+  fill: #3c6bd7;
+}
+
+.sidebar.rail .test-app {
+  width: 48px;
+  height: 40px;
+  border-radius: 12px;
+}
+
+.sidebar.rail .test-app-android {
+  display: block;
+}
+
+.sidebar.rail :is(.test-app-words, .test-app-phone) {
+  display: none;
+}
+
+@media (max-height: 633px) {
+  .test-app {
+    height: 40px;
+    border-radius: 12px;
+  }
+
+  .test-app-android {
+    display: block;
+  }
+
+  .test-app-phone {
+    display: none;
+  }
+
+  .test-app-words {
+    font: 650 15.5px/1 var(--font-ui);
+    letter-spacing: normal;
+  }
+
+  .test-app-words span {
+    display: inline;
+  }
+}
+
+/* Shorter still: the pages and your card come first. */
+@media (max-height: 645px) {
+  .sidebar.rail .test-app {
+    display: none;
+  }
+}
+
+@media (max-height: 584px) {
+  .test-app {
+    display: none;
+  }
+}
+
+.window-dialog.test-app-dialog {
+  width: min(420px, calc(100vw - 32px));
+}
+
+.window-dialog.test-app-dialog .dialog-header {
+  padding-block: 12px 4px;
+}
+
+.test-app-dialog .window-body {
+  padding-bottom: 20px;
+}
+
+.test-app-note {
+  margin: 0 0 12px;
+  color: var(--muted);
+  font: 500 14.5px/1.5 var(--font-ui);
+}
+
+.test-app-steps {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.test-app-steps li {
+  display: grid;
+  grid-template-columns: 32px 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--surface-3);
+  font: 600 15px/1.3 var(--font-ui);
+}
+
+.test-app-steps b {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--surface-4);
+  font: 800 15px/1 var(--font-display);
+}
+
+.test-app-steps .done b {
+  background: var(--brand);
+  color: var(--brand-ink);
+}
+
+.test-app-steps b svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.test-app-steps .btn {
+  min-width: 104px;
+  margin: 0;
+  justify-content: center;
+}
+
 /* Search players: a box over your card; what it finds opens above it. Not on the rail. */
 .player-search {
   position: relative;
@@ -9906,10 +10114,11 @@ button.bc-seat.invite:hover .bc-face {
 
 /* One blue in three steps, all of it saturated: a deep card (21% light), the controls a step lighter (31%), and the
    button in the palette's bright blue (61%), the one bright thing on it. Home's Play online and welcome cards, Play's
-   online card, and Puzzles' rated tile. */
+   online card, Puzzles' rated tile, and the sidebar's Test the Android app. */
 .home-card.play-card,
 .home-hero,
-.rated-tile {
+.rated-tile,
+.test-app {
   --pc-card: #00206b;
   --pc-control: #002f9e;
   --pc-go: #3874ff;
@@ -9920,7 +10129,7 @@ button.bc-seat.invite:hover .bc-face {
 
 /* Light: the same three steps turned pale (a soft blue card, the controls a step deeper, navy words), and the button
    the one strong blue on it, in white. */
-:root[data-theme='light'] :is(.home-card.play-card, .home-hero, .rated-tile) {
+:root[data-theme='light'] :is(.home-card.play-card, .home-hero, .rated-tile, .test-app) {
   --pc-card: #d9e1ff;
   --pc-control: #c3cfff;
   --pc-go: #1b4ef5;

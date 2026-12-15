@@ -13,6 +13,7 @@ import { SettingsMenu } from './SettingsMenu'
 import { Gear } from './UserCard'
 import { StackedWordmark } from './Wordmark'
 import { PlayerSearch } from './PlayerSearch'
+import { TestApp } from './TestApp'
 import { DISCORD_URL } from '../lib/links'
 
 // Discord's own mark, for a guest's row.
@@ -247,6 +248,7 @@ export function Sidebar({ route, rail, footer, onGameReview }: Props) {
         </div>
       )}
       <div className="sidebar-foot">
+        <TestApp rail={rail} />
         {/* Support: the donate page, outside the app, so a plain link. In the heart's pink. */}
         <a className="sidebar-support" href="/donate" title={rail ? 'Support Rookahead' : undefined}>
           <svg viewBox="0 0 24 24" aria-hidden>
