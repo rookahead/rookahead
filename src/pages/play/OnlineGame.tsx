@@ -14,6 +14,7 @@ import { ShareDialog } from '../../components/ShareDialog'
 import { AvatarFace } from '../../components/UserCard'
 import { useMoveSounds } from '../../hooks/useMoveSounds'
 import { useLowTimeNudge } from '../../hooks/useLowTime'
+import { LEFT_ALONE_MS, useAwake } from '../../lib/awake'
 import { lowTimeMs } from '../../lib/clock'
 import { playSound } from '../../lib/sound'
 import { useAccount } from '../../lib/account'
@@ -277,6 +278,8 @@ export function OnlineGameView({ started, fresh, settings, phone, active, menu, 
 
   const live = Boolean(state && LIVE_STATUSES.has(state.status))
   const over = Boolean(state && !live)
+  // Cut off from Lichess, nothing here says when the game ends.
+  useAwake(active && !over, downSince ? LEFT_ALONE_MS : undefined)
   // The game ending while you watched it (not one that was already over when the page opened) closes with a clank.
   const seenLive = useRef(false)
   if (live) seenLive.current = true

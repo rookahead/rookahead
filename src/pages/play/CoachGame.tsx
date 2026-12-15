@@ -21,6 +21,7 @@ import type { StockfishEngine } from '../../engine/Engine'
 import { reviewSearch, type PositionEval } from '../../hooks/useAnalysis'
 import { useMoveSounds } from '../../hooks/useMoveSounds'
 import { useAccount } from '../../lib/account'
+import { LEFT_ALONE_MS, useAwake } from '../../lib/awake'
 import type { MoveClass } from '../../lib/classify'
 import {
   coachHint,
@@ -407,6 +408,7 @@ export function CoachGameView({ game, setGame, engine, settings, active, phone, 
   const [flipped, setFlipped] = useState(false)
   const orientation = flipped ? other(game.color) : game.color
   const { focused, toggleFocus } = useFocus(active, phone)
+  useAwake(active && !game.outcome, LEFT_ALONE_MS)
   const gear = menu(boardTools({ onShare, canShare: game.moves.length > 0, focused, onFocus: toggleFocus, onFlip: () => setFlipped((f) => !f), phone }))
   useEffect(() => {
     if (!active) return

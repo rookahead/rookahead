@@ -4,6 +4,7 @@
 import { useSyncExternalStore } from 'react'
 import { extraReviewEngines, reviewEngine, searchGame, type ReviewState } from '../hooks/useAnalysis'
 import type { EngineStrength } from '../engine/Engine'
+import { keepAwake } from './awake'
 import { classifyGame } from './classify'
 import type { MyGame } from './myGames'
 import { loadOpeningBook } from './openings'
@@ -214,27 +215,6 @@ export const resetBatch = () => {
   if (state.status !== 'running') publish(IDLE)
 }
 
-/** Keeps the screen on through a long run: once the computer sleeps, the review stops with it. */
-function keepAwake(signal: AbortSignal) {
-  let lock: { release: () => Promise<void> } | undefined
-  const ask = () => {
-    if (document.visibilityState !== 'visible') return
-    void navigator.wakeLock?.request('screen').then(
-      (l) => {
-        if (signal.aborted) void l.release()
-        else lock = l
-      },
-      () => {}, // Not allowed or not supported: the screen just follows its own timeout.
-    )
-  }
-  ask()
-  document.addEventListener('visibilitychange', ask)
-  return () => {
-    document.removeEventListener('visibilitychange', ask)
-    void lock?.release()
-  }
-}
-
 /** Reviews `games` in order, one at a time. A second start while one is running does nothing. */
 export async function startBatch(games: MyGame[], settings: BatchSettings, makeReviewer: (settings: BatchSettings) => Reviewer = engineReviewer): Promise<void> {
   if (state.status === 'running' || !games.length) return
@@ -248,7 +228,8 @@ export async function startBatch(games: MyGame[], settings: BatchSettings, makeR
   /** Positions in games already finished with. */
   let passed = 0
   publish({ ...IDLE, status: 'running', total: games.length, secondsLeft: all * seconds, held: holds.size > 0 })
-  const sleep = typeof document === 'undefined' ? null : keepAwake(ctrl.signal)
+  // Once the computer sleeps, the review stops with it.
+  const sleep = typeof document === 'undefined' ? null : keepAwake()
 
   // A game timed while held, or hidden (the computer may sleep), says nothing about this device's speed.
   let steady = true

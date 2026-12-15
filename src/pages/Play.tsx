@@ -32,6 +32,7 @@ import { useEngine } from '../hooks/useEngine'
 import { useMediaQuery } from '../hooks/useMediaQuery'
 import { useMoveSounds } from '../hooks/useMoveSounds'
 import { useLowTimeNudge } from '../hooks/useLowTime'
+import { LEFT_ALONE_MS, useAwake } from '../lib/awake'
 import { endMarks } from '../lib/gameEnd'
 import { cassieMove } from '../lib/cassieMove'
 import { CLOCK_GROUPS, clockLabel, flagged, lowTimeMs, pause, press, remaining, resume, startClock, type ClockSetting } from '../lib/clock'
@@ -157,6 +158,7 @@ export function PlayPage({ active, settings, updateSettings, onOpenAnalysis }: P
   const onlineOver = Boolean(online && online.id === overId)
   const markOver = useCallback(() => setOverId(online?.id ?? null), [online?.id])
   const [searching, setSearching] = useState<{ since: number; ctrl: AbortController; friend?: string } | null>(null)
+  useAwake(active && Boolean(searching), LEFT_ALONE_MS)
   const [onlineNote, setOnlineNote] = useState<string | null>(null)
   const phone = useMediaQuery('(max-width: 1140px)')
   // A game's gear, with the game's tools: on desktop they come out beside it as you point at it, on a phone it opens a
@@ -1305,6 +1307,7 @@ function GameView({ game, setGame, engine, settings, onRematch, onNewGame, onRev
   const [flipped, setFlipped] = useState(false)
   const orientation = flipped ? other(game.color) : game.color
   const { focused, toggleFocus } = useFocus(active, phone)
+  useAwake(active && !game.outcome, game.clock ? undefined : LEFT_ALONE_MS)
   const gear = menu(boardTools({ onShare, canShare: game.moves.length > 0, focused, onFocus: toggleFocus, onFlip: () => setFlipped((f) => !f), phone }))
 
   useEffect(() => {
