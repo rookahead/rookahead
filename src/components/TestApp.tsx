@@ -21,7 +21,7 @@ export function TestApp({ rail }: { rail: boolean }) {
   if (inApp()) return null
   return (
     <>
-      <button className="test-app" onClick={() => setOpen(true)} aria-haspopup="dialog" aria-label="Test the Android app" title={rail ? 'Test the Android app' : undefined}>
+      <button className="test-app" onClick={() => setOpen(true)} aria-haspopup="dialog" aria-label="Test the Rookahead Android app" title={rail ? 'Test the Rookahead Android app' : undefined}>
         <svg className="test-app-android" viewBox="0 0 24 24" aria-hidden>
           <path d={ANDROID} />
         </svg>
@@ -43,8 +43,8 @@ export function TestApp({ rail }: { rail: boolean }) {
 function TestAppWindow({ onClose }: { onClose: () => void }) {
   const [done, setDone] = useState(0)
   return (
-    <WindowDialog title="Test the Android app" className="test-app-dialog" onClose={onClose}>
-      <p className="test-app-note">{done < STEPS.length ? 'Use the same Google account for both.' : 'Thank you! Please keep the app for two weeks.'}</p>
+    <WindowDialog title="Test the Rookahead Android app" className="test-app-dialog" onClose={onClose}>
+      <p className="test-app-note">{done < STEPS.length ? 'We’re almost on Google Play, and we’d love your help.' : 'Thank you, it means a lot! Please keep it for two weeks.'}</p>
       <ol className="test-app-steps">
         {STEPS.map(({ what, go, href }, i) => (
           <li key={go} className={done > i ? 'done' : undefined}>
@@ -56,6 +56,7 @@ function TestAppWindow({ onClose }: { onClose: () => void }) {
           </li>
         ))}
       </ol>
+      <p className="test-app-account">Use the same Google account for both.</p>
     </WindowDialog>
   )
 }

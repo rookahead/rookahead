@@ -1249,6 +1249,13 @@ svg {
   font: 500 14.5px/1.5 var(--font-ui);
 }
 
+.test-app-account {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font: 500 13.5px/1.5 var(--font-ui);
+  text-align: center;
+}
+
 .test-app-steps {
   display: grid;
   gap: 10px;
