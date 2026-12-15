@@ -2,7 +2,7 @@
 title: What's new in Rookahead
 description: Every change to how Rookahead grades moves, and the bigger new features, newest first.
 date: 2026-12-15
-bell: 2026-12-15 Fixed: Connect Lichess in the Android app | 2026-12-15 Fixed: the Play a friend card on Play | 2026-12-15 Help us test the Android app | 2026-12-15 Send us bugs and ideas from the app | 2026-12-15 Fixed: Home's rating now matches your profile | 2026-12-14 Add your own games to My games | 2026-12-14 Watch your friends play live | 2026-12-14 Fixed: Chess.com games asking for a review again | 2026-12-14 Messages, and a page for your friends | 2026-12-13 New profile page and share card | 2026-11-30 Play coach, Bootcamp and new verdict badges
+bell: 2026-12-15 Connect Lichess once for all your devices | 2026-12-15 Fixed: Connect Lichess in the Android app | 2026-12-15 Fixed: the Play a friend card on Play | 2026-12-15 Help us test the Android app | 2026-12-15 Send us bugs and ideas from the app | 2026-12-15 Fixed: Home's rating now matches your profile | 2026-12-14 Add your own games to My games | 2026-12-14 Watch your friends play live | 2026-12-14 Fixed: Chess.com games asking for a review again | 2026-12-14 Messages, and a page for your friends | 2026-12-13 New profile page and share card | 2026-11-30 Play coach, Bootcamp and new verdict badges
 cover: moves 1.e4 e5 2.Nf3 d6 3.d4 Bg4 4.dxe5 Bxf3 5.Qxf3 dxe5 6.Bc4 Nf6 7.Qb3 Qe7 8.Nc3 c6 9.Bg5 b5 10.Nxb5 | badge b5 brilliant
 order: 1
 ---
@@ -15,6 +15,7 @@ This page lists every change to the verdict rules, so you can see why a move's v
   ![The sidebar, with Test the Android app above Support](test-app-card) ![The window with the two steps: join the testers' group, then install from Google Play](test-app)
 - **Send feedback:** tell us about a bug or an idea without leaving the app, with up to three screenshots. It needs a free account. Open it from Settings in the sidebar on computers, or on phones from You, then the gear, then Feedback. Everything you send is on your Feedback page, with where it stands (Read, Planned, Fixed) and our reply, and the bell tells you when we answer.
   ![The sidebar's Settings menu, with Send feedback in it](feedback-menu) ![The Send feedback window with a bug filled in](feedback)
+- **Connect Lichess once:** sign in to Rookahead, connect Lichess, and it's connected on every device you sign in on, the Android app too. It's kept encrypted on your account, and Disconnect takes it off everywhere. If you connected before today, press Use on all devices in Settings, under Linked accounts.
 - Fixed: in the Android app, Connect Lichess opened the browser and never came back. It now brings you back to the app, connected.
 - Fixed: the Play a friend card on Play had lost its picture and grown far too tall.
 - Fixed: Home's rating and weakest phase could differ from your profile's. Both now come from the same place: your rating from Lichess, and your weakest phase from your last 20 reviews.
