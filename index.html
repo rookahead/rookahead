@@ -97,6 +97,9 @@
           // On a phone few pages have the logo over them: a setting, and someone's profile.
           if (/^\/(@|settings\/.)/.test(path)) r.dataset.bootLogo = ''
           if (localStorage.getItem('rookahead.sidebar') === 'rail') r.dataset.bootRail = ''
+          // An Android phone is offered the app on Home (TestAppBanner), until it's closed (lib/testers.ts).
+          var testers = JSON.parse(localStorage.getItem('rookahead.testers') || 'null')
+          if (/Android/.test(navigator.userAgent) && !/RookaheadApp/.test(navigator.userAgent) && !(testers && testers.closed)) r.dataset.bootTesters = ''
           var sync = JSON.parse(localStorage.getItem('rookahead.sync.v1') || 'null')
           // A first visit (no username, no games, not signed in) opens on the welcome card instead.
           var played = JSON.parse(localStorage.getItem('rookahead.games.v1') || '[]')
@@ -207,6 +210,7 @@
                 <span class="skel" style="width: 88%; height: 13px"></span>
               </div>
             </div>
+            <div class="boot-fill boot-returning boot-testers"></div>
             <div class="widgets boot-returning">
               <div class="widget-grid more-right">
                 <div class="home-card plan-tile widget"><span class="skel skel-round boot-ring"></span></div>
@@ -218,6 +222,7 @@
             </div>
             <div class="home-card games-card boot-fill boot-returning boot-phone-games"><span class="skel boot-title"></span></div>
             <div class="phone-welcome boot-fill boot-first boot-first-welcome"><span class="skel" style="width: 75%; height: 26px"></span></div>
+            <div class="boot-fill boot-first boot-testers"></div>
             <div class="home-card accent-card boot-fill boot-first boot-hero"></div>
             <div class="home-card boot-fill boot-first boot-daily-compact"></div>
           </div>
