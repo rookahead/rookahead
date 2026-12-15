@@ -14,6 +14,7 @@ import { heldBy, holdBatch } from './lib/batchReview'
 import { runningInstalled } from './lib/install'
 import { shareLichessName } from './lib/friends'
 import { listenForChallenges } from './lib/challenges'
+import { PAGE_ALONE_MS, useAwake } from './lib/awake'
 import { followLichessAccount } from './lib/lichessAccount'
 import { canPlay, finishLichess, isLichessReturn, useLichess } from './lib/lichessAuth'
 import { listenForReturns, setBarIcons } from './lib/nativeApp'
@@ -207,6 +208,8 @@ export default function App() {
     setBarIcons(theme === 'dark')
   }, [theme, settings.appearance, settings.palette, settings.pieceSet, phone, rail, appRoute])
 
+  // Any page; the boards hold it longer themselves.
+  useAwake(true, PAGE_ALONE_MS)
   useEffect(() => {
     void startAccounts()
     startUsage()

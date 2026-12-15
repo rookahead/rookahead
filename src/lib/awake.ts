@@ -2,10 +2,12 @@ import { useEffect } from 'react'
 
 // The screen stays on at a board: thinking for ten minutes isn't being away. A game with a clock holds it until it's over,
 // and a bootcamp while you're in it; a game without one, a wait for an opponent, a puzzle, the analysis board and a game
-// you're watching, until it's been left alone for a while. Every other page leaves the screen to the phone.
+// you're watching, until it's been left alone for a while. Every other page, for a couple of minutes (App.tsx).
 
 /** Left alone: this long without a touch (or, watching a game, a move). */
 export const LEFT_ALONE_MS = 15 * 60_000
+/** The same on a page without a board. */
+export const PAGE_ALONE_MS = 2 * 60_000
 
 /** Keeps the screen on until the function it returns is called. */
 export function keepAwake(): () => void {
