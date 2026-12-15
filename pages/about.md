@@ -34,11 +34,7 @@ It's built on the work of others, with thanks:
 
 ## Ads
 
-<div class="note">
-
-Rookahead shows one small, clearly marked sponsored link. **As an Amazon Associate I earn from qualifying purchases.** If you buy something through one of these links, Rookahead earns a small commission at no extra cost to you. It helps keep the site free.
-
-</div>
+Rookahead shows no ads.
 
 ## Contact
 

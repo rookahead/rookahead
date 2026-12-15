@@ -1,18 +1,18 @@
 ---
 title: Privacy
 description: What Rookahead does and doesn't collect: optional accounts, games analysed on your device, cookieless analytics.
-updated: 2026-12-14
+updated: 2026-12-15
 ---
 
 <div class="note">
 
-**In short:** You can use almost all of Rookahead without an account: only friends, public profiles and starting a bootcamp need one. If you make one, we keep your email, your name and your progress so it follows you to other devices, plus a simple log of when you use the app. Your profile is public unless you make it private. Games are analysed on your own device. Visits are counted without cookies.
+**In short:** You can use almost all of Rookahead without an account: only friends, messages, public profiles, sending feedback and starting a bootcamp need one. If you make one, we keep your email, your name and your progress so it follows you to other devices, the messages and games you send to friends, plus a simple log of when you use the app. Your profile is public unless you make it private. Games are analysed on your own device. Visits are counted without cookies.
 
 </div>
 
 ## Accounts are optional
 
-Reviews, puzzles, the analysis board and playing all work without signing up, and so does joining a bootcamp. Then we keep no personal information about you at all. Friends, public profiles and starting a bootcamp need an account. If you do sign up, your account holds:
+Reviews, puzzles, the analysis board and playing all work without signing up, and so does joining a bootcamp. Then we keep no personal information about you at all. Friends, messages, public profiles, sending feedback and starting a bootcamp need an account. If you do sign up, your account holds:
 
 - your email address and your username, used only for your account (we never send newsletters or share them);
 - if you sign in with Google, the name and profile picture link Google gives us;
@@ -32,6 +32,14 @@ Anyone can report a public profile's name or photo. A report holds the username,
 ## Friends
 
 With an account you can add friends by their Rookahead username; you're friends once they accept, and either of you can remove it at any time. Friends see each other's username, photo, Lichess username (if you've connected Lichess) and when you last opened Rookahead, and can open each other's profile even when it's private. Games you send a friend, with your note, are stored for the two of you and deleted when either of you removes them or deletes their account. Your public profile lists your friends whose own profiles are public. Nobody else can see when you last opened Rookahead or the games you send.
+
+## Messages
+
+Friends can write to each other. We store each message, when it was sent and when it was read, so the chat is there for both of you on every device. Only the two of you can open it in Rookahead. Messages are encrypted on their way to us, but not end to end: they sit in our database at Supabase, and we don't read them to advertise or share them with anyone. A chat is deleted when either of you deletes their account. If one of you blocks the other, neither can open it while the block is on.
+
+## Feedback and reports
+
+When you send feedback, we keep what you write, the screenshots you add, the page it's about, and your browser and screen size, so we can fix the problem and answer you. A report about a verdict holds the game's moves, the verdict and your note, plus your account if you're signed in. We keep feedback and reports after you delete your account, but no longer linked to it.
 
 ## Bootcamps
 
@@ -61,9 +69,9 @@ A share link carries the game and its review inside the link itself, after the "
 
 Rookahead is hosted by Cloudflare. To count visits we use Cloudflare Web Analytics, which uses no cookies and no personal identifiers. It reports totals such as pages viewed, countries, browsers and which sites people came from. Like any web host, Cloudflare processes technical data such as IP addresses to deliver the site and protect it from abuse.
 
-## Sponsored links
+## Ads
 
-The sponsored card links to Amazon. Nothing is loaded from Amazon until you click it. If you do, Amazon may use cookies on its own site to record that you came from Rookahead, under Amazon's privacy notice. **As an Amazon Associate I earn from qualifying purchases.**
+Rookahead shows no ads.
 
 ## Embedded boards
 
