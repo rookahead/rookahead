@@ -11,11 +11,27 @@ import { WindowDialog } from './WindowDialog'
 const ANDROID =
   'M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85-.29-.15-.65-.06-.83.22l-1.88 3.24c-2.86-1.21-6.08-1.21-8.94 0L5.65 5.67c-.19-.29-.58-.38-.87-.2-.28.18-.37.54-.22.83L6.4 9.48C3.3 11.25 1.28 14.44 1 18h22c-.28-3.56-2.3-6.75-5.4-8.52zM7 15.25c-.69 0-1.25-.56-1.25-1.25S6.31 12.75 7 12.75s1.25.56 1.25 1.25-.56 1.25-1.25 1.25zm10 0c-.69 0-1.25-.56-1.25-1.25s.56-1.25 1.25-1.25 1.25.56 1.25 1.25-.56 1.25-1.25 1.25z'
 
+const TITLE = 'Test the Rookahead Android app'
+
 // In this order: Google Play only lets in someone who's in the group.
 const STEPS = [
   { what: 'Join the testers’ group', go: 'Join', did: 'I joined', href: TESTERS_GROUP_URL },
   { what: 'Become a tester, then install', go: 'Google Play', did: 'I installed it', href: TESTING_URL },
 ]
+
+/** The card's words, and the phone rising from its foot. */
+const CARD = (
+  <>
+    <span className="test-app-words">
+      Test the <span>Android app</span>
+    </span>
+    <span className="test-app-phone" aria-hidden>
+      <svg viewBox="0 0 24 24">
+        <path d={ROOK} />
+      </svg>
+    </span>
+  </>
+)
 
 /** The sidebar's card asking for testers of the Android app, and its window. Not in the app itself. */
 export function TestApp({ rail }: { rail: boolean }) {
@@ -23,25 +39,16 @@ export function TestApp({ rail }: { rail: boolean }) {
   if (inApp()) return null
   return (
     <>
-      <button className="test-app" onClick={() => setOpen(true)} aria-haspopup="dialog" aria-label="Test the Rookahead Android app" title={rail ? 'Test the Rookahead Android app' : undefined}>
+      <button className="test-app" onClick={() => setOpen(true)} aria-haspopup="dialog" aria-label={TITLE} title={rail ? TITLE : undefined}>
         <svg className="test-app-android" viewBox="0 0 24 24" aria-hidden>
           <path d={ANDROID} />
         </svg>
-        <span className="test-app-words sidebar-label">
-          Test the <span>Android app</span>
-        </span>
-        <span className="test-app-phone" aria-hidden>
-          <svg viewBox="0 0 24 24">
-            <path d={ROOK} />
-          </svg>
-        </span>
+        {CARD}
       </button>
       {open && <TestAppWindow onClose={() => setOpen(false)} />}
     </>
   )
 }
-
-const TITLE = 'Test the Rookahead Android app'
 
 /** The window, on a computer. */
 function TestAppWindow({ onClose }: { onClose: () => void }) {
@@ -54,7 +61,7 @@ function TestAppWindow({ onClose }: { onClose: () => void }) {
   )
 }
 
-/** Home on an Android phone: one line offering the app, until it's closed or both steps are done, and its sheet. */
+/** Home on an Android phone: the sidebar's card made wide, until it's closed or both steps are done, and its sheet. */
 export function TestAppBanner() {
   const [closed, setClosed] = useState(() => loadTesters().closed)
   const [open, setOpen] = useState(false)
@@ -65,9 +72,8 @@ export function TestAppBanner() {
   }
   return (
     <section className="test-banner" aria-label="Rookahead for Android">
-      <strong>Rookahead for Android</strong>
-      <button className="btn test-banner-go" onClick={() => setOpen(true)} aria-haspopup="dialog">
-        Get the app
+      <button className="test-app" onClick={() => setOpen(true)} aria-haspopup="dialog" aria-label={TITLE}>
+        {CARD}
       </button>
       <button className="icon-btn" onClick={close} aria-label="Not now">
         {CROSS}

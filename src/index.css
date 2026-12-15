@@ -1112,8 +1112,14 @@ svg {
   cursor: pointer;
 }
 
-.test-app:hover {
-  background: color-mix(in srgb, var(--pc-card) 82%, var(--pc-go));
+@media (hover: hover) {
+  .test-app:hover {
+    background: color-mix(in srgb, var(--pc-card) 82%, var(--pc-go));
+  }
+
+  .test-app:hover .test-app-phone {
+    transform: rotate(6deg) translateY(-4px);
+  }
 }
 
 .test-app-words {
@@ -1149,12 +1155,8 @@ svg {
   transition: transform 0.2s ease-out;
 }
 
-.test-app:hover .test-app-phone {
-  transform: rotate(6deg) translateY(-4px);
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .test-app .test-app-phone {
+  .test-app:is(*, :hover) .test-app-phone {
     transform: rotate(10deg);
     transition: none;
   }
@@ -1195,25 +1197,25 @@ svg {
 }
 
 @media (max-height: 633px) {
-  .test-app {
+  .sidebar .test-app {
     height: 40px;
     border-radius: 12px;
   }
 
-  .test-app-android {
+  .sidebar .test-app-android {
     display: block;
   }
 
-  .test-app-phone {
+  .sidebar .test-app-phone {
     display: none;
   }
 
-  .test-app-words {
+  .sidebar .test-app-words {
     font: 650 15.5px/1 var(--font-ui);
     letter-spacing: normal;
   }
 
-  .test-app-words span {
+  .sidebar .test-app-words span {
     display: inline;
   }
 }
@@ -1226,7 +1228,7 @@ svg {
 }
 
 @media (max-height: 584px) {
-  .test-app {
+  .sidebar .test-app {
     display: none;
   }
 }
@@ -1314,66 +1316,57 @@ svg {
   justify-content: center;
 }
 
-/* The same on an Android phone's Home: one line in the card's colours, and the steps in a sheet as tall as they are. */
+/* The same card across an Android phone's Home, a size up, its ✕ in the corner; the steps in a sheet as tall as they are. */
 .test-banner {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  height: 52px;
-  box-sizing: border-box;
-  padding: 0 4px 0 16px;
-  border-radius: 16px;
-  background: var(--pc-card);
+  position: relative;
   color: var(--pc-ink);
 }
 
-.test-banner > strong {
-  flex: 1;
-  min-width: 0;
-  font: 650 15px/1.2 var(--font-ui);
-  white-space: nowrap;
+.test-banner .test-app {
+  padding-left: 18px;
 }
 
-.test-banner-go {
-  flex: none;
-  height: 36px;
-  padding: 0 14px;
-  border: 0;
-  border-radius: 10px;
-  background: var(--pc-go);
-  color: var(--pc-go-ink);
-  font-size: 14px;
-  font-weight: 700;
+.test-banner .test-app-words {
+  font-size: 19px;
+  line-height: 24px;
+}
+
+.test-banner .test-app-phone {
+  top: 14px;
+  right: 56px;
+  width: 58px;
+  height: 112px;
+  border-radius: 13px;
+}
+
+.test-banner .test-app-phone::before {
+  left: 19px;
+}
+
+.test-banner .test-app-phone svg {
+  top: 19px;
+  left: 9px;
+  width: 34px;
+  height: 34px;
 }
 
 .test-banner > .icon-btn {
-  flex: none;
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 36px;
+  height: 36px;
   color: inherit;
-  opacity: 0.7;
+  opacity: 0.75;
 }
 
 .test-banner > .icon-btn svg {
-  width: 20px;
-  height: 20px;
+  width: 18px;
+  height: 18px;
   fill: none;
   stroke: currentColor;
   stroke-width: 2;
   stroke-linecap: round;
-}
-
-@media (max-width: 350px) {
-  .test-banner {
-    padding-left: 12px;
-  }
-
-  .test-banner > strong {
-    font-size: 13.5px;
-  }
-
-  .test-banner-go {
-    padding: 0 10px;
-    font-size: 13px;
-  }
 }
 
 .dialog.sheet.bottom:has(.test-app-sheet) {
@@ -16814,7 +16807,7 @@ a.rp-morph {
 }
 
 .boot-testers {
-  --h: 52px;
+  --h: 88px;
   border-radius: 16px;
   background: var(--card);
 }
