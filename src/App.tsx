@@ -353,7 +353,7 @@ export default function App() {
             {appRoute === 'legendary' && <LegendaryPage settings={settings} onOpenAnalysis={openAnalysis} />}
             {appRoute && !auth && <PublicNote route={appRoute} />}
             {appRoute === 'notifications' && <NotificationsPage notifyOff={settings.notifyOff} />}
-            {appRoute === 'friends' && <FriendsPage />}
+            {(appRoute === 'friends' || appRoute === 'players') && <FriendsPage players={appRoute === 'players'} />}
             {appRoute === 'feedback' && <FeedbackPage />}
             {appRoute === 'help' && <HelpPage settings={settings} />}
             {appRoute === 'join' && <JoinPage key={inviterName(pathname)} name={inviterName(pathname) ?? ''} />}

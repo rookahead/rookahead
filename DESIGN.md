@@ -424,6 +424,15 @@ the main blue) and the ways to send it; on the right the badge, when a friend co
 own page has the window to itself: the Get started page's bar, and a 520px card with the same picture on the blog's board; once you're friends the ? is a
 knight. The picture in chats is public/join.png.
 
+**Players** (/players; a phone's third tab on Friends): ranked by XP, This week or This month (pill tabs, level with the title).
+The first three stand on rook towers with the logo's battlements, second, first, third: 132, 100 and 76px of wall in #1b4ef5,
+#3c6bd7 and #4f76cc, the place and the XP on it, the face (68px for the first, 56px) and name above; a grey tower with a ?
+where nobody has earned any yet. Everyone else is a 68px row in one card (66px on a phone): place, face, name and badges, level and
+whether they were here today or this week (a friend: when), XP, Add friend in a blue outline or where that stands in grey, and
+the swords (not on a phone: a tap opens the profile). Those with none in the span come last with a dash for a place. Your
+own row has a wash of the link blue, to the card's edge. Beside it, Your XP (Rated's bar and flag, with your level; your place, and
+how far behind the next) and How to earn XP. XP only grows and gives the level; the rankings start again on Monday and on the 1st.
+
 **Flip board** is one icon everywhere: two arrows chasing each other round a square, the same drawing either way up.
 **An icon in its own circle** (the Friends window, the friend cards, Add game) is one picture, circle and all (`Ringed`,
 PeopleIcons.tsx): a border and an icon apart can round to different screen pixels when the browser is zoomed.
@@ -447,11 +456,11 @@ name (rating), when · the result, the !! badge; the move; its board. The board 
 **Time choices**: segmented rectangles (30px tall, radius 9px), the picked one filled with the card's text colour.
 
 **Sidebar**: at the top the logo (a 34px black-and-white tile, 2px in from the bars' left edge) and beside it the name in two lines: ROOK (R and K
-dimmed, the O's solid eyes with pupils looking ahead) over AHEAD in white, set 9px to the right; 12px capitals, the two lines (28px) a little shorter than the tile. Then Home, Play, Puzzles, Study (our rook in a graduation cap; a menu: Analysis
+dimmed, the O's solid eyes with pupils looking ahead) over AHEAD in white, set 9px to the right; 12px capitals, the two lines (28px) a little shorter than the tile. Then Home, Play, Puzzles, Players (three pawns), Study (our rook in a graduation cap; a menu: Analysis
 board, and Bootcamp with its tent), Game review (the game you were just on, or Load a game; a soft wash of the board's light square, its word and icon
 in that blue, and a pill of it at the row's end counting this week's games not reviewed yet, up to 99+; in light, the
 Play online card's pale blue under navy words, with a navy count). At the foot, Help us get better (an 88px
-navy card, pawns carrying the rook; a 40px button with a pawn in a window under 634px tall and on the rail), the pink
+navy card, pawns carrying the rook; a 40px button with a pawn in a window under 676px tall and on the rail), the pink
 Support button, Search, a row of four icons, each drawn as tall as the others (Friends, Messages, the bell, Settings), and your card, which goes to your profile. Settings opens a menu over the row: All settings, the theme, Collapse and Log out. Home has no
 Game review card, and no link to review several games at once (the sidebar's Game review counts them).
 

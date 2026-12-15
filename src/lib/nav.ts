@@ -2,7 +2,7 @@ import type { Route } from './router'
 
 // The app's sections, for the sidebar. `path: null` = no page: its menu (Study), or not built yet ("Soon"). Your profile opens from the user card at its foot.
 export interface NavItem {
-  id: 'home' | 'play' | 'puzzles' | 'analysis' | 'board' | 'games' | 'legendary'
+  id: 'home' | 'play' | 'puzzles' | 'players' | 'analysis' | 'board' | 'games' | 'legendary'
   label: string
   path: string | null
   /** Solid icon (even-odd, so inner shapes are cut out), 24×24 unless `grid` says otherwise. */
@@ -72,6 +72,13 @@ export const NAV_ITEMS: NavItem[] = [
     icon: PUZZLE_PIECE,
     grid: 256,
   },
+  // Everyone else here. Three pawns, the two behind showing past a gap round the one in front.
+  {
+    id: 'players',
+    label: 'Players',
+    path: '/players',
+    icon: 'M12 2.6a3.7 3.7 0 1 1 0 7.4 3.7 3.7 0 0 1 0-7.4zM9.2 10.5h5.6c-.1 3.2 1.2 5.3 3.6 6.7v4.4H5.6v-4.4c2.4-1.4 3.7-3.5 3.6-6.7zM5 7.4a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3.2 13H6.9C6.6 14.4 5.6 15.7 4.1 16.6V21.6H.4V18.4C2.3 17.4 3.3 15.7 3.2 13zM19 7.4a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM20.8 13H17.1C17.4 14.4 18.4 15.7 19.9 16.6V21.6H23.6V18.4C21.7 17.4 20.7 15.7 20.8 13z',
+  },
   // Study: a menu of its own, no page (clicking it opens the menu). Lit up on the pages it holds, and the board editor
   // (opened from them). Our rook in a graduation cap.
   {
@@ -115,7 +122,7 @@ export const PHONE_TABS: PhoneTab[] = [
   { id: 'puzzles', label: 'Puzzles', path: '/puzzles', icon: PUZZLE_PIECE, grid: 256, routes: ['puzzles'] },
   { id: 'analyze', label: 'Analyze', path: '/board', ...KNIGHT, routes: ['board'] },
   { id: 'blog', label: 'Blog', path: '/blog', icon: PAPER, grid: 256, routes: ['blog'] },
-  { id: 'you', label: 'You', path: '/profile', icon: PERSON, grid: 256, routes: ['games', 'friends', 'you', 'settings', 'help'] },
+  { id: 'you', label: 'You', path: '/profile', icon: PERSON, grid: 256, routes: ['games', 'friends', 'players', 'you', 'settings', 'help'] },
 ]
 
 /** Review's Load a game, asked for from the tab bar. */

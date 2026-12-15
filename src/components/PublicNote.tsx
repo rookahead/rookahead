@@ -16,7 +16,7 @@ const note = (when: string): Announcement => ({
   date: '',
   text: [
     'Add friends, challenge them to a game, and share your profile with anyone.',
-    `Your profile goes public ${when}. Anyone can then find you by your username and see your photo, join date, ratings, activity, friends, and your Rookahead and Lichess games.`,
+    `Your profile goes public ${when}. Anyone can then find you on Players or by your username, and see your photo, join date, ratings, activity, friends, and your Rookahead and Lichess games.`,
   ],
   link: { label: 'Privacy settings', to: '/settings/privacy' },
 })
