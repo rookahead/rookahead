@@ -1,13 +1,19 @@
 ---
 title: What's new in Rookahead
 description: Every change to how Rookahead grades moves, and the bigger new features, newest first.
-date: 2026-12-14
-bell: 2026-12-14 Add your own games to My games | 2026-12-14 Watch your friends play live | 2026-12-14 Fixed: Chess.com games asking for a review again | 2026-12-14 Messages, and a page for your friends | 2026-12-13 New profile page and share card | 2026-11-30 Play coach, Bootcamp and new verdict badges
+date: 2026-12-15
+bell: 2026-12-15 Fixed: Home's rating now matches your profile | 2026-12-14 Add your own games to My games | 2026-12-14 Watch your friends play live | 2026-12-14 Fixed: Chess.com games asking for a review again | 2026-12-14 Messages, and a page for your friends | 2026-12-13 New profile page and share card | 2026-11-30 Play coach, Bootcamp and new verdict badges
 cover: moves 1.e4 e5 2.Nf3 d6 3.d4 Bg4 4.dxe5 Bxf3 5.Qxf3 dxe5 6.Bc4 Nf6 7.Qb3 Qe7 8.Nc3 c6 9.Bg5 b5 10.Nxb5 | badge b5 brilliant
 order: 1
 ---
 
 This page lists every change to the verdict rules, so you can see why a move's verdict might differ from the last time you looked, along with the bigger new features. Newest first. When a rule changes, the reviews you've already saved are graded again with the new rules.
+
+## 15 December 2026
+
+- Fixed: Home's rating and weakest phase could differ from your profile's. Both now come from the same place: your rating from Lichess, and your weakest phase from your last 20 reviews.
+- The Review games link at the top of My games on Home is gone for now. The sidebar's Game review still counts the games waiting.
+- In Messages, Challenge, the dots and the close button are now round, and every round button turns grey when you point at it.
 
 ## 14 December 2026
 
