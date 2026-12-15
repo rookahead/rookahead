@@ -21,6 +21,18 @@ Reviews, puzzles, the analysis board and playing all work without signing up, an
 
 If you sign up with email, you also choose a password; it is stored only as a secure hash, never as the password itself. Accounts are stored by Supabase, our database provider, and account emails (confirming your address, resetting your password) are sent through Resend. Signing in keeps a login token in your browser's storage; it isn't a tracking cookie. You can delete your account, and everything in it, at any time under Settings → Delete account.
 
+## Delete your account
+
+You can delete your Rookahead account yourself, in the Android app or on rookahead.com:
+
+1. Log in.
+2. Open **Settings**, then **Account**. On phones, Settings is the gear on the You tab.
+3. Next to **Delete account**, press **Delete**, then **Delete forever**.
+
+**Deleted straight away:** your email, username and photo, your profile, your games and reviews, your puzzle progress, your settings, your friends, the messages and games you and your friends sent each other, and your usage log.
+
+**Kept, but no longer linked to you:** feedback and reports you sent, with any screenshots, so we can still fix what they're about.
+
 ## Your profile is public unless you make it private
 
 If you have an account, anyone can open your profile at rookahead.com/@yourname and find you by your username. They see your username, your photo, the month you joined, your puzzle rating and results, the days you played and your streak, your friends whose own profiles are public, and the games you played on Rookahead against Cassie or the coach, with your accuracy in the ones you reviewed. If you've connected Lichess, they also see your Lichess username, ratings and games, which their browser asks Lichess for. Your profile never shows your email, or anything from Chess.com.
