@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { Badges } from '../components/BadgeMark'
 import { HomeGames, HomeGamesSkeleton } from '../components/HomeGames'
 import { PillTabs } from '../components/PillTabs'
 import { puzzlePoints, PuzzleStats, puzzleStatTabs, puzzleTimes } from '../components/PuzzleStats'
@@ -16,6 +17,7 @@ import { useMediaQuery } from '../hooks/useMediaQuery'
 import { openMyGame, useMyGames } from '../hooks/useMyGames'
 import { useSettled } from '../hooks/useSettled'
 import { ACCOUNTS_ENABLED, openAccountPage, useAccount } from '../lib/account'
+import { useMyBadges } from '../lib/badges'
 import type { Color } from '../lib/evaluation'
 import { byOpening } from '../lib/gameRecord'
 import { SOURCE_LABEL, SPEED_GAMES, speedGames, speedGamesNow, type MyGame } from '../lib/myGames'
@@ -284,6 +286,7 @@ export const BackLink = ({ to = '/profile', label = 'Profile' }: { to?: string; 
 /** You, at the head of the page: your accounts, and the ways to edit, share and set up. Who sees your profile is in Settings → Privacy. */
 function ProfileCard({ users, phone, ratings, onLinked }: { users: { chesscom: string; lichess: string }; phone: boolean; ratings: { label: string; rating: number }[]; onLinked: () => void }) {
   const { status, account, username } = useAccount()
+  const badges = useMyBadges()?.badges ?? []
   const [error, setError] = useState<string | null>(null)
   const [editing, setEditing] = useState(false)
   const signedIn = status === 'signed-in' && account
@@ -311,6 +314,7 @@ function ProfileCard({ users, phone, ratings, onLinked }: { users: { chesscom: s
             )}
           </p>
         </div>
+        <Badges badges={badges} />
         {phone && (
           <Link to="/settings" className="btn line-btn round" aria-label="Settings" title="Settings">
             <Gear />

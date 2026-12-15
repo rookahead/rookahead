@@ -1,0 +1,184 @@
+import { useEffect, useSyncExternalStore } from 'react'
+import { ACCOUNTS_ENABLED, accountNow, client, subscribeAccount } from './account'
+import { inApp } from './install'
+import { loadTesters } from './testers'
+
+// Badges: a founding member's, claimed after a few days here and numbered, a tester's, earned over two weeks in the Android
+// app, and a bug hunter's, given by hand. The database decides (supabase/schema.sql, my_badges); someone else's come with
+// their profile (playerPage.ts) or the list of players (players.ts).
+
+export type BadgeKind = 'founder' | 'tester' | 'bug'
+
+export interface Badge {
+  kind: BadgeKind
+  /** A founding member's number. */
+  no: number | null
+}
+
+export const BADGE_NAME: Record<BadgeKind, string> = { founder: 'Founding member', tester: 'Tester', bug: 'Bug hunter' }
+export const BADGE_KINDS = Object.keys(BADGE_NAME) as BadgeKind[]
+
+/** "Founding member No. 23". */
+export const badgeTitle = ({ kind, no }: Badge) => (no === null ? BADGE_NAME[kind] : `${BADGE_NAME[kind]} No. ${no}`)
+
+/** What the database (or this browser) had, made safe, in the order they're shown. */
+export function readBadges(raw: unknown): Badge[] {
+  const rows = Array.isArray(raw) ? (raw as ({ kind?: unknown; no?: unknown } | null)[]) : []
+  return BADGE_KINDS.flatMap((kind) => {
+    const row = rows.find((r) => r?.kind === kind)
+    if (!row) return []
+    return [{ kind, no: kind === 'founder' && typeof row.no === 'number' ? row.no : null }]
+  })
+}
+
+/** Days on Rookahead before you can claim founder, and days testing the app before the badge comes. */
+export const FOUNDER_DAYS = 3
+export const TESTER_DAYS = 14
+
+/** Yours, and how far along the others are. */
+export interface MyBadges {
+  badges: Badge[]
+  /** When each was given (ms). */
+  given: Partial<Record<BadgeKind, number>>
+  /** Founding members there's still room for. */
+  left: number
+  /** Days you've used Rookahead, FOUNDER_DAYS at most. */
+  days: number
+  /** Once you've joined the app's test: the day you're on (null before the app's first opened), and whether it waits for
+   *  you to open it. */
+  tester: { day: number | null; open: boolean } | null
+}
+
+const count = (n: unknown) => (typeof n === 'number' && Number.isFinite(n) ? Math.max(0, Math.round(n)) : 0)
+
+/** What my_badges answers with, made safe; null when it's none of it. */
+export function readMine(raw: unknown): MyBadges | null {
+  const r = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : null
+  if (!r || !Array.isArray(r.badges)) return null
+  const t = r.tester && typeof r.tester === 'object' ? (r.tester as Record<string, unknown>) : null
+  const badges = readBadges(r.badges)
+  return {
+    badges,
+    given: Object.fromEntries(
+      badges.flatMap(({ kind }) => {
+        const at = Date.parse(String((r.badges as ({ kind?: unknown; at?: unknown } | null)[]).find((b) => b?.kind === kind)?.at))
+        return Number.isFinite(at) ? [[kind, at]] : []
+      }),
+    ),
+    left: count(r.left),
+    days: Math.min(FOUNDER_DAYS, count(r.days)),
+    tester: t && { day: typeof t.day === 'number' ? count(t.day) : null, open: t.open === true },
+  }
+}
+
+const has = (m: MyBadges | null, kind: BadgeKind) => Boolean(m?.badges.some((b) => b.kind === kind))
+/** Enough days, a number left, and not claimed yet. */
+export const canClaim = (m: MyBadges | null): boolean => Boolean(m) && !has(m, 'founder') && m!.days >= FOUNDER_DAYS && m!.left > 0
+
+/** How long the bell says a badge came. */
+const NEWS_MS = 30 * 24 * 3_600_000
+/** The badges that came by themselves lately: a tester's, a bug hunter's. */
+export const earnedLately = (m: MyBadges | null, now = Date.now()): BadgeKind[] => (m?.badges ?? []).map((b) => b.kind).filter((k) => k !== 'founder' && now - (m!.given[k] ?? 0) < NEWS_MS)
+
+// Kept in this browser too (as it was sent), so your profile has them from its first frame.
+const KEY = 'rookahead.badges'
+let mine: { id: string; had: MyBadges | null } | null = null
+let asked: string | null = null
+const listeners = new Set<() => void>()
+
+const myId = () => {
+  const { status, account, username } = accountNow()
+  return status === 'signed-in' && username ? (account?.id ?? null) : null
+}
+
+function kept(id: string): MyBadges | null {
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY) ?? 'null') as { id?: unknown; raw?: unknown } | null
+    return saved?.id === id ? readMine(saved.raw) : null
+  } catch {
+    return null
+  }
+}
+
+const tell = () => listeners.forEach((l) => l())
+
+/** Asks one of the database's functions, each of which answers with how your badges stand now. False: it couldn't. */
+async function call(fn: 'my_badges' | 'claim_founder' | 'join_testers'): Promise<boolean> {
+  const id = myId()
+  if (!id) return false
+  try {
+    const c = await client()
+    const { data, error } = await c.rpc(fn, fn === 'claim_founder' ? {} : { app: inApp() })
+    const had = error ? null : readMine(data)
+    if (!had) return false
+    if (myId() !== id) return false
+    mine = { id, had }
+    try {
+      localStorage.setItem(KEY, JSON.stringify({ id, raw: data }))
+    } catch {
+      // Storage blocked: asked for again next time.
+    }
+    tell()
+    return true
+  } catch {
+    return false
+  }
+}
+
+/** Founding member, the next number. */
+export const claimFounder = () => call('claim_founder')
+/** Joins the Android app's test. */
+export const joinTesters = () => call('join_testers')
+/** Asks again: the days go up while a tab stays open. */
+export const refreshBadges = () => call('my_badges')
+
+async function ask(id: string) {
+  asked = id
+  if (!(await refreshBadges())) {
+    // Not known yet: asked again next time the account changes.
+    asked = null
+    return
+  }
+  // Join was pressed before they had an account, or before there were badges.
+  if (mine?.had && !mine.had.tester && loadTesters().steps[0]) await joinTesters()
+}
+
+/** Follows who's signed in: what's kept for them at once, then what the database has. */
+function check() {
+  const id = myId()
+  if (id) {
+    if (mine?.id !== id) mine = { id, had: kept(id) }
+    if (asked !== id) void ask(id)
+  } else if (accountNow().status === 'guest') {
+    asked = null
+    if (!mine) return
+    mine = null
+    try {
+      localStorage.removeItem(KEY)
+    } catch {
+      // Storage blocked.
+    }
+    tell()
+  }
+}
+
+let started = false
+/** From the app's start: opening the Android app is what moves a tester's days on. */
+export function followBadges(): void {
+  if (started || !ACCOUNTS_ENABLED) return
+  started = true
+  subscribeAccount(check)
+  check()
+}
+
+/** Null for a guest, and until it's known. */
+export function useMyBadges(): MyBadges | null {
+  useEffect(followBadges, [])
+  return useSyncExternalStore(
+    (l) => {
+      listeners.add(l)
+      return () => listeners.delete(l)
+    },
+    () => mine?.had ?? null,
+  )
+}

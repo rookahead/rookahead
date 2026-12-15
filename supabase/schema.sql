@@ -844,6 +844,202 @@ $$;
 revoke execute on function public.start_public_week() from public, anon;
 grant execute on function public.start_public_week() to authenticated;
 
+-- Badges. Nobody is given one for signing up:
+--   founder  claimed by the first 100 who used Rookahead on 3 days, numbered in the order they claim
+--   tester   joined the Android app's test, and still opened the app a week or more after first opening it, 14 days on
+--   bug      a report that led to a fix, by hand: select private.give_badge('name', 'bug')
+-- Others see them on your profile and on Players, when your profile is theirs to see. Only these functions read or give
+-- them. Days are the usage log's, dated by this clock, and only ever counted for the account asking.
+create schema if not exists private;
+
+create table if not exists public.badges (
+  user_id uuid not null references public.profiles (id) on delete cascade,
+  kind text not null check (kind in ('founder', 'tester', 'bug')),
+  -- A founding member's number.
+  no smallint check (no between 1 and 100),
+  given_at timestamptz not null default now(),
+  primary key (user_id, kind),
+  check ((kind = 'founder') = (no is not null))
+);
+create unique index if not exists badges_no on public.badges (no);
+alter table public.badges enable row level security;
+revoke all on public.badges from anon, authenticated;
+
+-- Who joined the test of the Android app, and when.
+create table if not exists public.testers (
+  user_id uuid primary key references public.profiles (id) on delete cascade,
+  joined_at timestamptz not null default now()
+);
+alter table public.testers enable row level security;
+revoke all on public.testers from anon, authenticated;
+
+-- How many days someone has used Rookahead, today included: they're here, asking.
+create or replace function private.days_here(who uuid)
+returns integer
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select count(*)::int from (
+    select (at at time zone 'utc')::date from public.usage_events where user_id = who and event = 'open'
+    union select (now() at time zone 'utc')::date
+  ) d;
+$$;
+revoke execute on function private.days_here(uuid) from public, anon, authenticated;
+
+-- Your badges, and how far along the others are; a tester's is given here, once it's earned. `app`: asked from the
+-- Android app, whose own line in the usage log may still be on its way.
+--   days    used Rookahead on, 3 at most: enough to claim founder
+--   tester  null before joining; `day` 1 to 14 since first opening the app, null before that; `open` when it waits for
+--           them to open the app (the first time, or again in the second week)
+create or replace function public.my_badges(app boolean default false)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  me uuid := auth.uid();
+  today date := (now() at time zone 'utc')::date;
+  joined timestamptz;
+  first_day date;
+  last_day date;
+begin
+  if not exists (select 1 from public.profiles where id = me) then
+    return null;
+  end if;
+  select joined_at into joined from public.testers where user_id = me;
+  if joined is not null then
+    select min((at at time zone 'utc')::date), max((at at time zone 'utc')::date) into first_day, last_day
+    from public.usage_events
+    where user_id = me and event = 'open' and platform = 'app' and (at at time zone 'utc')::date >= (joined at time zone 'utc')::date;
+    if app then
+      first_day := coalesce(first_day, today);
+      last_day := today;
+    end if;
+    if today - first_day >= 14 and last_day - first_day >= 7 then
+      insert into public.badges (user_id, kind) values (me, 'tester') on conflict do nothing;
+    end if;
+  end if;
+  return jsonb_build_object(
+    'badges', (
+      select coalesce(jsonb_agg(jsonb_build_object('kind', kind, 'no', no, 'at', given_at)), '[]') from public.badges where user_id = me
+    ),
+    'left', (select 100 - coalesce(max(no), 0) from public.badges),
+    'days', least(3, private.days_here(me)),
+    'tester', case when joined is not null then jsonb_build_object(
+      'day', case when first_day is not null then least(14, today - first_day + 1) end,
+      'open', first_day is null or (today - first_day >= 7 and last_day - first_day < 7)
+    ) end
+  );
+end;
+$$;
+revoke execute on function public.my_badges(boolean) from public, anon;
+grant execute on function public.my_badges(boolean) to authenticated;
+
+-- Claims the next founding member's number, if you've been here 3 days and there's one left. One at a time, so two
+-- people never get the same one. Answers with how things stand, the badge among them when it's yours.
+create or replace function public.claim_founder()
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  me uuid := auth.uid();
+begin
+  if private.days_here(me) >= 3 then
+    perform pg_advisory_xact_lock(7320100);
+    insert into public.badges (user_id, kind, no)
+    select p.id, 'founder', n from public.profiles p, (select coalesce(max(no), 0) + 1 as n from public.badges) x
+    where p.id = me and n <= 100
+    on conflict (user_id, kind) do nothing;
+  end if;
+  return public.my_badges();
+end;
+$$;
+revoke execute on function public.claim_founder() from public, anon;
+grant execute on function public.claim_founder() to authenticated;
+
+-- Joins the test of the Android app: the days start the first time the app is opened after this.
+create or replace function public.join_testers(app boolean default false)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  insert into public.testers (user_id) select id from public.profiles where id = auth.uid() on conflict do nothing;
+  return public.my_badges(app);
+end;
+$$;
+revoke execute on function public.join_testers(boolean) from public, anon;
+grant execute on function public.join_testers(boolean) to authenticated;
+
+-- By hand, from the SQL editor. The name it was given to, or null.
+create or replace function private.give_badge(name text, badge text)
+returns text
+language sql
+security definer
+set search_path = ''
+as $$
+  with them as (select id, username from public.profiles where lower(username) = lower(name) and badge in ('tester', 'bug')),
+  given as (insert into public.badges (user_id, kind) select id, badge from them on conflict do nothing)
+  select username from them;
+$$;
+revoke execute on function private.give_badge(text, text) from public, anon, authenticated;
+
+-- Someone's badges, in the order they're shown. Only for the functions below: not callable through the API.
+create or replace function public.badges_of(who uuid)
+returns jsonb
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select coalesce(jsonb_agg(jsonb_build_object('kind', kind, 'no', no) order by array_position(array['founder', 'tester', 'bug'], kind)), '[]')
+  from public.badges where user_id = who;
+$$;
+revoke execute on function public.badges_of(uuid) from public, anon, authenticated;
+
+-- Players: everyone whose profile anyone may open (but for Google's reviewer), whoever was here last first, and how
+-- many founding members there's still room for. Only what their profile shows already: whether they were here today or
+-- this week is from the days they played (`visits`, the streak on their profile), never from the usage log, and never
+-- a time.
+create or replace function public.players()
+returns jsonb
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  with them as (
+    select p.id, p.username, p.avatar_url, p.lichess, p.created_at,
+      -- (Everyone starts at 1500: no rating before the first rated puzzle.)
+      case when jsonb_typeof(z.data -> 'played') = 'number' and (z.data ->> 'played')::numeric > 0 then z.data -> 'rating' end as puzzles,
+      -- (Days are numbered from 1 January 2026: lib/puzzles.ts, localDayNumber.)
+      case when jsonb_typeof(z.data #> '{visits,last}') = 'number' then (z.data #>> '{visits,last}')::numeric - ((now() at time zone 'utc')::date - date '2026-01-01') end as ago
+    from public.profiles p
+    left join public.user_stores z on z.user_id = p.id and z.key = 'puzzles'
+    where public.profile_is_public(p.id) and not public.is_blocked(p.id, auth.uid()) and lower(p.username) <> 'playreview'
+  ),
+  -- (A day's leeway: their day may be ahead of this clock's.)
+  seen as (select *, case when ago between 0 and 1 then 'today' when ago between -6 and 0 then 'week' end as active from them)
+  select jsonb_build_object(
+    'left', (select 100 - coalesce(max(no), 0) from public.badges),
+    'players', coalesce((
+      select jsonb_agg(
+        jsonb_build_object('username', username, 'avatar_url', avatar_url, 'lichess', lichess, 'joined', created_at, 'puzzles', puzzles, 'active', active, 'badges', public.badges_of(id))
+        order by case active when 'today' then 0 when 'week' then 1 else 2 end, created_at
+      )
+      from (select * from seen order by case active when 'today' then 0 when 'week' then 1 else 2 end, created_at limit 200) top
+    ), '[]')
+  );
+$$;
+revoke execute on function public.players() from public;
+grant execute on function public.players() to anon, authenticated;
+
 -- A player's page (rookahead.com/@name), for anyone when it's public, and for its owner and their friends always;
 -- null otherwise (and when one of you blocked the other), the same as for a name nobody has. Their games played on
 -- Rookahead, how each reviewed game went (accuracy and Legendary moves, not the review), their puzzle results (not the
@@ -861,6 +1057,7 @@ as $$
     'joined', p.created_at,
     'lichess', p.lichess,
     'public', public.profile_is_public(p.id),
+    'badges', public.badges_of(p.id),
     'games', (
       select jsonb_agg(g - 'hints')
       from public.user_stores s, jsonb_array_elements(case when jsonb_typeof(s.data) = 'array' then s.data else '[]' end) g

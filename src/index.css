@@ -27250,3 +27250,146 @@ a.blog-card:not(.latest) .blog-card-desc {
   user-select: none;
   -webkit-user-select: none;
 }
+
+/* Player badges (BadgeMark.tsx): a metal shield, gold, silver or bronze, with a light edge (a dark one on the light
+   theme) and a ribbon in the edge's colour. */
+.badge-mark {
+  flex: none;
+  display: block;
+  width: 84px;
+  height: 84px;
+  overflow: visible;
+}
+
+.badge-mark.small {
+  width: 20px;
+  height: 20px;
+}
+
+.badge-mark.founder {
+  --metal: #edbd45;
+  --metal-shade: #dba52e;
+  --edge: #fff0bd;
+  --ink: #4d3404;
+}
+
+.badge-mark.tester {
+  --metal: #c3ccd8;
+  --metal-shade: #aeb8c6;
+  --edge: #f3f6fa;
+  --ink: #2b3442;
+}
+
+.badge-mark.bug {
+  --metal: #d3905c;
+  --metal-shade: #be7a47;
+  --edge: #f9d5b6;
+  --ink: #43210c;
+}
+
+:root[data-theme='light'] .badge-mark {
+  --ribbon-ink: #ffffff;
+}
+
+:root[data-theme='light'] .badge-mark.founder {
+  --edge: #8f640f;
+}
+
+:root[data-theme='light'] .badge-mark.tester {
+  --edge: #66727f;
+}
+
+:root[data-theme='light'] .badge-mark.bug {
+  --edge: #7d4520;
+}
+
+.badge-mark .field {
+  fill: var(--metal);
+}
+
+.badge-mark .shade {
+  fill: var(--metal-shade);
+}
+
+.badge-mark .ink {
+  fill: var(--ink);
+}
+
+.badge-mark .legs {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+
+.badge-mark .edge {
+  fill: none;
+  stroke: var(--edge);
+  stroke-width: 5.5;
+  stroke-linejoin: round;
+}
+
+.badge-mark.small .edge {
+  stroke-width: 8;
+}
+
+.badge-mark :is(.ribbon, .fold) {
+  fill: var(--edge);
+}
+
+.badge-mark .fold {
+  opacity: 0.72;
+}
+
+.badge-mark text {
+  fill: var(--ribbon-ink, var(--ink));
+  font: 800 14px var(--font-display);
+  letter-spacing: -0.01em;
+}
+
+/* Beside a name. */
+.name-badges {
+  flex: none;
+  display: flex;
+  gap: 4px;
+}
+
+/* On a profile, at the end of its head; on a phone, a row of their own. */
+.pf-badges {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.pf-card .profile-who:has(> .pf-badges) {
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+}
+
+@media (max-width: 1140px) {
+  .pf-badges {
+    grid-column: 1 / -1;
+    order: 1;
+    gap: 16px;
+  }
+
+  .pf-badges .badge-mark {
+    width: 60px;
+    height: 60px;
+  }
+
+  .pf-card .profile-who:has(> .pf-badges) {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  .player-head .profile-who:has(> .pf-badges) {
+    grid-template-columns: 40px minmax(0, 1fr) 40px;
+  }
+
+  .profile-who > .pf-actions {
+    order: 2;
+  }
+
+  .profile-who > .player-own {
+    order: 3;
+  }
+}

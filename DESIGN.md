@@ -394,6 +394,13 @@ filters behind the sliders. Filters on are pills in `--here` under it, each taki
 two steps: Make moves (a real board, 45px squares at most) or Paste PGN, then the details, filled in from the game. A game you
 added shows its clock where others show the hour, and has a dots menu.
 
+**Player badges** (BadgeMark.tsx): a metal shield, gold for a founding member, silver for a tester, bronze for a bug hunter,
+its right half a shade darker, with a light edge in dark and a dark one in light. On a profile they're 84px (60px on a phone,
+in a row over the buttons) with a ribbon in the edge's colour across them: "No. 23", TESTER, HUNTER. Beside a name they're
+20px, with no ribbon and a plainer picture. No glow, and nothing moves. Nobody gets one for signing up: founding member is
+claimed after 3 days here, tester comes after 14 days with the app, bug hunter is given by hand. The bell says when one is
+ready to claim or has come.
+
 **Flip board** is one icon everywhere: two arrows chasing each other round a square, the same drawing either way up.
 **An icon in its own circle** (the Friends window, the friend cards, Add game) is one picture, circle and all (`Ringed`,
 PeopleIcons.tsx): a border and an icon apart can round to different screen pixels when the browser is zoomed.
