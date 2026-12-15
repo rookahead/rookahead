@@ -12,6 +12,7 @@ import { finishAppSignIn, openAccountPage, startAccounts, useAccount } from './l
 import { startUsage } from './lib/usage'
 import { heldBy, holdBatch } from './lib/batchReview'
 import { runningInstalled } from './lib/install'
+import { followBadges } from './lib/badges'
 import { shareLichessName } from './lib/friends'
 import { listenForChallenges } from './lib/challenges'
 import { PAGE_ALONE_MS, useAwake } from './lib/awake'
@@ -214,6 +215,7 @@ export default function App() {
     void startAccounts()
     startUsage()
     followLichessAccount()
+    followBadges()
     // Back from Lichess after Connect Lichess (lichessAuth.ts).
     if (isLichessReturn(location.pathname)) void finishLichess(location.pathname + location.search)
   }, [])

@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { useMediaQuery } from '../hooks/useMediaQuery'
+import { joinTesters, TESTER_DAYS, useMyBadges, type MyBadges } from '../lib/badges'
 import { inApp } from '../lib/install'
 import { TESTERS_GROUP_URL, TESTING_URL } from '../lib/links'
 import { loadTesters, onAndroid, saveTesters, type TestStep } from '../lib/testers'
@@ -50,12 +52,18 @@ export function TestApp({ rail }: { rail: boolean }) {
   )
 }
 
+/** The two steps, opened from elsewhere (the Badges card). */
+export function TestAppSteps({ onClose }: { onClose: () => void }) {
+  return useMediaQuery('(max-width: 1140px)') ? <TestAppSheet onClose={onClose} /> : <TestAppWindow onClose={onClose} />
+}
+
 /** The window, on a computer. */
 function TestAppWindow({ onClose }: { onClose: () => void }) {
   const [steps, set] = useSteps()
+  const mine = useMyBadges()
   return (
     <WindowDialog title={TITLE} className="test-app-dialog" onClose={onClose}>
-      <p className="test-app-note">{noteFor(steps)}</p>
+      <p className="test-app-note">{noteFor(steps, mine)}</p>
       <Steps steps={steps} set={set} />
     </WindowDialog>
   )
@@ -92,8 +100,9 @@ export function TestAppBanner() {
 
 function TestAppSheet({ onClose }: { onClose: () => void }) {
   const [steps, set] = useSteps()
+  const mine = useMyBadges()
   return (
-    <Sheet bottom title={TITLE} sub={noteFor(steps)} onClose={onClose}>
+    <Sheet bottom title={TITLE} sub={noteFor(steps, mine)} onClose={onClose}>
       <div className="test-app-sheet">
         <Steps steps={steps} set={set} />
       </div>
@@ -101,8 +110,11 @@ function TestAppSheet({ onClose }: { onClose: () => void }) {
   )
 }
 
-const noteFor = (steps: TestStep[]) =>
-  steps.every((s) => s === 'done') ? 'Thank you, it means a lot! Please keep it for two weeks.' : 'We’re almost on Google Play, and we’d love your help.'
+const noteFor = (steps: TestStep[], mine: MyBadges | null) => {
+  const day = mine?.tester?.day
+  if (day && !mine!.badges.some((b) => b.kind === 'tester')) return `Day ${day} of ${TESTER_DAYS}. Thank you, it means a lot!`
+  return steps.every((s) => s === 'done') ? 'Thank you, it means a lot! Please keep it for two weeks.' : 'We’re almost on Google Play, and we’d love your help.'
+}
 
 type Reached = (i: number, to: 'opened' | 'done') => void
 
@@ -113,6 +125,8 @@ function useSteps(): [TestStep[], Reached] {
     const next = steps.map((s, j) => (j === i ? to : s))
     saveTesters({ ...loadTesters(), steps: [next[0], next[1]] })
     setSteps(next)
+    // Signed in, the badge's days can start; a guest's Join counts once they have an account (badges.ts).
+    if (i === 0) void joinTesters()
   }
   return [steps, set]
 }

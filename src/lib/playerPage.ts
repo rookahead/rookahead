@@ -3,6 +3,7 @@
 // from Chess.com.
 import { useEffect, useMemo, useState } from 'react'
 import { client } from './account'
+import { readBadges, type Badge } from './badges'
 import type { Color } from './evaluation'
 import type { PlayedGame } from './games'
 import { lichessGameUrl } from './lichess'
@@ -27,6 +28,7 @@ export interface Player {
   /** Their results, without the puzzles; null before the first. */
   puzzles: PuzzleProgress | null
   friends: PlayerFriend[]
+  badges: Badge[]
 }
 
 export interface PlayerFriend {
@@ -64,6 +66,7 @@ export function readPlayer(raw: unknown): Player | null {
       ]),
     ),
     puzzles: p.puzzles ? parseProgress(p.puzzles) : null,
+    badges: readBadges(p.badges),
     friends: list(p.friends).flatMap((raw) => {
       const { username, avatar_url, lichess, puzzles } = obj(raw)
       if (typeof username !== 'string') return []

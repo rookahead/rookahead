@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
+import { Badges } from '../components/BadgeMark'
 import { Face } from '../components/DefaultFace'
 import { messagesPath, NoLichessDialog, PartDialog } from '../components/Friends'
 import { FriendStrip, TheirFriendCard } from '../components/FriendCards'
@@ -232,6 +233,7 @@ function PlayerHead({ name, player, own, ratings, onReport }: { name: string; pl
             )}
           </p>
         </div>
+        {player && <Badges badges={player.badges} />}
         {rows.length > 0 && <MenuButton className={phone ? 'btn line-btn round player-dots' : 'icon-btn player-dots'} name="More" icon={DOTS} rows={rows} />}
         {own ? <OwnLine /> : <PlayerActions name={name} player={player} />}
       </div>
