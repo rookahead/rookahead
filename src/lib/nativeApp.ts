@@ -37,13 +37,13 @@ export function shareLink(data: { title?: string; text?: string; url?: string })
 }
 
 /*
- * Signing in with Google from the app. Google won't sign in inside a WebView, so its page opens in a Chrome tab.
+ * Signing in with Google, or connecting Lichess, from the app. Google won't sign in inside a WebView, so its page opens in a Chrome tab.
  * The address it comes back to carries a mark (`?app=` or a state ending in `.app-…`), and there this site hands
  * the whole address on to the app's private link (forwardToApp). The app then loads it in its WebView, where the
  * sign-in was started and finishes as it would on the website.
  */
 
-/** In the app: a Google sign-in state carrying the app to come back to. */
+/** In the app: a sign-in state (Google's, Lichess's) carrying the app to come back to. */
 export async function appState(state: string): Promise<string> {
   return `${state}.app-${await appKind()}`
 }
@@ -93,8 +93,11 @@ export function listenForReturns(onReturn: (path: string) => void) {
 /** In the Chrome tab, back from a sign-in that started in the app: the app's address to hand it on to. */
 export function appReturnTarget(): string | null {
   if (typeof location === 'undefined' || inApp()) return null
-  const fromQuery = new URLSearchParams(location.search).get('app')
-  const fromState = /\.app-(release|preview)$/.exec(new URLSearchParams(location.hash.slice(1)).get('state') ?? '')?.[1]
+  // Google answers after the "#", Lichess after the "?".
+  const query = new URLSearchParams(location.search)
+  const state = new URLSearchParams(location.hash.slice(1)).get('state') ?? query.get('state') ?? ''
+  const fromQuery = query.get('app')
+  const fromState = /\.app-(release|preview)$/.exec(state)?.[1]
   const which = fromQuery ?? fromState
   if (which !== 'release' && which !== 'preview') return null
   return `${APPS[which]}://return${location.pathname}${location.search}${location.hash}`

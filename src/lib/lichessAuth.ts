@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import { inApp } from './install'
-import { appReturnUrl, openInBrowser } from './nativeApp'
+import { appState, openInBrowser } from './nativeApp'
 import { navigate } from './router'
 
 // Connect Lichess: you sign in on lichess.org itself (OAuth with PKCE, made for apps with no server of their
@@ -83,9 +83,10 @@ const random = (n: number) => base64url(crypto.getRandomValues(new Uint8Array(n)
 export async function connectLichess(): Promise<string | null> {
   const verifier = random(48)
   const challenge = base64url(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier))))
-  const stateToken = random(16)
-  // In the Android app, Lichess opens in a Chrome tab; its return is marked so this site hands it on to the app.
-  const redirectUri = inApp() ? await appReturnUrl(location.origin + LICHESS_RETURN_PATH) : location.origin + LICHESS_RETURN_PATH
+  // In the Android app, Lichess opens in a Chrome tab; its return is marked so this site hands it on to the app. The mark
+  // is in the state: Lichess puts its own answer in place of whatever the return address had after its "?".
+  const stateToken = inApp() ? await appState(random(16)) : random(16)
+  const redirectUri = location.origin + LICHESS_RETURN_PATH
   try {
     sessionStorage.setItem(PENDING_KEY, JSON.stringify({ verifier, state: stateToken, redirectUri, back: location.pathname + location.search, scopes: LICHESS_SCOPES }))
   } catch {
