@@ -21016,6 +21016,255 @@ strong.settings-value {
   grid-template-columns: 1fr;
 }
 
+/* Send feedback (FeedbackDialog.tsx): Bug or Idea, and for a bug where, beside it; the fields; screenshots; Discord. */
+.feedback-dialog {
+  width: min(480px, calc(100vw - 32px));
+  overflow: hidden;
+}
+
+/* Inside its border, so only the fields scroll on a short screen, never the window as well. */
+.feedback-dialog .dialog-inner {
+  max-height: calc(min(720px, 100vh - 48px) - 2px);
+}
+
+.feedback-dialog .dialog-header {
+  align-items: baseline;
+  padding-right: 20px;
+}
+
+.feedback-body {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 2px 20px 0;
+  overflow-y: auto;
+}
+
+.feedback-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.feedback-where {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-2);
+  font: 600 14px var(--font-ui);
+}
+
+.feedback-where .input {
+  width: auto;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font: 500 15px var(--font-ui);
+}
+
+.feedback-body textarea.input {
+  box-sizing: border-box;
+  width: 100%;
+  height: auto;
+  min-height: 68px;
+  padding: 10px 14px;
+  resize: none;
+  font: 16px/1.45 var(--font-ui);
+}
+
+.feedback-body .add-game-field small {
+  font-weight: 400;
+  opacity: 0.8;
+}
+
+.feedback-shots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.feedback-add {
+  box-sizing: border-box;
+  height: 60px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 18px;
+  border: 1.5px dashed var(--border-strong);
+  border-radius: 12px;
+  background: none;
+  color: var(--text-2);
+  font: 500 15px var(--font-ui);
+}
+
+.feedback-add.small {
+  width: 60px;
+  padding: 0;
+  justify-content: center;
+}
+
+.feedback-add:hover {
+  background: var(--round-hover);
+  color: var(--text);
+}
+
+.feedback-add svg,
+.feedback-shot button svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.feedback-add svg {
+  width: 22px;
+  height: 22px;
+  stroke-width: 1.8;
+}
+
+.feedback-shot {
+  position: relative;
+  width: 96px;
+  height: 60px;
+  border-radius: 12px;
+  background: center / cover no-repeat;
+  outline: 1px solid var(--border-strong);
+}
+
+.feedback-shot button {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--text);
+  color: var(--bg);
+}
+
+.feedback-shot button svg {
+  width: 13px;
+  height: 13px;
+  stroke-width: 3;
+}
+
+.feedback-discord {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--link);
+  font-size: 14.5px;
+  text-decoration: none;
+}
+
+.feedback-discord svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+
+.feedback-discord:hover {
+  text-decoration: underline;
+}
+
+.feedback-body .form-error {
+  margin: 0;
+}
+
+/* The Feedback page (Feedback.tsx): what you've sent, a row each, with our status and reply. */
+.feedback-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 860px;
+}
+
+.feedback-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-radius: 16px;
+  background: var(--card);
+}
+
+.feedback-list li {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 16px 20px;
+}
+
+.feedback-list li + li {
+  border-top: 1px solid var(--border);
+}
+
+.feedback-list strong {
+  font: 500 16px/22px var(--font-ui);
+  overflow-wrap: anywhere;
+}
+
+.feedback-list small {
+  color: var(--text-2);
+  font-size: 13.5px;
+}
+
+.feedback-status {
+  font-weight: 500;
+}
+
+.feedback-status:is(.fixed, .done) {
+  color: var(--goal-done);
+}
+
+.feedback-status.planned {
+  color: var(--link);
+}
+
+.feedback-list .feedback-shots {
+  margin-top: 8px;
+}
+
+.feedback-reply {
+  box-sizing: border-box;
+  max-width: 640px;
+  margin: 8px 0 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--bg);
+  font-size: 14.5px;
+  line-height: 1.45;
+  white-space: pre-line;
+}
+
+.feedback-reply span {
+  display: block;
+  color: var(--text-2);
+  font-size: 12.5px;
+}
+
+.feedback-none {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 40px 20px;
+}
+
+.feedback-none p {
+  margin: 0;
+  color: var(--text-2);
+}
+
 /* ═══════════════ Phone app: tab bar, full-screen board pages, the You tab ═══════════════ */
 
 /* Your photo as the You tab's icon: a ring shows it's the tab you're on. */

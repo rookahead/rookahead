@@ -46,6 +46,7 @@ export function YouPage({ settings, updateSettings }: Props) {
     { to: '/settings/notifications', label: 'Notifications', d: 'M6.6 3.2h2.3v1.9h1.9V3.2h2.4v1.9h1.9V3.2h2.3V9c1 .9 1.4 2.1 1.4 3.4v1.9l1.6 2.3c.5.7 0 1.6-.8 1.6H4.5c-.8 0-1.3-.9-.8-1.6l1.6-2.3v-1.9c0-1.3.5-2.5 1.3-3.4ZM9.5 20.8h5', show: true },
     { to: '/settings/privacy', label: 'Privacy', d: 'M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z', show: ACCOUNTS_ENABLED && Boolean(signedIn) },
     { to: '/settings/account', label: 'Account', hint: 'Email, password', d: 'M6 10V8a6 6 0 0 1 12 0v2M5 10h14v10H5zM12 14v2', show: ACCOUNTS_ENABLED && Boolean(signedIn) },
+    { to: '/feedback', label: 'Feedback', hint: 'Bugs, ideas', d: 'M5 4.5h14A1.5 1.5 0 0 1 20.5 6v9a1.5 1.5 0 0 1-1.5 1.5h-7l-4.5 3.5v-3.5H5A1.5 1.5 0 0 1 3.5 15V6A1.5 1.5 0 0 1 5 4.5zM8 9h8M8 12h5', show: true },
   ]
 
   // Your card is on the profile; a guest still gets signing up and logging in here.

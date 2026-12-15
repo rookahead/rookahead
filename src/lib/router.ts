@@ -4,7 +4,7 @@ import { flushSync } from 'react-dom'
 import { startViewTransition } from '../hooks/useSettled'
 import { PHONE_TABS, slidesByHand, tabSlide } from './nav'
 
-export type Route = 'home' | 'analysis' | 'board' | 'bootcamp' | 'editor' | 'games' | 'legendary' | 'play' | 'puzzles' | 'settings' | 'you' | 'blog' | 'auth' | 'player' | 'notifications' | 'friends' | 'messages' | 'watch'
+export type Route = 'home' | 'analysis' | 'board' | 'bootcamp' | 'editor' | 'games' | 'legendary' | 'play' | 'puzzles' | 'settings' | 'you' | 'blog' | 'auth' | 'player' | 'notifications' | 'friends' | 'messages' | 'watch' | 'feedback'
 export type PuzzleTab = 'rated' | 'sprint' | 'daily' | 'mistakes' | 'themes' | 'dashboard' | 'history'
 export type SettingsSection = 'profile' | 'linked' | 'board' | 'appearance' | 'notifications' | 'privacy' | 'account'
 
@@ -20,6 +20,7 @@ export function routeFor(pathname: string): Route {
   if (/^\/messages(\/[A-Za-z0-9_-]+)?\/?$/.test(pathname)) return 'messages'
   if (watchedId(pathname)) return 'watch'
   if (/^\/legendary\/?$/.test(pathname)) return 'legendary'
+  if (/^\/feedback\/?$/.test(pathname)) return 'feedback'
   if (/^\/notifications\/?$/.test(pathname)) return 'notifications'
   // Someone's public profile: rookahead.com/@name.
   if (playerName(pathname)) return 'player'
@@ -140,7 +141,7 @@ function playSlide(from: string, to: string): 'forward' | 'back' | null {
   return b > a ? 'forward' : 'back'
 }
 /** On a phone these slide in over where you were, and back out of the way on Back (or to a tab). */
-const SLID = new Set(['friends', 'messages', 'chat', 'watch'])
+const SLID = new Set(['friends', 'messages', 'chat', 'watch', 'feedback'])
 
 let shownPage = typeof location === 'undefined' ? 'home' : pageOf(location.pathname)
 // The path the app shows. It moves on with the redraw, not with the address: a page that re-renders between the

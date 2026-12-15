@@ -5,6 +5,7 @@ import { answerChallenge, challengerName, useChallenges } from '../lib/challenge
 import { acceptFriend, agoText, removeFriend, useFriends, type Friend } from '../lib/friends'
 import { growInto, prefetchPage } from '../lib/growInto'
 import type { IncomingChallenge } from '../lib/lichessPlay'
+import { answerId, answerTitle, useMyFeedback } from '../lib/feedback'
 import { dayLabel } from '../lib/myGames'
 import { publicFrom, useVisibility } from '../lib/publicProfile'
 import { navigate } from '../lib/router'
@@ -19,7 +20,7 @@ import { Skel } from './Skeleton'
 import { Gear } from './UserCard'
 import { WindowDialog } from './WindowDialog'
 
-// The bell: challenges to you, friend requests, What's new (opening its post) and announcements (opening in a window),
+// The bell: challenges to you, friend requests, our answers to your feedback (opening the Feedback page), What's new (opening its post) and announcements (opening in a window),
 // less what you've turned off (Settings → Notifications). What friends write and send has its own place (Messages.tsx).
 // A window over the sidebar on a wide screen, a page of its own (/notifications) on a phone.
 
@@ -36,6 +37,7 @@ export function RookBell() {
 // Solid, on 24×24: crossed swords' one sword, a megaphone, a four-pointed star; and an arrow out, for what opens the blog.
 const MEGAPHONE =
   'M19.5 3.6v15.2c0 .8-.9 1.2-1.5.7-2.2-1.8-4.3-2.7-6.5-2.9H9.7l1 3.7c.2.7-.3 1.3-1 1.3H8.2c-.5 0-.9-.3-1-.8L6.1 16.4A5 5 0 0 1 6.5 6.4h5c2.2-.2 4.3-1.1 6.5-2.9.6-.5 1.5-.7 1.5.1Z'
+const BUBBLE = 'M5 4.5h14A1.5 1.5 0 0 1 20.5 6v9a1.5 1.5 0 0 1-1.5 1.5h-7l-4.5 3.5v-3.5H5A1.5 1.5 0 0 1 3.5 15V6A1.5 1.5 0 0 1 5 4.5z'
 const STAR = 'M12 2.5l2.3 6.2c.2.5.5.8 1 1l6.2 2.3-6.2 2.3c-.5.2-.8.5-1 1L12 21.5l-2.3-6.2c-.2-.5-.5-.8-1-1L2.5 12l6.2-2.3c.5-.2.8-.5 1-1Z'
 
 const icon = (d: string) => (
@@ -60,12 +62,16 @@ function useBell(off: NotifyKind[]) {
   const challenges = off.includes('challenges') ? [] : incoming
   const asks = off.includes('requests') ? [] : friends.filter((f) => f.status === 'pending' && f.incoming)
   const news = newsOn(items, off).filter((n) => !cleared.includes(n.id))
+  // Our status or reply on what you sent, the latest first.
+  const answers = useMyFeedback()
+    .items.filter((f) => f.answeredAt && !cleared.includes(answerId(f)))
+    .sort((a, b) => b.answeredAt! - a.answeredAt!)
   // Your profile goes public within the week: said here until it has.
   const goesPublic = publicFrom(useVisibility()) ?? 0
   const soon = goesPublic > Date.now() && !cleared.includes(PUBLIC_ID)
-  const rest = [...challenges.map(challengeId), ...asks.map(requestId), ...(soon ? [PUBLIC_ID] : [])]
+  const rest = [...challenges.map(challengeId), ...asks.map(requestId), ...answers.map(answerId), ...(soon ? [PUBLIC_ID] : [])]
   const unread = new Set([...rest.filter((id) => !seen?.includes(id)), ...unseenNews(news, seen).map((n) => n.id)])
-  return { challenges, asks, news, goesPublic, soon, unread, loaded, failed }
+  return { challenges, asks, answers, news, goesPublic, soon, unread, loaded, failed }
 }
 
 /** How many things in the bell are unread. */
@@ -159,10 +165,10 @@ interface ListProps {
 }
 
 export function NotificationList({ off, onAnnouncement, onGo }: ListProps) {
-  const { challenges, asks, news, goesPublic, soon, unread, loaded, failed } = useBell(off)
+  const { challenges, asks, answers, news, goesPublic, soon, unread, loaded, failed } = useBell(off)
   const phone = useMediaQuery('(max-width: 1140px)')
   // A request or a challenge waits for its answer, so only the rest can be cleared.
-  const clearable = [...(soon ? [PUBLIC_ID] : []), ...news.map((n) => n.id)]
+  const clearable = [...answers.map(answerId), ...(soon ? [PUBLIC_ID] : []), ...news.map((n) => n.id)]
   const ids = [...challenges.map(challengeId), ...asks.map(requestId), ...clearable]
   const markAll = (read: boolean) => {
     if (read) markRead(ids)
@@ -176,6 +182,24 @@ export function NotificationList({ off, onAnnouncement, onGo }: ListProps) {
         ))}
         {asks.map((f) => (
           <RequestRow key={f.id} friend={f} unread={unread.has(requestId(f))} />
+        ))}
+        {answers.map((f) => (
+          <li key={answerId(f)}>
+            <button
+              className={rowClass(unread.has(answerId(f)))}
+              onClick={(e) => {
+                markRead([answerId(f)])
+                openPage(e, '/feedback', onGo)
+              }}
+            >
+              {icon(BUBBLE)}
+              <span>
+                <strong>{answerTitle(f)}</strong>
+                <small>Feedback · {dayLabel(f.answeredAt!)}</small>
+              </span>
+              {unread.has(answerId(f)) && NEW}
+            </button>
+          </li>
         ))}
         {soon && (
           <li>

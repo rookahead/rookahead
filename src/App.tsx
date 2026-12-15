@@ -30,6 +30,8 @@ import { BootcampPage } from './pages/Bootcamp'
 import { BlogPage } from './pages/Blog'
 import { NotificationsPage } from './pages/Notifications'
 import { EditorPage } from './pages/Editor'
+import { FeedbackHost } from './components/FeedbackDialog'
+import { FeedbackPage } from './pages/Feedback'
 import { FriendsPage } from './pages/Friends'
 import { HomePage } from './pages/Home'
 import { LegendaryPage } from './pages/Legendary'
@@ -326,6 +328,8 @@ export default function App() {
             {appRoute && !auth && <PublicNote route={appRoute} />}
             {appRoute === 'notifications' && <NotificationsPage notifyOff={settings.notifyOff} />}
             {appRoute === 'friends' && <FriendsPage />}
+            {appRoute === 'feedback' && <FeedbackPage />}
+            <FeedbackHost />
             {appRoute === 'messages' && <MessagesPage name={chatName(pathname)} settings={settings} onOpenAnalysis={openAnalysis} />}
             {appRoute === 'watch' && <WatchPage id={watchedId(pathname) ?? ''} settings={settings} onOpenAnalysis={openAnalysis} />}
             {appRoute === 'player' && <PublicProfilePage key={playerName(pathname)} name={playerName(pathname) ?? ''} view={playerView(pathname)} onOpenAnalysis={openAnalysis} />}

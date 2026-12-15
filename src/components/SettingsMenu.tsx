@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { createPortal } from 'react-dom'
 import { useMediaQuery } from '../hooks/useMediaQuery'
 import { logOut, useAccount } from '../lib/account'
+import { openFeedback } from '../lib/feedback'
 import { logOutWarnings } from '../lib/logOutWarnings'
 import type { Settings } from '../lib/settings'
 import { Gear } from './UserCard'
@@ -21,6 +22,7 @@ interface Props {
 const LOG_OUT = 'M9 4H5v16h4M14 8l4 4-4 4M18 12H9'
 const SUN = 'M12 3v2M12 19v2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M3 12h2M19 12h2M5.6 18.4 7 17M17 7l1.4-1.4M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z'
 const MOON = 'M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z'
+const FEEDBACK = 'M5 4.5h14A1.5 1.5 0 0 1 20.5 6v9a1.5 1.5 0 0 1-1.5 1.5h-7l-4.5 3.5v-3.5H5A1.5 1.5 0 0 1 3.5 15V6A1.5 1.5 0 0 1 5 4.5zM8 9h8M8 12h5'
 const PANEL = 'M5.5 5h13A1.5 1.5 0 0 1 20 6.5v11a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5v-11A1.5 1.5 0 0 1 5.5 5zM9.5 5v14'
 
 const icon = (d: string) => (
@@ -29,7 +31,7 @@ const icon = (d: string) => (
   </svg>
 )
 
-/** The sidebar's Settings: the theme, folding the sidebar, the way to the rest of them, and out. Drawn over the page,
+/** The sidebar's Settings: the theme, folding the sidebar, the way to the rest of them, feedback, and out. Drawn over the page,
  *  so the sidebar (which scrolls, and so clips) can't cut it off. */
 export function SettingsMenu({ anchor, rail, onToggleRail, settings, onChange, onAll, onClose }: Props) {
   const signedIn = useAccount().status === 'signed-in'
@@ -85,6 +87,17 @@ export function SettingsMenu({ anchor, rail, onToggleRail, settings, onChange, o
       >
         <Gear />
         All settings
+      </button>
+      <button
+        className="account-menu-item"
+        role="menuitem"
+        onClick={() => {
+          onClose()
+          openFeedback()
+        }}
+      >
+        {icon(FEEDBACK)}
+        Send feedback
       </button>
       {/* Stays open: you see what it did. */}
       <button className="account-menu-item" role="menuitem" onClick={() => onChange({ appearance: dark ? 'light' : 'dark' })}>

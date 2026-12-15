@@ -932,3 +932,90 @@ revoke execute on function public.public_profile(text) from public;
 grant execute on function public.public_profile(text) to anon, authenticated;
 revoke execute on function public.search_public_profiles(text) from public;
 grant execute on function public.search_public_profiles(text) to anon, authenticated;
+
+-- Feedback from the app: a bug (what happened, the steps, what was expected) or an idea, with the page it's about, up to
+-- three screenshots, and the browser and screen size. Anyone may send, signed in or not; an account reads its own, with
+-- our status and reply (set in the dashboard: Table Editor → feedback). `answered_at` moves when either changes, and the
+-- app's bell tells the sender. The id is made by the app, so its screenshots can go up first.
+create table if not exists public.feedback (
+  id uuid primary key,
+  created_at timestamptz not null default now(),
+  user_id uuid default auth.uid() references auth.users (id) on delete set null,
+  kind text not null check (kind in ('bug', 'idea')),
+  what text not null check (length(what) between 1 and 2000),
+  steps text not null default '' check (length(steps) <= 2000),
+  expected text not null default '' check (length(expected) <= 500),
+  place text not null default '' check (length(place) < 60),
+  path text not null default '' check (length(path) < 200),
+  shots text[] not null default '{}' check (cardinality(shots) <= 3),
+  client jsonb not null default '{}' check (pg_column_size(client) < 1000),
+  build text check (length(build) < 20),
+  status text not null default 'sent' check (status in ('sent', 'read', 'planned', 'fixed', 'done', 'not-planned')),
+  reply text not null default '' check (length(reply) <= 2000),
+  answered_at timestamptz,
+  check (kind = 'idea' or length(steps) > 0)
+);
+create index if not exists feedback_user on public.feedback (user_id, created_at);
+create index if not exists feedback_created_at on public.feedback (created_at);
+
+alter table public.feedback enable row level security;
+
+drop policy if exists "Anyone: send" on public.feedback;
+drop policy if exists "Own rows: read" on public.feedback;
+create policy "Anyone: send" on public.feedback for insert to anon, authenticated
+  with check ((user_id is null or user_id = (select auth.uid())) and status = 'sent' and reply = '' and answered_at is null);
+create policy "Own rows: read" on public.feedback for select to authenticated using (user_id = (select auth.uid()));
+
+revoke all on public.feedback from anon, authenticated;
+grant insert on public.feedback to anon, authenticated;
+grant select on public.feedback to authenticated;
+
+-- A ceiling on feedback per hour, so a script can't fill the database.
+create or replace function public.feedback_limit()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if (select count(*) from public.feedback where created_at > now() - interval '1 hour') >= 100 then
+    raise exception 'Too much feedback right now' using errcode = 'P0001';
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists feedback_limit on public.feedback;
+create trigger feedback_limit before insert on public.feedback for each row execute function public.feedback_limit();
+revoke execute on function public.feedback_limit() from public, anon, authenticated;
+
+-- Our status or reply changed: the sender's bell hears of it.
+create or replace function public.feedback_answered()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  if new.status is distinct from old.status or new.reply is distinct from old.reply then
+    new.answered_at := now();
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists feedback_answered on public.feedback;
+create trigger feedback_answered before update on public.feedback for each row execute function public.feedback_answered();
+revoke execute on function public.feedback_answered() from public, anon, authenticated;
+
+-- Its screenshots: private, small pictures only, sent before the feedback itself (feedback/<its id>/<n>.jpg). Its sender
+-- may look at them again once it's in, when signed in.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('feedback', 'feedback', false, 1048576, array['image/jpeg'])
+on conflict (id) do update set public = excluded.public, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
+
+drop policy if exists "Feedback: upload" on storage.objects;
+drop policy if exists "Feedback: read own" on storage.objects;
+create policy "Feedback: upload" on storage.objects for insert to anon, authenticated
+  with check (bucket_id = 'feedback' and name ~ '^[0-9a-f-]{36}/[0-2]\.jpg$');
+create policy "Feedback: read own" on storage.objects for select to authenticated
+  using (bucket_id = 'feedback' and exists (select 1 from public.feedback f where f.user_id = (select auth.uid()) and storage.objects.name = any (f.shots)));
