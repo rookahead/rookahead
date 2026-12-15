@@ -419,7 +419,8 @@ board, and Bootcamp with its tent), Game review (the game you were just on, or L
 in that blue, and a pill of it at the row's end counting this week's games not reviewed yet, up to 99+; in light, the
 Play online card's pale blue under navy words, with a navy count). At the foot, Test the Android app (while
 it's in testing: an 88px card in Play online's navy, a phone with the rook on it rising from its foot at 10°; a 40px button
-with the robot's head in a window under 634px tall and on the rail; its window has the two steps), the pink
+with the robot's head in a window under 634px tall and on the rail; its window has the two steps; on an Android phone, Home has one 52px line in the same colours under the greeting, and the
+steps in a sheet), the pink
 Support button, Search, a row of four icons, each drawn as tall as the others (Friends, Messages, the bell, Settings), and your card, which goes to your profile. Settings opens a menu over the row: All settings, the theme, Collapse and Log out. Home has no
 Game review card, and no link to review several games at once (the sidebar's Game review counts them).
 

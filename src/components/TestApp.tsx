@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import { inApp } from '../lib/install'
 import { TESTERS_GROUP_URL, TESTING_URL } from '../lib/links'
-import { TICK } from './PeopleIcons'
+import { loadTesters, onAndroid, saveTesters, type TestStep } from '../lib/testers'
+import { CROSS, TICK } from './PeopleIcons'
 import { ROOK } from './RookLogo'
+import { Sheet } from './Sheet'
 import { WindowDialog } from './WindowDialog'
 
 // The robot's head (Material Icons, Apache 2.0): the card folded to a button, on the rail and in a short window.
@@ -39,17 +41,84 @@ export function TestApp({ rail }: { rail: boolean }) {
   )
 }
 
+const TITLE = 'Test the Rookahead Android app'
+
+/** The window, on a computer. */
+function TestAppWindow({ onClose }: { onClose: () => void }) {
+  const [steps, set] = useSteps()
+  return (
+    <WindowDialog title={TITLE} className="test-app-dialog" onClose={onClose}>
+      <p className="test-app-note">{noteFor(steps)}</p>
+      <Steps steps={steps} set={set} />
+    </WindowDialog>
+  )
+}
+
+/** Home on an Android phone: one line offering the app, until it's closed or both steps are done, and its sheet. */
+export function TestAppBanner() {
+  const [closed, setClosed] = useState(() => loadTesters().closed)
+  const [open, setOpen] = useState(false)
+  if (!onAndroid() || closed) return null
+  const close = () => {
+    saveTesters({ ...loadTesters(), closed: true })
+    setClosed(true)
+  }
+  return (
+    <section className="test-banner" aria-label="Rookahead for Android">
+      <strong>Rookahead for Android</strong>
+      <button className="btn test-banner-go" onClick={() => setOpen(true)} aria-haspopup="dialog">
+        Get the app
+      </button>
+      <button className="icon-btn" onClick={close} aria-label="Not now">
+        {CROSS}
+      </button>
+      {open && (
+        <TestAppSheet
+          onClose={() => {
+            setOpen(false)
+            setClosed(loadTesters().closed)
+          }}
+        />
+      )}
+    </section>
+  )
+}
+
+function TestAppSheet({ onClose }: { onClose: () => void }) {
+  const [steps, set] = useSteps()
+  return (
+    <Sheet bottom title={TITLE} sub={noteFor(steps)} onClose={onClose}>
+      <div className="test-app-sheet">
+        <Steps steps={steps} set={set} />
+      </div>
+    </Sheet>
+  )
+}
+
+const noteFor = (steps: TestStep[]) =>
+  steps.every((s) => s === 'done') ? 'Thank you, it means a lot! Please keep it for two weeks.' : 'We’re almost on Google Play, and we’d love your help.'
+
+type Reached = (i: number, to: 'opened' | 'done') => void
+
+/** How far they got, kept for next time. */
+function useSteps(): [TestStep[], Reached] {
+  const [steps, setSteps] = useState<TestStep[]>(() => loadTesters().steps)
+  const set: Reached = (i, to) => {
+    const next = steps.map((s, j) => (j === i ? to : s))
+    saveTesters({ ...loadTesters(), steps: [next[0], next[1]] })
+    setSteps(next)
+  }
+  return [steps, set]
+}
+
 /**
  * The two steps, the next one's button blue. Only Google knows who joined, so a step's button opens its page and then asks:
  * it's ticked when they say so. Its words open the page again.
  */
-function TestAppWindow({ onClose }: { onClose: () => void }) {
-  const [steps, setSteps] = useState<('opened' | 'done' | null)[]>(() => STEPS.map(() => null))
-  const set = (i: number, to: 'opened' | 'done') => setSteps((now) => now.map((s, j) => (j === i ? to : s)))
+function Steps({ steps, set }: { steps: TestStep[]; set: Reached }) {
   const next = steps.findIndex((s) => s !== 'done')
   return (
-    <WindowDialog title="Test the Rookahead Android app" className="test-app-dialog" onClose={onClose}>
-      <p className="test-app-note">{next >= 0 ? 'We’re almost on Google Play, and we’d love your help.' : 'Thank you, it means a lot! Please keep it for two weeks.'}</p>
+    <>
       <ol className="test-app-steps">
         {STEPS.map(({ what, go, did, href }, i) => {
           const look = `btn small ${next === i ? 'accent-btn' : 'ghost'}`
@@ -73,6 +142,6 @@ function TestAppWindow({ onClose }: { onClose: () => void }) {
         })}
       </ol>
       <p className="test-app-account">Use the same Google account for both.</p>
-    </WindowDialog>
+    </>
   )
 }

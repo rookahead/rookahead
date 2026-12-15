@@ -1314,6 +1314,86 @@ svg {
   justify-content: center;
 }
 
+/* The same on an Android phone's Home: one line in the card's colours, and the steps in a sheet as tall as they are. */
+.test-banner {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 52px;
+  box-sizing: border-box;
+  padding: 0 4px 0 16px;
+  border-radius: 16px;
+  background: var(--pc-card);
+  color: var(--pc-ink);
+}
+
+.test-banner > strong {
+  flex: 1;
+  min-width: 0;
+  font: 650 15px/1.2 var(--font-ui);
+  white-space: nowrap;
+}
+
+.test-banner-go {
+  flex: none;
+  height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--pc-go);
+  color: var(--pc-go-ink);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.test-banner > .icon-btn {
+  flex: none;
+  color: inherit;
+  opacity: 0.7;
+}
+
+.test-banner > .icon-btn svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+@media (max-width: 350px) {
+  .test-banner {
+    padding-left: 12px;
+  }
+
+  .test-banner > strong {
+    font-size: 13.5px;
+  }
+
+  .test-banner-go {
+    padding: 0 10px;
+    font-size: 13px;
+  }
+}
+
+.dialog.sheet.bottom:has(.test-app-sheet) {
+  height: fit-content;
+}
+
+.sheet.bottom:has(.test-app-sheet) .sheet-inner {
+  height: auto;
+}
+
+.test-app-sheet {
+  padding: 8px 16px 12px;
+}
+
+/* Its words take two lines beside a button: as tall once the button's gone. */
+.test-app-sheet .test-app-steps li {
+  min-height: 63px;
+  box-sizing: border-box;
+}
+
 /* Search players: a box over your card; what it finds opens above it. Not on the rail. */
 .player-search {
   position: relative;
@@ -10133,7 +10213,8 @@ button.bc-seat.invite:hover .bc-face {
 .home-card.play-card,
 .home-hero,
 .rated-tile,
-.test-app {
+.test-app,
+.test-banner {
   --pc-card: #00206b;
   --pc-control: #002f9e;
   --pc-go: #3874ff;
@@ -10144,7 +10225,7 @@ button.bc-seat.invite:hover .bc-face {
 
 /* Light: the same three steps turned pale (a soft blue card, the controls a step deeper, navy words), and the button
    the one strong blue on it, in white. */
-:root[data-theme='light'] :is(.home-card.play-card, .home-hero, .rated-tile, .test-app) {
+:root[data-theme='light'] :is(.home-card.play-card, .home-hero, .rated-tile, .test-app, .test-banner) {
   --pc-card: #d9e1ff;
   --pc-control: #c3cfff;
   --pc-go: #1b4ef5;
@@ -16725,6 +16806,17 @@ a.rp-morph {
 
 :root[data-boot-rail] :is(.boot-sidebar, .boot-side) .skel {
   display: none;
+}
+
+/* An Android phone's offer of the app (index.html sets data-boot-testers). */
+:root:not([data-boot-testers]) .boot-phone .boot-testers {
+  display: none;
+}
+
+.boot-testers {
+  --h: 52px;
+  border-radius: 16px;
+  background: var(--card);
 }
 
 .boot-fill {
