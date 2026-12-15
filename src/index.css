@@ -82,6 +82,8 @@
   /* Secondary buttons: a tonal fill a step lighter than whatever they sit on. */
   --btn: rgba(255, 255, 255, 0.085);
   --btn-hover: rgba(255, 255, 255, 0.14);
+  /* A round button pointed at: the step Analysis's take on the page (#111 to #2a2a2a), the same over a card. */
+  --round-hover: rgba(255, 255, 255, 0.105);
   --tone-sky: var(--brand);
   --tone-amber: var(--streak);
   --tone-violet: #a78bfa;
@@ -183,6 +185,7 @@
   --heart: #bf3989;
   --btn: rgba(0, 0, 0, 0.06);
   --btn-hover: rgba(0, 0, 0, 0.1);
+  --round-hover: rgba(0, 0, 0, 0.035);
   --tone-violet: #7c3aed;
   --tone-rose: #e11d48;
   --tone-green: #16a34a;
@@ -19057,6 +19060,17 @@ button.pf-tile:hover {
   border-radius: 50%;
 }
 
+/* Pointed at, a round one fills grey, as Analysis's do, over a card too; its ring stays as it was. */
+.btn.line-btn.round:is(:hover, :active):not(:disabled),
+:root[data-theme='light'] .btn.line-btn.round:is(:hover, :active):not(:disabled) {
+  border-color: #474747;
+  background: var(--round-hover);
+}
+
+:root[data-theme='light'] .btn.line-btn.round:is(:hover, :active):not(:disabled) {
+  border-color: #bbbbbb;
+}
+
 .line-btn.round svg {
   width: 22px;
   height: 22px;
@@ -22116,11 +22130,7 @@ a.you-row:active {
   }
 
   .person-btn:has(> .ringed):hover {
-    background: none;
-  }
-
-  .person-btn:hover > .ringed .ring {
-    stroke: var(--link);
+    background: var(--round-hover);
   }
 
   .person-btn.watch:hover {
@@ -22468,8 +22478,15 @@ a.you-row:active {
   color: var(--link);
 }
 
+/* Challenge or Watch, the dots and the ✕: three circles the same size, as far apart. */
+.chat-head .person-btn + .person-btn,
 .chat-head .chat-leave {
   margin-left: 6px;
+}
+
+.btn.line-btn.news-settings.chat-leave {
+  width: 40px;
+  height: 40px;
 }
 
 /* No chat open: only the way out. */

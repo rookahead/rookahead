@@ -6,7 +6,7 @@ import { ChatList, MessagesGuest, NewMessageButton, SearchBox } from '../compone
 import { MiniBoard } from '../components/MiniBoard'
 import { NavIcon } from '../components/NavIcons'
 import { PageHeader } from '../components/PageHeader'
-import { BLOCK, CROSS, DOTS, MESSAGES_ICON, PERSON, SEND } from '../components/PeopleIcons'
+import { BLOCK, CROSS, DOTS, MESSAGES_ICON, PERSON, Ringed, SEND } from '../components/PeopleIcons'
 import { Skel } from '../components/Skeleton'
 import { useMediaQuery } from '../hooks/useMediaQuery'
 import { useAccount } from '../lib/account'
@@ -152,12 +152,12 @@ function ChatPane({ name, phone, theme, onOpenAnalysis }: { name: string; phone:
             {presence && <PresenceLine presence={presence} />}
           </span>
         </Link>
-        {friend && <PlayOrWatch friend={friend} presence={friend.presence} />}
+        {friend && <PlayOrWatch friend={friend} presence={friend.presence} ringed />}
         {who && (
           <MenuButton
             className="person-btn dots"
             name="More"
-            icon={DOTS}
+            icon={<Ringed icon={DOTS} />}
             rows={[
               { label: 'View profile', icon: PERSON, onClick: () => navigate(profilePath(shownName)) },
               { label: 'Block', icon: BLOCK, onClick: () => setBlocking(true) },
