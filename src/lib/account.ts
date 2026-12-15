@@ -218,11 +218,15 @@ function applySession(session: Session | null) {
   }
 }
 
+const ASK_AGAIN_MS = 30_000
+
 /** The account's username; a new account claims the one asked for on Register, if it's still free. */
 async function loadUsername(id: string) {
   const c = await client()
-  const { data } = await c.from('profiles').select('username, avatar_url').eq('id', id).maybeSingle()
+  const { data, error } = await c.from('profiles').select('username, avatar_url').eq('id', id).maybeSingle()
   if (state.account?.id !== id) return
+  // Couldn't be asked (no connection, say), which isn't having none: what this device remembers stays, and it's asked again.
+  if (error) return void setTimeout(() => state.account?.id === id && void loadUsername(id), ASK_AGAIN_MS)
   if (data) {
     const profile = { username: data.username as string, avatarUrl: (data.avatar_url as string | null) ?? null }
     cacheProfile(id, profile)
