@@ -27,6 +27,7 @@ import { LoadGameDialog, loadError, type LoadRequest } from '../components/LoadG
 import { MoveList } from '../components/MoveList'
 import { MoveStrip } from '../components/MoveStrip'
 import { Captured, PlayerBar } from '../components/PlayerBar'
+import { LEFT_ALONE_MS, useAwake } from '../lib/awake'
 import { clocksAt, formatClockFace, timeSpent } from '../lib/clocks'
 import { canPlayOut, playItOut } from '../lib/practice'
 import { PhaseAccuracy } from '../components/PhaseAccuracy'
@@ -160,6 +161,7 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
   const canHover = useMediaQuery('(hover: hover)')
   const [preview, setPreview] = useState<Preview | null>(null)
   useImmersive(active && phone)
+  useAwake(active, LEFT_ALONE_MS)
 
   const [restored] = useState(restoreSession)
   const [game, setGame] = useState<Game>(() => restored?.game ?? { tree: createTree(), headers: {} })

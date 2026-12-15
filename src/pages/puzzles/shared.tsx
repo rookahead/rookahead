@@ -6,6 +6,7 @@ import { SolidIcon } from '../../components/NavIcons'
 import { Flame } from '../../components/PuzzleIcons'
 import { COACH_EYE_Y, COACH_EYES, COACH_HEAD, RookCoach } from '../../components/RookCoach'
 import { useMoveSounds } from '../../hooks/useMoveSounds'
+import { LEFT_ALONE_MS, useAwake } from '../../lib/awake'
 import type { RookMood } from '../../lib/coach'
 import { formatScore, type Color } from '../../lib/evaluation'
 import { puzzleSession } from '../../lib/puzzleAnalysis'
@@ -278,6 +279,7 @@ export function usePuzzleSolve(puzzle: Puzzle, volume: number, timing: SolveTimi
   const [lastResult, setLastResult] = useState<'correct' | 'wrong' | null>(null)
   const [viewPly, setViewPly] = useState<number | null>(null)
   const [puzzleId, setPuzzleId] = useState(puzzle.id)
+  useAwake(true, LEFT_ALONE_MS)
   if (puzzleId !== puzzle.id) {
     setPuzzleId(puzzle.id)
     setSolve(startSolve(puzzle))

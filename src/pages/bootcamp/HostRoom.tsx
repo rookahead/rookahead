@@ -9,6 +9,7 @@ import { MovePreview, type Preview } from '../../components/MovePreview'
 import { PencilIcon, SolidIcon } from '../../components/NavIcons'
 import { ShareDialog } from '../../components/ShareDialog'
 import { ToolFan } from '../../components/ToolFan'
+import { LEFT_ALONE_MS, useAwake } from '../../lib/awake'
 import type { Identity } from '../../lib/bootcamp/sealed'
 import { across, useTabsAcross } from '../../lib/across'
 import { verdictColor } from '../../lib/classify'
@@ -91,6 +92,8 @@ export function HostRoom({ me, initial, book, fresh, over, onChange, onEnd, ...r
   const { state, online, actions } = useHost(me, initial, onChange)
   const { people, mover } = state.room
   const mine = mover === me.id
+  // Alone in it, you may have left it open.
+  useAwake(active, people.length > 1 ? undefined : LEFT_ALONE_MS)
   const game = currentGame(state)
   const node = game.tree.nodes[game.at] ?? game.tree.nodes[ROOT_ID]
 

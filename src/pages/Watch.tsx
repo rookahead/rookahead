@@ -5,6 +5,7 @@ import { Link } from '../components/Link'
 import { PageHeader } from '../components/PageHeader'
 import { PlayerBar } from '../components/PlayerBar'
 import { useMediaQuery } from '../hooks/useMediaQuery'
+import { LEFT_ALONE_MS, useAwake } from '../lib/awake'
 import { lowTimeMs } from '../lib/clock'
 import { formatClockFace } from '../lib/clocks'
 import type { Color } from '../lib/evaluation'
@@ -29,6 +30,7 @@ export function WatchPage({ id, settings, onOpenAnalysis }: { id: string; settin
   const [now, setNow] = useState(Date.now())
   const [opening, setOpening] = useState(false)
   const [failed, setFailed] = useState(false)
+  useAwake(!missing && !game.end, LEFT_ALONE_MS, game.moves)
   const friendOf = (c: Color) => {
     const name = game.players?.[c].name.toLowerCase()
     return friends.find((f) => f.status === 'accepted' && f.lichess?.toLowerCase() === name)

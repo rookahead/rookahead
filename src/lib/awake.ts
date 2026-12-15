@@ -1,9 +1,10 @@
 import { useEffect } from 'react'
 
-// The screen stays on while you're playing: thinking for ten minutes isn't being away. A game with a clock holds it until
-// it's over; one without, or a wait for an opponent, until it's been left alone for a while.
+// The screen stays on at a board: thinking for ten minutes isn't being away. A game with a clock holds it until it's over,
+// and a bootcamp while you're in it; a game without one, a wait for an opponent, a puzzle, the analysis board and a game
+// you're watching, until it's been left alone for a while. Every other page leaves the screen to the phone.
 
-/** Without a clock, the screen is the phone's again after this long without a touch. */
+/** Left alone: this long without a touch (or, watching a game, a move). */
 export const LEFT_ALONE_MS = 15 * 60_000
 
 /** Keeps the screen on until the function it returns is called. */
@@ -54,9 +55,12 @@ export function keepAwakeInUse(limit: number): () => void {
   }
 }
 
-/** Keeps the screen on while `on`, for as long as that takes or, given a `limit`, until it's left alone that long. */
-export function useAwake(on: boolean, limit?: number): void {
+/**
+ * Keeps the screen on while `on`, for as long as that takes or, given a `limit`, until it's left alone that long. A change
+ * in `news` counts as a touch.
+ */
+export function useAwake(on: boolean, limit?: number, news?: number): void {
   useEffect(() => {
     if (on) return limit ? keepAwakeInUse(limit) : keepAwake()
-  }, [on, limit])
+  }, [on, limit, news])
 }

@@ -15,7 +15,7 @@ This page lists every change to the verdict rules, so you can see why a move's v
   ![The sidebar, with Test the Android app above Support](test-app-card) ![The window with the two steps: join the testers' group, then install from Google Play](test-app)
 - **Send feedback:** tell us about a bug or an idea without leaving the app, with up to three screenshots. It needs a free account. Open it from Settings in the sidebar on computers, or on phones from You, then the gear, then Feedback. Everything you send is on your Feedback page, with where it stands (Read, Planned, Fixed) and our reply, and the bell tells you when we answer.
   ![The sidebar's Settings menu, with Send feedback in it](feedback-menu) ![The Send feedback window with a bug filled in](feedback)
-- **Your screen stays on while you play**, so you can take your time over a move. Without a clock, or while you wait for an opponent, it can turn off again after 15 minutes without a touch.
+- **Your screen stays on while you play**, so you can take your time over a move. It stays on for puzzles, Analysis, game reviews, a friend's game and Bootcamp too. Without a clock, it can turn off again after 15 minutes without a touch.
 - **Connect Lichess once:** sign in to Rookahead, connect Lichess, and it's connected on every device you sign in on, the Android app too. It's kept encrypted on your account, and Disconnect takes it off everywhere. If you connected before today, press Use on all devices in Settings, under Linked accounts.
 - Fixed: in the Android app, Connect Lichess opened the browser and never came back. It now brings you back to the app, connected.
 - Fixed: the Play a friend card on Play had lost its picture and grown far too tall.

@@ -15,6 +15,7 @@ import { TypedLine } from '../../components/TypedLine'
 import { useEngine } from '../../hooks/useEngine'
 import { useMediaQuery } from '../../hooks/useMediaQuery'
 import { useMoveSounds } from '../../hooks/useMoveSounds'
+import { LEFT_ALONE_MS, useAwake } from '../../lib/awake'
 import { CLASS_INFO } from '../../lib/classify'
 import { verdictWords } from '../../lib/commentary'
 import { explainMove, playSteps, type CoachFacts, type Explanation } from '../../lib/explain'
@@ -313,6 +314,7 @@ type Found = 'best' | 'good'
  * the board answering each of your moves; anything else is one move that has to be Good or better.
  */
 function MistakeSolver({ turn, mistake, upcoming, left, fixedToday, visit, engine, settings, onSolved, onDone, onNext, onOpenGame }: MistakeSolverProps) {
+  useAwake(true, LEFT_ALONE_MS)
   const [plan, setPlan] = useState<LinePlan | null>(() => cachedPlan(mistake.id) ?? null)
   const [phase, setPhase] = useState<Phase>(() => (plan ? 'story' : 'planning'))
   // The story first: how many of its moves (yours, then what it allowed) are on the board.

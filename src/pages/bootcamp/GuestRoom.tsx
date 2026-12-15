@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { AnalysisSettings } from '../../components/AnalysisSettings'
 import { SolidIcon } from '../../components/NavIcons'
+import { useAwake } from '../../lib/awake'
 import { HOST_WAIT_MS, hostOf, type RoomState, type Shape, type StepTo } from '../../lib/bootcamp/room'
 import type { Color } from '../../lib/evaluation'
 import type { OpeningBook } from '../../lib/openings'
@@ -39,6 +40,7 @@ export function GuestRoom({ me, room, guest, book, onLeave, ...props }: Props) {
   const host = people.find((p) => p.id === hostOf(room))!
   const waiting = guest.online === false || guest.lostAt !== null
   const mine = mover === me && !waiting
+  useAwake(active && !waiting)
 
   // What you've just done and the host hasn't answered yet: `on` is the board it was done on.
   const [mineNow, setMineNow] = useState<{ on: string; uci: string } | null>(null)
