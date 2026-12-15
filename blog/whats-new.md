@@ -11,7 +11,8 @@ This page lists every change to the verdict rules, so you can see why a move's v
 
 ## 15 December 2026
 
-- **Send feedback:** tell us about a bug or an idea without leaving the app, with up to three screenshots. It needs a free account. Open it from Settings in the sidebar on computers, or Feedback in the You tab on phones. Everything you send is on your Feedback page, with where it stands (Read, Planned, Fixed) and our reply, and the bell tells you when we answer.
+- **Send feedback:** tell us about a bug or an idea without leaving the app, with up to three screenshots. It needs a free account. Open it from Settings in the sidebar on computers, or on phones from You, then the gear, then Feedback. Everything you send is on your Feedback page, with where it stands (Read, Planned, Fixed) and our reply, and the bell tells you when we answer.
+  ![The sidebar's Settings menu, with Send feedback in it](feedback-menu) ![The Send feedback window with a bug filled in](feedback)
 - Fixed: Home's rating and weakest phase could differ from your profile's. Both now come from the same place: your rating from Lichess, and your weakest phase from your last 20 reviews.
 - The Review games link at the top of My games on Home is gone for now. The sidebar's Game review still counts the games waiting.
 - In Messages, Challenge, the dots and the close button are now round, and every round button turns grey when you point at it.
@@ -19,10 +20,14 @@ This page lists every change to the verdict rules, so you can see why a move's v
 ## 14 December 2026
 
 - **Messages:** write to your friends on Rookahead and send them games, which open on the board. Messages arrive as they're sent. Open them from the sidebar on computers, or from the top of Home on phones.
+  ![A chat with a friend, with a game sent in it](messages)
 - **Friends** has a page of its own: see who's around, message or challenge them, and answer requests. Games with friends are played on Lichess, so you both need Lichess connected.
+  ![The Friends page, with Challenge and Message on each friend](friends)
 - **Watch:** you can now spectate your friends when they play online, on Rookahead or even on Lichess. Press the eye next to their name.
 - **Add game:** save any game to My games, even one you played over the board. Press + there, then make the moves or paste a PGN. You can edit its details or remove it later. Games you add don't show on your public profile.
+  ![The Add game window with a few moves made on its board](add-game)
 - **My games** has a new look: search by player or opening, and filter by result, review, speed, where it's from and when you played. Other people's games pages look the same.
+  ![My games, by day, with each game's result and accuracy](my-games)
 - Block someone from your friends, and neither of you can message, add or see the other. Undo it in Settings, under Privacy.
 - **Profiles are public**, with a new page: anyone can open rookahead.com/@yourname and find you by your username. It shows your ratings, your activity, your friends, and your games on Rookahead and Lichess, which open on the board. Nothing from Chess.com. If you already had an account, yours goes public a week after we tell you.
 - Keep your profile private in Settings, under Privacy. Your friends still see it.
@@ -35,6 +40,7 @@ This page lists every change to the verdict rules, so you can see why a move's v
 ## 13 December 2026
 
 - **A new profile page**, on computers and phones: your ratings at the top, each opening its graph, then your recent games, your activity and your friends.
+  ![A profile with its ratings, recent games and accuracy](profile)
 - Edit profile opens in a window of its own. Your photo stays with your account when you switch to a piece, so you can go back to it.
 - Share your profile with a card: your name, your ratings and a QR code that opens your profile. Save it as a picture or copy the link.
 - **Notifications:** a bell in the sidebar on computers, and on Home on phones, tells you when someone challenges you, asks to be friends or sends you a game, and when there's something new. Accept a challenge from it and the game starts. Choose what it tells you about in Settings, under Notifications.
@@ -43,6 +49,7 @@ This page lists every change to the verdict rules, so you can see why a move's v
 ## 30 November 2026
 
 - **Play coach:** play a game against Cassie, and she watches every move you make. When you make a mistake, she stops you before she replies. Press Why? to see her best reply, with arrows showing what it threatens and a better move for you. You can try other moves there too, then take yours back or carry on. Hints start with a clue, then name the piece, and only then show the move. You choose whether she stops you only for blunders, for mistakes too, or also for small slips, and how strongly she plays, from Very easy (700) to Master (2600). There's no clock and you don't need an account. Open it from Coach on the Play page, on computers and phones.
+  ![Cassie stopping a move, with arrows showing her reply and a better move](coach)
 - Cassie's level is now a slider when you set up a game against her. On computers, the card you pick on the Play page grows into its settings, and shrinks back when you go back.
 - The button that opens the full game report has a new icon, so it no longer looks like Focus.
 - **Bootcamp:** study together on one live board, as a coach and students or as friends. Start one from Study in the sidebar and share the link. Up to 8 people can be there, including you. Pass the board to anyone so they can make the moves, and everyone follows the moves and arrows live. Each person has their own private engine, and you can line up games for the lesson. Starting one takes a free account, but joining doesn't. It's on computers for now, and there are no calls, so talk on Discord or any app you like.

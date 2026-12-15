@@ -1084,6 +1084,26 @@ kbd {
   line-height: 1.5;
 }
 
+.app-shots {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 14px;
+  margin: 14px 0 26px;
+}
+
+.app-shot {
+  max-width: 100%;
+  height: auto;
+  border-radius: 14px;
+  box-shadow: 0 0 0 1px var(--line);
+}
+
+:root[data-theme='light'] .app-shot.on-dark,
+:root:not([data-theme='light']) .app-shot.on-light {
+  display: none;
+}
+
 .try {
   margin-top: 56px;
   padding: 30px 32px;

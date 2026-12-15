@@ -12,7 +12,9 @@
 //   announce: Explain is here             (optional: the bar over the header while it's the newest post)
 //   bell: 2026-11-30 Play coach | …       (What's new only: the dates the app's bell tells people about, and what it calls each)
 //   ---
-// A ```board block draws a position (see boardSvg below).
+// A ```board block draws a position (see boardSvg below). A picture of the app, ![what it shows](messages), is
+// blog/img/messages-dark.webp and messages-light.webp, and the page shows the one for your theme. Pictures in a row
+// stand side by side where they fit.
 // The bell can tell of a date more than once: list the newest first, and leave the ones already told as they are.
 // The app's bell (src/lib/news.ts) has those dates, and the announcements in announcements/<id>.md, which open in a
 // window: a title and a date in the front block, `link: Privacy settings | /settings/privacy` if it has one, then plain
@@ -47,6 +49,7 @@ const VERDICTS = {
   forced: ['Forced', '#5b5f68'],
 }
 
+const hash = (data) => crypto.createHash('sha256').update(data).digest('hex').slice(0, 10)
 const escape = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
 // ── Pieces: the app's own set (src/pieces.css), as one <symbol> per piece ───────────────────────
@@ -196,6 +199,26 @@ const smarten = (s) =>
     .replace(/ -- /g, ' – ')
     .replace(/\.\.\./g, '…')
 
+/** A WebP's size in pixels, from its header. */
+function webpSize(data) {
+  const kind = data.toString('latin1', 12, 16)
+  if (kind === 'VP8X') return [1 + data.readUIntLE(24, 3), 1 + data.readUIntLE(27, 3)]
+  if (kind === 'VP8 ') return [data.readUInt16LE(26) & 0x3fff, data.readUInt16LE(28) & 0x3fff]
+  throw new Error(`can't read a ${kind} WebP's size`)
+}
+
+/** A picture of the app in both themes, taken at 2x: at its real size, or smaller to be at most 520px tall. Only the one on show is fetched, as it nears the screen. */
+function appShot(name, alt) {
+  return ['dark', 'light']
+    .map((theme) => {
+      const data = fs.readFileSync(path.join(POSTS, 'img', `${name}-${theme}.webp`))
+      const [w, h] = webpSize(data)
+      const scale = Math.min(0.5, 520 / h)
+      return `<img class="app-shot on-${theme}" src="/blog/img/${name}-${theme}.webp?v=${hash(data)}" width="${Math.round(w * scale)}" height="${Math.round(h * scale)}" alt="${escape(alt)}" loading="lazy" decoding="async" />`
+    })
+    .join('')
+}
+
 const slugify = (s) =>
   s
     .toLowerCase()
@@ -223,6 +246,7 @@ function renderPost(markdown, used) {
         toc.push({ id, text })
         return `<h2 id="${id}">${text}</h2>\n`
       },
+      image: ({ href, text }) => appShot(href, text),
       // External links open in a new tab; links inside Rookahead don't.
       link({ href, title, tokens }) {
         const external = /^https?:\/\//.test(href) && !href.startsWith(SITE)
@@ -231,7 +255,9 @@ function renderPost(markdown, used) {
     },
   })
   // [[brilliant]] → the Legendary badge, before Markdown sees the brackets.
-  const html = marked.parse(markdown.replace(/\[\[(\w+)\]\]/g, (m, cls) => (VERDICTS[cls] ? badge(cls) : m)))
+  const html = marked
+    .parse(markdown.replace(/\[\[(\w+)\]\]/g, (m, cls) => (VERDICTS[cls] ? badge(cls) : m)))
+    .replace(/(?:<img class="app-shot[^>]*>\s*)+/g, (shots) => `<span class="app-shots">${shots.trim()}</span>`)
   return { html, toc }
 }
 
@@ -841,7 +867,6 @@ const pages = fs
 
 // Pages ask for their stylesheets, script and search index by a hash of their contents: Cloudflare lets
 // browsers keep those files for four hours, and a page drawn with an older copy comes out broken.
-const hash = (text) => crypto.createHash('sha256').update(text).digest('hex').slice(0, 10)
 const theme = themeCss()
 const search = JSON.stringify(searchIndex([...posts, ...pages]))
 const searchJs = fs.readFileSync(path.join(root, 'scripts/blog-search.js'), 'utf8').replace("'/blog/search.json'", `'/blog/search.json?v=${hash(search)}'`)
@@ -857,6 +882,7 @@ fs.mkdirSync(path.join(out, 'fonts'), { recursive: true })
 // The app's Elms Sans and DM Sans, so the blog reads like Rookahead.
 fs.copyFileSync(path.join(root, 'node_modules/@fontsource-variable/elms-sans/files/elms-sans-latin-wght-normal.woff2'), path.join(out, 'fonts/elms.woff2'))
 fs.copyFileSync(path.join(root, 'node_modules/@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2'), path.join(out, 'fonts/dm-sans.woff2'))
+fs.cpSync(path.join(POSTS, 'img'), path.join(out, 'img'), { recursive: true })
 for (const post of posts) fs.writeFileSync(path.join(out, `${post.slug}.html`), postPage(post, posts))
 fs.writeFileSync(path.join(PUBLIC, 'blog.html'), indexPage(posts))
 fs.writeFileSync(path.join(out, 'feed.xml'), feed(posts))
