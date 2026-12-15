@@ -11,8 +11,8 @@ const ANDROID =
 
 // In this order: Google Play only lets in someone who's in the group.
 const STEPS = [
-  { what: 'Join the testers’ group', go: 'Join', href: TESTERS_GROUP_URL },
-  { what: 'Become a tester, then install', go: 'Google Play', href: TESTING_URL },
+  { what: 'Join the testers’ group', go: 'Join', did: 'I joined', href: TESTERS_GROUP_URL },
+  { what: 'Become a tester, then install', go: 'Google Play', did: 'I installed it', href: TESTING_URL },
 ]
 
 /** The sidebar's card asking for testers of the Android app, and its window. Not in the app itself. */
@@ -39,22 +39,38 @@ export function TestApp({ rail }: { rail: boolean }) {
   )
 }
 
-/** The two steps, the next one's button blue. A step is ticked once its page was opened: whether they joined, only Google knows. */
+/**
+ * The two steps, the next one's button blue. Only Google knows who joined, so a step's button opens its page and then asks:
+ * it's ticked when they say so. Its words open the page again.
+ */
 function TestAppWindow({ onClose }: { onClose: () => void }) {
-  const [done, setDone] = useState(0)
+  const [steps, setSteps] = useState<('opened' | 'done' | null)[]>(() => STEPS.map(() => null))
+  const set = (i: number, to: 'opened' | 'done') => setSteps((now) => now.map((s, j) => (j === i ? to : s)))
+  const next = steps.findIndex((s) => s !== 'done')
   return (
     <WindowDialog title="Test the Rookahead Android app" className="test-app-dialog" onClose={onClose}>
-      <p className="test-app-note">{done < STEPS.length ? 'We’re almost on Google Play, and we’d love your help.' : 'Thank you, it means a lot! Please keep it for two weeks.'}</p>
+      <p className="test-app-note">{next >= 0 ? 'We’re almost on Google Play, and we’d love your help.' : 'Thank you, it means a lot! Please keep it for two weeks.'}</p>
       <ol className="test-app-steps">
-        {STEPS.map(({ what, go, href }, i) => (
-          <li key={go} className={done > i ? 'done' : undefined}>
-            <b>{done > i ? TICK : i + 1}</b>
-            <span>{what}</span>
-            <a className={`btn small ${done === i ? 'accent-btn' : 'ghost'}`} href={href} target="_blank" rel="noopener noreferrer" onClick={() => setDone((n) => Math.max(n, i + 1))}>
-              {go}
-            </a>
-          </li>
-        ))}
+        {STEPS.map(({ what, go, did, href }, i) => {
+          const look = `btn small ${next === i ? 'accent-btn' : 'ghost'}`
+          const page = { href, target: '_blank', rel: 'noopener noreferrer' }
+          return (
+            <li key={go} className={steps[i] === 'done' ? 'done' : undefined}>
+              <b>{steps[i] === 'done' ? TICK : i + 1}</b>
+              {steps[i] ? <a {...page}>{what}</a> : <span>{what}</span>}
+              {steps[i] === null && (
+                <a className={look} {...page} onClick={() => set(i, 'opened')}>
+                  {go}
+                </a>
+              )}
+              {steps[i] === 'opened' && (
+                <button className={look} onClick={() => set(i, 'done')}>
+                  {did}
+                </button>
+              )}
+            </li>
+          )
+        })}
       </ol>
       <p className="test-app-account">Use the same Google account for both.</p>
     </WindowDialog>

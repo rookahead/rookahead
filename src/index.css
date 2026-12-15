@@ -1300,8 +1300,16 @@ svg {
   stroke-linejoin: round;
 }
 
+.test-app-steps a:not(.btn) {
+  justify-self: start;
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--muted);
+  text-underline-offset: 3px;
+}
+
 .test-app-steps .btn {
-  min-width: 104px;
+  min-width: 112px;
   margin: 0;
   justify-content: center;
 }
