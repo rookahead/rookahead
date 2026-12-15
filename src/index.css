@@ -12286,7 +12286,7 @@ button.user-avatar.guest:hover {
 }
 
 /* Play a friend: the cards' width, its words on the left and two rooks rising from its foot on the right. */
-.friend-card {
+.friend-play {
   position: relative;
   flex-shrink: 0;
   height: 160px;
@@ -12297,33 +12297,33 @@ button.user-avatar.guest:hover {
   transition: background 0.18s;
 }
 
-.friend-card:hover {
+.friend-play:hover {
   background: var(--card-hover);
 }
 
-.friend-card[inert] {
+.friend-play[inert] {
   opacity: 0.5;
 }
 
-.friend-card-lines {
+.friend-play-lines {
   display: flex;
   flex-direction: column;
   gap: 2px;
   min-width: 0;
 }
 
-.friend-card strong {
+.friend-play strong {
   font: 700 16.5px/21px var(--font-display);
 }
 
-.friend-card small {
+.friend-play small {
   color: var(--muted);
   font-size: 12.5px;
   line-height: 17px;
 }
 
 /* You and your friend: the board's two blues (the logo's rook and its tile), leaning in, eye to eye. */
-.friend-card-art {
+.friend-play-art {
   position: absolute;
   right: 16px;
   bottom: 0;
@@ -13227,10 +13227,10 @@ button.user-avatar.guest:hover {
 @media (max-width: 1140px) {
   :root[data-zoom='in']:not([data-zoom-new])[data-zoom-card='coach'] .play-hub .coach-tile,
   :root[data-zoom='in']:not([data-zoom-new])[data-zoom-card='computer'] .play-hub .computer-tile,
-  :root[data-zoom='in']:not([data-zoom-new])[data-zoom-card='friend'] .play-hub .friend-card,
+  :root[data-zoom='in']:not([data-zoom-new])[data-zoom-card='friend'] .play-hub .friend-play,
   :root[data-zoom='out'][data-zoom-new][data-zoom-card='coach'] .play-hub .coach-tile,
   :root[data-zoom='out'][data-zoom-new][data-zoom-card='computer'] .play-hub .computer-tile,
-  :root[data-zoom='out'][data-zoom-new][data-zoom-card='friend'] .play-hub .friend-card,
+  :root[data-zoom='out'][data-zoom-new][data-zoom-card='friend'] .play-hub .friend-play,
   :root.page-change[data-zoom='in'][data-zoom-new] .shell-page,
   :root.page-change[data-zoom='out']:not([data-zoom-new]) .shell-page {
     view-transition-name: play-zoom;
@@ -13326,7 +13326,7 @@ button.user-avatar.guest:hover {
 
 :root.page-change[data-swap='coach'] .play-hub .coach-tile,
 :root.page-change[data-swap='computer'] .play-hub .computer-tile,
-:root.page-change[data-swap='friend'] .play-hub .friend-card,
+:root.page-change[data-swap='friend'] .play-hub .friend-play,
 :root.page-change[data-swap='online'] .play-hub .play-card,
 :root.page-change[data-swap] :is(.play-setup, .cc-chat) {
   view-transition-name: play-card;
@@ -19482,6 +19482,8 @@ a.line-btn:not(.round) svg {
 }
 
 .friend-card {
+  position: relative;
+  flex-shrink: 0;
   box-sizing: border-box;
   height: 100%;
   display: flex;
@@ -19492,6 +19494,12 @@ a.line-btn:not(.round) svg {
   background: var(--card);
   color: var(--text);
   text-decoration: none;
+  overflow: hidden;
+  transition: background 0.18s;
+}
+
+.friend-card:hover {
+  background: var(--card-hover);
 }
 
 .friend-card:focus-visible {
@@ -19506,6 +19514,7 @@ a.line-btn:not(.round) svg {
 }
 
 .friend-card strong {
+  font-family: var(--font-display);
   max-width: 100%;
   margin-top: 12px;
   overflow: hidden;

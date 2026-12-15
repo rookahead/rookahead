@@ -264,12 +264,12 @@ export function HomeGrid({ active, games, place = 'home' }: { active: boolean; g
  */
 function FriendCard({ line, playing }: { line: string; playing: boolean }) {
   return (
-    <Link to="/play/friend" className="home-card friend-card" inert={playing}>
-      <span className="friend-card-lines">
+    <Link to="/play/friend" className="home-card friend-play" inert={playing}>
+      <span className="friend-play-lines">
         <strong>Play a friend</strong>
         <small>{line}</small>
       </span>
-      <span className="friend-card-art" aria-hidden>
+      <span className="friend-play-art" aria-hidden>
         {(['you', 'them'] as const).map((who) => (
           <svg key={who} className={`friend-rook ${who}`} viewBox="0 0 120 120">
             <path d={COACH_BODY} />
