@@ -419,7 +419,7 @@ board, and Bootcamp with its tent), Game review (the game you were just on, or L
 in that blue, and a pill of it at the row's end counting this week's games not reviewed yet, up to 99+; in light, the
 Play online card's pale blue under navy words, with a navy count). At the foot, the pink
 Support button, Search, a row of four icons, each drawn as tall as the others (Friends, Messages, the bell, Settings), and your card, which goes to your profile. Settings opens a menu over the row: All settings, the theme, Collapse and Log out. Home has no
-Game review card: several unreviewed games show as a "Review N games" link in My games' header.
+Game review card, and no link to review several games at once (the sidebar's Game review counts them).
 
 **The bell, Friends and Messages** open a panel out of the sidebar (SideWindow.tsx): 400px wide, as tall as the window, on
 `--bg` with its right corners rounded, over the page, which stays put. Its name and foot stay while the list scrolls. It slides

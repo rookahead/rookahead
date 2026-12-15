@@ -10,7 +10,7 @@ import { PageHeader } from '../components/PageHeader'
 import { HomeBarButtons, StreakCount } from '../components/HomeBar'
 import { CoachFace } from '../components/CoachFace'
 import { TypedLine } from '../components/TypedLine'
-import { BatchCard, ReviewGamesDialog } from '../components/ReviewGamesDialog'
+import { BatchCard } from '../components/ReviewGamesDialog'
 import { ScrollHandle } from '../components/ScrollHandle'
 import { Skel } from '../components/Skeleton'
 import { UsernameForm } from '../components/UsernameForm'
@@ -19,9 +19,8 @@ import { transitionsDone, useSettled } from '../hooks/useSettled'
 import { useMistakes } from '../hooks/useMistakes'
 import { openMyGame, useMyGames } from '../hooks/useMyGames'
 import { ACCOUNTS_ENABLED, openAccountPage, useAccount } from '../lib/account'
-import { MAX_BATCH, unreviewed, useBatchActive } from '../lib/batchReview'
+import { unreviewed, useBatchActive } from '../lib/batchReview'
 import { tallyToday } from '../lib/dailyTally'
-import type { Color } from '../lib/evaluation'
 import { dismissedNudges, dismissNudge, pickGuestNudge } from '../lib/guestNudge'
 import { greeting, nudges } from '../lib/home'
 import { hasLegendary } from '../lib/legendary'
@@ -154,11 +153,9 @@ export function HomePage({ active, settings, updateSettings, onOpenAnalysis }: P
   }
   const [loadOpen, setLoadOpen] = useState(false)
   const loadGame = () => setLoadOpen(true)
-  const [batchOpen, setBatchOpen] = useState(false)
   const batchActive = useBatchActive()
   // Desktop only: a long run is no use on a phone, so its card stays as it is there.
   const toReview = useMemo(() => (phone ? [] : unreviewed(games, reviews)), [phone, games, reviews])
-  const several = toReview.length > 1
   // The sidebar's Game review counts this week's games not reviewed yet.
   useEffect(() => {
     const weekAgo = Date.now() - 7 * 86400000
@@ -256,19 +253,15 @@ export function HomePage({ active, settings, updateSettings, onOpenAnalysis }: P
   const loadDialog = (
     <>
       <OpenGameDialog open={loadOpen} onClose={() => setLoadOpen(false)} settings={settings} updateSettings={updateSettings} onOpenAnalysis={onOpenAnalysis} />
-      {batchOpen && <ReviewGamesDialog games={games} reviews={reviews} settings={settings} onClose={() => setBatchOpen(false)} />}
     </>
   )
-
-  // Several games not reviewed: My games offers to review them in one go (not while a run is going).
-  const reviewMany = several && !batchActive ? { count: toReview.length > MAX_BATCH ? `${MAX_BATCH}+` : `${toReview.length}`, review: () => setBatchOpen(true) } : undefined
 
   const gamesCard = (
     <section className="home-card games-card" aria-labelledby="my-games">
       {waiting || (loading && !games.length) ? (
         <HomeGamesSkeleton />
       ) : games.length ? (
-        <HomeGames games={games} reviews={reviews} error={hasUsers ? importError : undefined} onOpen={(g, r) => void open(g, r)} unreviewed={reviewMany} />
+        <HomeGames games={games} reviews={reviews} error={hasUsers ? importError : undefined} onOpen={(g, r) => void open(g, r)} />
       ) : (
         <>
           <header className="home-card-head">

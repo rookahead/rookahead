@@ -16731,11 +16731,6 @@ a.rp-morph {
   font-size: 14px;
 }
 
-/* Review several, beside All games: it takes the push to the right, All games follows it. */
-.review-many + .see-all {
-  margin-left: 16px;
-}
-
 .games-error,
 .games-loading {
   margin: 4px 12px 10px;

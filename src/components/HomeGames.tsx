@@ -23,8 +23,6 @@ interface Props {
   onOpen: (game: MyGame, review?: CachedReview) => void
   /** Your games couldn't be fetched just now (the ones from before still show). */
   error?: string
-  /** Several games not reviewed yet: how many ("12", "20+"), and the way to review them in one go. */
-  unreviewed?: { count: string; review: () => void }
   /** The profile's list: its own title, and how many games there are in all. */
   recent?: number
   /** Someone else's games, and where all of them are. */
@@ -44,18 +42,12 @@ function daySummary(day: GameDay): string {
  * Home's My games: your latest games as a plain list, each with when it was played, your accuracy once reviewed
  * and a badge for a Legendary move.
  */
-export function HomeGames({ games, reviews, onOpen, error, unreviewed, recent, theirs }: Props) {
+export function HomeGames({ games, reviews, onOpen, error, recent, theirs }: Props) {
   const shown = games.slice(0, recent ?? HOME_GAMES)
   return (
     <>
       <header className="home-card-head">
         <h2 id="my-games">{recent ? 'Recent games' : 'My games'}</h2>
-        {/* Several not reviewed: review them in one go (ReviewGamesDialog), a quiet link beside All games. */}
-        {unreviewed && (
-          <button className="link-btn see-all review-many" onClick={unreviewed.review}>
-            Review {unreviewed.count} games
-          </button>
-        )}
         <button className="link-btn see-all" onClick={() => navigate(theirs ?? '/profile/games')}>
           {recent && !theirs ? `All ${games.length}` : 'All games'} ›
         </button>
