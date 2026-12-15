@@ -1,15 +1,19 @@
 import { useEffect, useMemo, useState } from 'react'
+import { PeopleGuest } from '../components/Friends'
 import { PageHeader } from '../components/PageHeader'
 import { PLUS, Ringed } from '../components/PeopleIcons'
 import { Skel } from '../components/Skeleton'
 import { useMediaQuery } from '../hooks/useMediaQuery'
+import { useAccount } from '../lib/account'
 import { openFeedback, shotLinks, STATUS_LABEL, useMyFeedback, type Feedback } from '../lib/feedback'
 
 const DAY = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' })
 
-/** What you've sent (/feedback), newest first: each with its status and our reply, and its screenshots. + sends another. */
+/** What you've sent (/feedback), newest first: each with its status and our reply, and its screenshots. + sends another.
+ *  A guest is asked to sign up or log in. */
 export function FeedbackPage() {
   const phone = useMediaQuery('(max-width: 1140px)')
+  const guest = useAccount().status === 'guest'
   const { items, loaded } = useMyFeedback()
   const links = useShotLinks(items)
 
@@ -19,9 +23,22 @@ export function FeedbackPage() {
     </button>
   )
 
+  if (guest)
+    return (
+      <div className="home-page">
+        <PageHeader phoneOnly back="/settings" phoneTitle="Feedback" />
+        <main className="profile friends-page guest">
+          {!phone && <h1>Feedback</h1>}
+          <section className="home-card people-card">
+            <PeopleGuest title="Send feedback">Report a bug or share an idea, and hear back from us.</PeopleGuest>
+          </section>
+        </main>
+      </div>
+    )
+
   return (
     <div className="home-page">
-      <PageHeader phoneOnly back="/you" phoneTitle="Feedback">
+      <PageHeader phoneOnly back="/settings" phoneTitle="Feedback">
         {plus}
       </PageHeader>
       <main className="profile pf-page feedback-page">

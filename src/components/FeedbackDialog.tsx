@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState, type ClipboardEvent as ReactClipboardEvent, type DragEvent } from 'react'
-import { useAccount } from '../lib/account'
 import { closeFeedback, EXPECTED_MAX, MAX_SHOTS, PLACES, placeOf, sendFeedback, shrinkShot, useFeedbackOpen, WHAT_MAX, type FeedbackKind } from '../lib/feedback'
 import { DISCORD_URL } from '../lib/links'
 import { navigate } from '../lib/router'
@@ -29,7 +28,6 @@ interface Shot {
 function FeedbackDialog() {
   const dialog = useRef<HTMLDialogElement>(null)
   const picker = useRef<HTMLInputElement>(null)
-  const signedIn = useAccount().status === 'signed-in'
   const [kind, setKind] = useState<FeedbackKind>('bug')
   const [what, setWhat] = useState('')
   const [steps, setSteps] = useState('')
@@ -121,7 +119,7 @@ function FeedbackDialog() {
         </header>
         {sent ? (
           <>
-            {signedIn && <p className="confirm-body">You’ll hear back in the bell.</p>}
+            <p className="confirm-body">You’ll hear back in the bell.</p>
             <footer className="confirm-actions">
               <button className="btn big ghost" onClick={yours}>
                 Your feedback

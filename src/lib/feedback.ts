@@ -1,9 +1,8 @@
-// Feedback from the app (the Send feedback window, the Feedback page): a bug or an idea, with up to three screenshots,
-// sent signed in or not. An account reads its own back with our status and reply, and the bell tells it when either
-// changes. A guest's are kept on this device only.
+// Feedback from the app (the Send feedback window, the Feedback page): a bug or an idea, with up to three screenshots.
+// It needs an account, which reads its own back with our status and reply, and the bell tells it when either changes.
 import { useEffect, useSyncExternalStore } from 'react'
 import { accountNow, client, subscribeAccount } from './account'
-import { routeFor, puzzleTab } from './router'
+import { navigate, puzzleTab, routeFor } from './router'
 
 export type FeedbackKind = 'bug' | 'idea'
 export type FeedbackStatus = 'sent' | 'read' | 'planned' | 'fixed' | 'done' | 'not-planned'
@@ -86,12 +85,12 @@ function clientInfo() {
   }
 }
 
-// What you've sent: an account's from the database, kept here so the page opens with it; a guest's only here.
+// What you've sent, from the database, kept here so the page opens with it.
 const KEY = 'rookahead.feedback.v1'
 
 interface State {
   items: Feedback[]
-  /** Whose they are: an account's id, or 'guest'. */
+  /** Whose they are: an account's id, or 'guest' (who has none). */
   owner: string
   loaded: boolean
 }
@@ -153,12 +152,11 @@ const fromRow = (r: Row): Feedback => ({
 })
 
 let fetching: Promise<void> | null = null
-/** An account's feedback, asked for again; a guest's stays as it's kept. */
+/** An account's feedback, asked for again; a guest has none. */
 export function refreshFeedback(): Promise<void> {
   const owner = ownerNow()
   if (owner === 'guest') {
-    if (state.owner !== 'guest') set({ items: [], owner, loaded: true })
-    else if (!state.loaded) set({ ...state, loaded: true })
+    if (state.owner !== 'guest' || !state.loaded) set({ items: [], owner, loaded: true })
     return Promise.resolve()
   }
   fetching ??= (async () => {
@@ -193,6 +191,8 @@ const SEND_FAILED = 'Couldn’t send it. Check your connection and try again.'
 
 /** Sends a report and its screenshots. Returns an error message, or null. */
 export async function sendFeedback(draft: FeedbackDraft, shots: Blob[]): Promise<string | null> {
+  const owner = ownerNow()
+  if (owner === 'guest') return 'Log in to send feedback.'
   const id = crypto.randomUUID()
   const paths = shots.slice(0, MAX_SHOTS).map((_, i) => `${id}/${i}.jpg`)
   try {
@@ -217,7 +217,6 @@ export async function sendFeedback(draft: FeedbackDraft, shots: Blob[]): Promise
     const { error } = await c.from('feedback').insert(row)
     if (error?.code === 'P0001') return 'Lots of feedback is coming in right now. Please try again in a while.'
     if (error) return SEND_FAILED
-    const owner = ownerNow()
     const mine: Feedback = { ...row, at: Date.now(), status: 'sent', reply: '', answeredAt: null }
     set({ items: [mine, ...(state.owner === owner ? state.items : [])], owner, loaded: state.owner === owner && state.loaded })
     return null
@@ -242,7 +241,9 @@ export async function shotLinks(paths: string[]): Promise<Record<string, string>
 let open = false
 const openListeners = new Set<() => void>()
 const tellOpen = () => openListeners.forEach((l) => l())
+/** Opens it; a guest gets the Feedback page instead, which asks them to sign up or log in. */
 export const openFeedback = () => {
+  if (accountNow().status === 'guest') return navigate('/feedback')
   open = true
   tellOpen()
 }

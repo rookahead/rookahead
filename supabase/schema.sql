@@ -934,9 +934,9 @@ revoke execute on function public.search_public_profiles(text) from public;
 grant execute on function public.search_public_profiles(text) to anon, authenticated;
 
 -- Feedback from the app: a bug (what happened, the steps, what was expected) or an idea, with the page it's about, up to
--- three screenshots, and the browser and screen size. Anyone may send, signed in or not; an account reads its own, with
--- our status and reply (set in the dashboard: Table Editor → feedback). `answered_at` moves when either changes, and the
--- app's bell tells the sender. The id is made by the app, so its screenshots can go up first.
+-- three screenshots, and the browser and screen size. Only an account may send, and it reads its own, with our status
+-- and reply (set in the dashboard: Table Editor → feedback). `answered_at` moves when either changes, and the app's bell
+-- tells the sender. The id is made by the app, so its screenshots can go up first.
 create table if not exists public.feedback (
   id uuid primary key,
   created_at timestamptz not null default now(),
@@ -961,14 +961,14 @@ create index if not exists feedback_created_at on public.feedback (created_at);
 alter table public.feedback enable row level security;
 
 drop policy if exists "Anyone: send" on public.feedback;
+drop policy if exists "Accounts: send" on public.feedback;
 drop policy if exists "Own rows: read" on public.feedback;
-create policy "Anyone: send" on public.feedback for insert to anon, authenticated
-  with check ((user_id is null or user_id = (select auth.uid())) and status = 'sent' and reply = '' and answered_at is null);
+create policy "Accounts: send" on public.feedback for insert to authenticated
+  with check (user_id = (select auth.uid()) and status = 'sent' and reply = '' and answered_at is null);
 create policy "Own rows: read" on public.feedback for select to authenticated using (user_id = (select auth.uid()));
 
 revoke all on public.feedback from anon, authenticated;
-grant insert on public.feedback to anon, authenticated;
-grant select on public.feedback to authenticated;
+grant insert, select on public.feedback to authenticated;
 
 -- A ceiling on feedback per hour, so a script can't fill the database.
 create or replace function public.feedback_limit()
@@ -1015,7 +1015,7 @@ on conflict (id) do update set public = excluded.public, file_size_limit = exclu
 
 drop policy if exists "Feedback: upload" on storage.objects;
 drop policy if exists "Feedback: read own" on storage.objects;
-create policy "Feedback: upload" on storage.objects for insert to anon, authenticated
+create policy "Feedback: upload" on storage.objects for insert to authenticated
   with check (bucket_id = 'feedback' and name ~ '^[0-9a-f-]{36}/[0-2]\.jpg$');
 create policy "Feedback: read own" on storage.objects for select to authenticated
   using (bucket_id = 'feedback' and exists (select 1 from public.feedback f where f.user_id = (select auth.uid()) and storage.objects.name = any (f.shots)));

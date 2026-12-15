@@ -11,7 +11,7 @@ This page lists every change to the verdict rules, so you can see why a move's v
 
 ## 15 December 2026
 
-- **Send feedback:** tell us about a bug or an idea without leaving the app, with up to three screenshots. Open it from Settings in the sidebar on computers, or Feedback in the You tab on phones. Everything you send is on your Feedback page, with where it stands (Read, Planned, Fixed) and our reply, and the bell tells you when we answer.
+- **Send feedback:** tell us about a bug or an idea without leaving the app, with up to three screenshots. It needs a free account. Open it from Settings in the sidebar on computers, or Feedback in the You tab on phones. Everything you send is on your Feedback page, with where it stands (Read, Planned, Fixed) and our reply, and the bell tells you when we answer.
 - Fixed: Home's rating and weakest phase could differ from your profile's. Both now come from the same place: your rating from Lichess, and your weakest phase from your last 20 reviews.
 - The Review games link at the top of My games on Home is gone for now. The sidebar's Game review still counts the games waiting.
 - In Messages, Challenge, the dots and the close button are now round, and every round button turns grey when you point at it.
