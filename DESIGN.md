@@ -398,6 +398,12 @@ in a row over the buttons) with a ribbon in the edge's colour across them: "No. 
 claimed after 3 days here, tester comes after 14 days with the app, bug hunter is given by hand. The bell says when one is
 ready to claim or has come.
 
+**Players** (/players; a phone's third tab on Friends): one card, a 68px row each (66px on a phone): face, name and badges, whether
+they were here today or this week (a friend: when), puzzle or Lichess rating (not on a phone), Add friend in a blue outline or
+where that stands in grey, and the swords. Friends who are around come first. On a phone the name comes first: a badge with no
+room left isn't shown. Beside it, the three badges, what each is for, and where you stand: Claim or Join (small blue buttons),
+the day you're on in blue, or a tick by the name once it's yours.
+
 **Flip board** is one icon everywhere: two arrows chasing each other round a square, the same drawing either way up.
 **An icon in its own circle** (the Friends window, the friend cards, Add game) is one picture, circle and all (`Ringed`,
 PeopleIcons.tsx): a border and an icon apart can round to different screen pixels when the browser is zoomed.
@@ -421,12 +427,12 @@ name (rating), when · the result, the !! badge; the move; its board. The board 
 **Time choices**: segmented rectangles (30px tall, radius 9px), the picked one filled with the card's text colour.
 
 **Sidebar**: at the top the logo (a 34px black-and-white tile, 2px in from the bars' left edge) and beside it the name in two lines: ROOK (R and K
-dimmed, the O's solid eyes with pupils looking ahead) over AHEAD in white, set 9px to the right; 12px capitals, the two lines (28px) a little shorter than the tile. Then Home, Play, Puzzles, Study (our rook in a graduation cap; a menu: Analysis
+dimmed, the O's solid eyes with pupils looking ahead) over AHEAD in white, set 9px to the right; 12px capitals, the two lines (28px) a little shorter than the tile. Then Home, Play, Puzzles, Players (three pawns), Study (our rook in a graduation cap; a menu: Analysis
 board, and Bootcamp with its tent), Game review (the game you were just on, or Load a game; a soft wash of the board's light square, its word and icon
 in that blue, and a pill of it at the row's end counting this week's games not reviewed yet, up to 99+; in light, the
 Play online card's pale blue under navy words, with a navy count). At the foot, Test the Android app (while
 it's in testing: an 88px card in Play online's navy, a phone with the rook on it rising from its foot at 10°; a 40px button
-with the robot's head in a window under 634px tall and on the rail; its window has the two steps; on an Android phone, Home has the same card across it under the greeting, and the
+with the robot's head in a window under 676px tall and on the rail; its window has the two steps; on an Android phone, Home has the same card across it under the greeting, and the
 steps in a sheet), the pink
 Support button, Search, a row of four icons, each drawn as tall as the others (Friends, Messages, the bell, Settings), and your card, which goes to your profile. Settings opens a menu over the row: All settings, the theme, Collapse and Log out. Home has no
 Game review card, and no link to review several games at once (the sidebar's Game review counts them).

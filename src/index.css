@@ -1196,7 +1196,7 @@ svg {
   display: none;
 }
 
-@media (max-height: 633px) {
+@media (max-height: 675px) {
   .sidebar .test-app {
     height: 40px;
     border-radius: 12px;
@@ -1221,13 +1221,13 @@ svg {
 }
 
 /* Shorter still: the pages and your card come first. */
-@media (max-height: 645px) {
+@media (max-height: 687px) {
   .sidebar.rail .test-app {
     display: none;
   }
 }
 
-@media (max-height: 584px) {
+@media (max-height: 626px) {
   .sidebar .test-app {
     display: none;
   }
@@ -22893,11 +22893,8 @@ a.you-row:active {
 }
 
 @media (max-width: 1140px) {
-  .friends-page:not(.guest) {
-    display: block;
-  }
-
   .profile.friends-page {
+    display: block;
     padding: 14px 12px calc(var(--tabbar-h) + 24px);
   }
 
@@ -27596,5 +27593,257 @@ a.blog-card:not(.latest) .blog-card-desc {
 
   .profile-who > .player-own {
     order: 3;
+  }
+}
+
+/* Players (Players.tsx): a row each, and what the badges are beside them. */
+.player-rows {
+  margin: 0;
+  padding: 8px 0;
+  list-style: none;
+}
+
+.player-row {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 68px;
+  padding: 0 18px 0 20px;
+}
+
+/* Its line starts at the name. */
+.player-row + .player-row::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 78px;
+  right: 20px;
+  height: 1px;
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+}
+
+.player-link {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.player-link .person-face {
+  --face: 44px;
+}
+
+.player-link .person-text > .skel + .skel {
+  display: block;
+  margin-top: 8px;
+}
+
+.player-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.player-name strong {
+  font-size: 15.5px;
+}
+
+.player-link small.bad {
+  color: var(--danger);
+}
+
+.player-row .friend-card-rating {
+  flex: none;
+  width: 66px;
+  margin: 0 16px 0 0;
+  color: var(--text-2);
+  font-size: 15px;
+}
+
+.player-add,
+.player-standing {
+  flex: none;
+  box-sizing: border-box;
+  width: 100px;
+  font: 600 14px/20px var(--font-ui);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.player-standing {
+  color: var(--muted);
+}
+
+.btn.player-add {
+  height: 38px;
+  margin: 0;
+  padding: 0 8px;
+  border: 1px solid color-mix(in srgb, var(--link) 45%, transparent);
+  border-radius: 8px;
+  background: none;
+  color: var(--link);
+}
+
+.btn.player-add.waiting {
+  visibility: hidden;
+}
+
+.player-play {
+  flex: none;
+  width: 40px;
+}
+
+@media (hover: hover) {
+  .player-link:hover strong {
+    color: var(--link);
+  }
+
+  .btn.player-add:not(:disabled):hover {
+    background: color-mix(in srgb, var(--link) 14%, transparent);
+  }
+}
+
+.badges-card ul {
+  display: grid;
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.badges-card li {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.badges-card .badge-mark {
+  width: 64px;
+  height: 64px;
+}
+
+.badges-card :is(strong, small) {
+  display: block;
+}
+
+.badges-card strong {
+  font: 600 15.5px/21px var(--font-ui);
+}
+
+.badges-card small {
+  color: var(--muted);
+  font: 400 13.5px/19px var(--font-ui);
+}
+
+.badges-card li > span {
+  min-width: 0;
+  padding-top: 2px;
+}
+
+/* A tick by the ones you have. */
+.badges-card strong svg {
+  display: inline-block;
+  width: 17px;
+  height: 17px;
+  margin-left: 6px;
+  fill: none;
+  stroke: var(--link);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vertical-align: -3px;
+}
+
+.badge-standing {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.badge-standing .btn {
+  margin: 2px 0;
+}
+
+.badge-standing b {
+  color: var(--link);
+  font: 600 13.5px/19px var(--font-ui);
+}
+
+.badges-card small.bad {
+  color: var(--danger);
+}
+
+.news-row > .badge-mark.small {
+  width: 24px;
+  height: 24px;
+}
+
+@media (max-width: 1140px) {
+  .player-row {
+    gap: 8px;
+    min-height: 66px;
+    padding: 0 12px;
+  }
+
+  .player-row + .player-row::before {
+    left: 67px;
+    right: 12px;
+  }
+
+  .player-link {
+    gap: 11px;
+  }
+
+  /* The name comes first: a badge with no room left drops out of sight (they're all on the profile). */
+  .player-name {
+    flex-wrap: wrap;
+    gap: 2px 6px;
+    height: 21px;
+    overflow: hidden;
+  }
+
+  .player-name strong {
+    max-width: 100%;
+  }
+
+  .player-name .name-badges {
+    display: contents;
+  }
+
+  /* No room for it beside the rest; it's on their profile. */
+  .player-row .friend-card-rating {
+    display: none;
+  }
+
+  .btn.player-add,
+  .player-standing {
+    width: 88px;
+  }
+
+  .badges-card {
+    margin-top: 12px;
+  }
+
+  .badges-card h2 {
+    margin-bottom: 14px;
+  }
+}
+
+@media (max-width: 400px) {
+  .player-standing {
+    width: auto;
+  }
+
+  .btn.player-add {
+    width: 80px;
+    padding: 0 4px;
+    font-size: 13.5px;
   }
 }

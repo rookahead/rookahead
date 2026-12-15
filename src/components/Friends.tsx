@@ -167,7 +167,7 @@ export function Requests({ incoming, sent }: { incoming: Friend[]; sent: Friend[
   )
 }
 
-const RESULT: Record<RequestResult, string> = {
+export const RESULT: Record<RequestResult, string> = {
   sent: 'Request sent',
   accepted: 'They had asked you already: you’re friends now.',
   already: 'You’re already friends, or a request is waiting.',
@@ -281,25 +281,20 @@ export function PeopleGuest({ title, children }: { title: string; children: Reac
 export const FriendsGuest = () => <PeopleGuest title="Add your friends">See who’s around, write to them, and send them games.</PeopleGuest>
 
 type Tab = 'friends' | 'requests'
-/** Friends and Requests, with how many wait for your answer. */
-export const FriendTabs = ({ tab, waiting, onTab }: { tab: Tab; waiting: number; onTab: (t: Tab) => void }) => (
-  <PillTabs
-    className="people-tabs"
-    label="Show"
-    value={tab}
-    options={[
-      ['friends', 'Friends'],
-      [
-        'requests',
-        <>
-          Requests
-          {waiting > 0 && <b>{waiting}</b>}
-        </>,
-      ],
-    ]}
-    onChange={onTab}
-  />
-)
+/** Friends and Requests, with how many wait for your answer; on a phone's page, Players too (a guest has no requests). */
+export function FriendTabs<T extends Tab | 'players'>({ tab, waiting, players = false, guest = false, onTab }: { tab: T; waiting: number; players?: boolean; guest?: boolean; onTab: (t: T) => void }) {
+  const options: [Tab | 'players', ReactNode][] = [['friends', 'Friends']]
+  if (!guest)
+    options.push([
+      'requests',
+      <>
+        Requests
+        {waiting > 0 && <b>{waiting}</b>}
+      </>,
+    ])
+  if (players) options.push(['players', 'Players'])
+  return <PillTabs className="people-tabs" label="Show" value={tab} options={options as [T, ReactNode][]} onChange={onTab} />
+}
 
 /** Friends in the sidebar's row of icons, with a dot while a request waits, and its window. */
 export function FriendsButton({ notifyOff }: { /** What you've turned off. */ notifyOff: NotifyKind[] }) {

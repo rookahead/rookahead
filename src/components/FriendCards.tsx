@@ -16,7 +16,7 @@ import { Skel } from './Skeleton'
 // Friends as cards: yours, with what you can do with each (your profile and the Friends page), and someone else's, with
 // the way to theirs (their profile).
 
-const Rating = ({ rating }: Pick<PlayerFriend, 'rating'>) => (
+export const CardRating = ({ rating }: Pick<PlayerFriend, 'rating'>) => (
   <span className="friend-card-rating">
     {rating && (
       <>
@@ -36,7 +36,7 @@ export const TheirFriendCard = ({ friend: f }: { friend: PlayerFriend }) => (
       <Face url={f.avatarUrl} name={f.username} />
     </span>
     <strong>{f.username}</strong>
-    <Rating rating={f.rating} />
+    <CardRating rating={f.rating} />
     <span className="friend-card-go">View profile</span>
   </Link>
 )
@@ -71,7 +71,7 @@ export function MyFriendCard({ friend: f }: { friend: RatedFriend }) {
         <strong>{f.username}</strong>
         <PresenceLine presence={f.presence} />
       </Link>
-      <Rating rating={f.rating} />
+      <CardRating rating={f.rating} />
       <div className="friend-card-do">
         <PlayOrWatch friend={f} presence={f.presence} words />
         <MessageButton name={f.username} />

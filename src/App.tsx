@@ -334,7 +334,7 @@ export default function App() {
             {appRoute === 'legendary' && <LegendaryPage settings={settings} onOpenAnalysis={openAnalysis} />}
             {appRoute && !auth && <PublicNote route={appRoute} />}
             {appRoute === 'notifications' && <NotificationsPage notifyOff={settings.notifyOff} />}
-            {appRoute === 'friends' && <FriendsPage />}
+            {(appRoute === 'friends' || appRoute === 'players') && <FriendsPage players={appRoute === 'players'} />}
             {appRoute === 'feedback' && <FeedbackPage />}
             <FeedbackHost />
             {appRoute === 'messages' && <MessagesPage name={chatName(pathname)} settings={settings} onOpenAnalysis={openAnalysis} />}

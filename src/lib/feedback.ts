@@ -47,7 +47,7 @@ export function placeOf(pathname: string): string {
     return tab === 'sprint' ? 'Puzzles · Sprint' : tab === 'daily' ? 'Puzzles · Daily' : 'Puzzles'
   }
   if (route === 'games') return /games\/?$/.test(pathname) ? 'My games' : 'Profile'
-  const named: Partial<Record<string, string>> = { home: 'Home', play: 'Play', analysis: 'Analysis', board: 'Analysis', bootcamp: 'Study', editor: 'Study', friends: 'Friends', messages: 'Messages', settings: 'Settings', player: 'Profile' }
+  const named: Partial<Record<string, string>> = { home: 'Home', play: 'Play', analysis: 'Analysis', board: 'Analysis', bootcamp: 'Study', editor: 'Study', friends: 'Friends', players: 'Players', messages: 'Messages', settings: 'Settings', player: 'Profile' }
   return named[route] ?? 'Somewhere else'
 }
 

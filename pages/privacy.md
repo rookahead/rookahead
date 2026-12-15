@@ -38,7 +38,9 @@ You can delete your Rookahead account yourself, in the Android app or on rookahe
 
 If you have an account, anyone can open your profile at rookahead.com/@yourname and find you by your username. They see your username, your photo, the month you joined, your puzzle rating and results, the days you played and your streak, your friends whose own profiles are public, and the games you played on Rookahead against Cassie or the coach, with your accuracy in the ones you reviewed. Any badges you’ve claimed or earned are on it too: founding member with its number, tester of the Android app, and bug hunter. If you've connected Lichess, they also see your Lichess username, ratings and games, which their browser asks Lichess for. Your profile never shows your email, or anything from Chess.com.
 
-Turn on **Private profile** under Settings → Privacy and it stops at once: only your friends can open your profile then. Accounts made before this change are told first, and their profiles become public a week after they've seen the note. Deleting your account deletes your profile too.
+Public profiles are also listed on rookahead.com/players, with whether you played today or this week, but never the time. It goes by the same days your profile shows.
+
+Turn on **Private profile** under Settings → Privacy and it stops at once: only your friends can open your profile then, and you’re off the list of players. Accounts made before this change are told first, and their profiles become public a week after they've seen the note. Deleting your account deletes your profile too.
 
 Anyone can report a public profile's name or photo. A report holds the username, the reason and an optional note, plus your account if you're signed in; we read them only to keep profiles within the rules.
 
