@@ -1,13 +1,21 @@
 ---
 title: What's new in Rookahead
 description: Every change to how Rookahead grades moves, and the bigger new features, newest first.
-date: 2026-12-15
-bell: 2026-12-15 Fixed: the sign-up page opening by itself | 2026-12-15 Your screen stays on while you play | 2026-12-15 Connect Lichess once for all your devices | 2026-12-15 Fixed: Connect Lichess in the Android app | 2026-12-15 Fixed: the Play a friend card on Play | 2026-12-15 Help us test the Android app | 2026-12-15 Send us bugs and ideas from the app | 2026-12-15 Fixed: Home's rating now matches your profile | 2026-12-14 Add your own games to My games | 2026-12-14 Watch your friends play live | 2026-12-14 Fixed: Chess.com games asking for a review again | 2026-12-14 Messages, and a page for your friends | 2026-12-13 New profile page and share card | 2026-11-30 Play coach, Bootcamp and new verdict badges
+date: 2026-12-16
+bell: 2026-12-16 A new colour for the last move | 2026-12-16 A new front page for Rookahead | 2026-12-15 Fixed: the sign-up page opening by itself | 2026-12-15 Your screen stays on while you play | 2026-12-15 Connect Lichess once for all your devices | 2026-12-15 Fixed: Connect Lichess in the Android app | 2026-12-15 Fixed: the Play a friend card on Play | 2026-12-15 Help us test the Android app | 2026-12-15 Send us bugs and ideas from the app | 2026-12-15 Fixed: Home's rating now matches your profile | 2026-12-14 Add your own games to My games | 2026-12-14 Watch your friends play live | 2026-12-14 Fixed: Chess.com games asking for a review again | 2026-12-14 Messages, and a page for your friends | 2026-12-13 New profile page and share card | 2026-11-30 Play coach, Bootcamp and new verdict badges
 cover: moves 1.e4 e5 2.Nf3 d6 3.d4 Bg4 4.dxe5 Bxf3 5.Qxf3 dxe5 6.Bc4 Nf6 7.Qb3 Qe7 8.Nc3 c6 9.Bg5 b5 10.Nxb5 | badge b5 brilliant
 order: 1
 ---
 
 This page lists every change to the verdict rules, so you can see why a move's verdict might differ from the last time you looked, along with the bigger new features. Newest first. When a rule changes, the reviews you've already saved are graded again with the new rules.
+
+## 16 December 2026
+
+- **A new front page:** if you aren't logged in, rookahead.com now opens on a page that shows what Rookahead does. Watch a famous game get reviewed, solve a puzzle, meet Cassie at all eight levels, then press Get started to bring in your games. You still don't need an account.
+  ![The front page: Find the move you missed, beside a board with a Legendary move on it](get-started)
+- **The last move has a new colour** on the blue board: a strong sea blue instead of yellow. Other boards keep theirs.
+- Hint and the move arrows have thicker borders, so they're easier to spot.
+- When Chess.com or Lichess can't be reached, the username box now says so in plain words.
 
 ## 15 December 2026
 
