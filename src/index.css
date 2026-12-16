@@ -110,6 +110,8 @@
   --font-display: 'Elms Sans Variable', 'Elms Sans', var(--font-ui);
 
   --nav-h: 56px;
+  /* The ring round a filled pill's inside: Hint's, and the move arrows' (.rp-morph, .rp-steps). */
+  --pill-ring: 8px;
   /* A phone page's bar with Back in it, and its round buttons: the same on every page. */
   --bar-h: clamp(56px, 14.2vw, 68px);
   --bar-round: clamp(36px, 10vw, 48px);
@@ -3619,8 +3621,8 @@ svg {
 }
 
 .an .rp-step {
-  width: 40px;
-  height: 40px;
+  width: 34px;
+  height: 34px;
 }
 
 /* The header's round buttons (ToolFan.tsx). Without room for them all they go behind the nut, and fan out to its left
@@ -14863,8 +14865,7 @@ button.user-avatar.guest:hover {
   border: 0;
   border-radius: 999px;
   overflow: hidden;
-  background: var(--surface);
-  box-shadow: inset 0 0 0 1.5px var(--border-strong);
+  background: color-mix(in srgb, var(--text) 7%, var(--surface-4));
   color: var(--text);
   font: 700 16px/1 var(--font-ui);
   cursor: pointer;
@@ -14876,12 +14877,26 @@ button.user-avatar.guest:hover {
     color 0.3s ease 0.1s;
 }
 
+/* Its ring, a step darker than its inside. It fades as the pill turns blue. */
+.rp-morph::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: var(--pill-ring) solid var(--surface-4);
+  border-radius: inherit;
+  transition: opacity 0.3s ease 0.1s;
+}
+
 :root[data-theme='light'] .rp-morph {
-  box-shadow: inset 0 0 0 1.5px rgba(0, 0, 0, 0.12);
+  background: var(--surface);
 }
 
 .rp-morph:hover:not(:disabled) {
-  background: var(--surface-2);
+  background: color-mix(in srgb, var(--text) 16%, var(--surface-4));
+}
+
+:root[data-theme='light'] .rp-morph:hover:not(:disabled) {
+  background: #ffffff;
 }
 
 .rp-morph:disabled {
@@ -14923,7 +14938,12 @@ button.user-avatar.guest:hover {
   color: #ffffff;
 }
 
-.rp-morph.next:hover {
+.rp-morph.next::before {
+  opacity: 0;
+}
+
+.rp-morph.next:hover:not(:disabled),
+:root[data-theme='light'] .rp-morph.next:hover:not(:disabled) {
   background: var(--go-blue);
   filter: brightness(1.08);
 }
@@ -15960,17 +15980,25 @@ button.user-avatar.guest:hover {
 .rp-steps {
   display: inline-flex;
   gap: 6px;
-  padding: 5px;
+  padding: var(--pill-ring);
   border-radius: 999px;
   background: var(--card);
 }
 
 .rp-step {
-  width: 42px;
-  height: 42px;
+  position: relative;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
   background: var(--surface-4);
   color: var(--text);
+}
+
+/* A press on the pill's ring counts as the arrow it's nearest. */
+.rp-step::after {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--pill-ring)) -3px;
 }
 
 .rp-step:hover:not(:disabled) {
@@ -16152,11 +16180,6 @@ button.user-avatar.guest:hover {
     height: 46px;
   }
 
-  .rp-bar-foot .rp-step {
-    width: 38px;
-    height: 38px;
-  }
-
   .page-header-slot .rp-menu {
     top: calc(100% + 8px);
   }
@@ -16286,7 +16309,7 @@ button.user-avatar.guest:hover {
 
   .rp-bar-foot {
     --dock: clamp(46px, 12.5vw, 58px);
-    --dock-key: calc(var(--dock) - 10px);
+    --dock-key: calc(var(--dock) - 2 * var(--pill-ring));
     --dock-ring: color-mix(in srgb, var(--text) 15%, var(--surface-3));
     gap: 6px;
     padding: 10px 12px calc(8px + var(--safe-bottom));
@@ -16298,12 +16321,13 @@ button.user-avatar.guest:hover {
 
   .rp-bar-foot .rp-steps {
     margin-left: auto;
-    padding: 5px;
+    padding: var(--pill-ring);
     gap: 4px;
     background: var(--surface-3);
   }
 
-  .rp-bar-foot .rp-step {
+  /* (:root, to win over light's own key colour.) */
+  :root .rp-bar-foot .rp-step {
     width: var(--dock-key);
     height: var(--dock-key);
     background: var(--dock-ring);
@@ -24261,7 +24285,7 @@ a.you-row:active {
   /* The foot: Takeback, Hint, Draw and Abort as big as Analysis's dock, then back and forward in their pill. */
   .cassie-phone {
     --dock: clamp(46px, 12.5vw, 58px);
-    --dock-key: calc(var(--dock) - 10px);
+    --dock-key: calc(var(--dock) - 2 * var(--pill-ring));
     --dock-ring: color-mix(in srgb, var(--text) 15%, var(--surface-3));
   }
 
@@ -24279,7 +24303,7 @@ a.you-row:active {
 
   .cassie-phone .an-foot .rp-steps {
     margin: 0 0 0 auto;
-    padding: 5px;
+    padding: var(--pill-ring);
     gap: 4px;
     background: var(--surface-3);
   }
@@ -25430,7 +25454,7 @@ a.blog-card:not(.latest) .blog-card-desc {
   --pa-row: clamp(29px, 7.4vw, 35px);
   --dock: clamp(52px, 13vw, 62px);
   /* A pill's keys, and their circles: plainly lighter (or darker) than the pill in both themes. */
-  --dock-key: calc(var(--dock) - 10px);
+  --dock-key: calc(var(--dock) - 2 * var(--pill-ring));
   --dock-ring: color-mix(in srgb, var(--text) 15%, var(--surface-3));
 }
 
@@ -25629,7 +25653,7 @@ a.blog-card:not(.latest) .blog-card-desc {
 /* Back and forward in a pill (shut, they're two plain arrows), and Cassie alone in one like it. */
 .dock .right .dock-keys,
 .dock .left:has(.an-cassie) .dock-keys {
-  padding: 5px;
+  padding: var(--pill-ring);
   background: var(--surface-3);
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.32);
 }
@@ -26067,7 +26091,7 @@ a.blog-card:not(.latest) .blog-card-desc {
   /* The dock's own pill and keys. */
   .phone-board .an-foot .rp-steps {
     margin: 0;
-    padding: 5px;
+    padding: var(--pill-ring);
     gap: 4px;
     background: var(--surface-3);
   }

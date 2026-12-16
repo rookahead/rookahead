@@ -444,7 +444,7 @@ white on the board's blue for a solve and red for a miss (a tick or a cross when
 waits as an empty lilac pill. A pill opens its puzzle again on the board, played without counting (Jump to next puzzle
 waits), and is ringed while it's there; an unfinished puzzle waits, and its lilac pill, or Back to puzzle in Next
 puzzle's place, goes back to it. No panel beside the board: the settings button level with the coach, ringed
-like the round buttons, as on Play (its menu drops in from under the button and lifts back, fading, as the nut turns: Difficulty, Rated, Jump to next puzzle, Coach hint (off: the coach always says "Find the best move.", in Daily and Sprint too)); Hint as a round pill level with
+like the round buttons, as on Play (its menu drops in from under the button and lifts back, fading, as the nut turns: Difficulty, Rated, Jump to next puzzle, Coach hint (off: the coach always says "Find the best move.", in Daily and Sprint too)); Hint as a round pill with a thick ring (8px, --pill-ring, a step darker than its inside; the move arrows' pill has the same round them), level with
 the board's top, which slides to the row's right end and widens into Next puzzle once the puzzle is over, in the main blue (#1b4ef5, in both themes) with a soft glow of it; one card with
 your rating, its change and the run in the goal green, then XP (what this puzzle earned), a thick bar with its goal-green
 fill set in a dark-green track, where you are and the chapter's total under it, and the chapter's number on a flag; once
