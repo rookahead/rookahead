@@ -1,10 +1,11 @@
 // The boards on the Get started page, at the pace of a real game. One easing carries every move, a knight rises over
 // the others, and a taken piece is pushed by the piece that takes it. A verdict is its badge; only a Legendary move gets
-// its name, and the one effect: the board darkens but for the way, the piece hangs over its square (a queen turns on the
-// way) and drops, and a purple wave brings the light back square by square. At mate both kings say how it ended.
+// its name, and the one effect (lib/legendaryFlight.ts), where only here a queen turns on the way. At mate both kings say
+// how it ended.
 import { COACH_HEAD } from '../../components/RookCoach'
 import { ROOK_CUP } from '../../components/ResultMark'
 import { CLASS_INFO, DARK_MARKS, MARK_INK, type MoveClass } from '../../lib/classify'
+import { BUMP, BUMP_MS, CONTACT_MS, FLIGHT, TAKEN, TAKEN_MS, flightOf, followFlight, type Flight, type Spot } from '../../lib/legendaryFlight'
 import MARKS from '../../verdictMarks.json'
 import { arrowsSvg, type Arrow } from './arrows'
 import type { Line, Shown } from './games'
@@ -71,14 +72,8 @@ const LOST = tile(
 )
 const WON = tile(BLUE, `<path ${IN_TILE} d="${ROOK_CUP}" fill="#fff"/>`)
 
-/** The Legendary effect's dark, and its wave, as RGB. */
-const NIGHT = [10, 8, 26]
-const WAVE = [150, 104, 255]
-/** How dark it gets, and how fast the wave runs (ms a square). */
-const DARKNESS = 0.64
-const WAVE_MS = 54
-
-type Cell = (x: number, y: number) => number[] | null
+/** A queen's Legendary flight: longer, as she turns on the way. */
+const QUEEN_FLIGHT: Flight = { there: 440, drop: 550, land: 670, rest: 810 }
 
 const div = (className: string, into: HTMLElement) => {
   const el = document.createElement('div')
@@ -93,37 +88,6 @@ function cells(className: string) {
   canvas.width = canvas.height = 8
   canvas.className = className
   return { canvas, context: canvas.getContext('2d')! }
-}
-
-function paint(context: CanvasRenderingContext2D, cell: Cell) {
-  const image = context.createImageData(8, 8)
-  for (let i = 0; i < 64; i++) {
-    const c = cell(i % 8, i >> 3)
-    if (c) image.data.set([c[0], c[1], c[2], c[3] * 255], i * 4)
-  }
-  context.putImageData(image, 0, 0)
-}
-
-/** The squares a move passes over, its own two among them. */
-function wayOf(from: string, to: string): Set<string> {
-  const [x, y] = cornerOf(from).map((v) => v / 12.5)
-  const [u, v] = cornerOf(to).map((n) => n / 12.5)
-  const way = new Set([`${x},${y}`])
-  const dx = Math.sign(u - x)
-  const dy = Math.sign(v - y)
-  const knight = Math.abs((u - x) * (v - y)) === 2
-  const wide = Math.abs(u - x) > Math.abs(v - y)
-  let i = x
-  let j = y
-  while (i !== u || j !== v) {
-    if (!knight) {
-      i += dx
-      j += dy
-    } else if (wide ? i !== u : j === v) i += dx
-    else j += dy
-    way.add(`${i},${j}`)
-  }
-  return way
 }
 
 /** `winner`: the winning king gets its badge at mate too, not only the mated one. */
@@ -188,30 +152,6 @@ export function showBoard(el: HTMLElement, { kinds }: Line, { winner = false } =
       marks.map(([s, kind]) => lit(s, kind)).join('')
   }
   const showCheck = (p: Shown) => p.check && under.insertAdjacentHTML('beforeend', lit(p.check, 'check'))
-
-  const frames = (mine: number, ms: number, draw: (t: number) => void) => {
-    const start = performance.now()
-    const step = (at: number) => {
-      if (mine !== turn) return
-      const t = Math.max(0, Math.min(ms, at - start))
-      draw(t)
-      if (t < ms) requestAnimationFrame(step)
-    }
-    requestAnimationFrame(step)
-  }
-
-  // The dark lies over the pieces, the purple under them.
-  const nightfall = (mine: number, way: Set<string>) =>
-    frames(mine, 120, (t) => paint(dark.context, (x, y) => (way.has(`${x},${y}`) ? null : [...NIGHT, (DARKNESS * t) / 120])))
-  const daybreak = (mine: number, way: Set<string>, atX: number, atY: number) =>
-    frames(mine, 860, (t) => {
-      const since = (x: number, y: number) => t - Math.hypot(x - atX, y - atY) * WAVE_MS
-      paint(dark.context, (x, y) => (way.has(`${x},${y}`) ? null : [...NIGHT, DARKNESS * (1 - Math.max(0, Math.min(1, since(x, y) / 80)))]))
-      paint(glow.context, (x, y) => {
-        const s = since(x, y)
-        return s <= 0 ? null : [...WAVE, 0.72 * (s < 60 ? s / 60 : Math.max(0, 1 - (s - 60) / 290))]
-      })
-    })
 
   const stop = () => {
     turn++
@@ -312,7 +252,6 @@ export function showBoard(el: HTMLElement, { kinds }: Line, { winner = false } =
       const far = Math.hypot(dx, dy) / 12.5
       const knight = /knight/.test(kinds[mover])
       const legendary = cls === 'brilliant'
-      const way = wayOf(from, to)
       let ms = fast ? 140 + 9 * far : Math.min(380, 250 + 18 * far)
       // When it reaches the piece it takes, and when it counts as there.
       let touch = taken ? ms * timeFor(1 - (knight ? 0.42 : 0.6) / far) : 0
@@ -324,46 +263,15 @@ export function showBoard(el: HTMLElement, { kinds }: Line, { winner = false } =
       const start = `${(x - u) * 8}% ${(y - v) * 8}%`
       piece.style.zIndex = '6'
 
+      let landed: Promise<void> | undefined
       if (legendary) {
-        // Up, across (a queen turns once), a beat over its square, down.
         const queen = /queen/.test(kinds[mover])
-        const parts = queen ? [110, 380, 110, 80] : [110, 190, 220, 80]
-        const all = parts.reduce((a, b) => a + b)
-        const [up, across, down] = [parts[0] / all, (parts[0] + parts[1]) / all, (all - parts[3]) / all]
-        const high = v === 0 ? 0 : 62
-        const lift = (rise: number, scale: number, offset: number, easing = 'linear') => ({ transform: `translateY(-${rise}%)`, scale, offset, easing })
-        nightfall(mine, way)
-        ms = land = all
-        touch = all - parts[3]
-        piece.animate(
-          [
-            { translate: start, offset: 0 },
-            { translate: start, offset: up, easing: 'cubic-bezier(.45,0,.2,1)' },
-            { translate: '0 0', offset: across },
-            { translate: '0 0', offset: 1 },
-          ],
-          all,
-        )
-        piece.animate(
-          [
-            lift(0, 1, 0, 'ease-out'),
-            lift(10, 1.1, up, 'ease-in-out'),
-            lift(high, 1.2, across, 'ease-out'),
-            lift(high && high + 8, 1.24, down, 'cubic-bezier(.6,0,.9,.6)'),
-            lift(0, 1, 1),
-          ],
-          all,
-        )
-        if (queen)
-          piece.animate(
-            [
-              { rotate: '0deg', offset: 0 },
-              { rotate: '0deg', offset: up, easing: 'cubic-bezier(.4,0,.3,1)' },
-              { rotate: '360deg', offset: across },
-              { rotate: '360deg', offset: 1 },
-            ],
-            all,
-          )
+        const times = queen ? QUEEN_FLIGHT : FLIGHT
+        const way: [Spot, Spot] = [[x / 12.5, y / 12.5], [u / 12.5, v / 12.5]]
+        const flight = piece.animate(flightOf(times, ...way, { turns: queen }), times.rest)
+        land = times.land
+        touch = land - CONTACT_MS
+        landed = followFlight(flight, { dark: dark.context, glow: glow.context, from: way[0], to: way[1], land }, () => mine === turn)
       } else {
         const [size, rise] = knight ? [1.14, 16] : [taken ? 1.09 : 1.05, 3]
         piece.animate({ translate: [start, '0 0'] }, { duration: ms, easing: GLIDE })
@@ -390,11 +298,11 @@ export function showBoard(el: HTMLElement, { kinds }: Line, { winner = false } =
         const length = Math.hypot(dx, dy)
         const [a, b] = [dx / length, dy / length]
         const lean = (Math.abs(a) < 0.2 ? 1 : Math.sign(a)) * 46
-        const time = legendary ? 90 : fast ? 220 : 340
+        const time = legendary ? TAKEN_MS : fast ? 220 : 340
         hit.style.zIndex = '3'
         hit.animate(
           legendary
-            ? [{ scale: 1, opacity: 1 }, { scale: 0.7, opacity: 0 }]
+            ? TAKEN
             : [
                 { translate: '0 0', rotate: '0deg', scale: 1, opacity: 1 },
                 { opacity: 1, offset: 0.3 },
@@ -405,13 +313,14 @@ export function showBoard(el: HTMLElement, { kinds }: Line, { winner = false } =
         setTimeout(() => !now?.at[taken] && hit.classList.add('gone'), touch + time)
       }
 
-      await wait(land)
+      await (landed ?? wait(land))
       if (mine !== turn) return
-      if (legendary) {
-        daybreak(mine, way, u / 12.5, v / 12.5)
-        clip.animate({ scale: [1, 1.014, 1] }, 170)
-      }
       tint(p, cls)
+      if (legendary) {
+        clip.animate(BUMP, BUMP_MS)
+        // The square is lit as it's hit.
+        under.querySelector('.in')?.classList.remove('in')
+      }
       showCheck(p)
       if (p.mate) await wait(140)
       if (mine !== turn) return

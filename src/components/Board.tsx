@@ -1,16 +1,16 @@
 import { Chessground } from '@lichess-org/chessground'
-import type { AnimCurrent } from '@lichess-org/chessground/anim'
 import type { Api } from '@lichess-org/chessground/api'
 import type { DrawShape } from '@lichess-org/chessground/draw'
 import type { Key } from '@lichess-org/chessground/types'
 import { Chess, SQUARES, type Square } from 'chess.js'
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import type { Color } from '../lib/evaluation'
 import { useBoardPrefs } from '../lib/boardPrefs'
 import { ANIMATION_MS, LAST_MOVE_COLORS, withStrength, type BoardTheme, type LastMoveColor, type Palette } from '../lib/settings'
 import { CLASS_INFO, type MoveClass } from '../lib/classify'
 import type { EndKind, EndMark } from '../lib/gameEnd'
 import { freshBounds } from '../lib/freshBounds'
+import { BUMP, BUMP_MS, CONTACT_MS, FLIGHT, TAKEN, TAKEN_MS, flightOf, followFlight, type Spot } from '../lib/legendaryFlight'
 import { mateSquares } from '../lib/mateSquares'
 import { BOARD_SETTLE, boardResizing } from '../lib/pixelGrid'
 import { playSound } from '../lib/sound'
@@ -118,7 +118,7 @@ interface Props {
   verdict?: MoveClass
   /** Moves come faster than a slide: each piece glides on its own, so one can start before the last arrives. */
   quick?: boolean
-  /** Arrived by stepping forward onto a Legendary move: the board shakes as the piece lands. */
+  /** Arrived by stepping forward onto a Legendary move: the piece flies there (lib/legendaryFlight.ts). */
   legendary?: boolean
   /** This move solved the puzzle: its piece rocks, or on mate the king falls and the squares it can't reach go red. */
   finish?: boolean
@@ -141,34 +141,6 @@ const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').match
 
 /** The square colour under a king, by how its game ended. */
 const END_TINT: Record<EndKind, string> = { mate: 'end-loss', resign: 'end-loss', timeout: 'end-loss', winner: 'end-win', draw: 'end-draw' }
-
-/**
- * The board shaking for a Legendary move: a hard jolt that settles in a third of a second. Timed by the
- * offsets alone (linear between them): an eased ending crept the last pixel back over a third of a second,
- * a hairline wobble after the shake was over.
- */
-const QUAKE: Keyframe[] = [
-  { translate: '0 0', rotate: '0deg' },
-  { translate: '-8px 5px', rotate: '-0.6deg', offset: 0.1 },
-  { translate: '7px -6px', rotate: '0.5deg', offset: 0.22 },
-  { translate: '-6px -3px', rotate: '-0.4deg', offset: 0.36 },
-  { translate: '5px 4px', rotate: '0.3deg', offset: 0.52 },
-  { translate: '-3px 2px', rotate: '-0.15deg', offset: 0.7 },
-  { translate: '1px -1px', rotate: '0deg', offset: 0.86 },
-  { translate: '0 0', rotate: '0deg' },
-]
-const QUAKE_MS = 340
-
-/** A Legendary move begins in slow motion: the piece rises a little off its square before it sets off. */
-const LIFT_MS = 550
-/** Restarts a Chessground slide's clock from where it is now, at `pace` (a tiny pace all but stops it). */
-function runClock(anim: AnimCurrent, pace: number) {
-  anim.start = performance.now()
-  anim.frequency = pace
-}
-
-/** How it looks raised: a touch bigger and higher, a shadow under it and a violet glow. */
-const LIFTED = { scale: '1.12', translate: '0 -6%', filter: 'drop-shadow(0 8px 6px rgba(0, 0, 0, 0.35)) drop-shadow(0 0 10px rgba(167, 139, 250, 0.85))' }
 
 /** How long a game's end is spelled out (coloured square, label on its corner) before it settles to a badge. */
 const END_INTRO_MS = 1800
@@ -228,6 +200,12 @@ const GAIN_LABEL: Keyframe[] = [
   { offset: 1250 / GAIN_LABEL_MS, opacity: 1, scale: '1' },
   { offset: 1, opacity: 0, scale: '1' },
 ]
+
+/** A square's column and row as you see it. */
+const spotOf = (square: Square, orientation: Color): Spot => {
+  const { left, top } = squarePosition(square, orientation)
+  return [left / 12.5, top / 12.5]
+}
 
 /** How long until the piece that just moved lands: a dragged one is there already, a clicked one may still be sliding. */
 function untilLanded(cg: Api, slideMs: number) {
@@ -399,22 +377,22 @@ export function Board({ fen, orientation, lastMove, shapes, theme, coordinates, 
   // The badge itself waits for that (a re-render before the frame is painted), so it never starts with the wrong one.
   const shownAt = useRef({ fen, at: -Infinity })
   const [badgeShown, setBadgeShown] = useState<{ key: string; timing: BadgeTiming } | null>(null)
-  // The position a Legendary move is shaking the board for.
-  const [quake, setQuake] = useState<string | null>(null)
-  // The lift, then the usual slide.
-  const landing = LIFT_MS + slideMs
-  const quaking = quake === fen && !reducedMotion()
+  // The position a Legendary move is arriving at; `there` when you put the piece on its square yourself.
+  const [arrival, setArrival] = useState<{ fen: string; there: boolean } | null>(null)
+  const flying = arrival?.fen === fen && slideMs > 0
+  // When the piece is down: everything that waits for it goes by this.
+  const landMs = !flying ? slideMs : arrival.there ? 0 : FLIGHT.land
+  const darkSheet = useRef<HTMLCanvasElement>(null)
+  const glowSheet = useRef<HTMLCanvasElement>(null)
+  const takenLayer = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {
     const now = performance.now()
     const last = shownAt.current
     const moved = last.fen !== fen
     if (moved) shownAt.current = { fen, at: now }
     const timing: BadgeTiming = !moved ? 'late' : now - last.at < QUICK_STEP_MS ? 'quick' : 'land'
-    // Only a move played out at normal speed shakes the board: not a quick tap through, not a late verdict.
-    if (moved) {
-      const legendaryArrival = Boolean(badgeKey && celebrate && timing === 'land')
-      setQuake(legendaryArrival ? fen : null)
-    }
+    // Only a move played out at normal speed flies: not a quick tap through, not a late verdict.
+    if (moved) setArrival(badgeKey && celebrate && timing === 'land' ? { fen, there: !api.current?.state.pieces.has(badgeKey.slice(0, 2) as Key) } : null)
     if (!badgeKey) return
     setBadgeShown((b) => (b?.key === badgeKey ? b : { key: badgeKey, timing }))
   }, [fen, badgeKey, celebrate])
@@ -527,9 +505,7 @@ export function Board({ fen, orientation, lastMove, shapes, theme, coordinates, 
     '--sq-light': colors.light,
     '--sq-dark': colors.dark,
     '--last-move': lastMoveTint(lastMoveColor, colors, lastMoveCustom, lastMoveStrength),
-    // The badge and end marks wait for the piece to land, which a Legendary move takes its time over.
-    '--slide-ms': `${quaking && slideMs > 0 ? landing : slideMs}ms`,
-    '--slow-ms': `${landing}ms`,
+    '--slide-ms': `${landMs}ms`,
     '--end-intro': `${END_INTRO_MS}ms`,
   } as CSSProperties
 
@@ -548,49 +524,70 @@ export function Board({ fen, orientation, lastMove, shapes, theme, coordinates, 
 
   useEffect(() => {
     if (!endList.length) return
-    const t = setTimeout(() => setEndIntro((e) => (e.at === endsAt ? { ...e, done: true } : e)), slideMs + END_INTRO_MS)
+    const t = setTimeout(() => setEndIntro((e) => (e.at === endsAt ? { ...e, done: true } : e)), landMs + END_INTRO_MS)
     return () => clearTimeout(t)
-  }, [endsAt, endList.length, slideMs])
+  }, [endsAt, endList.length, landMs])
 
-  // The lift. Chessground's clock for the slide (the board update above started it) is stopped while the
-  // piece rises, then restarted to run at its usual pace. Before paint, so the piece never sets off early.
+  // A Legendary move's flight. The update above has just started Chessground's slide: it's called off, which puts every
+  // piece in its place, and the piece flies there instead. Before paint, so the slide is never seen.
   useLayoutEffect(() => {
-    const anim = api.current?.state.animation.current
-    if (!quake || !anim || slideMs === 0 || reducedMotion()) return
-    const pace = anim.frequency
-    runClock(anim, 1e-9)
-    const go = setTimeout(() => runClock(anim, pace), LIFT_MS)
-    const piece = el.current?.querySelector<HTMLElement>('cg-board piece.anim')
-    // The browser scales a piece after Chessground has moved it into place (the scale property composes
-    // with its transform), so the scale's anchor has to follow the piece: its centre, every frame.
-    let frame = 0
-    const anchor = () => {
-      const at = piece && pieceOffset(piece)
-      if (at) piece.style.transformOrigin = `calc(${at[0]}px + 50%) calc(${at[1]}px + 50%)`
-      frame = requestAnimationFrame(anchor)
-    }
-    anchor()
-    const rise = piece?.animate(
-      [
-        { scale: '1', translate: '0 0', filter: 'none', easing: 'cubic-bezier(0.25, 0.6, 0.3, 1)' },
-        { ...LIFTED, offset: LIFT_MS / landing },
-        { ...LIFTED, offset: Math.max(LIFT_MS, landing - 60) / landing },
-        { scale: '1', translate: '0 0', filter: 'none' },
-      ],
-      { duration: landing },
-    )
-    if (rise)
-      rise.onfinish = () => {
-        cancelAnimationFrame(frame)
-        if (piece) piece.style.transformOrigin = ''
+    const cg = api.current
+    if (!arrival || !move || !cg) return
+    if (!flying) return playSound('legendary', soundVolume)
+    const plan = cg.state.animation.current?.plan
+    cg.state.animation.current = undefined
+    cg.state.dom.redrawNow()
+    const onSquare = (key: Key) => [...(el.current?.querySelectorAll<HTMLElement>('cg-board piece:not(.ghost)') ?? [])].find((p) => (p as HTMLElement & { cgKey?: Key }).cgKey === key)
+    const from = spotOf(move[0], orientation)
+    const to = spotOf(move[1], orientation)
+    const motions: (Animation | undefined)[] = []
+    const piece = arrival.there ? undefined : onSquare(move[1])
+    const at = piece && pieceOffset(piece)
+    let flight: Animation | null = null
+    if (piece && at) {
+      piece.classList.add('flying')
+      // Chessground places a piece with its transform: its middle is there, not where its box is.
+      flight = piece.animate(flightOf(FLIGHT, from, to, { origin: `calc(${at[0]}px + 50%) calc(${at[1]}px + 50%)` }), FLIGHT.rest)
+      flight.onfinish = () => piece.classList.remove('flying')
+      motions.push(flight)
+      // Castling: the rook goes with the king.
+      for (const [key, [files, ranks]] of plan?.anims ?? []) {
+        const side = orientation === 'white' ? 100 : -100
+        if (key !== move[1]) motions.push(onSquare(key)?.animate({ translate: [`${files * side}% ${-ranks * side}%`, '0 0'] }, { duration: FLIGHT.there, easing: 'ease-in-out' }))
       }
-    return () => {
-      clearTimeout(go)
-      cancelAnimationFrame(frame)
-      rise?.cancel()
-      if (piece) piece.style.transformOrigin = ''
+      // What it takes stays until it's hit (a pawn that has just promoted is no longer there).
+      for (const [key, { color, role }] of plan?.fadings ?? []) {
+        if (key === move[0] || !takenLayer.current) continue
+        const taken = document.createElement('div')
+        const { left, top } = squarePosition(key as Square, orientation)
+        taken.className = `card-piece ${color} ${role}`
+        taken.style.left = `${left}%`
+        taken.style.top = `${top}%`
+        takenLayer.current.append(taken)
+        const gone = taken.animate(TAKEN, { duration: TAKEN_MS, delay: FLIGHT.land - CONTACT_MS, easing: 'ease-out', fill: 'both' })
+        gone.onfinish = () => taken.remove()
+        motions.push(gone)
+      }
+      playSound('swell', soundVolume, FLIGHT.land)
     }
-  }, [quake, slideMs, landing])
+    let going = true
+    const dark = flight ? darkSheet.current?.getContext('2d') : undefined
+    const glow = glowSheet.current?.getContext('2d')
+    if (glow)
+      void followFlight(flight, { dark: dark ?? undefined, glow, from, to, land: FLIGHT.land }, () => going).then(() => {
+        if (!going) return
+        playSound('legendary', soundVolume)
+        motions.push(root.current?.animate(BUMP, BUMP_MS))
+      })
+    const layer = takenLayer.current
+    return () => {
+      going = false
+      for (const m of motions) m?.cancel()
+      piece?.classList.remove('flying')
+      layer?.replaceChildren()
+    }
+    // Only as it arrives: not again for a new volume, or the board turned round.
+  }, [arrival])
 
   // A solved puzzle's last move, once its piece has landed: the piece rocks, or the mated king falls.
   useLayoutEffect(() => {
@@ -645,46 +642,16 @@ export function Board({ fen, orientation, lastMove, shapes, theme, coordinates, 
     }
   }, [gain, move, slideMs])
 
-  // A Legendary move starts in slow motion, before the badge has said why: the board dims and the sound
-  // swells as the piece lifts and travels, then the landing hits and shakes the board.
-  useEffect(() => {
-    if (!quake) return
-    if (reducedMotion() || slideMs === 0) {
-      playSound('legendary', soundVolume)
-      return
-    }
-    playSound('swell', soundVolume, landing)
-    const impact = setTimeout(() => playSound('legendary', soundVolume), landing)
-    const motion = root.current?.animate(QUAKE, { duration: QUAKE_MS, delay: landing })
-    return () => {
-      clearTimeout(impact)
-      motion?.cancel()
-    }
-  }, [quake, soundVolume, slideMs, landing])
-
   return (
-    <div ref={root} className={`board ${quaking ? 'legendary' : ''} ${quick ? 'quick' : ''}`} style={style}>
+    <div ref={root} className={`board ${flying ? 'legendary' : ''} ${quick ? 'quick' : ''}`} style={style}>
       <div ref={el} className="board-cg" />
-      {quake && quaking && lastMove && (
-        // The board dims slowly as the piece lifts; on impact the square flashes, a bubble rolls out and the dark lifts.
-        <div
-          key={quake}
-          className="board-quake"
-          style={
-            {
-              '--x': `${squarePosition(lastMove[1], orientation).left + 6.25}%`,
-              '--y': `${squarePosition(lastMove[1], orientation).top + 6.25}%`,
-              '--fx': `${squarePosition(lastMove[0], orientation).left + 6.25}%`,
-              '--fy': `${squarePosition(lastMove[0], orientation).top + 6.25}%`,
-              '--lift': `${LIFT_MS}ms`,
-            } as CSSProperties
-          }
-          aria-hidden
-        >
-          <span className="quake-dim" />
-          <span className="quake-flash" />
-          <span className="quake-bubble" />
-        </div>
+      {flying && (
+        // Keyed by the position, so one Legendary move after another starts on clean sheets.
+        <Fragment key={fen}>
+          <canvas ref={glowSheet} className="board-light low" width={8} height={8} aria-hidden />
+          <div ref={takenLayer} className="board-taken" aria-hidden />
+          <canvas ref={darkSheet} className="board-light" width={8} height={8} aria-hidden />
+        </Fragment>
       )}
       {gain && lastMove && (
         <div ref={gainSquare} className="board-gain" style={{ left: `${squarePosition(lastMove[0], orientation).left}%`, top: `${squarePosition(lastMove[0], orientation).top}%` }} aria-hidden>
@@ -701,7 +668,7 @@ export function Board({ fen, orientation, lastMove, shapes, theme, coordinates, 
         return (
           <div key={m.square} className={`board-end ${at.left === 87.5 ? 'edge-right' : ''}`} style={{ left: `${at.left}%`, top: `${at.top}%` }}>
             {/* Keyed by the showing, so each one starts again from the label. */}
-            <EndChip key={endsAt} mark={m} topRow={at.top === 0} rightEdge={at.left === 87.5} settleAfter={slideMs + END_INTRO_MS} />
+            <EndChip key={endsAt} mark={m} topRow={at.top === 0} rightEdge={at.left === 87.5} settleAfter={landMs + END_INTRO_MS} />
           </div>
         )
       })}
@@ -733,7 +700,8 @@ export function Board({ fen, orientation, lastMove, shapes, theme, coordinates, 
         })()}
       {badge && badgeShown?.key === badgeKey && (
         // Keyed by the move, so the badge pops in afresh on every move rather than jumping squares.
-        <div key={badgeKey} className={`board-badge ${badgeShown.timing} ${wrong ? 'wrong' : ''} ${quaking ? 'legendary' : ''} ${badge.left === 87.5 ? 'edge-right' : ''} ${badge.top === 0 ? 'top-row' : ''}`} style={{ left: `${badge.left}%`, top: `${badge.top}%` }} aria-hidden>
+        <div key={badgeKey} className={`board-badge ${badgeShown.timing} ${wrong ? 'wrong' : ''} ${flying ? 'legendary' : ''} ${badge.left === 87.5 ? 'edge-right' : ''} ${badge.top === 0 ? 'top-row' : ''}`} style={{ left: `${badge.left}%`, top: `${badge.top}%` }} aria-hidden>
+          {flying && <span className={`board-word ${badge.left < 50 ? '' : 'left'}`} style={{ background: CLASS_INFO.brilliant.color }}>{CLASS_INFO.brilliant.label}!</span>}
           {wrong ? <WrongMark size={28} /> : <ClassIcon cls={annotation!} size={28} />}
         </div>
       )}

@@ -604,7 +604,7 @@
 }
 
 /* The page never scrolls sideways: not for a badge overhanging the board's edge on a phone, nor while
-   the board shakes for a Legendary move. Both are needed: the root's value goes to the viewport (which
+   the board gives as a Legendary move lands. Both are needed: the root's value goes to the viewport (which
    could still be scrolled from code), the body's clips the page itself. */
 html,
 body {
@@ -2592,130 +2592,113 @@ svg {
   }
 }
 
-/* A Legendary landing: the badge bursts in larger as the piece lands (the shake has already begun), then settles. */
-.board-badge.legendary .class-icon {
-  animation: badge-legendary 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) var(--slide-ms) backwards;
-}
-
-@keyframes badge-legendary {
-  0% {
-    transform: translate(var(--badge-x), var(--badge-y)) scale(0.4);
-    opacity: 0;
-  }
-  50% {
-    transform: translate(var(--badge-x), var(--badge-y)) scale(1.45);
-  }
-}
-
-/* A Legendary move: the board dims while the piece glides over in slow motion (the piece stays lit), then
-   the landing flashes and a bubble rolls out from it, lifting the dimness as it passes. The shake is in
-   Board.tsx. Everything here is over the board and clipped to it. */
-.board-quake {
+/* A Legendary move (lib/legendaryFlight.ts). Its dark lies over the pieces and its purple wave under them, a pixel a
+   square; the piece in the air and the badge are above the dark. */
+.board-light {
   position: absolute;
   inset: 0;
   z-index: 20;
-  pointer-events: none;
-  overflow: hidden;
+  width: 100%;
+  height: 100%;
   border-radius: 8px;
+  image-rendering: pixelated;
+  pointer-events: none;
 }
 
-/* The piece on its way stays above the dimness (Chessground stacks pieces 3–10 by rank, inline). */
-.board.legendary cg-board piece.anim {
-  z-index: 30 !important;
+.board-light.low {
+  z-index: 1;
+}
+
+.board cg-board piece.flying {
+  z-index: 21 !important;
+}
+
+/* What it takes, until it's hit. */
+.board-taken {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.board-taken .card-piece {
+  position: absolute;
+  width: 12.5%;
+  height: 12.5%;
+  transform: none;
+}
+
+/* The king it checks goes red as it lands. */
+.board.legendary cg-board square.check {
+  animation: fade-in 0.1s ease-out var(--slide-ms) backwards;
+}
+
+.board-badge.legendary {
+  z-index: 22;
+}
+
+/* Its badge is stamped on, and its name slides out from behind it, then back. */
+.board-badge.legendary .class-icon {
+  animation: badge-stamp 0.19s ease-out var(--slide-ms) backwards;
+}
+
+@keyframes badge-stamp {
+  0% {
+    transform: translate(var(--badge-x), var(--badge-y)) scale(2.4) rotate(-14deg);
+    opacity: 0;
+  }
+  60% {
+    transform: translate(var(--badge-x), var(--badge-y)) scale(0.86) rotate(2deg);
+    opacity: 1;
+  }
+}
+
+.board-word {
+  --middle: calc(25% - var(--badge-x) / 2);
+  position: absolute;
+  top: calc(25% + var(--badge-y) / 2);
+  left: calc(100% - var(--middle));
+  height: 37%;
+  display: flex;
+  align-items: center;
+  padding: 0 14% 0 34%;
+  translate: 0 -50%;
+  border-radius: 0 99px 99px 0;
+  color: #fff;
+  font: 700 calc(var(--board-size) * 0.029) / 1 var(--font-display);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  --shut: inset(0 100% 0 0);
+  clip-path: var(--shut);
+  animation: board-word 2s linear calc(var(--slide-ms) + 110ms);
+}
+
+.board-word.left {
+  left: auto;
+  right: var(--middle);
+  padding: 0 34% 0 14%;
+  border-radius: 99px 0 0 99px;
+  --shut: inset(0 0 0 100%);
+}
+
+@keyframes board-word {
+  0% {
+    clip-path: var(--shut);
+    animation-timing-function: cubic-bezier(0.3, 0.8, 0.3, 1);
+  }
+  10%,
+  90% {
+    clip-path: inset(0);
+    animation-timing-function: ease-in;
+  }
+  100% {
+    clip-path: var(--shut);
+  }
 }
 
 /* Moves faster than a slide (Board's `quick`): each piece glides to where it's put, on its own. */
 .board.quick cg-board piece {
   transition: transform 0.26s cubic-bezier(0.3, 0.6, 0.3, 1);
-}
-
-/* The dark: the board dims slowly as the piece lifts (a little darker at the edges), and lifts on impact. */
-.quake-dim {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(ellipse at var(--fx) var(--fy), rgba(10, 8, 24, 0.55), rgba(10, 8, 24, 0.7) 75%);
-  animation:
-    quake-dim-in var(--lift) cubic-bezier(0.45, 0, 0.55, 1) both,
-    quake-dim-out 0.55s ease-out var(--slow-ms) forwards;
-}
-
-@keyframes quake-dim-in {
-  from {
-    opacity: 0;
-  }
-}
-
-@keyframes quake-dim-out {
-  from {
-    opacity: 1;
-  }
-  to {
-    opacity: 0;
-  }
-}
-
-/* Violet light behind the bubble, fading as it goes. */
-.board-quake::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(circle at var(--x) var(--y), rgba(139, 92, 246, 0.5), rgba(139, 92, 246, 0.15) 45%, transparent 75%);
-  opacity: 0;
-  animation: quake-wash 0.8s ease-out var(--slow-ms);
-}
-
-@keyframes quake-wash {
-  0% {
-    opacity: 1;
-  }
-}
-
-.quake-flash {
-  position: absolute;
-  left: var(--x);
-  top: var(--y);
-  width: 12.5%;
-  aspect-ratio: 1;
-  translate: -50% -50%;
-  background: #8b5cf6;
-  opacity: 0;
-  animation: quake-flash 0.5s ease-out var(--slow-ms);
-}
-
-@keyframes quake-flash {
-  0% {
-    opacity: 0.85;
-  }
-}
-
-/* The bubble: a ring as wide as the dimness's hole (both reach 165% of the board), rolling out with it. */
-.quake-bubble {
-  position: absolute;
-  left: var(--x);
-  top: var(--y);
-  width: 330%;
-  aspect-ratio: 1;
-  translate: -50% -50%;
-  border-radius: 50%;
-  border: 3px solid rgba(221, 210, 255, 0.9);
-  box-shadow: 0 0 24px rgba(139, 92, 246, 0.9), inset 0 0 40px rgba(139, 92, 246, 0.45);
-  opacity: 0;
-  scale: 0;
-  animation: quake-bubble 0.6s cubic-bezier(0.25, 0.6, 0.35, 1) var(--slow-ms);
-}
-
-@keyframes quake-bubble {
-  0% {
-    opacity: 1;
-    scale: 0;
-  }
-  70% {
-    opacity: 0.9;
-  }
-  100% {
-    opacity: 0;
-    scale: 1;
-  }
 }
 
 /* How the game ended, on a king's square: a badge on the corner and a label above it. */

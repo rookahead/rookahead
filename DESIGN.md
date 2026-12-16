@@ -738,6 +738,10 @@ button's), the review with its coach, the ten verdicts, a puzzle to try, Cassie'
 the footer. Get started turns into the username box where it stands. A phone has the same screens in one column, the words first. Boards: arrows
 slim, see-through and instant; only Legendary shows its name; at mate both kings get a badge, in and out together.
 
+**A Legendary move** (src/lib/legendaryFlight.ts, the same in Game review and here): the board darkens but for the way, the piece
+jumps, hangs and drops in one motion (0.58s), and as it lands its badge is stamped on and a purple wave brings the light back. Nothing
+leaves the board: on the top row the piece only comes nearer. A queen turns on the way on this page only.
+
 ## Motion
 
 Nothing moves when a page arrives: the first frame is the final frame. Everything answers the pointer:

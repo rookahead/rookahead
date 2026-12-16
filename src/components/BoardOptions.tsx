@@ -143,7 +143,7 @@ export function BoardOptions({ settings, onChange, preview, play, coach }: Props
         />
       )}
       {coach && <SwitchRow label="Eval bar" checked={settings.coachEvalBar} onChange={(coachEvalBar) => onChange({ coachEvalBar })} />}
-      <SwitchRow label="Move effects" hint="The board shakes when you step onto a Legendary move." checked={settings.moveEffects} onChange={(moveEffects) => onChange({ moveEffects })} />
+      <SwitchRow label="Move effects" hint="A Legendary move flies over a darkened board." checked={settings.moveEffects} onChange={(moveEffects) => onChange({ moveEffects })} />
 
       <OptionRow label="Piece animation">
         <PillTabs
