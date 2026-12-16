@@ -1,8 +1,9 @@
-// Board sounds, synthesised with the Web Audio API: no audio files to ship or license.
+// Board sounds, synthesised with the Web Audio API; only the Legendary landing is a file (CC0 recordings, see `slam`).
 // Every sound is built from two parts: a "tap" (a wooden piece meeting the board) and
 // a "chime" (a soft bell, for the moments that deserve a little ceremony).
+import slamFile from '../assets/legendary.wav'
 
-export type SoundKind = 'move' | 'premove' | 'capture' | 'castle' | 'check' | 'promote' | 'end' | 'success' | 'fail' | 'legendary' | 'swell' | 'lowtime' | 'start' | 'gameover'
+export type SoundKind = 'move' | 'premove' | 'capture' | 'castle' | 'check' | 'promote' | 'end' | 'success' | 'fail' | 'lowtime' | 'start' | 'gameover'
 
 /** The sound for a move, read off its SAN. A check outranks everything else it might also be. */
 export function moveSoundKind(san: string): SoundKind {
@@ -160,37 +161,6 @@ function chime(out: AudioNode, t: number, freq: number, gain = 0.14, decay = 0.4
   }
 }
 
-/** The approach to a Legendary landing (`length` seconds): a breath of air rising in pitch and loudness, cut off by the impact. */
-function swell(out: AudioNode, t: number, length: number) {
-  const { ctx, noise } = audio()
-  const air = ctx.createBufferSource()
-  air.buffer = noise
-  air.loop = true
-  const band = ctx.createBiquadFilter()
-  band.type = 'bandpass'
-  band.Q.value = 2.5
-  band.frequency.setValueAtTime(300, t)
-  band.frequency.exponentialRampToValueAtTime(2600, t + length)
-  const g = ctx.createGain()
-  g.gain.setValueAtTime(0.0001, t)
-  g.gain.exponentialRampToValueAtTime(0.22, t + length * 0.92)
-  g.gain.exponentialRampToValueAtTime(0.0001, t + length)
-  air.connect(band).connect(g).connect(out)
-  air.start(t)
-  air.stop(t + length + 0.02)
-  // A tone climbing under it, so it reads as building up rather than as wind.
-  const tone = ctx.createOscillator()
-  tone.frequency.setValueAtTime(220, t)
-  tone.frequency.exponentialRampToValueAtTime(660, t + length)
-  const tg = ctx.createGain()
-  tg.gain.setValueAtTime(0.0001, t)
-  tg.gain.exponentialRampToValueAtTime(0.06, t + length * 0.92)
-  tg.gain.exponentialRampToValueAtTime(0.0001, t + length)
-  tone.connect(tg).connect(out)
-  tone.start(t)
-  tone.stop(t + length + 0.02)
-}
-
 /**
  * A muffled metal strike, like two blades meeting: a low note with a slightly sour metal partial above it, all of
  * it rolled off above ~1.5 kHz, and a short thump of weight underneath.
@@ -233,38 +203,144 @@ function clank(out: AudioNode, t: number, freq: number, gain: number, ring: numb
   hit.stop(t + 0.05)
 }
 
-/** A Legendary move landing: a deep drop under the board, and a shimmer rising above it. */
-function legendary(out: AudioNode, t: number) {
-  const { ctx } = audio()
-  const sweep = (type: OscillatorType, from: number, to: number, glide: number, gain: number, decay: number) => {
-    const osc = ctx.createOscillator()
-    osc.type = type
-    osc.frequency.setValueAtTime(from, t)
-    osc.frequency.exponentialRampToValueAtTime(to, t + glide)
-    osc.connect(envelope(ctx, t, gain, 0.01, decay)).connect(out)
-    osc.start(t)
-    osc.stop(t + decay + 0.05)
+/**
+ * The Legendary landing: a chess piece as big as a house, slammed on its board. Real recordings slowed down, as bigger
+ * things sound slower and deeper, all CC0 from freesound.org: a chess piece on a wooden board (707342), a dropped plank
+ * (723568), an old door kicked (452609) and a stamp on a wooden floor (336491).
+ */
+let slam: AudioBuffer | null = null
+let fetching = false
+
+/**
+ * A Legendary move: a whoosh as the piece shoots up, a low hum while it hangs there, an instant of nothing, and then at
+ * `hit` the landing.
+ */
+function legendary(out: AudioNode, t: number, hit: number) {
+  const { ctx, noise } = audio()
+  const filter = (type: BiquadFilterType, freq: number, q: number) => {
+    const f = ctx.createBiquadFilter()
+    f.type = type
+    f.frequency.value = freq
+    f.Q.value = q
+    return f
   }
-  sweep('sine', 180, 70, 0.35, 0.5, 0.45)
-  sweep('triangle', 520, 260, 0.25, 0.18, 0.3)
-  chime(out, t + 0.06, 1568, 0.07, 0.6)
-  chime(out, t + 0.12, 2093, 0.06, 0.6)
-  chime(out, t + 0.18, 2637, 0.05, 0.6)
+  /** A level that goes through these points, [seconds from `from`, level], smoothly. */
+  const shape = (from: number, points: [number, number][]) => {
+    const g = ctx.createGain()
+    g.gain.setValueAtTime(0.0001, from)
+    for (const [at, level] of points) g.gain.exponentialRampToValueAtTime(level || 0.0001, from + at)
+    return g
+  }
+  const air = (from: number, to: number) => {
+    const source = ctx.createBufferSource()
+    source.buffer = noise
+    source.loop = true
+    source.start(from, Math.random() * 0.4)
+    source.stop(to)
+    return source
+  }
+  const length = hit - t
+  if (length > 0.2) {
+    const whoosh = shape(t, [[length * 0.16, 0.08], [length * 0.42, 1.5], [length * 0.5, 0.4], [length * 0.64, 0]])
+    const deep = filter('bandpass', 210, 1.8)
+    deep.frequency.setValueAtTime(210, t)
+    deep.frequency.exponentialRampToValueAtTime(330, t + length * 0.42)
+    const wind = air(t, hit)
+    const high = ctx.createGain()
+    high.gain.value = 0.004
+    wind.connect(deep).connect(whoosh)
+    wind.connect(filter('lowpass', 3200, 0)).connect(high).connect(whoosh)
+    whoosh.connect(out)
+    air(t, hit)
+      .connect(filter('lowpass', 95, 0))
+      .connect(filter('lowpass', 130, 0))
+      .connect(shape(t, [[length * 0.3, 0.4], [length * 0.55, 2.6], [length * 0.78, 2.1], [length * 0.95, 0]]))
+      .connect(out)
+  }
+
+  // Not here yet, or no connection: a heavy tap of our own.
+  if (!slam) return tap(out, hit, { gain: 1.4, pitch: 0.7, bright: 0.6, ring: 1.4, contact: 1.6 })
+  const landing = ctx.createBufferSource()
+  landing.buffer = slam
+  landing.connect(out)
+  landing.start(hit)
 }
 
 /** The sounds of a move on the board: a new one cuts the last one short, so fast stepping never piles them up. */
 const MOVE_KINDS: SoundKind[] = ['move', 'capture', 'castle', 'check', 'promote']
 
+/** When (performance.now()) a Legendary move took over from the sound of its move, which would come in this same moment. */
+let hushedAt = -Infinity
+/** When (the audio clock) the last Legendary move lands. */
+let boomAt = -Infinity
+
+/** Fetches the Legendary landing, so it's there before the first one. */
+export async function readyLegendary() {
+  if (slam || fetching || typeof OfflineAudioContext === 'undefined') return
+  fetching = true
+  try {
+    const file = await (await fetch(slamFile)).arrayBuffer()
+    slam = await new OfflineAudioContext(1, 1, 48000).decodeAudioData(file)
+  } catch {
+    // Tried again at the next game.
+  }
+  fetching = false
+}
+
+/** A Legendary move has its own sound: the tap of the move that's just been made is left out. */
+export const hushMove = () => void (hushedAt = performance.now())
+
 /**
- * Plays a sound at `volume` (0–1; 0 is silent). Safe to call where Web Audio is missing.
- * `lengthMs` is for the swell, which lasts as long as the move it builds up to.
+ * The sound of a Legendary move whose piece lands at `landsAt` (performance.now()), so that you hear it land as you see it:
+ * the time the sound takes to reach the speakers is allowed for. Returns what ends it, when you move on.
  */
-export function playSound(kind: SoundKind, volume: number, lengthMs = 800) {
+export function playLegendary(volume: number, landsAt: number): () => void {
+  if (volume <= 0 || typeof AudioContext === 'undefined') return () => {}
+  let stopped = false
+  let out: GainNode | null = null
+  const play = (ctx: AudioContext, master: GainNode) => {
+    if (stopped) return
+    master.gain.value = volume
+    const now = ctx.currentTime + 0.005
+    // What's coming out of the speakers now, and since when. (All zeros until the first of it does.)
+    const heard = ctx.getOutputTimestamp?.()
+    const hit = heard?.contextTime && heard.performanceTime ? heard.contextTime + (landsAt - heard.performanceTime) / 1000 : now + (landsAt - performance.now()) / 1000
+    boomAt = Math.max(now, hit)
+    out = ctx.createGain()
+    out.connect(master)
+    legendary(out, now, boomAt)
+  }
+  try {
+    const { ctx, master } = audio()
+    // Only once the clock runs, or it would all come late.
+    if (ctx.state === 'running') play(ctx, master)
+    else void ctx.resume().then(() => play(ctx, master), () => {})
+  } catch {
+    // Audio unavailable: as below.
+  }
+  return () => {
+    stopped = true
+    if (!ctx || !out) return
+    // Once it has landed it fades under the next move; before that it's over at once.
+    const fade = ctx.currentTime >= boomAt ? 0.45 : CUT_S * 3
+    boomAt = -Infinity
+    out.gain.setValueAtTime(1, ctx.currentTime)
+    out.gain.linearRampToValueAtTime(0, ctx.currentTime + fade)
+    const gone = out
+    setTimeout(() => gone.disconnect(), fade * 1000 + 100)
+  }
+}
+
+/** Plays a sound at `volume` (0–1; 0 is silent). Safe to call where Web Audio is missing. */
+export function playSound(kind: SoundKind, volume: number) {
   if (volume <= 0 || typeof AudioContext === 'undefined') return
+  if (MOVE_KINDS.includes(kind) && performance.now() - hushedAt < 100) return
   try {
     const { ctx, master } = audio()
     master.gain.value = volume
-    const t = ctx.currentTime + 0.005
+    let t = ctx.currentTime + 0.005
+    // A game that ends on a Legendary move: not before it has landed.
+    if (kind === 'end') t = Math.max(t, boomAt + 0.7)
     const out = ctx.createGain()
     out.connect(master)
     if (MOVE_KINDS.includes(kind)) {
@@ -310,12 +386,6 @@ export function playSound(kind: SoundKind, volume: number, lengthMs = 800) {
         // A quick, bright rising pair: puzzle solved.
         chime(out, t, 880, 0.22, 0.35)
         chime(out, t + 0.09, 1318.5, 0.22, 0.6)
-        break
-      case 'legendary':
-        legendary(out, t)
-        break
-      case 'swell':
-        swell(out, t, lengthMs / 1000)
         break
       case 'fail':
         // One low, short note: not the move.

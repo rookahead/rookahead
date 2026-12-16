@@ -5,7 +5,7 @@
 import { COACH_HEAD } from '../../components/RookCoach'
 import { ROOK_CUP } from '../../components/ResultMark'
 import { CLASS_INFO, DARK_MARKS, MARK_INK, type MoveClass } from '../../lib/classify'
-import { BUMP, BUMP_MS, CONTACT_MS, FLIGHT, TAKEN, TAKEN_MS, flightOf, followFlight, type Flight, type Spot } from '../../lib/legendaryFlight'
+import { BUMP, BUMP_MS, CONTACT_MS, FLIGHT, TAKEN, TAKEN_MS, flightOf, followFlight, type Spot } from '../../lib/legendaryFlight'
 import MARKS from '../../verdictMarks.json'
 import { arrowsSvg, type Arrow } from './arrows'
 import type { Line, Shown } from './games'
@@ -71,9 +71,6 @@ const LOST = tile(
   `<path ${IN_TILE} d="${COACH_HEAD}" fill="#fff"/><path ${IN_TILE} d="M37 44L53 60M53 44L37 60M67 44L83 60M83 44L67 60" fill="none" stroke="${RED}" stroke-width="8" stroke-linecap="round"/>`,
 )
 const WON = tile(BLUE, `<path ${IN_TILE} d="${ROOK_CUP}" fill="#fff"/>`)
-
-/** A queen's Legendary flight: longer, as she turns on the way. */
-const QUEEN_FLIGHT: Flight = { there: 440, drop: 550, land: 670, rest: 810 }
 
 const div = (className: string, into: HTMLElement) => {
   const el = document.createElement('div')
@@ -266,12 +263,11 @@ export function showBoard(el: HTMLElement, { kinds }: Line, { winner = false } =
       let landed: Promise<void> | undefined
       if (legendary) {
         const queen = /queen/.test(kinds[mover])
-        const times = queen ? QUEEN_FLIGHT : FLIGHT
         const way: [Spot, Spot] = [[x / 12.5, y / 12.5], [u / 12.5, v / 12.5]]
-        const flight = piece.animate(flightOf(times, ...way, { turns: queen }), times.rest)
-        land = times.land
+        const flight = piece.animate(flightOf(...way, { turns: queen }), FLIGHT.rest)
+        land = FLIGHT.land
         touch = land - CONTACT_MS
-        landed = followFlight(flight, { dark: dark.context, glow: glow.context, from: way[0], to: way[1], land }, () => mine === turn)
+        landed = followFlight(flight, { dark: dark.context, glow: glow.context, from: way[0], to: way[1] }, () => mine === turn)
       } else {
         const [size, rise] = knight ? [1.14, 16] : [taken ? 1.09 : 1.05, 3]
         piece.animate({ translate: [start, '0 0'] }, { duration: ms, easing: GLIDE })

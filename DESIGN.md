@@ -739,8 +739,9 @@ the footer. Get started turns into the username box where it stands. A phone has
 slim, see-through and instant; only Legendary shows its name; at mate both kings get a badge, in and out together.
 
 **A Legendary move** (src/lib/legendaryFlight.ts, the same in Game review and here): the board darkens but for the way, the piece
-jumps, hangs and drops in one motion (0.58s), and as it lands its badge is stamped on and a purple wave brings the light back. Nothing
-leaves the board: on the top row the piece only comes nearer. A queen turns on the way on this page only.
+jumps, hangs and drops in one motion, in step with its sound (a giant wooden piece slammed on its board at 0.56s: a one-square
+move leaves slowly, a long one shoots off to make the same beat), and as it lands its badge is stamped on and a purple wave
+brings the light back. Nothing leaves the board: on the top row the piece only comes nearer. A queen turns on the way on this page only.
 
 ## Motion
 

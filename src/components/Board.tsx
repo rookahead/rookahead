@@ -13,7 +13,7 @@ import { freshBounds } from '../lib/freshBounds'
 import { BUMP, BUMP_MS, CONTACT_MS, FLIGHT, TAKEN, TAKEN_MS, flightOf, followFlight, type Spot } from '../lib/legendaryFlight'
 import { mateSquares } from '../lib/mateSquares'
 import { BOARD_SETTLE, boardResizing } from '../lib/pixelGrid'
-import { playSound } from '../lib/sound'
+import { hushMove, playLegendary, playSound, readyLegendary } from '../lib/sound'
 import { ClassIcon, ClassMark } from './ClassIcon'
 import { EndChip, MorphChip } from './EndIcon'
 import { WrongMark } from './PuzzleIcons'
@@ -118,7 +118,7 @@ interface Props {
   verdict?: MoveClass
   /** Moves come faster than a slide: each piece glides on its own, so one can start before the last arrives. */
   quick?: boolean
-  /** Arrived by stepping forward onto a Legendary move: the piece flies there (lib/legendaryFlight.ts). */
+  /** Arrived by stepping forward onto a Legendary move: the piece flies there (lib/legendaryFlight.ts). Left out where nobody steps through a game. */
   legendary?: boolean
   /** This move solved the puzzle: its piece rocks, or on mate the king falls and the squares it can't reach go red. */
   finish?: boolean
@@ -244,7 +244,7 @@ function gainSide([from, to]: [Square, Square], orientation: Color) {
   return `${over ? 'over' : 'under'} ${at.left === 0 ? 'edge-left' : at.left === 87.5 ? 'edge-right' : ''}`
 }
 
-export function Board({ fen, orientation, lastMove, shapes, theme, coordinates, onMove, annotation, viewOnly = false, locked = false, premove, autoQueen = false, wrong = false, gain, gainWords, onGain, ends, verdict, quick = false, legendary = false, finish = false, drawn, onDraw }: Props) {
+export function Board({ fen, orientation, lastMove, shapes, theme, coordinates, onMove, annotation, viewOnly = false, locked = false, premove, autoQueen = false, wrong = false, gain, gainWords, onGain, ends, verdict, quick = false, legendary, finish = false, drawn, onDraw }: Props) {
   const el = useRef<HTMLDivElement>(null)
   const root = useRef<HTMLDivElement>(null)
   const api = useRef<Api | null>(null)
@@ -372,7 +372,7 @@ export function Board({ fen, orientation, lastMove, shapes, theme, coordinates, 
   const endOnLanding = Boolean(lastMove && endList.some((m) => m.square === lastMove[1]))
   const badge = (annotation || wrong) && lastMove && !endOnLanding ? squarePosition(lastMove[1], orientation) : null
   const badgeKey = badge ? `${lastMove!.join('')}-${annotation ?? 'wrong'}` : ''
-  const celebrate = legendary && moveEffects && annotation === 'brilliant'
+  const celebrate = Boolean(legendary) && moveEffects && annotation === 'brilliant'
   // Each badge's timing is worked out when it first appears, from when the position before came in.
   // The badge itself waits for that (a re-render before the frame is painted), so it never starts with the wrong one.
   const shownAt = useRef({ fen, at: -Infinity })
@@ -392,7 +392,11 @@ export function Board({ fen, orientation, lastMove, shapes, theme, coordinates, 
     if (moved) shownAt.current = { fen, at: now }
     const timing: BadgeTiming = !moved ? 'late' : now - last.at < QUICK_STEP_MS ? 'quick' : 'land'
     // Only a move played out at normal speed flies: not a quick tap through, not a late verdict.
-    if (moved) setArrival(badgeKey && celebrate && timing === 'land' ? { fen, there: !api.current?.state.pieces.has(badgeKey.slice(0, 2) as Key) } : null)
+    if (moved) {
+      const flies = Boolean(badgeKey && celebrate && timing === 'land')
+      if (flies) hushMove()
+      setArrival(flies ? { fen, there: !api.current?.state.pieces.has(badgeKey.slice(0, 2) as Key) } : null)
+    }
     if (!badgeKey) return
     setBadgeShown((b) => (b?.key === badgeKey ? b : { key: badgeKey, timing }))
   }, [fen, badgeKey, celebrate])
@@ -528,12 +532,18 @@ export function Board({ fen, orientation, lastMove, shapes, theme, coordinates, 
     return () => clearTimeout(t)
   }, [endsAt, endList.length, landMs])
 
+  // A board you can step through a game on: the sound is there even if the first step is a Legendary move.
+  const steps = legendary !== undefined
+  useEffect(() => {
+    if (steps && moveEffects && soundVolume > 0) void readyLegendary()
+  }, [steps, moveEffects, soundVolume])
+
   // A Legendary move's flight. The update above has just started Chessground's slide: it's called off, which puts every
   // piece in its place, and the piece flies there instead. Before paint, so the slide is never seen.
   useLayoutEffect(() => {
     const cg = api.current
     if (!arrival || !move || !cg) return
-    if (!flying) return playSound('legendary', soundVolume)
+    if (!flying) return playLegendary(soundVolume, performance.now())
     const plan = cg.state.animation.current?.plan
     cg.state.animation.current = undefined
     cg.state.dom.redrawNow()
@@ -547,7 +557,7 @@ export function Board({ fen, orientation, lastMove, shapes, theme, coordinates, 
     if (piece && at) {
       piece.classList.add('flying')
       // Chessground places a piece with its transform: its middle is there, not where its box is.
-      flight = piece.animate(flightOf(FLIGHT, from, to, { origin: `calc(${at[0]}px + 50%) calc(${at[1]}px + 50%)` }), FLIGHT.rest)
+      flight = piece.animate(flightOf(from, to, { origin: `calc(${at[0]}px + 50%) calc(${at[1]}px + 50%)` }), FLIGHT.rest)
       flight.onfinish = () => piece.classList.remove('flying')
       motions.push(flight)
       // Castling: the rook goes with the king.
@@ -568,20 +578,23 @@ export function Board({ fen, orientation, lastMove, shapes, theme, coordinates, 
         gone.onfinish = () => taken.remove()
         motions.push(gone)
       }
-      playSound('swell', soundVolume, FLIGHT.land)
     }
     let going = true
+    let quiet = () => {}
+    const sound = (landsAt: number) => going && (quiet = playLegendary(soundVolume, landsAt))
+    // Its start is known once its first frame is on its way; you see each frame about one later (16 ms).
+    if (flight) flight.ready.then((f) => sound(Number(f.startTime) + FLIGHT.land + 16), () => {})
+    else sound(performance.now())
     const dark = flight ? darkSheet.current?.getContext('2d') : undefined
     const glow = glowSheet.current?.getContext('2d')
     if (glow)
-      void followFlight(flight, { dark: dark ?? undefined, glow, from, to, land: FLIGHT.land }, () => going).then(() => {
-        if (!going) return
-        playSound('legendary', soundVolume)
-        motions.push(root.current?.animate(BUMP, BUMP_MS))
+      void followFlight(flight, { dark: dark ?? undefined, glow, from, to }, () => going).then(() => {
+        if (going) motions.push(root.current?.animate(BUMP, BUMP_MS))
       })
     const layer = takenLayer.current
     return () => {
       going = false
+      quiet()
       for (const m of motions) m?.cancel()
       piece?.classList.remove('flying')
       layer?.replaceChildren()

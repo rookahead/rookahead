@@ -5,14 +5,13 @@
 /** A square as you see it: columns from the left, rows from the top, 0 to 7. */
 export type Spot = [column: number, row: number]
 
-/** In ms: across by `there`, up all the while until it drops at `drop`, down at `land`, and settled by `rest`. */
-export interface Flight {
-  there: number
-  drop: number
-  land: number
-  rest: number
-}
-export const FLIGHT: Flight = { there: 330, drop: 460, land: 580, rest: 720 }
+/**
+ * In ms, and the same for every move, as the sound is (playLegendary): across by `there`, up all the while until it drops
+ * at `drop`, down at `land` with the boom, and settled by `rest`.
+ */
+export const FLIGHT = { there: 340, drop: 470, land: 560, rest: 700 }
+/** From one square away to this many, the launch goes from slow to fast: a long way has to be covered by the same beat. */
+const FAR = 4
 
 /** How far up it goes, in per cent of a square. */
 const HIGH = 74
@@ -36,17 +35,20 @@ const WAVE_OVER_MS = 900
 const within = (t: number, from: number, to: number) => Math.max(0, Math.min(1, (t - from) / (to - from)))
 
 /**
- * The flight as keyframes, one every 10 ms: a single motion, so it never stops and starts again on the way. It leaves
- * the square at once and slows as it rises, falls faster and faster, and gives a little as it lands. It never leaves the
- * board: on the top row it only comes nearer. (The lift is part of `translate`: in `transform` it would turn with a piece
- * that `turns`, and swing it out to the side.) `origin` is the piece's middle, if its own transform has moved it.
+ * The flight as keyframes, one every 10 ms: a single motion, so it never stops and starts again on the way. A short move
+ * leaves its square slowly and a long one shoots off; both hang over the square, fall faster and faster, and give a little
+ * as they land. It never leaves the board: on the top row it only comes nearer. (The lift is part of `translate`: in
+ * `transform` it would turn with a piece that `turns`, and swing it out to the side.) `origin` is the piece's middle, if
+ * its own transform has moved it.
  */
-export function flightOf({ there, drop, land, rest }: Flight, [x, y]: Spot, [u, v]: Spot, { turns = false, origin = '50% 50%' } = {}): Keyframe[] {
+export function flightOf([x, y]: Spot, [u, v]: Spot, { turns = false, origin = '50% 50%' } = {}): Keyframe[] {
+  const { there, drop, land, rest } = FLIGHT
+  const far = within(Math.hypot(u - x, v - y), 1, FAR)
   const keys: Keyframe[] = []
   for (let t = 0; t <= rest; t += 10) {
-    const k = within(t, 0, there)
+    const k = within(t, 0, there) ** (1.3 - 0.68 * far)
     const across = k * k * k * (10 - 15 * k + 6 * k * k)
-    const up = t < drop ? 1 - (1 - t / drop) ** 3 : 1 - within(t, drop, land) ** 2
+    const up = t < drop ? 1 - (1 - (t / drop) ** (1.45 - 0.55 * far)) ** 3 : 1 - within(t, drop, land) ** 2
     const high = HIGH * (y === 0 ? across : 1) * (v === 0 ? 1 - across : 1)
     const give = t > land ? 0.07 * Math.sin(Math.PI * Math.sqrt(within(t, land, rest))) : 0
     const size = 1 + 0.22 * up
@@ -100,7 +102,6 @@ interface Light {
   glow: CanvasRenderingContext2D
   from: Spot
   to: Spot
-  land: number
 }
 
 /**
@@ -108,7 +109,8 @@ interface Light {
  * the wave from where and when it lands. Without a flight it has landed already. Done on the frame it lands, or as soon
  * as it's no longer `going`.
  */
-export function followFlight(flight: Animation | null, { dark, glow, from, to, land }: Light, going: () => boolean) {
+export function followFlight(flight: Animation | null, { dark, glow, from, to }: Light, going: () => boolean) {
+  const { land } = FLIGHT
   const way = wayOf(from, to)
   const now = () => Number(document.timeline.currentTime)
   const began = now() - land
