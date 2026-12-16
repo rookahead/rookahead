@@ -18,6 +18,7 @@ This page lists every change to the verdict rules, so you can see why a move's v
 - **The last move has a new colour** on the blue board: a strong sea blue instead of yellow. Other boards keep theirs.
 - Hint and the move arrows have thicker borders, so they're easier to spot.
 - When Chess.com or Lichess can't be reached, the username box now says so in plain words.
+- Fixed: in Firefox, opening a page could sometimes get stuck on your first visit.
 
 ## 15 December 2026
 

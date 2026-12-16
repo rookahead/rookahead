@@ -12,13 +12,10 @@ const isBundle = (response) => response.ok && !(response.headers.get('content-ty
 
 self.addEventListener('install', () => self.skipWaiting())
 
+// No clients.claim() here: on a first visit Firefox could freeze half-way through it, and every page opened after
+// that waited for good (1 in 40 in a stress test, 16 Dec 2026). The first page goes without the worker instead.
 self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches
-      .keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
-      .then(() => self.clients.claim()),
-  )
+  event.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))))
 })
 
 self.addEventListener('fetch', (event) => {
