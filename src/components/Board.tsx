@@ -59,7 +59,7 @@ const THEME_BOARDS: Record<Palette, BoardColors> = {
   coral: { light: '#ffdad2', dark: '#c97d6a', label: 'Theme', lastMove: 'rgba(255, 214, 102, 0.62)', arrow: '#3b82f6' },
   forest: { light: '#cfe9d9', dark: '#5d9d7f', label: 'Theme', lastMove: 'rgba(255, 214, 102, 0.62)' },
   // The app's own board: soft mid-tone squares (no near-white, easy on the eyes), in the palette's blue.
-  cobalt: { light: '#a5b9e8', dark: '#3c6bd7', label: 'Theme', lastMove: 'rgba(255, 214, 102, 0.62)' },
+  cobalt: { light: '#a5b9e8', dark: '#3c6bd7', label: 'Theme', lastMove: 'rgba(18, 174, 219, 0.85)' },
   klein: { light: '#c4d1f5', dark: '#4863d2', label: 'Theme', lastMove: 'rgba(255, 214, 102, 0.62)' },
   mint: { light: '#dff0e5', dark: '#6fae8c', label: 'Theme', lastMove: 'rgba(255, 214, 102, 0.62)' },
   lime: { light: '#e3efc9', dark: '#86a356', label: 'Theme', lastMove: 'rgba(255, 214, 102, 0.62)' },

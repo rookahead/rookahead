@@ -2462,7 +2462,8 @@ svg {
 }
 
 .board cg-board square.selected {
-  background-color: rgba(255, 214, 102, 0.6);
+  /* The piece you've picked up: the last move's colour (the board editor has no last move, so no colour of its own). */
+  background-color: var(--last-move, rgba(18, 174, 219, 0.85));
 }
 
 /* How the game ended, under the kings: red for the side that lost, green for the winner, grey for a draw.
@@ -10856,10 +10857,10 @@ button.bc-seat.invite:hover .bc-face {
   translate: none;
 }
 
-/* The move just played, as on a game's board: its two squares a soft yellow, a thin white arrow up them under the
-   pieces, and the mated king's square a soft red. Flat colours: a see-through yellow over the blue went olive. */
+/* The move just played, as on a game's board: its two squares in the last move's colour, a thin white arrow up them
+   under the pieces, and the mated king's square a soft red. Flat, so both squares are the same. */
 .demo-board .art-squares .moved {
-  fill: #ecd06a;
+  fill: #20aadc;
 }
 
 /* The same red as the Puzzles tile's square. */

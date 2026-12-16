@@ -200,6 +200,9 @@ Shapes are rounded rectangles throughout. Avatars and status dots are the only c
   shade brighter in the same hue, so they sit in the card rather than on it.
 - **Paper** ({colors.paper}): the one white card (Game review), with {colors.on-paper} text and a primary-blue button.
 
+The last move on the default blue board: rgba(18, 174, 219, 0.85), strong but in the board's own family; the piece you pick up gets the same. A
+highlight covers its square to the last pixel, never a line round it (src/lib/pixelGrid.ts).
+
 ### Surface
 
 - **Page** ({colors.page}): the page and the sidebar. Neutral, no tint: the reference app's own black.
@@ -300,7 +303,7 @@ in the rest. The right column stays put while the main column scrolls. Designed 
 1920 × 1080 screen at 125%): the right column scrolls on its own when it's taller than that.
 
 Right column, top to bottom (it scrolls by itself; a 6px handle shows 6px beside it only while it moves): four small
-tiles, two by two, 174 × 198px (Fix your mistakes, the review's blunder mark at 92px that spins like a coin into the Legendary mark with purple sparkles while you point at it; Puzzles, two fanned boards in your colours, pieces showing on the one behind; Coach, a teaching board hung on a cord (your colours in a white frame, still) showing back-rank mate just played: the rook's two squares soft yellow (#ecd06a) with a thin white arrow up them, the king's square the Puzzles tile's red (--danger at 75%), the lilac pointer at the rook; Cassie, the white rook, the computer you play, floating slowly), the
+tiles, two by two, 174 × 198px (Fix your mistakes, the review's blunder mark at 92px that spins like a coin into the Legendary mark with purple sparkles while you point at it; Puzzles, two fanned boards in your colours, pieces showing on the one behind; Coach, a teaching board hung on a cord (your colours in a white frame, still) showing back-rank mate just played: the rook's two squares the last move's blue (#20aadc) with a thin white arrow up them, the king's square the Puzzles tile's red (--danger at 75%), the lilac pointer at the rook; Cassie, the white rook, the computer you play, floating slowly), the
 blue card (Play online, about 320px: the players on Lichess now, an 80px time selector beside an 80px
 Rated/Casual block (a trophy or a cup and its word; tapping flips it), an 80px Start, Powered by Lichess with its knight; one saturated blue in three steps: card #00206b, controls #002f9e, Start
 #3874ff with white text, small text #88a2dd; Home's first-visit welcome card and Play's online card use the same three steps). The tiles' little boards use the board pieces (see Pieces), shrunk to 82% about the square's centre. Widgets: five to a row, 128px tall,
