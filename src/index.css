@@ -11340,315 +11340,198 @@ button.user-avatar.guest:hover {
   color: var(--muted);
 }
 
-/* Account page (/signup, /login, the email and password steps): two halves. The left is Rookahead's, in your
-   colour: the name set big, a line on what it is, and the mark standing on a rank of squares, its arrow pointing at
-   the form. The right is the form, on the page's own colour. */
+/* Account page (/signup, /login, the email and password steps): the Get started page's top bar and width, Cassie on the
+   left saying what each step wants, the form in a card on the right. Both hang from the same line, worked out for the
+   login form to sit in the middle of the window, so nothing moves between one step and the next. */
 .auth-page {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   min-height: 100vh;
   min-height: 100dvh;
+  color: var(--text);
 }
 
-.auth-brand {
-  /* Dark themes: the deep tone, the name light, the mark and "ahead" bright, as Home's Play card. */
-  --panel: var(--brand-card);
-  --panel-ink: var(--brand-card-text);
-  --panel-mark: var(--brand);
-  --panel-word: var(--link);
-  --pad: clamp(32px, 4.5vw, 80px);
-  /* A rank: eight squares across the half. */
-  --sq: calc(50vw / 8);
-  position: sticky;
-  top: 0;
-  isolation: isolate;
-  overflow: hidden;
+:root[data-theme='light'] .auth-page {
+  --text: #333338;
+}
+
+.auth-page a.gs-brand {
+  color: inherit;
+  text-decoration: none;
+}
+
+.auth-page a.gs-brand:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 6px;
+  border-radius: 8px;
+}
+
+.auth-main {
   box-sizing: border-box;
-  height: 100vh;
-  height: 100dvh;
-  container-type: inline-size;
-  display: flex;
-  flex-direction: column;
-  padding: clamp(32px, 7vh, 72px) var(--pad) 0;
-  background: var(--panel);
-  color: var(--panel-ink);
-}
-
-/* Light themes: the strong colour itself, the mark pale on it. */
-:root[data-theme='light'] .auth-brand {
-  --panel: var(--brand);
-  --panel-ink: var(--brand-ink);
-  --panel-mark: var(--brand-card);
-  --panel-word: var(--brand-card);
-}
-
-/* The name in one word, as the wordmark is everywhere, as wide as the half allows: its letters drawn one to a
-   layer (Wordmark.tsx, WordmarkLetters), stacked, so each can fly in. */
-.auth-name {
-  position: relative;
-  display: block;
-  align-self: flex-start;
-  width: min(100%, 1100px);
-  aspect-ratio: 6552 / 720;
-  color: var(--panel-ink);
-}
-
-.auth-name svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  fill: currentColor;
-}
-
-.auth-name .wordmark-tail {
-  color: var(--panel-word);
-}
-
-.auth-name:focus-visible {
-  outline: 2px solid var(--panel-ink);
-  outline-offset: 8px;
-  border-radius: 6px;
-}
-
-/* What it is, in the wordmark's face, one thing a line. */
-.auth-tag {
-  max-width: 30ch;
-  margin: clamp(24px, 5vh, 44px) 0 0;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.5em;
-  font-family: var(--font-display);
-  font-size: clamp(17px, 1.45vw, 26px);
-  font-weight: 600;
-  line-height: 1.3;
-  letter-spacing: -0.015em;
-}
-
-/* The foot: a rank of squares in the panel's own colour, the mark standing on it. */
-.auth-rank {
-  position: relative;
-  flex: 1;
-  min-height: calc(var(--sq) * 1.6);
-  margin: 24px calc(-1 * var(--pad)) 0;
-}
-
-/* Two rows of the rank, each square its own (they ripple in), fading up into the half. */
-.auth-squares {
-  position: absolute;
-  inset: auto 0 0;
+  max-width: 1176px;
+  margin: 0 auto;
+  /* The bar is 100px, the login card and the line under it about 520. */
+  padding: max(0px, calc(50dvh - 360px)) 24px 28px;
   display: grid;
-  grid-template-columns: repeat(8, var(--sq));
-  grid-auto-rows: var(--sq);
-  mask: linear-gradient(to top, #000 40%, transparent 100%);
+  grid-template-columns: minmax(0, 1fr) 440px;
+  gap: 48px;
+  align-items: start;
 }
 
-.auth-squares .light {
-  background: color-mix(in srgb, var(--panel-ink) 9%, transparent);
+/* Cassie, floating as she does on her setup, level with the middle of the login card; her words at her side. */
+.auth-talk {
+  --say: 236px;
+  margin: 118px calc(var(--say) - 14px) 0 0;
+  justify-self: center;
 }
 
-/* Bottom right, across from the words: its arrow points over the line to the form. */
-.auth-rook {
-  position: absolute;
-  right: calc(var(--sq) * 0.75);
-  bottom: calc(var(--sq) * 0.16);
-  height: min(calc(var(--sq) * 2.7), calc(100% - var(--sq) * 0.16));
-  width: auto;
-  aspect-ratio: 15 / 18;
-  fill: var(--panel-mark);
+.auth-cassie {
+  --h: 264px;
 }
 
-/* ── The half builds itself as the page opens (Auth.tsx, Brand), about 1.6 seconds, then stays still ──
-   First the rank's squares ripple in from the left; "rook" flies in from the left and "ahead" from the right, the
-   letters nearest the middle first, to meet; the mark is put together on the rank (foot up from the squares, the
-   body bringing the arrow in from the left, the battlements dropped on); last, the lines, one after another. */
-.auth-squares i {
-  animation: auth-square 0.45s calc(var(--i) * 45ms) cubic-bezier(0.2, 0.8, 0.2, 1) both;
+.auth-cassie .cassie-says {
+  left: calc(100% - 14px);
+  top: calc(var(--h) * var(--top) + 18px);
+  font-size: 18px;
 }
 
-@keyframes auth-square {
-  from {
-    opacity: 0;
-    transform: scale(0.3);
-  }
+.auth-cassie .cassie-in {
+  transform-origin: 60px 94px;
 }
 
-.auth-name i {
-  position: absolute;
-  inset: 0;
-  animation: auth-from-left-far 0.8s calc(0.12s + var(--i) * 55ms) cubic-bezier(0.16, 1, 0.3, 1) both;
+.auth-look {
+  transition: translate 0.18s ease-out;
 }
 
-.auth-name i.wordmark-tail {
-  animation-name: auth-from-right-far;
+.auth-face.form .auth-look {
+  translate: 8px 2px;
 }
 
-@keyframes auth-from-left-far {
-  from {
-    opacity: 0;
-    transform: translateX(-70cqi);
-  }
-
-  40% {
-    opacity: 1;
-  }
+.auth-face:is(.shut, .happy) .auth-look,
+.auth-face:not(.shut) .auth-shut,
+.auth-face:not(.happy) .auth-happy {
+  opacity: 0;
 }
 
-@keyframes auth-from-right-far {
-  from {
-    opacity: 0;
-    transform: translateX(70cqi);
-  }
-
-  40% {
-    opacity: 1;
-  }
+.auth-shut,
+.auth-happy {
+  stroke-width: 4.5;
 }
 
-.auth-rook path {
-  transform-box: fill-box;
-  animation: 0.6s cubic-bezier(0.34, 1.4, 0.64, 1) both;
-}
-
-.auth-rook .part-foot {
-  animation-name: auth-rook-foot;
-  animation-delay: 0.45s;
-}
-
-.auth-rook .part-body {
-  animation-name: auth-rook-body;
-  animation-delay: 0.62s;
-}
-
-.auth-rook .part-crown {
-  animation-name: auth-rook-crown;
-  animation-delay: 0.8s;
-}
-
-@keyframes auth-rook-foot {
-  from {
-    opacity: 0;
-    transform: translateY(70%);
-  }
-}
-
-@keyframes auth-rook-body {
-  from {
-    opacity: 0;
-    transform: translateX(-160%);
-  }
-}
-
-@keyframes auth-rook-crown {
-  from {
-    opacity: 0;
-    transform: translateY(-220%);
-  }
-}
-
-.auth-tag-line {
-  animation: auth-line 0.6s calc(1s + var(--i) * 0.12s) cubic-bezier(0.65, 0, 0.35, 1) both;
-}
-
-@keyframes auth-line {
-  from {
-    opacity: 0;
-    clip-path: inset(-0.3em 100% -0.3em 0);
-    transform: translateX(-0.5em);
-  }
-
-  to {
-    clip-path: inset(-0.3em -0.3em -0.3em 0);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .auth-brand * {
-    animation: none !important;
-  }
-}
-
-/* The form's half, top-aligned so it stays put between Sign in and Create account. */
-.auth-panel {
+.auth-side {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 20px;
-  padding: max(48px, 16vh) 24px 48px;
+  gap: 18px;
 }
 
 .auth-box {
-  width: min(400px, 100%);
+  --field: var(--surface-4);
+  box-sizing: border-box;
+  width: 100%;
   display: flex;
   flex-direction: column;
   gap: 16px;
+  padding: 26px 28px 24px;
+  border-radius: 18px;
+  background: var(--card);
+  box-shadow: var(--card-edge);
 }
 
-/* Filled boxes and buttons, a step up from the page; the main button in your colour, fainter
-   until it can go. */
-.auth-box .input {
-  border-color: transparent;
-  background: var(--surface-2);
+:root[data-theme='light'] .auth-box {
+  --field: #ffffff;
 }
 
-.auth-box .input:focus {
-  border-color: var(--brand);
+.auth-box h2 {
+  margin: 0 0 2px;
+  font: 700 28px/1.15 var(--font-display);
+  letter-spacing: -0.025em;
+  word-spacing: -0.12em;
+}
+
+.auth-page .auth-box .input {
+  height: 52px;
+  padding: 0 16px;
+  border: 1.5px solid transparent;
+  border-radius: 13px;
+  background: var(--field);
+  font-size: 16px;
+}
+
+:root[data-theme='light'] .auth-page .auth-box .input {
+  border-color: var(--border-strong);
+}
+
+.auth-page .auth-box .input:focus {
+  border-color: var(--link);
+}
+
+.auth-page .auth-box .input[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+
+.auth-box .btn.big {
+  height: 52px;
+  border-radius: 13px;
+  font-size: 17px;
+  font-weight: 600;
 }
 
 .auth-box .btn.ghost {
-  background: var(--surface-2);
+  background: none;
+  box-shadow: inset 0 0 0 2px var(--border-strong);
 }
 
 .auth-box .btn.ghost:hover:not(:disabled) {
-  background: var(--surface-3);
+  background: color-mix(in srgb, var(--text) 7%, transparent);
 }
 
-/* Light themes: white fields and Google's button with an edge, so none of it is pale on pale. */
-:root[data-theme='light'] .auth-box .input,
-:root[data-theme='light'] .auth-box .btn.ghost {
-  border: 1px solid var(--border-strong);
-  background: var(--card);
-}
-
-:root[data-theme='light'] .auth-box .input:focus {
-  border-color: var(--brand);
-}
-
-:root[data-theme='light'] .auth-box .btn.ghost:hover:not(:disabled) {
-  background: var(--surface-2);
-}
-
-.auth-box .btn.primary {
+.auth-box .btn.primary,
+.auth-box .btn.primary:is(:hover, :disabled) {
   background: var(--brand);
-  color: var(--brand-ink);
+  color: #ffffff;
+}
+
+.auth-box .btn.primary:not(:disabled) {
+  box-shadow: var(--go-glow);
 }
 
 .auth-box .btn.primary:hover:not(:disabled) {
-  background: var(--brand);
   filter: brightness(1.08);
 }
 
 .auth-box .btn.primary:disabled {
-  background: var(--brand);
-  color: var(--brand-ink);
-  opacity: 0.45;
+  opacity: 0.5;
 }
 
-.auth-box h2 {
-  margin: 0;
-  font-size: 24px;
-  font-weight: 650;
-  letter-spacing: -0.02em;
+.auth-box .auth-label {
+  font-size: 15px;
 }
 
-.auth-box .tabs-bar {
-  margin-bottom: 8px;
-  border-bottom-color: var(--border-strong);
+.auth-box :is(.auth-hint, .auth-notice, .auth-error, .auth-or, .auth-fine) {
+  font-size: 14px;
 }
 
-.auth-box .tabs-tab {
-  font-size: 16px;
+.auth-box :is(.auth-links, .link-btn) {
+  font-size: 15px;
+}
+
+.auth-box .link-btn {
+  color: var(--link);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.auth-box .link-btn:hover:not(:disabled) {
+  color: var(--link);
+  text-decoration: underline;
+}
+
+.auth-box .link-btn:disabled {
+  color: var(--muted);
+}
+
+.auth-box .auth-eye {
+  top: 8px;
+  right: 8px;
 }
 
 .auth-field {
@@ -11731,9 +11614,9 @@ button.user-avatar.guest:hover {
 }
 
 .auth-lead {
-  margin: -6px 0 4px;
+  margin: -8px 0 2px;
   color: var(--text-2);
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
@@ -11771,7 +11654,7 @@ button.user-avatar.guest:hover {
 .auth-form {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 16px;
 }
 
 .auth-form .input.auth-code {
@@ -11790,19 +11673,31 @@ button.user-avatar.guest:hover {
   font-size: 13px;
 }
 
+/* The two ways on from the emailed code, one at each side. */
+.auth-links.ends {
+  justify-content: space-between;
+}
+
 .auth-error {
   text-align: center;
 }
 
 .auth-fine {
-  margin: 0;
+  margin: -2px 0;
+  text-align: center;
   color: var(--muted);
   font-size: 12px;
   line-height: 1.5;
 }
 
 .auth-fine a {
-  color: var(--text-2);
+  color: var(--link);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.auth-fine a:hover {
+  text-decoration: underline;
 }
 
 .auth-wait {
@@ -11813,7 +11708,8 @@ button.user-avatar.guest:hover {
 
 .auth-guest {
   color: var(--muted);
-  font-size: 13px;
+  font-size: 15px;
+  font-weight: 600;
   text-decoration: none;
 }
 
@@ -11823,47 +11719,44 @@ button.user-avatar.guest:hover {
   text-underline-offset: 2px;
 }
 
-/* Phones and narrow windows: the same half as a band over the form; the mark stands at its right. */
-@media (max-width: 860px) {
+/* Phones and narrow windows: one column, Cassie and her words over the card. */
+@media (max-width: 1140px) {
   .auth-page {
-    grid-template-columns: 1fr;
-    grid-template-rows: auto 1fr;
     min-height: var(--app-h);
   }
 
-  .auth-brand {
-    --pad: 20px;
-    --sq: calc(100vw / 8);
-    position: relative;
-    height: auto;
-    padding: calc(28px + var(--safe-top)) var(--pad) 0;
+  .auth-main {
+    max-width: 640px;
+    padding: 14px 16px 32px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
   }
 
-
-  .auth-tag {
-    /* Sized with the screen so the shorter lines, level with the rook, stay clear of it. */
-    max-width: none;
-    margin-top: 14px;
-    gap: 3px;
-    font-size: clamp(13px, 3.7vw, 15px);
-    letter-spacing: 0;
+  .auth-talk {
+    /* Her drawing has room at its sides: her own edge lines up with the card's. */
+    margin: 0 0 0 -18px;
+    justify-self: start;
   }
 
-  .auth-rank {
-    flex: none;
-    height: calc(var(--sq) * 1.1);
-    min-height: 0;
-    margin-top: 16px;
+  .auth-cassie {
+    --h: 132px;
   }
 
-  .auth-rook {
-    right: calc(var(--sq) * 0.35);
-    bottom: calc(var(--sq) * 0.12);
-    height: calc(var(--sq) * 2.1);
+  .auth-cassie .cassie-says {
+    --say: min(250px, calc(100vw - 32px - 122px));
+    left: calc(100% + 2px);
+    top: calc(var(--h) * var(--top) + 8px);
+    width: max-content;
+    max-width: var(--say);
+    font-size: 17px;
   }
 
-  .auth-panel {
-    padding: 28px 16px 40px;
+  .auth-face.form .auth-look {
+    translate: 2px 7px;
+  }
+
+  .auth-box {
+    padding: 20px;
   }
 }
 
@@ -21200,62 +21093,26 @@ strong.settings-value {
   }
 }
 
-/* Into and out of the account page (App.tsx): the window fades to the page colour over the page you were on,
-   Rookahead's half builds itself (above) and the form rises in; back to the app, the half slides off to the left. The real elements move (transform and opacity
-   only), so the browser runs it at the screen's own rate, with nothing to capture first. */
+/* Into and out of the account page (App.tsx): it fades in over the page you were on, and away again. */
 .auth-layer.entering,
 .auth-layer.leaving {
   position: fixed;
   inset: 0;
   z-index: 60;
   overflow: hidden;
-  /* Below the status bar while it slides, as it sits once it's in (the page's own top, in the app). */
+  /* Below the status bar on the way, as it sits once it's in (the page's own top, in the app). */
   box-sizing: border-box;
   padding-top: var(--safe-top);
+  background: var(--bg);
+}
+
+.auth-layer.entering {
+  animation: auth-fade 0.2s ease both;
 }
 
 .auth-layer.leaving {
   pointer-events: none;
-}
-
-.auth-layer.entering::before,
-.auth-layer.leaving::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: var(--bg);
-}
-
-.auth-layer.entering::before {
-  animation: auth-fade 0.3s ease both;
-}
-
-.auth-layer.entering .auth-brand {
-  animation: auth-fade 0.3s ease both;
-}
-
-.auth-layer.entering .auth-panel {
-  animation: auth-rise 0.45s 0.12s ease both;
-}
-
-.auth-layer.leaving::before {
-  animation: auth-fade-out 0.32s 0.06s ease both;
-}
-
-.auth-layer.leaving .auth-brand {
-  will-change: transform;
-  animation: auth-to-left 0.4s cubic-bezier(0.5, 0, 0.75, 0) both;
-}
-
-.auth-layer.leaving .auth-panel {
-  animation: auth-fade-out 0.2s ease both;
-}
-
-@keyframes auth-to-left {
-  to {
-    transform: translateX(-100%);
-  }
+  animation: auth-fade 0.2s ease reverse both;
 }
 
 @keyframes auth-fade {
@@ -21264,23 +21121,8 @@ strong.settings-value {
   }
 }
 
-@keyframes auth-rise {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-}
-
-@keyframes auth-fade-out {
-  to {
-    opacity: 0;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .auth-layer .auth-panel,
-  .auth-layer .auth-brand,
-  .auth-layer::before {
+  .auth-layer {
     animation: none !important;
   }
 }

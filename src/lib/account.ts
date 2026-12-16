@@ -516,12 +516,15 @@ export async function signInWithGoogle(): Promise<string | null> {
 
 export const PASSWORD_MIN = 8
 
+export const WRONG_LOGIN = 'Wrong email or password.'
+export const BAD_CODE = 'That code is wrong or has expired.'
+
 /** Supabase's messages, in our words. */
 function authMessage(error: { message: string; status?: number; code?: string }): string {
   const text = `${error.code ?? ''} ${error.message}`
   if (error.status === 429 || /rate limit/i.test(text)) return 'Too many tries for now. Wait a minute and try again.'
-  if (/invalid.?credentials|invalid login/i.test(text)) return 'Wrong email or password.'
-  if (/otp_expired|token has expired|expired or is invalid/i.test(text)) return 'That code is wrong or has expired.'
+  if (/invalid.?credentials|invalid login/i.test(text)) return WRONG_LOGIN
+  if (/otp_expired|token has expired|expired or is invalid/i.test(text)) return BAD_CODE
   if (/weak_password|password should/i.test(text)) return `Use a stronger password: at least ${PASSWORD_MIN} characters.`
   if (/same_password|should be different/i.test(text)) return 'That’s your current password. Choose a new one.'
   return error.message

@@ -75,22 +75,37 @@ export function UsernameField({
   )
 }
 
-/** A password box with a show/hide eye. `fresh`: a new password (hint, and password managers suggest one). */
+/**
+ * A password box with a show/hide eye. `fresh`: a new password (how long it must be, and password managers suggest
+ * one). `problem`: what's wrong with it. `onHidden`: whether it's being typed in with its letters hidden.
+ */
 export function PasswordField({
   value,
   onChange,
   fresh,
   label = 'Password',
   aside,
+  problem,
+  onHidden,
 }: {
   value: string
   onChange: (v: string) => void
   fresh?: { min: number }
   label?: string
   aside?: ReactNode
+  problem?: string
+  onHidden?: (hidden: boolean) => void
 }) {
   const [shown, setShown] = useState(false)
-  const short = fresh && value.length > 0 && value.length < fresh.min
+  const [focused, setFocused] = useState(false)
+  const hidden = focused && !shown
+  useEffect(() => {
+    onHidden?.(hidden)
+    return () => onHidden?.(false)
+  }, [hidden, onHidden])
+  // Too short is only said once you've left the box, not while you're still typing it.
+  const short = fresh && !focused && value.length > 0 && value.length < fresh.min
+  const wrong = problem ?? (short ? `At least ${fresh.min} characters.` : null)
   return (
     <label className="auth-field">
       <span className="auth-label">
@@ -103,12 +118,16 @@ export function PasswordField({
           type={shown ? 'text' : 'password'}
           value={value}
           onChange={(e) => onChange(e.target.value)}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
+          placeholder={fresh && `${fresh.min} characters or more`}
           autoComplete={fresh ? 'new-password' : 'current-password'}
           minLength={fresh?.min}
           required
-          aria-invalid={short || undefined}
+          aria-invalid={wrong ? true : undefined}
         />
-        <button type="button" className="icon-btn auth-eye" onClick={() => setShown((v) => !v)} aria-label={shown ? 'Hide password' : 'Show password'} title={shown ? 'Hide' : 'Show'}>
+        {/* Pressing it keeps you in the box. */}
+        <button type="button" className="icon-btn auth-eye" onMouseDown={(e) => e.preventDefault()} onClick={() => setShown((v) => !v)} aria-label={shown ? 'Hide password' : 'Show password'} title={shown ? 'Hide' : 'Show'}>
           <svg viewBox="0 0 24 24" aria-hidden>
             <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
             <circle cx="12" cy="12" r="3" />
@@ -116,7 +135,11 @@ export function PasswordField({
           </svg>
         </button>
       </span>
-      {fresh && <span className={`auth-hint ${short ? 'bad' : ''}`}>At least {fresh.min} characters.</span>}
+      {wrong && (
+        <span className="auth-hint bad" role="alert">
+          {wrong}
+        </span>
+      )}
     </label>
   )
 }

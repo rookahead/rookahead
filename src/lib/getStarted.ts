@@ -6,16 +6,20 @@ import { runningInstalled } from './install'
 const KEY = 'rookahead.in'
 const listeners = new Set<() => void>()
 
-/** Whether this browser has a guest's games, or a username to get them by. (index.html asks the same.) */
-export function hasGuestGames(): boolean {
+/** Who this browser has been used by: the username their games come by, and whether there are any. */
+export function guestHere(): { name?: string; games: boolean } {
   try {
     const settings = JSON.parse(localStorage.getItem('rookahead.settings.v2') ?? '{}') as { chesscomUser?: string; lichessUser?: string }
     const played = JSON.parse(localStorage.getItem('rookahead.games.v1') ?? '[]') as unknown[]
-    return !!(settings.chesscomUser || settings.lichessUser || played?.length)
+    const name = settings.chesscomUser || settings.lichessUser || undefined
+    return { name, games: !!(name || played?.length) }
   } catch {
-    return false
+    return { games: false }
   }
 }
+
+/** Whether this browser has a guest's games, or a username to get them by. (index.html asks the same.) */
+export const hasGuestGames = () => guestHere().games
 
 function read(): boolean {
   try {

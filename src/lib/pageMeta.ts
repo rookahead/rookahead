@@ -68,6 +68,7 @@ export function titleFor(pathname: string): string {
   if (/^\/profile(\/(games|stats))?$/.test(path)) return 'Profile · Rookahead'
   const player = /^\/(?:@|%40)([A-Za-z0-9_-]+)(?:\/(?:games|stats|friends))?$/.exec(path)
   if (player) return `${player[1]} · Rookahead`
-  if (/^\/(signup|login|reset-password)$/.test(path)) return 'Sign in · Rookahead'
+  if (path === '/signup') return 'Sign up · Rookahead'
+  if (/^\/(login|reset-password)$/.test(path)) return 'Log in · Rookahead'
   return PAGE_META['/'].title
 }

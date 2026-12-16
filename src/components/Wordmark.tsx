@@ -1,4 +1,4 @@
-import { useId, type CSSProperties } from 'react'
+import { useId } from 'react'
 import WORDMARK from '../wordmark.json'
 
 /**
@@ -17,27 +17,6 @@ export function Wordmark({ className = '' }: { className?: string }) {
       <path d={WORDMARK.rook} clipPath={`url(#${clip})`} />
       <path className="wordmark-tail" d={WORDMARK.ahead} />
     </svg>
-  )
-}
-
-/** The wordmark a letter at a time, for the sign-in page, where the letters fly in: each its own drawing, stacked. */
-export function WordmarkLetters() {
-  const clip = `wml-${useId().replace(/[^\w-]/g, '')}`
-  return (
-    <>
-      {WORDMARK.letters.map((l, i) => (
-        <i key={i} className={l.w === 'a' ? 'wordmark-tail' : undefined} style={{ '--i': l.w === 'r' ? 3 - i : i - 4 } as CSSProperties}>
-          <svg viewBox={WORDMARK.viewBox} aria-hidden>
-            {i === 3 && (
-              <clipPath id={clip}>
-                <path d={WORDMARK.clip} />
-              </clipPath>
-            )}
-            <path d={l.d} clipPath={i === 3 ? `url(#${clip})` : undefined} />
-          </svg>
-        </i>
-      ))}
-    </>
   )
 }
 

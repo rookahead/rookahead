@@ -13,7 +13,8 @@ describe('titleFor', () => {
     expect(titleFor('/settings/board')).toBe('Settings · Rookahead')
     expect(titleFor('/analysis')).toBe('Game review · Rookahead')
     expect(titleFor('/profile/stats')).toBe('Profile · Rookahead')
-    expect(titleFor('/login')).toBe('Sign in · Rookahead')
+    expect(titleFor('/login')).toBe('Log in · Rookahead')
+    expect(titleFor('/signup')).toBe('Sign up · Rookahead')
   })
 
   it('keeps every description short enough for a search result', () => {

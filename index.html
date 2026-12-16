@@ -93,6 +93,8 @@
           if (path === '/') r.dataset.boot = 'home'
           // So is the profile's (.boot-you), with a line more for a guest.
           if (/^\/(you|profile(\/stats)?)\/?$/.test(path)) r.dataset.boot = 'profile'
+          // And the account page's: the top bar it shares with the Get started page.
+          if (/^\/(login|signup|reset-password)\/?$/.test(path)) r.dataset.boot = 'auth'
           if (!localStorage.getItem('rookahead.auth')) r.dataset.bootGuest = ''
           // On a phone few pages have the logo over them: a setting, and someone's profile.
           if (/^\/(@|settings\/.)/.test(path)) r.dataset.bootLogo = ''

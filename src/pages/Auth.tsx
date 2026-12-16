@@ -1,8 +1,9 @@
-import { useEffect, useState, type CSSProperties, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { Link } from '../components/Link'
-import { ROOK } from '../components/RookLogo'
-import { WordmarkLetters } from '../components/Wordmark'
+import { RookLogo } from '../components/RookLogo'
+import { StackedWordmark } from '../components/Wordmark'
 import {
+  BAD_CODE,
   chooseUsername,
   clearAccountError,
   confirmEmail,
@@ -17,12 +18,17 @@ import {
   signInWithGoogle,
   signInWithPassword,
   useAccount,
+  WRONG_LOGIN,
 } from '../lib/account'
 import { inApp } from '../lib/install'
-import { afterSignIn, navigate, usePathname } from '../lib/router'
+import { afterSignIn, navigate, routeFor, usePathname } from '../lib/router'
 import { GoogleG, PasswordField, UsernameField } from './auth/fields'
+import { Greeter } from './auth/Greeter'
+import type { Moment } from './auth/lines'
 
 const RESEND_AFTER = 60
+const EXISTS = 'This email already has an account. Log in instead, or reset its password.'
+const CONFIRM_FIRST = 'Confirm your email first: enter the code we sent you, or ask for a new one.'
 
 /** A starting username from the account's name or email: what's allowed of it, if enough is. */
 function suggestUsername(name: string | undefined): string {
@@ -52,9 +58,12 @@ function CodeInput({ value, onChange }: { value: string; onChange: (v: string) =
   )
 }
 
-/** Sign in, Register, confirming an email, passwords and usernames: everything accounts need, on one page. */
+/** Log in, Sign up, confirming an email, passwords and usernames: everything accounts need, on one page. */
 export function AuthPage() {
-  const pathname = usePathname()
+  // As it fades out the address is already the next page's: it stays the form it was.
+  const path = usePathname()
+  const [pathname, setPathname] = useState(path)
+  if (path !== pathname && routeFor(path) === 'auth') setPathname(path)
   const register = pathname.startsWith('/signup')
   const resetLink = pathname.startsWith('/reset-password')
   const { status, username, needsUsername, account, error: accountError } = useAccount()
@@ -72,6 +81,12 @@ export function AuthPage() {
   const [passwordSaved, setPasswordSaved] = useState(false)
   // Leaving for Google: only its button says so (the email form's button used to flash "Signing in…").
   const [googling, setGoogling] = useState(false)
+  // A username sent: its form stays, busy, until the page has gone.
+  const [naming, setNaming] = useState(false)
+  // Cassie shuts her eyes for a password, and looks at the form while you fill in the rest.
+  const [secret, setSecret] = useState(false)
+  const [filling, setFilling] = useState(false)
+  const [tries, setTries] = useState(0)
 
   useEffect(() => preloadAccounts(), [])
   const pickedName = name ?? suggestUsername(account?.name)
@@ -90,6 +105,7 @@ export function AuthPage() {
 
   const go = (next: Step) => {
     setStep(next)
+    setTries(0)
     setCode('')
     // A new password starts empty, not with whatever was typed to sign in.
     if (next === 'reset') setPasswordValue('')
@@ -106,7 +122,10 @@ export function AuthPage() {
     clearAccountError()
     const err = await request()
     setBusy(false)
-    if (err) setError(err)
+    if (err) {
+      setError(err)
+      setTries((n) => n + 1)
+    }
     return !err
   }
 
@@ -130,7 +149,7 @@ export function AuthPage() {
         go('confirm')
         setWait(RESEND_AFTER)
       } else if (result && 'exists' in result) {
-        setError('This email already has an account. Sign in instead, or reset its password.')
+        setError(EXISTS)
       }
     } else {
       let unconfirmed = false
@@ -141,7 +160,7 @@ export function AuthPage() {
       })
       if (unconfirmed) {
         go('confirm')
-        setError('Confirm your email first: enter the code we sent you, or ask for a new one.')
+        setError(CONFIRM_FIRST)
       }
     }
   }
@@ -154,14 +173,26 @@ export function AuthPage() {
     }
   }
 
+  const shown = error ?? accountError
+  const wrongLogin = step === 'form' && !register && shown === WRONG_LOGIN
+  // Over each form's button, where you're looking; a wrong password says so under its own box.
+  const word = shown ? (
+    !wrongLogin && (
+      <p className="form-error auth-error" role="alert">
+        {shown}
+      </p>
+    )
+  ) : (
+    notice && <p className="auth-notice">{notice}</p>
+  )
+
   const resendLinks = (
-    <p className="auth-links">
+    <p className="auth-links ends">
       <button className="link-btn" onClick={() => void resend()} disabled={busy || wait > 0}>
-        {wait > 0 ? `Resend in ${wait}s` : 'Resend email'}
+        {wait > 0 ? `Send again in ${wait}s` : 'Send it again'}
       </button>
-      <span aria-hidden>·</span>
       <button className="link-btn" onClick={() => go('form')}>
-        {step === 'confirm' ? 'Use a different email' : 'Back to sign in'}
+        {step === 'confirm' ? 'Use a different email' : 'Back to log in'}
       </button>
     </p>
   )
@@ -172,12 +203,18 @@ export function AuthPage() {
   // The Android app, off to Google in a Chrome tab: just that, until the sign-in comes back (or the tab closes).
   const awayAtGoogle = googling && inApp()
   let body: ReactNode
+  // What Cassie talks about: the step you're on, or what just went wrong with it.
+  let moment: Moment = register ? 'signup' : 'login'
+  let happy = false
   if (awayAtGoogle) {
-    body = <p className="auth-wait">Signing in with Google…</p>
+    moment = 'away'
+    body = <p className="auth-wait">Logging in with Google…</p>
   } else if (status === 'loading' && !busy) {
-    body = <p className="auth-wait">Signing you in…</p>
-  } else if (status === 'signed-in' && resetLink && !passwordSaved) {
+    moment = 'loading'
+    body = <p className="auth-wait">Logging you in…</p>
+  } else if (status === 'signed-in' && resetLink && !(passwordSaved && needsUsername)) {
     // Arrived from the reset email's link: signed in for this one purpose.
+    moment = 'newpass'
     body = (
       <>
         <h2>Choose a new password</h2>
@@ -191,28 +228,34 @@ export function AuthPage() {
             if (password.length >= PASSWORD_MIN && (await run(() => setPassword(password)))) setPasswordSaved(true)
           }}
         >
-          <PasswordField value={password} onChange={setPasswordValue} fresh={{ min: PASSWORD_MIN }} label="New password" />
+          <PasswordField value={password} onChange={setPasswordValue} fresh={{ min: PASSWORD_MIN }} label="New password" onHidden={setSecret} />
+          {word}
           <button className="btn big primary" disabled={pending || password.length < PASSWORD_MIN}>
             {pending ? 'Saving…' : 'Save password'}
           </button>
         </form>
       </>
     )
-  } else if (status === 'signed-in' && needsUsername) {
+  } else if (status === 'signed-in' && (needsUsername || naming)) {
+    moment = 'name'
+    happy = nameOk
     body = (
       <>
-        <h2>Choose your username</h2>
+        <h2>Choose a username</h2>
         <p className="auth-lead">
-          You’re signed in as <strong>{account?.email}</strong>. One last thing: the name other players will see.
+          You’re logged in as <strong>{account?.email}</strong>.
         </p>
         <form
           className="auth-form"
           onSubmit={(e) => {
             e.preventDefault()
-            if (nameOk) void run(() => chooseUsername(pickedName))
+            if (!nameOk) return
+            setNaming(true)
+            void run(() => chooseUsername(pickedName)).then(setNaming)
           }}
         >
           <UsernameField value={pickedName} onChange={setName} onStatus={setNameOk} />
+          {word}
           <button className="btn big primary" disabled={pending || !nameOk}>
             {pending ? 'Saving…' : 'Continue'}
           </button>
@@ -225,11 +268,12 @@ export function AuthPage() {
       </>
     )
   } else if (step === 'confirm') {
+    moment = 'code'
     body = (
       <>
         <h2>Confirm your email</h2>
         <p className="auth-lead">
-          We sent a code to <strong>{email.trim()}</strong>. Enter it here, or open the link in the email on this device.
+          Enter the code sent to <strong>{email.trim()}</strong>, or open the link in that email on this device.
         </p>
         <form
           className="auth-form"
@@ -239,6 +283,7 @@ export function AuthPage() {
           }}
         >
           <CodeInput value={code} onChange={setCode} />
+          {word}
           <button className="btn big primary" disabled={pending || code.length < 6}>
             {pending ? 'Checking…' : 'Confirm'}
           </button>
@@ -247,10 +292,10 @@ export function AuthPage() {
       </>
     )
   } else if (step === 'forgot') {
+    moment = 'forgot'
     body = (
       <>
         <h2>Reset your password</h2>
-        <p className="auth-lead">Enter your account’s email. We’ll send a code to choose a new password.</p>
         <form
           className="auth-form"
           onSubmit={async (e) => {
@@ -265,24 +310,25 @@ export function AuthPage() {
             <span className="auth-label">Email</span>
             <input className="input" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoFocus />
           </label>
+          {word}
           <button className="btn big primary" disabled={pending || !email.trim()}>
             {pending ? 'Sending…' : 'Send code'}
           </button>
         </form>
         <p className="auth-links">
           <button className="link-btn" onClick={() => go('form')}>
-            Back to sign in
+            Back to log in
           </button>
         </p>
       </>
     )
   } else if (step === 'reset') {
+    moment = 'reset'
     body = (
       <>
         <h2>Choose a new password</h2>
         <p className="auth-lead">
-          If <strong>{email.trim()}</strong> has an account, we sent it a code. Enter it with your new password, or open the link in the email on
-          this device.
+          If <strong>{email.trim()}</strong> has an account, we sent it a code and a link. Use either one.
         </p>
         <form
           className="auth-form"
@@ -292,9 +338,10 @@ export function AuthPage() {
           }}
         >
           <CodeInput value={code} onChange={setCode} />
-          <PasswordField value={password} onChange={setPasswordValue} fresh={{ min: PASSWORD_MIN }} label="New password" />
+          <PasswordField value={password} onChange={setPasswordValue} fresh={{ min: PASSWORD_MIN }} label="New password" onHidden={setSecret} />
+          {word}
           <button className="btn big primary" disabled={pending || code.length < 6 || password.length < PASSWORD_MIN}>
-            {pending ? 'Saving…' : 'Save password and sign in'}
+            {pending ? 'Saving…' : 'Save and log in'}
           </button>
         </form>
         {resendLinks}
@@ -304,14 +351,13 @@ export function AuthPage() {
     // Google first: one press for most people. Then email, and the way across to the other form.
     body = (
       <>
-        <h2>{register ? 'Create your account' : 'Sign in'}</h2>
-        <p className="auth-lead">{register ? 'Your games, reviews and streaks on every device.' : 'Pick up where you left off, on any device.'}</p>
+        <h2>{register ? 'Sign up' : 'Log in'}</h2>
         <button className="btn big ghost auth-google" onClick={() => void google()} disabled={pending}>
           <GoogleG />
           {googling ? 'Opening Google…' : 'Continue with Google'}
         </button>
         <div className="auth-or" role="separator">
-          <span>or with email</span>
+          <span>or</span>
         </div>
         <form className="auth-form" onSubmit={submitForm}>
           <label className="auth-field">
@@ -322,6 +368,8 @@ export function AuthPage() {
             value={password}
             onChange={setPasswordValue}
             fresh={register ? { min: PASSWORD_MIN } : undefined}
+            problem={wrongLogin ? WRONG_LOGIN : undefined}
+            onHidden={setSecret}
             aside={
               !register && (
                 <button type="button" className="link-btn auth-forgot" onClick={() => go('forgot')}>
@@ -330,94 +378,50 @@ export function AuthPage() {
               )
             }
           />
+          {word}
           <button className="btn big primary" disabled={pending || !email.trim() || (register ? password.length < PASSWORD_MIN : !password)}>
-            {pending && !googling ? (register ? 'Creating…' : 'Signing in…') : register ? 'Create account' : 'Sign in'}
+            {pending && !googling ? (register ? 'Signing up…' : 'Logging in…') : register ? 'Sign up' : 'Log in'}
           </button>
         </form>
         {register && (
           <p className="auth-fine">
-            Your profile is public. You’ll pick a username next. We use your email only for your account: confirming it, and resetting your password.{' '}
-            <a href="/privacy">Privacy</a>
+            Your profile will be public. <a href="/privacy">Privacy</a>
           </p>
         )}
         <p className="auth-links">
-          {register ? 'Have an account?' : 'New to Rookahead?'}
+          {register ? 'Have an account?' : 'New here?'}
           <Link to={`${register ? '/login' : '/signup'}${location.search}`} className="link-btn" onClick={() => go('form')}>
-            {register ? 'Sign in' : 'Create one'}
+            {register ? 'Log in' : 'Sign up'}
           </Link>
         </p>
       </>
     )
   }
+  if (shown && shown !== CONFIRM_FIRST) moment = wrongLogin ? 'wrong' : shown === EXISTS ? 'exists' : shown === BAD_CODE ? 'badcode' : 'trouble'
 
-  const shown = error ?? accountError
   return (
     <div className="auth-page">
-      <Brand />
-      <main className="auth-panel">
-        <div className="auth-box">
-          {body}
-          {shown && (
-            <p className="form-error auth-error" role="alert">
-              {shown}
-            </p>
-          )}
-          {notice && !shown && <p className="auth-notice">{notice}</p>}
-        </div>
-        {status === 'guest' && !awayAtGoogle && (
-          <Link to={nextPath()} className="auth-guest">
-            Not now, continue as a guest
+      <header className="gs">
+        <div className="gs-head">
+          <Link to="/" className="gs-brand" aria-label="Rookahead home">
+            <RookLogo />
+            <StackedWordmark />
           </Link>
-        )}
+        </div>
+      </header>
+      <main className="auth-main">
+        <Greeter moment={moment} tries={shown ? tries : 0} busy={busy} mood={secret ? 'shut' : happy ? 'happy' : filling ? 'form' : 'out'} />
+        <div className="auth-side">
+          <div className="auth-box" onFocus={(e) => setFilling(e.target.matches('input'))} onBlur={() => setFilling(false)}>
+            {body}
+          </div>
+          {status === 'guest' && !awayAtGoogle && (
+            <Link to={nextPath()} className="auth-guest">
+              Continue as a guest
+            </Link>
+          )}
+        </div>
       </main>
     </div>
-  )
-}
-
-/** What Rookahead is, a line at a time. */
-const TAGLINE = ['Reviews your chess games for free.', 'Puzzles from your own mistakes.', 'Play online or the computer.', 'No limits, no pop-ups.']
-/**
- * The left half, in your colour. It builds itself as the page opens, one sequence (index.css, .auth-brand): the rank's
- * squares ripple in, "rook" flies in from the left and "ahead" from the right to meet, the mark is put together
- * on the rank (its foot rises, its body brings the eyes in from the left, the battlements drop on), and the lines
- * come in one after another. Then it all stays still. Phones get the same, as a band over the form.
- */
-function Brand() {
-  return (
-    <aside className="auth-brand">
-      <Link to="/" className="auth-name" aria-label="Rookahead home">
-        <WordmarkLetters />
-      </Link>
-      <p className="auth-tag">
-        {TAGLINE.map((line, i) => (
-          <span key={i} className="auth-tag-line" style={{ '--i': i } as CSSProperties}>
-            {line}
-          </span>
-        ))}
-      </p>
-      <div className="auth-rank" aria-hidden>
-        <div className="auth-squares">
-          {Array.from({ length: 16 }, (_, i) => (
-            <i key={i} className={(i + Math.floor(i / 8)) % 2 ? 'light' : ''} style={{ '--i': (i % 8) + Math.floor(i / 8) * 1.5 } as CSSProperties} />
-          ))}
-        </div>
-        <svg className="auth-rook" viewBox="4.5 3 15 18">
-          <defs>
-            <clipPath id="rook-crown">
-              <rect x="0" y="0" width="24" height="5.02" />
-            </clipPath>
-            <clipPath id="rook-body">
-              <rect x="0" y="5" width="24" height="6.02" />
-            </clipPath>
-            <clipPath id="rook-foot">
-              <rect x="0" y="11" width="24" height="12" />
-            </clipPath>
-          </defs>
-          <path className="part-foot" clipPath="url(#rook-foot)" d={ROOK} />
-          <path className="part-body" clipPath="url(#rook-body)" d={ROOK} />
-          <path className="part-crown" clipPath="url(#rook-crown)" d={ROOK} />
-        </svg>
-      </div>
-    </aside>
   )
 }

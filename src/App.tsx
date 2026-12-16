@@ -51,9 +51,8 @@ import { YouPage } from './pages/You'
 
 /** Whether the sidebar is collapsed to a rail ('rail') or full ('expanded', the default), on every page. */
 const SIDEBAR_KEY = 'rookahead.sidebar'
-/** How long the account page takes to slide in, and out (the .auth-layer animations in index.css). */
-const AUTH_ENTER_MS = 600
-const AUTH_LEAVE_MS = 420
+/** How long the account page takes to fade in, and out (the .auth-layer animations in index.css). */
+const AUTH_FADE_MS = 220
 
 let statusFrame = 0
 
@@ -143,15 +142,14 @@ export default function App() {
 
   // The account page has the window to itself: no sidebar or tab bar.
   const auth = route === 'auth'
-  // On the way into the account page, the page you were on stays underneath for a moment while it slides
-  // in over it; on the way out, the account page stays on top while it slides away. These are the real
-  // elements moving (transform and opacity only), so it runs at the screen's own rate.
+  // On the way into the account page, the page you were on stays underneath for a moment while it fades
+  // in over it; on the way out, the account page stays on top while it fades away.
   const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
   const [shownRoute, setShownRoute] = useState(route)
   const [under, setUnder] = useState<Route | null>(null)
   const [leaving, setLeaving] = useState(false)
   // A sign-in handed back by the Android app's Chrome tab: the page you were headed for, at once, rather than the
-  // account page sliding away over it (it was already showing when the tab closed).
+  // account page fading away over it (it was already showing when the tab closed).
   const [backFromApp, setBackFromApp] = useState(false)
   if (route !== shownRoute) {
     setShownRoute(route)
@@ -164,12 +162,12 @@ export default function App() {
   }
   useEffect(() => {
     if (!under) return
-    const t = setTimeout(() => setUnder(null), AUTH_ENTER_MS)
+    const t = setTimeout(() => setUnder(null), AUTH_FADE_MS)
     return () => clearTimeout(t)
   }, [under])
   useEffect(() => {
     if (!leaving) return
-    const t = setTimeout(() => setLeaving(false), AUTH_LEAVE_MS)
+    const t = setTimeout(() => setLeaving(false), AUTH_FADE_MS)
     return () => clearTimeout(t)
   }, [leaving])
   // The app page on screen: none once the account page has fully arrived.

@@ -1177,11 +1177,13 @@ a.gs-tile:hover {
 .boot-start,
 .boot-start .boot-back,
 :root[data-boot-back] .boot-start .boot-new,
-:root[data-boot='start'] .boot {
+:root:is([data-boot='start'], [data-boot='auth']) .boot,
+:root[data-boot='auth'] .boot-start :is(.gs-login, .gs-signup, .gs-hero) {
   display: none;
 }
 
-:root[data-boot='start'] .boot-start,
+/* The account page (pages/Auth.tsx) has the same top bar, and nothing else until it's up. */
+:root:is([data-boot='start'], [data-boot='auth']) .boot-start,
 :root[data-boot-back] .boot-start .boot-back {
   display: block;
 }
