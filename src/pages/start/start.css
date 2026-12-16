@@ -272,18 +272,19 @@
   isolation: isolate;
 }
 
+/* Its box ends well behind the board, which can be up to 7px smaller than the stage (showBoard.ts): no glow shows inside it. */
 .gs-stage::before {
   content: '';
   position: absolute;
-  inset: 0;
+  inset: 10px;
   z-index: -1;
   border-radius: 10px;
-  box-shadow: 0 0 130px 8px rgba(66, 112, 228, 0.42);
+  box-shadow: 0 0 130px 18px rgba(66, 112, 228, 0.42);
   pointer-events: none;
 }
 
 :root[data-theme='light'] .gs-stage::before {
-  box-shadow: 0 0 120px 8px rgba(60, 107, 215, 0.38);
+  box-shadow: 0 0 120px 18px rgba(60, 107, 215, 0.38);
 }
 
 .gs-peek {
