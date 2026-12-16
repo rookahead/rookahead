@@ -74,6 +74,9 @@ function Face({ s, y, happy }: { s: number; y: number; happy: boolean }) {
   )
 }
 
+/** How far down her drawing (its grid, as in CassieStage) her head starts at a level, 1 to 8. */
+export const cassieTop = (level: number) => body(level - 1).top
+
 const nums = (d: string) => d.match(/-?[\d.]+/g)!.map(Number)
 const MORPH_MS = 320
 
@@ -84,11 +87,13 @@ interface Props {
   happy?: boolean
   /** Big, on a setup: she floats over her shadow, blinks now and then, and reshapes when her level changes. */
   float?: boolean
+  /** Cropped to her sides and foot, to stand in a row with the others. */
+  close?: boolean
   /** With `float`: what she says, over her head, rising and falling with her. */
   children?: ReactNode
 }
 
-export function CassieStage({ level, happy = false, float = false, children }: Props) {
+export function CassieStage({ level, happy = false, float = false, close = false, children }: Props) {
   const s = Math.max(0, Math.min(STEPS - 1, level - 1))
   const { d, top, eyeY } = body(s)
   const path = useRef<SVGPathElement>(null)
@@ -138,7 +143,7 @@ export function CassieStage({ level, happy = false, float = false, children }: P
   }, [float, still])
 
   const svg = (
-    <svg className={`cassie-stage ${blink ? 'blink' : ''}`} data-level={s + 1} viewBox="0 2 120 124" role="img" aria-label={`Cassie, level ${s + 1}`}>
+    <svg className={`cassie-stage ${blink ? 'blink' : ''}`} data-level={s + 1} viewBox={close ? '10 2 100 110' : '0 2 120 124'} role="img" aria-label={`Cassie, level ${s + 1}`}>
       <g className="cassie-in">
         <path ref={path} className="cassie-body" d={shown.current} />
         {/* Keyed by her level, so her new face fades in as she reshapes. */}

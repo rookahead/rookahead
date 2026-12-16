@@ -9,6 +9,7 @@ import { useMediaQuery } from './hooks/useMediaQuery'
 import { useOnline } from './hooks/useOnline'
 import { transitionsDone } from './hooks/useSettled'
 import { finishAppSignIn, openAccountPage, startAccounts, useAccount } from './lib/account'
+import { setInside, useInside } from './lib/getStarted'
 import { startUsage } from './lib/usage'
 import { heldBy, holdBatch } from './lib/batchReview'
 import { runningInstalled } from './lib/install'
@@ -35,6 +36,7 @@ import { EditorPage } from './pages/Editor'
 import { FeedbackHost } from './components/FeedbackDialog'
 import { FeedbackPage } from './pages/Feedback'
 import { FriendsPage } from './pages/Friends'
+import { GetStartedPage } from './pages/GetStarted'
 import { HomePage } from './pages/Home'
 import { LegendaryPage } from './pages/Legendary'
 import { MessagesPage } from './pages/Messages'
@@ -102,6 +104,12 @@ export default function App() {
   const phone = useMediaQuery('(max-width: 1140px)')
   const { status: accountStatus, needsUsername, account } = useAccount()
   const accountId = account?.id
+  // A guest's Home is the Get started page until they go in (lib/getStarted.ts); logging out comes back to it.
+  const inside = useInside()
+  const outside = accountStatus === 'guest' && !inside
+  useEffect(() => {
+    if (accountStatus === 'signed-in') setInside(false)
+  }, [accountStatus])
   const [rail, setRail] = useState(readRail)
   // Analysis mounts on first visit and then stays, hidden, so a running review or a loaded game
   // survives a trip to Home. Opening a game from Home remounts it (new key) to read that game.
@@ -121,8 +129,8 @@ export default function App() {
   if (route === 'bootcamp' && !bootcampMounted) setBootcampMounted(true)
 
   // Home and My games read your whole history to draw, so they stay mounted too: going back to one just shows it.
-  const [homeMounted, setHomeMounted] = useState(route === 'home')
-  if (route === 'home' && !homeMounted) setHomeMounted(true)
+  const [homeMounted, setHomeMounted] = useState(route === 'home' && !outside)
+  if (route === 'home' && !outside && !homeMounted) setHomeMounted(true)
   const [gamesMounted, setGamesMounted] = useState(route === 'games')
   if (route === 'games' && !gamesMounted) setGamesMounted(true)
 
@@ -166,6 +174,8 @@ export default function App() {
   }, [leaving])
   // The app page on screen: none once the account page has fully arrived.
   const appRoute = auth ? under : route
+  // It has the window to itself too.
+  const starting = outside && appRoute === 'home'
   const systemLight = useMediaQuery('(prefers-color-scheme: light)')
 
   // Going from one phone tab to another, the page you left stays on screen just long enough to slide away beside
@@ -202,11 +212,11 @@ export default function App() {
     root.dataset.pieces = settings.pieceSet
     // Opened from the home screen rather than in a browser tab (index.css, the tabs' top bar).
     root.toggleAttribute('data-installed', runningInstalled())
-    root.dataset.side = phone || !appRoute ? 'none' : rail ? 'rail' : 'sidebar'
+    root.dataset.side = phone || !appRoute || starting ? 'none' : rail ? 'rail' : 'sidebar'
     // The browser's (and an installed app's) bars take the page's own background.
     paintStatusBar()
     setBarIcons(theme === 'dark')
-  }, [theme, settings.appearance, settings.palette, settings.pieceSet, phone, rail, appRoute])
+  }, [theme, settings.appearance, settings.palette, settings.pieceSet, phone, rail, appRoute, starting])
 
   // Any page; the boards hold it longer themselves.
   useAwake(true, PAGE_ALONE_MS)
@@ -266,6 +276,11 @@ export default function App() {
     })
   }
 
+  const enter = () => {
+    setInside(true)
+    window.scrollTo(0, 0)
+  }
+
   /** Home has put a game in the session: show it in Analysis. */
   const openAnalysis = () => {
     setAnalysisKey((k) => k + 1)
@@ -302,7 +317,7 @@ export default function App() {
   return (
     <BoardPrefsContext.Provider value={boardPrefs}>
       <div className="shell" hidden={!appRoute}>
-        {!phone && appRoute && <Sidebar
+        {!phone && appRoute && !starting && <Sidebar
             route={appRoute}
             rail={rail}
             footer={userCard}
@@ -318,7 +333,8 @@ export default function App() {
             </p>
           )}
           <ErrorBoundary>
-            {homeMounted && (
+            {starting && <GetStartedPage theme={theme} settings={settings} updateSettings={updateSettings} onEnter={enter} onOpenAnalysis={openAnalysis} />}
+            {homeMounted && !outside && (
               <div {...slideHost('home')}>
                 <HomePage active={appRoute === 'home'} settings={settings} updateSettings={updateSettings} onOpenAnalysis={openAnalysis} />
               </div>
@@ -376,7 +392,7 @@ export default function App() {
             )}
           </ErrorBoundary>
         </div>
-        {phone && appRoute && <TabBar route={appRoute} notifyOff={settings.notifyOff} />}
+        {phone && appRoute && !starting && <TabBar route={appRoute} notifyOff={settings.notifyOff} />}
       </div>
       <OpenGameDialog open={gameReviewLoad} onClose={() => setGameReviewLoad(false)} settings={settings} updateSettings={updateSettings} onOpenAnalysis={openAnalysis} />
       {(auth || leaving) && (

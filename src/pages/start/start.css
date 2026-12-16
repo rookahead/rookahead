@@ -1,0 +1,1553 @@
+/* ═══════════════ The Get started page (pages/GetStarted.tsx) ═══════════════
+   What a guest gets at rookahead.com: no sidebar, a board playing a famous game at the top, then one feature a screen.
+   Its first screen is drawn in index.html too (.boot-start), so nothing moves when the app takes over. */
+.gs {
+  --raise: var(--surface-4);
+  --sq-light: #a5b9e8;
+  --sq-dark: #3c6bd7;
+  box-sizing: border-box;
+  max-width: 1176px;
+  margin: 0 auto;
+  padding: 0 24px;
+  color: var(--text);
+  font-size: 16px;
+}
+
+/* Softer than the app's near-black: the words here are big. */
+:root[data-theme='light'] .gs {
+  --raise: #e4e4e4;
+  --text: #333338;
+  --text-2: #55555c;
+  --muted: #68686f;
+}
+
+.gs *,
+.gs ::before,
+.gs ::after {
+  box-sizing: border-box;
+}
+
+.gs :focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 3px;
+}
+
+.gs button {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.gs h1,
+.gs h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.gs h1 {
+  font-size: 76px;
+  line-height: 1.02;
+}
+
+.gs h2 {
+  font-size: 50px;
+  line-height: 1.08;
+}
+
+.gs p {
+  margin: 0;
+  color: var(--text-2);
+  font-size: 20px;
+  line-height: 1.45;
+}
+
+.gs .gs-go,
+.gs .gs-signup {
+  border-radius: 14px;
+  background: var(--brand);
+  box-shadow: var(--go-glow);
+  color: #ffffff;
+  font-size: 19px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: scale 0.12s ease-out;
+}
+
+.gs .gs-go {
+  height: 60px;
+  min-width: 232px;
+  padding: 0 34px;
+}
+
+.gs :is(.gs-go, .gs-signup):hover {
+  filter: brightness(1.08);
+}
+
+.gs :is(.gs-go, .gs-signup, .gs-login):active {
+  scale: 0.97;
+}
+
+.gs .gs-link {
+  color: var(--link);
+  font-weight: 600;
+}
+
+.gs .gs-link:hover {
+  text-decoration: underline;
+}
+
+/* The top bar: the logo, and the two ways into an account. */
+.gs-head {
+  height: 100px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.gs-brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.gs-head .gs-brand {
+  margin-right: auto;
+}
+
+.gs .brand-logo {
+  width: 52px;
+  height: 52px;
+}
+
+.gs .brand-logo svg {
+  width: 38px;
+  height: 38px;
+}
+
+:root[data-theme='light'] .gs .brand-logo {
+  background: #333338;
+}
+
+.gs .wordmark-stack {
+  gap: 6px;
+}
+
+.gs .wordmark-stack svg {
+  height: 18px;
+}
+
+.gs .wordmark-stack .wm-ahead {
+  margin-left: 13px;
+}
+
+.gs :is(.gs-login, .gs-signup) {
+  height: 50px;
+  padding: 0 24px;
+  border-radius: 13px;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.gs .gs-signup {
+  box-shadow: none;
+}
+
+.gs .gs-login {
+  box-shadow: inset 0 0 0 2.5px var(--border-strong);
+}
+
+.gs .gs-login:hover {
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+}
+
+/* One feature a screen: its words and button on one side, the thing itself on the other. */
+.gs-hero,
+.gs-section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 72px;
+}
+
+.gs-section {
+  min-height: min(100vh, 820px);
+  padding: 64px 0;
+}
+
+.gs-words p {
+  max-width: 25em;
+  margin: 20px 0 34px;
+}
+
+.gs-hero {
+  --board: clamp(400px, calc(100vh - 170px), 580px);
+  grid-template-columns: minmax(0, 1fr) var(--board);
+  padding: 44px 0 64px;
+}
+
+/* Two lines whichever it says, so the button is where the loading screen had it. */
+.gs-hero .gs-words p {
+  min-height: 2.9em;
+  margin: 22px 0 36px;
+}
+
+.gs-hero .gs-go + .gs-link {
+  margin-left: 22px;
+}
+
+.gs-form {
+  max-width: 480px;
+}
+
+.gs-form .username-form {
+  gap: 10px;
+}
+
+.gs-form .site-switch {
+  align-self: stretch;
+  border-radius: 14px;
+  background: var(--card);
+}
+
+.gs-form .site-switch button {
+  flex: 1;
+  height: 44px;
+  border-radius: 10px;
+  color: var(--text-2);
+  font-weight: 600;
+  opacity: 1;
+}
+
+.gs-form .site-switch button.on {
+  background: var(--here);
+  color: #ffffff;
+}
+
+:root[data-theme='light'] .gs-form .site-switch button.on {
+  color: var(--text);
+}
+
+.gs-form .username-row .input {
+  flex: 1 1 100%;
+  height: 60px;
+  padding: 0 18px;
+  border: 1.5px solid transparent;
+  border-radius: 14px;
+  background: var(--card);
+  font-size: 18px;
+}
+
+:root[data-theme='light'] .gs-form .username-row .input {
+  border-color: var(--border-strong);
+}
+
+.gs .gs-form .username-row .input:focus {
+  border-color: var(--link);
+  outline: none;
+}
+
+.gs .gs-form .username-row .accent-btn {
+  width: 100%;
+  height: 60px;
+  margin-bottom: 6px;
+  border-radius: 14px;
+  background: var(--brand);
+  box-shadow: var(--go-glow);
+  color: #ffffff;
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.gs .gs-form .username-row .accent-btn:disabled {
+  opacity: 0.6;
+  box-shadow: none;
+}
+
+/* The board at the top, in a faint light of its own blue, with the coach looking over its edge at the last move. */
+.gs-stage {
+  position: relative;
+  isolation: isolate;
+}
+
+.gs-stage::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 10px;
+  box-shadow: 0 0 130px 8px rgba(66, 112, 228, 0.42);
+  pointer-events: none;
+}
+
+:root[data-theme='light'] .gs-stage::before {
+  box-shadow: 0 0 120px 8px rgba(60, 107, 215, 0.38);
+}
+
+.gs-peek {
+  display: block;
+  overflow: hidden;
+}
+
+.gs-stage .gs-peek {
+  position: absolute;
+  right: 26px;
+  bottom: 100%;
+  width: 92px;
+  height: 62px;
+  padding: 10px 8px 0;
+}
+
+.gs-face {
+  display: block;
+  width: 76px;
+  overflow: visible;
+}
+
+.gs-eyes {
+  transition: translate 0.18s;
+}
+
+.gs-eyes ellipse {
+  fill: #17171c;
+}
+
+.gs-face .coach-face-happy,
+.gs-face.happy .gs-eyes {
+  opacity: 0;
+}
+
+.gs-face.happy .coach-face-happy {
+  opacity: 1;
+}
+
+/* The boards (start/showBoard.ts). */
+.gs-board {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  container-type: inline-size;
+  touch-action: manipulation;
+}
+
+.gs-squares {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 10px;
+  background: conic-gradient(var(--sq-dark) 0 25%, var(--sq-light) 0 50%, var(--sq-dark) 0 75%, var(--sq-light) 0) 0 0 / 25% 25%;
+}
+
+.gs-squares :is(i, .gs-piece) {
+  position: absolute;
+  width: 12.5%;
+  height: 12.5%;
+}
+
+.gs-piece.card-piece {
+  transform: none;
+  transform-origin: 50% 60%;
+  will-change: translate, scale, transform;
+}
+
+.gs-piece.gone {
+  opacity: 0;
+}
+
+/* The last move's squares, in the board's own colour for them (Board.tsx). */
+.gs-squares .lit {
+  background: rgba(18, 174, 219, 0.85);
+}
+
+.gs-squares .in,
+.gs-squares .check {
+  animation: gs-in 0.1s ease-out;
+}
+
+@keyframes gs-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The king in check, as on the app's boards. */
+.gs-squares .check {
+  background: radial-gradient(circle at center, #f6a79d 0%, #ee6e66 55%, #e0383e 100%);
+}
+
+.gs-squares .dot::after {
+  content: '';
+  position: absolute;
+  inset: 35%;
+  border-radius: 50%;
+  background: rgba(13, 27, 94, 0.45);
+}
+
+.gs-squares .take {
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 5px rgba(13, 27, 94, 0.45);
+}
+
+.gs-squares .hint {
+  background: rgba(18, 174, 219, 0.85);
+}
+
+/* The Legendary move's dark, over the pieces, and its purple wave, under them: a pixel a square. */
+.gs-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+.gs-veil.low {
+  z-index: 0;
+}
+
+.gs-arrows {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.gs-over {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  pointer-events: none;
+}
+
+/* A badge on a square's corner, and its word on a slimmer strip that slides out from behind it. */
+.gs-tag {
+  --size: clamp(24px, 6.6cqw, 38px);
+  position: absolute;
+  display: flex;
+  align-items: center;
+  height: var(--size);
+  color: #ffffff;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.45));
+}
+
+.gs-tag svg {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  display: block;
+  width: var(--size);
+  height: var(--size);
+}
+
+.gs-tag em {
+  width: 0;
+  height: calc(var(--size) * 0.74);
+  margin-left: calc(var(--size) * -0.15);
+  border-radius: 0 99px 99px 0;
+  background: var(--tone);
+  font: 700 calc(var(--size) * 0.47) / calc(var(--size) * 0.74) var(--font-display);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  transition: width 0.2s cubic-bezier(0.3, 0.8, 0.3, 1);
+}
+
+.gs-tag em::before,
+.gs-tag em::after {
+  content: '';
+  display: inline-block;
+  width: calc(var(--size) * 0.28);
+}
+
+.gs-tag.open em {
+  width: var(--wide);
+}
+
+.gs-tag.left {
+  flex-direction: row-reverse;
+}
+
+.gs-tag.left em {
+  margin: 0 calc(var(--size) * -0.15) 0 0;
+  border-radius: 99px 0 0 99px;
+}
+
+/* Every move, explained: the board and its graph, and the coach standing on the score, saying it. */
+.gs-wide {
+  grid-template-columns: 300px minmax(0, 1fr);
+  gap: 48px;
+}
+
+.gs-review {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 26px;
+  padding: 22px;
+  border-radius: 20px;
+  background: var(--card);
+}
+
+.gs-side {
+  display: flex;
+  flex-direction: column;
+}
+
+.gs .gs-says {
+  position: relative;
+  margin-top: auto;
+  padding: 20px 22px 22px;
+  border-radius: 20px;
+  background: var(--raise);
+  color: var(--text);
+  font: 700 25px/1.22 var(--font-display);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  opacity: 0;
+  scale: 0.94;
+  transform-origin: 78% 100%;
+  transition:
+    opacity 0.16s,
+    scale 0.22s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+.gs .gs-says.on {
+  opacity: 1;
+  scale: 1;
+}
+
+.gs-says::after {
+  content: '';
+  position: absolute;
+  right: 62px;
+  bottom: -7px;
+  width: 18px;
+  height: 18px;
+  border-radius: 0 0 4px;
+  background: inherit;
+  rotate: 45deg;
+}
+
+.gs-stand {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 26px;
+  padding-right: 22px;
+}
+
+.gs-stand .gs-face {
+  width: 98px;
+}
+
+.gs-score {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.gs-score span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 46px;
+  padding: 0 13px;
+  border-radius: 11px;
+  background: #ffffff;
+  color: #44444a;
+  font-size: 14px;
+}
+
+:root[data-theme='light'] .gs-score span:first-child {
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+}
+
+.gs-score b {
+  color: #111111;
+  font-size: 19px;
+}
+
+.gs-score .black {
+  background: #111111;
+  color: #bdbdc0;
+}
+
+.gs-score .black b {
+  color: #ffffff;
+}
+
+/* Back and Next, ringed like Hint (--pill-ring), a little slimmer. */
+.gs-steps {
+  display: grid;
+  grid-template-columns: 62px 1fr;
+  gap: 8px;
+}
+
+.gs .gs-steps button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 54px;
+  border: 5px solid var(--raise);
+  border-radius: 15px;
+  background: color-mix(in srgb, var(--text) 10%, var(--raise));
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.gs .gs-steps button:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--text) 18%, var(--raise));
+}
+
+.gs .gs-steps button:disabled {
+  opacity: 0.45;
+}
+
+.gs-steps svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.gs-graph {
+  position: relative;
+  height: 54px;
+  margin: 18px 12px 0;
+}
+
+.gs-graph > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.gs-graph .area {
+  fill: #1b4ef5;
+  opacity: 0.28;
+}
+
+.gs-graph .line {
+  fill: none;
+  stroke: #5996ff;
+  stroke-width: 2.5;
+}
+
+.gs-graph > i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--text);
+  opacity: 0.6;
+  transition: left 0.25s;
+}
+
+.gs-graph button {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  translate: -50% -50%;
+  transition: scale 0.15s;
+}
+
+.gs-graph button svg {
+  display: block;
+}
+
+.gs-graph button:hover,
+.gs-graph button[aria-pressed='true'] {
+  scale: 1.3;
+}
+
+.gs-verdicts {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  padding: 8px 0 56px;
+}
+
+.gs-verdicts span {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+/* The puzzle, and Bootcamp's board: a row over the board. */
+.gs-side-board {
+  justify-self: center;
+  width: min(100%, calc(100vh - 150px), 540px);
+}
+
+.gs-tell {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 56px;
+  margin-bottom: 14px;
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.gs-tell .gs-face {
+  flex: none;
+  width: 50px;
+}
+
+.gs-tell .rp-go {
+  width: 176px;
+  margin-left: auto;
+}
+
+/* Hint grows leftwards here, from the row's end. */
+.gs .gs-tell .rp-morph {
+  right: 0;
+  left: auto;
+  background: color-mix(in srgb, var(--text) 7%, var(--surface-4));
+}
+
+:root[data-theme='light'] .gs .gs-tell .rp-morph {
+  background: var(--surface);
+}
+
+.gs .gs-tell .rp-morph:hover {
+  background: color-mix(in srgb, var(--text) 16%, var(--surface-4));
+}
+
+/* Cassie at her eight levels. */
+.gs-cassies {
+  padding: 64px 0;
+  text-align: center;
+}
+
+.gs-cassies > p {
+  margin: 14px 0 0;
+}
+
+.gs-talk {
+  position: relative;
+  height: 56px;
+  max-width: 1080px;
+  margin: 4px auto 10px;
+}
+
+.gs .gs-talk p {
+  position: absolute;
+  bottom: 0;
+  left: var(--say-left);
+  padding: 13px 20px;
+  border-radius: 18px;
+  background: var(--raise);
+  color: var(--text);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+  translate: 0 var(--say-down);
+  transition: translate 0.3s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+:root[data-theme='light'] .gs .gs-talk p {
+  background: #ffffff;
+}
+
+.gs-talk p::after {
+  content: '';
+  position: absolute;
+  bottom: -6px;
+  left: var(--say-tail);
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  border-radius: 0 0 3px;
+  background: inherit;
+  rotate: 45deg;
+}
+
+/* The one picked is --grown times as wide as the others; the row is as tall as she gets. */
+.gs-row {
+  --grown: 2.1;
+  --wide: 1080px;
+  display: flex;
+  align-items: flex-end;
+  max-width: var(--wide);
+  height: calc(var(--wide) * var(--grown) / (7 + var(--grown)) * 1.1 + 34px);
+  margin: 0 auto;
+}
+
+.gs .gs-row button {
+  flex: 1 1 0;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 16px;
+  font-weight: 600;
+  transition: flex-grow 0.3s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+.gs .gs-row button[aria-pressed='true'] {
+  flex-grow: var(--grown);
+  color: var(--text);
+}
+
+.gs-row .cassie-stage {
+  height: auto;
+  opacity: 0.62;
+  transition: opacity 0.2s;
+}
+
+.gs-row button:hover .cassie-stage {
+  opacity: 0.85;
+}
+
+.gs-row button[aria-pressed='true'] .cassie-stage {
+  opacity: 1;
+  filter: drop-shadow(0 0 14px rgba(255, 255, 255, 0.3));
+}
+
+:root[data-theme='light'] .gs-row button[aria-pressed='true'] .cassie-stage {
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.22));
+}
+
+.gs-row span {
+  display: block;
+  height: 26px;
+  margin-top: 8px;
+  white-space: nowrap;
+}
+
+.gs-row i {
+  font-style: normal;
+}
+
+.gs-under {
+  position: relative;
+  height: 60px;
+  max-width: 1080px;
+  margin: 14px auto 0;
+}
+
+.gs .gs-under .gs-go {
+  position: absolute;
+  left: var(--go-left);
+  width: 230px;
+  min-width: 0;
+  padding: 0;
+  transition:
+    left 0.3s cubic-bezier(0.2, 0.8, 0.3, 1),
+    scale 0.12s ease-out;
+}
+
+/* The ways to play. */
+.gs-tiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: auto 220px;
+  gap: 13px;
+}
+
+.gs-tile {
+  position: relative;
+  padding: 22px 24px;
+  border-radius: 20px;
+  background: var(--card);
+  color: var(--text);
+  font: 700 23px/1.2 var(--font-display);
+  letter-spacing: -0.02em;
+  text-decoration: none;
+  overflow: hidden;
+}
+
+a.gs-tile:hover {
+  background: var(--card-hover);
+}
+
+.gs-tile small {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font: 400 16px/1.4 var(--font-ui);
+  letter-spacing: 0;
+}
+
+/* Play online's card in its own blues, as on Home. */
+.gs-online {
+  --pc-card: #00206b;
+  --pc-control: #002f9e;
+  --pc-ink: #ffffff;
+  --pc-soft: #88a2dd;
+  grid-column: 1 / -1;
+  padding: 24px;
+  background: var(--pc-card);
+  color: var(--pc-ink);
+}
+
+:root[data-theme='light'] .gs-online {
+  --pc-card: #d9e1ff;
+  --pc-control: #c3cfff;
+  --pc-ink: #0d1b5e;
+  --pc-soft: #2f4fc9;
+}
+
+.gs-online > small {
+  position: absolute;
+  top: 29px;
+  right: 24px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  color: var(--pc-soft);
+}
+
+.gs-online .lichess-logo {
+  width: 20px;
+  height: 20px;
+}
+
+.gs-online > div {
+  display: grid;
+  grid-template-columns: 128px repeat(3, 1fr);
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  font: 600 17px var(--font-ui);
+  letter-spacing: 0;
+}
+
+.gs-online > small + div {
+  margin-top: 18px;
+}
+
+.gs-online span {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.gs-online span svg {
+  width: 26px;
+  height: 26px;
+  fill: currentColor;
+}
+
+.gs .gs-online button {
+  height: 56px;
+  border-radius: 12px;
+  background: var(--pc-control);
+  font: 700 19px var(--font-ui);
+}
+
+.gs .gs-online button:hover {
+  filter: brightness(1.15);
+}
+
+:root[data-theme='light'] .gs .gs-online button:hover {
+  filter: brightness(0.97);
+}
+
+.gs-tile .demo-board {
+  position: absolute;
+  top: 126px;
+  left: 50%;
+  display: block;
+  width: 144px;
+  margin-left: -72px;
+  translate: none;
+}
+
+.gs-tile .demo-board .art-board {
+  border: 4px solid #f4f4f6;
+  border-radius: 12px;
+  box-shadow: none;
+}
+
+.gs-tile .demo-stick {
+  width: 124px;
+}
+
+.gs-tile .friend-play-art {
+  right: 0;
+  left: 0;
+  justify-content: center;
+}
+
+/* Bootcamp: who's there, the one with the board lit. */
+.gs-seats {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.gs .gs-seats button {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  height: 52px;
+  border-radius: 14px;
+  background: var(--card);
+  color: var(--text-2);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.gs .gs-seats button[aria-pressed='true'] {
+  background: var(--here);
+  color: #ffffff;
+}
+
+:root[data-theme='light'] .gs .gs-seats button[aria-pressed='true'] {
+  color: var(--text);
+}
+
+.gs-seats i {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  color: #0d1b5e;
+  font-size: 15px;
+  font-style: normal;
+}
+
+/* The app, on two phones. */
+.gs-phones {
+  position: relative;
+  justify-self: center;
+  width: 470px;
+  max-width: 100%;
+  height: min(600px, calc(100vh - 96px));
+}
+
+.gs-phones span {
+  position: absolute;
+  width: 270px;
+  border: 9px solid #000000;
+  border-radius: 38px;
+  background: var(--bg);
+  box-shadow:
+    0 0 0 2px #4a4a4f,
+    0 18px 40px rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+}
+
+.gs-phones span:first-child {
+  top: 56px;
+  left: 0;
+  rotate: -5deg;
+}
+
+.gs-phones span:last-child {
+  top: 4px;
+  right: 0;
+  rotate: 4deg;
+}
+
+.gs-phones img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.gs-end {
+  padding-top: 110px;
+  text-align: center;
+}
+
+.gs .gs-end h2 {
+  margin-bottom: 36px;
+  font-size: 60px;
+}
+
+.gs-end .gs-peek {
+  width: 190px;
+  height: 122px;
+  margin: 64px auto 0;
+  padding: 16px 16px 0;
+}
+
+.gs-end .gs-face {
+  width: 100%;
+}
+
+.gs-foot {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr 1fr;
+  gap: 32px;
+  padding: 52px 0 40px;
+  border-top: 1px solid var(--border-strong);
+  font-size: 17px;
+}
+
+.gs-foot .brand-logo {
+  width: 46px;
+  height: 46px;
+}
+
+.gs-foot .brand-logo svg {
+  width: 33px;
+  height: 33px;
+}
+
+.gs-foot .wordmark-stack {
+  gap: 5px;
+}
+
+.gs-foot .wordmark-stack svg {
+  height: 16px;
+}
+
+.gs-foot .wordmark-stack .wm-ahead {
+  margin-left: 12px;
+}
+
+.gs-foot nav {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 13px;
+}
+
+.gs-foot nav b {
+  margin-bottom: 3px;
+  font: 700 18px var(--font-display);
+  letter-spacing: -0.01em;
+}
+
+.gs-foot nav a {
+  color: var(--text-2);
+  text-decoration: none;
+}
+
+.gs-foot nav a:hover {
+  color: var(--text);
+  text-decoration: underline;
+}
+
+.gs-social {
+  display: flex;
+  gap: 10px;
+  margin: 24px 0;
+}
+
+.gs-social a {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: var(--card);
+  color: var(--text);
+}
+
+.gs-social a:hover {
+  background: var(--card-hover);
+}
+
+.gs-social svg {
+  width: 23px;
+  height: 23px;
+  fill: currentColor;
+}
+
+.gs-foot small {
+  display: block;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+/* Its first screen while the app loads (index.html): for someone new, or back again. */
+.boot-start,
+.boot-start .boot-back,
+:root[data-boot-back] .boot-start .boot-new,
+:root[data-boot='start'] .boot {
+  display: none;
+}
+
+:root[data-boot='start'] .boot-start,
+:root[data-boot-back] .boot-start .boot-back {
+  display: block;
+}
+
+:root[data-boot-back] .boot-start button.boot-back {
+  display: inline-block;
+}
+
+/* A phone, and a narrow window: the same parts in one column, each board under its words. */
+@media (max-width: 1140px) {
+  .gs {
+    max-width: 640px;
+    padding: 0 16px;
+  }
+
+  .gs h1 {
+    font-size: clamp(40px, 11.6vw, 60px);
+  }
+
+  .gs h2 {
+    font-size: clamp(32px, 8.7vw, 44px);
+  }
+
+  .gs p {
+    font-size: 18px;
+  }
+
+  .gs .gs-go {
+    width: 100%;
+    min-width: 0;
+    height: 56px;
+  }
+
+  .gs-head {
+    height: 68px;
+    gap: 8px;
+  }
+
+  .gs-head .brand-logo {
+    width: 40px;
+    height: 40px;
+  }
+
+  .gs-head .brand-logo svg {
+    width: 29px;
+    height: 29px;
+  }
+
+  .gs-head .gs-brand {
+    gap: 7px;
+  }
+
+  .gs-head .wordmark-stack {
+    gap: 5px;
+  }
+
+  .gs-head .wordmark-stack svg {
+    height: 14px;
+  }
+
+  .gs-head .wordmark-stack .wm-ahead {
+    margin-left: 10px;
+  }
+
+  .gs :is(.gs-login, .gs-signup) {
+    height: 42px;
+    padding: 0 14px;
+    border-radius: 11px;
+    font-size: 16px;
+  }
+
+  .gs .gs-login {
+    box-shadow: inset 0 0 0 2px var(--border-strong);
+  }
+
+  .gs-hero,
+  .gs-section {
+    display: block;
+    min-height: 0;
+    padding: 44px 0;
+  }
+
+  .gs-hero {
+    padding: 20px 0 44px;
+  }
+
+  .gs-words p {
+    margin: 12px 0 22px;
+  }
+
+  .gs-hero .gs-words p {
+    margin: 14px 0 22px;
+  }
+
+  .gs-hero .gs-go + .gs-link {
+    display: block;
+    margin: 16px auto 0;
+  }
+
+  .gs-form {
+    max-width: none;
+  }
+
+  .gs-form > .gs-link {
+    display: block;
+    margin: 8px auto 0;
+  }
+
+  /* Under the words, with room for the coach over its edge. */
+  .gs-stage {
+    margin-top: 82px;
+  }
+
+  .gs-section > :last-child {
+    margin-top: 30px;
+  }
+
+  /* Words first here too. */
+  .gs-left {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .gs-left > .gs-words {
+    order: -1;
+    margin-top: 0;
+  }
+
+  .gs-side-board {
+    align-self: stretch;
+    width: 100%;
+    margin-top: 30px;
+  }
+
+  .gs-review {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    padding: 12px 12px 14px;
+  }
+
+  .gs-graph {
+    margin: 16px 8px 0;
+  }
+
+  /* The bubble beside her, so the card isn't two boards tall. */
+  .gs-side {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 74px;
+    column-gap: 18px;
+  }
+
+  .gs .gs-says {
+    align-self: end;
+    min-height: 80px;
+    margin: 0 0 14px;
+    padding: 13px 16px 14px;
+    border-radius: 16px;
+    font-size: 18px;
+    transform-origin: 100% 70%;
+  }
+
+  .gs-says::after {
+    right: -6px;
+    bottom: 22px;
+    width: 14px;
+    height: 14px;
+    border-radius: 0 4px 0 0;
+  }
+
+  .gs-stand {
+    align-items: flex-end;
+    margin: 0;
+    padding: 0;
+  }
+
+  .gs-stand .gs-face {
+    width: 74px;
+  }
+
+  .gs-score,
+  .gs-steps {
+    grid-column: 1 / -1;
+  }
+
+  .gs-verdicts {
+    grid-template-columns: repeat(5, 1fr);
+    row-gap: 22px;
+    padding: 0 0 40px;
+  }
+
+  .gs-verdicts svg {
+    width: 44px;
+    height: 44px;
+  }
+
+  .gs-verdicts span {
+    gap: 8px;
+    font-size: 14px;
+  }
+
+  .gs-tell {
+    gap: 10px;
+    font-size: 17px;
+    line-height: 1.25;
+  }
+
+  .gs-tell .gs-face {
+    width: 44px;
+  }
+
+  .gs-tell .rp-go {
+    flex: 0 0 auto;
+    width: 112px;
+  }
+
+  .gs-tell .rp-go:has(.wide) {
+    width: 168px;
+  }
+
+  .gs .gs-tell .rp-morph.wide {
+    width: 168px;
+  }
+
+  .gs-cassies {
+    padding: 44px 0;
+  }
+
+  .gs-cassies > p {
+    margin-top: 10px;
+  }
+
+  .gs-talk {
+    height: 62px;
+    margin: 8px 0 10px;
+  }
+
+  .gs .gs-talk p {
+    padding: 11px 16px;
+    font-size: 16px;
+  }
+
+  .gs-row {
+    --grown: 3.4;
+    --wide: min(100vw - 32px, 608px);
+  }
+
+  .gs .gs-row button {
+    font-size: 14px;
+  }
+
+  .gs-row button:not([aria-pressed='true']) i {
+    display: none;
+  }
+
+  .gs .gs-under .gs-go {
+    left: 0;
+    width: 100%;
+  }
+
+  .gs-tiles {
+    grid-template-rows: auto 200px;
+    gap: 10px;
+  }
+
+  .gs-tile {
+    padding: 18px;
+    border-radius: 16px;
+    font-size: 20px;
+  }
+
+  .gs-tile small {
+    font-size: 15px;
+  }
+
+  .gs-online > small {
+    top: 20px;
+    right: 18px;
+    font-size: 14px;
+  }
+
+  .gs-online > div {
+    grid-template-columns: 104px repeat(3, 1fr);
+    gap: 6px;
+    font-size: 16px;
+  }
+
+  .gs-online span {
+    gap: 7px;
+  }
+
+  .gs-online span svg {
+    width: 23px;
+    height: 23px;
+  }
+
+  .gs .gs-online button {
+    height: 52px;
+    font-size: 17px;
+  }
+
+  .gs-tile .demo-board {
+    top: 118px;
+    width: 124px;
+    margin-left: -62px;
+  }
+
+  .gs-tile .demo-stick {
+    width: 104px;
+  }
+
+  .gs-tile .friend-rook {
+    width: 96px;
+    height: 96px;
+    margin-bottom: -22px;
+  }
+
+  .gs-seats {
+    gap: 6px;
+  }
+
+  .gs .gs-seats button {
+    flex-direction: column;
+    gap: 4px;
+    height: 68px;
+    font-size: 14px;
+  }
+
+  .gs-phones {
+    width: 348px;
+    height: 440px;
+    margin-right: auto;
+    margin-left: auto;
+  }
+
+  .gs-phones span {
+    width: 202px;
+    border-width: 7px;
+    border-radius: 30px;
+  }
+
+  .gs-end {
+    padding-top: 56px;
+  }
+
+  .gs .gs-end h2 {
+    margin-bottom: 24px;
+    font-size: clamp(36px, 9.7vw, 48px);
+  }
+
+  .gs-end .gs-peek {
+    margin-top: 48px;
+  }
+
+  .gs-foot {
+    grid-template-columns: 1fr 1fr;
+    gap: 32px 16px;
+    padding: 40px 0 calc(32px + var(--safe-bottom));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gs *,
+  .gs ::before,
+  .gs ::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

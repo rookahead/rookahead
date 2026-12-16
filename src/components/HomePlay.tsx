@@ -269,17 +269,24 @@ function FriendCard({ line, playing }: { line: string; playing: boolean }) {
         <strong>Play a friend</strong>
         <small>{line}</small>
       </span>
-      <span className="friend-play-art" aria-hidden>
-        {(['you', 'them'] as const).map((who) => (
-          <svg key={who} className={`friend-rook ${who}`} viewBox="0 0 120 120">
-            <path d={COACH_BODY} />
-            {COACH_EYES.map((x) => (
-              <ellipse key={x} cx={x + (who === 'you' ? 7 : -7)} cy={COACH_EYE_Y} rx="7" ry="9" />
-            ))}
-          </svg>
-        ))}
-      </span>
+      <FriendRooks />
     </Link>
+  )
+}
+
+/** You and your friend, as rooks in the board's two blues. */
+export function FriendRooks() {
+  return (
+    <span className="friend-play-art" aria-hidden>
+      {(['you', 'them'] as const).map((who) => (
+        <svg key={who} className={`friend-rook ${who}`} viewBox="0 0 120 120">
+          <path d={COACH_BODY} />
+          {COACH_EYES.map((x) => (
+            <ellipse key={x} cx={x + (who === 'you' ? 7 : -7)} cy={COACH_EYE_Y} rx="7" ry="9" />
+          ))}
+        </svg>
+      ))}
+    </span>
   )
 }
 

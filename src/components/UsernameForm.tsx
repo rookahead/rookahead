@@ -25,7 +25,8 @@ export function UsernameForm({ onSaved, error: initialError }: Props) {
       await importGames(site, user)
       onSaved(site, user)
     } catch (err) {
-      setError(err instanceof Error ? err.message : `Could not reach ${SOURCE_LABEL[site]}.`)
+      // A TypeError is the browser's own "Failed to fetch": nothing answered.
+      setError(err instanceof Error && !(err instanceof TypeError) ? err.message : `Couldn’t reach ${SOURCE_LABEL[site]}. Check your connection and try again.`)
     } finally {
       setBusy(false)
     }

@@ -3,7 +3,7 @@ import { SolidIcon } from './NavIcons'
 import { COACH_HEAD } from './RookCoach'
 
 /** A win's cup: a trophy whose rim is the coach's battlements, as wide as his head (its 120 grid). */
-const ROOK_CUP = 'M18 18Q18 12 24 12H36Q40 12 40 16V24H50V16Q50 12 54 12H66Q70 12 70 16V24H80V16Q80 12 84 12H96Q102 12 102 18V42Q102 64 70 69V77H84Q90 77 90 83V88Q90 94 84 94H36Q30 94 30 88V83Q30 77 36 77H50V69Q18 64 18 42Z'
+export const ROOK_CUP = 'M18 18Q18 12 24 12H36Q40 12 40 16V24H50V16Q50 12 54 12H66Q70 12 70 16V24H80V16Q80 12 84 12H96Q102 12 102 18V42Q102 64 70 69V77H84Q90 77 90 83V88Q90 94 84 94H36Q30 94 30 88V83Q30 77 36 77H50V69Q18 64 18 42Z'
 
 /** How a game went: the rook cup for a win, the coach knocked out (X eyes) for a loss, a handshake for a draw. */
 export function ResultMark({ result }: { result: 'win' | 'loss' | 'draw' }) {

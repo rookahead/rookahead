@@ -730,6 +730,14 @@ backdrop-filter undrawn) and darkened, with the search's piece (see Motion) and 
 name's initial in the display font's italic, 800, half the circle's width: white on black for Black, black on white
 for White.
 
+### Get started
+
+What a guest gets at `/` until they go in (src/lib/getStarted.ts): no sidebar or tab bar, only the brand, Log in and Sign up. One thing a
+screen, each with one blue button: a board playing a real game with Cassie at its right corner and a soft glow (the only glow that isn't a
+button's), the review with its coach, the ten verdicts, a puzzle to try, Cassie's eight levels, play online, Bootcamp, the Android app, then
+the footer. Get started turns into the username box where it stands. A phone has the same screens in one column, the words first. Boards: arrows
+slim, see-through and instant; only Legendary shows its name; at mate both kings get a badge, in and out together.
+
 ## Motion
 
 Nothing moves when a page arrives: the first frame is the final frame. Everything answers the pointer:

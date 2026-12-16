@@ -2,7 +2,7 @@ import { DISCORD_URL, YOUTUBE_URL } from '../lib/links'
 import { RookLogo } from './RookLogo'
 
 // Simple Icons, CC0.
-const LOGOS = [
+export const LOGOS = [
   {
     name: 'Discord',
     href: DISCORD_URL,

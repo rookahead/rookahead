@@ -53,16 +53,19 @@ interface OpenProps {
   updateSettings: (patch: Partial<Settings>) => void
   /** The game is in the session: show it in Analysis. */
   onOpenAnalysis: () => void
+  /** The tab it opens on, when the button said which ("Paste a PGN"). */
+  first?: Tab
 }
 
 /**
  * The dialog on a page other than Analysis. Analysis opens only once there's a game, straight onto it:
  * opening it first, under the dialog, showed the last game (its review settling in) and then swapped it out.
  */
-export function OpenGameDialog({ open, onClose, settings, updateSettings, onOpenAnalysis }: OpenProps) {
+export function OpenGameDialog({ open, onClose, settings, updateSettings, onOpenAnalysis, first }: OpenProps) {
   return (
     <LoadGameDialog
       open={open}
+      first={first}
       onClose={onClose}
       onLoad={(req) => {
         const err = writeLoaded(req, settings.autoReview)
@@ -85,6 +88,7 @@ interface Props {
   onChesscomUser: (name: string) => void
   lichessUser: string
   onLichessUser: (name: string) => void
+  first?: Tab
 }
 
 type Tab = 'chesscom' | 'lichess' | 'pgn' | 'fen'
@@ -217,9 +221,9 @@ function GamesTab<G extends ListedGame>({ source, user, onUser, onPick }: { sour
   )
 }
 
-export function LoadGameDialog({ open, onClose, onLoad, chesscomUser, onChesscomUser, lichessUser, onLichessUser }: Props) {
+export function LoadGameDialog({ open, onClose, onLoad, chesscomUser, onChesscomUser, lichessUser, onLichessUser, first }: Props) {
   // Open on the site the player uses, when we only know one of their usernames.
-  const [tab, setTab] = useState<Tab>(lichessUser && !chesscomUser ? 'lichess' : 'chesscom')
+  const [tab, setTab] = useState<Tab>(first ?? (lichessUser && !chesscomUser ? 'lichess' : 'chesscom'))
   const [pgn, setPgn] = useState('')
   // Which side the player had, for the coach: picked, or guessed from the names in the PGN.
   const [side, setSide] = useState<Side | null>(null)

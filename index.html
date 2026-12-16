@@ -104,6 +104,13 @@
           // A first visit (no username, no games, not signed in) opens on the welcome card instead.
           var played = JSON.parse(localStorage.getItem('rookahead.games.v1') || '[]')
           if (!s.chesscomUser && !s.lichessUser && !(sync && sync.user) && !(played && played.length)) r.dataset.bootFirst = ''
+          // A guest's Home is the Get started page (.boot-start) until they go in; the installed app skips it once there are games (lib/getStarted.ts).
+          var guestGames = s.chesscomUser || s.lichessUser || (played && played.length)
+          var installed = /RookaheadApp/.test(navigator.userAgent) || matchMedia('(display-mode: standalone)').matches || navigator.standalone === true
+          if (path === '/' && !localStorage.getItem('rookahead.auth') && !sessionStorage.getItem('rookahead.in') && !/[?&](code|error)=/.test(location.search) && !(installed && guestGames)) {
+            r.dataset.boot = 'start'
+            if (guestGames) r.dataset.bootBack = ''
+          }
         } catch (e) {}
         r.dataset.theme = a === 'light' ? 'light' : a === 'system' && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
         // One colour for now, whatever an older version saved (settings.ts, PALETTES).
@@ -148,6 +155,24 @@
           </div>
         </div>
         <div class="boot-tabs"></div>
+      </div>
+      <!-- The Get started page, for a guest: its first screen as it will be (pages/GetStarted.tsx), the board still empty. -->
+      <div class="boot-start gs" aria-busy="true">
+        <div class="gs-head">
+          <span class="gs-brand"><span class="brand-logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 3H8V5H10.5V3H13.5V5H16V3H19V11H15.5C15.5 15 16.5 17 19.5 18V21H4.5V18C7.5 17 8.5 15 8.5 11H5ZM10.01 6.5L9.09 9.7H11.19L12.11 6.5ZM14.51 6.5L13.59 9.7H15.69L16.61 6.5Z"></path></svg></span><span class="wordmark-stack" aria-hidden="true"><svg class="wm-rook" viewBox="60 0 2826 700" aria-hidden="true"><path class="wm-dim" d="M60 0H480Q585 0 632.5 47.5Q680 95 680 200V290Q680 373 652.5 419Q625 465 565 480L690 700H495L380 490H240V700H60ZM500 200Q500 140 440 140H240V350H440Q500 350 500 290Z"></path><g><path class="wm-eye" d="M1420 565Q1420 700 1285 700H905Q770 700 770 565V135Q770 0 905 0H1285Q1420 0 1420 135Z"></path><ellipse class="wm-pupil" cx="1155" cy="350" rx="156" ry="200.6"></ellipse></g><g><path class="wm-eye" d="M2160 565Q2160 700 2025 700H1645Q1510 700 1510 565V135Q1510 0 1645 0H2025Q2160 0 2160 135Z"></path><ellipse class="wm-pupil" cx="1895" cy="350" rx="156" ry="200.6"></ellipse></g><path class="wm-dim" d="M2450 700H2270V0H2450V275H2540L2696 0H2886L2690 345L2885 700H2695L2540 415H2450Z"></path></svg><svg class="wm-ahead" viewBox="2776 0 3664 700" aria-hidden="true"><path d="M2971 700H2776L3241.7 0H3441.7L3506 700H3311L3301.8 575H3051.8ZM3134.1 445H3294.1L3281.5 210ZM4176 700H3996L4077.7 415H3827.7L3746 700H3566L3766.7 0H3946.7L3867.9 275H4117.9L4196.7 0H4376.7ZM4861 700H4306L4506.7 0H5061.7L5021.6 140H4646.6L4607.9 275H4902.9L4862.7 415H4567.7L4526.1 560H4901.1ZM5076 700H4881L5346.7 0H5546.7L5611 700H5416L5406.8 575H5156.8ZM5239.1 445H5399.1L5386.5 210ZM6261.7 0Q6374.7 0 6416.4 58.5Q6458.2 117 6425.8 230L6357 470Q6324.5 583 6249.3 641.5Q6174 700 6061 700H5671L5871.7 0ZM6245.8 230Q6271.6 140 6181.6 140H6011.6L5891.1 560H6061.1Q6151.1 560 6177 470Z"></path></svg></span></span>
+          <button class="gs-login" disabled>Log in</button>
+          <button class="gs-signup" disabled>Sign up</button>
+        </div>
+        <div class="gs-hero">
+          <div class="gs-words">
+            <h1>Find the move you missed.</h1>
+            <p class="boot-new">Rookahead reviews your chess games for free.<br />No account needed.</p>
+            <button class="gs-go boot-new" disabled>Get started</button>
+            <p class="boot-back"></p>
+            <button class="gs-go boot-back" disabled>Open my games</button>
+          </div>
+          <div class="gs-stage"><div class="gs-board"><div class="gs-squares"></div></div></div>
+        </div>
       </div>
       <!-- Home: its cards where they'll be, each as tall as the placeholder that takes its place. -->
       <div class="boot boot-home" aria-busy="true" aria-label="Loading Rookahead">

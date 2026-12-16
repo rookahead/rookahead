@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { inApp } from '../lib/install'
 import { TESTERS_GROUP_URL, TESTING_URL } from '../lib/links'
 import { loadTesters, onAndroid, saveTesters, type TestStep } from '../lib/testers'
@@ -46,6 +47,21 @@ export function TestApp({ rail }: { rail: boolean }) {
         {CARD}
       </button>
       {open && <TestAppWindow onClose={() => setOpen(false)} />}
+    </>
+  )
+}
+
+/** A plain button for it (the Get started page): the window on a computer, the sheet on a phone. */
+export function TestAppButton({ className, phone, children }: { className: string; phone: boolean; children: ReactNode }) {
+  const [open, setOpen] = useState(false)
+  const close = () => setOpen(false)
+  return (
+    <>
+      <button className={className} onClick={() => setOpen(true)} aria-haspopup="dialog">
+        {children}
+      </button>
+      {/* On the page's body, so the look of the page it's on stays out of it. */}
+      {open && createPortal(phone ? <TestAppSheet onClose={close} /> : <TestAppWindow onClose={close} />, document.body)}
     </>
   )
 }

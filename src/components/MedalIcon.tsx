@@ -21,7 +21,7 @@ const TIER: Record<MedalTier, Colours> = {
 const OWN: Partial<Record<Medal, Colours>> = { checkmate: { coin: '#5c5c68', inner: '#6a6a77', ribbon: '#4a4a55', icon: '#ffffff' } }
 
 /** The pieces' king (24 grid). */
-const KING = 'M11 2.2h2v1.9h1.9v1.9H13v1.8h-2V6H9.1V4.1H11zM7.2 9.6C8.8 8.7 10.3 8.4 12 8.4S15.2 8.7 16.8 9.6C17.7 13 16.3 15.8 14.6 17.4H9.4C7.7 15.8 6.3 13 7.2 9.6ZM6 18.3H18V20.9H6Z'
+export const KING = 'M11 2.2h2v1.9h1.9v1.9H13v1.8h-2V6H9.1V4.1H11zM7.2 9.6C8.8 8.7 10.3 8.4 12 8.4S15.2 8.7 16.8 9.6C17.7 13 16.3 15.8 14.6 17.4H9.4C7.7 15.8 6.3 13 7.2 9.6ZM6 18.3H18V20.9H6Z'
 
 /** How much of the coin each picture fills. */
 const FILL: Record<Medal, number> = { repetition: 0.66, backToBack: 0.66, legendary: 0.74, checkmate: 0.74 }

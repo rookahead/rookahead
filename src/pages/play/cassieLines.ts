@@ -4,7 +4,7 @@ import type { ClockSetting } from '../../lib/clock'
 // What Cassie says on her setup: a line for each level, in her own voice as she grows up, and a word when you pick a
 // colour or a time. Tapping her has her say something else.
 
-const LEVEL_LINES: [string, string][] = [
+export const LEVEL_LINES: [string, string][] = [
   ['Hi! I just learned how the pieces move.', 'Is the horse the one that jumps?'],
   ['I know all the rules now. Mostly.', 'I get a little better every game!'],
   ['Leave a piece hanging and I’ll take it.', 'I’m starting to see some tricks.'],
