@@ -7,6 +7,7 @@ import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type C
 import type { Color } from '../lib/evaluation'
 import { useBoardPrefs } from '../lib/boardPrefs'
 import { ANIMATION_MS, LAST_MOVE_COLORS, withStrength, type BoardTheme, type LastMoveColor, type Palette } from '../lib/settings'
+import { arrowsSvg, type Arrow, type ArrowKind } from '../lib/boardArrows'
 import { CLASS_INFO, type MoveClass } from '../lib/classify'
 import type { EndKind, EndMark } from '../lib/gameEnd'
 import { freshBounds } from '../lib/freshBounds'
@@ -24,21 +25,11 @@ export interface BoardColors {
   dark: string
   label: string
   lastMove?: string
-  /** The engine's arrows, where the usual amber would melt into the squares. */
-  arrow?: string
 }
 
-// Warm amber reads on almost every board, violet included.
-const ARROW = '#ffad33'
-const brushes = (arrow: string) => ({
-  best: { key: 'best', color: arrow, opacity: 0.92, lineWidth: 12 },
-  alt: { key: 'alt', color: arrow, opacity: 0.5, lineWidth: 9 },
-  suggest: { key: 'suggest', color: '#5fbf5a', opacity: 0.85, lineWidth: 12 },
-  green: { key: 'g', color: '#15781B', opacity: 1, lineWidth: 10 },
-  red: { key: 'r', color: '#cc3333', opacity: 1, lineWidth: 10 },
-  blue: { key: 'b', color: '#003088', opacity: 1, lineWidth: 10 },
-  yellow: { key: 'y', color: '#e68f00', opacity: 1, lineWidth: 10 },
-})
+/** What each brush a page picks says as an arrow (lib/boardArrows.ts); the rings keep their colours. */
+const SAYS: Record<string, ArrowKind> = { best: 'best', suggest: 'best', alt: 'alt', red: 'threat', yellow: 'var(--draw-yellow)' }
+const RINGS: Record<string, ArrowKind> = { suggest: '#5fbf5a', red: 'threat' }
 
 export const BOARD_THEMES: Record<Exclude<BoardTheme, 'theme'>, BoardColors> = {
   graphite: { light: '#d9dce1', dark: '#8e96a1', label: 'Graphite', lastMove: 'rgba(255, 214, 102, 0.55)' },
@@ -50,13 +41,12 @@ export const BOARD_THEMES: Record<Exclude<BoardTheme, 'theme'>, BoardColors> = {
 }
 
 /** The Theme board for each colour theme: its seed colour's hue at tone 90 and 60 (Material's HCT, as index.css's
- * --t-* tones). Gold's last move goes yellow-green, as plain yellow would vanish on its squares; Gold and Coral
- * take blue arrows for the same reason. Indigo's is the Iris board, whose violets suit it better. */
+ * --t-* tones). Gold's last move goes yellow-green, as plain yellow would vanish on its squares. Indigo's is the Iris board, whose violets suit it better. */
 const THEME_BOARDS: Record<Palette, BoardColors> = {
-  gold: { light: '#f8dfbb', dark: '#b38a43', label: 'Theme', lastMove: 'rgba(214, 210, 0, 0.6)', arrow: '#3b82f6' },
+  gold: { light: '#f8dfbb', dark: '#b38a43', label: 'Theme', lastMove: 'rgba(214, 210, 0, 0.6)' },
   sky: { light: '#d1e5f4', dark: '#5e97b8', label: 'Theme', lastMove: 'rgba(255, 214, 102, 0.62)' },
   indigo: { light: '#d3cff3', dark: '#7d70dc', label: 'Theme', lastMove: 'rgba(238, 150, 232, 0.62)' },
-  coral: { light: '#ffdad2', dark: '#c97d6a', label: 'Theme', lastMove: 'rgba(255, 214, 102, 0.62)', arrow: '#3b82f6' },
+  coral: { light: '#ffdad2', dark: '#c97d6a', label: 'Theme', lastMove: 'rgba(255, 214, 102, 0.62)' },
   forest: { light: '#cfe9d9', dark: '#5d9d7f', label: 'Theme', lastMove: 'rgba(255, 214, 102, 0.62)' },
   // The app's own board: soft mid-tone squares (no near-white, easy on the eyes), in the palette's blue.
   cobalt: { light: '#a5b9e8', dark: '#3c6bd7', label: 'Theme', lastMove: 'rgba(18, 174, 219, 0.85)' },
@@ -75,6 +65,24 @@ export function lastMoveTint(choice: LastMoveColor | undefined, colors: BoardCol
 
 export function boardColors(theme: BoardTheme, palette: Palette): BoardColors {
   return theme === 'theme' ? THEME_BOARDS[palette] : BOARD_THEMES[theme]
+}
+
+/** Light squares so pale that white needs an edge to show on them. */
+function paleBoard(light: string): boolean {
+  const [r, g, b] = [1, 3, 5].map((i) => (parseInt(light.slice(i, i + 2), 16) / 255) ** 2.2)
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.55
+}
+
+/** A threat that would be mate, were it their move. */
+function mates(fen: string, from: Square, to: Square): boolean {
+  const chess = new Chess(fen, { skipValidation: true })
+  const side = chess.get(from)?.color
+  if (!side) return false
+  if (side !== chess.turn()) {
+    const [pieces, , castling, , half, full] = fen.split(' ')
+    chess.load([pieces, side, castling, '-', half, full].join(' '), { skipValidation: true })
+  }
+  return chess.moves({ square: from, verbose: true }).some((m) => m.to === to && m.san.endsWith('#'))
 }
 
 export function boardImage(light: string, dark: string) {
@@ -295,9 +303,7 @@ export function Board({ fen, orientation, lastMove, shapes, theme, coordinates, 
   if (endIntro.at !== endsAt) setEndIntro({ at: endsAt, done: false })
   const introducing = endList.length > 0 && !endIntro.done
   // The first position, for building the board: it starts there rather than sliding in from the opening position.
-  const arrow = boardColors(theme, palette).arrow ?? ARROW
-  const initial = useRef({ fen, orientation, coordinates, arrow })
-  const drawnArrow = useRef(arrow)
+  const initial = useRef({ fen, orientation, coordinates })
 
   const position = useMemo(() => {
     // Pages pass legal positions; skipping the check also allows a bare board (no kings) while loading.
@@ -355,9 +361,6 @@ export function Board({ fen, orientation, lastMove, shapes, theme, coordinates, 
       premovable: { enabled: false },
       draggable: { showGhost: true },
       ranksPosition: 'left',
-      drawable: {
-        brushes: brushes(initial.current.arrow),
-      },
     })
     // Chessground watches its own size and repositions the pieces in place, but not where it is.
     const unwatch = freshBounds(el.current, api.current)
@@ -480,10 +483,6 @@ export function Board({ fen, orientation, lastMove, shapes, theme, coordinates, 
     api.current?.redrawAll()
   }, [coordinates])
 
-  useEffect(() => {
-    api.current?.setAutoShapes(JSON.parse(shapesKey))
-  }, [shapesKey])
-
   const onDrawRef = useRef(onDraw)
   useEffect(() => {
     onDrawRef.current = onDraw
@@ -495,15 +494,37 @@ export function Board({ fen, orientation, lastMove, shapes, theme, coordinates, 
     api.current?.setShapes(JSON.parse(drawnKey))
   }, [drawnKey, canDraw])
 
-  // A new board or colour theme can change the arrows' colour: redrawn in the new one.
+  // Chessground keeps what's drawn by hand, the arrow on its way with the mouse too; its own drawing of it is hidden
+  // (index.css), and redone whenever that changes.
+  const [hand, setHand] = useState('[]')
+  const drawable = drawnKey !== undefined
   useEffect(() => {
-    if (arrow === drawnArrow.current) return
-    drawnArrow.current = arrow
-    api.current?.set({ drawable: { brushes: brushes(arrow) } })
-    api.current?.redrawAll()
-  }, [arrow])
+    if (!drawable || !el.current) return
+    const read = () => {
+      const { shapes: done = [], current } = api.current?.state.drawable ?? {}
+      const now = current?.mouseSq ? current : null
+      const is = (a: DrawShape, b: DrawShape) => a.orig === b.orig && a.dest === b.dest && a.brush === b.brush
+      const again = Boolean(now && done.some((s) => is(s, now)))
+      const list: Arrow[] = [...done, ...(now && !again ? [now] : [])].map((s) => ({ from: s.orig, to: s.dest, kind: `var(--draw-${s.brush})`, going: again && is(s, now!) }))
+      setHand(JSON.stringify(list))
+    }
+    read()
+    const watch = new MutationObserver(read)
+    watch.observe(el.current, { childList: true, subtree: true })
+    return () => watch.disconnect()
+  }, [drawable])
 
   const colors = boardColors(theme, palette)
+  const pale = paleBoard(colors.light)
+  const arrows = useMemo(() => {
+    const auto = (JSON.parse(shapesKey) as DrawShape[]).map(({ orig, dest, brush = 'best' }): Arrow => {
+      if (!dest) return { from: orig, kind: RINGS[brush] ?? 'threat' }
+      const says = SAYS[brush] ?? (brush as ArrowKind)
+      return { from: orig, to: dest, kind: says === 'threat' && mates(fen, orig as Square, dest as Square) ? 'mate' : says }
+    })
+    // The best move comes first, and lies on top.
+    return arrowsSvg([...auto.reverse(), ...(JSON.parse(hand) as Arrow[])], position.chess.board().flat().flatMap((p) => (p ? [p.square] : [])), orientation, pale)
+  }, [shapesKey, hand, fen, position, orientation, pale])
   const style = {
     '--board-image': boardImage(colors.light, colors.dark),
     '--sq-light': colors.light,
@@ -658,6 +679,7 @@ export function Board({ fen, orientation, lastMove, shapes, theme, coordinates, 
   return (
     <div ref={root} className={`board ${flying ? 'legendary' : ''} ${quick ? 'quick' : ''}`} style={style}>
       <div ref={el} className="board-cg" />
+      {arrows && <svg className="board-arrows" viewBox="0 0 8 8" aria-hidden dangerouslySetInnerHTML={{ __html: arrows }} />}
       {flying && (
         // Keyed by the position, so one Legendary move after another starts on clean sheets.
         <Fragment key={fen}>

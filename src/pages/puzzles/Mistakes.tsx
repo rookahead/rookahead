@@ -647,8 +647,8 @@ function MistakeSolver({ turn, mistake, upcoming, left, fixedToday, visit, engin
                     }
                   : { tone: 'turn', label: side, line: plan ? lineGoal(plan, mistake.playedSan) : '', mood: 'neutral' }
   const wrong = phase !== 'story' && phase !== 'why' && phase !== 'checking' && Boolean(tried)
-  // The move you played, in red: before the story plays it, and while you look for a better one.
-  const yourMistake: DrawShape = { orig: mistake.played.slice(0, 2) as Key, dest: mistake.played.slice(2, 4) as Key, brush: 'red' }
+  // The move you played, as its verdict: before the story plays it, and while you look for a better one.
+  const yourMistake: DrawShape = { orig: mistake.played.slice(0, 2) as Key, dest: mistake.played.slice(2, 4) as Key, brush: `verdict-${mistake.cls}` }
   const shapes: DrawShape[] =
     phase === 'shown' && !multi
       ? [{ orig: best.slice(0, 2) as Key, dest: best.slice(2, 4) as Key, brush: 'best' }]

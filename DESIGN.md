@@ -519,7 +519,7 @@ and all look the same size, not the same width: shape, reach and ink together co
 into the corners is 15px and the handshake 18.5px (NavIcons.tsx; the same on Game review and Play). The chevrons and Back are heavy lines. No stripes or hairlines.
 
 **Coach** (/play/coach): Play's frame with no title. Before a game the board shows what she does: an example from a real
-game goes round on it (a Mistake, what it lets her do as a red arrow, taken back, then Best), her words over it in one
+game goes round on it (a Mistake, what it lets her do as a slate arrow, taken back, then Best), her words over it in one
 line. Start game level with the board's top, then one card: Stop me for (a dropdown, shut to start; each choice shows
 the verdict badges it names, on a plate 90px wide for any number of them, so the words line up; the list unrolls in
 0.22s and rolls up in 0.14s), Coach strength (the step slider, five from Very easy (700) to Master (2600), "Medium (1600)" in the
@@ -529,7 +529,7 @@ her rating. Her words get a bold title and three lines; only they scroll, with a
 (Which piece?, then Show the move: the button says what comes next), or Why?, Continue and Take back (main blue)
 when she stops you. She talks as your opponent ("my knight", "your queen") and never gives your next move away: a stop says
 what your move lets her do, and praise what it did. Why? plays her best reply and says what it forks, threatens or wins ("My knight and bishop both aim at your f7 pawn."),
-with a red arrow from each piece and a ring on what they're after; a green arrow shows your best move, you try moves
+with a slate arrow from each piece and a ring on what they're after; a white arrow shows your best move, you try moves
 and she answers (a side line under the stopped move); Back to the game or Take back leaves. The moved piece has its badge for a
 stop, a slip, Clutch or Legendary, and nothing for the rest. No Takeback button: she offers one when it matters. Phones have the
 same card under the board, then the moves.
@@ -735,8 +735,15 @@ for White.
 What a guest gets at `/` until they go in (src/lib/getStarted.ts): no sidebar or tab bar, only the brand, Log in and Sign up. One thing a
 screen, each with one blue button: a board playing a real game with Cassie at its right corner and a soft glow (the only glow that isn't a
 button's), the review with its coach, the ten verdicts, a puzzle to try, Cassie's eight levels, play online, Bootcamp, the Android app, then
-the footer. Get started turns into the username box where it stands. A phone has the same screens in one column, the words first. Boards: arrows
-slim, see-through and instant; only Legendary shows its name; at mate both kings get a badge, in and out together.
+the footer. Get started turns into the username box where it stands. A phone has the same screens in one column, the words first. Boards: only
+Legendary shows its name; at mate both kings get a badge, in and out together.
+
+**Arrows** (src/lib/boardArrows.ts, the same on every board): slim, see-through and instant, starting beside the piece and stopping
+short of the one they point at; a knight's bends like its move unless a piece stands on the bend. White with Best's star is the move to
+play (the engine's other lines thin and faint), slate what a piece is after (the tipped king when it's mate), and a mistake you played its
+verdict's colour and mark. On an arrow of a square or so the mark is smaller and at its tail. On pale boards a white one has a thin dark
+edge. Drawn by hand (Bootcamp) they're plain and softer (82%), in the --draw-* colours: peach, with Shift coral, with Alt green, with
+both pink.
 
 **A Legendary move** (src/lib/legendaryFlight.ts, the same in Game review and here): the board darkens but for the way, the piece
 jumps, hangs and drops in one motion, in step with its sound (a giant wooden piece slammed on its board at 0.56s: a one-square

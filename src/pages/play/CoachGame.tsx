@@ -379,7 +379,7 @@ export function CoachGameView({ game, setGame, engine, settings, active, phone, 
     const loses = tried?.path.length === 2 && verdict?.input ? stakes(verdict.input).loses : undefined
     const told = whyWords(tryHers.fen, tryEnd.uci, evals[tryEnd.fen]?.pv ?? [], threat, loses)
     const first = told?.words ?? (new Chess(tryEnd.fen).inCheck() ? 'You’re in check.' : 'That’s my best move here.')
-    return { arrows: told?.arrows ?? [], target: told?.target, words: evals[tryEnd.fen]?.pv.length ? `${first} The green arrow is your best try.` : first }
+    return { arrows: told?.arrows ?? [], target: told?.target, words: evals[tryEnd.fen]?.pv.length ? `${first} The white arrow is your best try.` : first }
   }, [tryHers, tryEnd, tryYours, tryThreat, tried, evals, failed, verdict])
   // What she says in Why?, as it goes.
   const whyLine = ((): ChatLine | null => {

@@ -57,6 +57,11 @@
   --verdict-book-on-white: #86693f;
   --verdict-inaccuracy-on-white: #9a6200;
   --verdict-mistake-on-white: #c9503f;
+  /* Arrows drawn by hand: plain, with Shift, with Alt, with both. */
+  --draw-green: #f7b26a;
+  --draw-red: #ee7d7b;
+  --draw-blue: #57c78c;
+  --draw-yellow: #e191e6;
   --verdict-miss-on-white: #b93026;
   --verdict-blunder-on-white: #8f1912;
   --verdict-forced-on-white: #5b5f68;
@@ -2536,14 +2541,20 @@ svg {
   }
 }
 
-/* Chessground fades every arrow to 60%; the per-arrow opacity is enough. */
+/* The arrows are ours (lib/boardArrows.ts), where Chessground's own would be: over the pieces at rest, under one on
+   its way. Chessground still takes what's drawn by hand, but its drawing of it isn't shown. */
 .board .cg-wrap .cg-shapes {
-  opacity: 0.88;
+  display: none;
 }
 
-/* Arrows fade in rather than blink on. Chessground keeps an arrow's element while it stays, so only new ones animate. */
-.board .cg-wrap .cg-shapes > g > g {
-  animation: fade-in 0.2s ease-out;
+.board-arrows {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
 }
 
 .board-badge {

@@ -32,9 +32,8 @@ import { loadSetup, saveSetup } from '../lib/playStore'
 import { navigate } from '../lib/router'
 import type { Settings } from '../lib/settings'
 import { LEVEL_LINES } from './play/cassieLines'
-import type { Arrow } from './start/arrows'
 import { ITALIAN, OPERA, OPERA_CHANCES, PUZZLE, PUZZLE_MOVES, type Line, type Shown } from './start/games'
-import { cornerOf, holdsStill, showBoard, wait, type ShowBoard } from './start/showBoard'
+import { cornerOf, holdsStill, showBoard, wait, type ShowArrow, type ShowBoard } from './start/showBoard'
 import './start/start.css'
 
 interface Props {
@@ -365,7 +364,7 @@ const FIRST = 10
 const BADGED: MoveClass[] = ['brilliant', 'great', 'mistake']
 /** The move about to be played, with our best-move arrow, and what the last one threatens. */
 const NEXT: Record<number, string> = { 10: 'f1c4', 12: 'f3b3', 16: 'c1g5', 18: 'c3b5', 20: 'c4b5', 22: 'e1c1', 24: 'd1d7', 26: 'h1d1', 28: 'b5d7', 30: 'b3b8', 32: 'd1d8' }
-const AFTER: Record<number, Arrow[]> = { 11: [['f3f7', 'mate']], 13: [['c4f7', 'threat'], ['b3b7', 'threat']] }
+const AFTER: Record<number, ShowArrow[]> = { 11: [['f3f7', 'mate']], 13: [['c4f7', 'threat'], ['b3b7', 'threat']] }
 /** How long each position stays, on top of the move itself: a real game's pace, longer where there's something to read. */
 const restOf = (ply: number, cls?: MoveClass) =>
   ply === END ? 2400 : cls === 'brilliant' ? 1350 : cls === 'mistake' ? 620 : cls ? 480 : AFTER[ply] ? (ply === 11 ? 800 : 520) : NEXT[ply] ? 250 : 170
@@ -389,7 +388,7 @@ function HeroGame() {
       const [x, y] = cornerOf(p.to!)
       setFace({ happy: p.cls === 'brilliant' || p.cls === 'great', look: [(x - 84) / 13, y / 60 + 1] })
     }
-    const point = (ply: number) => b.arrows([...(AFTER[ply] ?? []), ...(NEXT[ply] ? [[NEXT[ply], 'best'] as Arrow] : [])])
+    const point = (ply: number) => b.arrows([...(AFTER[ply] ?? []), ...(NEXT[ply] ? [[NEXT[ply], 'best'] as ShowArrow] : [])])
     const run = async () => {
       let ply = FIRST
       b.set(GAME[ply])
@@ -798,7 +797,7 @@ function Together(): ReactNode {
   const [who, setWho] = useState(2)
   useEffect(() => {
     board.current!.set({ at: ITALIAN.positions.at(-1)!.at })
-    board.current!.arrows(PEOPLE[who].arrows.map((move) => [move, '#f08c1a']))
+    board.current!.arrows(PEOPLE[who].arrows.map((move) => [move, 'var(--draw-green)']))
   }, [board, who])
   return (
     <div className="gs-side-board">

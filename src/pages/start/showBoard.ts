@@ -4,10 +4,10 @@
 // how it ended.
 import { COACH_HEAD } from '../../components/RookCoach'
 import { ROOK_CUP } from '../../components/ResultMark'
+import { arrowsSvg, type ArrowKind } from '../../lib/boardArrows'
 import { CLASS_INFO, DARK_MARKS, MARK_INK, type MoveClass } from '../../lib/classify'
 import { BUMP, BUMP_MS, CONTACT_MS, FLIGHT, TAKEN, TAKEN_MS, flightOf, followFlight, type Spot } from '../../lib/legendaryFlight'
 import MARKS from '../../verdictMarks.json'
-import { arrowsSvg, type Arrow } from './arrows'
 import type { Line, Shown } from './games'
 
 export interface SayOptions {
@@ -19,6 +19,9 @@ export interface SayOptions {
   marks?: [string, 'lit' | 'dot' | 'take' | 'hint'][]
 }
 
+/** From and to ("f1c4"), and what it says. */
+export type ShowArrow = [string, ArrowKind]
+
 export interface ShowBoard {
   /** This position, at once. */
   set(p: Shown, cls?: MoveClass, options?: SayOptions): void
@@ -26,7 +29,7 @@ export interface ShowBoard {
   jump(p: Shown): Promise<void>
   /** The move that leads to this position, played. */
   play(p: Shown, cls?: MoveClass, options?: SayOptions): Promise<void>
-  arrows(list: Arrow[]): void
+  arrows(list: ShowArrow[]): void
   destroy(): void
 }
 
@@ -325,7 +328,7 @@ export function showBoard(el: HTMLElement, { kinds }: Line, { winner = false } =
     },
 
     arrows(list) {
-      svg.innerHTML = now ? arrowsSvg(list, now.at) : ''
+      svg.innerHTML = now ? arrowsSvg(list.map(([move, kind]) => ({ from: move.slice(0, 2), to: move.slice(2), kind })), Object.values(now.at)) : ''
     },
 
     destroy() {
