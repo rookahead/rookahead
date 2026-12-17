@@ -125,6 +125,63 @@ export function loosePieces(fen: string, side: Side): Square[] {
   return ALL.filter((s) => b[s]?.color === side && loose(b, s))
 }
 
+/** What `by` wins on a square by taking there, if both sides take back as long as it pays, cheapest piece first. */
+function takesOn(b: Board, sq: Square, by: Side, first?: Square): number {
+  const from = first ?? attackersOf(b, sq, by).sort((x, y) => VALUES[b[x]!.type] - VALUES[b[y]!.type])[0]
+  if (!from || !b[sq]) return 0
+  const next = { ...b, [sq]: b[from] }
+  delete next[from]
+  const won = VALUES[b[sq]!.type] - takesOn(next, sq, other(by))
+  return first ? won : Math.max(0, won)
+}
+
+/**
+ * What a move is after, for the board's arrows: mate next move, or else what it wins if nothing is done about it and
+ * the piece it pins, two at most. New threats, and the old ones still worth a piece.
+ */
+export function threatsOf(fenBefore: string, uci: string): ExplainShape[] {
+  const chess = new Chess(fenBefore)
+  let moved
+  try {
+    moved = chess.move(uciToMove(uci))
+  } catch {
+    return []
+  }
+  if (chess.isGameOver()) return []
+  const me = moved.color
+  const them = other(me)
+  const before = boardOf(fenBefore)
+  const after = boardOf(chess.fen())
+  const safe = (s: Square) => !takesOn(after, s, them)
+  if (!chess.inCheck()) {
+    const [pieces, , castling, , half, full] = chess.fen().split(' ')
+    const again = new Chess([pieces, me, castling, '-', half, full].join(' '), { skipValidation: true })
+    const mates = again.moves({ verbose: true }).filter((m) => m.san.endsWith('#') && safe(m.from))
+    const mate = mates.find((m) => m.from === moved.to) ?? mates[0]
+    if (mate) return [{ orig: mate.from, dest: mate.to, brush: 'red' }]
+  }
+  const held = new Set(pins(before).map((p) => p.pinned + p.pinner))
+  const pin = pins(after).find((p) => after[p.pinner]!.color === me && !held.has(p.pinned + p.pinner) && safe(p.pinner) && after[p.pinned]!.type !== 'p')
+  // A piece held to its king can't go and take anything.
+  const stuck = (from: Square, to: Square) => pins(after).some((p) => p.pinned === from && after[p.behind]!.type === 'k' && p.pinner !== to && !between(p.pinner, p.behind).includes(to))
+  const best = (b: Board, s: Square, can: (from: Square) => boolean) =>
+    attackersOf(b, s, me)
+      .filter(can)
+      .map((from) => ({ from, won: takesOn(b, s, me, from) }))
+      .sort((x, y) => y.won - x.won || Number(y.from === moved.to) - Number(x.from === moved.to) || VALUES[b[x.from]!.type] - VALUES[b[y.from]!.type])[0]
+  const aims = ALL.flatMap((s) => {
+    if (after[s]?.color !== them || after[s]!.type === 'k') return []
+    const now = best(after, s, (from) => safe(from) && !stuck(from, s))
+    if (!now || now.won < 1 || (now.from === pin?.pinner && s === pin.pinned)) return []
+    const fresh = now.won > (before[s]?.color === them ? (best(before, s, () => true)?.won ?? 0) : 0)
+    return fresh || now.won >= 3 ? [{ ...now, to: s, fresh }] : []
+  }).sort((x, y) => Number(y.fresh) - Number(x.fresh) || y.won - x.won)
+  return [
+    ...(pin ? [{ orig: pin.pinner, dest: pin.behind, brush: 'pin' as const }] : []),
+    ...aims.map((x) => ({ orig: x.from, dest: x.to, brush: 'red' as const })),
+  ].slice(0, 2)
+}
+
 /** Can the other side simply take it without losing anything? Then what it attacks doesn't count. */
 function capturable(b: Board, sq: Square): boolean {
   const x = b[sq]

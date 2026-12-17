@@ -140,7 +140,7 @@ function DisplayTab({ settings, onChange }: Pick<Props, 'settings' | 'onChange'>
   return (
     <>
       <h3 className="options-heading">On the board</h3>
-      <SwitchRow label="Best-move arrows" hint="The engine’s top moves, drawn as arrows." checked={settings.showArrows} onChange={(showArrows) => onChange({ showArrows })} />
+      <SwitchRow label="Best-move arrows" hint="The best moves, and in Game review the threats too." checked={settings.showArrows} onChange={(showArrows) => onChange({ showArrows })} />
       <SwitchRow label="Classification on the board" hint="A reviewed move’s badge (brilliant, blunder…) on its square." checked={settings.classOnBoard} onChange={(classOnBoard) => onChange({ classOnBoard })} />
     </>
   )

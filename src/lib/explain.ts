@@ -12,7 +12,7 @@ import type { Score } from './uci'
 export interface ExplainShape {
   orig: Square
   dest?: Square
-  brush: 'red' | 'suggest' | 'yellow'
+  brush: 'red' | 'suggest' | 'yellow' | 'pin'
 }
 
 export interface ExplainRow {

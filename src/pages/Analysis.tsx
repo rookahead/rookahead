@@ -65,6 +65,7 @@ import { gameKey, saveReview } from '../lib/reviewCache'
 import { ACCOUNTS_ENABLED } from '../lib/account'
 import { logUse } from '../lib/usage'
 import { holdBatch } from '../lib/batchReview'
+import { threatsOf } from '../lib/ideas'
 import { useImmersive } from '../lib/immersive'
 import { sendVerdictReport } from '../lib/reports'
 import { goBack as leavePage, navigate } from '../lib/router'
@@ -492,17 +493,21 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
     wasActive.current = active
   }, [active])
   const toPlay = !backTo && (cameFrom?.startsWith('/play') || cameFrom?.startsWith('/puzzles')) ? cameFrom : null
-  // Stepping through the review: the board shows what was better, not the live engine's lines.
+  // Stepping through the review: the board shows the review's own arrows, not the live engine's lines.
   const reviewArrows = tab === 'review' && reviewed
 
+  const nextBest = terminal ? undefined : (review.evals[node.fen] ?? side.evals[node.fen])?.pv[0]
+  const threats = useMemo(() => (reviewArrows && parentFen && node.uci ? threatsOf(parentFen, node.uci) : []), [reviewArrows, parentFen, node.uci])
+
   const shapes = useMemo<DrawShape[]>(() => {
-    // While stepping through a review, show only "this was better" for the move just played.
     if (reviewArrows) {
       // Explaining: the row being pointed at.
       if (explaining) return explainPlay ? [] : ((explanation?.rows[explainRow]?.shapes ?? []) as DrawShape[])
-      const best = currentReview?.bestMove
-      if (!best || !currentReview || ['best', 'book', 'brilliant', 'great', 'forced'].includes(currentReview.cls)) return []
-      return [{ orig: best.slice(0, 2) as Key, dest: best.slice(2, 4) as Key, brush: 'suggest' }]
+      if (!settings.showArrows) return []
+      // The best move from here, for whoever's turn it is, and what the move just played is after. (What was better
+      // than it is the arrow one step back, and the Show button.)
+      const best = nextBest ? [{ orig: nextBest.slice(0, 2) as Key, dest: nextBest.slice(2, 4) as Key, brush: 'best' }] : []
+      return [...best, ...(threats as DrawShape[])]
     }
     if (phoneReviewing && line.length < 2) return []
     if (!settings.showArrows || !engineOn || !shown || terminal) return []
@@ -515,7 +520,7 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
       out.push({ orig: uci.slice(0, 2) as Key, dest: uci.slice(2, 4) as Key, brush: i === 0 ? 'best' : 'alt' })
     })
     return out
-  }, [reviewArrows, explaining, explainPlay, explanation, explainRow, currentReview, settings.showArrows, lines, engineOn, shown, terminal])
+  }, [reviewArrows, explaining, explainPlay, explanation, explainRow, nextBest, threats, settings.showArrows, lines, engineOn, shown, terminal])
 
   // Persist the session so a refresh doesn't lose the game. Writing the PGN replays the game in chess.js:
   // only when the moves change, not on every step through them.

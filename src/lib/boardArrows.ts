@@ -1,6 +1,6 @@
 // The arrows on every board: slim and see-through, so the pieces stay the thing you look at. White is the move to play,
 // with Best's star in the middle (the engine's other lines are thin and faint); slate is what a piece is after: plain
-// for a threat, the tipped king for mate. A mistake you played is its verdict's colour and mark, and the ones drawn by
+// for a threat, a pin for a pin, the tipped king for mate. A mistake you played is its verdict's colour and mark, and the ones drawn by
 // hand are plain and softer. A knight's arrow bends like its move, or goes straight when a piece stands on the bend.
 // Squares are the units.
 import { KING } from '../components/MedalIcon'
@@ -9,7 +9,7 @@ import { CLASS_INFO, MARK_INK, type MoveClass } from './classify'
 import type { Color } from './evaluation'
 
 /** What an arrow says, or just its colour (the ones drawn by hand). */
-export type ArrowKind = 'best' | 'alt' | 'threat' | 'mate' | `verdict-${MoveClass}` | `#${string}` | `var(${string})`
+export type ArrowKind = 'best' | 'alt' | 'threat' | 'pin' | 'mate' | `verdict-${MoveClass}` | `#${string}` | `var(${string})`
 
 export interface Arrow {
   from: string
@@ -34,6 +34,7 @@ const INK = '#1b2350'
 const EDGE = 'rgba(27, 35, 80, .5)'
 const sign = (d: string, scale: number) => `<path fill-rule="evenodd" transform="translate(12 12) scale(${scale}) translate(-50 -50)" d="${d}"/>`
 const TIPPED = `<g transform="scale(.24) translate(45.64 12.16) scale(3.485)"><path d="${KING}" transform="rotate(-58 6 20.9)"/></g>`
+const PIN = '<circle cx="15" cy="9" r="6"/><path d="M3 21L9.4 11.8L12.2 14.6Z"/>'
 /** The verdicts too light for a white mark. */
 const LIGHT: ReadonlySet<MoveClass> = new Set(['mistake', 'inaccuracy'])
 
@@ -41,6 +42,7 @@ function lookOf(kind: ArrowKind): Look {
   if (kind === 'best') return { color: '#fff', mark: { svg: sign(MARKS.best.d, 0.36), ink: INK, size: 0.27 } }
   if (kind === 'alt') return { color: '#fff', thin: true }
   if (kind === 'threat') return { color: SLATE }
+  if (kind === 'pin') return { color: SLATE, mark: { svg: PIN, ink: '#fff', size: 0.25 } }
   if (kind === 'mate') return { color: SLATE, mark: { svg: TIPPED, ink: '#fff', size: 0.37 } }
   if (!kind.startsWith('verdict-')) return { color: kind }
   const cls = kind.slice(8) as MoveClass
@@ -107,7 +109,12 @@ function shape(a: Point, b: Point, taken: Point[], thin: boolean, crowded: boole
   const points = [...left, beside(along(tip), -HEAD, wing), along(tip).p, beside(along(tip), -HEAD, -wing), ...right.reverse()]
   const span = tip - START
   const short = span < SHORT
-  const middle = along(short ? START + 0.06 : corner ? 1.5 : START + (span - (span < 1.2 ? 0.12 : 0)) * 0.46).p
+  const mid = short ? START + 0.06 : corner ? 1.5 : START + (span - (span < 1.2 ? 0.12 : 0)) * 0.46
+  // A pin's arrow runs over the pinned piece: its mark moves off it, to the clear spot nearest the middle.
+  const room = (d: number) => Math.min(...taken.map((p) => Math.hypot(p[0] - along(d).p[0], p[1] - along(d).p[1])))
+  const spots = Array.from({ length: 41 }, (_, i) => START + 0.1 + ((neck - START - 0.1) * i) / 40)
+  const clear = taken.length && !short && room(mid) < 0.49 ? spots.filter((d) => room(d) >= 0.49).sort((p, q) => Math.abs(p - mid) - Math.abs(q - mid))[0] : undefined
+  const middle = along(clear ?? mid).p
   return { d: `M${points.map((p) => p.map((v) => v.toFixed(3)).join(' ')).join('L')}Z`, middle, size: span < SHORTEST ? 0 : short ? 0.72 : 1 }
 }
 
