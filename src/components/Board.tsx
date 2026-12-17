@@ -28,7 +28,7 @@ export interface BoardColors {
 }
 
 /** What each brush a page picks says as an arrow (lib/boardArrows.ts); the rings keep their colours. */
-const SAYS: Record<string, ArrowKind> = { best: 'best', suggest: 'best', alt: 'alt', red: 'threat', yellow: 'var(--draw-yellow)' }
+const SAYS: Record<string, ArrowKind> = { best: 'best', suggest: 'best', alt: 'alt', red: 'threat', pin: 'pin', yellow: 'var(--draw-yellow)' }
 const RINGS: Record<string, ArrowKind> = { suggest: '#5fbf5a', red: 'threat' }
 
 export const BOARD_THEMES: Record<Exclude<BoardTheme, 'theme'>, BoardColors> = {
@@ -497,9 +497,8 @@ export function Board({ fen, orientation, lastMove, shapes, theme, coordinates, 
   // Chessground keeps what's drawn by hand, the arrow on its way with the mouse too; its own drawing of it is hidden
   // (index.css), and redone whenever that changes.
   const [hand, setHand] = useState('[]')
-  const drawable = drawnKey !== undefined
   useEffect(() => {
-    if (!drawable || !el.current) return
+    if (!el.current) return
     const read = () => {
       const { shapes: done = [], current } = api.current?.state.drawable ?? {}
       const now = current?.mouseSq ? current : null
@@ -512,7 +511,7 @@ export function Board({ fen, orientation, lastMove, shapes, theme, coordinates, 
     const watch = new MutationObserver(read)
     watch.observe(el.current, { childList: true, subtree: true })
     return () => watch.disconnect()
-  }, [drawable])
+  }, [])
 
   const colors = boardColors(theme, palette)
   const pale = paleBoard(colors.light)
