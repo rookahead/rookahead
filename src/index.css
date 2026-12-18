@@ -3540,6 +3540,31 @@ svg {
   height: 34px;
 }
 
+/* Desktop: the round buttons in the row fill it, and the arrows' pill is as tall as they are: a ring a seventh of that
+   round the keys, the same between them. */
+@media (min-width: 1141px) {
+  .an-foot {
+    --an-round: 44px;
+    --pill-ring: 6px;
+  }
+
+  .an .rp-steps {
+    gap: var(--pill-ring);
+  }
+
+  .an .rp-step {
+    width: calc(var(--an-round) - 2 * var(--pill-ring));
+    height: calc(var(--an-round) - 2 * var(--pill-ring));
+  }
+}
+
+@media (min-width: 1400px) {
+  .an-foot {
+    --an-round: 48px;
+    --pill-ring: 7px;
+  }
+}
+
 /* The header's round buttons (ToolFan.tsx). Without room for them all they go behind the nut, and fan out to its left
    together, each as far as it has to go, so none passes another; the tabs and link they'd cover fade meanwhile. */
 .tool-fan {
