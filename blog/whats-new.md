@@ -1,13 +1,20 @@
 ---
 title: What's new in Rookahead
 description: Every change to how Rookahead grades moves, and the bigger new features, newest first.
-date: 2026-12-17
-bell: 2026-12-17 Game review now shows threats and pins | 2026-12-17 New, slimmer arrows on every board | 2026-12-17 Legendary moves now fly and land with a slam | 2026-12-16 A new log in page, with Cassie | 2026-12-16 A new colour for the last move | 2026-12-16 A new front page for Rookahead | 2026-12-15 Fixed: the sign-up page opening by itself | 2026-12-15 Your screen stays on while you play | 2026-12-15 Connect Lichess once for all your devices | 2026-12-15 Fixed: Connect Lichess in the Android app | 2026-12-15 Fixed: the Play a friend card on Play | 2026-12-15 Help us test the Android app | 2026-12-15 Send us bugs and ideas from the app | 2026-12-15 Fixed: Home's rating now matches your profile | 2026-12-14 Add your own games to My games | 2026-12-14 Watch your friends play live | 2026-12-14 Fixed: Chess.com games asking for a review again | 2026-12-14 Messages, and a page for your friends | 2026-12-13 New profile page and share card | 2026-11-30 Play coach, Bootcamp and new verdict badges
+date: 2026-12-18
+bell: 2026-12-18 New badges when a game ends | 2026-12-17 Game review now shows threats and pins | 2026-12-17 New, slimmer arrows on every board | 2026-12-17 Legendary moves now fly and land with a slam | 2026-12-16 A new log in page, with Cassie | 2026-12-16 A new colour for the last move | 2026-12-16 A new front page for Rookahead | 2026-12-15 Fixed: the sign-up page opening by itself | 2026-12-15 Your screen stays on while you play | 2026-12-15 Connect Lichess once for all your devices | 2026-12-15 Fixed: Connect Lichess in the Android app | 2026-12-15 Fixed: the Play a friend card on Play | 2026-12-15 Help us test the Android app | 2026-12-15 Send us bugs and ideas from the app | 2026-12-15 Fixed: Home's rating now matches your profile | 2026-12-14 Add your own games to My games | 2026-12-14 Watch your friends play live | 2026-12-14 Fixed: Chess.com games asking for a review again | 2026-12-14 Messages, and a page for your friends | 2026-12-13 New profile page and share card | 2026-11-30 Play coach, Bootcamp and new verdict badges
 cover: moves 1.e4 e5 2.Nf3 d6 3.d4 Bg4 4.dxe5 Bxf3 5.Qxf3 dxe5 6.Bc4 Nf6 7.Qb3 Qe7 8.Nc3 c6 9.Bg5 b5 10.Nxb5 | badge b5 brilliant
 order: 1
 ---
 
 This page lists every change to the verdict rules, so you can see why a move's verdict might differ from the last time you looked, along with the bigger new features. Newest first. When a rule changes, the reviews you've already saved are graded again with the new rules.
+
+## 18 December 2026
+
+- **New badges when a game ends:** the loser's king gets the knocked-out rook and the winner's gets the rook cup, with the word sliding out beside them: Checkmate, Resigned, Time out or Winner. A draw gets a handshake.
+  ![Game review at checkmate: Checkmate beside the black king, Winner beside the white king](badges)
+- A Legendary move's squares now turn purple as it lands.
+- In Fix your mistakes and Bootcamp, the verdict's name slides out beside its badge.
 
 ## 17 December 2026
 

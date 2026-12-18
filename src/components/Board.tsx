@@ -8,15 +8,15 @@ import type { Color } from '../lib/evaluation'
 import { useBoardPrefs } from '../lib/boardPrefs'
 import { ANIMATION_MS, LAST_MOVE_COLORS, withStrength, type BoardTheme, type LastMoveColor, type Palette } from '../lib/settings'
 import { arrowsSvg, type Arrow, type ArrowKind } from '../lib/boardArrows'
-import { CLASS_INFO, type MoveClass } from '../lib/classify'
-import type { EndKind, EndMark } from '../lib/gameEnd'
+import { CLASS_INFO, DARK_MARKS, MARK_INK, type MoveClass } from '../lib/classify'
+import type { EndMark } from '../lib/gameEnd'
 import { freshBounds } from '../lib/freshBounds'
 import { BUMP, BUMP_MS, CONTACT_MS, FLIGHT, TAKEN, TAKEN_MS, flightOf, followFlight, type Spot } from '../lib/legendaryFlight'
 import { mateSquares } from '../lib/mateSquares'
 import { BOARD_SETTLE, boardResizing } from '../lib/pixelGrid'
 import { hushMove, playLegendary, playSound, readyLegendary } from '../lib/sound'
-import { ClassIcon, ClassMark } from './ClassIcon'
-import { EndChip, MorphChip } from './EndIcon'
+import { ClassIcon } from './ClassIcon'
+import { EndBadge, END_COLOR, SaidBadge } from './EndIcon'
 import { WrongMark } from './PuzzleIcons'
 import { PieceIcon } from './PieceIcon'
 
@@ -146,14 +146,6 @@ const QUICK_STEP_MS = 350
 type BadgeTiming = 'land' | 'quick' | 'late'
 
 const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches
-
-/** The square colour under a king, by how its game ended. */
-const END_TINT: Record<EndKind, string> = { mate: 'end-loss', resign: 'end-loss', timeout: 'end-loss', winner: 'end-win', draw: 'end-draw' }
-
-/** How long a game's end is spelled out (coloured square, label on its corner) before it settles to a badge. */
-const END_INTRO_MS = 1800
-/** How long a move's verdict is spelled out before it settles to its badge. */
-const VERDICT_INTRO_MS = 1600
 
 /** The piece that solved a puzzle rocks on its foot, a little bigger each time it leans, then settles. */
 const ROCK: Keyframe[] = (
@@ -299,9 +291,6 @@ export function Board({ fen, orientation, lastMove, shapes, theme, coordinates, 
   const endList = useMemo(() => JSON.parse(endsKey) as EndMark[], [endsKey])
   // A game's end is spelled out each time its final position comes up, then settles to the badges.
   const endsAt = `${fen}|${endsKey}`
-  const [endIntro, setEndIntro] = useState({ at: endsAt, done: false })
-  if (endIntro.at !== endsAt) setEndIntro({ at: endsAt, done: false })
-  const introducing = endList.length > 0 && !endIntro.done
   // The first position, for building the board: it starts there rather than sliding in from the opening position.
   const initial = useRef({ fen, orientation, coordinates })
 
@@ -376,6 +365,8 @@ export function Board({ fen, orientation, lastMove, shapes, theme, coordinates, 
   const badge = (annotation || wrong) && lastMove && !endOnLanding ? squarePosition(lastMove[1], orientation) : null
   const badgeKey = badge ? `${lastMove!.join('')}-${annotation ?? 'wrong'}` : ''
   const celebrate = Boolean(legendary) && moveEffects && annotation === 'brilliant'
+  // A Legendary move's squares take its purple (every other verdict leaves them the last move's colour).
+  const legendSquares = annotation === 'brilliant' && move ? move : null
   // Each badge's timing is worked out when it first appears, from when the position before came in.
   // The badge itself waits for that (a re-render before the frame is painted), so it never starts with the wrong one.
   const shownAt = useRef({ fen, at: -Infinity })
@@ -429,7 +420,6 @@ export function Board({ fen, orientation, lastMove, shapes, theme, coordinates, 
         custom: new Map<Key, string>([
           // All but the mating piece's own square, which keeps the last move's colour.
           ...(mate ? mate.squares.filter((sq) => sq !== move?.[1]).map((sq) => [sq as Key, 'mated'] as const) : []),
-          ...(introducing ? endList.map((m) => [m.square as Key, END_TINT[m.kind]] as const) : []),
         ]),
       },
       movable: {
@@ -472,7 +462,7 @@ export function Board({ fen, orientation, lastMove, shapes, theme, coordinates, 
       if (plyOf(fen) === plyOf(before) + 1) api.current?.playPremove()
       else api.current?.cancelPremove()
     }
-  }, [fen, viewOnly, locked, premove, orientation, position, move, coordinates, highlightLastMove, showLegalMoves, soundVolume, autoQueen, slideMs, endList, introducing, mate])
+  }, [fen, viewOnly, locked, premove, orientation, position, move, coordinates, highlightLastMove, showLegalMoves, soundVolume, autoQueen, slideMs, mate])
 
   // Chessground draws the file and rank labels only when it builds the board: rebuild it when they're
   // switched on or off (the update above has just told it which).
@@ -530,7 +520,6 @@ export function Board({ fen, orientation, lastMove, shapes, theme, coordinates, 
     '--sq-dark': colors.dark,
     '--last-move': lastMoveTint(lastMoveColor, colors, lastMoveCustom, lastMoveStrength),
     '--slide-ms': `${landMs}ms`,
-    '--end-intro': `${END_INTRO_MS}ms`,
   } as CSSProperties
 
   // Called off (the ✕, or a click away): a queued premove is dropped, a move just made goes back.
@@ -545,12 +534,6 @@ export function Board({ fen, orientation, lastMove, shapes, theme, coordinates, 
   const column = orientation === 'white' ? pickerFile : 7 - pickerFile
   const fromTop = promotion ? (promotion.to[1] === '8') === (orientation === 'white') : true
 
-
-  useEffect(() => {
-    if (!endList.length) return
-    const t = setTimeout(() => setEndIntro((e) => (e.at === endsAt ? { ...e, done: true } : e)), landMs + END_INTRO_MS)
-    return () => clearTimeout(t)
-  }, [endsAt, endList.length, landMs])
 
   // A board you can step through a game on: the sound is there even if the first step is a Legendary move.
   const steps = legendary !== undefined
@@ -676,8 +659,16 @@ export function Board({ fen, orientation, lastMove, shapes, theme, coordinates, 
   }, [gain, move, slideMs])
 
   return (
-    <div ref={root} className={`board ${flying ? 'legendary' : ''} ${quick ? 'quick' : ''}`} style={style}>
+    <div ref={root} className={`board ${flying ? 'legendary' : ''} ${quick ? 'quick' : ''} ${legendSquares ? 'legend-move' : ''}`} style={style}>
       <div ref={el} className="board-cg" />
+      {legendSquares && (
+        // Under the pieces; keyed by the position (apart from the flight's), so each one turns as its piece lands.
+        <Fragment key={`legend ${fen}`}>
+          {legendSquares.map((sq, i) => (
+            <i key={sq} className={`board-legend ${i ? 'to' : 'from'}`} style={{ left: `${squarePosition(sq, orientation).left}%`, top: `${squarePosition(sq, orientation).top}%` }} aria-hidden />
+          ))}
+        </Fragment>
+      )}
       {arrows && <svg className="board-arrows" viewBox="0 0 8 8" aria-hidden dangerouslySetInnerHTML={{ __html: arrows }} />}
       {flying && (
         // Keyed by the position, so one Legendary move after another starts on clean sheets.
@@ -700,38 +691,18 @@ export function Board({ fen, orientation, lastMove, shapes, theme, coordinates, 
       {endList.map((m) => {
         const at = squarePosition(m.square, orientation)
         return (
-          <div key={m.square} className={`board-end ${at.left === 87.5 ? 'edge-right' : ''}`} style={{ left: `${at.left}%`, top: `${at.top}%` }}>
-            {/* Keyed by the showing, so each one starts again from the label. */}
-            <EndChip key={endsAt} mark={m} topRow={at.top === 0} rightEdge={at.left === 87.5} settleAfter={landMs + END_INTRO_MS} />
-          </div>
+          // Keyed by the showing, so each one is stamped on afresh.
+          <SaidBadge key={`${endsAt}|${m.square}`} {...at} word={m.label} tone={END_COLOR[m.kind]}>
+            <EndBadge kind={m.kind} />
+          </SaidBadge>
         )
       })}
-      {verdict &&
-        lastMove &&
-        (() => {
-          const at = squarePosition(lastMove[1], orientation)
-          return (
-            <div className={`board-end ${at.left === 87.5 ? 'edge-right' : ''}`} style={{ left: `${at.left}%`, top: `${at.top}%` }}>
-              {/* Keyed by the move and verdict, so each showing starts again from the word. */}
-              <MorphChip
-                key={`${fen}|${verdict}`}
-                label={CLASS_INFO[verdict].label}
-                tone={CLASS_INFO[verdict].color}
-                glyph={
-                  <>
-                    <rect x="3" y="3" width="94" height="94" rx="17" fill="none" stroke="#fff" strokeWidth="6" />
-                    <ClassMark cls={verdict} />
-                  </>
-                }
-                // On a white label, whatever the page's theme.
-                verdict={{ words: `var(--verdict-${verdict}-on-white)` }}
-                topRow={at.top === 0}
-                rightEdge={at.left === 87.5}
-                settleAfter={slideMs + VERDICT_INTRO_MS}
-              />
-            </div>
-          )
-        })()}
+      {verdict && lastMove && (
+        // Keyed by the move and verdict, so each showing starts again.
+        <SaidBadge key={`${fen}|${verdict}`} {...squarePosition(lastMove[1], orientation)} word={CLASS_INFO[verdict].label} tone={CLASS_INFO[verdict].color} ink={DARK_MARKS.has(verdict) ? MARK_INK : '#fff'}>
+          <ClassIcon cls={verdict} size={28} />
+        </SaidBadge>
+      )}
       {badge && badgeShown?.key === badgeKey && (
         // Keyed by the move, so the badge pops in afresh on every move rather than jumping squares.
         <div key={badgeKey} className={`board-badge ${badgeShown.timing} ${wrong ? 'wrong' : ''} ${flying ? 'legendary' : ''} ${badge.left === 87.5 ? 'edge-right' : ''} ${badge.top === 0 ? 'top-row' : ''}`} style={{ left: `${badge.left}%`, top: `${badge.top}%` }} aria-hidden>

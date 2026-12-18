@@ -689,7 +689,13 @@ arrow (#5b5f68) in white; Slip `?!` (#f5ac1d), Mistake `?` (#f48b7c), Miss `X` (
 black (#140c0a). `!`, `?` and `X` are Saira Extra Condensed Black's, leaning 10°; the pictures are cut as sharply. Words
 take the verdict's own colour for the theme (--verdict-*), as the badge's can be too light or too dark to read. On the
 board a badge is half a square, 45% of it past the square's corner (inside it on the top rank and right-hand file), for
-every verdict. The summary has all but Forced; the move list (and phones' strip) and the graph only Legendary, Clutch, Slip,
+every verdict, popping in as the piece lands. A move's squares keep
+the last move's colour, but for Legendary's, which turn its purple as it lands. Where a verdict is said in full (Fix your
+mistakes, Bootcamp) and at a game's end, its badge is stamped on (it drops from 2.4 times its size, turned 14°, in 0.19s)
+and its word slides out of the badge on a strip of its colour and back, as Legendary's
+name does: to the right when it fits, off the piece. At the end the loser's king gets the knocked-out coach on red, the
+winner's the rook cup on the main blue, and a draw a handshake on grey; the kings' squares take no
+colour (a mated one is red because it's in check). The summary has all but Forced; the move list (and phones' strip) and the graph only Legendary, Clutch, Slip,
 Mistake, Miss and Blunder, which also colour the move in the list.
 
 **Eval graph**: straight lines from move to move, {colors.link} while White is ahead and grey while Black is, shaded to a
@@ -768,7 +774,8 @@ Nothing moves when a page arrives: the first frame is the final frame. Everythin
   Mate found or Puzzle solved. The coach's Solved is the goal green, like the XP bar.
 - A wrong puzzle move gets a round ✗, half a square wide and centred on the square's corner: white on #d81f2a, flat, its lines as thick as its thin white border. A right one gets no mark.
 - A move's verdict badge pops in on its square; nothing spreads out around the piece, and the move's squares keep the
-  last move's colour (the badge alone says the verdict), in shared pictures and GIFs too.
+  last move's colour (the badge alone says the verdict), in shared pictures and GIFs too. Only a Legendary move's squares
+  turn its purple, on the board.
 - On Play on a wide screen, the card for a way to play grows into its setup's card, and Back shrinks it into that card
   again (0.4s, a gentle start); the coach's setup card becomes Cassie's in the game the same way. It keeps its colour and
   corners; what's on it fades out (0.1s) before what's next fades in (0.2s), as do the rest of the panel and, when the

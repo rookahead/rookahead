@@ -1,149 +1,51 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import type { EndKind, EndMark } from '../lib/gameEnd'
+import type { ReactNode } from 'react'
+import type { EndKind } from '../lib/gameEnd'
+import { SolidGlyph } from './NavIcons'
+import { ROOK_CUP } from './ResultMark'
+import { COACH_HEAD } from './RookCoach'
 
-// How a game ended, on a king's square: first a label on the square's corner, which then morphs into a
-// badge drawn like the move-class badges (ClassIcon): a rounded square with a white mark.
+// How a game ended, and a move's verdict said in full: a badge stamped on the square's corner, its word sliding out
+// from behind it and back, as a Legendary move's name does.
 
-/** Red for the side that lost, green for the winner, grey for a draw. */
-export const END_COLOR: Record<EndKind, string> = { mate: '#e0383e', resign: '#e0383e', timeout: '#e0383e', winner: '#4f9a3c', draw: '#6b707b' }
+const RED = '#d4433a'
+const BLUE = '#1b4ef5'
+const GREY = '#6b707b'
 
-const line = { fill: 'none', stroke: '#fff', strokeLinecap: 'round', strokeLinejoin: 'round' } as const
+/** The knocked-out coach for the side that lost, the rook cup for the winner, a handshake for a draw. */
+export const END_COLOR: Record<EndKind, string> = { mate: RED, resign: RED, timeout: RED, winner: BLUE, draw: GREY }
 
-function Mark({ kind }: { kind: EndKind }) {
-  switch (kind) {
-    case 'mate': // #
-      return <path d="M42 26L36 74M64 26L58 74M27 41H75M25 59H73" {...line} strokeWidth={9} />
-    case 'resign': // a white flag
-      return (
-        <>
-          <path d="M33 24V78" {...line} strokeWidth={9} />
-          <path d="M36 27C46 21 54 33 70 27V53C54 59 46 47 36 53Z" fill="#fff" stroke="#fff" strokeWidth={5} strokeLinejoin="round" />
-        </>
-      )
-    case 'timeout': // a clock
-      return (
-        <>
-          <circle cx="50" cy="52" r="25" {...line} strokeWidth={8} />
-          <path d="M50 38V53L60 60" {...line} strokeWidth={8} />
-        </>
-      )
-    case 'winner': // a crown
-      return <path d="M24 68L20 34L37 47L50 26L63 47L80 34L76 68Z" fill="#fff" stroke="#fff" strokeWidth={5} strokeLinejoin="round" />
-    case 'draw': // ½
-      return (
-        <>
-          <path d="M28 34L35 28V52" {...line} strokeWidth={7} />
-          <path d="M66 24L34 76" {...line} strokeWidth={6} />
-          <path d="M55 58C56 52 66 50 70 55C73 60 66 65 56 74H73" {...line} strokeWidth={7} />
-        </>
-      )
-  }
-}
+/** The coach's head and the cup, on the badge (their 120 grid). */
+const IN_TILE = 'translate(50 50) scale(.66) translate(-60 -53)'
 
-const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches
-
-/** The badge's corner radius, as a share of its width (verdicts have their own, ClassIcon's). */
-const BADGE_ROUND = 0.3
-const VERDICT_ROUND = 0.2
-const MORPH_MS = 240
-/** The label's text goes first, so the pill shrinks empty (scaled text would smear). */
-const TEXT_OUT_MS = 90
-
-interface ChipProps {
-  mark: EndMark
-  /** The king is on the board's top row: the label sits inside the square rather than over its edge. */
-  topRow: boolean
-  /** The king is on the board's right-hand file: the label keeps to the board. */
-  rightEdge: boolean
-  /** How long the label shows before it morphs into the badge. */
-  settleAfter: number
-}
-
-/** How a game ended, on the king's square: its label, then its badge. */
-export function EndChip({ mark, ...place }: ChipProps) {
-  return <MorphChip label={mark.label} tone={END_COLOR[mark.kind]} glyph={<Mark kind={mark.kind} />} {...place} />
-}
-
-interface MorphProps {
-  /** Said first, in full ("Checkmate", "Mistake"). */
-  label: string
-  /** The badge's colour, and the label's. */
-  tone: string
-  /** The badge's mark, drawn on a 100×100 square. */
-  glyph: ReactNode
-  /** A verdict's badge: as big and as round as ClassIcon, its label (on white) in `words`. */
-  verdict?: { words: string }
-  /** The square is on the board's top row: the label sits inside it rather than over its edge. */
-  topRow: boolean
-  /** The square is on the board's right-hand file: the label keeps to the board. */
-  rightEdge: boolean
-  /** How long the label shows before it morphs into the badge. */
-  settleAfter: number
-}
-
-/**
- * A label on a square's corner that then morphs into a badge: the pill shrinks into the corner as it takes the
- * badge's colour, its text fading out and the mark fading in. (FLIP: the pill is measured, the element becomes the
- * badge, then it's animated from the pill's box.) For how a game ended, and for a move's verdict.
- */
-export function MorphChip({ label, tone, glyph, verdict, topRow, rightEdge, settleAfter }: MorphProps) {
-  const round = verdict ? VERDICT_ROUND : BADGE_ROUND
-  const chip = useRef<HTMLDivElement>(null)
-  const text = useRef<HTMLSpanElement>(null)
-  const mark = useRef<SVGSVGElement>(null)
-  const pill = useRef<DOMRect | null>(null)
-  const [settled, setSettled] = useState(false)
-
-  useEffect(() => {
-    const fade = setTimeout(() => text.current?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: TEXT_OUT_MS, fill: 'forwards' }), settleAfter - TEXT_OUT_MS)
-    const settle = setTimeout(() => {
-      pill.current = chip.current?.getBoundingClientRect() ?? null
-      setSettled(true)
-    }, settleAfter)
-    return () => {
-      clearTimeout(fade)
-      clearTimeout(settle)
-    }
-  }, [settleAfter])
-
-  useLayoutEffect(() => {
-    const node = chip.current
-    const first = pill.current
-    if (!settled || !node || !first || reducedMotion()) return
-    const last = node.getBoundingClientRect()
-    if (!last.width || !last.height) return
-    const sx = first.width / last.width
-    const sy = first.height / last.height
-    const r = first.height / 2
-    const ease = 'cubic-bezier(0.3, 0.7, 0.2, 1)'
-    node.animate(
-      [
-        {
-          transformOrigin: '0 0',
-          transform: `translate(${first.left - last.left}px, ${first.top - last.top}px) scale(${sx}, ${sy})`,
-          borderRadius: `${r / sx}px / ${r / sy}px`,
-          backgroundColor: '#ffffff',
-        },
-        { transformOrigin: '0 0', transform: 'none', borderRadius: `${last.width * round}px`, backgroundColor: tone },
-      ],
-      { duration: MORPH_MS, easing: ease },
-    )
-    mark.current?.animate([{ opacity: 0, scale: '0.5' }, { opacity: 1, scale: '1' }], { duration: MORPH_MS * 0.6, delay: MORPH_MS * 0.4, easing: ease, fill: 'backwards' })
-  }, [settled, tone, round])
-
-  const place = settled ? 'badge' : `pill${topRow ? ' top-row' : ''}${rightEdge ? ' edge-right' : ''}`
+/** How a game ended, drawn as a verdict's badge (ClassIcon). */
+export function EndBadge({ kind }: { kind: EndKind }) {
+  const tone = END_COLOR[kind]
   return (
-    <div ref={chip} className={`board-end-chip ${place}${verdict ? ' verdict' : ''}`} style={{ '--tone': settled || !verdict ? tone : verdict.words } as CSSProperties}>
-      {!settled && (
-        <span ref={text} className="board-end-text">
-          {label}
-        </span>
+    <svg className="class-icon" viewBox="0 0 100 100" aria-hidden>
+      <rect x="4" y="4" width="92" height="92" rx="17" fill={tone} stroke="#fff" strokeWidth="6" />
+      {kind === 'winner' && <path transform={IN_TILE} d={ROOK_CUP} fill="#fff" />}
+      {kind === 'draw' && <SolidGlyph name="draw" x={15} y={15} size={70} fill="#fff" />}
+      {tone === RED && (
+        <>
+          <path transform={IN_TILE} d={COACH_HEAD} fill="#fff" />
+          <path transform={IN_TILE} d="M37 44L53 60M53 44L37 60M67 44L83 60M83 44L67 60" fill="none" stroke={RED} strokeWidth="8" strokeLinecap="round" />
+        </>
       )}
-      {settled && (
-        <svg ref={mark} className="board-end-glyph" viewBox="0 0 100 100" role="img" aria-label={label}>
-          {glyph}
-        </svg>
-      )}
+    </svg>
+  )
+}
+
+/** Its word goes right when there's room, off the piece; near the right-hand edge it goes left. */
+const fitsRight = (left: number, word: string) => left + 22 + word.length * 1.8 <= 100
+
+/** A badge on a square's corner (`left` and `top` in per cent of the board), stamped on, saying its word. */
+export function SaidBadge({ left, top, word, tone, ink = '#fff', children }: { left: number; top: number; word: string; tone: string; ink?: string; children: ReactNode }) {
+  return (
+    <div className={`board-badge said ${left === 87.5 ? 'edge-right' : ''} ${top === 0 ? 'top-row' : ''}`} style={{ left: `${left}%`, top: `${top}%` }}>
+      <span className={`board-word ${fitsRight(left, word) ? '' : 'left'}`} style={{ background: tone, color: ink }}>
+        {word}
+      </span>
+      {children}
     </div>
   )
 }

@@ -132,7 +132,16 @@ const SOLID_BOX: Record<keyof typeof SOLID, string> = {
   unfocus: '3.7 3.7 248.5 248.5',
 }
 
-export function SolidIcon({ name }: { name: keyof typeof SOLID }) {
+export type SolidName = keyof typeof SOLID
+
+/** One of these drawn inside another picture, at x, y and this size. */
+export const SolidGlyph = ({ name, x, y, size, fill }: { name: SolidName; x: number; y: number; size: number; fill: string }) => (
+  <svg x={x} y={y} width={size} height={size} viewBox={SOLID_BOX[name]} fill={fill}>
+    {SOLID[name]}
+  </svg>
+)
+
+export function SolidIcon({ name }: { name: SolidName }) {
   return (
     <svg className="solid-icon" viewBox={SOLID_BOX[name]} aria-hidden>
       {SOLID[name]}
