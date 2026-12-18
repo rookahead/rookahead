@@ -73,7 +73,7 @@
   font-size: 19px;
   font-weight: 600;
   white-space: nowrap;
-  transition: scale 0.12s ease-out;
+  transition: opacity 0.2s ease-out;
 }
 
 .gs .gs-go {
@@ -87,7 +87,8 @@
 }
 
 .gs :is(.gs-go, .gs-signup, .gs-login):active {
-  scale: 0.97;
+  opacity: 0.7;
+  transition-duration: 0s;
 }
 
 .gs .gs-link {

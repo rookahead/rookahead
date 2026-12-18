@@ -358,7 +358,7 @@ about its plate's foot on the board (index.css).
 ## Components
 
 **`button-primary`**: the main action. Primary blue, white text, 42px tall, radius 12px. On the white card and the
-blue card alike. Hover: primary hover. Press: scale 0.96.
+blue card alike. Hover: primary hover. Press: opacity 0.7.
 
 **`button-secondary`**: the second action beside it (Import, Play a friend). Transparent with a 1px line-strong
 outline on dark cards; on the blue card, a 12% wash of its text colour instead.
@@ -769,6 +769,8 @@ brings the light back. Nothing leaves the board: on the top row the piece only c
 
 Nothing moves when a page arrives: the first frame is the final frame. Everything answers the pointer:
 
+- A pressed button fades (opacity 0.7) and never moves or changes size; an icon button keeps its circle and only its
+  icon fades (0.55).
 - Cards themselves never move: no lift, no press. The art inside a card may move while it is pointed at.
 - Card art moves with a spring (cubic-bezier(.34,1.56,.64,1), about 500ms): a piece makes its move, a board tips,
   the coach stands up straight.
