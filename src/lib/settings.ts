@@ -15,8 +15,8 @@ export const PALETTES: { id: Palette; label: string; swatch: string }[] = [{ id:
 /** 'theme' takes its squares from your colour theme. */
 export type BoardTheme = 'theme' | 'graphite' | 'iris' | 'green' | 'brown' | 'blue' | 'slate'
 
-/** The pieces on every board: Contour (the default), Solid (the first set) or the classic Lichess set. */
-export type PieceSet = 'contour' | 'solid' | 'classic'
+/** The pieces on every board: Contour (the default), Flat (Contour without its shading), Solid (the first set) or the classic Lichess set. */
+export type PieceSet = 'contour' | 'flat' | 'solid' | 'classic'
 
 export type Animation = 'none' | 'fast' | 'normal' | 'slow'
 
@@ -71,7 +71,7 @@ export interface Settings {
   reviewDepth: number
   showArrows: boolean
   boardTheme: BoardTheme
-  /** The pieces: Contour, Solid, or the classic Lichess set (cburnett). */
+  /** The pieces: Contour, Flat, Solid, or the classic Lichess set (cburnett). */
   pieceSet: PieceSet
   coordinates: boolean
   /** Start a review automatically after loading a game. */
@@ -171,7 +171,7 @@ function load(): Settings {
       if (!FULL_ENGINE_AVAILABLE) s.engine = 'lite'
       if (!(s.lastMoveColor in LAST_MOVE_COLORS)) s.lastMoveColor = DEFAULT_SETTINGS.lastMoveColor
       // 'rookahead' was the only set of our own and everyone's default: it becomes Contour, the new default.
-      if (!['contour', 'solid', 'classic'].includes(s.pieceSet)) s.pieceSet = 'contour'
+      if (!['contour', 'flat', 'solid', 'classic'].includes(s.pieceSet)) s.pieceSet = 'contour'
       if (s.lastMoveStrength != null && !(s.lastMoveStrength >= 0.1 && s.lastMoveStrength <= 1)) s.lastMoveStrength = null
       if (!Array.isArray(s.notifyOff)) s.notifyOff = []
       const was = s.themes ?? 0

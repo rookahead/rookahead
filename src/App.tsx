@@ -206,7 +206,7 @@ export default function App() {
     const root = document.documentElement
     root.dataset.theme = theme
     root.dataset.palette = settings.palette
-    // The pieces on every board: Contour (pieces.css), or Solid or Cburnett over it (pieces-solid.css, pieces-classic.css).
+    // The pieces on every board: Contour (pieces.css), or Flat, Solid or Cburnett over it (pieces-*.css).
     root.dataset.pieces = settings.pieceSet
     // Opened from the home screen rather than in a browser tab (index.css, the tabs' top bar).
     root.toggleAttribute('data-installed', runningInstalled())

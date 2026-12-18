@@ -1,5 +1,6 @@
 // Builds the board's piece sets. src/pieces.css: Contour, Rookahead's pieces and everyone's default, from the drawings in
-// scripts/pieces/contour. src/pieces-classic.css: the classic Lichess pieces (cburnett, GPL-2.0-or-later, from
+// scripts/pieces/contour. src/pieces-flat.css: the same pieces without their shading, wherever the page says
+// data-pieces="flat". src/pieces-classic.css: the classic Lichess pieces (cburnett, GPL-2.0-or-later, from
 // chessground) wherever the page says data-pieces="classic". src/pieceSets.ts: each set's white knight for the Pieces
 // option to show, Solid's taken from src/pieces-solid.css (kept as it is). src/lib/pieceOutlines.ts: the opponent search's
 // piece (piece-outlines.mjs). Run: node scripts/build-pieces.mjs
@@ -23,6 +24,7 @@ const ring = (svg) => {
   if (!d || !w) throw new Error('no silhouette or outline')
   return `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><defs><path id="s" d="${d}" stroke-linejoin="round"/><mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64"><rect width="64" height="64" fill="#fff"/><use href="#s" stroke="#000" stroke-width="${w}"/></mask></defs><use href="#s" fill="none" stroke="#000" stroke-width="${w + 4.4}" mask="url(#m)"/></svg>`
 }
+// Contour's ring, and Flat's.
 const CONTOUR = ":root:not([data-pieces='solid'], [data-pieces='classic'])"
 let rings = `${CONTOUR} :is(.cg-wrap piece, .card-piece).black::before {
   content: '';
@@ -32,14 +34,23 @@ let rings = `${CONTOUR} :is(.cg-wrap piece, .card-piece).black::before {
   mask-size: 100% 100%;
 }
 `
+// Flat: Contour without its shade, the group of filled shapes cut to the piece's inside.
+const unshaded = (svg) => {
+  const out = svg.replace(/<g clip-path="url\(#interior\)">.*?<\/g>/s, '')
+  if (out === svg) throw new Error('no shade to take off')
+  return out
+}
+let flat = "/* Flat: the Contour pieces without their shading (GPL-3.0-or-later, like the rest of the repo), when picked in Board\n   settings. Their ring is Contour's (pieces.css). Built by scripts/build-pieces.mjs. */\n"
 for (const color of ['white', 'black'])
   for (const role of ROLES) {
     const svg = fs.readFileSync(path.join(root, `scripts/pieces/contour/${color}-${role}.svg`), 'utf8')
     own += `.cg-wrap piece.${role}.${color},\n.card-piece.${role}.${color} {\n  background-image: ${dataUrl(svg)};\n}\n`
+    flat += `[data-pieces='flat'] .cg-wrap piece.${role}.${color},\n[data-pieces='flat'] .card-piece.${role}.${color} {\n  background-image: ${dataUrl(unshaded(svg))};\n}\n`
     if (color === 'black') rings += `${CONTOUR} :is(.cg-wrap piece, .card-piece).${role}.black::before {\n  mask-image: ${dataUrl(ring(svg))};\n}\n`
   }
 own += rings
 fs.writeFileSync(path.join(root, 'src/pieces.css'), own)
+fs.writeFileSync(path.join(root, 'src/pieces-flat.css'), flat)
 
 const classic = fs.readFileSync(path.join(root, 'node_modules/@lichess-org/chessground/assets/chessground.cburnett.css'), 'utf8')
 const rules = [...classic.matchAll(/\.cg-wrap piece\.(\w+)\.(\w+) \{\s*background-image: (url\([^)]*\));\s*\}/g)]
@@ -61,9 +72,10 @@ const knightIn = (file) => {
 const ts = `// Each piece set's white knight, for the Pieces option (BoardOptions.tsx). Built by scripts/build-pieces.mjs.
 export const SET_KNIGHTS = {
   contour: '${knightIn('src/pieces.css')}',
+  flat: '${knightIn('src/pieces-flat.css')}',
   solid: '${knightIn('src/pieces-solid.css')}',
   classic: '${bare(rules.find(([, role, color]) => role === 'knight' && color === 'white')[3])}',
 }
 `
 fs.writeFileSync(path.join(root, 'src/pieceSets.ts'), ts)
-console.log(`${own.length} + ${css.length} + ${ts.length} + ${buildOutlines(root)} bytes`)
+console.log(`${own.length} + ${flat.length} + ${css.length} + ${ts.length} + ${buildOutlines(root)} bytes`)

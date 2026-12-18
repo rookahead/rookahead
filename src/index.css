@@ -21009,6 +21009,16 @@ strong.settings-value {
   .board-swatches {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
+  /* The four sets two by two, under the board colours' own two columns. */
+  .option-row-control:has(> .piece-picks) {
+    width: 100%;
+  }
+
+  .piece-picks {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 /* Into and out of the account page (App.tsx): it fades in over the page you were on, and away again. */

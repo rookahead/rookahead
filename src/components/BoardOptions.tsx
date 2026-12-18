@@ -25,6 +25,7 @@ const STRIP_MOVE: [Square, Square] = ['b8', 'c6']
 /** The board's look, feel and sound: one set of controls for Settings → Board and the analysis dialog's Board tab. */
 const PIECE_SETS: [PieceSet, string][] = [
   ['contour', 'Contour'],
+  ['flat', 'Flat'],
   ['solid', 'Solid'],
   ['classic', 'Cburnett'],
 ]
@@ -57,7 +58,7 @@ export function BoardOptions({ settings, onChange, preview, play, coach }: Props
         })}
       </div>
 
-      {/* The pieces on every board: Contour, Solid or the classic Lichess set (cburnett); each shown by its white knight. */}
+      {/* The pieces on every board: Contour, Flat, Solid or the classic Lichess set (cburnett); each shown by its white knight. */}
       <OptionRow label="Pieces" hint="The set on every board.">
         <div className="piece-picks" role="radiogroup" aria-label="Pieces">
           {PIECE_SETS.map(([set, label]) => (
