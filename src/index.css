@@ -1000,14 +1000,11 @@ svg {
 }
 
 /* The sidebar's head: the logo, a little taller than the name beside it in two lines (Wordmark.tsx,
-   StackedWordmark), near the bars' left edge; on the rail, on its centre line (36px). */
+   StackedWordmark), on the menu's lines: its middle on the icons' (36px, the rail's centre too, so it stays put when
+   the sidebar folds), the name from where the words start (58px). */
 .sidebar .sidebar-brand {
-  margin-left: -4px;
-  gap: 6px;
-}
-
-.sidebar.rail .sidebar-brand {
   margin-left: 1px;
+  gap: 5px;
 }
 
 .sidebar .brand-logo {
@@ -16624,11 +16621,7 @@ a.rp-morph {
   width: 72px;
 }
 
-/* On the rail, the logo on its centre line and no name, as the real rail. */
-:root[data-boot-rail] :is(.boot-sidebar, .boot-side) .sidebar-brand {
-  margin-left: 1px;
-}
-
+/* On the rail, no name, as the real rail. */
 :root[data-boot-rail] :is(.boot-sidebar, .boot-side) .sidebar-wordmark {
   visibility: hidden;
 }
