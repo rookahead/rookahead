@@ -146,9 +146,10 @@ export function showBoard(el: HTMLElement, { kinds }: Line, { winner = false } =
   }
 
   const tint = (p: Shown, cls?: MoveClass, marks: SayOptions['marks'] = []) => {
-    const color = cls && cls !== 'forced' ? CLASS_INFO[cls].color : null
+    // Only a Legendary move's squares take its colour, as on the app's boards.
+    const color = cls === 'brilliant' ? CLASS_INFO[cls].color : null
     under.innerHTML =
-      (p.from && p.to ? lit(p.from, 'lit', color ? `background:${color}70` : '') + lit(p.to, 'lit in', color ? `background:${color}${cls === 'brilliant' ? 'cc' : 'b8'}` : '') : '') +
+      (p.from && p.to ? lit(p.from, 'lit', color ? `background:${color}70` : '') + lit(p.to, 'lit in', color ? `background:${color}cc` : '') : '') +
       marks.map(([s, kind]) => lit(s, kind)).join('')
   }
   const showCheck = (p: Shown) => p.check && under.insertAdjacentHTML('beforeend', lit(p.check, 'check'))
@@ -160,7 +161,10 @@ export function showBoard(el: HTMLElement, { kinds }: Line, { winner = false } =
     el.getAnimations({ subtree: true }).forEach((a) => a.cancel())
   }
 
-  /** A badge on a square's corner, its word on a slimmer strip that slides out from behind it, to the right or left. */
+  /**
+   * A badge on a square's corner, popped in, or stamped on when it has a word: that's on a slimmer strip that slides out
+   * from behind it, to the right or left.
+   */
   const tag = (s: string, badge: string, color: string, word: string, right: boolean) => {
     const [x, y] = cornerOf(s)
     const b = document.createElement('span')
@@ -172,14 +176,16 @@ export function showBoard(el: HTMLElement, { kinds }: Line, { winner = false } =
     const strip = b.querySelector('em')
     strip?.style.setProperty('--wide', `${Math.ceil(strip.scrollWidth)}px`)
     if (still) return void b.classList.toggle('open', !!word)
-    b.animate(
-      [
-        { scale: '2.4', rotate: '-14deg', opacity: 0 },
-        { scale: '.86', rotate: '2deg', opacity: 1, offset: 0.6 },
-        { scale: '1', rotate: '0deg' },
-      ],
-      { duration: 190, easing: 'ease-out' },
-    )
+    if (word)
+      b.animate(
+        [
+          { scale: '2.4', rotate: '-14deg', opacity: 0 },
+          { scale: '.86', rotate: '2deg', opacity: 1, offset: 0.6 },
+          { scale: '1', rotate: '0deg' },
+        ],
+        { duration: 190, easing: 'ease-out' },
+      )
+    else b.animate([{ scale: 0.4, opacity: 0 }, {}], { duration: 200, easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)' })
     const mine = turn
     if (word) setTimeout(() => mine === turn && b.classList.add('open'), 110)
   }
@@ -188,9 +194,9 @@ export function showBoard(el: HTMLElement, { kinds }: Line, { winner = false } =
     over.innerHTML = ''
     if (p.mate && p.check) {
       const right = (s: string) => cornerOf(s)[0] < 60
-      tag(p.check, LOST, RED, say ? 'Checkmate!' : '', right(p.check))
+      tag(p.check, LOST, RED, say ? 'Checkmate' : '', right(p.check))
       const king = winner && Object.keys(p.at).find((id) => /king/.test(kinds[id]) && p.at[id] !== p.check)
-      if (king) tag(p.at[king], WON, BLUE, say ? 'You win!' : '', right(p.at[king]))
+      if (king) tag(p.at[king], WON, BLUE, say ? 'Winner' : '', right(p.at[king]))
     } else if (cls && p.to) tag(p.to, badgeSvg(cls), CLASS_INFO[cls].color, say && cls === 'brilliant' ? 'Legendary!' : '', cornerOf(p.to)[0] < 50)
   }
 
