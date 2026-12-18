@@ -14,7 +14,7 @@ type Cls = ExplainInput['cls']
 
 /** A few ways to say each thing, picked by the move, so a long game doesn't repeat itself. */
 const OPEN_MINE: Partial<Record<Cls, string[]>> = {
-  brilliant: ['Brilliant!', 'What a shot!'],
+  brilliant: ['Legendary move!', 'What a shot!'],
   great: ['Clutch!', 'The only move, and you found it.'],
   inaccuracy: ['Not quite.', 'A small slip.'],
   mistake: ['Careful!', 'That’s a mistake.'],
@@ -22,7 +22,7 @@ const OPEN_MINE: Partial<Record<Cls, string[]>> = {
   miss: ['So close!', 'You missed something.'],
 }
 const OPEN_THEIRS: Partial<Record<Cls, string[]>> = {
-  brilliant: ['Wow, your opponent found a brilliant move.'],
+  brilliant: ['Wow, your opponent found a legendary move.'],
   great: ['Your opponent found the only move.'],
   inaccuracy: ['A small slip by your opponent.'],
   mistake: ['Your opponent made a mistake.'],
@@ -31,7 +31,7 @@ const OPEN_THEIRS: Partial<Record<Cls, string[]>> = {
 }
 /** The same, for a game the player watched: by the side's name. */
 const OPEN_SIDE: Partial<Record<Cls, ((side: string) => string)[]>> = {
-  brilliant: [(s) => `Brilliant from ${s}!`, (s) => `What a shot by ${s}!`],
+  brilliant: [(s) => `A legendary move by ${s}!`, (s) => `What a shot by ${s}!`],
   great: [(s) => `${s} finds the only move.`],
   inaccuracy: [(s) => `A small slip by ${s}.`],
   mistake: [(s) => `${s} makes a mistake.`, (s) => `A mistake by ${s}.`],
@@ -221,9 +221,9 @@ function goodLine(facts: CoachFacts, input: ExplainInput, v: Voice, pick: Pick, 
 export type RookMood = 'neutral' | 'pleased' | 'proud' | 'ouch' | 'shocked' | 'thinking'
 
 /**
- * How the coach reacts to a move, as the player's coach: proud of their brilliant or clutch move,
+ * How the coach reacts to a move, as the player's coach: proud of their legendary or clutch move,
  * pleased with a good one, wincing at their mistake, thinking over a chance they missed, and wide-eyed
- * when the opponent blunders (or finds something brilliant). The opponent's ordinary moves get no face.
+ * when the opponent blunders (or finds something legendary). The opponent's ordinary moves get no face.
  * Watching a game (`mine` null), it's on no one's side: wide-eyed at the big moments, nothing else.
  */
 export function coachMood(cls: Cls, mine: boolean | null, mates = false): RookMood {
