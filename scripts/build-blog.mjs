@@ -60,7 +60,10 @@ const PIECES = (() => {
   const out = {}
   for (const [, role, color, b64] of css.matchAll(/piece\.(\w+)\.(white|black)\s*{\s*background-image:\s*url\('data:image\/svg\+xml;base64,([^']+)'\)/g)) {
     const svg = Buffer.from(b64, 'base64').toString('utf8')
-    out[(color === 'white' ? 'w' : 'b') + PIECE_NAMES[role]] = svg.replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '')
+    const id = (color === 'white' ? 'w' : 'b') + PIECE_NAMES[role]
+    // On one page together, the names inside each drawing have to be its own.
+    const inside = svg.replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '').replace(/(\bid="|href="#|url\(#)/g, `$1pc-${id}-`)
+    out[id] = { box: /viewBox="([^"]+)"/.exec(svg)[1], inside }
   }
   return out
 })()
@@ -68,7 +71,7 @@ const PIECES = (() => {
 const pieceDefs = (used) =>
   `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${[...used]
     .sort()
-    .map((id) => `<symbol id="pc-${id}" viewBox="0 0 45 45">${PIECES[id]}</symbol>`)
+    .map((id) => `<symbol id="pc-${id}" viewBox="${PIECES[id].box}">${PIECES[id].inside}</symbol>`)
     .join('')}</defs></svg>`
 
 // ── Verdict badges: the app's (src/components/ClassIcon.tsx), from the same shapes ──────────────
