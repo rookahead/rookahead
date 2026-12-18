@@ -1,13 +1,18 @@
 // A shared game for other websites' iframes: board, players, moves and verdicts. No engine.
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Board } from '../components/Board'
 import { MoveList } from '../components/MoveList'
 import { PlayerBar } from '../components/PlayerBar'
+import { BoardPrefsContext } from '../lib/boardPrefs'
 import { classifyGame, withClasses } from '../lib/classify'
 import type { Color } from '../lib/evaluation'
 import { materialState } from '../lib/material'
 import { clampPly, decodeShare, fromSharedGame, parseEmbedHash, shareUrl, type ShareError } from '../lib/share'
+import { DEFAULT_SETTINGS } from '../lib/settings'
 import { mainline } from '../lib/tree'
+
+/** On someone else's page: no sound. */
+const PREFS = { ...DEFAULT_SETTINGS, soundVolume: 0 }
 
 type Loaded = { token: string; game: ReturnType<typeof fromSharedGame> } | { error: ShareError } | null
 
@@ -26,7 +31,8 @@ const ICONS = {
 export function EmbedApp() {
   const [link] = useState(() => parseEmbedHash(location.pathname, location.hash))
   const [loaded, setLoaded] = useState<Loaded>(null)
-  const [index, setIndex] = useState(0)
+  // `forward`: one step on from the move before, so a Legendary one flies.
+  const [{ index, forward }, setAt] = useState({ index: 0, forward: false })
 
   useEffect(() => {
     if (!link) return
@@ -34,7 +40,7 @@ export function EmbedApp() {
       if ('error' in shared) return setLoaded({ error: shared.error })
       const game = fromSharedGame(shared)
       setLoaded({ token: link.token, game })
-      setIndex(clampPly(link.ply, mainline(game.tree).length) ?? 0)
+      setAt({ index: clampPly(link.ply, mainline(game.tree).length) ?? 0, forward: false })
     })
   }, [link])
 
@@ -42,19 +48,26 @@ export function EmbedApp() {
   const line = useMemo(() => (game ? mainline(game.tree) : []), [game])
   const report = useMemo(() => (game?.classes ? withClasses(classifyGame(line, game.evals), game.classes) : null), [game, line])
   const last = Math.max(0, line.length - 1)
-  const go = (i: number) => setIndex(Math.max(0, Math.min(last, i)))
+  const go = useCallback(
+    (i: number) =>
+      setAt((was) => {
+        const index = Math.max(0, Math.min(last, i))
+        return index === was.index ? was : { index, forward: index === was.index + 1 }
+      }),
+    [last],
+  )
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const keys: Record<string, number> = { ArrowLeft: index - 1, ArrowRight: index + 1, ArrowUp: 0, Home: 0, ArrowDown: last, End: last }
       if (e.key in keys) {
         e.preventDefault()
-        setIndex(Math.max(0, Math.min(last, keys[e.key])))
+        go(keys[e.key])
       }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [index, last])
+  }, [index, last, go])
 
   if (!link) return <p className="embed-message">No game to show.</p>
   if (!loaded) return null
@@ -98,17 +111,20 @@ export function EmbedApp() {
     <div className="embed">
       <section className="embed-board">
         {player(orientation === 'white' ? 'black' : 'white')}
-        <Board
-          fen={node.fen}
-          orientation={orientation}
-          lastMove={node.from && node.to ? [node.from, node.to] : undefined}
-          shapes={[]}
-          theme="graphite"
-          coordinates
-          onMove={() => {}}
-          annotation={report?.moves[node.id]?.cls}
-          viewOnly
-        />
+        <BoardPrefsContext value={PREFS}>
+          <Board
+            fen={node.fen}
+            orientation={orientation}
+            lastMove={node.from && node.to ? [node.from, node.to] : undefined}
+            shapes={[]}
+            theme="graphite"
+            coordinates
+            onMove={() => {}}
+            annotation={report?.moves[node.id]?.cls}
+            viewOnly
+            legendary={forward}
+          />
+        </BoardPrefsContext>
         {player(orientation)}
       </section>
       <aside className="embed-side">

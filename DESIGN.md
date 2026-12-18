@@ -752,7 +752,7 @@ boards a white one has a thin dark edge. In Game review the white one is the bes
 slate what the move just played is after (lib/ideas.ts's threatsOf), two at most. Drawn by hand they're plain and softer (82%), in the
 --draw-* colours: peach, with Shift coral, with Alt green, with both pink.
 
-**A Legendary move** (src/lib/legendaryFlight.ts, the same in Game review and here): the board darkens but for the way, the piece
+**A Legendary move** (src/lib/legendaryFlight.ts, the same in Game review, Bootcamp, a shared game on another site and here): the board darkens but for the way, the piece
 jumps, hangs and drops in one motion, in step with its sound (a giant wooden piece slammed on its board at 0.56s: a one-square
 move leaves slowly, a long one shoots off to make the same beat), and as it lands its badge is stamped on and a purple wave
 brings the light back. Nothing leaves the board: on the top row the piece only comes nearer. A queen turns on the way on this page only.

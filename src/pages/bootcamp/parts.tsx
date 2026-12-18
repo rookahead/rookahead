@@ -12,7 +12,7 @@ import { PlayerBar } from '../../components/PlayerBar'
 import { Gear } from '../../components/UserCard'
 import type { AnalysisResult, EngineStatus, StockfishEngine } from '../../engine/Engine'
 import { terminalState, useLiveAnalysis, useSideLineReview, type PositionEval } from '../../hooks/useAnalysis'
-import { useMoveSounds } from '../../hooks/useMoveSounds'
+import { useMoveSounds, useSteppedForward } from '../../hooks/useMoveSounds'
 import { LIMIT, type Person, type Shape, type StepTo } from '../../lib/bootcamp/room'
 import { classifyGame, type MoveClass, type MoveReview } from '../../lib/classify'
 import type { Color } from '../../lib/evaluation'
@@ -102,6 +102,7 @@ export function RoomBoard({ settings, tree, node, orientation, engineOn = false,
   const terminal = useMemo(() => terminalState(node.fen), [node.fen])
   const ends = useMemo(() => (terminal ? endMarks(node.fen) : []), [terminal, node.fen])
   useMoveSounds(tree, node, settings.soundVolume, Boolean(terminal))
+  const steppedForward = useSteppedForward(tree, node)
   // Drawing again what's already there (the board telling us of shapes it was given) is no change.
   const shapes = useMemo(() => (drawn ?? []) as DrawShape[], [drawn])
   const draw = (now: DrawShape[]) => onDraw?.(now.flatMap((s) => (s.brush ? [s.dest ? { orig: s.orig, dest: s.dest, brush: s.brush } : { orig: s.orig, brush: s.brush }] : [])))
@@ -122,6 +123,7 @@ export function RoomBoard({ settings, tree, node, orientation, engineOn = false,
           locked={!onMove}
           annotation={settings.classOnBoard ? verdict : undefined}
           ends={ends}
+          legendary={steppedForward}
           drawn={shapes}
           onDraw={onDraw ? draw : undefined}
         />
