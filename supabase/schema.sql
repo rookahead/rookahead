@@ -152,10 +152,13 @@ create table if not exists public.usage_events (
   id bigint generated always as identity primary key,
   user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
   at timestamptz not null default now(),
-  event text not null check (event in ('open', 'review_start', 'review_done', 'puzzle_solved', 'explain', 'bot_game')),
+  event text not null check (event in ('open', 'review_start', 'review_done', 'puzzle_solved', 'explain', 'bot_game', 'online_game')),
   detail text not null default '' check (detail ~ '^[a-z0-9-]{0,20}$'),
   platform text not null check (platform in ('app', 'phone', 'desktop'))
 );
+-- A table made before online games were counted takes them too.
+alter table public.usage_events drop constraint if exists usage_events_event_check,
+  add constraint usage_events_event_check check (event in ('open', 'review_start', 'review_done', 'puzzle_solved', 'explain', 'bot_game', 'online_game'));
 create index if not exists usage_events_user_at on public.usage_events (user_id, at);
 create index if not exists usage_events_at on public.usage_events (at);
 
@@ -202,7 +205,8 @@ select
   count(*) filter (where event = 'review_done') as reviews,
   count(*) filter (where event = 'puzzle_solved') as puzzles,
   count(*) filter (where event = 'explain') as explains,
-  count(*) filter (where event = 'bot_game') as bot_games
+  count(*) filter (where event = 'bot_game') as bot_games,
+  count(*) filter (where event = 'online_game') as online_games
 from public.usage_events
 group by 1
 order by 1 desc;
@@ -220,7 +224,8 @@ select
   count(*) filter (where e.event = 'puzzle_solved') as puzzles,
   count(*) filter (where e.event = 'explain') as explains,
   count(*) filter (where e.event = 'bot_game') as bot_games,
-  string_agg(distinct e.platform, ', ') as platforms
+  string_agg(distinct e.platform, ', ') as platforms,
+  count(*) filter (where e.event = 'online_game') as online_games
 from public.usage_events e
 join auth.users u on u.id = e.user_id
 left join public.profiles p on p.id = e.user_id

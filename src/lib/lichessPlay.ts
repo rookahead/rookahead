@@ -397,6 +397,12 @@ export function endParts(text: string): [string, string] {
   return at < 0 ? [text, ''] : [text.slice(0, at), text.slice(at + 1)]
 }
 
+/** A finished game as the usage log's tag, from your side: "rated-win", "casual-draw" (null: called off, no result). */
+export function usageTag(state: OnlineState, you: Side, rated: boolean): string | null {
+  if (state.status === 'aborted' || state.status === 'noStart') return null
+  return `${rated ? 'rated' : 'casual'}-${!state.winner ? 'draw' : state.winner === you ? 'win' : 'loss'}`
+}
+
 /** A game's PGN headers, as Lichess's own export has them, for sharing it and for the Analysis board. */
 export function onlineHeaders(game: OnlineGame, state: OnlineState): Record<string, string> {
   const date = game.createdAt ? new Date(game.createdAt).toISOString().slice(0, 10).replaceAll('-', '.') : '????.??.??'

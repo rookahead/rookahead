@@ -6,7 +6,7 @@ import { inApp } from './install'
 // event is a name, a short tag and the kind of device; never moves, games or anything typed. Guests
 // send nothing. Events wait a moment and go up together, and a failed send is simply dropped.
 
-export type UsageEvent = 'open' | 'review_start' | 'review_done' | 'puzzle_solved' | 'explain' | 'bot_game'
+export type UsageEvent = 'open' | 'review_start' | 'review_done' | 'puzzle_solved' | 'explain' | 'bot_game' | 'online_game'
 
 export interface UsageRow {
   event: UsageEvent

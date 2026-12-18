@@ -18,6 +18,7 @@ import { LEFT_ALONE_MS, useAwake } from '../../lib/awake'
 import { lowTimeMs } from '../../lib/clock'
 import { playSound } from '../../lib/sound'
 import { useAccount } from '../../lib/account'
+import { logUse } from '../../lib/usage'
 import { formatClockFace } from '../../lib/clocks'
 import { endMarks } from '../../lib/gameEnd'
 import {
@@ -47,6 +48,7 @@ import {
   sendMove,
   sideToMove,
   speedOf,
+  usageTag,
   type ChatLine,
   type OnlineGame as Game,
   type PlayerFacts,
@@ -290,6 +292,14 @@ export function OnlineGameView({ started, fresh, settings, phone, active, menu, 
     if (seenLive.current) playSound('gameover', settings.soundVolume)
     // Only the game ending plays it, not a change of volume afterwards.
   }, [over, onOver])
+  // And it's counted, once, in the usage log.
+  const counted = useRef(false)
+  useEffect(() => {
+    if (!over || !seenLive.current || counted.current) return
+    counted.current = true
+    const tag = usageTag(state!, you, Boolean(game?.rated))
+    if (tag) logUse('online_game', tag)
+  }, [over, state, you, game])
   // Over: it's a Lichess game now, so fetch your Lichess games again and it shows in My games straight away
   // (a moment first, for Lichess to file it).
   const lichessUser = (settings.lichessUser || lichessNow()?.username || '').trim()

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { keepLichess } from './lichessAuth'
-import { endParts, firstMoveMs, incomingFrom, onlineHeaders, seek, speedOf, type OnlineGame } from './lichessPlay'
+import { endParts, firstMoveMs, incomingFrom, onlineHeaders, seek, speedOf, usageTag, type OnlineGame } from './lichessPlay'
 
 const base = { id: 'abcd1234', direction: 'in', challenger: { name: 'Friend' }, rated: true, variant: { key: 'standard' } }
 
@@ -129,5 +129,20 @@ describe('a search, with your other device on the same connection', () => {
     opens[1].enqueue(line({ type: 'gameStart', game: { gameId: 'game0001', color: 'black', compat: { board: true } } }))
     await vi.advanceTimersByTimeAsync(100)
     expect(await found).toEqual({ id: 'game0001', color: 'black' })
+  })
+})
+
+describe('usageTag', () => {
+  const ended = (status: string, winner: 'white' | 'black' | null) => ({ moves: [], wtime: 0, btime: 0, at: 0, status, winner, drawOffer: null })
+
+  it('says whether it was rated and how it went for you', () => {
+    expect(usageTag(ended('mate', 'white'), 'white', true)).toBe('rated-win')
+    expect(usageTag(ended('resign', 'white'), 'black', false)).toBe('casual-loss')
+    expect(usageTag(ended('stalemate', null), 'black', true)).toBe('rated-draw')
+  })
+
+  it('leaves out games that were called off', () => {
+    expect(usageTag(ended('aborted', null), 'white', true)).toBeNull()
+    expect(usageTag(ended('noStart', 'white'), 'white', true)).toBeNull()
   })
 })
