@@ -22,7 +22,7 @@ import { EvalGraph } from '../components/EvalGraph'
 import { MovePreview, type Preview } from '../components/MovePreview'
 import { ExplainPanel } from '../components/ExplainPanel'
 import { CassieFace } from './puzzles/shared'
-import { Gear } from '../components/UserCard'
+import { AvatarFace, Gear } from '../components/UserCard'
 import { LoadGameDialog, loadError, type LoadRequest } from '../components/LoadGameDialog'
 import { MoveList } from '../components/MoveList'
 import { MoveStrip } from '../components/MoveStrip'
@@ -62,7 +62,7 @@ import { KNIGHT } from '../lib/nav'
 import { loadOpeningBook, newOpeningAt, openingOf, type OpeningBook } from '../lib/openings'
 import { finishedReview } from '../lib/regrade'
 import { gameKey, saveReview } from '../lib/reviewCache'
-import { ACCOUNTS_ENABLED } from '../lib/account'
+import { ACCOUNTS_ENABLED, useAccount } from '../lib/account'
 import { logUse } from '../lib/usage'
 import { holdBatch } from '../lib/batchReview'
 import { threatsOf } from '../lib/ideas'
@@ -73,6 +73,7 @@ import { PUZZLE_EVENT } from '../lib/puzzleAnalysis'
 import { accuracyByPhase } from '../lib/phases'
 import { readSession, writeSession, type Session } from '../lib/session'
 import type { Settings } from '../lib/settings'
+import { ownSide, withUsername } from '../lib/ownSide'
 import { clampPly, decodeShare, encodeShare, fromSharedGame, parseShareHash, toSharedGame, type ShareError } from '../lib/share'
 import {
   addLine,
@@ -112,6 +113,7 @@ function restoreSession(): {
   game: Game
   orientation: Color
   watching: boolean
+  shared: boolean
   board: boolean
   currentId: string
   evals: Record<string, PositionEval>
@@ -137,7 +139,7 @@ function restoreSession(): {
         if (cls) classes![node.id] = cls
       })
     }
-    return { game: { tree, headers }, orientation: s.orientation, watching: Boolean(s.watching), board: Boolean(s.board), currentId: current.id, evals: s.evals ?? {}, classes, review: Boolean(s.review), replay: Boolean(s.replay), engine: Boolean(s.engine), seenAt: s.seenAt ?? 0 }
+    return { game: { tree, headers }, orientation: s.orientation, watching: Boolean(s.watching), shared: Boolean(s.shared), board: Boolean(s.board), currentId: current.id, evals: s.evals ?? {}, classes, review: Boolean(s.review), replay: Boolean(s.replay), engine: Boolean(s.engine), seenAt: s.seenAt ?? 0 }
   } catch {
     return null
   }
@@ -170,6 +172,8 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
   const [orientation, setOrientation] = useState<Color>(() => restored?.orientation ?? 'white')
   // A game the player only watched: the coach names the sides instead of saying "you".
   const [watching, setWatching] = useState(() => restored?.watching ?? false)
+  // Opened from a share link: its "You" is whoever shared it.
+  const [fromLink, setFromLink] = useState(() => restored?.shared ?? false)
   /** Who the coach talks to: the side the board is shown from, or no one. */
   const you = watching ? null : orientation
   // Moves played on a clean board, not a loaded game: Game review from the menu offers Load a game instead.
@@ -544,6 +548,7 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
       pgn: sessionPgn,
       orientation,
       watching: watching || undefined,
+      shared: fromLink || undefined,
       board: scratch || undefined,
       currentPly: isMainline(tree, node.id) ? node.ply - line[0].ply : 0,
       evals: review.evals,
@@ -555,7 +560,7 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
     }
     const timer = setTimeout(flushSession, 400)
     return () => clearTimeout(timer)
-  }, [sessionPgn, tree, orientation, watching, scratch, node, line, review.evals, sharedClasses, tab, headers, flushSession])
+  }, [sessionPgn, tree, orientation, watching, fromLink, scratch, node, line, review.evals, sharedClasses, tab, headers, flushSession])
 
   // Remember each finished review, so the home page can show its accuracy and reopen it instantly.
   // Not a game the player only watched: its moves aren't theirs to drill as mistakes.
@@ -708,6 +713,7 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
         setCurrentId(ROOT_ID)
         setPlaying(false)
         setWatching(req.kind === 'pgn' && Boolean(req.watching))
+        setFromLink(false)
         setScratch(false)
         if (req.kind === 'pgn') {
           setOrientation(req.orientation ?? 'white')
@@ -746,6 +752,7 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
     setCurrentId(next.at)
     setOrientation(next.orientation)
     setWatching(Boolean(next.watching))
+    setFromLink(false)
     setScratch(Boolean(next.board))
     setTab('analysis')
     ourSave.current = found.seenAt
@@ -788,6 +795,7 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
     setPlaying(false)
     setPendingReview(false)
     setWatching(false)
+    setFromLink(false)
     setScratch(true)
     resetReview()
     setSharedClasses(null)
@@ -849,6 +857,7 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
       setGame({ tree: opened.tree, headers: opened.headers })
       setOrientation(opened.orientation)
       setWatching(false)
+      setFromLink(true)
       setScratch(false)
       setSharedClasses(opened.classes)
       setBanner('shared')
@@ -942,13 +951,18 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
     const t = timeSpent(tree, headers)
     return Object.keys(t).length ? t : undefined
   }, [tree, headers])
+  // You, by your username and picture, as on Play.
+  const { account, username } = useAccount()
+  const own = ownSide(headers, [settings.chesscomUser, settings.lichessUser], fromLink || watching)
+  const shownHeaders = withUsername(headers, own, username)
   const player = (c: Color) => (
     <PlayerBar
       color={c}
-      name={headers[c === 'white' ? 'White' : 'Black'] || (c === 'white' ? 'White' : 'Black')}
+      name={shownHeaders[c === 'white' ? 'White' : 'Black'] || (c === 'white' ? 'White' : 'Black')}
       rating={headers[c === 'white' ? 'WhiteElo' : 'BlackElo']}
       // Cassie keeps the face she had on Play (older games have her earlier names).
       face={/^(Cassie|Rookahead|Coach) Level \d/.test(headers[c === 'white' ? 'White' : 'Black'] ?? '') ? <CoachFace happy={false} moodKey="player" /> : undefined}
+      avatar={c === own && username ? <AvatarFace account={account} /> : undefined}
       result={resultFor(c)?.replace('1/2', '½')}
       captured={material.captured[c]}
       advantage={material.advantage[c]}
@@ -1203,7 +1217,7 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
   // The coach's word on the game, with the player's legendary move.
   const legendary = reviewed && report && Object.values(report.moves).find((m) => m.cls === 'brilliant' && (!you || m.color === you))
   const quip = gameQuip(headers.Result, headers.Termination, you, legendary ? tree.nodes[legendary.nodeId]?.san : undefined)
-  const scores = () => <ReviewSummary report={report!} headers={headers} medals={reviewMedals(line, report!, headers.Result === '1/2-1/2')} medalSize={20} />
+  const scores = () => <ReviewSummary report={report!} headers={shownHeaders} medals={reviewMedals(line, report!, headers.Result === '1/2-1/2')} medalSize={20} />
   const explainPanel = () =>
     currentReview &&
     node.san && (
@@ -1465,7 +1479,7 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
     const stepping = tab === 'review' && reviewed
     const said = splitQuip(quip.line)
     const best = betterMove && parentFen ? pvToSan(parentFen, [betterMove])[0] : undefined
-    const name = (c: Color) => (c === 'white' ? headers.White : headers.Black) || (c === 'white' ? 'White' : 'Black')
+    const name = (c: Color) => (c === 'white' ? shownHeaders.White : shownHeaders.Black) || (c === 'white' ? 'White' : 'Black')
     const elo = (c: Color) => (c === 'white' ? headers.WhiteElo : headers.BlackElo)
     const points = (c: Color) => (result === '1/2-1/2' ? '½' : result === (c === 'white' ? '1-0' : '0-1') ? '1' : result === '1-0' || result === '0-1' ? '0' : '')
     // The one thing to do next. Each has its own key, so the focus doesn't carry on to what takes its place.

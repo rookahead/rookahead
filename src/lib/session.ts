@@ -10,6 +10,8 @@ export interface Session {
   orientation: Color
   /** A game the player only watched (pasted as "Neither"): the coach names the sides. */
   watching?: boolean
+  /** Opened from a share link: "You" in it is whoever shared it. */
+  shared?: boolean
   /** Moves played on a clean board (Analyze, New board), not a game: Game review doesn't reopen them. */
   board?: boolean
   currentPly: number
