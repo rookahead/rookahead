@@ -152,9 +152,11 @@ function wrongLine(facts: CoachFacts, input: ExplainInput, v: Voice, pick: Pick,
   const { own, allows, chance, better, shot, mate, gives, mates } = facts
   const { mine, watching } = v
   const cls = input.cls
+  // A queen dropped in a game that's already lost costs little winning chance, so it can be a Slip, but never a small one.
+  const openLine = open(cls)
   const opener = mate
     ? mine ? 'You had mate!' : watching ? `${v.side} missed mate!` : 'Your opponent missed mate!'
-    : shot ? (mine ? 'You had a winning shot!' : watching ? `${v.side} missed a winning shot!` : 'Your opponent missed a winning shot!') : open(cls)
+    : shot ? (mine ? 'You had a winning shot!' : watching ? `${v.side} missed a winning shot!` : 'Your opponent missed a winning shot!') : facts.givesLots ? openLine.replace('small slip', 'slip') : openLine
   // The better move in words: "Your better option was to take back the pawn, which…"
   const point = better?.point
   const words = better && moveWords(input.fenBefore, better.uci, input.previous)

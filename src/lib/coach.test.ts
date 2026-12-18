@@ -68,6 +68,12 @@ describe('the coach line, across games', () => {
   it('12…fxg6: a better move that only takes back isn’t a win', () => {
     expect(coachLine({ fenBefore: 'r1b2rk1/pppp1ppp/2n3B1/q3P3/1b6/1RN1PN2/P1PB1PPP/3Q1RK1 b - - 0 12', uci: 'f7g6', san: 'fxg6', cls: 'inaccuracy', best: { pv: ['h7g6', 'a2a3', 'b4c3', 'd2c3', 'a5c5', 'c3a1', 'c5e7', 'h2h4', 'd7d6', 'e5d6'], score: { type: 'cp', value: 47 }}, reply: { pv: ['a2a3', 'b4c3', 'd2c3', 'a5c5', 'c3b4', 'c6b4', 'a3b4', 'c5e7', 'd1d5', 'f8f7'], score: { type: 'cp', value: 140 }}, previous: 'd3g6' } as ExplainInput, 'black')).toBe('A small slip. Your better option was to take back the bishop with the h-pawn.')
   })
+  it('11.Qg4: names the queen that’s lost, not what it’s worth in points, and doesn’t call it small', () => {
+    const line = (you: 'white' | 'black') =>
+      coachLine({ fenBefore: 'r1bq1rk1/p1p1npbp/2p3p1/3p4/3PPP2/P1N4P/1PP3P1/R1BQK2R w KQ - 0 11', uci: 'd1g4', san: 'Qg4', cls: 'inaccuracy', best: { pv: ['e4e5', 'c6c5', 'e1g1', 'c5d4', 'd1d4'], score: { type: 'cp', value: -588 }}, reply: { pv: ['c8g4', 'h3g4', 'c6c5', 'c1d2', 'c5d4', 'e1c1', 'd4c3', 'd2c3'], score: { type: 'cp', value: -891 }}, previous: 'd7d5' } as ExplainInput, you)
+    expect(line('black')).toBe('A slip by your opponent. You can win the queen for a bishop now.')
+    expect(line('white')).toBe('Not quite. That hands them the queen for a bishop. Your better option was to push the pawn to e5.')
+  })
   it('21…Rxf3: an exchange sacrifice says what it takes', () => {
     expect(coachLine({ fenBefore: '1rb2rk1/2p1q1bp/np1p2p1/1B1Pp2n/1PP1N3/3QBN1P/5PP1/1R2R1K1 b - - 0 21', uci: 'f8f3', san: 'Rxf3', cls: 'excellent', best: { pv: ['h7h6', 'c4c5', 'f8f3', 'g2f3', 'e7h4', 'c5d6', 'c7d6', 'b5a6', 'c8h3', 'b1b3'], score: { type: 'cp', value: 256 }}, reply: { pv: ['g2f3', 'e7h4', 'd3f1', 'h7h6', 'f1g2', 'c8h3', 'g2h2', 'b8f8', 'b5a6', 'f8f3'], score: { type: 'cp', value: 252 }}, previous: 'c3e4' } as ExplainInput, 'black')).toBe('You give up the rook for the knight on f3: the g2 pawn can take it. Good move.')
   })

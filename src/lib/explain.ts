@@ -68,6 +68,8 @@ export interface CoachFacts {
   better?: { move: string; uci: string; point: string | null }
   /** What the move hands the other side: a piece by name ("the knight on d5"), or mate. */
   gives?: string
+  /** What it hands them is worth a rook or more. */
+  givesLots?: boolean
   mates?: boolean
   /** A clear win was there. */
   shot?: boolean
@@ -236,11 +238,19 @@ function amount(gain: number): string {
 /** "the knight on f4", or "the e5 pawn". */
 const pieceWords = (c: { piece: PieceSymbol; square: Square }) => (c.piece === 'p' ? `the ${c.square} pawn` : `the ${NAMES[c.piece]} on ${c.square}`)
 
+const pawnsWords = (n: number) => (n === 1 ? 'a pawn' : `${['two', 'three', 'four'][n - 2] ?? n} pawns`)
+
+/** What was given for it: "a bishop", "a rook and a knight", or "two pawns" when that's all it was. */
+function priceWords(lost: Capture[]): string {
+  const pieces = lost.filter((c) => c.piece !== 'p')
+  return pieces.length ? pieces.map((c) => `a ${NAMES[c.piece]}`).join(' and ') : pawnsWords(lost.length)
+}
+
 /**
  * What a stretch of captures wins for `side`, by name ("wins the d6 pawn", "wins the exchange"), with
  * the capture that does it. Even trades on the way cancel out, so a recapture is never the win.
  */
-function winning(played: Played, side: Color): { text: string; capture: Capture } | null {
+function winning(played: Played, side: Color): { text: string; capture: Capture; gain: number } | null {
   const gain = played.gain * (turnOf(played.fen) === side ? 1 : -1)
   if (gain < 1) return null
   const taken = played.captures.filter((c) => c.by === side).sort((a, b) => VALUES[b.piece] - VALUES[a.piece])
@@ -256,12 +266,16 @@ function winning(played: Played, side: Color): { text: string; capture: Capture 
   const top = taken[0]
   if (!top) return null
   const back = lost[0]
+  // Named by what's really taken, not by its worth in points: a queen for a bishop is six, but no one wins "a rook".
+  const pieces = taken.filter((c) => c.piece !== 'p')
+  const pawns = taken.length - pieces.length
   let text: string
-  if (!back) text = taken.length <= 2 ? `wins ${taken.map(pieceWords).join(' and ')}` : `wins ${amount(gain)}`
+  if (!back && taken.length <= 2) text = `wins ${taken.map(pieceWords).join(' and ')}`
+  else if (!back) text = `wins ${pieces.length > 1 ? pieces.slice(0, 2).map(pieceWords).join(' and ') : pieces.length ? `${pieceWords(top)} and ${pawnsWords(pawns)}` : pawnsWords(pawns)}`
   else if (top.piece === 'r' && (back.piece === 'n' || back.piece === 'b') && gain <= 3) text = 'wins the exchange'
-  else if (VALUES[top.piece] - VALUES[back.piece] >= 2 && taken.length === 1) text = `wins the ${NAMES[top.piece]} for a ${NAMES[back.piece]}`
+  else if (VALUES[top.piece] - VALUES[back.piece] >= 2 && pieces.length === 1) text = `wins the ${NAMES[top.piece]} for ${priceWords(lost)}`
   else text = `wins ${amount(gain)}`
-  return { text, capture: top }
+  return { text, capture: top, gain }
 }
 
 const winsWhat = (played: Played, side: Color): string | null => winning(played, side)?.text ?? null
@@ -967,7 +981,7 @@ export function explainMove(input: ExplainInput): Explanation | null {
   const own = moveText ? `${san} ${moveText.charAt(0).toLowerCase()}${moveText.slice(1)}` : undefined
   // What they get out of it, by name, for the coach to tell the player as theirs to take.
   const got = net ? netWon : winning(punished, them)
-  const coach: CoachFacts = { own, allows: allows ?? undefined, better: bestPoint ?? undefined, gives: got?.text.replace(/^wins /, ''), mates: Boolean(mateFor(reply.score, them)) }
+  const coach: CoachFacts = { own, allows: allows ?? undefined, better: bestPoint ?? undefined, gives: got?.text.replace(/^wins /, ''), givesLots: (got?.gain ?? 0) >= 5, mates: Boolean(mateFor(reply.score, them)) }
   return { rows, lines: sac?.lines ?? [shownLine('The line', 'after', fenAfter, reply.pv, punished)], coach }
 }
 
