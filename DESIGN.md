@@ -744,6 +744,14 @@ button's), the review with its coach, the ten verdicts, a puzzle to try, Cassie'
 the footer. Get started turns into the username box where it stands. A phone has the same screens in one column, the words first. Boards: only
 Legendary shows its name; at mate both kings get a badge, in and out together.
 
+**The blog** (scripts/build-blog.mjs, public/blog.css; a phone's Blog tab is pages/Blog.tsx): the newest post and the room over it
+fill the window, its words on navy (#0d2a85, in both themes) and its picture coming out of it on the right, under them on a phone; the
+rest are two to a row, the picture over the words (beside them in the app). Every post has a picture of its own (blog/covers): a 3D
+scene of our own pieces, logo, badges or screens on the board's blues, saying what the post is about. No stock photos. Behind it all a
+faint board to the window's edges with a white knight (boardKnight.ts, boardKnight.css): it hops (0.3s) by real knight moves to where you
+point or tap, its last squares fading behind it, takes the pawns it lands on, and hunts them when left alone; it never stands under a
+card or a word. With reduced motion it only moves, at once, when you click. The posts themselves have no knight.
+
 **Arrows** (src/lib/boardArrows.ts, the same on every board, the small ones and the blog's too): slim, see-through and instant, starting beside the piece and stopping short
 of the one they point at; a knight's bends like its move unless a piece stands on the bend. White with Best's star is the move to play
 (the engine's other lines thin and faint), slate what a piece is after (a pin when it's held to a better one, the tipped king when it's

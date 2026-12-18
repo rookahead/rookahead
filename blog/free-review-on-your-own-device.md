@@ -2,7 +2,6 @@
 title: Free game review, on your own device
 description: Why Rookahead can review every game you play for free: Stockfish 19 runs in your browser, on your computer or phone, and your games stay there.
 date: 2026-10-22
-cover: moves 1.e4 | badge e4 best
 order: 4
 ---
 

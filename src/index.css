@@ -24439,9 +24439,11 @@ a.you-row:active {
 }
 
 .blog-heading {
-  margin: 0 0 4px;
+  /* Room over it for the knight (boardKnight.css), and as wide as its words, so the squares beside it are free. */
+  align-self: flex-start;
+  margin: 92px 0 10px;
   font-family: var(--font-display);
-  font-size: 28px;
+  font-size: 40px;
   font-weight: 650;
   letter-spacing: -0.02em;
 }
@@ -24463,17 +24465,19 @@ a.blog-card.latest {
   flex-direction: column;
 }
 
-.blog-card-board {
+.blog-card-picture {
   flex-shrink: 0;
+  align-self: flex-start;
   width: 104px;
+  aspect-ratio: 1;
   border-radius: 10px;
-  overflow: hidden;
+  object-fit: cover;
+  background: #0d2a85;
 }
 
-.latest .blog-card-board {
+.latest .blog-card-picture {
   width: 100%;
-  max-width: 420px;
-  align-self: center;
+  aspect-ratio: 1.6;
 }
 
 .blog-card-text {
@@ -24487,7 +24491,7 @@ a.blog-card.latest {
   padding: 0 4px 4px;
 }
 
-/* Beside a small board, the summary keeps to three lines. */
+/* Beside a small picture, the summary keeps to three lines. */
 a.blog-card:not(.latest) .blog-card-desc {
   display: -webkit-box;
   -webkit-box-orient: vertical;
@@ -24516,13 +24520,18 @@ a.blog-card:not(.latest) .blog-card-desc {
   line-height: 1.45;
 }
 
+/* As tall as the cards that take their place. */
 .blog-card-skel {
   display: block;
-  height: 128px;
+  height: 157px;
 }
 
 .blog-card-skel.latest {
-  height: 480px;
+  height: calc((min(100vw, 640px) - 56px) / 1.6 + 133px);
+}
+
+.latest + .blog-card-skel {
+  height: 179px;
 }
 
 /* A post: the blog's own page, between the bar with Back and the tabs. */

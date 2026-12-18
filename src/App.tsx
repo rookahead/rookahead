@@ -361,7 +361,7 @@ export default function App() {
               (phone && !settingsSection(pathname) ? <YouPage settings={settings} updateSettings={updateSettings} /> : <SettingsPage settings={settings} updateSettings={updateSettings} />)}
             {(appRoute === 'blog' || sliding?.route === 'blog') && phone && (
               <div {...slideHost('blog')}>
-                <BlogPage settings={settings} />
+                <BlogPage />
               </div>
             )}
             {playMounted && (

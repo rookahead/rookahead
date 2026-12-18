@@ -209,7 +209,7 @@ h3 {
 }
 
 /* The mark, as in the app's sidebar: black and white, a square tile in the text's colour with the rook in the page's. */
-.brand svg:not(.wordmark) {
+.brand > svg {
   width: 34px;
   height: 34px;
   padding: 6px;
@@ -217,19 +217,41 @@ h3 {
   fill: var(--bg);
 }
 
-/* The wordmark, drawn: its box is the capitals, so it centres on the mark. --cap is how tall they are. */
-.wordmark {
-  --cap: 16px;
-  display: block;
+/* The name in two lines, as in the app: ROOK's R and K dimmed, its O's the coach's eyes looking right, AHEAD under it. */
+.wordmark-stack {
+  display: flex;
   flex: none;
-  height: calc(var(--cap) * 720 / 700);
-  width: auto;
-  overflow: visible;
-  fill: currentColor;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
 }
 
-.wordmark-tail {
-  fill: var(--brand);
+.wordmark-stack svg {
+  display: block;
+  width: auto;
+  height: 12px;
+  overflow: visible;
+}
+
+.wordmark-stack .wm-ahead {
+  margin-left: 9px;
+}
+
+.wm-dim {
+  fill: #8c8c90;
+}
+
+:root[data-theme='light'] .wm-dim {
+  fill: #8a8a90;
+}
+
+.wm-eye,
+.wm-ahead {
+  fill: var(--text);
+}
+
+.wm-pupil {
+  fill: var(--bg);
 }
 
 .top-nav {
@@ -505,22 +527,66 @@ kbd {
 }
 
 /* ── Blog index ──────────────────────────────────────────── */
-.index {
-  max-width: 1320px;
-  margin: 0 auto;
-  padding: 32px 24px 80px;
+.front :is(.top-in, .foot) {
+  max-width: 1240px;
 }
 
-/* The newest post: the page's one coloured card, its position breaking out of the corner. */
+.front .foot {
+  border-top: 0;
+}
+
+/* The board runs to the window's edges (src/boardKnight.css), the posts down its middle. The newest post and the room
+   over it, where the knight plays, fill the window. */
+.index {
+  --navy: #0d2a85;
+  --hero-h: clamp(340px, 58svh, 520px);
+  --over: clamp(140px, calc(100svh - var(--head-h) - var(--hero-h) - 44px), 300px);
+  padding: 0 max(24px, calc(50% - 596px)) 220px;
+}
+
+.index h1 {
+  display: flex;
+  align-items: flex-end;
+  height: var(--over);
+  margin: 0;
+  padding-bottom: 30px;
+  font-size: 76px;
+  font-weight: 750;
+  letter-spacing: -0.045em;
+  line-height: 0.9;
+}
+
+/* The newest post: its words on navy, its picture coming out of it. The pictures are blue, so the card is too, in both
+   themes. */
 .hero {
   position: relative;
   display: block;
-  min-height: 400px;
+  min-height: var(--hero-h);
   overflow: hidden;
   border-radius: 28px;
-  background: var(--brand-card);
-  color: var(--brand-card-text);
+  background: var(--navy);
+  color: #f4ceff;
   text-decoration: none;
+}
+
+.hero picture {
+  position: absolute;
+  inset: 0;
+}
+
+.hero picture::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, var(--navy) 34%, color-mix(in srgb, var(--navy) 86%, transparent) 52%, transparent 76%);
+}
+
+.hero img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 100% 60%;
 }
 
 .hero-text {
@@ -529,9 +595,11 @@ kbd {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  justify-content: flex-end;
   gap: 14px;
-  max-width: 56%;
-  padding: 56px 0 56px 56px;
+  max-width: 54%;
+  min-height: var(--hero-h);
+  padding: 48px 0 48px 48px;
 }
 
 .hero-tag {
@@ -553,7 +621,7 @@ kbd {
 
 .hero h2 {
   margin: 0;
-  font-size: 44px;
+  font-size: 48px;
   font-weight: 700;
   letter-spacing: -0.035em;
   line-height: 1.05;
@@ -566,42 +634,22 @@ kbd {
 }
 
 .hero .meta {
-  opacity: 0.7;
+  color: inherit;
+  opacity: 0.72;
 }
 
 .hero-cta {
   margin-top: 10px;
   padding: 10px 20px;
   border-radius: 999px;
-  background: var(--brand);
-  color: var(--brand-ink);
+  background: #5996ff;
+  color: #06164d;
   font-family: var(--font-display);
   font-weight: 700;
 }
 
-.hero-board {
-  position: absolute;
-  right: -40px;
-  bottom: -90px;
-  width: 470px;
-  transform: rotate(-8deg);
-  transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-
-.hero-board .board {
-  display: block;
-  width: 100%;
-  height: auto;
-  border-radius: 14px;
-  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.45);
-}
-
-.hero:hover .hero-board {
-  transform: rotate(-5deg) translateY(-10px);
-}
-
 .more-title {
-  margin: 56px 0 18px;
+  margin: 64px 0 18px;
   font-size: 24px;
 }
 
@@ -617,9 +665,8 @@ kbd {
 .card {
   display: flex;
   flex-direction: column;
-  gap: 8px;
   height: 100%;
-  padding: 24px 26px;
+  overflow: hidden;
   border-radius: 20px;
   background: var(--card);
   box-shadow: var(--card-edge);
@@ -628,6 +675,23 @@ kbd {
 
 .card:hover {
   background: var(--card-hover);
+}
+
+.card img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2;
+  object-fit: cover;
+  background: var(--navy);
+}
+
+.card-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  padding: 22px 24px 24px;
 }
 
 .card h3 {
@@ -1683,16 +1747,38 @@ kbd {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .hero-text {
-    max-width: none;
-    padding: 36px 32px 300px;
+  /* The words over the picture, and three rows of the board over them for the knight. */
+  .index {
+    --over: 150px;
+    --hero-h: clamp(410px, calc(100svh - var(--head-h) - var(--over) - 28px), 560px);
+    padding-bottom: 150px;
   }
 
-  .hero-board {
-    right: 50%;
-    bottom: -150px;
-    width: 400px;
-    margin-right: -200px;
+  .index h1 {
+    padding-bottom: 16px;
+    font-size: 52px;
+  }
+
+  .hero picture {
+    top: 230px;
+  }
+
+  .hero picture::after {
+    background: linear-gradient(180deg, var(--navy), transparent 34%);
+  }
+
+  .hero img {
+    object-position: 45% 40%;
+  }
+
+  .hero-text {
+    justify-content: flex-start;
+    max-width: none;
+    padding: 26px 22px 22px;
+  }
+
+  .more-title {
+    margin-top: 56px;
   }
 
   .search-label {
@@ -1728,14 +1814,14 @@ kbd {
     display: none;
   }
 
-  .brand svg:not(.wordmark) {
+  .brand > svg {
     width: 30px;
     height: 30px;
     padding: 5px;
   }
 
-  .wordmark {
-    --cap: 14.5px;
+  .wordmark-stack svg {
+    height: 11px;
   }
 
   .app-btn {
@@ -1827,23 +1913,17 @@ kbd {
     border-radius: 22px;
   }
 
-  .hero-text {
-    padding: 28px 22px 250px;
-  }
-
   .hero h2 {
-    font-size: 29px;
+    font-size: 31px;
   }
 
-  .hero-board {
-    bottom: -140px;
-    width: 330px;
-    margin-right: -165px;
+  .card img {
+    aspect-ratio: 16 / 9;
   }
 
-  .card {
+  .card-text {
     gap: 6px;
-    padding: 20px;
+    padding: 18px 20px 20px;
   }
 
   .card h3 {
@@ -1890,12 +1970,6 @@ kbd {
 @media (prefers-reduced-motion: reduce) {
   .pill.slide {
     transition-property: opacity;
-  }
-
-  .hero-board,
-  .hero:hover .hero-board {
-    transition: none;
-    transform: rotate(-8deg);
   }
 }
 

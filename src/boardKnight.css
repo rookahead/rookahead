@@ -1,0 +1,77 @@
+/* The board and the knight behind the blog's posts (src/lib/boardKnight.ts): in the app's Blog tab, and on the blog's
+   own pages, where scripts/build-blog.mjs adds this to theme.css. The host needs to be its own layer. */
+.knight-host {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+}
+
+.knight-board {
+  --sq: rgba(255, 255, 255, 0.028);
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: clip;
+  pointer-events: none;
+}
+
+.knight-board::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: conic-gradient(var(--sq) 25%, transparent 0 50%, var(--sq) 0 75%, transparent 0) var(--left, 0px) 0 / calc(var(--s, 64px) * 2) calc(var(--s, 64px) * 2);
+}
+
+:root[data-theme='light'] .knight-board {
+  --sq: rgba(27, 78, 245, 0.045);
+}
+
+.knight-board > div {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--s);
+  height: var(--s);
+}
+
+.knight-square.last {
+  background: rgba(18, 174, 219, 0.42);
+}
+
+.knight-square.hover {
+  background: rgba(89, 150, 255, 0.2);
+  opacity: 0;
+}
+
+:root[data-theme='light'] .knight-square.hover {
+  background: rgba(27, 78, 245, 0.14);
+}
+
+.knight-piece {
+  z-index: 1;
+  display: grid;
+  place-items: center;
+}
+
+.knight-piece.knight {
+  z-index: 2;
+}
+
+.knight-board .knight-piece > * {
+  position: relative;
+  display: block;
+  width: 94%;
+  height: 94%;
+  overflow: visible;
+  transform: none;
+}
+
+/* A black piece's soft edge is for the board's squares. */
+.knight-board .knight-piece > *::before {
+  display: none;
+}
+
+/* Facing the way it goes. */
+.knight-board .knight.right > * {
+  scale: -1 1;
+}

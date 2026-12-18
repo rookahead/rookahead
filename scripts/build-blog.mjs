@@ -8,10 +8,12 @@
 //   title: How Rookahead grades a move
 //   description: One sentence for search results and link previews.
 //   date: 2026-10-22
-//   cover: moves 1.e4 | badge e4 best     (optional: the board on the post's card)
 //   announce: Explain is here             (optional: the bar over the header while it's the newest post)
 //   bell: 2026-11-30 Play coach | …       (What's new only: the dates the app's bell tells people about, and what it calls each)
 //   ---
+// Its picture is blog/covers/<slug>.webp, 2:1 and 1600px wide, in blog.css's blues with the subject in the middle. While
+// it's the newest post it's the big one: <slug>-wide.webp, if it has one, has room for the words on its left. The app's
+// Blog tab shows a square from the middle, or <slug>-small.webp.
 // A ```board block draws a position (see boardSvg below). A picture of the app, ![what it shows](messages), is
 // blog/img/messages-dark.webp and messages-light.webp, and the page shows the one for your theme. Pictures in a row
 // stand side by side where they fit.
@@ -26,7 +28,7 @@ import { fileURLToPath } from 'node:url'
 import { Chess } from 'chess.js'
 import { Marked } from 'marked'
 import QRCode from 'qrcode'
-import { runnerImport } from 'vite'
+import { runnerImport, transformWithOxc } from 'vite'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const SITE = 'https://rookahead.com'
@@ -109,9 +111,8 @@ const { arrowsSvg } = (await runnerImport(path.join(root, 'src/lib/boardArrows.t
  *                          what a piece is after, `arrow d1d8 mate` when that's mate
  *   flip                   Black at the bottom
  *   caption <text>         Markdown, shown under the board
- * `bare` draws just the board (no coordinates, no figure), for post covers.
  */
-function boardSvg(spec, used, inline, { bare = false } = {}) {
+function boardSvg(spec, used, inline) {
   const opts = { arrows: [], badges: [] }
   for (const raw of spec.split('\n')) {
     const line = raw.trim()
@@ -152,7 +153,7 @@ function boardSvg(spec, used, inline, { bare = false } = {}) {
       parts.push(`<rect class="sq-last" x="${x}" y="${y}" width="${S}" height="${S}"/>`)
     }
   // Coordinates inside the edge squares, in the other square colour, as the app draws them.
-  for (let i = 0; i < 8 && !bare; i++) {
+  for (let i = 0; i < 8; i++) {
     const file = String.fromCharCode(97 + (opts.flip ? 7 - i : i))
     const rank = opts.flip ? i + 1 : 8 - i
     parts.push(`<text x="${i * S + S - 6}" y="${8 * S - 7}" text-anchor="end" class="coord ${i % 2 === 0 ? 'on-d' : 'on-l'}">${file}</text>`)
@@ -184,7 +185,6 @@ function boardSvg(spec, used, inline, { bare = false } = {}) {
   const toMove = chess.turn() === 'w' ? 'White' : 'Black'
   const label = opts.caption ? opts.caption.replace(/[*_`]/g, '') : `${toMove} to move`
   const svg = `<svg class="board" viewBox="0 0 800 800" role="img" aria-label="${escape(label)}"><rect class="sq-l" width="800" height="800"/>${parts.join('')}</svg>`
-  if (bare) return svg
   return `<figure class="diagram">${svg}${opts.caption ? `<figcaption>${inline(opts.caption)}</figcaption>` : ''}</figure>`
 }
 
@@ -279,12 +279,21 @@ function readFront(dir, file, required) {
   return { meta, body: source.slice(m[0].length) }
 }
 
+/** A post's pictures (blog/covers/<slug>.webp, -wide and -small) as addresses that change with the picture. */
+function pictures(slug) {
+  const src = (name) => {
+    const file = path.join(POSTS, 'covers', `${name}.webp`)
+    return fs.existsSync(file) ? `/blog/covers/${name}.webp?v=${hash(fs.readFileSync(file))}` : undefined
+  }
+  const full = src(slug)
+  if (!full) throw new Error(`${slug}: no picture in blog/covers/${slug}.webp`)
+  return { full, wide: src(`${slug}-wide`) ?? full, small: src(`${slug}-small`) ?? full }
+}
+
 function readPost(file) {
   const { meta, body } = readFront(POSTS, file, ['title', 'description', 'date'])
-  // A cover is a board, written like a ```board block with " | " between its lines.
-  meta.cover = meta.cover?.replace(/\s*\|\s*/g, '\n')
   const words = body.replace(/```[\s\S]*?```/g, '').split(/\s+/).filter(Boolean).length
-  return { ...meta, slug: file.replace(/\.md$/, ''), href: `/blog/${file.replace(/\.md$/, '')}`, body, minutes: Math.max(1, Math.round(words / 220)) }
+  return { ...meta, slug: file.replace(/\.md$/, ''), href: `/blog/${file.replace(/\.md$/, '')}`, body, picture: pictures(file.replace(/\.md$/, '')), minutes: Math.max(1, Math.round(words / 220)) }
 }
 
 /** A page of the site (pages/about.md is rookahead.com/about): a title, a `lede` under it, an `updated` date and a shorter `tab` title if it has them. */
@@ -298,15 +307,18 @@ function readPage(file) {
 
 const longDate = (iso) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
 const meta = (p) => `<span class="meta"><time datetime="${p.date}">${longDate(p.date)}</time><span>${p.minutes} min read</span></span>`
-const DEFAULT_COVER = 'moves 1.e4'
 
 // The app's rook (src/components/RookLogo.tsx) and the Simple Icons logos the sidebar uses (CC0).
 const ROOK_PATH = 'M5 3H8V5H10.5V3H13.5V5H16V3H19V11H15.5C15.5 15 16.5 17 19.5 18V21H4.5V18C7.5 17 8.5 15 8.5 11H5ZM10.01 6.5L9.09 9.7H11.19L12.11 6.5ZM14.51 6.5L13.59 9.7H15.69L16.61 6.5Z'
 const ROOK = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ROOK_PATH}"/></svg>`
-// The wordmark, drawn as the app draws it (src/wordmark.json): ROOK upright, AHEAD leaning out of it in the colour,
-// the K cut along the A.
+// The name in two lines, as the app draws it (StackedWordmark in src/components/Wordmark.tsx): ROOK, its O's the coach's
+// eyes, over AHEAD.
 const WM = JSON.parse(fs.readFileSync(path.join(root, 'src/wordmark.json'), 'utf8'))
-const WORDMARK = `<svg class="wordmark" viewBox="${WM.viewBox}" aria-hidden="true"><clipPath id="wm-k"><path d="${WM.clip}"/></clipPath><path d="${WM.rook}" clip-path="url(#wm-k)"/><path class="wordmark-tail" d="${WM.ahead}"/></svg>`
+const WORDMARK = (() => {
+  const [r, o1, o2, k] = WM.letters
+  const eye = (o, x) => `<path class="wm-eye" d="${o.d.slice(0, o.d.indexOf('M', 1))}"/><ellipse class="wm-pupil" cx="${x}" cy="350" rx="156" ry="200.6"/>`
+  return `<span class="wordmark-stack"><svg viewBox="60 0 2826 700" aria-hidden="true"><path class="wm-dim" d="${r.d}"/>${eye(o1, 1155)}${eye(o2, 1895)}<path class="wm-dim" d="${k.d}"/></svg><svg class="wm-ahead" viewBox="2776 0 3664 700" aria-hidden="true"><path d="${WM.ahead}"/></svg></span>`
+})()
 const DISCORD =
   '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg>'
 const GITHUB =
@@ -415,7 +427,7 @@ const announceBar = (post) =>
     </div>`
     : ''
 
-function page({ title, description, canonical, type = 'website', head = '', body, defs = '', current = '', announce = null }) {
+function page({ title, description, canonical, type = 'website', head = '', body, defs = '', current = '', announce = null, front = false }) {
   // Posts opens the newest post with every post listed beside it, as What's new has its own tab.
   const firstPost = posts.find((p) => p.slug !== 'whats-new') ?? posts[0]
   const nav = [
@@ -448,7 +460,7 @@ function page({ title, description, canonical, type = 'website', head = '', body
     <meta property="og:image" content="${SITE}/og.png" />
     <meta name="twitter:card" content="summary_large_image" />${head}
   </head>
-  <body>
+  <body${front ? ' class="front"' : ''}>
     ${defs}
     <div class="head">
     ${announceBar(announce)}
@@ -490,52 +502,26 @@ ${body}
 `
 }
 
-const cover = (p, used) => boardSvg(p.cover ?? DEFAULT_COVER, used, null, { bare: true })
-
-/** A post's cover as the app draws it (src/pages/Blog.tsx, with its MiniBoard): the position, its last move, the badge. */
-function coverData(spec = DEFAULT_COVER) {
-  const opts = {}
-  for (const line of spec.split('\n').map((l) => l.trim()).filter(Boolean)) {
-    const [key, ...rest] = line.split(/\s+/)
-    if (key === 'fen') opts.fen = rest.join(' ')
-    else if (key === 'moves') opts.moves = rest.join(' ')
-    else if (key === 'last') opts.last = rest[0]
-    else if (key === 'badge') opts.badge = { sq: rest[0], cls: rest[1] }
-    else if (key === 'flip') opts.flip = true
-  }
-  const chess = new Chess(opts.fen)
-  if (opts.moves) {
-    let move
-    for (const san of opts.moves.replace(/\d+\.(\.\.)?/g, ' ').split(/\s+/).filter(Boolean)) move = chess.move(san)
-    if (move && !opts.last) opts.last = move.from + move.to
-  }
-  const last = opts.last ? [opts.last.slice(0, 2), opts.last.slice(2, 4)] : undefined
-  return {
-    fen: chess.fen(),
-    last,
-    // The badge, when it marks the last move (the app puts a grade on the square the last move went to).
-    grade: opts.badge && last && opts.badge.sq === last[1] ? opts.badge.cls : undefined,
-    flip: opts.flip ?? undefined,
-  }
-}
-
 function indexPage(posts) {
-  const used = new Set()
   const [latest, ...rest] = posts
   const cards = rest
     .map(
       (p) => `        <li>
           <a class="card" href="/blog/${p.slug}">
-            <h3>${escape(p.title)}</h3>
-            <span class="card-desc">${escape(p.description)}</span>
-            ${meta(p)}
+            <img src="${p.picture.full}" width="1600" height="800" alt="" loading="lazy" decoding="async" />
+            <span class="card-text">
+              <h3>${escape(p.title)}</h3>
+              <span class="card-desc">${escape(p.description)}</span>
+              ${meta(p)}
+            </span>
           </a>
         </li>`,
     )
     .join('\n')
-  const body = `    <main class="index">
-      <h1 class="hidden">Rookahead blog</h1>
+  const body = `    <main class="index knight-host" data-knight>
+      <h1><span class="solid">Blog</span></h1>
       <a class="hero" href="/blog/${latest.slug}">
+        <picture><source media="(max-width: 900px)" srcset="${latest.picture.full}" /><img src="${latest.picture.wide}" alt="" fetchpriority="high" /></picture>
         <span class="hero-text">
           <span class="hero-tag">${ROOK}Latest post</span>
           <h2>${escape(latest.title)}</h2>
@@ -543,9 +529,8 @@ function indexPage(posts) {
           ${meta(latest)}
           <span class="hero-cta">Read the post</span>
         </span>
-        <span class="hero-board">${cover(latest, used)}</span>
       </a>
-      <h2 class="more-title">Recent posts</h2>
+      <h2 class="more-title"><span class="solid">Recent posts</span></h2>
       <ul class="cards">
 ${cards}
       </ul>
@@ -554,9 +539,9 @@ ${cards}
     title: 'Blog · Rookahead',
     description: 'How Rookahead grades your moves, what’s new, and the thinking behind free chess game reviews.',
     canonical: `${SITE}/blog`,
-    body,
-    defs: pieceDefs(used),
-    announce: latest,
+    body: `${body}\n    <script type="module" src="${ASSETS.knight}"></script>`,
+    defs: pieceDefs(new Set(['wn', 'bp'])),
+    front: true,
   })
 }
 
@@ -840,7 +825,7 @@ function themeCss() {
     const sel = `:root[data-palette='${b.id}']:is(:not([data-board]), [data-board='theme'])`
     return `${b.id === 'cobalt' ? ":root:is(:not([data-board]), [data-board='theme']),\n" : ''}${sel} {\n  ${squares(b)}\n}`
   })
-  return `/* Made by scripts/build-blog.mjs from the app's own colours: don't edit, it's rebuilt. */\n${css.slice(start, end).trim()}\n\n${[...themed, ...fixed].join('\n\n')}\n`
+  return `/* Made by scripts/build-blog.mjs from the app's own colours: don't edit, it's rebuilt. */\n${css.slice(start, end).trim()}\n\n${[...themed, ...fixed].join('\n\n')}\n\n${fs.readFileSync(path.join(root, 'src/boardKnight.css'), 'utf8')}`
 }
 
 // The app's own pages that are worth finding from a search, then the blog.
@@ -869,12 +854,19 @@ const pages = fs
 // Pages ask for their stylesheets, script and search index by a hash of their contents: Cloudflare lets
 // browsers keep those files for four hours, and a page drawn with an older copy comes out broken.
 const theme = themeCss()
+// The knight behind the list of posts, from the app's own file (src/lib/boardKnight.ts).
+const knightPiece = (id) => `<svg viewBox="${PIECES[id].box}"><use href="#pc-${id}"/></svg>`
+const knightTs = path.join(root, 'src/lib/boardKnight.ts')
+const knightJs = `${(await transformWithOxc(fs.readFileSync(knightTs, 'utf8'), knightTs, { sourcemap: false })).code}
+startKnight(document.querySelector('[data-knight]'), ${JSON.stringify({ solid: '.hero, .card, .solid', knight: knightPiece('wn'), pawn: knightPiece('bp') })})
+`
 const search = JSON.stringify(searchIndex([...posts, ...pages]))
 const searchJs = fs.readFileSync(path.join(root, 'scripts/blog-search.js'), 'utf8').replace("'/blog/search.json'", `'/blog/search.json?v=${hash(search)}'`)
 const ASSETS = {
   theme: `/blog/theme.css?v=${hash(theme)}`,
   css: `/blog.css?v=${hash(fs.readFileSync(path.join(PUBLIC, 'blog.css')))}`,
   search: `/blog/search.js?v=${hash(searchJs)}`,
+  knight: `/blog/knight.js?v=${hash(knightJs)}`,
 }
 
 const out = path.join(PUBLIC, 'blog')
@@ -884,6 +876,7 @@ fs.mkdirSync(path.join(out, 'fonts'), { recursive: true })
 fs.copyFileSync(path.join(root, 'node_modules/@fontsource-variable/elms-sans/files/elms-sans-latin-wght-normal.woff2'), path.join(out, 'fonts/elms.woff2'))
 fs.copyFileSync(path.join(root, 'node_modules/@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2'), path.join(out, 'fonts/dm-sans.woff2'))
 fs.cpSync(path.join(POSTS, 'img'), path.join(out, 'img'), { recursive: true })
+fs.cpSync(path.join(POSTS, 'covers'), path.join(out, 'covers'), { recursive: true })
 for (const post of posts) fs.writeFileSync(path.join(out, `${post.slug}.html`), postPage(post, posts))
 fs.writeFileSync(path.join(PUBLIC, 'blog.html'), indexPage(posts))
 fs.writeFileSync(path.join(out, 'feed.xml'), feed(posts))
@@ -891,8 +884,9 @@ for (const pg of pages) fs.writeFileSync(path.join(PUBLIC, `${pg.slug}.html`), p
 fs.writeFileSync(path.join(out, 'search.json'), search)
 // The app's Blog tab lists the posts from this.
 fs.writeFileSync(path.join(out, 'news.json'), JSON.stringify(news(posts.find((p) => p.slug === 'whats-new'))))
-fs.writeFileSync(path.join(out, 'posts.json'), JSON.stringify(posts.map((p) => ({ slug: p.slug, title: p.title, description: p.description, date: p.date, minutes: p.minutes, cover: coverData(p.cover) }))))
+fs.writeFileSync(path.join(out, 'posts.json'), JSON.stringify(posts.map((p) => ({ slug: p.slug, title: p.title, description: p.description, date: p.date, minutes: p.minutes, picture: { full: p.picture.full, small: p.picture.small } }))))
 fs.writeFileSync(path.join(out, 'search.js'), searchJs)
+fs.writeFileSync(path.join(out, 'knight.js'), knightJs)
 fs.writeFileSync(path.join(out, 'theme.css'), theme)
 fs.writeFileSync(path.join(PUBLIC, 'sitemap.xml'), sitemap(posts))
 console.log(`blog: ${posts.length} posts, ${pages.length} pages`)

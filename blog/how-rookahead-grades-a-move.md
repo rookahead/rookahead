@@ -2,7 +2,6 @@
 title: How Rookahead grades a move
 description: The rules behind every verdict in a Rookahead review, from Best to Blunder, Clutch and Legendary, shown on Morphy's Opera Game.
 date: 2026-10-22
-cover: moves 1.e4 e5 2.Nf3 d6 3.d4 Bg4 4.dxe5 Bxf3 5.Qxf3 dxe5 6.Bc4 Nf6 7.Qb3 | badge b3 great
 order: 3
 ---
 

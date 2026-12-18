@@ -2,7 +2,6 @@
 title: What counts as a sacrifice
 description: A Legendary move has to be a sacrifice. Here's how Rookahead decides whether a move gave something up, and the game that changed the rule.
 date: 2026-10-22
-cover: fen 2kr1r2/p1pp4/bnp3q1/2b1PpN1/2P3PP/1P1B4/PB2Q3/2KR3R b - - 0 23 | last g2g4 | badge g4 best
 order: 2
 ---
 
