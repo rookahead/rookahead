@@ -27,7 +27,7 @@ Here's the position that taught us the newest part of the rule. White has just p
 ```board
 fen 2kr1r2/p1pp4/bnp3q1/2b1PpN1/2P3PP/1P1B4/PB2Q3/2KR3R b - - 0 23
 last g2g4
-arrow c5e7 red
+arrow c5e7 threat
 caption After 23.g4. Black can win the knight on g5, but only by first bringing the bishop round with 23…Be7.
 ```
 

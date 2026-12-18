@@ -1,5 +1,6 @@
 import { Chess } from 'chess.js'
 import { useMemo, type CSSProperties } from 'react'
+import { arrowsSvg, type ArrowKind } from '../lib/boardArrows'
 import { useBoardPrefs } from '../lib/boardPrefs'
 import { CLASS_INFO, type MoveClass } from '../lib/classify'
 import type { Color } from '../lib/evaluation'
@@ -51,7 +52,11 @@ export function MiniBoard({ fen, orientation, theme, lastMove, grade, label = 'P
     for (let r = 0; r < 8; r++) for (let f = 0; f < 8; f++) list.push(orientation === 'white' ? files[f] + (8 - r) : files[7 - f] + (r + 1))
     return list
   }, [orientation])
-  const from = grade && lastMove ? centreOf(lastMove[0], orientation) : null
+  // The big boards' arrow, in the grade's colour: its mark is on the badge.
+  const arrow = useMemo(
+    () => (grade && lastMove ? arrowsSvg([{ from: lastMove[0], to: lastMove[1], kind: CLASS_INFO[grade].color as ArrowKind }], names.filter((_, i) => squares[i]), orientation) : ''),
+    [grade, lastMove, names, squares, orientation],
+  )
   const to = grade && lastMove ? centreOf(lastMove[1], orientation) : null
   const replay = play > 0 && lastMove ? { from: centreOf(lastMove[0], orientation), to: centreOf(lastMove[1], orientation) } : null
   return (
@@ -90,18 +95,9 @@ export function MiniBoard({ fen, orientation, theme, lastMove, grade, label = 'P
           </span>
         )
       })}
-      {from && to && (
+      {grade && to && (
         <>
-          {/* Stops short of the destination's centre, so the piece shows through. */}
-          <svg key={`a${play}`} className={`mini-arrow ${play ? 'replay' : ''}`} viewBox="0 0 8 8" aria-hidden>
-            <line
-              x1={from.x}
-              y1={from.y}
-              x2={to.x - ((to.x - from.x) / Math.hypot(to.x - from.x, to.y - from.y)) * 0.3}
-              y2={to.y - ((to.y - from.y) / Math.hypot(to.x - from.x, to.y - from.y)) * 0.3}
-              stroke={CLASS_INFO[grade!].color}
-            />
-          </svg>
+          <svg key={`a${play}`} className={`mini-arrow ${play ? 'replay' : ''}`} viewBox="0 0 8 8" aria-hidden dangerouslySetInnerHTML={{ __html: arrow }} />
           {/* On the right-hand file or the top rank it tucks inside: the board's rounded clip would cut it. */}
           <span
             key={`b${play}`}
@@ -109,7 +105,7 @@ export function MiniBoard({ fen, orientation, theme, lastMove, grade, label = 'P
             style={{ left: `${(to.x + 0.5) * 12.5}%`, top: `${(to.y - 0.5) * 12.5}%` }}
             aria-hidden
           >
-            <ClassIcon cls={grade!} size={18} />
+            <ClassIcon cls={grade} size={18} />
           </span>
         </>
       )}

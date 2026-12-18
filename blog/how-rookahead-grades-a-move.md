@@ -34,8 +34,8 @@ Three verdicts can replace the one from the table. The first is Clutch ([[great]
 ```board
 moves 1.e4 e5 2.Nf3 d6 3.d4 Bg4 4.dxe5 Bxf3 5.Qxf3 dxe5 6.Bc4 Nf6 7.Qb3
 badge b3 great
-arrow b3f7
-arrow b3b7
+arrow b3f7 threat
+arrow b3b7 threat
 caption 7.Qb3, Clutch. The queen hits f7, next to the king, and b7 at the same time.
 ```
 
@@ -70,7 +70,7 @@ There's a second road to Legendary: a sacrifice that leads to the fastest mate, 
 ```board
 moves 1.e4 e5 2.Nf3 d6 3.d4 Bg4 4.dxe5 Bxf3 5.Qxf3 dxe5 6.Bc4 Nf6 7.Qb3 Qe7 8.Nc3 c6 9.Bg5 b5 10.Nxb5 cxb5 11.Bxb5+ Nbd7 12.O-O-O Rd8 13.Rxd7 Rxd7 14.Rd1 Qe6 15.Bxd7+ Nxd7 16.Qb8+
 badge b8 brilliant
-arrow d1d8
+arrow d1d8 mate
 caption 16.Qb8+, Legendary. The queen goes, 16…Nxb8 is forced, and 17.Rd8 is mate.
 ```
 

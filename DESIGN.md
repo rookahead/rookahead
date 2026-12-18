@@ -744,7 +744,7 @@ button's), the review with its coach, the ten verdicts, a puzzle to try, Cassie'
 the footer. Get started turns into the username box where it stands. A phone has the same screens in one column, the words first. Boards: only
 Legendary shows its name; at mate both kings get a badge, in and out together.
 
-**Arrows** (src/lib/boardArrows.ts, the same on every board): slim, see-through and instant, starting beside the piece and stopping short
+**Arrows** (src/lib/boardArrows.ts, the same on every board, the small ones and the blog's too): slim, see-through and instant, starting beside the piece and stopping short
 of the one they point at; a knight's bends like its move unless a piece stands on the bend. White with Best's star is the move to play
 (the engine's other lines thin and faint), slate what a piece is after (a pin when it's held to a better one, the tipped king when it's
 mate), and a mistake you played its verdict's colour and mark. On an arrow of a square or so the mark is smaller and at its tail. On pale

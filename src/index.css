@@ -24626,12 +24626,6 @@ a.blog-card:not(.latest) .blog-card-desc {
   pointer-events: none;
 }
 
-.mini-arrow line {
-  stroke-width: 0.17;
-  stroke-linecap: round;
-  opacity: 0.8;
-}
-
 /* About half a square, centred on the square's top-right corner like Chess.com's: it covers the corner,
    not the piece, and sits above the pieces. */
 .mini-board .mini-badge {
@@ -24926,7 +24920,7 @@ a.blog-card:not(.latest) .blog-card-desc {
   animation: mini-taken 0.45s step-end both;
 }
 
-.mini-arrow.replay line {
+.mini-arrow.replay {
   animation: mini-fade 0.25s 0.55s both;
 }
 
@@ -24960,7 +24954,7 @@ a.blog-card:not(.latest) .blog-card-desc {
 
 @media (prefers-reduced-motion: reduce) {
   .mini-mover,
-  .mini-arrow.replay line,
+  .mini-arrow.replay,
   .mini-board .mini-badge.replay {
     animation: none;
   }

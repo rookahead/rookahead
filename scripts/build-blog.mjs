@@ -26,6 +26,7 @@ import { fileURLToPath } from 'node:url'
 import { Chess } from 'chess.js'
 import { Marked } from 'marked'
 import QRCode from 'qrcode'
+import { runnerImport } from 'vite'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const SITE = 'https://rookahead.com'
@@ -93,6 +94,9 @@ function badgeShapes(cls, small) {
 const badge = (cls, size = 18) =>
   `<svg class="badge" width="${size}" height="${size}" viewBox="0 0 100 100" role="img" aria-label="${VERDICTS[cls][0]}">${badgeShapes(cls, size < 24)}</svg>`
 
+// The app's arrows, from its own code.
+const { arrowsSvg } = (await runnerImport(path.join(root, 'src/lib/boardArrows.ts'), { root, configFile: false, logLevel: 'error' })).module
+
 // ── Board diagrams ──────────────────────────────────────────────────────────────────────────────
 
 /**
@@ -101,7 +105,8 @@ const badge = (cls, size = 18) =>
  *   moves <SAN …>          play these from the start; the last one is marked as the last move
  *   last e2e4              highlight a move's two squares
  *   badge e4 brilliant     a verdict badge on a square
- *   arrow d1d8             an arrow (green); `arrow d1d8 red` for a threat
+ *   arrow d1d8             the app's arrow (src/lib/boardArrows.ts) for the move to play; `arrow d1d8 threat` for
+ *                          what a piece is after, `arrow d1d8 mate` when that's mate
  *   flip                   Black at the bottom
  *   caption <text>         Markdown, shown under the board
  * `bare` draws just the board (no coordinates, no figure), for post covers.
@@ -117,7 +122,7 @@ function boardSvg(spec, used, inline, { bare = false } = {}) {
     else if (key === 'moves') opts.moves = value
     else if (key === 'last') opts.last = value
     else if (key === 'badge') opts.badges.push({ sq: rest[0], cls: rest[1] })
-    else if (key === 'arrow') opts.arrows.push({ from: rest[0].slice(0, 2), to: rest[0].slice(2, 4), red: rest[1] === 'red' })
+    else if (key === 'arrow') opts.arrows.push({ from: rest[0].slice(0, 2), to: rest[0].slice(2, 4), kind: rest[1] ?? 'best' })
     else if (key === 'flip') opts.flip = true
     else if (key === 'caption') opts.caption = value
     else throw new Error(`board: unknown setting "${key}"`)
@@ -129,6 +134,7 @@ function boardSvg(spec, used, inline, { bare = false } = {}) {
     for (const san of opts.moves.replace(/\d+\.(\.\.)?/g, ' ').split(/\s+/).filter(Boolean)) move = chess.move(san)
     if (move && !opts.last) opts.last = move.from + move.to
   }
+  for (const a of opts.arrows) if (!['best', 'threat', 'mate'].includes(a.kind)) throw new Error(`board: unknown arrow "${a.kind}"`)
   for (const b of opts.badges) if (!VERDICTS[b.cls]) throw new Error(`board: unknown verdict "${b.cls}"`)
 
   const S = 100
@@ -160,17 +166,9 @@ function boardSvg(spec, used, inline, { bare = false } = {}) {
       const [x, y] = xy(p.square)
       parts.push(`<use href="#pc-${id}" x="${x}" y="${y}" width="${S}" height="${S}"/>`)
     }
-  for (const a of opts.arrows) {
-    const [x1, y1] = xy(a.from).map((v) => v + S / 2)
-    const [x2, y2] = xy(a.to).map((v) => v + S / 2)
-    const len = Math.hypot(x2 - x1, y2 - y1)
-    const [ux, uy] = [(x2 - x1) / len, (y2 - y1) / len]
-    const head = 34
-    const [bx, by] = [x2 - ux * head, y2 - uy * head]
-    const color = a.red ? '#c7372f' : '#15781b'
-    parts.push(
-      `<g opacity="0.8"><line x1="${x1}" y1="${y1}" x2="${bx}" y2="${by}" stroke="${color}" stroke-width="16"/><path d="M${x2} ${y2}L${bx - uy * 22} ${by + ux * 22}L${bx + uy * 22} ${by - ux * 22}Z" fill="${color}"/></g>`,
-    )
+  if (opts.arrows.length) {
+    const taken = chess.board().flat().flatMap((p) => (p ? [p.square] : []))
+    parts.push(`<g transform="scale(${S})">${arrowsSvg(opts.arrows, taken, opts.flip ? 'black' : 'white')}</g>`)
   }
   // Badges sit on the square's top-right corner, tucked inside on the board's edges like the app's.
   for (const b of opts.badges) {
