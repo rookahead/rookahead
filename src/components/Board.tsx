@@ -12,6 +12,7 @@ import { CLASS_INFO, DARK_MARKS, MARK_INK, type MoveClass } from '../lib/classif
 import type { EndMark } from '../lib/gameEnd'
 import { freshBounds } from '../lib/freshBounds'
 import { BUMP, BUMP_MS, CONTACT_MS, FLIGHT, TAKEN, TAKEN_MS, flightOf, followFlight, type Spot } from '../lib/legendaryFlight'
+import { FALL_MS, fallOf } from '../lib/kingFall'
 import { mateSquares } from '../lib/mateSquares'
 import { BOARD_SETTLE, boardResizing } from '../lib/pixelGrid'
 import { hushMove, playLegendary, playSound, readyLegendary } from '../lib/sound'
@@ -164,15 +165,8 @@ const ROCK: Keyframe[] = (
 ).map(([offset, deg, scale], i) => ({ offset, rotate: `${deg}deg`, scale: `${scale}`, easing: i % 2 ? 'ease-in' : 'ease-out' }))
 const ROCK_MS = 1500
 
-/** A mated king tips over to one side (1: right, -1: left), with a small bounce, and stays down. */
-const fall = (side: 1 | -1): Keyframe[] => [
-  { offset: 0, rotate: '0deg', translate: '0 0', easing: 'ease-out' },
-  { offset: 0.2, rotate: `${-6 * side}deg`, translate: '0 0', easing: 'cubic-bezier(0.55, 0, 0.9, 0.5)' },
-  { offset: 0.62, rotate: `${90 * side}deg`, translate: `${-9 * side}% 5%`, easing: 'ease-out' },
-  { offset: 0.8, rotate: `${82 * side}deg`, translate: `${-8 * side}% 4%`, easing: 'ease-in' },
-  { offset: 1, rotate: `${90 * side}deg`, translate: `${-9 * side}% 5%` },
-]
-const FALL_MS = 620
+/** How far down its square a king's middle is, in per cent: the classic set's stands lower than ours. */
+const kingMiddle = () => (document.documentElement.dataset.pieces === 'classic' ? 50.75 : 48.5)
 
 /** The square a solving piece left: green rises in it (as in the XP bar), the points show, then leave, and it drains. */
 const GAIN_MS = 1230
@@ -617,10 +611,10 @@ export function Board({ fen, orientation, lastMove, shapes, theme, coordinates, 
     const still = slideMs === 0
     if (still && !mate) return
     // Chessground places a piece with its transform, so the point it turns on has to move with it (a slide, a resize).
-    const foot = mate ? '58%' : '90%'
+    const turnsAt = mate ? '50%' : '90%'
     const anchor = () => {
       const at = pieceOffset(piece)
-      const origin = at ? `calc(${at[0]}px + 50%) calc(${at[1]}px + ${foot})` : ''
+      const origin = at ? `calc(${at[0]}px + 50%) calc(${at[1]}px + ${turnsAt})` : ''
       if (piece.dataset.origin === origin) return
       piece.dataset.origin = origin
       piece.style.transformOrigin = origin
@@ -630,7 +624,7 @@ export function Board({ fen, orientation, lastMove, shapes, theme, coordinates, 
     watch.observe(piece, { attributes: true, attributeFilter: ['style'] })
     const delay = untilLanded(cg, slideMs)
     const side = mate && squarePosition(mate.king, orientation).left < squarePosition(move[1], orientation).left ? -1 : 1
-    const motion = mate ? piece.animate(fall(side), { duration: FALL_MS, delay, fill: 'both' }) : piece.animate(ROCK, { duration: ROCK_MS, delay })
+    const motion = mate ? piece.animate(fallOf(side, kingMiddle()), { duration: FALL_MS, delay, fill: 'both' }) : piece.animate(ROCK, { duration: ROCK_MS, delay })
     if (still) motion.finish()
     return () => {
       motion.cancel()
