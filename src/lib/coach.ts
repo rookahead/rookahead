@@ -4,6 +4,7 @@ import type { Color } from './evaluation'
 import { OPENING_IDEAS } from '../data/openingIdeas'
 import { boardIdeas, NAMES } from './ideas'
 import { eyesKing, headsForKing, pieceAt, shield, winsTime, type Shield } from './plans'
+import { spoken, wayWords } from './spoken'
 import { uciToMove } from './tree'
 
 // The coach line under each move: a sentence or two in a coach's voice, made of the facts Explain finds
@@ -67,8 +68,8 @@ const yourVerb = (s: string) =>
 const clause = (s: string) => lower(s.split(':')[0].replace(/\.$/, ''))
 
 /**
- * A move in words, the way a coach says it: "take back the pawn", "take the knight on d5 with the queen",
- * "bring the queen to g3", "push the pawn to d5", "castle". With "with check" when it is.
+ * A move in words, the way a coach says it: "take back the pawn", "take the knight with the queen",
+ * "bring the queen out", "push the pawn", "castle". With "with check" when it is.
  */
 export function moveWords(fen: string, uci: string, previous?: string): string {
   const chess = new Chess(fen)
@@ -82,13 +83,12 @@ export function moveWords(fen: string, uci: string, previous?: string): string {
   const check = chess.inCheck() ? ' with check' : ''
   if (m.isKingsideCastle() || m.isQueensideCastle()) return `castle${check}`
   if (m.captured) {
-    // Which piece takes back is often the whole point (h-pawn, not f-pawn).
-    if (previous?.slice(2, 4) === m.to) return `take back the ${name(m.captured)} with the ${m.piece === 'p' ? `${m.from[0]}-pawn` : name(m.piece)}${check}`
-    const what = m.captured === 'p' ? `the ${m.to} pawn` : `the ${name(m.captured)} on ${m.to}`
-    return `take ${what}${m.piece === 'p' ? '' : ` with the ${name(m.piece)}`}${check}`
+    // Which piece takes back is often the whole point.
+    if (previous?.slice(2, 4) === m.to) return `take back the ${name(m.captured)} with ${m.piece === 'p' ? 'a pawn' : `the ${name(m.piece)}`}${check}`
+    return `take the ${name(m.captured)}${m.piece === 'p' ? '' : ` with the ${name(m.piece)}`}${check}`
   }
   if (m.promotion) return `promote the pawn to a ${name(m.promotion)}${check}`
-  return m.piece === 'p' ? `push the pawn to ${m.to}${check}` : `bring the ${name(m.piece)} to ${m.to}${check}`
+  return `${m.piece === 'p' ? 'push the pawn' : wayWords(m)}${check}`
 }
 
 /** "22.Qf5+ forces …g6" → "Qf5+ forces g6": no move numbers, which only beginners' eyes trip on. */
@@ -122,6 +122,12 @@ function behind(input: ExplainInput): boolean {
  * ("Caro-Kann Defense: Advance Variation").
  */
 export function coachLine(input: ExplainInput, you: Color | null, opening?: string): string | null {
+  const line = factLine(input, you, opening)
+  return line && spoken(line, input, you)
+}
+
+/** The line with its facts as they come: moves and squares still in it. */
+function factLine(input: ExplainInput, you: Color | null, opening?: string): string | null {
   const facts = explainMove(input)?.coach
   if (!facts) return null
   const white = input.fenBefore.split(' ')[1] === 'w'
@@ -141,7 +147,7 @@ export function coachLine(input: ExplainInput, you: Color | null, opening?: stri
   // "Classic" is said once a game, on the very first move, when it's one of the well-known ones.
   if (input.fenBefore.startsWith(START) && CLASSIC.includes(input.san)) {
     const centre = input.san === 'e4' || input.san === 'd4' ? ', straight for the centre' : ''
-    return v.mine ? `A classic ${input.san}${centre}.` : `${v.watching ? 'White' : 'Your opponent'} opens with a classic ${input.san}${centre}.`
+    return v.mine ? `A classic first move${centre}.` : `${v.watching ? 'White' : 'Your opponent'} opens with a classic${centre}.`
   }
   // An opening with a point worth telling: what it's for says more than what the move does.
   const purpose = opening && input.cls === 'book' ? OPENING_IDEAS[opening] : undefined
@@ -184,9 +190,9 @@ function wrongLine(facts: CoachFacts, input: ExplainInput, v: Voice, pick: Pick,
   const { own, allows, chance, better, shot, mate, mates } = facts
   const { mine, watching } = v
   const fenAfter = afterMove(input)
-  // Only what's there to take now is named by its square: a pawn that lands on d4 later isn't "the d4 pawn" yet.
+  // "Now" only for what's there to take: a pawn that lands on d4 later in the line isn't.
   const now = !facts.gives || standsThere(fenAfter, facts.gives)
-  const gives = now ? facts.gives : facts.gives!.replace(/the [a-h][1-8] pawn/g, 'a pawn').replace(/the (\w+) on [a-h][1-8]/g, 'a $1')
+  const gives = facts.gives?.replace(/the [a-h][1-8] pawn/g, 'a pawn').replace(/the (\w+) on [a-h][1-8]/g, 'a $1')
   const cls = input.cls
   // A queen dropped in a game that's already lost costs little winning chance, so it can be a Slip, but never a small one.
   const openLine = open(cls)
@@ -198,7 +204,8 @@ function wrongLine(facts: CoachFacts, input: ExplainInput, v: Voice, pick: Pick,
   const point = better?.point
     ?.replace(/^(guards \w\d) against \d+[.…]+([KQRBN])\w\d[+#]?$/, (_, guards, piece) => `${guards}, where ${sides(v).theirs} ${NAMES[piece.toLowerCase() as 'n']} wants to go`)
     .replace(/^(guards \w\d) against .*/, '$1')
-  const words = better && moveWords(input.fenBefore, better.uci, input.previous)
+  const other = input.uci.slice(2, 4) === better?.uci.slice(2, 4) ? 'the other pawn' : 'a pawn'
+  const words = better && moveWords(input.fenBefore, better.uci, input.previous).replace('with a pawn', `with ${other}`)
   // Said already by the words ("take back the pawn" / "take the a4 pawn" / "bring the knight to c3"):
   // no "which takes back", "which wins the a4 pawn", "which develops the knight" after it.
   const repeats = !point || /^(takes back|develops)/.test(point) || (point.startsWith('wins') && words?.startsWith('take') && point.includes(better!.uci.slice(2, 4)))
@@ -216,10 +223,10 @@ function wrongLine(facts: CoachFacts, input: ExplainInput, v: Voice, pick: Pick,
   if (held && !mate && !shot) {
     const { ours, theirs } = sides(v, false)
     const who = mine ? 'They' : watching ? v.other : 'You'
-    const holder = v.watching ? pieceAt(held.takerType, held.taker) : pieceAt(held.takerType, held.taker).replace(/^the/, theirs)
+    const holder = pieceAt(held.takerType, held.taker)
     const time = winsTime(fenAfter, input.reply.pv)
     const took = new Chess(fenAfter).get(input.reply.pv[0].slice(2, 4) as Square) !== undefined
-    const next = time ? `Taking on ${time} next would hit ${theirs} queen too.` : gives ? `That wins ${owner(v, gives)}.` : null
+    const next = time ? `${time === held.taker ? 'Taking that pawn' : 'Taking'} next would hit ${theirs} queen too.` : gives ? `That wins ${owner(v, gives)}.` : null
     return [opener, `${who} can ${moveWords(fenAfter, input.reply.pv[0], input.uci)} now, and ${holder} can’t take${took ? ' back' : ''}: ${shieldWords(held, took, ours)}.`, next].filter(Boolean).join(' ')
   }
   if (yours) return [opener, own && owner(v, own), yours, !watching && pick(CHANCE_THEIRS[cls])].filter(Boolean).join(' ')
@@ -288,7 +295,7 @@ function plan(idea: string, input: ExplainInput, v: Voice): string | null {
   const held = shield(fenBefore, uci, reply.pv[0])
   if (held) {
     const back = m.captured && idea.startsWith('Takes back') || (m.captured && input.previous?.slice(2, 4) === m.to)
-    const did = back ? `${verb('take')} back ${m.captured === 'p' ? 'the pawn' : `the ${NAMES[m.captured!]}`}` : m.captured ? `${verb('take')} ${pieceAt(m.captured, m.to)}` : m.piece === 'p' ? `${mine ? 'push' : 'pushes'} the pawn to ${m.to}` : `${verb('put')} the ${NAMES[m.piece]} on ${m.to}`
+    const did = back ? `${verb('take')} back ${m.captured === 'p' ? 'the pawn' : `the ${NAMES[m.captured!]}`}` : m.captured ? `${verb('take')} ${pieceAt(m.captured, m.to)}` : m.piece === 'p' ? `${mine ? 'push' : 'pushes'} the pawn` : `${verb('bring')} the ${NAMES[m.piece]} in`
     // The rook that took the knight walks away with it, too.
     const free = m.captured && m.captured !== 'p' && lineWins(fenBefore, [uci, ...reply.pv]) ? ` So the ${NAMES[m.captured]} is free!` : ''
     return `${who} ${did}, and ${pieceAt(held.takerType, held.taker)} can’t take${m.captured && !back ? ' back' : ''}: ${shieldWords(held, Boolean(m.captured), ours)}.${free}`
@@ -298,7 +305,7 @@ function plan(idea: string, input: ExplainInput, v: Voice): string | null {
   if (!NOTHING.test(idea) && !(top && top.text === idea && top.weight <= 7)) return null
   if (behind(input)) return null
   const weak = eyesKing(fenBefore, uci)
-  if (weak) return `The ${NAMES[m.piece]} eyes ${pieceAt('p', weak.pawn)}, which only ${theirs} king guards.${weak.mate ? ` If ${ours} queen ever lands there, it’s mate.` : ''}`
+  if (weak) return `The ${NAMES[m.piece]} eyes a pawn that only ${theirs} king guards.${weak.mate ? ` If ${ours} queen ever lands there, it’s mate.` : ''}`
   const heads = headsForKing(fenBefore, uci, reply.pv)
   if (heads) {
     const why = !mine && !watching ? 'Keep an eye on it.' : heads.closer ? 'The more pieces near the king, the better the attack.' : 'An attack needs numbers.'

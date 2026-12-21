@@ -1,34 +1,42 @@
 import { describe, expect, it } from 'vitest'
-import { coachLine, coachMood, gameQuip, splitQuip } from './coach'
+import { coachLine as line, coachMood, gameQuip, splitQuip } from './coach'
+import { NOTATION } from './spoken'
 import type { ExplainInput } from './explain'
 import book from '../data/openings.json'
 import { OPENING_IDEAS } from '../data/openingIdeas'
 
 // Every line here is from one real game (MelonLord-009 – DarkBiishopOnFire, 2026), seen as White.
+/** Every line checked here is also checked for moves and squares: the coach never says them. */
+const coachLine: typeof line = (...a) => {
+  const text = line(...a)
+  expect(text ?? '').not.toMatch(NOTATION)
+  return text
+}
+
 describe('the coach line', () => {
   it('6.Nxf3: joins a recapture to what else it does, with praise', () => {
-    expect(coachLine({ fenBefore: 'rnbqkb1r/pp2pppp/2p2n2/8/2BP4/2N2p2/PPP3PP/R1BQK1NR w KQkq - 0 6', uci: 'g1f3', san: 'Nxf3', cls: 'best', best: { pv: ['g1f3', 'c8f5', 'f3e5', 'e7e6', 'g2g4', 'f6d7', 'g4f5', 'd8h4', 'e1f1', 'h4h3'], score: { type: 'cp', value: -51 }}, reply: { pv: ['c8f5', 'f3e5', 'e7e6', 'g2g4', 'f6d7', 'g4f5', 'd8h4', 'e1f1', 'd7e5', 'c4e2'], score: { type: 'cp', value: -63 }}, previous: 'e4f3' } as ExplainInput, 'white')).toBe('You take back the pawn and protect the hanging g2 pawn. Very nice.')
+    expect(coachLine({ fenBefore: 'rnbqkb1r/pp2pppp/2p2n2/8/2BP4/2N2p2/PPP3PP/R1BQK1NR w KQkq - 0 6', uci: 'g1f3', san: 'Nxf3', cls: 'best', best: { pv: ['g1f3', 'c8f5', 'f3e5', 'e7e6', 'g2g4', 'f6d7', 'g4f5', 'd8h4', 'e1f1', 'h4h3'], score: { type: 'cp', value: -51 }}, reply: { pv: ['c8f5', 'f3e5', 'e7e6', 'g2g4', 'f6d7', 'g4f5', 'd8h4', 'e1f1', 'd7e5', 'c4e2'], score: { type: 'cp', value: -63 }}, previous: 'e4f3' } as ExplainInput, 'white')).toBe('You take back the pawn and protect your hanging pawn. Very nice.')
   })
   it('8.Ne5+: praises your fork', () => {
-    expect(coachLine({ fenBefore: 'rn1q1b1r/pp2pkpp/2p2n2/8/3P2b1/2N2N2/PPP3PP/R1BQK2R w KQ - 0 8', uci: 'f3e5', san: 'Ne5+', cls: 'great', best: { pv: ['f3e5', 'f7g8', 'e5g4', 'b8d7', 'd1e2', 'h7h6', 'c1f4', 'f6g4', 'e2g4', 'd7f6'], score: { type: 'cp', value: 148 }}, reply: { pv: ['f7g8', 'e5g4', 'b8d7', 'd1e2', 'h7h6', 'c1f4', 'f6g4', 'e2g4', 'd7f6', 'g4e6'], score: { type: 'cp', value: 182 }}, previous: 'e8f7' } as ExplainInput, 'white')).toBe('Clutch! You fork the king and the bishop on g4: after the king moves, Nxg4 wins it.')
+    expect(coachLine({ fenBefore: 'rn1q1b1r/pp2pkpp/2p2n2/8/3P2b1/2N2N2/PPP3PP/R1BQK2R w KQ - 0 8', uci: 'f3e5', san: 'Ne5+', cls: 'great', best: { pv: ['f3e5', 'f7g8', 'e5g4', 'b8d7', 'd1e2', 'h7h6', 'c1f4', 'f6g4', 'e2g4', 'd7f6'], score: { type: 'cp', value: 148 }}, reply: { pv: ['f7g8', 'e5g4', 'b8d7', 'd1e2', 'h7h6', 'c1f4', 'f6g4', 'e2g4', 'd7f6', 'g4e6'], score: { type: 'cp', value: 182 }}, previous: 'e8f7' } as ExplainInput, 'white')).toBe('Clutch! You fork their king and bishop: after the king moves, your knight wins it.')
   })
   it('8…Kg8: tells the opponent’s move as theirs', () => {
-    expect(coachLine({ fenBefore: 'rn1q1b1r/pp2pkpp/2p2n2/4N3/3P2b1/2N5/PPP3PP/R1BQK2R b KQ - 1 8', uci: 'f7g8', san: 'Kg8', cls: 'best', best: { pv: ['f7g8', 'e5g4', 'b8d7', 'd1e2', 'h7h6', 'c1f4', 'f6g4', 'e2g4', 'd7f6', 'g4e6'], score: { type: 'cp', value: 182 }}, reply: { pv: ['e5g4', 'b8d7', 'd1e2', 'h7h6', 'c1f4', 'f6g4', 'e2g4', 'd7f6', 'g4e6', 'g8h7'], score: { type: 'cp', value: 177 }}, previous: 'f3e5' } as ExplainInput, 'white')).toBe('Your opponent gets out of check, but Nxg4 still wins the bishop on g4.')
+    expect(coachLine({ fenBefore: 'rn1q1b1r/pp2pkpp/2p2n2/4N3/3P2b1/2N5/PPP3PP/R1BQK2R b KQ - 1 8', uci: 'f7g8', san: 'Kg8', cls: 'best', best: { pv: ['f7g8', 'e5g4', 'b8d7', 'd1e2', 'h7h6', 'c1f4', 'f6g4', 'e2g4', 'd7f6', 'g4e6'], score: { type: 'cp', value: 182 }}, reply: { pv: ['e5g4', 'b8d7', 'd1e2', 'h7h6', 'c1f4', 'f6g4', 'e2g4', 'd7f6', 'g4e6', 'g8h7'], score: { type: 'cp', value: 177 }}, previous: 'f3e5' } as ExplainInput, 'white')).toBe('Your opponent gets out of check, but your knight still wins a bishop.')
   })
   it('11.dxe5: still winning after it, so not a missed winning shot: what was missed, and what the move did', () => {
-    expect(coachLine({ fenBefore: 'r2q1bkr/pp1n2pp/2p2n2/4p3/3P2N1/2N5/PPP1Q1PP/R1B1K2R w KQ - 0 11', uci: 'd4e5', san: 'dxe5', cls: 'mistake', best: { pv: ['e2c4', 'f6d5', 'c3d5', 'f8d6', 'd5c7', 'g8f8', 'c7e6', 'f8e7', 'c1g5', 'd7f6'], score: { type: 'cp', value: 1261 }}, reply: { pv: ['h7h5', 'g4f6', 'g7f6', 'c1f4', 'd7e5', 'f4e5', 'f6e5', 'e1g1', 'h8h6', 'g1h1'], score: { type: 'cp', value: 344 }}, previous: 'e7e5' } as ExplainInput, 'white')).toBe('Careful! You missed Qc4+, and Nxd5 wins the knight on d5. dxe5 makes a passed pawn on e5, but it’s too slow.')
+    expect(coachLine({ fenBefore: 'r2q1bkr/pp1n2pp/2p2n2/4p3/3P2N1/2N5/PPP1Q1PP/R1B1K2R w KQ - 0 11', uci: 'd4e5', san: 'dxe5', cls: 'mistake', best: { pv: ['e2c4', 'f6d5', 'c3d5', 'f8d6', 'd5c7', 'g8f8', 'c7e6', 'f8e7', 'c1g5', 'd7f6'], score: { type: 'cp', value: 1261 }}, reply: { pv: ['h7h5', 'g4f6', 'g7f6', 'c1f4', 'd7e5', 'f4e5', 'f6e5', 'e1g1', 'h8h6', 'g1h1'], score: { type: 'cp', value: 344 }}, previous: 'e7e5' } as ExplainInput, 'white')).toBe('Careful! You missed a chance to win a knight. The move makes a passed pawn, but it’s too slow.')
   })
   it('12.Qxg4: a missed mate', () => {
-    expect(coachLine({ fenBefore: 'r2q1bkr/pp1n2pp/2p5/4P3/6n1/2N5/PPP1Q1PP/R1B1K2R w KQ - 0 12', uci: 'e2g4', san: 'Qxg4', cls: 'blunder', best: { pv: ['e2c4'], score: { type: 'mate', value: 1 }}, reply: { pv: ['d8e7', 'g4c4', 'e7f7', 'c4f7', 'g8f7', 'c1f4', 'f8e7', 'h1f1', 'h8d8', 'c3e2'], score: { type: 'cp', value: 128 }}, previous: 'f6g4' } as ExplainInput, 'white')).toBe('You had mate! Qc4# is mate.')
+    expect(coachLine({ fenBefore: 'r2q1bkr/pp1n2pp/2p5/4P3/6n1/2N5/PPP1Q1PP/R1B1K2R w KQ - 0 12', uci: 'e2g4', san: 'Qxg4', cls: 'blunder', best: { pv: ['e2c4'], score: { type: 'mate', value: 1 }}, reply: { pv: ['d8e7', 'g4c4', 'e7f7', 'c4f7', 'g8f7', 'c1f4', 'f8e7', 'h1f1', 'h8d8', 'c3e2'], score: { type: 'cp', value: 128 }}, previous: 'f6g4' } as ExplainInput, 'white')).toBe('You had mate! Your queen gives mate.')
   })
   it('16…Qb6: the opponent’s mistake, and their better move', () => {
-    expect(coachLine({ fenBefore: 'r4bkr/pp4p1/2p4p/2q1n3/Q3N3/8/PPP3PP/R1B2R1K b - - 1 16', uci: 'c5b6', san: 'Qb6', cls: 'mistake', best: { pv: ['c5c4', 'a4c4', 'e5c4', 'c1f4', 'g8h7', 'b2b3', 'c4b6', 'a1e1', 'b6d5', 'f4d6'], score: { type: 'cp', value: 21 }}, reply: { pv: ['c1f4', 'e5g6', 'a4c4', 'g8h7', 'f4g5', 'b6b5', 'c4f7', 'h6g5', 'a2a4', 'b5b2'], score: { type: 'cp', value: 243 }}, previous: 'c3e4' } as ExplainInput, 'white')).toBe('Your opponent made a mistake. Qb6 stops guarding the knight on e5, and Bf4 attacks it. Their better option was to bring the queen to c4.')
+    expect(coachLine({ fenBefore: 'r4bkr/pp4p1/2p4p/2q1n3/Q3N3/8/PPP3PP/R1B2R1K b - - 1 16', uci: 'c5b6', san: 'Qb6', cls: 'mistake', best: { pv: ['c5c4', 'a4c4', 'e5c4', 'c1f4', 'g8h7', 'b2b3', 'c4b6', 'a1e1', 'b6d5', 'f4d6'], score: { type: 'cp', value: 21 }}, reply: { pv: ['c1f4', 'e5g6', 'a4c4', 'g8h7', 'f4g5', 'b6b5', 'c4f7', 'h6g5', 'a2a4', 'b5b2'], score: { type: 'cp', value: 243 }}, previous: 'c3e4' } as ExplainInput, 'white')).toBe('Your opponent made a mistake. The move stops guarding their knight, and your bishop attacks it. Their better option was to bring the queen forward.')
   })
   it('22.b3: a winning shot missed for a pawn', () => {
-    expect(coachLine({ fenBefore: '3r1br1/pp4pk/1qp4p/8/4NQ2/8/PPP3PP/R4R1K w - - 1 22', uci: 'b2b3', san: 'b3', cls: 'blunder', best: { pv: ['f4f5', 'g7g6', 'e4f6', 'h7h8', 'f5h3', 'f8g7', 'f6g8', 'h8g8', 'a1b1', 'd8d2'], score: { type: 'cp', value: 416 }}, reply: { pv: ['f8e7', 'f4e5', 'g8e8', 'f1f7', 'b6d4', 'f7g7', 'h7h8', 'g7g5', 'd4e5', 'g5e5'], score: { type: 'cp', value: -8 }}, previous: 'h8g8' } as ExplainInput, 'white')).toBe('You had a winning shot! Qf5+ forces g6, and now nothing guards f6. b3 saves the attacked b2 pawn, but it’s too slow.')
+    expect(coachLine({ fenBefore: '3r1br1/pp4pk/1qp4p/8/4NQ2/8/PPP3PP/R4R1K w - - 1 22', uci: 'b2b3', san: 'b3', cls: 'blunder', best: { pv: ['f4f5', 'g7g6', 'e4f6', 'h7h8', 'f5h3', 'f8g7', 'f6g8', 'h8g8', 'a1b1', 'd8d2'], score: { type: 'cp', value: 416 }}, reply: { pv: ['f8e7', 'f4e5', 'g8e8', 'f1f7', 'b6d4', 'f7g7', 'h7h8', 'g7g5', 'd4e5', 'g5e5'], score: { type: 'cp', value: -8 }}, previous: 'h8g8' } as ExplainInput, 'white')).toBe('You had a winning shot! Your queen forces their pawn to move, and that leaves a hole. The move saves your attacked pawn, but it’s too slow.')
   })
   it('23.Qf5+: a check that leads nowhere, and your better option', () => {
-    expect(coachLine({ fenBefore: '5br1/pp4pk/1qp4p/8/3rNQ2/1P6/P1P3PP/R4R1K w - - 1 23', uci: 'f4f5', san: 'Qf5+', cls: 'blunder', best: { pv: ['c2c3', 'd4d5', 'c3c4', 'd5a5', 'c4c5', 'b6d8', 'a1d1', 'd8e8', 'f4c7', 'e8e4'], score: { type: 'cp', value: 474 }}, reply: { pv: ['h7h8', 'c2c3', 'd4d5', 'f5f7', 'd5e5', 'e4d2', 'e5e7', 'f7g6', 'b6e3', 'd2f3'], score: { type: 'cp', value: 11 }}, previous: 'd8d4' } as ExplainInput, 'white')).toBe('You had a winning shot! Qf5+ is a check that leads nowhere. Your better option was to push the pawn to c3, which kicks the rook on d4.')
+    expect(coachLine({ fenBefore: '5br1/pp4pk/1qp4p/8/3rNQ2/1P6/P1P3PP/R4R1K w - - 1 23', uci: 'f4f5', san: 'Qf5+', cls: 'blunder', best: { pv: ['c2c3', 'd4d5', 'c3c4', 'd5a5', 'c4c5', 'b6d8', 'a1d1', 'd8e8', 'f4c7', 'e8e4'], score: { type: 'cp', value: 474 }}, reply: { pv: ['h7h8', 'c2c3', 'd4d5', 'f5f7', 'd5e5', 'e4d2', 'e5e7', 'f7g6', 'b6e3', 'd2f3'], score: { type: 'cp', value: 11 }}, previous: 'd8d4' } as ExplainInput, 'white')).toBe('You had a winning shot! The check leads nowhere. Your better option was to push the pawn, which kicks their rook.')
   })
   it('23…Kh8: never says “your opponent” twice', () => {
     expect(coachLine({ fenBefore: '5br1/pp4pk/1qp4p/5Q2/3rN3/1P6/P1P3PP/R4R1K b - - 2 23', uci: 'h7h8', san: 'Kh8', cls: 'great', best: { pv: ['h7h8', 'c2c3', 'd4d5', 'f5f7', 'd5e5', 'e4d2', 'e5e7', 'f7g6', 'b6e3', 'd2f3'], score: { type: 'cp', value: 11 }}, reply: { pv: ['c2c3', 'd4d5', 'f5f7', 'd5e5', 'e4d2', 'e5e7', 'f7g6', 'b6e3', 'd2f3', 'e7e6'], score: { type: 'cp', value: 13 }}, previous: 'f4f5' } as ExplainInput, 'white')).toBe('Your opponent found the only move. They get out of check.')
@@ -44,40 +52,40 @@ describe('the coach line', () => {
 // More games: the same player's on Chess.com (November 2026), and a strong player's on Lichess, each seen from one side.
 describe('the coach line, across games', () => {
   it('19.Qxd8: a trade, then the piece it wins', () => {
-    expect(coachLine({ fenBefore: 'r2q1rk1/p5pp/2p5/n3b3/4b3/8/PPP2PPP/R1BQRBK1 w - - 0 19', uci: 'd1d8', san: 'Qxd8', cls: 'great', best: { pv: ['d1d8', 'a8d8', 'e1e4', 'f8e8', 'f1d3', 'c6c5', 'c1g5', 'd8d4', 'e4e1', 'd4b4'], score: { type: 'cp', value: 455 }}, reply: { pv: ['a8d8', 'e1e4', 'f8e8', 'f1d3', 'c6c5', 'c1g5', 'd8d4', 'a1e1', 'd4e4', 'd3e4'], score: { type: 'cp', value: 481 }}, previous: 'd5e4' } as ExplainInput, 'white')).toBe('Clutch! You trade queens, then Rxe4 wins the bishop on e4.')
+    expect(coachLine({ fenBefore: 'r2q1rk1/p5pp/2p5/n3b3/4b3/8/PPP2PPP/R1BQRBK1 w - - 0 19', uci: 'd1d8', san: 'Qxd8', cls: 'great', best: { pv: ['d1d8', 'a8d8', 'e1e4', 'f8e8', 'f1d3', 'c6c5', 'c1g5', 'd8d4', 'e4e1', 'd4b4'], score: { type: 'cp', value: 455 }}, reply: { pv: ['a8d8', 'e1e4', 'f8e8', 'f1d3', 'c6c5', 'c1g5', 'd8d4', 'a1e1', 'd4e4', 'd3e4'], score: { type: 'cp', value: 481 }}, previous: 'd5e4' } as ExplainInput, 'white')).toBe('Clutch! You trade queens, then your rook wins a bishop.')
   })
   it('2.Nf3: what the opponent missed, said as theirs', () => {
-    expect(coachLine({ fenBefore: 'rnbqkbnr/pppp1ppp/8/4p3/3P4/8/PPP1PPPP/RNBQKBNR w KQkq - 0 2', uci: 'g1f3', san: 'Nf3', cls: 'mistake', best: { pv: ['d4e5', 'b8c6', 'g1f3', 'd7d5', 'c1f4', 'g8e7', 'h2h3', 'e7g6', 'e2e3', 'f8c5'], score: { type: 'cp', value: 121 }}, reply: { pv: ['e5e4', 'f3d2', 'g8f6', 'c2c4', 'c7c6', 'b1c3', 'd7d5', 'c4d5', 'c6d5', 'd2b3'], score: { type: 'cp', value: -26 }}} as ExplainInput, 'black')).toBe('Your opponent made a mistake. They missed dxe5, which wins the e5 pawn. Nf3 attacks the undefended e5 pawn, but it’s too slow.')
+    expect(coachLine({ fenBefore: 'rnbqkbnr/pppp1ppp/8/4p3/3P4/8/PPP1PPPP/RNBQKBNR w KQkq - 0 2', uci: 'g1f3', san: 'Nf3', cls: 'mistake', best: { pv: ['d4e5', 'b8c6', 'g1f3', 'd7d5', 'c1f4', 'g8e7', 'h2h3', 'e7g6', 'e2e3', 'f8c5'], score: { type: 'cp', value: 121 }}, reply: { pv: ['e5e4', 'f3d2', 'g8f6', 'c2c4', 'c7c6', 'b1c3', 'd7d5', 'c4d5', 'c6d5', 'd2b3'], score: { type: 'cp', value: -26 }}} as ExplainInput, 'black')).toBe('Your opponent made a mistake. They missed a chance to win a pawn with their pawn. The move attacks your undefended pawn, but it’s too slow.')
   })
   it('22.Ngf3: their king and rook, not “your”', () => {
-    expect(coachLine({ fenBefore: 'r3rbk1/1pp2ppp/p7/7b/5Q1P/PPBq4/3N2P1/R1K3NR w - - 1 22', uci: 'g1f3', san: 'Ngf3', cls: 'blunder', best: { pv: ['h1h3', 'd3d7', 'c1b2', 'b7b5', 'h3e3', 'e8e3', 'f4e3', 'c7c5', 'g1f3', 'a8e8'], score: { type: 'cp', value: -9 }}, reply: { pv: ['d3c3', 'c1d1', 'c3a1', 'd1c2', 'h5g6', 'd2e4', 'a1h1', 'f3e5', 'h1g2', 'c2c3'], score: { type: 'cp', value: -2335 }}} as ExplainInput, 'black')).toBe('Your opponent blundered! You can win the rook on a1 and the bishop on c3 now: Qxc3+ forks their king and rook. Their loss, your gain.')
+    expect(coachLine({ fenBefore: 'r3rbk1/1pp2ppp/p7/7b/5Q1P/PPBq4/3N2P1/R1K3NR w - - 1 22', uci: 'g1f3', san: 'Ngf3', cls: 'blunder', best: { pv: ['h1h3', 'd3d7', 'c1b2', 'b7b5', 'h3e3', 'e8e3', 'f4e3', 'c7c5', 'g1f3', 'a8e8'], score: { type: 'cp', value: -9 }}, reply: { pv: ['d3c3', 'c1d1', 'c3a1', 'd1c2', 'h5g6', 'd2e4', 'a1h1', 'f3e5', 'h1g2', 'c2c3'], score: { type: 'cp', value: -2335 }}} as ExplainInput, 'black')).toBe('Your opponent blundered! You can win a rook and a bishop now: your queen forks their king and rook. Their loss, your gain.')
   })
   it('49.g4: still winning after it: no “winning shot”', () => {
-    expect(coachLine({ fenBefore: '8/p2n4/3k2pp/PPpB4/2P1KP2/8/6PP/8 w - - 0 49', uci: 'g2g4', san: 'g4', cls: 'inaccuracy', best: { pv: ['e4f3', 'd7f6', 'd5f7', 'g6g5', 'f7g6', 'd6c7', 'h2h3', 'c7d6'], score: { type: 'cp', value: 483 }}, reply: { pv: ['d7f6', 'e4f3', 'f6d5', 'c4d5', 'd6d5', 'f3e3', 'c5c4', 'f4f5', 'g6f5', 'g4f5'], score: { type: 'cp', value: 372 }}} as ExplainInput, 'white')).toBe('Not quite. Your better option was to bring the king to f3, which steps the king out of the firing line.')
+    expect(coachLine({ fenBefore: '8/p2n4/3k2pp/PPpB4/2P1KP2/8/6PP/8 w - - 0 49', uci: 'g2g4', san: 'g4', cls: 'inaccuracy', best: { pv: ['e4f3', 'd7f6', 'd5f7', 'g6g5', 'f7g6', 'd6c7', 'h2h3', 'c7d6'], score: { type: 'cp', value: 483 }}, reply: { pv: ['d7f6', 'e4f3', 'f6d5', 'c4d5', 'd6d5', 'f3e3', 'c5c4', 'f4f5', 'g6f5', 'g4f5'], score: { type: 'cp', value: 372 }}} as ExplainInput, 'white')).toBe('Not quite. Your better option was to move the king, which steps the king out of the firing line.')
   })
   it('18.Ng5: no praise in a lost position, and no score', () => {
-    expect(coachLine({ fenBefore: 'r2q1rk1/bpp3pp/p1n5/4pp2/2P1N3/PB1n1P2/2Q2P1P/R4RK1 w - - 0 18', uci: 'e4g5', san: 'Ng5', cls: 'excellent', best: { pv: ['e4g3', 'd3c5', 'a1d1', 'd8e7', 'g3f5', 'e7f6', 'f5g3', 'g8h8', 'g3e4', 'f6e7'], score: { type: 'cp', value: -901 }}, reply: { pv: ['d8g5', 'g1h1', 'd3c5', 'f1g1', 'g5h4', 'b3a2', 'c6d4', 'c2c3', 'h4e7', 'a1d1'], score: { type: 'cp', value: -1175 }}} as ExplainInput, 'white')).toBe('You give up the knight: the queen on d8 can take it.')
+    expect(coachLine({ fenBefore: 'r2q1rk1/bpp3pp/p1n5/4pp2/2P1N3/PB1n1P2/2Q2P1P/R4RK1 w - - 0 18', uci: 'e4g5', san: 'Ng5', cls: 'excellent', best: { pv: ['e4g3', 'd3c5', 'a1d1', 'd8e7', 'g3f5', 'e7f6', 'f5g3', 'g8h8', 'g3e4', 'f6e7'], score: { type: 'cp', value: -901 }}, reply: { pv: ['d8g5', 'g1h1', 'd3c5', 'f1g1', 'g5h4', 'b3a2', 'c6d4', 'c2c3', 'h4e7', 'a1d1'], score: { type: 'cp', value: -1175 }}} as ExplainInput, 'white')).toBe('You give up the knight: their queen can take it.')
   })
   it('18.Nd2: a mate threat stopped, found without a search', () => {
-    expect(coachLine({ fenBefore: 'r2q1bk1/1pp2ppp/p7/8/2p1rpb1/PP6/1B3QPP/RNK3NR w - - 0 18', uci: 'b1d2', san: 'Nd2', cls: 'excellent', best: { pv: ['g1f3', 'c4b3', 'b1d2', 'e4e8', 'd2b3', 'd8d5', 'b3d4', 'c7c5', 'd4c2', 'a8d8'], score: { type: 'cp', value: -610 }}, reply: { pv: ['c4b3', 'g1f3', 'e4e3', 'd2c4', 'e3e7', 'c4e5', 'g4f5', 'g2g4'], score: { type: 'cp', value: -611 }}, previous: 'd5c4' } as ExplainInput, 'black')).toBe('Your opponent stops Qd1 mate.')
+    expect(coachLine({ fenBefore: 'r2q1bk1/1pp2ppp/p7/8/2p1rpb1/PP6/1B3QPP/RNK3NR w - - 0 18', uci: 'b1d2', san: 'Nd2', cls: 'excellent', best: { pv: ['g1f3', 'c4b3', 'b1d2', 'e4e8', 'd2b3', 'd8d5', 'b3d4', 'c7c5', 'd4c2', 'a8d8'], score: { type: 'cp', value: -610 }}, reply: { pv: ['c4b3', 'g1f3', 'e4e3', 'd2c4', 'e3e7', 'c4e5', 'g4f5', 'g2g4'], score: { type: 'cp', value: -611 }}, previous: 'd5c4' } as ExplainInput, 'black')).toBe('Your opponent stops mate by your queen.')
   })
   it('6…Qh4+: a mate it starts', () => {
-    expect(coachLine({ fenBefore: 'rnbqk1nr/pp3ppp/2pb4/3p4/3PP3/2N5/PPPNP1PP/R1BQKB1R b KQkq - 0 6', uci: 'd8h4', san: 'Qh4+', cls: 'great', best: { pv: ['d8h4', 'g2g3', 'd6g3', 'h2g3', 'h4g3'], score: { type: 'mate', value: -3 }}, reply: { pv: ['g2g3', 'd6g3', 'h2g3', 'h4g3'], score: { type: 'mate', value: -2 }}, previous: 'f3e4' } as ExplainInput, 'black')).toBe('The only move, and you found it. You start a mate in 3: it ends with Qxg3#.')
+    expect(coachLine({ fenBefore: 'rnbqk1nr/pp3ppp/2pb4/3p4/3PP3/2N5/PPPNP1PP/R1BQKB1R b KQkq - 0 6', uci: 'd8h4', san: 'Qh4+', cls: 'great', best: { pv: ['d8h4', 'g2g3', 'd6g3', 'h2g3', 'h4g3'], score: { type: 'mate', value: -3 }}, reply: { pv: ['g2g3', 'd6g3', 'h2g3', 'h4g3'], score: { type: 'mate', value: -2 }}, previous: 'f3e4' } as ExplainInput, 'black')).toBe('The only move, and you found it. You start a mate in 3.')
   })
   it('24.Rc2: a winning shot missed, and what the move did', () => {
-    expect(coachLine({ fenBefore: '2r2rk1/3pb3/p3pnpp/1p6/8/1P6/PR1Q1PPP/4R1K1 w - - 5 24', uci: 'b2c2', san: 'Rc2', cls: 'blunder', best: { pv: ['d2h6', 'g8f7', 'a2a4', 'e7b4', 'e1f1', 'f8h8', 'h6f4', 'f7g7', 'h2h3'], score: { type: 'cp', value: 456 }}, reply: { pv: ['e7b4', 'd2b4', 'c8c2', 'a2a4', 'b5a4', 'b3a4', 'g8f7', 'h2h4', 'f8c8', 'b4f4'], score: { type: 'cp', value: 80 }}} as ExplainInput, 'white')).toBe('You had a winning shot! Qxh6 wins the h6 pawn. Rc2 takes the open c-file, aiming at the rook on c8, but it’s too slow.')
+    expect(coachLine({ fenBefore: '2r2rk1/3pb3/p3pnpp/1p6/8/1P6/PR1Q1PPP/4R1K1 w - - 5 24', uci: 'b2c2', san: 'Rc2', cls: 'blunder', best: { pv: ['d2h6', 'g8f7', 'a2a4', 'e7b4', 'e1f1', 'f8h8', 'h6f4', 'f7g7', 'h2h3'], score: { type: 'cp', value: 456 }}, reply: { pv: ['e7b4', 'd2b4', 'c8c2', 'a2a4', 'b5a4', 'b3a4', 'g8f7', 'h2h4', 'f8c8', 'b4f4'], score: { type: 'cp', value: 80 }}} as ExplainInput, 'white')).toBe('You had a winning shot! Your queen wins a pawn. The move takes the open file, aiming at their rook, but it’s too slow.')
   })
   it('12…fxg6: a better move that only takes back isn’t a win', () => {
-    expect(coachLine({ fenBefore: 'r1b2rk1/pppp1ppp/2n3B1/q3P3/1b6/1RN1PN2/P1PB1PPP/3Q1RK1 b - - 0 12', uci: 'f7g6', san: 'fxg6', cls: 'inaccuracy', best: { pv: ['h7g6', 'a2a3', 'b4c3', 'd2c3', 'a5c5', 'c3a1', 'c5e7', 'h2h4', 'd7d6', 'e5d6'], score: { type: 'cp', value: 47 }}, reply: { pv: ['a2a3', 'b4c3', 'd2c3', 'a5c5', 'c3b4', 'c6b4', 'a3b4', 'c5e7', 'd1d5', 'f8f7'], score: { type: 'cp', value: 140 }}, previous: 'd3g6' } as ExplainInput, 'black')).toBe('A small slip. Your better option was to take back the bishop with the h-pawn.')
+    expect(coachLine({ fenBefore: 'r1b2rk1/pppp1ppp/2n3B1/q3P3/1b6/1RN1PN2/P1PB1PPP/3Q1RK1 b - - 0 12', uci: 'f7g6', san: 'fxg6', cls: 'inaccuracy', best: { pv: ['h7g6', 'a2a3', 'b4c3', 'd2c3', 'a5c5', 'c3a1', 'c5e7', 'h2h4', 'd7d6', 'e5d6'], score: { type: 'cp', value: 47 }}, reply: { pv: ['a2a3', 'b4c3', 'd2c3', 'a5c5', 'c3b4', 'c6b4', 'a3b4', 'c5e7', 'd1d5', 'f8f7'], score: { type: 'cp', value: 140 }}, previous: 'd3g6' } as ExplainInput, 'black')).toBe('A small slip. Your better option was to take back the bishop with the other pawn.')
   })
   it('11.Qg4: names the queen that’s lost, not what it’s worth in points, and doesn’t call it small', () => {
     const line = (you: 'white' | 'black') =>
       coachLine({ fenBefore: 'r1bq1rk1/p1p1npbp/2p3p1/3p4/3PPP2/P1N4P/1PP3P1/R1BQK2R w KQ - 0 11', uci: 'd1g4', san: 'Qg4', cls: 'inaccuracy', best: { pv: ['e4e5', 'c6c5', 'e1g1', 'c5d4', 'd1d4'], score: { type: 'cp', value: -588 }}, reply: { pv: ['c8g4', 'h3g4', 'c6c5', 'c1d2', 'c5d4', 'e1c1', 'd4c3', 'd2c3'], score: { type: 'cp', value: -891 }}, previous: 'd7d5' } as ExplainInput, you)
     expect(line('black')).toBe('A slip by your opponent. You can win the queen for a bishop now.')
-    expect(line('white')).toBe('Not quite. That hands them the queen for a bishop. Your better option was to push the pawn to e5.')
+    expect(line('white')).toBe('Not quite. That hands them the queen for a bishop. Your better option was to push the pawn.')
   })
   it('21…Rxf3: an exchange sacrifice says what it takes', () => {
-    expect(coachLine({ fenBefore: '1rb2rk1/2p1q1bp/np1p2p1/1B1Pp2n/1PP1N3/3QBN1P/5PP1/1R2R1K1 b - - 0 21', uci: 'f8f3', san: 'Rxf3', cls: 'excellent', best: { pv: ['h7h6', 'c4c5', 'f8f3', 'g2f3', 'e7h4', 'c5d6', 'c7d6', 'b5a6', 'c8h3', 'b1b3'], score: { type: 'cp', value: 256 }}, reply: { pv: ['g2f3', 'e7h4', 'd3f1', 'h7h6', 'f1g2', 'c8h3', 'g2h2', 'b8f8', 'b5a6', 'f8f3'], score: { type: 'cp', value: 252 }}, previous: 'c3e4' } as ExplainInput, 'black')).toBe('You give up the rook for the knight on f3: the g2 pawn can take it. Good move.')
+    expect(coachLine({ fenBefore: '1rb2rk1/2p1q1bp/np1p2p1/1B1Pp2n/1PP1N3/3QBN1P/5PP1/1R2R1K1 b - - 0 21', uci: 'f8f3', san: 'Rxf3', cls: 'excellent', best: { pv: ['h7h6', 'c4c5', 'f8f3', 'g2f3', 'e7h4', 'c5d6', 'c7d6', 'b5a6', 'c8h3', 'b1b3'], score: { type: 'cp', value: 256 }}, reply: { pv: ['g2f3', 'e7h4', 'd3f1', 'h7h6', 'f1g2', 'c8h3', 'g2h2', 'b8f8', 'b5a6', 'f8f3'], score: { type: 'cp', value: 252 }}, previous: 'c3e4' } as ExplainInput, 'black')).toBe('You give up the rook for their knight: their pawn can take it. Good move.')
   })
 })
 
@@ -85,16 +93,16 @@ describe('the coach line on book moves', () => {
   const cp = (value: number) => ({ type: 'cp' as const, value })
   it('names the opening a book move reaches, instead of calling it a classic', () => {
     const c6: ExplainInput = { fenBefore: 'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1', uci: 'c7c6', san: 'c6', cls: 'book', best: { pv: ['e7e5', 'g1f3'], score: cp(30) }, reply: { pv: ['d2d4', 'd7d5'], score: cp(35) } }
-    expect(coachLine(c6, 'white', 'Caro-Kann Defense')).toBe('This is the Caro-Kann Defense. Black gets ready to hit e4 with d5, and the bishop on c8 can still get out.')
+    expect(coachLine(c6, 'white', 'Caro-Kann Defense')).toBe('This is the Caro-Kann Defense. Black gets ready to hit the centre with the next pawn, and the bishop can still get out.')
   })
   it('says what the move does, and nothing filler, when no named line is reached', () => {
     const d4: ExplainInput = { fenBefore: 'rnbqkbnr/pp1ppppp/2p5/8/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2', uci: 'd2d4', san: 'd4', cls: 'book', best: { pv: ['d2d4', 'd7d5'], score: cp(35) }, reply: { pv: ['d7d5', 'b1c3'], score: cp(35) } }
-    expect(coachLine(d4, 'white')).toBe('You open a line for the bishop on c1.')
+    expect(coachLine(d4, 'white')).toBe('You open a line for your bishop.')
   })
   it('calls the first move a classic, and only the first', () => {
     const e4: ExplainInput = { fenBefore: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1', uci: 'e2e4', san: 'e4', cls: 'book', best: { pv: ['e2e4', 'e7e5'], score: cp(30) }, reply: { pv: ['e7e5', 'g1f3'], score: cp(30) } }
-    expect(coachLine(e4, 'white')).toBe('A classic e4, straight for the centre.')
-    expect(coachLine(e4, 'black')).toBe('Your opponent opens with a classic e4, straight for the centre.')
+    expect(coachLine(e4, 'white')).toBe('A classic first move, straight for the centre.')
+    expect(coachLine(e4, 'black')).toBe('Your opponent opens with a classic, straight for the centre.')
   })
 })
 
@@ -148,9 +156,9 @@ describe('the coach’s word on the game', () => {
 describe('the coach line for a game the player watched', () => {
   it('names the sides instead of “you” and “your opponent”', () => {
     expect(coachLine({ fenBefore: 'r4bkr/pp4p1/2p4p/2q1n3/Q3N3/8/PPP3PP/R1B2R1K b - - 1 16', uci: 'c5b6', san: 'Qb6', cls: 'mistake', best: { pv: ['c5c4', 'a4c4', 'e5c4', 'c1f4', 'g8h7', 'b2b3', 'c4b6', 'a1e1', 'b6d5', 'f4d6'], score: { type: 'cp', value: 21 }}, reply: { pv: ['c1f4', 'e5g6', 'a4c4', 'g8h7', 'f4g5', 'b6b5', 'c4f7', 'h6g5', 'a2a4', 'b5b2'], score: { type: 'cp', value: 243 }}, previous: 'c3e4' } as ExplainInput, null)).toBe(
-      'A mistake by Black. Qb6 stops guarding the knight on e5, and Bf4 attacks it. Black’s better option was to bring the queen to c4.',
+      'A mistake by Black. The move stops guarding Black’s knight, and White’s bishop attacks it. Black’s better option was to bring the queen forward.',
     )
-    expect(coachLine({ fenBefore: 'rn1q1b1r/pp2pkpp/2p2n2/8/3P2b1/2N2N2/PPP3PP/R1BQK2R w KQ - 0 8', uci: 'f3e5', san: 'Ne5+', cls: 'great', best: { pv: ['f3e5', 'f7g8', 'e5g4', 'b8d7', 'd1e2', 'h7h6', 'c1f4', 'f6g4', 'e2g4', 'd7f6'], score: { type: 'cp', value: 148 }}, reply: { pv: ['f7g8', 'e5g4', 'b8d7', 'd1e2', 'h7h6', 'c1f4', 'f6g4', 'e2g4', 'd7f6', 'g4e6'], score: { type: 'cp', value: 182 }}, previous: 'e8f7' } as ExplainInput, null)).toBe('White finds the only move. They fork the king and the bishop on g4: after the king moves, Nxg4 wins it.')
+    expect(coachLine({ fenBefore: 'rn1q1b1r/pp2pkpp/2p2n2/8/3P2b1/2N2N2/PPP3PP/R1BQK2R w KQ - 0 8', uci: 'f3e5', san: 'Ne5+', cls: 'great', best: { pv: ['f3e5', 'f7g8', 'e5g4', 'b8d7', 'd1e2', 'h7h6', 'c1f4', 'f6g4', 'e2g4', 'd7f6'], score: { type: 'cp', value: 148 }}, reply: { pv: ['f7g8', 'e5g4', 'b8d7', 'd1e2', 'h7h6', 'c1f4', 'f6g4', 'e2g4', 'd7f6', 'g4e6'], score: { type: 'cp', value: 182 }}, previous: 'e8f7' } as ExplainInput, null)).toBe('White finds the only move. They fork Black’s king and bishop: after the king moves, their knight wins it.')
   })
   it('keeps a straight face, and calls the result by the winner', () => {
     expect(coachMood('blunder', null)).toBe('shocked')
@@ -163,7 +171,7 @@ describe('the coach line for a game the player watched', () => {
 describe('what a player said about their own moves', () => {
   it('says what an opening is for', () => {
     expect(coachLine({ fenBefore: 'r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4', uci: 'b2b4', san: 'b4', cls: 'book', best: { pv: ['b1c3', 'g8f6', 'd2d3', 'h7h6', 'h2h3', 'a7a6', 'a2a3', 'd7d6', 'e1g1', 'c6d4'], score: { type: 'cp', value: 10 } }, reply: { pv: ['c5b4', 'c2c3', 'b4a5', 'd2d4', 'e5d4', 'd1b3', 'd8f6', 'e1g1', 'a5b6', 'c1g5'], score: { type: 'cp', value: -6 } } } as ExplainInput, 'white', 'Italian Game: Evans Gambit')).toBe(
-      'This is the Evans Gambit. White gives up the b-pawn. The idea is to hit the bishop with c3, then build a big centre with d4. Very aggressive!',
+      'This is the Evans Gambit. White gives up a pawn on the side. The idea is to chase the bishop with another pawn and build a big centre. Very aggressive!',
     )
   })
   it('sees a knight heading for the side the king will castle to', () => {
@@ -173,21 +181,21 @@ describe('what a player said about their own moves', () => {
   })
   it('sees a pawn only the king guards, and the mate there', () => {
     expect(coachLine({ fenBefore: 'r1bq1r2/1pp2ppk/pbnp2np/8/2BPPN2/5N1P/P4PP1/1RBQR1K1 w - - 8 15', uci: 'f4h5', san: 'Nh5', cls: 'best', best: { pv: ['f4h5', 'f7f5', 'c4d3', 'g6h4', 'f3h4', 'd8h4', 'b1b6', 'c7b6', 'g2g3', 'h4d8'], score: { type: 'cp', value: 96 } }, reply: { pv: ['g6h4', 'b1b6', 'c7b6', 'c4d3', 'h7h8', 'f3h4', 'd8h4', 'c1a3', 'c8d7', 'a3d6'], score: { type: 'cp', value: 82 } } } as ExplainInput, 'white')).toBe(
-      'The knight eyes the g7 pawn, which only their king guards. If your queen ever lands there, it’s mate. Nice.',
+      'The knight eyes a pawn that only their king guards. If your queen ever lands there, it’s mate. Nice.',
     )
   })
   it('says why the pinned pawn can’t take the push', () => {
     expect(coachLine({ fenBefore: 'r1b2r2/1pp1qppk/pbnp2np/7N/2BPP3/B4N1P/P4PP1/1R1QR1K1 b - - 11 16', uci: 'a8b8', san: 'Rb8', cls: 'blunder', best: { pv: ['a6a5', 'e4e5', 'c6b4', 'b1b3', 'c8f5', 'e5d6', 'e7d6', 'b3e3', 'd6d7', 'g2g4'], score: { type: 'cp', value: 146 } }, reply: { pv: ['e4e5', 'g6h4', 'e5d6', 'h4f3', 'd1f3', 'e7g5', 'd6c7', 'c6d4', 'f3d3', 'c8f5'], score: { type: 'cp', value: 487 } } } as ExplainInput, 'white')).toBe(
-      'Your opponent blundered! You can push the pawn to e5 now, and their d6 pawn can’t take: it’s pinned to the queen. Taking on d6 next would hit their queen too.',
+      'Your opponent blundered! You can push the pawn now, and their pawn can’t take: it’s pinned to the queen. Taking that pawn next would hit their queen too.',
     )
   })
   it('says what stands behind the piece that can’t take back', () => {
     expect(coachLine({ fenBefore: '1r3r2/1p1q2pk/pR1pp2p/4n2N/2B5/B6P/P4PP1/3QR1K1 w - - 0 23', uci: 'e1e5', san: 'Rxe5', cls: 'brilliant', best: { pv: ['e1e5', 'd7f7', 'b6d6', 'f7f2', 'g1h2', 'b7b5', 'c4b3', 'f8f5', 'e5e2', 'f2h4'], score: { type: 'cp', value: 1368 } }, reply: { pv: ['d7f7', 'd1c2', 'h7g8', 'e5e6', 'd6d5', 'h5f6', 'g7f6', 'c4d5', 'b8d8', 'c2d3'], score: { type: 'cp', value: 1354 } }, previous: 'c6e5' } as ExplainInput, 'white')).toBe(
-      'Legendary move! You take back the knight, and the d6 pawn can’t take: your queen x-rays the queen on d7 behind it, and your bishop x-rays the rook on f8. So the knight is free!',
+      'Legendary move! You take back the knight, and their pawn can’t take: your queen x-rays their queen behind it, and your bishop x-rays their rook. So the knight is free!',
     )
   })
   it('tells it by the sides’ names when watching', () => {
-    expect(coachLine({ fenBefore: 'r1bq1r2/1pp2ppk/pbnp2np/8/2BPPN2/5N1P/P4PP1/1RBQR1K1 w - - 8 15', uci: 'f4h5', san: 'Nh5', cls: 'best', best: { pv: ['f4h5', 'f7f5', 'c4d3', 'g6h4', 'f3h4', 'd8h4', 'b1b6', 'c7b6', 'g2g3', 'h4d8'], score: { type: 'cp', value: 96 } }, reply: { pv: ['g6h4', 'b1b6', 'c7b6', 'c4d3', 'h7h8', 'f3h4', 'd8h4', 'c1a3', 'c8d7', 'a3d6'], score: { type: 'cp', value: 82 } } } as ExplainInput, null)).toBe('The knight eyes the g7 pawn, which only Black’s king guards. If White’s queen ever lands there, it’s mate. Nice.')
+    expect(coachLine({ fenBefore: 'r1bq1r2/1pp2ppk/pbnp2np/8/2BPPN2/5N1P/P4PP1/1RBQR1K1 w - - 8 15', uci: 'f4h5', san: 'Nh5', cls: 'best', best: { pv: ['f4h5', 'f7f5', 'c4d3', 'g6h4', 'f3h4', 'd8h4', 'b1b6', 'c7b6', 'g2g3', 'h4d8'], score: { type: 'cp', value: 96 } }, reply: { pv: ['g6h4', 'b1b6', 'c7b6', 'c4d3', 'h7h8', 'f3h4', 'd8h4', 'c1a3', 'c8d7', 'a3d6'], score: { type: 'cp', value: 82 } } } as ExplainInput, null)).toBe('The knight eyes a pawn that only Black’s king guards. If White’s queen ever lands there, it’s mate. Nice.')
   })
   it('names no opening the book doesn’t know', () => {
     const names = new Set(book.names.map((n) => n.slice(4)))
