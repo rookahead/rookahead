@@ -41,6 +41,7 @@ const TAKES: [RegExp, string | ((m: RegExpMatchArray, who: Who) => string), Quip
   [/^(.+? takes? a pawn), then .+ wins? .+$/, '$1, and there’s more to come.', ['Hungry!'], ['Ouch!']],
   [/^(.+? trades? \w+s, then .+ wins? .+)$/, '$1.', ['Sneaky!', 'All part of the plan!'], ['Sneaky!', '']],
   [/^(.+?) (?:takes? the \w+|trades? [^,]+), then (.+ wins? .+)$/, (m) => `${m[1]} trade${/^(You|They)$/.test(m[1]) ? '' : 's'} first, then ${m[2]}.`, ['Sneaky!', 'All part of the plan!'], ['Sneaky!', '']],
+  [/^(.+? trades? (?:\w+s|the \w+ for the \w+))$/, '$1.', ['Fair is fair.', ''], CALM],
   [/^(.+? wins? the \w+ for .+)$/, '$1.', ['Good business!', 'What a deal!'], ['Ouch!']],
   [/^(.+?) wins? the exchange$/, (m, who) => `${m[1]} win${who === 'mine' || m[1] === 'They' ? '' : 's'} a rook for a smaller piece.`, ['Good business!'], ['Ouch!']],
   [/^(.+? wins? .+)$/, '$1.', ['Thank you very much!', 'Yum!', 'Free stuff!'], ['Ouch!', 'Rude!', '']],

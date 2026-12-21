@@ -303,7 +303,7 @@ function mateFor(score: Score, side: Color): number | null {
 }
 
 /** The pieces the move just played attacks that it shouldn't be able to: a fork. */
-function forkTargets(fenAfter: string, to: Square): { piece: PieceSymbol; square: Square }[] {
+export function forkTargets(fenAfter: string, to: Square): { piece: PieceSymbol; square: Square }[] {
   const chess = new Chess(fenAfter)
   const piece = chess.get(to)
   if (!piece) return []
@@ -1128,10 +1128,14 @@ function explainGood(input: ExplainInput, fenAfter: string): Explanation | null 
   // Without those searches, a mate in one either way is still plain to see.
   const ownMate = !ownThreat && ownNull ? mateInOne(ownNull) : null
   const theirMate = !threat && fenNull ? mateInOne(fenNull) : null
+  // A piece for one worth the same is a trade.
+  const swap = move.captured && move.captured !== 'p' && reply.pv[0]?.slice(2, 4) === to && VALUES[move.captured] === VALUES[move.piece]
   // Taking back what was just taken: material was down before the move and level after it.
   const behind = balance(new Chess(fenBefore), mover)
-  const winsBack = move.captured && (input.previous !== undefined ? previous?.slice(2, 4) === to : behind < 0 && played.gain <= -behind)
+  const winsBack = move.captured && (input.previous !== undefined ? previous?.slice(2, 4) === to : behind < 0 && played.gain <= -behind && !swap)
   const replySan = reply.pv[0] ? pvSan(fenAfter, reply.pv.slice(0, 2)) : []
+  // A piece nobody guards is simply won, whatever else falls later.
+  const free = move.captured && move.captured !== 'p' && !after.attackers(to, short(them)).length
   // A check that also hits a piece, which falls once the king has moved.
   const won = winning(played, mover)
   const forkWin = !move.captured && after.inCheck() && won && won.capture.from === to && won.capture.ply === 2 ? won : null
@@ -1166,12 +1170,14 @@ function explainGood(input: ExplainInput, fenAfter: string): Explanation | null 
     // "Wins the knight on g4 and the e6 pawn: it forks the king and the knight." when the fork is how.
     const how = fork.some((f) => wins.includes(f.square))
     idea(how ? `${capitalise(wins)}: it forks ${forkWords(fork, false)}.` : `Forks ${forkWords(fork, false)}, and ${wins}.`, [mine], played.length)
-  } else if (move.captured && won && won.capture.ply > 0 && won.capture.from !== to) {
+  } else if (free && won && won.capture.ply > 0 && won.gain >= VALUES[move.captured!] && won.gain <= VALUES[move.captured!] + 2) idea(`Wins the ${NAMES[move.captured!]} on ${to}.`, [mine])
+  else if (move.captured && won && won.capture.ply > 0 && won.capture.from !== to) {
     // The capture isn't the win; a later move is: "Takes the e4 pawn, then 6…Qxd5 wins the bishop on d5."
     const traded = played.captures[1]?.ply === 1 && played.captures[1].square === to && VALUES[played.captures[1].piece] === VALUES[move.captured]
     const first = traded ? `Trades ${move.captured === move.piece ? `${NAMES[move.piece]}s` : `the ${NAMES[move.piece]} for the ${NAMES[move.captured]}`}` : `Takes the ${move.captured === 'p' ? `${to} pawn` : `${NAMES[move.captured]} on ${to}`}`
     idea(`${first}, then ${numbered(fenBefore, won.capture.ply, played.san[won.capture.ply])} ${won.text}.`, [mine], played.length)
   } else if (move.captured && wins) idea(`${capitalise(wins)}.`, [mine], played.length)
+  else if (swap) idea(move.captured === move.piece ? `Trades ${NAMES[move.piece]}s.` : `Trades the ${NAMES[move.piece]} for the ${NAMES[move.captured!]}.`, [mine], 2)
   else if (move.captured) idea(`Takes the ${move.captured === 'p' ? `${to} pawn` : `${NAMES[move.captured]} on ${to}`}.`)
   else if (forkWin) {
     const target = pieceWords(forkWin.capture)

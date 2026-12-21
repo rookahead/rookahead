@@ -119,6 +119,17 @@ export function loose(b: Board, sq: Square): boolean {
   return !attackersOf(b, sq, x.color).length || atk.some((a) => b[a]!.type !== 'k' && VALUES[b[a]!.type] < VALUES[x.type])
 }
 
+/** Two enemy pieces in a row on the piece's line, nobody guarding either (the one in front, then the one behind it). */
+export function rowOf(b: Board, sq: Square): [Square, Square] | null {
+  const x = b[sq]!
+  const free = (s: Square) => b[s]!.color !== x.color && b[s]!.type !== 'p' && b[s]!.type !== 'k' && !attackersOf(b, s, b[s]!.color).length
+  for (const [df, dr] of loose(b, sq) ? [] : dirsOf(x.type)) {
+    const [front, back] = ray(sq, df, dr).filter((s) => b[s])
+    if (front && back && free(front) && free(back)) return [front, back]
+  }
+  return null
+}
+
 /** A side's pieces that are in danger (attacked, and undefended or worth more than what attacks them). */
 export function loosePieces(fen: string, side: Side): Square[] {
   const b = boardOf(fen)
@@ -328,6 +339,10 @@ export function boardIdeas(fenBefore: string, uci: string, line: string[]): Boar
       }
     }
   }
+
+  // Two pieces in a row that nobody guards: worth the same, but only one can be saved.
+  const row = m.captured || has(/^(Forks|Skewers)/) ? null : rowOf(after, m.to)
+  if (row) add(`Skewers the ${NAMES[after[row[0]]!.type]}: when it moves, ${nm(after, row[1])} behind it falls.`, 34, [{ orig: m.to, dest: row[1], brush: 'yellow' }])
 
   // Pins the move makes (with the moved piece, or a line it opens).
   const pinnedBefore = new Set(pins(before).map((p) => p.pinned + p.pinner))

@@ -217,3 +217,107 @@ describe('what a player said about their own moves', () => {
     expect(Object.keys(OPENING_IDEAS).filter((n) => !names.has(n))).toEqual([])
   })
 })
+
+// Round 2: a loss against the Grob, seen as Black, and what the player said about it. Then a French the player sent back.
+describe('round 2, in the player’s words', () => {
+  const why = (input: ExplainInput, you: 'white' | 'black') => explainFor(input, you)!.rows.map((r) => r.text).join(' ')
+  it('1.g4: names a cheeky opening, instead of promising a pawn', () => {
+    const input = { fenBefore: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1', uci: 'g2g4', san: 'g4', cls: 'mistake', best: { pv: ['e2e4', 'e7e5', 'g1f3', 'b8c6', 'd2d4', 'e5d4', 'f3d4', 'g8f6', 'd4c6', 'd7c6'], score: { type: 'cp', value: 26 } }, reply: { pv: ['d7d5', 'h2h3', 'e7e5', 'd2d4', 'e5d4', 'c2c3', 'h7h5', 'g4g5', 'c7c5', 'c3d4'], score: { type: 'cp', value: -122 } } } as ExplainInput
+    expect(coachLine(input, 'black', 'Grob Opening')).toMatch(/^The Grob Opening! /)
+    expect(coachLine(input, 'black', 'Grob Opening')).not.toContain('pawn')
+  })
+  const blocks = { fenBefore: 'r1bqkbnr/ppp2ppp/2n5/3pp3/6P1/1P2P3/P1PP1PBP/RNBQK1NR b KQkq - 0 4', uci: 'f8d6', san: 'Bd6', cls: 'mistake', best: { pv: ['h7h5', 'g4h5', 'e5e4', 'h2h4', 'g8f6', 'b1c3', 'c8g4', 'f2f3', 'g4h5', 'c1b2'], score: { type: 'cp', value: -239 } }, reply: { pv: ['g2d5', 'c8d7', 'b1c3', 'h7h5', 'g4h5', 'd8h4', 'c1b2', 'e8c8', 'd1e2', 'g8f6'], score: { type: 'cp', value: -54 } } } as ExplainInput
+  it('4…Bd6: the bishop gets in the way of the queen’s guard, and the pawn falls', () => {
+    expect(coachLine(blocks, 'black')).toBe('Careful! Your bishop blocks your queen, so nobody guards that pawn now.')
+    expect(why(blocks, 'black')).toContain('Your queen was guarding the d5 pawn, and now the bishop is in the way. They can take it.')
+    expect(why(blocks, 'white')).toContain('Their queen was guarding the d5 pawn, and now the bishop is in the way. You can take it.')
+  })
+  it('4…Bd6: says nothing about it when they have better than taking', () => {
+    expect(coachLine({ ...blocks, reply: { ...blocks.reply, pv: ['b1c3', 'g8f6'] } }, 'black')).not.toContain('blocks')
+  })
+  it('6.Bd3 in the French: blocking the queen can be the best move, and the bishop has a target', () => {
+    const input = { fenBefore: 'r1b1kbnr/pp3ppp/1qn1p3/2ppP3/3P4/2P2N2/PP3PPP/RNBQKB1R w KQkq - 3 6', uci: 'f1d3', san: 'Bd3', cls: 'good', best: { pv: ['a2a3', 'c5c4', 'f1e2', 'c6a5', 'b1d2', 'c8d7'], score: { type: 'cp', value: 34 } }, reply: { pv: ['c5d4', 'e1g1', 'c8d7', 'f1e1', 'a8c8', 'b1d2', 'd4c3', 'b2c3', 'c6a5', 'a1b1'], score: { type: 'cp', value: 8 } } } as ExplainInput
+    expect(coachLine(input, 'white')).toMatch(/^Your bishop aims at the pawn where their king wants to castle\./)
+    expect(why(input, 'white')).toContain('aiming at their h7 pawn')
+    expect(coachLine({ ...input, cls: 'inaccuracy' }, 'white')).not.toContain('blocks')
+  })
+  it('9…Ng4: a knight a pawn can kick, with few squares to go to', () => {
+    const input = { fenBefore: 'r1bqk2r/p1p2ppp/2pb1n2/6P1/3B4/1P6/P1PP1P1P/RN1QK1NR b KQkq - 0 9', uci: 'f6g4', san: 'Ng4', cls: 'mistake', best: { pv: ['f6d5', 'd4g7', 'h8g8', 'd1e2', 'c8e6', 'g7e5', 'd8g5', 'g1f3', 'g5g2', 'h1f1'], score: { type: 'cp', value: -159 } }, reply: { pv: ['d4g7', 'h8g8', 'd1e2', 'c8e6', 'g7b2', 'd8g5', 'b1c3', 'g4h2', 'e1c1', 'g5g2'], score: { type: 'cp', value: 27 } } } as ExplainInput
+    expect(coachLine(input, 'black')).toContain('A pawn can kick your knight there, and it has few safe squares to go to.')
+    expect(why(input, 'black')).toContain('On d5 it has better squares to jump to.')
+  })
+  it('10…Ne5: the knight could have stayed, because of the fork', () => {
+    const input = { fenBefore: 'r1bqk2r/p1p2ppp/2pb4/6P1/3B2n1/1P5P/P1PP1P2/RN1QK1NR b KQkq - 0 10', uci: 'g4e5', san: 'Ne5', cls: 'mistake', best: { pv: ['d8g5', 'h3g4', 'g5d5', 'd1f3', 'd5d4', 'f3c6', 'e8d8', 'b1c3', 'a8b8', 'g1e2'], score: { type: 'cp', value: -11 } }, reply: { pv: ['f2f4', 'e5g6', 'd4g7', 'd8e7', 'd1e2', 'h8g8', 'g7f6', 'g6f4', 'f6e7', 'f4e2'], score: { type: 'cp', value: 112 } } } as ExplainInput
+    expect(coachLine(input, 'black')).toBe('You didn’t have to save the knight! If they take it, your queen forks their rook and bishop.')
+    expect(why(input, 'black')).toContain('your queen goes to d5 and forks their h1 rook and d4 bishop')
+  })
+  it('13…Qxe2+: trading queens isn’t taking one back', () => {
+    expect(coachLine({ fenBefore: 'r1b1k2r/p1p1qpBp/2pb2n1/6P1/5P2/1P5P/P1PPQ3/RN2K1NR b KQkq - 2 13', uci: 'e7e2', san: 'Qxe2+', cls: 'good', best: { pv: ['h8g8', 'g7f6', 'g6f4', 'f6e7', 'f4e2', 'e7d6', 'e2g1', 'h1g1', 'c7d6', 'h3h4'], score: { type: 'cp', value: 111 } }, reply: { pv: ['g1e2', 'h8g8', 'g7f6', 'c8f5', 'e1d1', 'e8d7', 'e2g3', 'f5e6', 'f4f5', 'e6d5'], score: { type: 'cp', value: 159 } } } as ExplainInput, 'black')).toBe('You trade queens.')
+  })
+  it('19…Bf3 and 20.Rh3: two bishops in a row, and nobody guards them', () => {
+    expect(coachLine({ fenBefore: 'r3k1r1/p1p2p1p/2p2B2/6P1/6bP/1P4b1/P1PP4/RNK4R b q - 4 19', uci: 'g4f3', san: 'Bf3', cls: 'mistake', best: { pv: ['g3d6', 'c1b2', 'e8d7', 'b1c3', 'a8e8', 'a1f1', 'd7c8', 'd2d3', 'g4e6', 'a2a4'], score: { type: 'cp', value: 383 } }, reply: { pv: ['h1h3', 'g3f2', 'h3f3', 'f2h4', 'c1b2', 'h4g5', 'f6g5', 'g8g5', 'f3e3', 'e8f8'], score: { type: 'cp', value: 614 } } } as ExplainInput, 'black')).toContain('Your two bishops are in a row, and their rook can hit both.')
+    expect(coachLine({ fenBefore: 'r3k1r1/p1p2p1p/2p2B2/6P1/7P/1P3bb1/P1PP4/RNK4R w q - 5 20', uci: 'h1h3', san: 'Rh3', cls: 'best', best: { pv: ['h1h3', 'g3f2', 'h3f3', 'f2h4', 'c1b2', 'h4g5', 'f6g5', 'g8g5', 'f3e3', 'e8f8'], score: { type: 'cp', value: 614 } }, reply: { pv: ['g3f2', 'h3f3', 'f2h4', 'c1b2', 'h4g5', 'f6g5', 'g8g5', 'f3e3', 'e8f8', 'b1c3'], score: { type: 'cp', value: 592 } } } as ExplainInput, 'black')).toMatch(/^Your opponent skewers the bishop\./)
+  })
+  it('21.Rxf3: a piece nobody guards is won, whatever falls later', () => {
+    expect(coachLine({ fenBefore: 'r3k1r1/p1p2p1p/2pb1B2/6P1/7P/1P3b1R/P1PP4/RNK5 w q - 7 21', uci: 'h3f3', san: 'Rxf3', cls: 'best', best: { pv: ['h3f3', 'g8g6', 'c2c3', 'h7h6', 'c1b2', 'h6g5', 'h4g5', 'e8d7', 'b1a3', 'a8g8'], score: { type: 'cp', value: 643 } }, reply: { pv: ['g8g6', 'c1b2', 'g6f6', 'g5f6', 'e8c8', 'c2c3', 'd8e8', 'f3f1', 'h7h5', 'b3b4'], score: { type: 'cp', value: 620 } } } as ExplainInput, 'black')).toMatch(/^Your opponent wins a bishop\./)
+  })
+})
+
+// A surprise opening, in the same player's words: "nobody will give up the pawns like this and just develop. they will
+// try to save the pawns somehow and fall into their trap". A line of the Grob, seen as Black.
+describe('a queen out hunting pawns', () => {
+  it('4…c6: leaving a pawn to the queen is fine', () => {
+    const input = { fenBefore: 'rn1qkbnr/ppp2ppp/4p3/3p4/2P3b1/1Q6/PP1PPPBP/RNB1K1NR b KQkq - 1 4', uci: 'c7c6', san: 'c6', cls: 'excellent', best: { pv: ['g8e7', 'c4d5', 'e6d5', 'b1c3', 'b8c6', 'c3d5', 'e7d5', 'g2d5', 'd8d7', 'h2h3'], score: { type: 'cp', value: -108 } }, reply: { pv: ['b3b7', 'b8d7', 'b1c3', 'g8e7', 'c4d5', 'e6d5', 'b7b4', 'g4e6', 'b4h4', 'd8b8'], score: { type: 'cp', value: -129 } } } as ExplainInput
+    expect(coachLine(input, 'black')).toBe('You leave that pawn to their queen, and that’s fine. Pieces first!')
+    expect(explainFor(input, 'black')!.rows[0].text).toBe('Their queen can take the b7 pawn, but you don’t have to save it. She would be busy eating while your pieces come out.')
+    // With what they threatened known, that comes first, and the pawn left behind after it.
+    const rows = explainFor({ ...input, threat: { pv: ['c4d5', 'e6d5', 'b3d5'], score: { type: 'cp', value: 120 } } }, 'black')!.rows
+    expect(rows[0].text).toContain('threat')
+    expect(rows[1].text).toContain('you don’t have to save it')
+  })
+  it('5.Qxb7: the rook she eyes comes first, and only while the player stands better', () => {
+    const input = { fenBefore: 'rn1qkbnr/pp3ppp/2p1p3/3p4/2P3b1/1Q6/PP1PPPBP/RNB1K1NR w KQkq - 0 5', uci: 'b3b7', san: 'Qxb7', cls: 'best', best: { pv: ['b3b7', 'b8d7', 'b1c3', 'g8e7', 'c4d5', 'e6d5', 'b7b4', 'g4e6', 'b4h4', 'd8b8'], score: { type: 'cp', value: -129 } }, reply: { pv: ['b8d7', 'b1c3', 'g8e7', 'c4d5', 'e6d5', 'd2d4', 'a8b8', 'b7a6', 'g7g6', 'e2e4'], score: { type: 'cp', value: -116 } } } as ExplainInput
+    expect(coachLine(input, 'black')).toBe('Their queen eats a pawn and eyes your rook. Look after it, then get your pieces out!')
+    expect(coachLine(input, 'white')).toMatch(/^Your queen eats a pawn and eyes their rook, but your other pieces are still asleep\./)
+    expect(coachLine({ ...input, reply: { ...input.reply, score: { type: 'cp', value: 150 } } }, 'black')).not.toContain('eating')
+  })
+  it('6.Qxc6: nothing else to take, so let her eat', () => {
+    const input = { fenBefore: 'r2qkbnr/pQ1n1ppp/2p1p3/3p4/2P3b1/8/PP1PPPBP/RNB1K1NR w KQkq - 1 6', uci: 'b7c6', san: 'Qxc6', cls: 'good', best: { pv: ['b1c3', 'a8c8', 'd2d4', 'g8e7', 'h2h3', 'g4h5', 'g2f3', 'h5g6', 'h3h4', 'h7h5'], score: { type: 'cp', value: -119 } }, reply: { pv: ['a8c8', 'c6b7', 'c8c7', 'b7b3', 'c7c4', 'b1c3', 'f8d6', 'c3b5', 'd6c5', 'd2d3'], score: { type: 'cp', value: -167 } } } as ExplainInput
+    expect(coachLine(input, 'black')).toMatch(/^Their queen is busy eating pawns\. .*[Gg]et your pieces out/)
+  })
+  const saves = { fenBefore: 'rn1qkbnr/ppp2ppp/4p3/3p4/2P3b1/1Q6/PP1PPPBP/RNB1K1NR b KQkq - 1 4', uci: 'b7b6', san: 'b6', cls: 'mistake', best: { pv: ['g8e7', 'c4d5', 'e6d5', 'b1c3', 'b8c6', 'c3d5', 'e7d5', 'g2d5', 'd8d7', 'h2h3'], score: { type: 'cp', value: -108 } }, reply: { pv: ['c4d5', 'e6e5', 'b3g3', 'g8f6', 'g3e5', 'f8e7', 'd2d4', 'e8g8', 'b1c3', 'e7d6'], score: { type: 'cp', value: 60 } } } as ExplainInput
+  it('4…b6: saving the pawn is what loses the edge', () => {
+    expect(coachLine(saves, 'black')).toBe('You didn’t have to save that pawn. Let their queen eat, and get your pieces out!')
+    expect(coachLine(saves, 'white')).toContain('They didn’t have to save that pawn.')
+  })
+  it('5…b6: a rook lost is the bigger story', () => {
+    expect(coachLine({ fenBefore: 'rn1qkbnr/pp2pppp/8/3p4/6b1/1Q6/PP1PPPBP/RNB1K1NR b KQkq - 1 5', uci: 'b7b6', san: 'b6', cls: 'blunder', best: { pv: ['g8f6', 'b1c3', 'e7e6', 'b3b7', 'b8d7', 'c3b5', 'a8c8', 'h2h3', 'g4h5', 'g1f3'], score: { type: 'cp', value: -146 } }, reply: { pv: ['b3d5', 'g4d7', 'd5a8', 'g8f6', 'b1c3', 'e7e5', 'a8b7', 'f8c5', 'e2e3', 'e8g8'], score: { type: 'cp', value: 515 } } } as ExplainInput, 'black')).toMatch(/^You are about to lose a rook\./)
+  })
+})
+
+// More of the Grob game, in the player's words: "the idea is to attack the e5 pawn with the bishop", "bring out the queen
+// in a active square", "my opponent connected the pawns making a pawn chain".
+describe('the idea behind a move', () => {
+  it('4.b3: a bishop for the long diagonal', () => {
+    const input = { fenBefore: 'r1bqkbnr/ppp2ppp/2n5/3pp3/6P1/4P3/PPPP1PBP/RNBQK1NR w KQkq - 1 4', uci: 'b2b3', san: 'b3', cls: 'inaccuracy', best: { pv: ['b1c3', 'h7h5', 'g4h5', 'g8f6', 'd2d3', 'c8e6', 'c1d2', 'd8d7'], score: { type: 'cp', value: -172 } }, reply: { pv: ['h7h5', 'g4h5', 'e5e4', 'h2h4', 'g8f6', 'b1c3', 'c8g4', 'f2f3'], score: { type: 'cp', value: -239 } } } as ExplainInput
+    expect(coachLine(input, 'black')).toBe('Their idea is a bishop aiming at your pawn, but the better option was to bring the knight out.')
+    expect(explainFor(input, 'black')!.rows.at(-1)).toMatchObject({ label: 'The idea', text: 'The pawn on b3 makes room for their bishop on b2. From there it would aim at your e5 pawn.' })
+  })
+  it('8…Nf6: the other square also guards the weak pawn', () => {
+    const input = { fenBefore: 'r1bqk1nr/p1p2ppp/2pb4/8/3B2P1/1P6/P1PP1P1P/RN1QK1NR b KQkq - 0 8', uci: 'g8f6', san: 'Nf6', cls: 'inaccuracy', best: { pv: ['g8e7', 'd1f3', 'e8g8', 'b1c3', 'c8b7', 'g1e2', 'e7g6', 'e1c1'], score: { type: 'cp', value: -154 } }, reply: { pv: ['d1f3', 'f6g4', 'b1c3', 'e8g8', 'g1e2', 'g4e5', 'd4e5', 'd6e5'], score: { type: 'cp', value: -63 } }, previous: 'b2d4' } as ExplainInput
+    expect(coachLine(input, 'black')).toBe('Your knight had a better square, one that also guards a loose pawn.')
+    expect(explainFor(input, 'black')!.rows.at(-1)!.text).toBe('On e7, the knight guards your c6 pawn. On f6 it doesn’t, so their queen can come to f3 and attack it.')
+  })
+  it('9.g5: the queen had an active square', () => {
+    expect(coachLine({ fenBefore: 'r1bqk2r/p1p2ppp/2pb1n2/8/3B2P1/1P6/P1PP1P1P/RN1QK1NR w KQkq - 1 9', uci: 'g4g5', san: 'g5', cls: 'inaccuracy', best: { pv: ['d1f3', 'f6g4', 'b1c3', 'e8g8', 'g1e2', 'g4e5', 'd4e5', 'd6e5'], score: { type: 'cp', value: -63 } }, reply: { pv: ['f6d5', 'd4g7', 'h8g8', 'd1e2', 'c8e6', 'g7e5', 'd8g5', 'g1f3'], score: { type: 'cp', value: -159 } } } as ExplainInput, 'black')).toContain('bring the queen out to an active square.')
+  })
+  it('17.h4: two pawns linked into a chain', () => {
+    const input = { fenBefore: 'r1b1k1r1/p1p2p1p/2p2B2/6P1/5b2/1P5P/P1PP4/RN2K2R w KQq - 0 17', uci: 'h3h4', san: 'h4', cls: 'best', best: { pv: ['h3h4', 'h7h6', 'b1c3', 'h6g5', 'h4g5', 'f4g5', 'f6g5', 'g8g5'], score: { type: 'cp', value: 181 } }, reply: { pv: ['h7h6', 'b1c3', 'h6g5', 'h4g5', 'f4g5', 'f6g5', 'g8g5', 'e1c1'], score: { type: 'cp', value: 201 } }, previous: 'd6f4' } as ExplainInput
+    expect(coachLine(input, 'black')).toMatch(/^Your opponent connects the pawns into a chain\./)
+    expect(explainFor(input, 'black')!.rows[0].text).toBe('Your opponent connects the pawns: the one on h4 guards the one on g5.')
+    // …Bxg5 was the threat: a pawn taken, though the same move takes back later in the line.
+    const rows = explainFor({ ...input, threat: { pv: ['f4g5', 'f6g5', 'g8g5'], score: { type: 'cp', value: 20 } } }, 'black')!.rows
+    expect(rows[0].text).toBe('Your opponent stops your threat to win their g5 pawn with the bishop.')
+    expect(rows[1].text).toContain('guards the one on g5')
+  })
+})

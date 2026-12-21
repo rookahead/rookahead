@@ -1,5 +1,6 @@
 import { Chess, type PieceSymbol, type Square } from 'chess.js'
-import { ALL, attackersOf, attacksFrom, boardOf, fileOf, loose, NAMES, other, pins, rankOf, relRank, VALUES, type Board, type Side } from './ideas'
+import { forkTargets } from './explain'
+import { ALL, attackersOf, attacksFrom, boardOf, fileOf, loose, NAMES, other, pins, rankOf, relRank, rowOf, VALUES, type Board, type Side } from './ideas'
 import { uciToMove } from './tree'
 
 // What a player means by a move that wins nothing yet: the piece it sends towards the king, the weak pawn it eyes, the
@@ -184,6 +185,201 @@ export function winsTime(fen: string, line: string[]): Square | null {
   } catch {
     return null
   }
+}
+
+/** Still the opening. */
+const early = (fen: string) => (Number(fen.split(' ')[5]) || 1) <= 12
+
+/** Plays one move, or null when it can't be played. */
+function played(fen: string, uci: string) {
+  const chess = new Chess(fen)
+  try {
+    return { chess, m: chess.move(uciToMove(uci)) }
+  } catch {
+    return null
+  }
+}
+
+/**
+ * A move that gets in the way of the player's own guard (4…Bd6, with the queen behind it guarding d5), when the other
+ * side's best answer takes what's left. Blocking alone is no mistake: in many lines it's the best move there is.
+ */
+export function blocksGuard(fen: string, uci: string, reply?: string): { by: PieceSymbol; guard: PieceSymbol; left: PieceSymbol; at: Square } | null {
+  const p = played(fen, uci)
+  if (!p || !reply || p.m.captured || p.chess.inCheck()) return null
+  const { m } = p
+  const at = reply.slice(2, 4) as Square
+  const before = boardOf(fen)
+  const after = boardOf(p.chess.fen())
+  if (at === m.to || after[at]?.color !== m.color || after[at]!.type === 'k' || attackersOf(after, at, m.color).length) return null
+  const guard = attackersOf(before, at, m.color).find((s) => s !== m.from && attacksFrom(before, s).includes(m.to))
+  return guard ? { by: m.piece, guard: before[guard]!.type, left: after[at]!.type, at } : null
+}
+
+/** Where a piece could go next without being lost there. */
+const safeFrom = (b: Board, sq: Square) =>
+  attacksFrom(b, sq).filter((t) => {
+    if (b[t]?.color === b[sq]!.color) return false
+    const next = { ...b, [t]: b[sq] }
+    delete next[sq]
+    return !loose(next, t)
+  }).length
+
+/** A knight that a pawn can chase from where it went, with hardly a square to go to, when another square gave it more room. */
+export function shortOfSquares(fen: string, uci: string, best?: string): { at: Square; better: Square } | null {
+  const p = played(fen, uci)
+  if (!p || !best || p.m.piece !== 'n' || best.slice(0, 2) !== p.m.from || p.chess.inCheck()) return null
+  const other = played(fen, best)
+  if (!other || other.m.captured || p.m.captured) return null
+  const kicked = p.chess.moves({ verbose: true }).some((k) => {
+    if (k.piece !== 'p' || k.captured) return false
+    const b = boardOf(k.after)
+    return attacksFrom(b, k.to).includes(p.m.to) && !loose(b, k.to)
+  })
+  const [here, there] = [safeFrom(boardOf(p.chess.fen()), p.m.to), safeFrom(boardOf(other.chess.fen()), other.m.to)]
+  return kicked && here <= 2 && there >= here + 2 ? { at: p.m.to, better: other.m.to } : null
+}
+
+/**
+ * The piece that moved away from an attack didn't have to: in the best line it's left there to be taken, and the next
+ * move forks two pieces and wins one back. `best` is that line, from before the move.
+ */
+export function letItGo(fen: string, uci: string, best: string[]): { piece: PieceSymbol; from: Square; by: PieceSymbol; to: Square; hits: { piece: PieceSymbol; square: Square }[] } | null {
+  const from = uci.slice(0, 2) as Square
+  const [first, take, fork, , wins] = best
+  if (!wins || first.slice(0, 2) === from || take.slice(2, 4) !== from) return null
+  const chess = new Chess(fen)
+  const piece = chess.get(from)?.type
+  if (!piece || piece === 'p' || piece === 'k') return null
+  try {
+    chess.move(uciToMove(first))
+    chess.move(uciToMove(take))
+    const m = chess.move(uciToMove(fork))
+    const hits = forkTargets(chess.fen(), m.to).filter((h) => h.piece !== 'p').slice(0, 2)
+    return hits.length === 2 && !m.captured && wins.slice(0, 2) === m.to && hits.some((h) => h.square === wins.slice(2, 4)) ? { piece, from, by: m.piece, to: m.to, hits } : null
+  } catch {
+    return null
+  }
+}
+
+/** A move that hits two pieces standing in a row, with nobody guarding either: only one can be saved. */
+export function inARow(fen: string, uci: string): { by: PieceSymbol; to: Square; front: { piece: PieceSymbol; square: Square }; back: { piece: PieceSymbol; square: Square } } | null {
+  const p = played(fen, uci)
+  if (!p || p.m.captured || p.chess.inCheck()) return null
+  const row = rowOf(boardOf(p.chess.fen()), p.m.to)
+  const b = boardOf(p.chess.fen())
+  return row && { by: p.m.piece, to: p.m.to, front: { piece: b[row[0]]!.type, square: row[0] }, back: { piece: b[row[1]]!.type, square: row[1] } }
+}
+
+/** A bishop that newly eyes the pawn in front of where the other king castles, or has castled: a target for an attack. */
+export function aimsAtCastle(fen: string, uci: string): { pawn: Square; castled: boolean } | null {
+  const p = played(fen, uci)
+  if (!p || p.m.piece !== 'b' || p.m.captured || p.chess.inCheck()) return null
+  const them = other(p.m.color)
+  const after = boardOf(p.chess.fen())
+  const back = them === 'w' ? 1 : 8
+  const pawn = `h${them === 'w' ? 2 : 7}` as Square
+  if (after[pawn]?.type !== 'p' || after[pawn]!.color !== them || loose(after, p.m.to)) return null
+  if (!attacksFrom(after, p.m.to).includes(pawn) || attacksFrom(boardOf(fen), p.m.from).includes(pawn)) return null
+  const k = kingOf(after, them)
+  if (k === `g${back}`) return { pawn, castled: true }
+  return k === `e${back}` && p.chess.fen().split(' ')[2].includes(them === 'w' ? 'K' : 'k') ? { pawn, castled: false } : null
+}
+
+/**
+ * The right piece on the wrong square: from the better one it guards something of its own that their answer attacks, and
+ * from here nobody does (8…Nf6, when …Ne7 kept an eye on c6).
+ */
+export function guardsFromThere(fen: string, uci: string, best?: string, reply?: string): { piece: PieceSymbol; better: Square; at: Square; left: PieceSymbol; by: PieceSymbol; to: Square } | null {
+  const p = played(fen, uci)
+  if (!p || !best || !reply || p.m.captured || p.m.piece === 'p' || p.m.piece === 'k' || best.slice(0, 2) !== p.m.from) return null
+  const b = played(fen, best)
+  const r = played(p.chess.fen(), reply)
+  if (!b || !r || b.m.captured || r.m.captured || r.chess.inCheck()) return null
+  const [here, there, now] = [boardOf(p.chess.fen()), boardOf(b.chess.fen()), boardOf(r.chess.fen())]
+  const before = attacksFrom(here, r.m.from)
+  const [at] = attacksFrom(now, r.m.to)
+    .filter((s) => s !== p.m.to && now[s]?.color === p.m.color && now[s]!.type !== 'k' && !before.includes(s) && !attackersOf(now, s, p.m.color).length && attackersOf(there, s, p.m.color).includes(b.m.to))
+    .sort((x, y) => VALUES[now[y]!.type] - VALUES[now[x]!.type])
+  return at ? { piece: p.m.piece, better: b.m.to, at, left: now[at]!.type, by: r.m.piece, to: r.m.to } : null
+}
+
+/** A pawn step that makes room for the bishop on the long diagonal, and what it would aim at from there (4.b3, for Bb2 and e5). */
+export function longDiagonal(fen: string, uci: string): { bishop: Square; target: PieceSymbol; at: Square } | null {
+  const p = played(fen, uci)
+  if (!p || !early(fen) || p.m.piece !== 'p' || p.m.captured || p.chess.inCheck()) return null
+  const { from, color } = p.m
+  if (relRank(from, color) !== 1 || !'bg'.includes(from[0])) return null
+  const b = boardOf(p.chess.fen())
+  const home = `${from[0] === 'b' ? 'c' : 'f'}${from[1] === '2' ? 1 : 8}` as Square
+  if (b[home]?.type !== 'b' || b[home]!.color !== color) return null
+  const next = { ...b, [from]: b[home] }
+  delete next[home]
+  if (loose(next, from)) return null
+  const [at] = attacksFrom(next, from).filter((s) => next[s] && next[s]!.color !== color && next[s]!.type !== 'k')
+  return at ? { bishop: from, target: next[at]!.type, at } : null
+}
+
+/** A queen with work to do where she lands: something nobody guards to hit, or plenty of squares. */
+export function activeQueen(fen: string, uci: string): boolean {
+  const p = played(fen, uci)
+  if (!p || p.m.piece !== 'q') return false
+  const b = boardOf(p.chess.fen())
+  const sees = attacksFrom(b, p.m.to)
+  return !loose(b, p.m.to) && (sees.filter((s) => b[s]?.color !== p.m.color).length >= 10 || sees.some((s) => b[s] && b[s]!.color !== p.m.color && b[s]!.type !== 'k' && !attackersOf(b, s, b[s]!.color).length))
+}
+
+/** A quiet pawn step that links up with another pawn: which one guards which. */
+export function pawnChain(fen: string, uci: string): { guard: Square; front: Square } | null {
+  const p = played(fen, uci)
+  if (!p || p.m.piece !== 'p' || p.m.captured || p.m.promotion || p.chess.inCheck()) return null
+  const { from, to, color } = p.m
+  const before = boardOf(fen)
+  const b = boardOf(p.chess.fen())
+  const pawnBehind = (on: Board, s: Square) => attackersOf(on, s, color).find((a) => on[a]!.type === 'p')
+  const front = attacksFrom(b, to).find((s) => b[s]?.type === 'p' && b[s]!.color === color && relRank(s, color) >= 3 && !pawnBehind(before, s))
+  if (front) return { guard: to, front }
+  const guard = pawnBehind(b, to)
+  return guard && relRank(to, color) >= 3 && !pawnBehind(before, from) ? { guard, front: to } : null
+}
+
+/** A pawn of `c` the other queen can simply take: nobody guards it. */
+const queenBait = (b: Board, c: Side) => ALL.filter((s) => b[s]?.type === 'p' && b[s]!.color === c && !attackersOf(b, s, c).length && attackersOf(b, s, other(c)).some((a) => b[a]!.type === 'q'))
+/** Knights and bishops still where they started. */
+const asleep = (b: Board, c: Side) => ALL.filter((s) => b[s]?.color === c && relRank(s, c) === 0 && (b[s]!.type === 'n' || b[s]!.type === 'b')).length
+
+/**
+ * Early on, the other queen eyes a pawn and the player spends a move saving it, when the engine leaves it there and gets
+ * on with the game. The way most people lose to a surprise opening.
+ */
+export function clingsToPawn(fen: string, uci: string, best?: string): Square | null {
+  const p = played(fen, uci)
+  const b = best && played(fen, best)
+  if (!p || !b || !early(fen) || p.m.captured || b.m.captured) return null
+  const me = p.m.color
+  const after = boardOf(p.chess.fen())
+  const left = queenBait(boardOf(b.chess.fen()), me)
+  return queenBait(boardOf(fen), me).find((s) => left.includes(s) && (p.m.from === s || attackersOf(after, s, me).length > 0)) ?? null
+}
+
+/** The same moment, handled well: a pawn left for the other queen. */
+export function leavesPawn(fen: string, uci: string): Square | null {
+  const p = played(fen, uci)
+  if (!p || !early(fen) || p.m.captured || p.chess.inCheck()) return null
+  const left = queenBait(boardOf(p.chess.fen()), p.m.color)
+  return queenBait(boardOf(fen), p.m.color).find((s) => left.includes(s)) ?? null
+}
+
+/** A queen off eating pawns early on, with most of her own side still at home. `eyes`: a piece nobody guards that she could take next. */
+export function queenEats(fen: string, uci: string): { at: Square; eyes: { piece: PieceSymbol; square: Square } | null } | null {
+  const p = played(fen, uci)
+  if (!p || !early(fen) || p.m.piece !== 'q' || p.m.captured !== 'p' || p.chess.inCheck()) return null
+  const b = boardOf(p.chess.fen())
+  if (asleep(b, p.m.color) < 2) return null
+  const next = attacksFrom(b, p.m.to)
+    .filter((s) => b[s] && b[s]!.color !== p.m.color && b[s]!.type !== 'p' && b[s]!.type !== 'k' && !attackersOf(b, s, b[s]!.color).length)
+    .sort((x, y) => VALUES[b[y]!.type] - VALUES[b[x]!.type])[0]
+  return { at: p.m.to, eyes: next ? { piece: b[next]!.type, square: next } : null }
 }
 
 /** "the d6 pawn", or "the knight on c6". */

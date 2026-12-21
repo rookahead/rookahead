@@ -52,6 +52,7 @@ export const OPENING_IDEAS: Record<string, string> = {
   'Englund Gambit': 'Black gives up a pawn for quick piece play and a few nasty traps.',
   'English Opening': 'White fights for the centre from the side.',
   'Bird Opening': 'White fights for the centre from the side, but the king gets a little airy.',
-  'Grob Opening': 'A surprise weapon, but it weakens White’s own king.',
+  'Grob Opening': 'Pure chaos, to throw people out of the openings they know. But it leaves White’s own king weak.',
+  'Grob Opening: Grob Gambit': 'White lets a pawn go so the queen can hunt on the other side. Black doesn’t have to save every pawn: pieces first!',
   'Nimzo-Larsen Attack': 'White wants the bishop looking down the long diagonal.',
 }

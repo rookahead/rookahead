@@ -66,7 +66,9 @@ export function inWords(told: Explanation, input: ExplainInput, you: Color | nul
 
   const wordRow = (row: ExplainRow): ExplainRow => {
     const own = row.play ? playOut(row.play.fen, row.play.uci, row.play.fen === input.fenBefore ? input.previous : row.play.fen === fenAfter ? input.uci : undefined) : null
-    const worlds = own ? [own, ...common] : common
+    // "Their threat of Bxg5" is about the threat's own line: the same move may come up later in the game's, as a take-back.
+    const threat = nullBefore && input.threat && /^Deals with .*threat of /.test(row.text) ? [playOut(nullBefore, input.threat.pv)] : []
+    const worlds = [...threat, ...(own ? [own] : []), ...common]
 
     /** The move a piece of notation stands for: its number says whose it is. */
     const find = (token: string, side?: Side): { played: Played | null; side: Side; san: string } => {
