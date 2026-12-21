@@ -549,7 +549,7 @@ function numbered(fen: string, k: number, san: string): string {
 const rank = (p: PieceSymbol) => (p === 'k' ? 50 : VALUES[p])
 
 /** The piece a move gives up: it lands where the other side can take it, for less than it's worth. */
-function sacrifice(fen: string, uci: string): { piece: PieceSymbol; square: Square; check: boolean; take: string } | null {
+export function sacrifice(fen: string, uci: string): { piece: PieceSymbol; square: Square; check: boolean; take: string } | null {
   const chess = new Chess(fen)
   let move
   try {
@@ -1171,6 +1171,8 @@ function explainGood(input: ExplainInput, fenAfter: string): Explanation | null 
     const how = fork.some((f) => wins.includes(f.square))
     idea(how ? `${capitalise(wins)}: it forks ${forkWords(fork, false)}.` : `Forks ${forkWords(fork, false)}, and ${wins}.`, [mine], played.length)
   } else if (free && won && won.capture.ply > 0 && won.gain >= VALUES[move.captured!] && won.gain <= VALUES[move.captured!] + 2) idea(`Wins the ${NAMES[move.captured!]} on ${to}.`, [mine])
+  // A piece worth more than what comes later, and nothing taken for it: the capture is the point (19…Nxa1, a whole rook).
+  else if (move.captured && move.captured !== 'p' && won && won.capture.ply > 0 && played.captures[1]?.ply !== 1 && VALUES[move.captured] >= won.gain) idea(`Takes the ${NAMES[move.captured]} on ${to}.`)
   else if (move.captured && won && won.capture.ply > 0 && won.capture.from !== to) {
     // The capture isn't the win; a later move is: "Takes the e4 pawn, then 6…Qxd5 wins the bishop on d5."
     const traded = played.captures[1]?.ply === 1 && played.captures[1].square === to && VALUES[played.captures[1].piece] === VALUES[move.captured]

@@ -1,6 +1,6 @@
 import { Chess, type Square } from 'chess.js'
 import { winPercent, type Color } from './evaluation'
-import type { MoveNode } from './tree'
+import { uciToMove, type MoveNode } from './tree'
 import type { Score } from './uci'
 
 // Move classification and accuracy, computed from a finished game review.
@@ -514,6 +514,24 @@ export function classifyGame(line: MoveNode[], evals: Record<string, ReviewedPos
   }
 
   return { moves, counts, accuracy: gameAccuracy(line, evals) }
+}
+
+/**
+ * Would the best move here have been Legendary, had it been played? The same test the review uses, from its line alone:
+ * a sacrifice of the exchange also has to be the only good move, which a line can't show, so that's a no.
+ */
+export function legendaryWasThere(fen: string, best: { pv: string[]; score: Score }): boolean {
+  if (!best.pv[0]) return false
+  const color = turnOf(fen)
+  const chess = new Chess(fen)
+  try {
+    chess.move(uciToMove(best.pv[0]))
+  } catch {
+    return false
+  }
+  const win = moverWin(best.score, color)
+  const sac = sacrificeDetail(fen, chess.fen(), best.pv.slice(1), color, moverPawns(best.score, color), false)
+  return sac !== null && sac.kind !== 'exchange' && win >= HOLDS && (win < 97 || sac.declined)
 }
 
 /** Replaces the classes of the given moves (keyed by node id), e.g. a shared review's verdicts. */

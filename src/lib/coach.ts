@@ -1,10 +1,11 @@
 import { Chess, type PieceSymbol, type Square } from 'chess.js'
-import { explainMove, lineWins, type CoachFacts, type ExplainInput, type ExplainRow, type Explanation } from './explain'
+import { explainMove, lineWins, sacrifice, type CoachFacts, type ExplainInput, type ExplainRow, type Explanation } from './explain'
+import { legendaryWasThere } from './classify'
 import type { Color } from './evaluation'
 import { OPENING_IDEAS } from '../data/openingIdeas'
 import { inWords } from './explainWords'
 import { boardIdeas, NAMES } from './ideas'
-import { activeQueen, aimsAtCastle, blocksGuard, clingsToPawn, eyesKing, guardsFromThere, headsForKing, inARow, leavesPawn, letItGo, longDiagonal, pawnChain, pieceAt, pilesOnPin, queenEats, shield, shortOfSquares, winsTime, type Shield } from './plans'
+import { activeQueen, aimsAtCastle, blocksGuard, busyPawn, clingsToPawn, eyesKing, gambit, guardsFromThere, headsForKing, inARow, leavesPawn, letItGo, longDiagonal, missedCheck, offersTrade, pawnChain, pawnHitsBack, pieceAt, piecesFirst, pilesOnPin, queenEats, roomForRook, shield, shortOfSquares, winsTime, type Shield } from './plans'
 import { GIFT, OUCH, quiet, short, type Who } from './quips'
 import { spoken, wayWords } from './spoken'
 import { uciToMove } from './tree'
@@ -185,11 +186,23 @@ function wrongLine(facts: CoachFacts, input: ExplainInput, v: Voice, pick: Pick,
   const taker = watching ? v.other : mine ? 'They' : 'You'
   const gives = facts.gives && prize(facts.gives)
 
+  // A Legendary move that was there: the biggest thing to tell, short of a mate, or a piece just lost.
+  const legend = !mate && !mates && (shot || !gives || /pawn/.test(gives)) ? legendMissed(input) : null
+
   // A mate or a win that was there, and gone.
   const missedWin = chance?.match(/\bwins ([^.]+)/)?.[1]
   if (mate) return mine ? 'You had checkmate! So close!' : watching ? `${v.side} missed checkmate!` : `Your opponent missed checkmate. ${pick(GIFT.missed)}`
   if (mates) return mine ? `That allows checkmate. ${pick(OUCH.mate)}` : watching ? `${v.side} allows checkmate.` : `You have checkmate now. ${pick(GIFT.mate)}`
+  if (legend) {
+    if (!mine) return watching ? `${v.side} missed a legendary move: a ${legend.piece} sacrifice.` : `Your opponent missed a legendary move. ${pick(GIFT.missed)}`
+    const had = `You had a legendary move, a ${legend.piece} sacrifice!`
+    if (legend.back) return `Don’t rush to take back. ${had}`
+    const tail = shot ? pick(['It looks crazy, but it wins.', 'It looks like a gift, but it wins.']) : legend.check ? checksFirst(input.fenBefore) : 'It looks crazy, but it works.'
+    return `${had} ${tail}`
+  }
   if (!mine && !watching && shot) return `Your opponent missed a winning shot. ${pick(GIFT.missed)}`
+  const gift = shot && input.best.pv[0] ? sacrifice(input.fenBefore, input.best.pv[0]) : null
+  if (gift) return `${mine ? 'You' : v.side} missed a ${NAMES[gift.piece]} sacrifice! ${mine ? pick(['It looks crazy, but it wins.', 'It looks like a gift, but it wins.']) : 'It wins.'}`
   if (missedWin) {
     const what = prize(missedWin)
     if (shot) return mine ? `You had a winning shot! You could win ${what}.` : `${v.side} had a winning shot: ${what}.`
@@ -251,6 +264,21 @@ function ahead(score: ExplainInput['reply']['score'], input: ExplainInput, mover
 /** Two pieces in words: "two bishops", or "knight and bishop". */
 const pairWords = (a: PieceSymbol, b: PieceSymbol) => (a === b ? `two ${NAMES[a]}s` : `${NAMES[a]} and ${NAMES[b]}`)
 
+/** "They can push the pawn to b5, which hits your queen and your c4 bishop at once." */
+const hitBackWords = (back: NonNullable<ReturnType<typeof pawnHitsBack>>, v: Voice) =>
+  `${v.watching ? v.other : v.mine ? 'They' : 'You'} can push the pawn to ${back.at}, which hits ${sides(v).ours} queen${back.also ? ` and ${sides(v).ours} ${back.also.square} ${NAMES[back.also.piece]} at once` : ''}.`
+
+/** Said after a check that was missed, by the move number. */
+const CHECKS_FIRST = ['Checks first, always!', 'Always look at your checks first!', 'Look for a check before anything else!']
+const checksFirst = (fen: string) => CHECKS_FIRST[(Number(fen.split(' ')[5]) || 1) % 3]
+
+/** The sacrifice that would have earned the Legendary badge, had it been played. `back`: they took back instead. */
+function legendMissed(input: ExplainInput): { piece: string; check: boolean; back: boolean } | null {
+  const gift = input.best.pv[0] ? sacrifice(input.fenBefore, input.best.pv[0]) : null
+  if (!gift || !legendaryWasThere(input.fenBefore, input.best)) return null
+  return { piece: NAMES[gift.piece], check: gift.check, back: input.san.includes('x') && input.previous?.slice(2, 4) === input.uci.slice(2, 4) }
+}
+
 /** What went wrong with a mistake, in a player's words: short for the card, in full for Explain. `opens`: it wants "Careful!" in front. */
 function wentWrong(input: ExplainInput, v: Voice): { short: string; long: string; opens: boolean; cheer?: string; minor?: boolean } | null {
   const { fenBefore, uci, best, reply } = input
@@ -282,6 +310,25 @@ function wentWrong(input: ExplainInput, v: Voice): { short: string; long: string
       long: `${upper(theirs)} queen wants the ${saved} pawn, but ${lower(he)} didn’t have to save it. While she’s busy taking it, ${watching ? he : lower(he)} could ${moveWords(fenBefore, best.pv[0], input.previous)}.`,
     }
   }
+  const check = missedCheck(fenBefore, uci, best.pv[0], input.previous)
+  if (check) {
+    const [k, other] = check.hits
+    const who = mine ? 'You' : watching ? v.side : 'They'
+    // The engine's line when they take the piece anyway: mate says why the check is no gift.
+    const take = check.gift ? input.bestTake : null
+    const mate = take?.score.type === 'mate' && ahead(take.score, input, true) > 0 ? Math.abs(take.score.value) : 0
+    return {
+      minor: true,
+      opens: false,
+      cheer: 'Phew!',
+      short: check.back && mine && !check.gift
+        ? `Don’t rush to take back! Your ${NAMES[check.piece]} had a check that forks their ${pairWords(k.piece, other.piece)}.`
+        : `${who} missed a ${check.gift ? `${NAMES[check.piece]} sacrifice with check, hitting` : `${NAMES[check.piece]} check that forks`} ${theirs} ${pairWords(k.piece, other.piece)}.${mine ? ` ${checksFirst(fenBefore)}` : ''}`,
+      long: `${upper(ours)} ${NAMES[check.piece]} could go to ${check.to} with check, hitting ${theirs} king and ${other.square} ${NAMES[other.piece]} at once.${mate ? ` If ${they} take${s} the ${NAMES[check.piece]}, it’s mate in ${mate}.` : ''}${mine ? ` ${check.back ? 'Before you take back' : 'Before every move'}, look at your checks first.` : ''}`,
+    }
+  }
+  const back = pawnHitsBack(fenBefore, uci, reply.pv[0])
+  if (back) return { opens: true, short: `A pawn can hit ${ours} queen${back.also ? ` and ${NAMES[back.also.piece]} at once` : ''} now.`, long: hitBackWords(back, v) }
   const blocked = blocksGuard(fenBefore, uci, reply.pv[0])
   if (blocked)
     return {
@@ -430,6 +477,28 @@ function planOf(idea: string, input: ExplainInput, v: Voice, pick: Pick): Plan |
             : `Their queen is busy eating pawns. ${pick(['Let her! Get your pieces out.', 'Don’t panic, get your pieces out!'])}`,
     }
   }
+  const busy = !behind(input) && /^(Pushes the passed pawn|Protects|Deals with|No tactic here|A sensible move)/.test(idea) ? busyPawn(fenBefore, uci) : null
+  if (busy) {
+    const { guards, opens } = busy
+    return {
+      long: `The pawn on ${m.to} does two jobs. It guards ${ours} ${guards.square} ${NAMES[guards.piece]}${busy.boxes ? `, which keeps ${theirs} king short of squares,` : ''} and it opens the line for ${ours} ${opens.square} ${NAMES[opens.piece]}, all the way to ${opens.onto}.${boardIdeas(fenBefore, uci, reply.pv).some((i) => /passed pawn/.test(i.text)) ? ' And it’s a passed pawn, close to queening.' : ''}`,
+      short: `One little pawn, two jobs: it guards ${ours} ${NAMES[guards.piece]} and opens the line for ${guards.piece === opens.piece ? 'the other one' : `${ours} ${NAMES[opens.piece]}`}.${tail(['Lovely!'], ['Careful!'])}`,
+    }
+  }
+  const offer = input.cls === 'book' || ahead(reply.score, input, true) >= -70 ? gambit(fenBefore, uci) : null
+  if (offer)
+    return {
+      long: `${who} ${verb('give')} up a pawn on purpose: that’s the gambit. If ${watching ? `${v.other} takes` : mine ? 'they take' : 'you take'} on ${offer.at}, ${ours} ${NAMES[offer.piece]} takes back and comes out with the same move.`,
+      short: `${who} ${verb('give')} up a pawn for fast development.${tail(['I like it!'], ['Careful!'])}`,
+    }
+  const first = /^Develops the /.test(idea) && ahead(reply.score, input, true) >= -70 ? piecesFirst(fenBefore, uci) : null
+  if (first) {
+    const down = first.pawns === 1 ? 'A pawn' : 'Two pawns'
+    return {
+      long: `${who} ${verb('bring')} out the ${NAMES[m.piece]}. ${down} down, but ${ours} pieces are coming out faster: that’s what a gambit is for.`,
+      short: `${down} down, but ${ours} pieces are out first.${tail(['That’s the deal!'], ['Careful!'])}`,
+    }
+  }
   const leaves = (NOTHING.test(idea) || STOPS.test(idea) || Boolean(top && top.text === idea && top.weight <= 10)) && ahead(reply.score, input, true) >= 70 ? leavesPawn(fenBefore, uci) : null
   if (leaves)
     return {
@@ -464,6 +533,12 @@ function planOf(idea: string, input: ExplainInput, v: Voice, pick: Pick): Plan |
     const eyes = `The ${NAMES[m.piece]} eyes a pawn that only ${theirs} king guards.`
     return { long: `The ${NAMES[m.piece]} eyes ${pieceOf(theirs, 'p', weak.pawn)}, and only the king guards it.${weak.mate ? ` If ${ours} queen ever lands there, it’s mate.` : ''}`, short: `${eyes}${tail(['Nice!'], ['Careful!'])}` }
   }
+  const trade = NOTHING.test(idea) ? offersTrade(fenBefore, uci) : null
+  if (trade)
+    return {
+      long: `${who} ${verb('bring')} the knight to ${m.to}, where it hits ${theirs} ${trade.at} bishop. It’s an offer to trade the knight for it.`,
+      short: `${upper(ours)} knight wants to trade itself for ${theirs} bishop.${tail(['Fair swap!'], [''])}`,
+    }
   const heads = headsForKing(fenBefore, uci, reply.pv)
   if (heads) {
     const long = heads.closer
@@ -474,6 +549,12 @@ function planOf(idea: string, input: ExplainInput, v: Voice, pick: Pick): Plan |
       : watching ? `${v.side} is getting ready for a ${heads.wing} attack.` : mine ? `Getting ready for a ${heads.wing} attack.${tail(['I see!'], [])}` : 'Getting ready to attack your king. Careful!'
     return { long, short }
   }
+  const room = NOTHING.test(idea) ? roomForRook(fenBefore, uci) : null
+  if (room)
+    return {
+      long: `${upper(ours)} queen steps off the back rank, so the rook on ${room.rook} can come to ${room.to} and use the ${room.open ? 'open' : 'half-open'} file.`,
+      short: `${upper(ours)} queen steps aside to make room for the rook.${tail(['Teamwork!'], [''])}`,
+    }
   return NOTHING.test(idea) ? pawnPlan(input, v, tail) : null
 }
 
@@ -492,6 +573,9 @@ export function reasonFor(input: ExplainInput, you: Color | null, facts = explai
     const plan = facts.idea ? planOf(facts.idea, input, v, () => '') : null
     return plan && plan.long
   }
+  // A winning shot gone: the rows tell the shot, and this tells what their own move ran into.
+  const hit = facts.shot && !facts.mate ? pawnHitsBack(input.fenBefore, input.uci, input.reply.pv[0]) : null
+  if (hit) return hitBackWords(hit, v)
   const story = facts.mates || facts.mate || facts.shot ? null : wentWrong(input, v)
   if (story) return story.long
   const plan = facts.mates || facts.mate || facts.shot ? null : longDiagonal(input.fenBefore, input.uci)
@@ -517,7 +601,7 @@ export function explainFor(input: ExplainInput, you: Color | null): Explanation 
   if (!why) return told
   const [first, ...rest] = told.rows
   const row: ExplainRow = { key: 'idea', label: 'The idea', text: why, shapes: first?.shapes ?? [], play: first?.play }
-  return { ...told, rows: first?.key === 'idea' && STOPS.test(raw.coach?.idea ?? '') ? [first, { ...row, key: 'why', label: 'Also', shapes: [], play: undefined }, ...rest] : first?.key === 'idea' ? [{ ...first, text: why }, ...rest] : [...told.rows, { ...row, key: 'why', label: !WRONG.includes(input.cls) ? 'Why it works' : wentWrong(input, voiceOf(input, you)) ? 'Why' : longDiagonal(input.fenBefore, input.uci) ? 'The idea' : 'Why it works', shapes: [], play: undefined }] }
+  return { ...told, rows: first?.key === 'idea' && STOPS.test(raw.coach?.idea ?? '') ? [first, { ...row, key: 'why', label: 'Also', shapes: [], play: undefined }, ...rest] : first?.key === 'idea' ? [{ ...first, text: why }, ...rest] : [...told.rows, { ...row, key: 'why', label: !WRONG.includes(input.cls) ? 'Why it works' : raw.coach?.shot || wentWrong(input, voiceOf(input, you)) ? 'Why' : longDiagonal(input.fenBefore, input.uci) ? 'The idea' : 'Why it works', shapes: [], play: undefined }] }
 }
 
 /** The coach's face for a moment. */

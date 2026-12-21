@@ -1,5 +1,5 @@
 import { Chess, type PieceSymbol, type Square } from 'chess.js'
-import { forkTargets } from './explain'
+import { forkTargets, sacrifice } from './explain'
 import { ALL, attackersOf, attacksFrom, boardOf, fileOf, loose, NAMES, other, pins, rankOf, relRank, rowOf, VALUES, type Board, type Side } from './ideas'
 import { uciToMove } from './tree'
 
@@ -302,6 +302,99 @@ export function guardsFromThere(fen: string, uci: string, best?: string, reply?:
     .filter((s) => s !== p.m.to && now[s]?.color === p.m.color && now[s]!.type !== 'k' && !before.includes(s) && !attackersOf(now, s, p.m.color).length && attackersOf(there, s, p.m.color).includes(b.m.to))
     .sort((x, y) => VALUES[now[y]!.type] - VALUES[now[x]!.type])
   return at ? { piece: p.m.piece, better: b.m.to, at, left: now[at]!.type, by: r.m.piece, to: r.m.to } : null
+}
+
+/** Pawns up or down for `c`, or null when anything else is missing on one side only. */
+function pawnsUp(b: Board, c: Side): number | null {
+  const count = (t: PieceSymbol, side: Side) => ALL.filter((s) => b[s]?.type === t && b[s]!.color === side).length
+  return (['n', 'b', 'r', 'q'] as const).every((t) => count(t, 'w') === count(t, 'b')) ? count('p', c) - count('p', other(c)) : null
+}
+
+/** A gambit: a pawn put where theirs can take it, by a side already a pawn down, with a piece at home that comes out by taking back (3.c3). */
+export function gambit(fen: string, uci: string): { at: Square; piece: PieceSymbol } | null {
+  const p = played(fen, uci)
+  if (!p || !early(fen) || p.m.piece !== 'p' || p.m.captured || p.chess.inCheck()) return null
+  const { to, color } = p.m
+  const b = boardOf(p.chess.fen())
+  const down = pawnsUp(b, color)
+  if (down === null || down >= 0 || !attackersOf(b, to, other(color)).some((s) => b[s]!.type === 'p')) return null
+  const out = attackersOf(b, to, color).find((s) => (b[s]!.type === 'n' || b[s]!.type === 'b') && relRank(s, color) === 0)
+  return out ? { at: to, piece: b[out]!.type } : null
+}
+
+/** What a gambit buys: a pawn or two down, with the third piece coming out and two more out than theirs. Said once: there's only one third piece. */
+export function piecesFirst(fen: string, uci: string): { pawns: number } | null {
+  const p = played(fen, uci)
+  if (!p || !early(fen) || (p.m.piece !== 'n' && p.m.piece !== 'b') || p.m.captured || p.chess.inCheck()) return null
+  const c = p.m.color
+  const b = boardOf(p.chess.fen())
+  const down = pawnsUp(b, c)
+  return down !== null && down < 0 && down >= -2 && asleep(b, c) === 1 && asleep(boardOf(fen), c) === 2 && asleep(b, other(c)) >= 3 ? { pawns: -down } : null
+}
+
+/** A knight that goes after a bishop, or the other way round, guarded on both sides: an offer to trade. */
+export function offersTrade(fen: string, uci: string): { mine: PieceSymbol; theirs: PieceSymbol; at: Square } | null {
+  const p = played(fen, uci)
+  if (!p || p.m.piece !== 'n' || p.m.captured || p.chess.inCheck()) return null
+  const b = boardOf(p.chess.fen())
+  if (loose(b, p.m.to)) return null
+  const before = boardOf(fen)
+  const at = attacksFrom(b, p.m.to).find((s) => b[s]?.type === 'b' && b[s]!.color !== p.m.color && !loose(b, s) && !attackersOf(before, s, p.m.color).length)
+  return at ? { mine: 'n', theirs: 'b', at } : null
+}
+
+/** The queen leaves the back rank, so a rook can slide to the open or half-open file she stood on (8.Qe2, for Rd1). */
+export function roomForRook(fen: string, uci: string): { rook: Square; to: Square; open: boolean } | null {
+  const p = played(fen, uci)
+  if (!p || p.m.piece !== 'q' || p.m.captured || relRank(p.m.from, p.m.color) !== 0 || relRank(p.m.to, p.m.color) === 0 || p.chess.inCheck()) return null
+  const { from, to, color } = p.m
+  const b = boardOf(p.chess.fen())
+  const file = ALL.filter((s) => s[0] === from[0] && b[s])
+  if (file.some((s) => b[s]!.type === 'p' && b[s]!.color === color) || loose(b, to)) return null
+  const rook = attackersOf(b, from, color).find((s) => b[s]!.type === 'r' && s[1] === from[1])
+  return rook ? { rook, to: from, open: !file.some((s) => b[s]!.type === 'p') } : null
+}
+
+/** One pawn step that does two jobs: it guards a piece they were hitting, and opens the line for another (15.d6). */
+export function busyPawn(fen: string, uci: string): { guards: { piece: PieceSymbol; square: Square }; opens: { piece: PieceSymbol; square: Square; onto: Square }; boxes: boolean } | null {
+  const p = played(fen, uci)
+  if (!p || p.m.piece !== 'p' || p.m.captured || p.m.promotion || p.chess.inCheck()) return null
+  const { to, color } = p.m
+  const them = other(color)
+  const [before, b] = [boardOf(fen), boardOf(p.chess.fen())]
+  const own = (s: Square) => b[s]?.color === color && b[s]!.type !== 'p' && b[s]!.type !== 'k'
+  const guards = attacksFrom(b, to).find((s) => own(s) && attackersOf(before, s, them).length && !attackersOf(before, s, color).length)
+  if (!guards) return null
+  for (const s of ALL.filter((x) => own(x) && x !== guards && 'brq'.includes(b[x]!.type))) {
+    const had = attacksFrom(before, s)
+    const onto = attacksFrom(b, s).find((t) => !had.includes(t) && b[t]?.color === them && b[t]!.type !== 'k')
+    if (!onto) continue
+    const king = kingOf(b, them)
+    return { guards: { piece: b[guards]!.type, square: guards }, opens: { piece: b[s]!.type, square: s, onto }, boxes: Boolean(king && attacksFrom(b, guards).some((t) => !b[t] && steps(t, king) === 1)) }
+  }
+  return null
+}
+
+/** An attack on a piece that a pawn answers by hitting the queen that came, and maybe another piece with her (16.Qa4 b5). */
+export function pawnHitsBack(fen: string, uci: string, reply?: string): { at: Square; also: { piece: PieceSymbol; square: Square } | null } | null {
+  const p = played(fen, uci)
+  const r = p && reply ? played(p.chess.fen(), reply) : null
+  if (!p || !r || p.m.piece !== 'q' || r.m.piece !== 'p' || r.m.captured) return null
+  const b = boardOf(r.chess.fen())
+  const hits = attacksFrom(b, r.m.to)
+  if (!hits.includes(p.m.to)) return null
+  const also = hits.find((s) => s !== p.m.to && b[s]?.color === p.m.color && b[s]!.type !== 'p')
+  return { at: r.m.to, also: also ? { piece: b[also]!.type, square: also } : null }
+}
+
+/** A check that forks was there, and something quieter was played: the lesson is to look at the checks first. `back`: played was taking back. */
+export function missedCheck(fen: string, uci: string, best?: string, previous?: string): { piece: PieceSymbol; to: Square; hits: { piece: PieceSymbol; square: Square }[]; back: boolean; gift: boolean } | null {
+  const p = played(fen, uci)
+  const b = best ? played(fen, best) : null
+  if (!p || !b || !b.chess.inCheck() || p.chess.inCheck() || b.m.piece === 'k' || b.m.piece === 'p') return null
+  const hits = forkTargets(b.chess.fen(), b.m.to).slice(0, 2)
+  if (hits.length < 2 || hits[0].piece !== 'k' || hits[1].piece === 'p') return null
+  return { piece: b.m.piece, to: b.m.to, hits, back: Boolean(p.m.captured && previous?.slice(2, 4) === p.m.to), gift: Boolean(sacrifice(fen, best!)) }
 }
 
 /** A pawn step that makes room for the bishop on the long diagonal, and what it would aim at from there (4.b3, for Bb2 and e5). */
