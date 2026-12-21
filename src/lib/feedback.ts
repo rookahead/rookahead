@@ -237,18 +237,18 @@ export async function shotLinks(paths: string[]): Promise<Record<string, string>
   }
 }
 
-// The Send feedback window, opened from anywhere (the Settings menu, the You tab, the Feedback page).
-let open = false
+// The Send feedback window, opened from anywhere (the Settings menu, the You tab, the Feedback page), and what it opens on.
+let open: FeedbackKind | null = null
 const openListeners = new Set<() => void>()
 const tellOpen = () => openListeners.forEach((l) => l())
 /** Opens it; a guest gets the Feedback page instead, which asks them to sign up or log in. */
-export const openFeedback = () => {
+export const openFeedback = (kind: FeedbackKind = 'bug') => {
   if (accountNow().status === 'guest') return navigate('/feedback')
-  open = true
+  open = kind
   tellOpen()
 }
 export const closeFeedback = () => {
-  open = false
+  open = null
   tellOpen()
 }
 export const useFeedbackOpen = () =>

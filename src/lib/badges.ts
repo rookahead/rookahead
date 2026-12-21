@@ -4,22 +4,32 @@ import { inApp } from './install'
 import { loadTesters } from './testers'
 
 // Badges: a founding member's, claimed after a few days here and numbered, a tester's, earned over two weeks in the Android
-// app, and a bug hunter's, given by hand. The database decides (supabase/schema.sql, my_badges); someone else's come with
-// their profile (playerPage.ts) or the list of players (players.ts).
+// app, and those given by hand: a bug hunter's, the club's (the Castle, for people whose help was used) and a supporter's,
+// the first five of them numbered in a badge of their own. The database decides (supabase/schema.sql, my_badges); someone else's come with
+// their profile (playerPage.ts).
 
-export type BadgeKind = 'founder' | 'tester' | 'bug'
+export type BadgeKind = 'founder' | 'castle' | 'tester' | 'bug' | 'first' | 'supporter'
 
 export interface Badge {
   kind: BadgeKind
-  /** A founding member's number. */
+  /** A founding member's number, or one of the first five supporters'. */
   no: number | null
 }
 
-export const BADGE_NAME: Record<BadgeKind, string> = { founder: 'Founding member', tester: 'Tester', bug: 'Bug hunter' }
+export const BADGE_NAME: Record<BadgeKind, string> = {
+  founder: 'Founding member',
+  castle: 'The Castle',
+  tester: 'Tester',
+  bug: 'Bug hunter',
+  first: 'First five',
+  supporter: 'Supporter',
+}
 export const BADGE_KINDS = Object.keys(BADGE_NAME) as BadgeKind[]
 
-/** "Founding member No. 23". */
-export const badgeTitle = ({ kind, no }: Badge) => (no === null ? BADGE_NAME[kind] : `${BADGE_NAME[kind]} No. ${no}`)
+/** "Founding member No. 23", "First five #2". */
+export const badgeTitle = ({ kind, no }: Badge) => (no === null ? BADGE_NAME[kind] : `${BADGE_NAME[kind]} ${badgeNo({ kind, no })}`)
+/** The number as its ribbon has it. */
+export const badgeNo = ({ kind, no }: Badge) => (kind === 'first' ? `#${no}` : `No. ${no}`)
 
 /** What the database (or this browser) had, made safe, in the order they're shown. */
 export function readBadges(raw: unknown): Badge[] {
@@ -27,7 +37,7 @@ export function readBadges(raw: unknown): Badge[] {
   return BADGE_KINDS.flatMap((kind) => {
     const row = rows.find((r) => r?.kind === kind)
     if (!row) return []
-    return [{ kind, no: kind === 'founder' && typeof row.no === 'number' ? row.no : null }]
+    return [{ kind, no: (kind === 'founder' || kind === 'first') && typeof row.no === 'number' ? row.no : null }]
   })
 }
 
@@ -77,7 +87,7 @@ export const canClaim = (m: MyBadges | null): boolean => Boolean(m) && !has(m, '
 
 /** How long the bell says a badge came. */
 const NEWS_MS = 30 * 24 * 3_600_000
-/** The badges that came by themselves lately: a tester's, a bug hunter's. */
+/** The badges that came by themselves, or were given, lately: all but a founding member's. */
 export const earnedLately = (m: MyBadges | null, now = Date.now()): BadgeKind[] => (m?.badges ?? []).map((b) => b.kind).filter((k) => k !== 'founder' && now - (m!.given[k] ?? 0) < NEWS_MS)
 
 // Kept in this browser too (as it was sent), so your profile has them from its first frame.

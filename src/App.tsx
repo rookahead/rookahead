@@ -36,6 +36,7 @@ import { NotificationsPage } from './pages/Notifications'
 import { EditorPage } from './pages/Editor'
 import { FeedbackHost } from './components/FeedbackDialog'
 import { FeedbackPage } from './pages/Feedback'
+import { HelpPage } from './pages/Help'
 import { FriendsPage } from './pages/Friends'
 import { GetStartedPage } from './pages/GetStarted'
 import { HomePage } from './pages/Home'
@@ -350,6 +351,7 @@ export default function App() {
             {appRoute === 'notifications' && <NotificationsPage notifyOff={settings.notifyOff} />}
             {appRoute === 'friends' && <FriendsPage />}
             {appRoute === 'feedback' && <FeedbackPage />}
+            {appRoute === 'help' && <HelpPage theme={settings.boardTheme} />}
             <FeedbackHost />
             {appRoute === 'messages' && <MessagesPage name={chatName(pathname)} settings={settings} onOpenAnalysis={openAnalysis} />}
             {appRoute === 'watch' && <WatchPage id={watchedId(pathname) ?? ''} settings={settings} onOpenAnalysis={openAnalysis} />}

@@ -397,9 +397,22 @@ added shows its clock where others show the hour, and has a dots menu.
 **Player badges** (BadgeMark.tsx): a metal shield, gold for a founding member, silver for a tester, bronze for a bug hunter,
 its right half a shade darker, with a light edge in dark and a dark one in light. On a profile they're 84px (60px on a phone,
 in a row over the buttons) with a ribbon in the edge's colour across them: "No. 23", TESTER, HUNTER. Beside a name they're
-20px, with no ribbon and a plainer picture. No glow, and nothing moves. Nobody gets one for signing up: founding member is
+20px, with no ribbon and a plainer picture. No glow, and nothing moves. Three more are given by hand: the club's, the Castle,
+is Cassie as a shield, white with battlements and eyes, edged in the board's blue; a supporter's is pink with a white heart;
+the first five supporters' is a pink heart edged in gold with the rook in it, numbered #1 to #5. Those two hearts beat once
+when pointed at. Nobody gets one for signing up: founding member is
 claimed after 3 days here, tester comes after 14 days with the app, bug hunter is given by hand. The bell says when one is
 ready to claim or has come.
+
+**Help us get better** (/help, HelpCard.tsx): on the blog's board, its knight in the room around the cards. Home's columns: on the
+left Launch the app, a navy card (#0d2a85 in both themes, #3b76ff button) with pawns pushing a phone up, four tiles (Train the
+coach, Tune the verdicts, Design with us, Keep it running) and They made it better; on the right Rewards (the Castle at 96px, its
+perks ticked, the other badges a row each) and They stood beside us first. Both lists of people are hidden while empty. On a
+phone the ways come first, then Rewards, then the people. The two questions show one move at a time in a 700px window (a sheet on
+a phone). The way in is a card over Support in the sidebar, 88px, pawns carrying the rook; a phone's Home has it as a 96px banner
+with a ✕. In the app there's no testers' card and nothing about money. On Train the coach Cassie sways like a
+pendulum and never stops part way; on Design with us the pencil draws her, 9 seconds round. Never slow near upright: a long edge a degree off
+turns into steps.
 
 **Flip board** is one icon everywhere: two arrows chasing each other round a square, the same drawing either way up.
 **An icon in its own circle** (the Friends window, the friend cards, Add game) is one picture, circle and all (`Ringed`,
@@ -427,10 +440,8 @@ name (rating), when · the result, the !! badge; the move; its board. The board 
 dimmed, the O's solid eyes with pupils looking ahead) over AHEAD in white, set 9px to the right; 12px capitals, the two lines (28px) a little shorter than the tile. Then Home, Play, Puzzles, Study (our rook in a graduation cap; a menu: Analysis
 board, and Bootcamp with its tent), Game review (the game you were just on, or Load a game; a soft wash of the board's light square, its word and icon
 in that blue, and a pill of it at the row's end counting this week's games not reviewed yet, up to 99+; in light, the
-Play online card's pale blue under navy words, with a navy count). At the foot, Test the Android app (while
-it's in testing: an 88px card in Play online's navy, a phone with the rook on it rising from its foot at 10°; a 40px button
-with the robot's head in a window under 634px tall and on the rail; its window has the two steps; on an Android phone, Home has the same card across it under the greeting, and the
-steps in a sheet), the pink
+Play online card's pale blue under navy words, with a navy count). At the foot, Help us get better (an 88px
+navy card, pawns carrying the rook; a 40px button with a pawn in a window under 634px tall and on the rail), the pink
 Support button, Search, a row of four icons, each drawn as tall as the others (Friends, Messages, the bell, Settings), and your card, which goes to your profile. Settings opens a menu over the row: All settings, the theme, Collapse and Log out. Home has no
 Game review card, and no link to review several games at once (the sidebar's Game review counts them).
 

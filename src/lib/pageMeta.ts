@@ -42,6 +42,10 @@ export const PAGE_META: Record<string, PageMeta> = {
     title: 'Chess board editor · Rookahead',
     description: 'Set up any chess position: drag pieces on and off the board, choose who is to move and castling, copy the FEN, then analyse it free with Stockfish 19.',
   },
+  '/help': {
+    title: 'Help us get better · Rookahead',
+    description: 'Help make a free chess site better: test the Android app, train the coach, tune the verdicts or share a design idea, and earn a place in the club.',
+  },
   '/bootcamp': {
     title: 'Bootcamp: study chess together · Rookahead',
     description: 'One live chess board for up to 8 people: a coach and students, or friends. Share a link and pass the board to anyone. Free, with no account to join.',

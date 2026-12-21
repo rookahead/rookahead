@@ -6,7 +6,7 @@ import { inApp } from './install'
 // event is a name, a short tag and the kind of device; never moves, games or anything typed. Guests
 // send nothing. Events wait a moment and go up together, and a failed send is simply dropped.
 
-export type UsageEvent = 'open' | 'review_start' | 'review_done' | 'puzzle_solved' | 'explain' | 'bot_game' | 'online_game'
+export type UsageEvent = 'open' | 'review_start' | 'review_done' | 'puzzle_solved' | 'explain' | 'bot_game' | 'online_game' | 'help'
 
 export interface UsageRow {
   event: UsageEvent
@@ -49,7 +49,11 @@ export function keepQueued(rows: UsageRow[]): UsageRow[] {
 /** Lowercase letters, digits and dashes, at most 20: what the table accepts. */
 export const tag = (detail: string) => detail.toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 20)
 
+/** Sends what's waiting now, for a link that leaves the app; it never holds the link up for long. */
+export const sendUse = () => Promise.race([send(), new Promise<void>((done) => setTimeout(done, 700))])
+
 async function send() {
+  clearTimeout(timer)
   timer = undefined
   const { status } = accountNow()
   // Still restoring the session: the account listener sends once it's known.

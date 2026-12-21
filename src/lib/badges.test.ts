@@ -17,6 +17,7 @@ describe('readBadges', () => {
   it('names them', () => {
     expect(badgeTitle({ kind: 'founder', no: 23 })).toBe('Founding member No. 23')
     expect(badgeTitle({ kind: 'bug', no: null })).toBe('Bug hunter')
+    expect(badgeTitle({ kind: 'first', no: 2 })).toBe('First five #2')
   })
 })
 

@@ -1,14 +1,28 @@
-import type { ReactNode } from 'react'
-import { badgeTitle, type Badge, type BadgeKind } from '../lib/badges'
+import { useId, type ReactNode } from 'react'
+import { badgeNo, badgeTitle, type Badge, type BadgeKind } from '../lib/badges'
 import { ROOK } from './RookLogo'
 
-// The badges (DESIGN.md, "Player badges"): a metal shield with a ribbon across it. On a 100 grid; the colours are in
-// index.css (.badge-mark). Beside a name there's no room for the ribbon, and the pictures are plainer.
+// The badges (DESIGN.md, "Player badges"): a metal shield with a ribbon across it. The club's is Cassie, a shield with
+// battlements and eyes; the first five supporters' is a heart. On a 100 grid; the colours are in index.css
+// (.badge-mark). Beside a name there's no room for the ribbon, and the pictures are plainer.
 const SHIELD = 'M50 7C60 13 73 16.5 87 17V50C87 71 72 85 50 94C28 85 13 71 13 50V17C27 16.5 40 13 50 7Z'
 /** Its right half, in the shade. */
 const SHADE = 'M50 7C60 13 73 16.5 87 17V50C87 71 72 85 50 94Z'
 
+const WALL = 'M13 9H28V18H41V9H59V18H72V9H87V50C87 71 72 85 50 94C28 85 13 71 13 50Z'
+const WALL_SHADE = 'M50 9H59V18H72V9H87V50C87 71 72 85 50 94Z'
+/** On a 24 grid. */
+const HEART = 'M12 20s-7-4.4-8.9-8.8C1.7 8 3.6 4.5 7 4.5c2 0 3.5 1.1 5 2.8 1.5-1.7 3-2.8 5-2.8 3.4 0 5.3 3.5 3.9 6.7C19 15.6 12 20 12 20z'
+const heartAt = (y: number, size: number) => `translate(50 ${y}) scale(${size}) translate(-12 -12.25)`
+
 const Rook = ({ x, y, size }: { x: number; y: number; size: number }) => <path className="ink" fillRule="evenodd" transform={`translate(${x} ${y}) scale(${size})`} d={ROOK} />
+
+/** The beat is the group's: on the path itself, its centre would move the heart too. */
+const Beating = ({ at }: { at: string }) => (
+  <g className="beat">
+    <path className="ink" transform={at} d={HEART} />
+  </g>
+)
 
 const Bug = () => (
   <>
@@ -20,8 +34,26 @@ const Bug = () => (
   </>
 )
 
-const PICTURE: Record<BadgeKind, { large: ReactNode; small: ReactNode }> = {
+const PICTURE: Record<Exclude<BadgeKind, 'first'>, { large: ReactNode; small: ReactNode }> = {
   founder: { large: <Rook x={28.2} y={12.5} size={1.813} />, small: <Rook x={21.8} y={20.8} size={2.35} /> },
+  castle: {
+    large: (
+      <>
+        <ellipse className="ink" cx="38" cy="41" rx="6" ry="9" />
+        <ellipse className="ink" cx="62" cy="41" rx="6" ry="9" />
+      </>
+    ),
+    small: (
+      <>
+        <ellipse className="ink" cx="38" cy="48" rx="7.5" ry="11" />
+        <ellipse className="ink" cx="62" cy="48" rx="7.5" ry="11" />
+      </>
+    ),
+  },
+  supporter: {
+    large: <Beating at={heartAt(38.5, 2.5)} />,
+    small: <Beating at={heartAt(51, 3.2)} />,
+  },
   tester: {
     large: (
       <g transform="translate(50 41) scale(.74) translate(-50 -50)">
@@ -52,7 +84,26 @@ const PICTURE: Record<BadgeKind, { large: ReactNode; small: ReactNode }> = {
   },
 }
 
-const RIBBON: Record<BadgeKind, string> = { founder: 'FOUNDER', tester: 'TESTER', bug: 'HUNTER' }
+const RIBBON: Record<BadgeKind, string> = { founder: 'FOUNDER', castle: 'CASTLE', tester: 'TESTER', bug: 'HUNTER', first: '#1', supporter: 'SUPPORTER' }
+
+/** The first five's: the heart itself, edged in gold, the rook in it. */
+function Heart({ small }: { small: boolean }) {
+  const half = useId()
+  const at = small ? heartAt(50, 4.9) : heartAt(48, 5.1)
+  return (
+    <g className="beat">
+      <clipPath id={half}>
+        <rect x="50" y="0" width="50" height="100" />
+      </clipPath>
+      <path className="field" transform={at} d={HEART} />
+      <g clipPath={`url(#${half})`}>
+        <path className="shade" transform={at} d={HEART} />
+      </g>
+      {small ? <Rook x={29.6} y={26.9} size={1.7} /> : <Rook x={33.8} y={24.6} size={1.35} />}
+      <path className="edge" transform={at} d={HEART} />
+    </g>
+  )
+}
 
 /** One badge, its ribbon across it. `small`: beside a name. */
 export function BadgeMark({ badge, small = false }: { badge: Badge; small?: boolean }) {
@@ -60,18 +111,24 @@ export function BadgeMark({ badge, small = false }: { badge: Badge; small?: bool
   return (
     <svg className={`badge-mark ${badge.kind} ${small ? 'small' : ''}`} viewBox="0 0 100 100" role="img" aria-label={title}>
       <title>{title}</title>
-      <path className="field" d={SHIELD} />
-      <path className="shade" d={SHADE} />
-      {PICTURE[badge.kind][small ? 'small' : 'large']}
-      <path className="edge" d={SHIELD} />
-      {!small && (
+      {badge.kind === 'first' ? (
+        <Heart small={small} />
+      ) : (
         <>
+          <path className="field" d={badge.kind === 'castle' ? WALL : SHIELD} />
+          <path className="shade" d={badge.kind === 'castle' ? WALL_SHADE : SHADE} />
+          {PICTURE[badge.kind][small ? 'small' : 'large']}
+          <path className="edge" d={badge.kind === 'castle' ? WALL : SHIELD} />
+        </>
+      )}
+      {!small && (
+        <g transform={badge.kind === 'first' ? 'translate(0 -5)' : undefined}>
           <path className="fold" d="M2 66L14 63V83L2 86L7 75ZM98 66L86 63V83L98 86L93 75Z" />
           <rect className="ribbon" x="8" y="62" width="84" height="20" rx="4" />
           <text x="50" y="77" textAnchor="middle">
-            {badge.no === null ? RIBBON[badge.kind] : `No. ${badge.no}`}
+            {badge.no === null ? RIBBON[badge.kind] : badgeNo(badge)}
           </text>
-        </>
+        </g>
       )}
     </svg>
   )

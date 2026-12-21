@@ -2,17 +2,11 @@ import { useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { useMediaQuery } from '../hooks/useMediaQuery'
 import { joinTesters, TESTER_DAYS, useMyBadges, type MyBadges } from '../lib/badges'
-import { inApp } from '../lib/install'
 import { TESTERS_GROUP_URL, TESTING_URL } from '../lib/links'
-import { loadTesters, onAndroid, saveTesters, type TestStep } from '../lib/testers'
-import { CROSS, TICK } from './PeopleIcons'
-import { ROOK } from './RookLogo'
+import { loadTesters, saveTesters, type TestStep } from '../lib/testers'
+import { TICK } from './PeopleIcons'
 import { Sheet } from './Sheet'
 import { WindowDialog } from './WindowDialog'
-
-// The robot's head (Material Icons, Apache 2.0): the card folded to a button, on the rail and in a short window.
-const ANDROID =
-  'M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85-.29-.15-.65-.06-.83.22l-1.88 3.24c-2.86-1.21-6.08-1.21-8.94 0L5.65 5.67c-.19-.29-.58-.38-.87-.2-.28.18-.37.54-.22.83L6.4 9.48C3.3 11.25 1.28 14.44 1 18h22c-.28-3.56-2.3-6.75-5.4-8.52zM7 15.25c-.69 0-1.25-.56-1.25-1.25S6.31 12.75 7 12.75s1.25.56 1.25 1.25-.56 1.25-1.25 1.25zm10 0c-.69 0-1.25-.56-1.25-1.25s.56-1.25 1.25-1.25 1.25.56 1.25 1.25-.56 1.25-1.25 1.25z'
 
 const TITLE = 'Test the Rookahead Android app'
 
@@ -21,37 +15,6 @@ const STEPS = [
   { what: 'Join the testers’ group', go: 'Join', did: 'I joined', href: TESTERS_GROUP_URL },
   { what: 'Become a tester, then install', go: 'Google Play', did: 'I installed it', href: TESTING_URL },
 ]
-
-/** The card's words, and the phone rising from its foot. */
-const CARD = (
-  <>
-    <span className="test-app-words">
-      Test the <span>Android app</span>
-    </span>
-    <span className="test-app-phone" aria-hidden>
-      <svg viewBox="0 0 24 24">
-        <path d={ROOK} />
-      </svg>
-    </span>
-  </>
-)
-
-/** The sidebar's card asking for testers of the Android app, and its window. Not in the app itself. */
-export function TestApp({ rail }: { rail: boolean }) {
-  const [open, setOpen] = useState(false)
-  if (inApp()) return null
-  return (
-    <>
-      <button className="test-app" onClick={() => setOpen(true)} aria-haspopup="dialog" aria-label={TITLE} title={rail ? TITLE : undefined}>
-        <svg className="test-app-android" viewBox="0 0 24 24" aria-hidden>
-          <path d={ANDROID} />
-        </svg>
-        {CARD}
-      </button>
-      {open && <TestAppWindow onClose={() => setOpen(false)} />}
-    </>
-  )
-}
 
 /** A plain button for it (the Get started page): the window on a computer, the sheet on a phone. */
 export function TestAppButton({ className, phone, children }: { className: string; phone: boolean; children: ReactNode }) {
@@ -68,7 +31,7 @@ export function TestAppButton({ className, phone, children }: { className: strin
   )
 }
 
-/** The two steps, opened from elsewhere (the Badges card). */
+/** The two steps, opened from elsewhere (Help us get better, the Badges card). */
 export function TestAppSteps({ onClose }: { onClose: () => void }) {
   return useMediaQuery('(max-width: 1140px)') ? <TestAppSheet onClose={onClose} /> : <TestAppWindow onClose={onClose} />
 }
@@ -82,35 +45,6 @@ function TestAppWindow({ onClose }: { onClose: () => void }) {
       <p className="test-app-note">{noteFor(steps, mine)}</p>
       <Steps steps={steps} set={set} />
     </WindowDialog>
-  )
-}
-
-/** Home on an Android phone: the sidebar's card made wide, until it's closed or both steps are done, and its sheet. */
-export function TestAppBanner() {
-  const [closed, setClosed] = useState(() => loadTesters().closed)
-  const [open, setOpen] = useState(false)
-  if (!onAndroid() || closed) return null
-  const close = () => {
-    saveTesters({ ...loadTesters(), closed: true })
-    setClosed(true)
-  }
-  return (
-    <section className="test-banner" aria-label="Rookahead for Android">
-      <button className="test-app" onClick={() => setOpen(true)} aria-haspopup="dialog" aria-label={TITLE}>
-        {CARD}
-      </button>
-      <button className="icon-btn" onClick={close} aria-label="Not now">
-        {CROSS}
-      </button>
-      {open && (
-        <TestAppSheet
-          onClose={() => {
-            setOpen(false)
-            setClosed(loadTesters().closed)
-          }}
-        />
-      )}
-    </section>
   )
 }
 
@@ -139,7 +73,7 @@ function useSteps(): [TestStep[], Reached] {
   const [steps, setSteps] = useState<TestStep[]>(() => loadTesters().steps)
   const set: Reached = (i, to) => {
     const next = steps.map((s, j) => (j === i ? to : s))
-    saveTesters({ ...loadTesters(), steps: [next[0], next[1]] })
+    saveTesters({ steps: [next[0], next[1]] })
     setSteps(next)
     // Signed in, the badge's days can start; a guest's Join counts once they have an account (badges.ts).
     if (i === 0) void joinTesters()

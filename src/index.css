@@ -1103,10 +1103,9 @@ svg {
   display: none;
 }
 
-/* Test the Android app (TestApp.tsx): a small card over Support, in Play online's navy, a phone rising from its foot with
-   the rook on it. In a window too short for it, and on the rail, it's a button like Support, with the robot's head. */
-.test-app {
-  position: relative;
+/* Help us get better (HelpCard.tsx): a small card over Support, in the app's navy in both themes, pawns carrying the rook
+   along its foot. In a window too short for it, and on the rail, it's a button like Support, with a pawn. */
+.help-card {
   flex: none;
   display: flex;
   align-items: center;
@@ -1115,36 +1114,32 @@ svg {
   height: 88px;
   box-sizing: border-box;
   padding: 0 0 0 14px;
-  border: 0;
   border-radius: 16px;
-  overflow: hidden;
-  background: var(--pc-card);
-  color: var(--pc-ink);
-  text-align: left;
-  cursor: pointer;
+  background:
+    linear-gradient(90deg, #0d2a85 12%, transparent 60%),
+    url(./assets/help/carry.webp) right bottom / auto 95% no-repeat,
+    #0d2a85;
+  color: #ffffff;
+  text-decoration: none;
 }
 
 @media (hover: hover) {
-  .test-app:hover {
-    background: color-mix(in srgb, var(--pc-card) 82%, var(--pc-go));
-  }
-
-  .test-app:hover .test-app-phone {
-    transform: rotate(6deg) translateY(-4px);
+  .help-card:hover {
+    filter: brightness(1.12);
   }
 }
 
-.test-app-words {
+.help-card-words {
   font: 700 16.5px/21px var(--font-display);
   letter-spacing: -0.02em;
   white-space: nowrap;
 }
 
-.test-app-words span {
+.help-card-words span {
   display: block;
 }
 
-.test-app-android {
+.help-card svg {
   display: none;
   flex: none;
   width: 20px;
@@ -1152,99 +1147,90 @@ svg {
   fill: currentColor;
 }
 
-/* Its screen is the app's icon: the board's light blue, the rook in the board's blue. */
-.test-app-phone {
-  position: absolute;
-  top: 15px;
-  right: 12px;
-  width: 54px;
-  height: 104px;
-  box-sizing: border-box;
-  border: 3px solid currentColor;
-  border-radius: 12px;
-  background: #a5b9e8;
-  transform: rotate(10deg);
-  transition: transform 0.2s ease-out;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .test-app:is(*, :hover) .test-app-phone {
-    transform: rotate(10deg);
-    transition: none;
-  }
-}
-
-.test-app-phone::before {
-  content: '';
-  position: absolute;
-  top: 4px;
-  left: 17px;
-  width: 14px;
-  height: 3px;
-  border-radius: 2px;
-  background: currentColor;
-}
-
-.test-app-phone svg {
-  position: absolute;
-  top: 17px;
-  left: 8px;
-  width: 32px;
-  height: 32px;
-  fill: #3c6bd7;
-}
-
-.sidebar.rail .test-app {
+.sidebar.rail .help-card {
   width: 48px;
   height: 40px;
   border-radius: 12px;
+  background: #0d2a85;
 }
 
-.sidebar.rail .test-app-android {
+.sidebar.rail .help-card svg {
   display: block;
 }
 
-.sidebar.rail :is(.test-app-words, .test-app-phone) {
+.sidebar.rail .help-card-words {
   display: none;
 }
 
 @media (max-height: 633px) {
-  .sidebar .test-app {
+  .sidebar .help-card {
     height: 40px;
     border-radius: 12px;
+    background: #0d2a85;
   }
 
-  .sidebar .test-app-android {
+  .sidebar .help-card svg {
     display: block;
   }
 
-  .sidebar .test-app-phone {
-    display: none;
-  }
-
-  .sidebar .test-app-words {
+  .sidebar .help-card-words {
     font: 650 15.5px/1 var(--font-ui);
     letter-spacing: normal;
   }
 
-  .sidebar .test-app-words span {
+  .sidebar .help-card-words span {
     display: inline;
   }
 }
 
 /* Shorter still: the pages and your card come first. */
 @media (max-height: 645px) {
-  .sidebar.rail .test-app {
+  .sidebar.rail .help-card {
     display: none;
   }
 }
 
 @media (max-height: 584px) {
-  .sidebar .test-app {
+  .sidebar .help-card {
     display: none;
   }
 }
 
+/* The same card across a phone's Home, a size up, its ✕ in the corner. */
+.help-banner {
+  position: relative;
+}
+
+.help-banner .help-card {
+  height: 96px;
+  padding-left: 18px;
+}
+
+.help-banner .help-card-words {
+  font-size: 19px;
+  line-height: 23px;
+}
+
+.help-banner > .icon-btn {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 36px;
+  height: 36px;
+  color: #ffffff;
+  opacity: 0.75;
+}
+
+.help-banner > .icon-btn svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+/* Testing the Android app (TestApp.tsx): its two steps, in a window or a sheet. */
 .window-dialog.test-app-dialog {
   width: min(420px, calc(100vw - 32px));
 }
@@ -1328,69 +1314,26 @@ svg {
   justify-content: center;
 }
 
-/* The same card across an Android phone's Home, a size up, its ✕ in the corner; the steps in a sheet as tall as they are. */
-.test-banner {
-  position: relative;
-  color: var(--pc-ink);
-}
-
-.test-banner .test-app {
-  padding-left: 18px;
-}
-
-.test-banner .test-app-words {
-  font-size: 19px;
-  line-height: 24px;
-}
-
-.test-banner .test-app-phone {
-  top: 14px;
-  right: 56px;
-  width: 58px;
-  height: 112px;
-  border-radius: 13px;
-}
-
-.test-banner .test-app-phone::before {
-  left: 19px;
-}
-
-.test-banner .test-app-phone svg {
-  top: 19px;
-  left: 9px;
-  width: 34px;
-  height: 34px;
-}
-
-.test-banner > .icon-btn {
-  position: absolute;
-  top: 4px;
-  right: 4px;
-  width: 36px;
-  height: 36px;
-  color: inherit;
-  opacity: 0.75;
-}
-
-.test-banner > .icon-btn svg {
-  width: 18px;
-  height: 18px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-}
-
-.dialog.sheet.bottom:has(.test-app-sheet) {
+.dialog.sheet.bottom:has(.test-app-sheet, .help-task-sheet) {
   height: fit-content;
 }
 
-.sheet.bottom:has(.test-app-sheet) .sheet-inner {
+.sheet.bottom:has(.test-app-sheet, .help-task-sheet) .sheet-inner {
   height: auto;
 }
 
-.test-app-sheet {
+.test-app-sheet,
+.help-task-sheet {
   padding: 8px 16px 12px;
+}
+
+/* The question's board, answer and buttons, whole on a short phone; with the keyboard up it scrolls. */
+.dialog.sheet.bottom:has(.help-task-sheet) {
+  max-height: 92dvh;
+}
+
+.sheet.bottom:has(.help-task-sheet) .sheet-inner {
+  overflow-y: auto;
 }
 
 /* Its words take two lines beside a button: as tall once the button's gone. */
@@ -8473,6 +8416,13 @@ button.bc-seat.invite:hover .bc-face {
   fill: var(--mascot);
 }
 
+/* It leans to your pointer: a faint edge keeps its sides from turning into steps. */
+:is(.home-top, .help-title) .coach-face-head {
+  stroke: var(--mascot);
+  stroke-width: 1.8;
+  stroke-opacity: 0.45;
+}
+
 .coach-face-eyes {
   transition: translate 0.28s cubic-bezier(0.3, 0.7, 0.3, 1);
 }
@@ -10136,12 +10086,10 @@ button.bc-seat.invite:hover .bc-face {
 
 /* One blue in three steps, all of it saturated: a deep card (21% light), the controls a step lighter (31%), and the
    button in the palette's bright blue (61%), the one bright thing on it. Home's Play online and welcome cards, Play's
-   online card, Puzzles' rated tile, and the sidebar's Test the Android app. */
+   online card and Puzzles' rated tile. */
 .home-card.play-card,
 .home-hero,
-.rated-tile,
-.test-app,
-.test-banner {
+.rated-tile {
   --pc-card: #00206b;
   --pc-control: #002f9e;
   --pc-go: #3874ff;
@@ -10152,7 +10100,7 @@ button.bc-seat.invite:hover .bc-face {
 
 /* Light: the same three steps turned pale (a soft blue card, the controls a step deeper, navy words), and the button
    the one strong blue on it, in white. */
-:root[data-theme='light'] :is(.home-card.play-card, .home-hero, .rated-tile, .test-app, .test-banner) {
+:root[data-theme='light'] :is(.home-card.play-card, .home-hero, .rated-tile) {
   --pc-card: #d9e1ff;
   --pc-control: #c3cfff;
   --pc-go: #1b4ef5;
@@ -10842,32 +10790,60 @@ button.bc-seat.invite:hover .bc-face {
   flex-shrink: 0;
   width: 150px;
   height: 150px;
-  translate: -5px 42px;
-  rotate: -6deg;
-  animation: rook-float 7s ease-in-out infinite;
+  translate: 0 42px;
+  transform-origin: 50% 80%;
+  animation:
+    rook-sway 2.8s cubic-bezier(0.37, 0, 0.63, 1) infinite alternate,
+    rook-bob 1.4s cubic-bezier(0.37, 0, 0.63, 1) infinite alternate;
+  will-change: rotate, translate;
 }
 
-/* Cassie floats: a slow rise and fall with a little sway, on her own; pointing at her card changes nothing. */
-@keyframes rook-float {
-  0%,
-  100% {
-    translate: -5px 42px;
-    rotate: -6deg;
+/* Cassie on her own: one long sway, like a pendulum, highest as she passes the middle. She never stops part way (that looks
+   like a stutter) and she's quick when upright: a long edge a degree or two off, moving slowly, turns into steps of pixels. */
+@keyframes rook-sway {
+  from {
+    rotate: -8deg;
   }
-  50% {
-    translate: -2px 35px;
-    rotate: -2deg;
+
+  to {
+    rotate: 8deg;
+  }
+}
+
+@keyframes rook-bob {
+  from {
+    translate: 0 42px;
+  }
+
+  to {
+    translate: 0 33px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .home-grid .tile-rook .rook-watch {
     animation: none;
+    will-change: auto;
   }
 }
 
 .rook-watch path:first-child {
   fill: var(--mascot);
+}
+
+/* She moves as a picture, and some graphics cards cut a leaning picture's own edge into steps. So the picture is bigger than
+   she is (.room, too faint to see), and her outline fades over a pixel. */
+.rook-watch .soft {
+  fill: none;
+  stroke: var(--mascot);
+  stroke-width: 1.6;
+  stroke-opacity: 0.5;
+  stroke-linejoin: round;
+}
+
+.rook-watch .room {
+  fill: var(--mascot);
+  fill-opacity: 0.004;
 }
 
 .rook-watch-eyes {
@@ -16634,13 +16610,13 @@ a.rp-morph {
   display: none;
 }
 
-/* An Android phone's offer of the app (index.html sets data-boot-testers). */
-:root:not([data-boot-testers]) .boot-phone .boot-testers {
+/* The Help us get better banner (index.html sets data-boot-help). */
+:root:not([data-boot-help]) .boot-phone .boot-help {
   display: none;
 }
 
-.boot-testers {
-  --h: 88px;
+.boot-help {
+  --h: 96px;
   border-radius: 16px;
   background: var(--card);
 }
@@ -27252,7 +27228,8 @@ a.blog-card:not(.latest) .blog-card-desc {
 }
 
 /* Player badges (BadgeMark.tsx): a metal shield, gold, silver or bronze, with a light edge (a dark one on the light
-   theme) and a ribbon in the edge's colour. */
+   theme) and a ribbon in the edge's colour. The club's is Cassie in white, edged in the board's blue; a supporter's is
+   pink, and the first five's a pink heart edged in gold. */
 .badge-mark {
   flex: none;
   display: block;
@@ -27287,6 +27264,30 @@ a.blog-card:not(.latest) .blog-card-desc {
   --ink: #43210c;
 }
 
+.badge-mark.castle {
+  --metal: #fdfdfc;
+  --metal-shade: #dfe5f4;
+  --edge: #3c6bd7;
+  --ink: #15161d;
+  --ribbon-ink: #ffffff;
+}
+
+.badge-mark.supporter {
+  --metal: #e26fab;
+  --metal-shade: #cd5795;
+  --edge: #ffd9ec;
+  --ink: #ffffff;
+  --ribbon-ink: #5a1238;
+}
+
+.badge-mark.first {
+  --metal: #e0559d;
+  --metal-shade: #c53f86;
+  --edge: #ffdf85;
+  --ink: #fff3cf;
+  --ribbon-ink: #4d3404;
+}
+
 :root[data-theme='light'] .badge-mark {
   --ribbon-ink: #ffffff;
 }
@@ -27301,6 +27302,14 @@ a.blog-card:not(.latest) .blog-card-desc {
 
 :root[data-theme='light'] .badge-mark.bug {
   --edge: #7d4520;
+}
+
+:root[data-theme='light'] .badge-mark.supporter {
+  --edge: #8f2461;
+}
+
+:root[data-theme='light'] .badge-mark.first {
+  --edge: #96690d;
 }
 
 .badge-mark .field {
@@ -27347,6 +27356,50 @@ a.blog-card:not(.latest) .blog-card-desc {
   letter-spacing: -0.01em;
 }
 
+.badge-mark.supporter text {
+  font-size: 13px;
+}
+
+/* The heart is drawn on a smaller grid, and its edge grows with it. */
+.badge-mark.first .edge {
+  stroke-width: 1.15;
+}
+
+.badge-mark.first.small .edge {
+  stroke-width: 1.7;
+}
+
+/* Pointed at, a supporter's heart beats. */
+.badge-mark .beat {
+  transform-box: fill-box;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .badge-mark:hover .beat {
+    transform-origin: center;
+    animation: heart-beat 0.7s ease-in-out;
+  }
+}
+
+@keyframes heart-beat {
+  0%,
+  100% {
+    scale: 1;
+  }
+
+  20% {
+    scale: 1.14;
+  }
+
+  38% {
+    scale: 0.97;
+  }
+
+  56% {
+    scale: 1.08;
+  }
+}
+
 /* Beside a name. */
 .name-badges {
   flex: none;
@@ -27391,5 +27444,647 @@ a.blog-card:not(.latest) .blog-card-desc {
 
   .profile-who > .player-own {
     order: 3;
+  }
+}
+
+.news-row > .badge-mark.small {
+  width: 24px;
+  height: 24px;
+}
+
+/* ═══════════════ Help us get better (pages/Help.tsx) ═══════════════ */
+/* Home's two columns: the ways to help, then who did; the rewards, then the first five. The knight's board behind. */
+.help-page {
+  --help-paper: #3a3a3a;
+  --help-line: #565656;
+  min-height: 100vh;
+}
+
+:root[data-theme='light'] .help-page {
+  --help-paper: #e4e4e8;
+  --help-line: #c9c9d0;
+}
+
+.help-title {
+  box-sizing: border-box;
+  max-width: 1168px;
+  height: 128px;
+  margin: 0 auto;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.help-title > span {
+  flex: none;
+  width: 64px;
+  height: 64px;
+}
+
+.help-title h1 {
+  margin: 0;
+  font: 700 46px/52px var(--font-display);
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+
+.help {
+  box-sizing: border-box;
+  max-width: 1168px;
+  margin: 0 auto;
+  padding: 0 24px 36px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  align-items: start;
+  gap: 20px 40px;
+}
+
+.help > :is(.help-ways, .help-made) {
+  grid-column: 1;
+}
+
+.help > :is(.help-rewards, .help-first) {
+  grid-column: 2;
+}
+
+.help .home-card {
+  border-radius: 16px;
+}
+
+.help h2 {
+  margin: 0;
+  font: 700 19px/24px var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+.help small {
+  color: var(--muted);
+  font: 400 14px/19px var(--font-ui);
+}
+
+.help ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.help-ways {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Launch the app: the navy card, pawns pushing a phone up on its right. */
+.help .help-app {
+  box-sizing: border-box;
+  min-height: 148px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  background:
+    linear-gradient(90deg, #0d2a85 12%, transparent 60%),
+    url(./assets/help/raise.webp) center / cover no-repeat,
+    #0d2a85;
+  color: #ffffff;
+}
+
+.help-app h2 {
+  font-size: 21px;
+  line-height: 26px;
+}
+
+.help-app small {
+  display: block;
+  margin-top: 3px;
+  color: #c3d1fb;
+}
+
+.help-app .btn {
+  height: 46px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 12px;
+  background: #3b76ff;
+  color: #ffffff;
+  font-size: 15px;
+}
+
+.help-app .btn:hover {
+  filter: brightness(1.08);
+}
+
+.help .home-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.help .home-tile {
+  height: 176px;
+  border: 0;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Three of them, in the app: the last one has a row of its own. */
+.help .home-tile:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+.help-verdicts {
+  display: flex;
+  align-items: center;
+  margin-bottom: 18px;
+}
+
+.help-verdicts svg:first-child {
+  rotate: -10deg;
+  margin-right: -10px;
+}
+
+.help-verdicts svg:nth-child(2) {
+  z-index: 1;
+}
+
+.help-verdicts svg:last-child {
+  rotate: 10deg;
+  margin-left: -10px;
+}
+
+.help-design {
+  align-self: flex-end;
+  width: 150px;
+  height: 112px;
+  overflow: visible;
+  will-change: transform;
+}
+
+.help-design .paper {
+  fill: var(--help-paper);
+}
+
+.help-design .line {
+  fill: var(--help-line);
+}
+
+/* As it's left without motion: Cassie drawn, the pencil laid beside her. */
+.help-drawing .body {
+  fill: var(--mascot);
+}
+
+.help-drawing .outline {
+  fill: none;
+  stroke: #3c6bd7;
+  stroke-width: 3;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  stroke-dasharray: 228;
+}
+
+.help-drawing .eyes {
+  fill: var(--mascot-ink);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.help-drawing :is(.body, .eyes) {
+  transition:
+    opacity 0.4s,
+    scale 0.12s;
+}
+
+.help-drawing.blank :is(.body, .eyes) {
+  opacity: 0;
+  transition: none;
+}
+
+.help-drawing.shut .eyes {
+  scale: 1 0.1;
+}
+
+.help-drawing.out {
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+
+.help-pencil {
+  translate: 104px 92px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .help-pencil {
+    animation: help-pencil 9s linear infinite;
+  }
+}
+
+/* Nine seconds round: the outline from 5% to 45%, the pencil's stops as far along as its corners are. The line and the rest
+   follow it (Help.tsx, DesignArt). */
+@keyframes help-pencil {
+  0% {
+    translate: 104px 92px;
+  }
+  5.00% {
+    translate: 48px 104px;
+  }
+  14.47% {
+    translate: 48px 50px;
+  }
+  16.23% {
+    translate: 58px 50px;
+  }
+  17.46% {
+    translate: 58px 57px;
+  }
+  18.86% {
+    translate: 66px 57px;
+  }
+  20.09% {
+    translate: 66px 50px;
+  }
+  21.84% {
+    translate: 76px 50px;
+  }
+  23.07% {
+    translate: 76px 57px;
+  }
+  24.47% {
+    translate: 84px 57px;
+  }
+  25.70% {
+    translate: 84px 50px;
+  }
+  27.46% {
+    translate: 94px 50px;
+  }
+  36.93% {
+    translate: 94px 104px;
+  }
+  45.00% {
+    translate: 48px 104px;
+  }
+
+  52%,
+  100% {
+    translate: 104px 92px;
+  }
+}
+
+.help-heart {
+  align-self: flex-end;
+  width: 112px;
+  height: 101px;
+  margin-bottom: 8px;
+  fill: #111111;
+}
+
+.help-heart path {
+  fill: var(--heart);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :is(.help-verdicts, .help-heart) {
+    transition: translate 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .home-tile:hover :is(.help-verdicts, .help-heart) {
+    translate: 0 -5px;
+  }
+}
+
+/* Rewards: the club with its badge and what comes with it, then the other badges, a row each. */
+.help :is(.help-rewards, .help-made, .help-first) {
+  padding: 20px;
+}
+
+.help-club {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin: 16px 0 14px;
+}
+
+.help-club .badge-mark {
+  width: 96px;
+  height: 96px;
+  margin: 0 4px;
+}
+
+.help-club strong {
+  display: block;
+  font: 700 19px/24px var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+.help-perks li {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 5px 0;
+  font: 500 15px/20px var(--font-ui);
+}
+
+.help-perks svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: var(--link);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.help .help-badges {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid color-mix(in srgb, var(--text) 9%, transparent);
+}
+
+.help-badges li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+}
+
+.help-badges .badge-mark {
+  width: 26px;
+  height: 26px;
+}
+
+.help-badges strong {
+  flex: 1;
+  font: 600 15.5px/21px var(--font-ui);
+  white-space: nowrap;
+}
+
+.help-badges small {
+  white-space: nowrap;
+}
+
+/* They made it better: a face, what they helped with, and when. */
+.help .help-made ul {
+  margin-top: 10px;
+}
+
+.help-made li {
+  position: relative;
+  box-sizing: border-box;
+  min-height: 66px;
+  padding: 9px 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.help-made li + li::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 58px;
+  height: 1px;
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+}
+
+.help-made .user-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+}
+
+.help-made li > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.help-made li > div > span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.help :is(.help-made, .help-first) a {
+  overflow: hidden;
+  color: inherit;
+  font: 600 15.5px/21px var(--font-ui);
+  text-decoration: none;
+  text-overflow: ellipsis;
+}
+
+.help-made small {
+  display: block;
+  margin-top: 1px;
+}
+
+.help-made time {
+  flex: none;
+  color: var(--muted);
+  font: 400 14px/20px var(--font-ui);
+}
+
+/* The first five: three over two, each badge over its name. */
+.help .help-first ul {
+  margin-top: 18px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px 8px;
+}
+
+.help-first li {
+  width: calc((100% - 16px) / 3);
+  text-align: center;
+}
+
+.help-first .badge-mark {
+  width: 76px;
+  height: 76px;
+  margin: 0 auto 10px;
+}
+
+.help .help-first a {
+  display: block;
+  font-size: 14px;
+  line-height: 19px;
+}
+
+@media (max-width: 1140px) {
+  .help-title {
+    height: 96px;
+  }
+
+  .help {
+    max-width: 640px;
+    padding: 0 12px calc(var(--tabbar-h) + 24px);
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .help .help-app {
+    min-height: 172px;
+    background:
+      linear-gradient(90deg, #0d2a85 12%, transparent 60%),
+      url(./assets/help/raise-phone.webp) center / cover no-repeat,
+      #0d2a85;
+  }
+
+  .help .home-tile {
+    height: 198px;
+  }
+
+  .help-verdicts {
+    scale: 0.74;
+  }
+}
+
+/* The two questions (HelpTasks.tsx): the board, then what's said about its move and your answer. */
+.window-dialog.help-dialog {
+  width: min(700px, calc(100vw - 32px));
+}
+
+.help-task {
+  display: grid;
+  grid-template-columns: 232px minmax(0, 1fr);
+  gap: 20px;
+}
+
+.help-board-box {
+  align-self: start;
+}
+
+.help-board-box .mini-board {
+  border-radius: 8px;
+}
+
+.help-ask {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.help-said {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+}
+
+.help-said.verdict {
+  align-items: center;
+}
+
+.help-face {
+  flex: none;
+  width: 40px;
+  height: 40px;
+}
+
+.help-said strong {
+  display: block;
+  font: 600 16px/21px var(--font-ui);
+}
+
+.help-said p {
+  margin: 2px 0 0;
+  color: var(--text-2);
+  font: 400 14.5px/20px var(--font-ui);
+}
+
+.help-said.verdict p {
+  font-weight: 600;
+}
+
+.help-ask textarea.input {
+  flex: 1;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 76px;
+  margin: 14px 0 12px;
+  padding: 11px 14px;
+  border-radius: 12px;
+  font: 15px/1.45 var(--font-ui);
+  resize: none;
+}
+
+.help-picks {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 20px 0 12px;
+}
+
+.help-picks .btn {
+  height: 54px;
+  padding: 0 6px;
+  justify-content: center;
+  border-radius: 12px;
+  font-size: 14.5px;
+}
+
+.help-picks .btn.on {
+  border-color: transparent;
+  background: var(--here);
+  color: var(--text);
+}
+
+.help-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: auto;
+}
+
+/* At 360px the longest name just fits. */
+@media (max-width: 380px) {
+  .help .home-tile strong {
+    font-size: 13.5px;
+  }
+}
+
+.help-dialog .window-body {
+  padding-bottom: 20px;
+}
+
+.help-foot .btn {
+  min-width: 96px;
+  margin: 0;
+  height: 42px;
+  justify-content: center;
+  border-radius: 12px;
+  font-size: 14.5px;
+}
+
+.help-problem {
+  margin: 0 0 10px;
+  color: var(--danger);
+  font: 14px/20px var(--font-ui);
+}
+
+.help-all-done {
+  margin: 0;
+  padding: 36px 0 44px;
+  text-align: center;
+  font: 600 17px/24px var(--font-ui);
+}
+
+@media (max-width: 1140px) {
+  .help-task {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .help-board-box {
+    width: min(100%, 38vh);
+    justify-self: center;
+  }
+
+  .help-foot .btn {
+    flex: 1;
+    height: 46px;
   }
 }

@@ -18,7 +18,7 @@ export function FeedbackPage() {
   const links = useShotLinks(items)
 
   const plus = (
-    <button className={phone ? 'btn line-btn round' : 'person-btn my-games-add'} onClick={openFeedback} aria-label="Send feedback" title="Send feedback">
+    <button className={phone ? 'btn line-btn round' : 'person-btn my-games-add'} onClick={() => openFeedback()} aria-label="Send feedback" title="Send feedback">
       {phone ? PLUS : <Ringed icon={PLUS} size={20} />}
     </button>
   )
@@ -57,7 +57,7 @@ export function FeedbackPage() {
         ) : loaded ? (
           <section className="home-card feedback-none">
             <p>Nothing sent yet</p>
-            <button className="btn primary" onClick={openFeedback}>
+            <button className="btn primary" onClick={() => openFeedback()}>
               Send feedback
             </button>
           </section>

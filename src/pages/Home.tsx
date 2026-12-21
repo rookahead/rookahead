@@ -7,7 +7,7 @@ import { HomeGames, HomeGamesSkeleton } from '../components/HomeGames'
 import { LegendaryStrip } from '../components/LegendaryStrip'
 import { OpenGameDialog } from '../components/LoadGameDialog'
 import { PageHeader } from '../components/PageHeader'
-import { TestAppBanner } from '../components/TestApp'
+import { HelpBanner } from '../components/HelpCard'
 import { HomeBarButtons, StreakCount } from '../components/HomeBar'
 import { CoachFace } from '../components/CoachFace'
 import { TypedLine } from '../components/TypedLine'
@@ -24,7 +24,6 @@ import { unreviewed, useBatchActive } from '../lib/batchReview'
 import { tallyToday } from '../lib/dailyTally'
 import { dismissedNudges, dismissNudge, pickGuestNudge } from '../lib/guestNudge'
 import { greeting, nudges } from '../lib/home'
-import { loadTesters, onAndroid } from '../lib/testers'
 import { hasLegendary } from '../lib/legendary'
 import { perfLine, perfSpeeds } from '../lib/gameRecord'
 import { useYourRatings } from '../lib/lichessRatings'
@@ -134,7 +133,6 @@ export function HomePage({ active, settings, updateSettings, onOpenAnalysis }: P
   // Opening Home counts as today's visit (main.tsx notes it); at least 1.
   const visitDays = Math.max(1, visitStreak(progress, today))
   const [dismissed, setDismissed] = useState(dismissedNudges)
-  const [offerApp] = useState(() => onAndroid() && !loadTesters().closed)
   const saveNudge =
     ACCOUNTS_ENABLED && account.status === 'guest' ? pickGuestNudge({ streak, reviews: Object.keys(reviews).length, dismissed }) : null
   // Your ratings as the profile has them: Lichess's own numbers, not only the games brought in.
@@ -308,7 +306,7 @@ export function HomePage({ active, settings, updateSettings, onOpenAnalysis }: P
             </span>
           </div>
           {/* One banner at a time: Android phones are offered the app first. */}
-          {offerApp ? <TestAppBanner /> : guestNudge}
+          {guestNudge || (!firstVisit && <HelpBanner />)}
           {firstVisit ? (
             <>
               {hero}

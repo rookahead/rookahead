@@ -5,7 +5,7 @@ import { answerChallenge, challengerName, useChallenges } from '../lib/challenge
 import { acceptFriend, agoText, removeFriend, useFriends, type Friend } from '../lib/friends'
 import { growInto, prefetchPage } from '../lib/growInto'
 import type { IncomingChallenge } from '../lib/lichessPlay'
-import { BADGE_NAME, canClaim, earnedLately, useMyBadges, type BadgeKind } from '../lib/badges'
+import { BADGE_NAME, canClaim, claimFounder, earnedLately, useMyBadges, type BadgeKind } from '../lib/badges'
 import { answerId, answerTitle, useMyFeedback } from '../lib/feedback'
 import { dayLabel } from '../lib/myGames'
 import { publicFrom, useVisibility } from '../lib/publicProfile'
@@ -23,7 +23,7 @@ import { Gear } from './UserCard'
 import { WindowDialog } from './WindowDialog'
 
 // The bell: challenges to you, friend requests, our answers to your feedback (opening the Feedback page), a badge to claim or
-// one you've earned (opening Players), What's new (opening its post) and announcements (opening in a window),
+// one you've earned (opening Help us get better), What's new (opening its post) and announcements (opening in a window),
 // less what you've turned off (Settings → Notifications). What friends write and send has its own place (Messages.tsx).
 // A window over the sidebar on a wide screen, a page of its own (/notifications) on a phone.
 
@@ -196,7 +196,9 @@ export function NotificationList({ off, onAnnouncement, onGo }: ListProps) {
               className={rowClass(unread.has(badgeId(kind)))}
               onClick={(e) => {
                 markRead([badgeId(kind)])
-                openPage(e, '/players', onGo)
+                // Claimed where it's offered, then seen on your profile.
+                if (kind === 'founder') void claimFounder()
+                openPage(e, kind === 'founder' ? '/profile' : '/help', onGo)
               }}
             >
               <BadgeMark badge={{ kind, no: null }} small />

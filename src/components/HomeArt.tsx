@@ -226,6 +226,7 @@ export function RookWatch() {
   return (
     <svg className="rook-watch" viewBox="0 0 120 120" aria-hidden>
       <path d={COACH_BODY} />
+      <path className="soft" d={COACH_BODY} />
       <g ref={eyes} className="rook-watch-eyes coach-eyes">
         {EYES.map((x) => (
           <g key={x}>
@@ -234,6 +235,7 @@ export function RookWatch() {
           </g>
         ))}
       </g>
+      <rect className="room" width="120" height="120" />
     </svg>
   )
 }

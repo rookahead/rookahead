@@ -158,7 +158,7 @@ create table if not exists public.usage_events (
 );
 -- A table made before online games were counted takes them too.
 alter table public.usage_events drop constraint if exists usage_events_event_check,
-  add constraint usage_events_event_check check (event in ('open', 'review_start', 'review_done', 'puzzle_solved', 'explain', 'bot_game', 'online_game'));
+  add constraint usage_events_event_check check (event in ('open', 'review_start', 'review_done', 'puzzle_solved', 'explain', 'bot_game', 'online_game', 'help'));
 create index if not exists usage_events_user_at on public.usage_events (user_id, at);
 create index if not exists usage_events_at on public.usage_events (at);
 
@@ -848,20 +848,27 @@ grant execute on function public.start_public_week() to authenticated;
 --   founder  claimed by the first 100 who used Rookahead on 3 days, numbered in the order they claim
 --   tester   joined the Android app's test, and still opened the app a week or more after first opening it, 14 days on
 --   bug      a report that led to a fix, by hand: select private.give_badge('name', 'bug')
+--   castle   the club, for people whose help was used; comes with their place on /help: select private.thank('name', 'Got a verdict fixed')
+--   first    the first five supporters, #1 to #5; and
+--   supporter  everyone who donates after them, by hand: select private.give_badge('name', 'supporter') gives whichever it is
 -- Others see them on your profile and on Players, when your profile is theirs to see. Only these functions read or give
 -- them. Days are the usage log's, dated by this clock, and only ever counted for the account asking.
 create schema if not exists private;
 
 create table if not exists public.badges (
   user_id uuid not null references public.profiles (id) on delete cascade,
-  kind text not null check (kind in ('founder', 'tester', 'bug')),
-  -- A founding member's number.
-  no smallint check (no between 1 and 100),
+  kind text not null,
+  -- A founding member's number, or one of the first five supporters'.
+  no smallint,
   given_at timestamptz not null default now(),
-  primary key (user_id, kind),
-  check ((kind = 'founder') = (no is not null))
+  primary key (user_id, kind)
 );
-create unique index if not exists badges_no on public.badges (no);
+alter table public.badges drop constraint if exists badges_kind_check, drop constraint if exists badges_no_check, drop constraint if exists badges_check;
+alter table public.badges
+  add constraint badges_kind_check check (kind in ('founder', 'castle', 'tester', 'bug', 'first', 'supporter')),
+  add constraint badges_no_check check (case kind when 'founder' then no is not null and no between 1 and 100 when 'first' then no is not null and no between 1 and 5 else no is null end);
+drop index if exists public.badges_no;
+create unique index if not exists badges_kind_no on public.badges (kind, no);
 alter table public.badges enable row level security;
 revoke all on public.badges from anon, authenticated;
 
@@ -926,7 +933,7 @@ begin
     'badges', (
       select coalesce(jsonb_agg(jsonb_build_object('kind', kind, 'no', no, 'at', given_at)), '[]') from public.badges where user_id = me
     ),
-    'left', (select 100 - coalesce(max(no), 0) from public.badges),
+    'left', (select 100 - coalesce(max(no), 0) from public.badges where kind = 'founder'),
     'days', least(3, private.days_here(me)),
     'tester', case when joined is not null then jsonb_build_object(
       'day', case when first_day is not null then least(14, today - first_day + 1) end,
@@ -952,7 +959,7 @@ begin
   if private.days_here(me) >= 3 then
     perform pg_advisory_xact_lock(7320100);
     insert into public.badges (user_id, kind, no)
-    select p.id, 'founder', n from public.profiles p, (select coalesce(max(no), 0) + 1 as n from public.badges) x
+    select p.id, 'founder', n from public.profiles p, (select coalesce(max(no), 0) + 1 as n from public.badges where kind = 'founder') x
     where p.id = me and n <= 100
     on conflict (user_id, kind) do nothing;
   end if;
@@ -977,16 +984,36 @@ $$;
 revoke execute on function public.join_testers(boolean) from public, anon;
 grant execute on function public.join_testers(boolean) to authenticated;
 
--- By hand, from the SQL editor. The name it was given to, or null.
+-- By hand, from the SQL editor. The name it was given to, or null. A supporter who's among the first five gets that badge
+-- instead, with the next number; ask before giving it, as the first five are named on /help.
 create or replace function private.give_badge(name text, badge text)
 returns text
-language sql
+language plpgsql
 security definer
 set search_path = ''
 as $$
-  with them as (select id, username from public.profiles where lower(username) = lower(name) and badge in ('tester', 'bug')),
-  given as (insert into public.badges (user_id, kind) select id, badge from them on conflict do nothing)
-  select username from them;
+declare
+  them public.profiles;
+  n int;
+begin
+  select * into them from public.profiles where lower(username) = lower(name);
+  if them.id is null or badge not in ('tester', 'bug', 'castle', 'supporter') then
+    return null;
+  end if;
+  if badge = 'supporter' then
+    perform pg_advisory_xact_lock(7320101);
+    if exists (select 1 from public.badges where user_id = them.id and kind = 'first') then
+      return them.username;
+    end if;
+    select coalesce(max(no), 0) + 1 into n from public.badges where kind = 'first';
+    if n <= 5 then
+      insert into public.badges (user_id, kind, no) values (them.id, 'first', n);
+      return them.username;
+    end if;
+  end if;
+  insert into public.badges (user_id, kind) values (them.id, badge) on conflict do nothing;
+  return them.username;
+end;
 $$;
 revoke execute on function private.give_badge(text, text) from public, anon, authenticated;
 
@@ -998,7 +1025,7 @@ stable
 security definer
 set search_path = ''
 as $$
-  select coalesce(jsonb_agg(jsonb_build_object('kind', kind, 'no', no) order by array_position(array['founder', 'tester', 'bug'], kind)), '[]')
+  select coalesce(jsonb_agg(jsonb_build_object('kind', kind, 'no', no) order by array_position(array['founder', 'castle', 'tester', 'bug', 'first', 'supporter'], kind)), '[]')
   from public.badges where user_id = who;
 $$;
 revoke execute on function public.badges_of(uuid) from public, anon, authenticated;
@@ -1027,7 +1054,7 @@ as $$
   -- (A day's leeway: their day may be ahead of this clock's.)
   seen as (select *, case when ago between 0 and 1 then 'today' when ago between -6 and 0 then 'week' end as active from them)
   select jsonb_build_object(
-    'left', (select 100 - coalesce(max(no), 0) from public.badges),
+    'left', (select 100 - coalesce(max(no), 0) from public.badges where kind = 'founder'),
     'players', coalesce((
       select jsonb_agg(
         jsonb_build_object('username', username, 'avatar_url', avatar_url, 'lichess', lichess, 'joined', created_at, 'puzzles', puzzles, 'active', active, 'badges', public.badges_of(id))
@@ -1308,3 +1335,141 @@ as $$
 $$;
 revoke execute on function public.forget_lichess(text) from public, anon;
 grant execute on function public.forget_lichess(text) to authenticated;
+
+-- Help us get better (/help). Answers to its two questions: how someone would explain a move (coach), and whether a
+-- verdict is right (verdict: harsh, right or generous). `item` names the move (src/lib/helpMoves.ts). Anyone may send,
+-- with their account when signed in, and nobody reads them through the API: select * from stats.help_answers.
+create table if not exists public.help_answers (
+  id bigint generated always as identity primary key,
+  created_at timestamptz not null default now(),
+  user_id uuid default auth.uid() references auth.users (id) on delete set null,
+  task text not null check (task in ('coach', 'verdict')),
+  item text not null check (item ~ '^[0-9]{4}-[0-9]{1,3}$'),
+  answer text not null check (length(answer) between 1 and 500),
+  build text check (length(build) < 20),
+  check (task = 'coach' or answer in ('harsh', 'right', 'generous'))
+);
+create index if not exists help_answers_created_at on public.help_answers (created_at);
+create index if not exists help_answers_user on public.help_answers (user_id);
+alter table public.help_answers enable row level security;
+
+drop policy if exists "Anyone: send" on public.help_answers;
+create policy "Anyone: send" on public.help_answers for insert to anon, authenticated with check (user_id is null or user_id = (select auth.uid()));
+revoke all on public.help_answers from anon, authenticated;
+grant insert (task, item, answer, build) on public.help_answers to anon, authenticated;
+
+-- A ceiling per hour, so a script can't fill the database.
+create or replace function public.help_answers_limit()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if (select count(*) from public.help_answers where created_at > now() - interval '1 hour') >= 300 then
+    raise exception 'Too many answers right now' using errcode = 'P0001';
+  end if;
+  return new;
+end;
+$$;
+drop trigger if exists help_answers_limit on public.help_answers;
+create trigger help_answers_limit before insert on public.help_answers for each row execute function public.help_answers_limit();
+revoke execute on function public.help_answers_limit() from public, anon, authenticated;
+
+-- "They made it better": whose help was used, and what changed. By hand, once they've said their name may show.
+create table if not exists public.thanks (
+  id bigint generated always as identity primary key,
+  user_id uuid not null references public.profiles (id) on delete cascade,
+  what text not null check (length(what) between 1 and 80),
+  day date not null default current_date
+);
+create index if not exists thanks_user on public.thanks (user_id);
+alter table public.thanks enable row level security;
+revoke all on public.thanks from anon, authenticated;
+
+-- Adds a line there, and the club's badge the first time. The name it was for, or null.
+create or replace function private.thank(name text, what text)
+returns text
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  them text := private.give_badge(name, 'castle');
+begin
+  if them is not null then
+    insert into public.thanks (user_id, what) select id, thank.what from public.profiles where username = them;
+  end if;
+  return them;
+end;
+$$;
+revoke execute on function private.thank(text, text) from public, anon, authenticated;
+
+-- The people on /help: whose help was used lately, newest first, and the first five supporters.
+create or replace function public.help_people()
+returns jsonb
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select jsonb_build_object(
+    'made', (
+      select coalesce(jsonb_agg(jsonb_build_object('username', username, 'avatar_url', avatar_url, 'what', what, 'day', day) order by day desc, id desc), '[]')
+      from (select t.id, t.what, t.day, p.username, p.avatar_url from public.thanks t join public.profiles p on p.id = t.user_id order by t.day desc, t.id desc limit 20) latest
+    ),
+    'first', (
+      select coalesce(jsonb_agg(jsonb_build_object('username', p.username, 'no', b.no) order by b.no), '[]')
+      from public.badges b join public.profiles p on p.id = b.user_id where b.kind = 'first'
+    )
+  );
+$$;
+revoke execute on function public.help_people() from public;
+grant execute on function public.help_people() to anon, authenticated;
+
+-- For the dashboard: who saw the Help us card, opened the page and pressed what on it (the usage log's `help`), per
+-- account and per day (India time), and the answers with names.
+create or replace view stats.help_per_user as
+select
+  coalesce(p.username, u.email) as who,
+  min(e.at) filter (where e.detail = 'seen') at time zone 'Asia/Kolkata' as first_saw,
+  count(*) filter (where e.detail = 'seen') as days_seen,
+  count(*) filter (where e.detail = 'card') as clicked,
+  bool_or(e.detail = 'closed') as closed,
+  count(*) filter (where e.detail = 'page') as opened,
+  count(*) filter (where e.detail = 'tester') as tester,
+  count(*) filter (where e.detail = 'coach') as coach,
+  count(*) filter (where e.detail = 'verdict') as verdict,
+  count(*) filter (where e.detail = 'design') as design,
+  count(*) filter (where e.detail = 'donate') as donate,
+  string_agg(distinct e.platform, ', ') as platforms
+from public.usage_events e
+join auth.users u on u.id = e.user_id
+left join public.profiles p on p.id = e.user_id
+where e.event = 'help'
+group by e.user_id, p.username, u.email
+order by clicked desc, opened desc, first_saw;
+
+create or replace view stats.help_per_day as
+select
+  (at at time zone 'Asia/Kolkata')::date as day,
+  count(distinct user_id) filter (where detail = 'seen') as saw,
+  count(distinct user_id) filter (where detail = 'card') as clicked,
+  count(distinct user_id) filter (where detail = 'closed') as closed,
+  count(distinct user_id) filter (where detail = 'page') as opened,
+  count(distinct user_id) filter (where detail = 'tester') as tester,
+  count(distinct user_id) filter (where detail = 'coach') as coach,
+  count(distinct user_id) filter (where detail = 'verdict') as verdict,
+  count(distinct user_id) filter (where detail = 'design') as design,
+  count(distinct user_id) filter (where detail = 'donate') as donate
+from public.usage_events
+where event = 'help'
+group by 1
+order by 1 desc;
+
+create or replace view stats.help_answers as
+select a.created_at at time zone 'Asia/Kolkata' as at_ist, coalesce(p.username, u.email, 'guest') as who, a.task, a.item, a.answer
+from public.help_answers a
+left join auth.users u on u.id = a.user_id
+left join public.profiles p on p.id = a.user_id
+order by a.created_at desc;

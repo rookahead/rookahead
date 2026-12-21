@@ -16,7 +16,8 @@ const PICTURE = (
 
 /** The Send feedback window, wherever it was opened from (openFeedback, lib/feedback.ts). */
 export function FeedbackHost() {
-  return useFeedbackOpen() ? <FeedbackDialog /> : null
+  const kind = useFeedbackOpen()
+  return kind && <FeedbackDialog opensOn={kind} />
 }
 
 interface Shot {
@@ -25,10 +26,10 @@ interface Shot {
 }
 
 /** A bug (what happened, the steps, what you expected, where) or an idea, up to three screenshots, then a thank-you. */
-function FeedbackDialog() {
+function FeedbackDialog({ opensOn }: { opensOn: FeedbackKind }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const picker = useRef<HTMLInputElement>(null)
-  const [kind, setKind] = useState<FeedbackKind>('bug')
+  const [kind, setKind] = useState<FeedbackKind>(opensOn)
   const [what, setWhat] = useState('')
   const [steps, setSteps] = useState('')
   const [expected, setExpected] = useState('')

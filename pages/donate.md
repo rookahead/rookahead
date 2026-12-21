@@ -23,7 +23,7 @@ The domain, the Play Store account, the voice and tools for our videos, and most
 
 ### Do supporters get anything extra?
 
-No. Every feature stays free for everyone. That's the point of Rookahead.
+A badge on your profile, as a thank-you. [Tell us your username](/feedback) once you've donated and we'll add it. Every feature stays free for everyone: that's the point of Rookahead.
 
 ### Is Rookahead a non-profit?
 
@@ -31,4 +31,4 @@ No, it's a small independent project, so donations aren't tax-deductible. They g
 
 ### Other ways to help
 
-Share Rookahead with a friend, send your games to our [Discord](https://discord.gg/ebm3NZNHZH), star the code on [GitHub](https://github.com/rookahead/rookahead) or report a bug. It all helps.
+Test the Android app, train the coach or share a design idea on [Help us get better](/help). Share Rookahead with a friend, send your games to our [Discord](https://discord.gg/ebm3NZNHZH), star the code on [GitHub](https://github.com/rookahead/rookahead) or report a bug. It all helps.

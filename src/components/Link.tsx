@@ -1,8 +1,8 @@
-import type { AnchorHTMLAttributes } from 'react'
+import type { ComponentPropsWithRef } from 'react'
 import { navigate } from '../lib/router'
 
 /** An in-app link: switches pages without reloading (new-tab clicks still work as usual). */
-export function Link({ to, onClick, ...rest }: AnchorHTMLAttributes<HTMLAnchorElement> & { to: string }) {
+export function Link({ to, onClick, ...rest }: ComponentPropsWithRef<'a'> & { to: string }) {
   return (
     <a
       {...rest}
