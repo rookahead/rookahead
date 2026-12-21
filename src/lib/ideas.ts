@@ -9,12 +9,12 @@ import { uciToMove } from './tree'
 // The rules come from what'sthisposition (github.com/acunli/whatsthisposition, GPL-3.0,
 // src/lib/reason/ideas.ts), rewritten on chess.js and in our wording.
 
-type Side = 'w' | 'b'
+export type Side = 'w' | 'b'
 interface Piece {
   type: PieceSymbol
   color: Side
 }
-type Board = Partial<Record<Square, Piece>>
+export type Board = Partial<Record<Square, Piece>>
 
 export interface BoardIdea {
   text: string
@@ -25,8 +25,8 @@ export interface BoardIdea {
   plies?: number
 }
 
-const VALUES: Record<PieceSymbol, number> = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 100 }
-const NAMES: Record<PieceSymbol, string> = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' }
+export const VALUES: Record<PieceSymbol, number> = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 100 }
+export const NAMES: Record<PieceSymbol, string> = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' }
 const SIDE: Record<Side, string> = { w: 'White', b: 'Black' }
 const FILES = 'abcdefgh'
 const ROOK = [[1, 0], [-1, 0], [0, 1], [0, -1]]
@@ -36,17 +36,17 @@ const CENTRE: Square[] = ['d4', 'e4', 'd5', 'e5']
 /** How many squares each piece usually has, to tell a passive one. */
 const TYPICAL: Partial<Record<PieceSymbol, number>> = { n: 5, b: 7, r: 8, q: 14 }
 
-const fileOf = (s: Square) => s.charCodeAt(0) - 97
-const rankOf = (s: Square) => Number(s[1]) - 1
+export const fileOf = (s: Square) => s.charCodeAt(0) - 97
+export const rankOf = (s: Square) => Number(s[1]) - 1
 const at = (f: number, r: number): Square | null => (f >= 0 && f < 8 && r >= 0 && r < 8 ? (`${FILES[f]}${r + 1}` as Square) : null)
-const ALL: Square[] = Array.from({ length: 64 }, (_, i) => at(i % 8, Math.floor(i / 8))!)
-const other = (c: Side): Side => (c === 'w' ? 'b' : 'w')
+export const ALL: Square[] = Array.from({ length: 64 }, (_, i) => at(i % 8, Math.floor(i / 8))!)
+export const other = (c: Side): Side => (c === 'w' ? 'b' : 'w')
 /** 0 = the side's own back rank, 7 = the far one. */
-const relRank = (s: Square, c: Side) => (c === 'w' ? rankOf(s) : 7 - rankOf(s))
+export const relRank = (s: Square, c: Side) => (c === 'w' ? rankOf(s) : 7 - rankOf(s))
 const dirsOf = (t: PieceSymbol) => (t === 'r' ? ROOK : t === 'b' ? BISHOP : t === 'q' ? [...ROOK, ...BISHOP] : [])
 const capitalise = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
-function boardOf(fen: string): Board {
+export function boardOf(fen: string): Board {
   const b: Board = {}
   for (const row of new Chess(fen).board()) for (const x of row) if (x) b[x.square] = { type: x.type, color: x.color }
   return b
@@ -79,7 +79,7 @@ function between(a: Square, b: Square): Square[] {
 }
 
 /** The squares the piece on `sq` attacks (own pieces included: it defends those). */
-function attacksFrom(b: Board, sq: Square): Square[] {
+export function attacksFrom(b: Board, sq: Square): Square[] {
   const x = b[sq]
   if (!x) return []
   const f = fileOf(sq), r = rankOf(sq)
@@ -96,7 +96,7 @@ function attacksFrom(b: Board, sq: Square): Square[] {
   return out
 }
 
-const attackersOf = (b: Board, sq: Square, by: Side) => ALL.filter((s) => b[s]?.color === by && attacksFrom(b, s).includes(sq))
+export const attackersOf = (b: Board, sq: Square, by: Side) => ALL.filter((s) => b[s]?.color === by && attacksFrom(b, s).includes(sq))
 
 /** Does a `by` pawn guard the square? */
 function pawnGuards(b: Board, sq: Square, by: Side): boolean {
@@ -111,7 +111,7 @@ function safeSquares(b: Board, sq: Square): Square[] {
 }
 
 /** Attacked, and either undefended or attacked by something cheaper. */
-function loose(b: Board, sq: Square): boolean {
+export function loose(b: Board, sq: Square): boolean {
   const x = b[sq]
   if (!x || x.type === 'k') return false
   const atk = attackersOf(b, sq, other(x.color))

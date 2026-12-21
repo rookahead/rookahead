@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { coachLine, coachMood, gameQuip, splitQuip } from './coach'
 import type { ExplainInput } from './explain'
+import book from '../data/openings.json'
+import { OPENING_IDEAS } from '../data/openingIdeas'
 
 // Every line here is from one real game (MelonLord-009 – DarkBiishopOnFire, 2026), seen as White.
 describe('the coach line', () => {
@@ -83,7 +85,7 @@ describe('the coach line on book moves', () => {
   const cp = (value: number) => ({ type: 'cp' as const, value })
   it('names the opening a book move reaches, instead of calling it a classic', () => {
     const c6: ExplainInput = { fenBefore: 'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1', uci: 'c7c6', san: 'c6', cls: 'book', best: { pv: ['e7e5', 'g1f3'], score: cp(30) }, reply: { pv: ['d2d4', 'd7d5'], score: cp(35) } }
-    expect(coachLine(c6, 'white', 'Caro-Kann Defense')).toBe('Your opponent prepares d5: the pawn covers d5. This is the Caro-Kann Defense.')
+    expect(coachLine(c6, 'white', 'Caro-Kann Defense')).toBe('This is the Caro-Kann Defense. Black gets ready to hit e4 with d5, and the bishop on c8 can still get out.')
   })
   it('says what the move does, and nothing filler, when no named line is reached', () => {
     const d4: ExplainInput = { fenBefore: 'rnbqkbnr/pp1ppppp/2p5/8/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2', uci: 'd2d4', san: 'd4', cls: 'book', best: { pv: ['d2d4', 'd7d5'], score: cp(35) }, reply: { pv: ['d7d5', 'b1c3'], score: cp(35) } }
@@ -155,5 +157,40 @@ describe('the coach line for a game the player watched', () => {
     expect(coachMood('best', null)).toBe('neutral')
     expect(gameQuip('1-0', 'Morphy won by checkmate', null)).toEqual({ line: 'White wins by checkmate. Let’s see how.', mood: 'pleased' })
     expect(gameQuip('0-1', 'X won by resignation', null).line).toBe('White resigned. Let’s see why.')
+  })
+})
+
+describe('what a player said about their own moves', () => {
+  it('says what an opening is for', () => {
+    expect(coachLine({ fenBefore: 'r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4', uci: 'b2b4', san: 'b4', cls: 'book', best: { pv: ['b1c3', 'g8f6', 'd2d3', 'h7h6', 'h2h3', 'a7a6', 'a2a3', 'd7d6', 'e1g1', 'c6d4'], score: { type: 'cp', value: 10 } }, reply: { pv: ['c5b4', 'c2c3', 'b4a5', 'd2d4', 'e5d4', 'd1b3', 'd8f6', 'e1g1', 'a5b6', 'c1g5'], score: { type: 'cp', value: -6 } } } as ExplainInput, 'white', 'Italian Game: Evans Gambit')).toBe(
+      'This is the Evans Gambit. White gives up the b-pawn. The idea is to hit the bishop with c3, then build a big centre with d4. Very aggressive!',
+    )
+  })
+  it('sees a knight heading for the side the king will castle to', () => {
+    expect(coachLine({ fenBefore: 'r1bqk2r/1pp1npp1/pbnp3p/8/2BPP3/2N2N1P/P4PP1/R1BQR1K1 w kq - 2 12', uci: 'c3e2', san: 'Ne2', cls: 'best', best: { pv: ['c3e2', 'e7g6', 'e2g3', 'e8g8', 'c1b2', 'g6f4', 'a2a4', 'c6e7', 'a4a5', 'b6a7'], score: { type: 'cp', value: 58 } }, reply: { pv: ['e7g6', 'e2g3', 'e8g8', 'c1b2', 'g6f4', 'a2a4', 'd6d5', 'e4d5', 'f4d5', 'b2a3'], score: { type: 'cp', value: 52 } } } as ExplainInput, 'white')).toBe(
+      'You bring the knight over to the kingside, where their king will probably castle. An attack needs numbers. Very nice.',
+    )
+  })
+  it('sees a pawn only the king guards, and the mate there', () => {
+    expect(coachLine({ fenBefore: 'r1bq1r2/1pp2ppk/pbnp2np/8/2BPPN2/5N1P/P4PP1/1RBQR1K1 w - - 8 15', uci: 'f4h5', san: 'Nh5', cls: 'best', best: { pv: ['f4h5', 'f7f5', 'c4d3', 'g6h4', 'f3h4', 'd8h4', 'b1b6', 'c7b6', 'g2g3', 'h4d8'], score: { type: 'cp', value: 96 } }, reply: { pv: ['g6h4', 'b1b6', 'c7b6', 'c4d3', 'h7h8', 'f3h4', 'd8h4', 'c1a3', 'c8d7', 'a3d6'], score: { type: 'cp', value: 82 } } } as ExplainInput, 'white')).toBe(
+      'The knight eyes the g7 pawn, which only their king guards. If your queen ever lands there, it’s mate. Nice.',
+    )
+  })
+  it('says why the pinned pawn can’t take the push', () => {
+    expect(coachLine({ fenBefore: 'r1b2r2/1pp1qppk/pbnp2np/7N/2BPP3/B4N1P/P4PP1/1R1QR1K1 b - - 11 16', uci: 'a8b8', san: 'Rb8', cls: 'blunder', best: { pv: ['a6a5', 'e4e5', 'c6b4', 'b1b3', 'c8f5', 'e5d6', 'e7d6', 'b3e3', 'd6d7', 'g2g4'], score: { type: 'cp', value: 146 } }, reply: { pv: ['e4e5', 'g6h4', 'e5d6', 'h4f3', 'd1f3', 'e7g5', 'd6c7', 'c6d4', 'f3d3', 'c8f5'], score: { type: 'cp', value: 487 } } } as ExplainInput, 'white')).toBe(
+      'Your opponent blundered! You can push the pawn to e5 now, and their d6 pawn can’t take: it’s pinned to the queen. Taking on d6 next would hit their queen too.',
+    )
+  })
+  it('says what stands behind the piece that can’t take back', () => {
+    expect(coachLine({ fenBefore: '1r3r2/1p1q2pk/pR1pp2p/4n2N/2B5/B6P/P4PP1/3QR1K1 w - - 0 23', uci: 'e1e5', san: 'Rxe5', cls: 'brilliant', best: { pv: ['e1e5', 'd7f7', 'b6d6', 'f7f2', 'g1h2', 'b7b5', 'c4b3', 'f8f5', 'e5e2', 'f2h4'], score: { type: 'cp', value: 1368 } }, reply: { pv: ['d7f7', 'd1c2', 'h7g8', 'e5e6', 'd6d5', 'h5f6', 'g7f6', 'c4d5', 'b8d8', 'c2d3'], score: { type: 'cp', value: 1354 } }, previous: 'c6e5' } as ExplainInput, 'white')).toBe(
+      'Legendary move! You take back the knight, and the d6 pawn can’t take: your queen x-rays the queen on d7 behind it, and your bishop x-rays the rook on f8. So the knight is free!',
+    )
+  })
+  it('tells it by the sides’ names when watching', () => {
+    expect(coachLine({ fenBefore: 'r1bq1r2/1pp2ppk/pbnp2np/8/2BPPN2/5N1P/P4PP1/1RBQR1K1 w - - 8 15', uci: 'f4h5', san: 'Nh5', cls: 'best', best: { pv: ['f4h5', 'f7f5', 'c4d3', 'g6h4', 'f3h4', 'd8h4', 'b1b6', 'c7b6', 'g2g3', 'h4d8'], score: { type: 'cp', value: 96 } }, reply: { pv: ['g6h4', 'b1b6', 'c7b6', 'c4d3', 'h7h8', 'f3h4', 'd8h4', 'c1a3', 'c8d7', 'a3d6'], score: { type: 'cp', value: 82 } } } as ExplainInput, null)).toBe('The knight eyes the g7 pawn, which only Black’s king guards. If White’s queen ever lands there, it’s mate. Nice.')
+  })
+  it('names no opening the book doesn’t know', () => {
+    const names = new Set(book.names.map((n) => n.slice(4)))
+    expect(Object.keys(OPENING_IDEAS).filter((n) => !names.has(n))).toEqual([])
   })
 })
