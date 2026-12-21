@@ -16,7 +16,7 @@ export interface ExplainShape {
 }
 
 export interface ExplainRow {
-  key: 'idea' | 'threat' | 'move' | 'loses' | 'chance' | 'take' | 'result' | 'better' | 'next'
+  key: 'idea' | 'threat' | 'move' | 'loses' | 'chance' | 'take' | 'result' | 'better' | 'next' | 'why'
   label: string
   text: string
   /** What the board draws while this row is picked. */

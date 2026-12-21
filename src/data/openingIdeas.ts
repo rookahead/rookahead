@@ -4,8 +4,8 @@
 export const OPENING_IDEAS: Record<string, string> = {
   'Italian Game': 'White’s bishop aims at the pawn beside the king, the weakest spot in Black’s camp.',
   'Italian Game: Giuoco Piano': 'Both bishops aim at the weakest square near the other king.',
-  'Italian Game: Evans Gambit': 'White gives up a pawn on the side. The idea is to chase the bishop with another pawn and build a big centre. Very aggressive!',
-  'Italian Game: Evans Gambit Accepted': 'Black takes the pawn. White usually chases the bishop with a pawn here, aiming for a big centre.',
+  'Italian Game: Evans Gambit': 'White gives up a pawn to gain a tempo on the bishop. The idea is to build a big white centre. Very aggressive!',
+  'Italian Game: Evans Gambit Accepted': 'Black takes the bait. White usually chases the bishop with a pawn here.',
   'Italian Game: Two Knights Defense': 'Black develops and attacks the centre pawn at once.',
   'Italian Game: Two Knights Defense, Knight Attack': 'White goes straight for the weak pawn beside the king, with the knight and the bishop.',
   'Italian Game: Two Knights Defense, Fried Liver Attack': 'White gives up the knight to drag the king into the open.',

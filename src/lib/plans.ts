@@ -1,5 +1,5 @@
 import { Chess, type PieceSymbol, type Square } from 'chess.js'
-import { ALL, attackersOf, attacksFrom, boardOf, fileOf, loose, NAMES, other, rankOf, relRank, VALUES, type Board, type Side } from './ideas'
+import { ALL, attackersOf, attacksFrom, boardOf, fileOf, loose, NAMES, other, pins, rankOf, relRank, VALUES, type Board, type Side } from './ideas'
 import { uciToMove } from './tree'
 
 // What a player means by a move that wins nothing yet: the piece it sends towards the king, the weak pawn it eyes, the
@@ -118,6 +118,32 @@ export function eyesKing(fen: string, uci: string): WeakPawn | null {
     mate = there.isCheckmate()
   }
   return { pawn, mate }
+}
+
+/** A piece already pinned to its king and attacked, that the move attacks once more. */
+export function pilesOnPin(fen: string, uci: string): Square | null {
+  const chess = new Chess(fen)
+  let m
+  try {
+    m = chess.move(uciToMove(uci))
+  } catch {
+    return null
+  }
+  if (chess.inCheck() || m.promotion) return null
+  const before = boardOf(fen)
+  const after = boardOf(chess.fen())
+  if (loose(after, m.to)) return null
+  const pin = pins(after).find(
+    (p) =>
+      after[p.pinner]!.color === m.color &&
+      p.pinner !== m.to &&
+      after[p.behind]!.type === 'k' &&
+      !loose(after, p.pinner) &&
+      attacksFrom(after, p.pinner).includes(p.pinned) &&
+      attacksFrom(after, m.to).includes(p.pinned) &&
+      !attacksFrom(before, m.from).includes(p.pinned),
+  )
+  return pin?.pinned ?? null
 }
 
 /** A knight on its way to the side where the other king is, or will be. `line` is the engine's best play after the move. */

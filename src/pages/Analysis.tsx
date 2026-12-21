@@ -50,10 +50,10 @@ import { useMediaQuery } from '../hooks/useMediaQuery'
 import { useMoveSounds, useSteppedForward } from '../hooks/useMoveSounds'
 import { endMarks } from '../lib/gameEnd'
 import { setBoardResizing } from '../lib/pixelGrid'
-import { explainMove, lineText, nullMoveFen, playSteps, takeFen, type ExplainInput, type Explanation } from '../lib/explain'
+import { lineText, nullMoveFen, playSteps, takeFen, type ExplainInput, type Explanation } from '../lib/explain'
 import { openingFromEcoUrl } from '../lib/chesscom'
 import { classifyGame, verdictColor, withClasses, type GameReport, type MoveClass, type MoveReview } from '../lib/classify'
-import { coachMood, gameQuip, splitQuip, type RookMood } from '../lib/coach'
+import { coachMood, explainFor, gameQuip, splitQuip, type RookMood } from '../lib/coach'
 import { moveDetail, moveHeadline } from '../lib/commentary'
 import { type Color } from '../lib/evaluation'
 import { materialDiff, materialState } from '../lib/material'
@@ -350,7 +350,7 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
       return e ? { pv: e.pv, score: e.score } : null
     }
     // The review's own scores, so the numbers match the verdict; the searches only lend their moves.
-    return explainMove({
+    return explainFor({
       fenBefore: parentFen,
       uci: node.uci,
       san: node.san,
@@ -364,8 +364,8 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
       ownThreat: own ? { pv: own.pv, score: own.score } : null,
       second: reviewed?.secondMove && reviewed.second ? { move: reviewed.secondMove, score: reviewed.second } : null,
       previous: node.parentId && tree.nodes[node.parentId].san?.includes('x') ? tree.nodes[node.parentId].uci : undefined,
-    })
-  }, [explaining, currentReview, parentFen, node.uci, node.san, node.fen, node.parentId, tree.nodes, explainSearch.pending, takeSearch.pending, takeSearch.evals, evalOf, review.evals, side.evals])
+    }, you)
+  }, [explaining, you, currentReview, parentFen, node.uci, node.san, node.fen, node.parentId, tree.nodes, explainSearch.pending, takeSearch.pending, takeSearch.evals, evalOf, review.evals, side.evals])
   // The opening this move reaches, said only when it's new: the first time a line is named, or when it
   // narrows to a variation (never "This is the Caro-Kann Defense" on every move of it).
   const newOpening = useMemo(() => (book ? newOpeningAt(book, path) : undefined), [book, path])

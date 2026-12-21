@@ -215,7 +215,7 @@ function outpost(b: Board, sq: Square, me: Side): boolean {
 }
 
 /** Pieces stuck in front of something worth more (or the king), on a line a slider holds. */
-function pins(b: Board): { pinner: Square; pinned: Square; behind: Square }[] {
+export function pins(b: Board): { pinner: Square; pinned: Square; behind: Square }[] {
   const out: { pinner: Square; pinned: Square; behind: Square }[] = []
   for (const sq of ALL) {
     const x = b[sq]
