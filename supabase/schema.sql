@@ -873,7 +873,7 @@ create unique index if not exists badges_kind_no on public.badges (kind, no);
 alter table public.badges enable row level security;
 revoke all on public.badges from anon, authenticated;
 
--- Who joined the test of the Android app, and when.
+-- Who joined the test of the Android app, and when: from pressing Join, or from opening the app itself (my_badges).
 create table if not exists public.testers (
   user_id uuid primary key references public.profiles (id) on delete cascade,
   joined_at timestamptz not null default now()
@@ -985,8 +985,8 @@ revoke execute on function private.days_used(uuid) from public, anon, authentica
 -- Your badges, and how far along the others are; a tester's and the crew's are given here, once they're earned. `app`: asked from the
 -- Android app, whose own line in the usage log may still be on its way.
 --   days    used Rookahead on, 3 at most: enough to claim founder
---   tester  null before joining; `day` 1 to 14 since first opening the app, null before that; `open` when it waits for
---           them to open the app (the first time, or again in the second week)
+--   tester  null before joining, which opening the app does too; `day` 1 to 14 since first opening the app, null before
+--           that; `open` when it waits for them to open the app (the first time, or again in the second week)
 --   invited  who joined with your link, the first of them first, and the days they've used Rookahead on (3 at most)
 create or replace function public.my_badges(app boolean default false)
 returns jsonb
@@ -1005,6 +1005,18 @@ begin
     return null;
   end if;
   select joined_at into joined from public.testers where user_id = me;
+  -- Having the app is joining, Join pressed or not, from the first time it was opened since the test began (15 Dec 2026).
+  -- Take this out when the app is on Google Play for everyone.
+  if joined is null then
+    select min(at) into joined from public.usage_events
+    where user_id = me and event = 'open' and platform = 'app' and at >= '2026-12-15T00:00:00Z';
+    if app then
+      joined := coalesce(joined, now());
+    end if;
+    if joined is not null then
+      insert into public.testers (user_id, joined_at) values (me, joined) on conflict do nothing;
+    end if;
+  end if;
   if joined is not null then
     select min((at at time zone 'utc')::date), max((at at time zone 'utc')::date) into first_day, last_day
     from public.usage_events
@@ -1065,7 +1077,7 @@ $$;
 revoke execute on function public.claim_founder() from public, anon;
 grant execute on function public.claim_founder() to authenticated;
 
--- Joins the test of the Android app: the days start the first time the app is opened after this.
+-- Joins the test of the Android app, before having the app: the days start the first time it's opened after this.
 create or replace function public.join_testers(app boolean default false)
 returns jsonb
 language plpgsql
