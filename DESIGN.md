@@ -396,7 +396,7 @@ added shows its clock where others show the hour, and has a dots menu.
 
 **Player badges** (BadgeMark.tsx): a metal shield, gold for a founding member, silver for a tester, bronze for a bug hunter,
 its right half a shade darker, with a light edge in dark and a dark one in light. On a profile they're 84px (60px on a phone,
-in a row over the buttons) with a ribbon in the edge's colour across them: "No. 23", TESTER, HUNTER. Beside a name they're
+in a row over the buttons) with a ribbon in the edge's colour across them: "#23", TESTER, HUNTER. Beside a name they're
 20px, with no ribbon and a plainer picture. No glow, and nothing moves but the crew's: for bringing three friends, our rook in gold on the
 board's blue, edged in gold (navy in light), with no ribbon; every 4.5s light passes over him (beside a name, only when pointed at). Three more are given by hand: the club's, the Castle,
 is Cassie as a shield, white with battlements and eyes, edged in the board's blue; a supporter's is pink with a white heart;

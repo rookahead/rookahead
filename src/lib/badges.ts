@@ -27,10 +27,10 @@ export const BADGE_NAME: Record<BadgeKind, string> = {
 }
 export const BADGE_KINDS = Object.keys(BADGE_NAME) as BadgeKind[]
 
-/** "Founding member No. 23", "First five #2". */
+/** "Founding member #23", "First five #2". */
 export const badgeTitle = ({ kind, no }: Badge) => (no === null ? BADGE_NAME[kind] : `${BADGE_NAME[kind]} ${badgeNo({ kind, no })}`)
 /** The number as its ribbon has it. */
-export const badgeNo = ({ kind, no }: Badge) => (kind === 'first' ? `#${no}` : `No. ${no}`)
+export const badgeNo = ({ no }: Badge) => `#${no}`
 
 /** What the database (or this browser) had, made safe, in the order they're shown. */
 export function readBadges(raw: unknown): Badge[] {
