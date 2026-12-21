@@ -849,6 +849,7 @@ grant execute on function public.start_public_week() to authenticated;
 --   tester   joined the Android app's test, and still opened the app a week or more after first opening it, 14 days on
 --   bug      a report that led to a fix, by hand: select private.give_badge('name', 'bug')
 --   castle   the club, for people whose help was used; comes with their place on /help: select private.thank('name', 'Got a verdict fixed')
+--   crew     brought three friends with their link (private.invites), each of whom then used Rookahead on 3 days
 --   first    the first five supporters, #1 to #5; and
 --   supporter  everyone who donates after them, by hand: select private.give_badge('name', 'supporter') gives whichever it is
 -- Others see them on your profile and on Players, when your profile is theirs to see. Only these functions read or give
@@ -865,7 +866,7 @@ create table if not exists public.badges (
 );
 alter table public.badges drop constraint if exists badges_kind_check, drop constraint if exists badges_no_check, drop constraint if exists badges_check;
 alter table public.badges
-  add constraint badges_kind_check check (kind in ('founder', 'castle', 'tester', 'bug', 'first', 'supporter')),
+  add constraint badges_kind_check check (kind in ('founder', 'castle', 'crew', 'tester', 'bug', 'first', 'supporter')),
   add constraint badges_no_check check (case kind when 'founder' then no is not null and no between 1 and 100 when 'first' then no is not null and no between 1 and 5 else no is null end);
 drop index if exists public.badges_no;
 create unique index if not exists badges_kind_no on public.badges (kind, no);
@@ -895,11 +896,98 @@ as $$
 $$;
 revoke execute on function private.days_here(uuid) from public, anon, authenticated;
 
--- Your badges, and how far along the others are; a tester's is given here, once it's earned. `app`: asked from the
+-- Invites: your link is rookahead.com/join/<username>. How often each person's was opened, a number a day and nothing about
+-- who opened it; and who made an account from one, and whose it was.
+create table if not exists private.invite_opens (
+  inviter uuid not null references public.profiles (id) on delete cascade,
+  day date not null,
+  opens integer not null default 0,
+  primary key (inviter, day)
+);
+alter table private.invite_opens enable row level security;
+revoke all on private.invite_opens from public, anon, authenticated;
+
+create table if not exists private.invites (
+  user_id uuid primary key references public.profiles (id) on delete cascade,
+  inviter uuid not null references public.profiles (id) on delete cascade,
+  joined_at timestamptz not null default now(),
+  check (user_id <> inviter)
+);
+create index if not exists invites_inviter on private.invites (inviter);
+alter table private.invites enable row level security;
+revoke all on private.invites from public, anon, authenticated;
+
+-- A link was opened: the name as its owner writes it, or null when there's nobody by it. `first`: not opened in this
+-- browser before, so it counts (not your own, and 500 a day at most).
+create or replace function public.open_invite(name text, first boolean default false)
+returns text
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  them public.profiles;
+begin
+  select * into them from public.profiles where lower(username) = lower(name);
+  if them.id is null or (auth.uid() is not null and public.is_blocked(auth.uid(), them.id)) then
+    return null;
+  end if;
+  if first and them.id is distinct from auth.uid() then
+    insert into private.invite_opens as o (inviter, day, opens) values (them.id, (now() at time zone 'utc')::date, 1)
+    on conflict (inviter, day) do update set opens = o.opens + 1 where o.opens < 500;
+  end if;
+  return them.username;
+end;
+$$;
+revoke execute on function public.open_invite(text, boolean) from public;
+grant execute on function public.open_invite(text, boolean) to anon, authenticated;
+
+-- You've just made an account from someone's link: noted once, on the account's first day only, and you're friends (the
+-- page says so before you join). Whether it was noted.
+create or replace function public.accept_invite(name text)
+returns boolean
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  me uuid := auth.uid();
+  them uuid;
+begin
+  select id into them from public.profiles where lower(username) = lower(name);
+  if them is null or them = me or public.is_blocked(me, them)
+    or not exists (select 1 from public.profiles where id = me and created_at > now() - interval '1 day') then
+    return false;
+  end if;
+  insert into private.invites (user_id, inviter) values (me, them) on conflict do nothing;
+  if not found then
+    return false;
+  end if;
+  insert into public.friendships (requester, addressee, status, accepted_at) values (them, me, 'accepted', now()) on conflict do nothing;
+  return true;
+end;
+$$;
+revoke execute on function public.accept_invite(text) from public, anon;
+grant execute on function public.accept_invite(text) to authenticated;
+
+-- How many days someone has used Rookahead, for whoever invited them: 3 at most, which is when they count.
+create or replace function private.days_used(who uuid)
+returns integer
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select least(3, count(distinct (at at time zone 'utc')::date))::int from public.usage_events where user_id = who and event = 'open';
+$$;
+revoke execute on function private.days_used(uuid) from public, anon, authenticated;
+
+-- Your badges, and how far along the others are; a tester's and the crew's are given here, once they're earned. `app`: asked from the
 -- Android app, whose own line in the usage log may still be on its way.
 --   days    used Rookahead on, 3 at most: enough to claim founder
 --   tester  null before joining; `day` 1 to 14 since first opening the app, null before that; `open` when it waits for
 --           them to open the app (the first time, or again in the second week)
+--   invited  who joined with your link, the first of them first, and the days they've used Rookahead on (3 at most)
 create or replace function public.my_badges(app boolean default false)
 returns jsonb
 language plpgsql
@@ -929,6 +1017,9 @@ begin
       insert into public.badges (user_id, kind) values (me, 'tester') on conflict do nothing;
     end if;
   end if;
+  if (select count(*) from private.invites where inviter = me and private.days_used(user_id) >= 3) >= 3 then
+    insert into public.badges (user_id, kind) values (me, 'crew') on conflict do nothing;
+  end if;
   return jsonb_build_object(
     'badges', (
       select coalesce(jsonb_agg(jsonb_build_object('kind', kind, 'no', no, 'at', given_at)), '[]') from public.badges where user_id = me
@@ -938,7 +1029,12 @@ begin
     'tester', case when joined is not null then jsonb_build_object(
       'day', case when first_day is not null then least(14, today - first_day + 1) end,
       'open', first_day is null or (today - first_day >= 7 and last_day - first_day < 7)
-    ) end
+    ) end,
+    'invited', (
+      select coalesce(jsonb_agg(jsonb_build_object('username', p.username, 'avatar_url', p.avatar_url, 'days', private.days_used(p.id), 'at', i.joined_at) order by i.joined_at), '[]')
+      from private.invites i join public.profiles p on p.id = i.user_id
+      where i.inviter = me and not public.is_blocked(me, p.id)
+    )
   );
 end;
 $$;
@@ -1025,7 +1121,7 @@ stable
 security definer
 set search_path = ''
 as $$
-  select coalesce(jsonb_agg(jsonb_build_object('kind', kind, 'no', no) order by array_position(array['founder', 'castle', 'tester', 'bug', 'first', 'supporter'], kind)), '[]')
+  select coalesce(jsonb_agg(jsonb_build_object('kind', kind, 'no', no) order by array_position(array['founder', 'castle', 'crew', 'tester', 'bug', 'first', 'supporter'], kind)), '[]')
   from public.badges where user_id = who;
 $$;
 revoke execute on function public.badges_of(uuid) from public, anon, authenticated;
@@ -1442,7 +1538,9 @@ select
   count(*) filter (where e.detail = 'verdict') as verdict,
   count(*) filter (where e.detail = 'design') as design,
   count(*) filter (where e.detail = 'donate') as donate,
-  string_agg(distinct e.platform, ', ') as platforms
+  string_agg(distinct e.platform, ', ') as platforms,
+  count(*) filter (where e.detail = 'invite') as invite,
+  count(*) filter (where e.detail in ('invite-copy', 'invite-send')) as sent_link
 from public.usage_events e
 join auth.users u on u.id = e.user_id
 left join public.profiles p on p.id = e.user_id
@@ -1461,7 +1559,9 @@ select
   count(distinct user_id) filter (where detail = 'coach') as coach,
   count(distinct user_id) filter (where detail = 'verdict') as verdict,
   count(distinct user_id) filter (where detail = 'design') as design,
-  count(distinct user_id) filter (where detail = 'donate') as donate
+  count(distinct user_id) filter (where detail = 'donate') as donate,
+  count(distinct user_id) filter (where detail = 'invite') as invite,
+  count(distinct user_id) filter (where detail in ('invite-copy', 'invite-send')) as sent_link
 from public.usage_events
 where event = 'help'
 group by 1
@@ -1473,3 +1573,23 @@ from public.help_answers a
 left join auth.users u on u.id = a.user_id
 left join public.profiles p on p.id = a.user_id
 order by a.created_at desc;
+
+-- Invites: per person, how often their link was opened, who joined with it and who stayed (used Rookahead on 3 days); and
+-- each friend who joined.
+create or replace view stats.invites as
+select
+  p.username as who,
+  coalesce((select sum(opens) from private.invite_opens o where o.inviter = p.id), 0) as opened,
+  (select count(*) from private.invites i where i.inviter = p.id) as joined,
+  (select count(*) from private.invites i where i.inviter = p.id and private.days_used(i.user_id) >= 3) as stayed,
+  exists (select 1 from public.badges b where b.user_id = p.id and b.kind = 'crew') as has_badge
+from public.profiles p
+where p.id in (select inviter from private.invite_opens union select inviter from private.invites)
+order by stayed desc, joined desc, opened desc;
+
+create or replace view stats.invited as
+select f.username as friend, p.username as invited_by, i.joined_at at time zone 'Asia/Kolkata' as joined_ist, private.days_used(i.user_id) as days, private.days_used(i.user_id) >= 3 as stayed
+from private.invites i
+join public.profiles f on f.id = i.user_id
+join public.profiles p on p.id = i.inviter
+order by i.joined_at desc;

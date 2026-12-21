@@ -4,11 +4,11 @@ import { inApp } from './install'
 import { loadTesters } from './testers'
 
 // Badges: a founding member's, claimed after a few days here and numbered, a tester's, earned over two weeks in the Android
-// app, and those given by hand: a bug hunter's, the club's (the Castle, for people whose help was used) and a supporter's,
+// app, the crew's, for bringing three friends (invite.ts), and those given by hand: a bug hunter's, the club's (the Castle, for people whose help was used) and a supporter's,
 // the first five of them numbered in a badge of their own. The database decides (supabase/schema.sql, my_badges); someone else's come with
 // their profile (playerPage.ts).
 
-export type BadgeKind = 'founder' | 'castle' | 'tester' | 'bug' | 'first' | 'supporter'
+export type BadgeKind = 'founder' | 'castle' | 'crew' | 'tester' | 'bug' | 'first' | 'supporter'
 
 export interface Badge {
   kind: BadgeKind
@@ -19,6 +19,7 @@ export interface Badge {
 export const BADGE_NAME: Record<BadgeKind, string> = {
   founder: 'Founding member',
   castle: 'The Castle',
+  crew: 'Brought the crew',
   tester: 'Tester',
   bug: 'Bug hunter',
   first: 'First five',
@@ -45,6 +46,16 @@ export function readBadges(raw: unknown): Badge[] {
 export const FOUNDER_DAYS = 3
 export const TESTER_DAYS = 14
 
+/** Someone who joined with your link. */
+export interface Invited {
+  username: string
+  avatarUrl: string | null
+  /** Days they've used Rookahead on, as many as they need to count at most. */
+  days: number
+  /** When they joined (ms). */
+  at: number
+}
+
 /** Yours, and how far along the others are. */
 export interface MyBadges {
   badges: Badge[]
@@ -57,6 +68,8 @@ export interface MyBadges {
   /** Once you've joined the app's test: the day you're on (null before the app's first opened), and whether it waits for
    *  you to open it. */
   tester: { day: number | null; open: boolean } | null
+  /** The first of them first. */
+  invited: Invited[]
 }
 
 const count = (n: unknown) => (typeof n === 'number' && Number.isFinite(n) ? Math.max(0, Math.round(n)) : 0)
@@ -78,6 +91,9 @@ export function readMine(raw: unknown): MyBadges | null {
     left: count(r.left),
     days: Math.min(FOUNDER_DAYS, count(r.days)),
     tester: t && { day: typeof t.day === 'number' ? count(t.day) : null, open: t.open === true },
+    invited: (Array.isArray(r.invited) ? (r.invited as (Record<string, unknown> | null)[]) : []).flatMap((f) =>
+      typeof f?.username === 'string' ? [{ username: f.username, avatarUrl: typeof f.avatar_url === 'string' ? f.avatar_url : null, days: count(f.days), at: Date.parse(String(f.at)) || 0 }] : [],
+    ),
   }
 }
 
@@ -85,10 +101,13 @@ const has = (m: MyBadges | null, kind: BadgeKind) => Boolean(m?.badges.some((b) 
 /** Enough days, a number left, and not claimed yet. */
 export const canClaim = (m: MyBadges | null): boolean => Boolean(m) && !has(m, 'founder') && m!.days >= FOUNDER_DAYS && m!.left > 0
 
-/** How long the bell says a badge came. */
+/** How long the bell says a badge came, or a friend. */
 const NEWS_MS = 30 * 24 * 3_600_000
 /** The badges that came by themselves, or were given, lately: all but a founding member's. */
 export const earnedLately = (m: MyBadges | null, now = Date.now()): BadgeKind[] => (m?.badges ?? []).map((b) => b.kind).filter((k) => k !== 'founder' && now - (m!.given[k] ?? 0) < NEWS_MS)
+
+/** The friends who joined with your link lately, the last of them first. */
+export const joinedLately = (m: MyBadges | null, now = Date.now()): Invited[] => (m?.invited ?? []).filter((f) => now - f.at < NEWS_MS).reverse()
 
 // Kept in this browser too (as it was sent), so your profile has them from its first frame.
 const KEY = 'rookahead.badges'

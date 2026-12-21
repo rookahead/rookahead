@@ -1314,11 +1314,11 @@ svg {
   justify-content: center;
 }
 
-.dialog.sheet.bottom:has(.test-app-sheet, .help-task-sheet) {
+.dialog.sheet.bottom:has(.test-app-sheet, .help-task-sheet, .invite-sheet) {
   height: fit-content;
 }
 
-.sheet.bottom:has(.test-app-sheet, .help-task-sheet) .sheet-inner {
+.sheet.bottom:has(.test-app-sheet, .help-task-sheet, .invite-sheet) .sheet-inner {
   height: auto;
 }
 
@@ -1328,11 +1328,11 @@ svg {
 }
 
 /* The question's board, answer and buttons, whole on a short phone; with the keyboard up it scrolls. */
-.dialog.sheet.bottom:has(.help-task-sheet) {
+.dialog.sheet.bottom:has(.help-task-sheet, .invite-sheet) {
   max-height: 92dvh;
 }
 
-.sheet.bottom:has(.help-task-sheet) .sheet-inner {
+.sheet.bottom:has(.help-task-sheet, .invite-sheet) .sheet-inner {
   overflow-y: auto;
 }
 
@@ -11256,12 +11256,12 @@ button.user-avatar.guest:hover {
   --text: #333338;
 }
 
-.auth-page a.gs-brand {
+a.gs-brand {
   color: inherit;
   text-decoration: none;
 }
 
-.auth-page a.gs-brand:focus-visible {
+a.gs-brand:focus-visible {
   outline: 2px solid var(--link);
   outline-offset: 6px;
   border-radius: 8px;
@@ -27229,7 +27229,8 @@ a.blog-card:not(.latest) .blog-card-desc {
 
 /* Player badges (BadgeMark.tsx): a metal shield, gold, silver or bronze, with a light edge (a dark one on the light
    theme) and a ribbon in the edge's colour. The club's is Cassie in white, edged in the board's blue; a supporter's is
-   pink, and the first five's a pink heart edged in gold. */
+   pink, and the first five's a pink heart edged in gold. The crew's is the board's blue edged in gold, the rook on it gold
+   with light passing over him. */
 .badge-mark {
   flex: none;
   display: block;
@@ -27272,6 +27273,13 @@ a.blog-card:not(.latest) .blog-card-desc {
   --ribbon-ink: #ffffff;
 }
 
+.badge-mark.crew {
+  --metal: #2445b8;
+  --metal-shade: #1b3594;
+  --edge: #ffdf85;
+  --ink: #0b1a4d;
+}
+
 .badge-mark.supporter {
   --metal: #e26fab;
   --metal-shade: #cd5795;
@@ -27302,6 +27310,10 @@ a.blog-card:not(.latest) .blog-card-desc {
 
 :root[data-theme='light'] .badge-mark.bug {
   --edge: #7d4520;
+}
+
+:root[data-theme='light'] .badge-mark.crew {
+  --edge: #0f2470;
 }
 
 :root[data-theme='light'] .badge-mark.supporter {
@@ -27367,6 +27379,38 @@ a.blog-card:not(.latest) .blog-card-desc {
 
 .badge-mark.first.small .edge {
   stroke-width: 1.7;
+}
+
+.badge-mark .gold {
+  stroke: var(--ink);
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+
+/* Light passes over the gold rook now and then; beside a name, once when he's pointed at. */
+@media (prefers-reduced-motion: no-preference) {
+  .badge-mark:not(.small) .glint {
+    animation: glint 4.5s ease-in-out infinite;
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .badge-mark.small:hover .glint,
+  li:hover > .badge-mark.small .glint {
+    animation: glint 1.2s ease-in-out;
+  }
+}
+
+@keyframes glint {
+  0%,
+  45% {
+    transform: translateX(0);
+  }
+
+  80%,
+  100% {
+    transform: translateX(150px);
+  }
 }
 
 /* Pointed at, a supporter's heart beats. */
@@ -27591,8 +27635,8 @@ a.blog-card:not(.latest) .blog-card-desc {
   cursor: pointer;
 }
 
-/* Three of them, in the app: the last one has a row of its own. */
-.help .home-tile:last-child:nth-child(odd) {
+/* Bring your friends has a row of its own; and in the app, with no Keep it running, so does the one before it. */
+.help .home-tile:is(.help-friends, :nth-last-child(2):nth-child(odd)) {
   grid-column: 1 / -1;
 }
 
@@ -27753,6 +27797,602 @@ a.blog-card:not(.latest) .blog-card-desc {
 
   .home-tile:hover :is(.help-verdicts, .help-heart) {
     translate: 0 -5px;
+  }
+}
+
+/* Bring your friends: the king, and three who could be there, who drop in one after another and stay a while. */
+.help .help-friends {
+  height: 172px;
+}
+
+.help-friends .btn {
+  position: absolute;
+  left: 16px;
+  bottom: 16px;
+  height: 42px;
+  padding: 0 18px;
+  border-radius: 12px;
+  background: var(--brand);
+  color: var(--brand-ink);
+  font-size: 15px;
+}
+
+.help .help-friends .home-tile-art {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 62%;
+  height: auto;
+  margin: 0;
+  padding-bottom: 16px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 10px;
+}
+
+.help-friends .sticker {
+  display: block;
+  width: 80px;
+}
+
+.help .help-friends .home-tile-art > .sticker {
+  width: 104px;
+  margin-right: 6px;
+}
+
+.help .help-friends .home-tile-art > span {
+  position: relative;
+}
+
+.help .help-friends .home-tile-art > span > .sticker:not(.gap) {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .help .help-friends .home-tile-art > span > .sticker {
+    transform-origin: 50% 100%;
+    animation: friend-comes 9s linear var(--wait, 0s) infinite backwards;
+  }
+
+  .help .help-friends .home-tile-art > span > .sticker.gap {
+    animation-name: friend-missing;
+  }
+
+  .help .help-friends .home-tile-art > span:nth-of-type(2) {
+    --wait: 1.3s;
+  }
+
+  .help .help-friends .home-tile-art > span:nth-of-type(3) {
+    --wait: 2.6s;
+  }
+}
+
+@keyframes friend-comes {
+  0%,
+  9% {
+    opacity: 0;
+    transform: translateY(-34px);
+  }
+
+  13% {
+    opacity: 1;
+    transform: none;
+  }
+
+  14.5% {
+    transform: scale(1.06, 0.92);
+  }
+
+  17%,
+  64% {
+    opacity: 1;
+    transform: none;
+  }
+
+  68%,
+  100% {
+    opacity: 0;
+    transform: none;
+  }
+}
+
+@keyframes friend-missing {
+  0%,
+  11% {
+    opacity: 1;
+  }
+
+  13%,
+  64% {
+    opacity: 0;
+  }
+
+  68%,
+  100% {
+    opacity: 1;
+  }
+}
+
+/* Our pieces as stickers (Stickers.tsx), and the place of one that's missing. */
+.sticker {
+  overflow: visible;
+  fill: #111111;
+  filter: drop-shadow(0 1.5px 2px rgba(0, 0, 0, 0.3));
+}
+
+.sticker .cut {
+  fill: #ffffff;
+  stroke: #ffffff;
+  stroke-width: 9.2;
+  stroke-linejoin: round;
+}
+
+.sticker .body {
+  fill: #ffffff;
+  stroke: #12308f;
+  stroke-width: 2.1;
+  stroke-linejoin: round;
+}
+
+.sticker.gap {
+  --gap: #8d95ab;
+  filter: none;
+}
+
+.sticker.gap path {
+  fill: color-mix(in srgb, var(--gap) 13%, transparent);
+  stroke: var(--gap);
+  stroke-width: 1.85;
+  stroke-dasharray: 4.3 3.1;
+  stroke-linejoin: round;
+}
+
+.sticker.gap text {
+  fill: var(--gap);
+  font: 800 18.5px var(--font-display);
+}
+
+/* An invite's picture, in its window and on its page (public/join.png is the same). The logo's blue, on a turned board. */
+.invite-pic {
+  position: relative;
+  height: 166px;
+  overflow: hidden;
+  isolation: isolate;
+  background: #a5b9e8;
+  color: #12308f;
+}
+
+.invite-pic::before {
+  content: '';
+  position: absolute;
+  inset: -40%;
+  z-index: -1;
+  background: repeating-conic-gradient(rgba(255, 255, 255, 0.22) 0 25%, transparent 0 50%) 50% / 84px 84px;
+  transform: rotate(-12deg);
+}
+
+.invite-pic strong {
+  position: absolute;
+  left: 16px;
+  top: 15px;
+  font: 800 30px/32px var(--font-display);
+  letter-spacing: -0.045em;
+  word-spacing: -0.1em;
+}
+
+.invite-pic .sticker {
+  position: absolute;
+  right: 88px;
+  top: 50px;
+  width: 84px;
+  rotate: -5deg;
+}
+
+.invite-pic .sticker:last-child {
+  right: 4px;
+  rotate: 5deg;
+}
+
+.invite-pic .sticker.gap {
+  --gap: #12308f;
+}
+
+/* Bring your friends (InviteWindow.tsx): your link on the left; the badge, the rules and your friends on the right. */
+.window-dialog.invite-dialog {
+  width: min(800px, calc(100vw - 32px));
+}
+
+.invite-dialog .window-body {
+  padding-bottom: 20px;
+}
+
+.invite {
+  display: grid;
+  grid-template-columns: 326px minmax(0, 1fr);
+  gap: 34px;
+}
+
+.invite h3 {
+  margin: 0;
+  font: 700 18px/23px var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+.invite h4 {
+  display: flex;
+  justify-content: space-between;
+  margin: 20px 0 6px;
+  color: var(--muted);
+  font: 400 14px/19px var(--font-ui);
+}
+
+.invite h4 b {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.invite small {
+  color: var(--muted);
+  font: 400 14px/19px var(--font-ui);
+}
+
+.invite-card {
+  margin-top: 12px;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #1b4ef5;
+  color: #ffffff;
+}
+
+.invite-card p {
+  margin: 0;
+  padding: 12px 15px 13px;
+}
+
+.invite-card p > * {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 400 13.5px/18px var(--font-ui);
+}
+
+.invite-card p strong {
+  font: 650 15px/20px var(--font-ui);
+}
+
+.invite-send .btn {
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  justify-content: center;
+  border-radius: 12px;
+  font-size: 15px;
+}
+
+.invite-send .accent-btn {
+  height: 50px;
+  margin-top: 14px;
+}
+
+.invite-ways {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.invite-badge {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.invite-badge .badge-mark {
+  width: 88px;
+  height: 88px;
+  margin: -4px 0;
+}
+
+.invite-badge small {
+  display: block;
+  margin-top: 2px;
+  font-size: 15px;
+}
+
+.invite :is(ol, ul) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.invite-rules {
+  counter-reset: rule;
+}
+
+.invite-rules li {
+  counter-increment: rule;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 40px;
+  font: 500 15.5px/21px var(--font-ui);
+}
+
+.invite-rules li::before {
+  content: counter(rule);
+  flex: none;
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--btn);
+  font: 650 13.5px/1 var(--font-ui);
+}
+
+/* Three friends fit; more scroll, the fourth half in sight. */
+.invite-friends {
+  max-height: 161px;
+  overflow-y: auto;
+}
+
+.invite-friends li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 46px;
+}
+
+.invite-friends .user-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+}
+
+.invite-friends strong {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 600 15px/20px var(--font-ui);
+}
+
+.invite-friends .next strong {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.invite-friends small {
+  min-width: 74px;
+  text-align: right;
+}
+
+.invite-friends small svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+  margin-left: auto;
+  fill: none;
+  stroke: #37b487;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.invite-days {
+  display: flex;
+  gap: 5px;
+}
+
+.invite-days i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--text) 18%, transparent);
+}
+
+.invite-days .on {
+  background: #37b487;
+}
+
+.invite-slots {
+  display: flex;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.invite-slot {
+  flex: none;
+  box-sizing: border-box;
+  width: 34px;
+  height: 34px;
+  border: 1.5px dashed color-mix(in srgb, var(--text) 26%, transparent);
+  border-radius: 10px;
+}
+
+.invite-slots .invite-slot {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+}
+
+.invite-sheet {
+  padding: 4px 16px 14px;
+}
+
+/* An invite's page (pages/Join.tsx). */
+.join-page {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.join-page main {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding: 0 16px 100px;
+}
+
+.join-card.join-card {
+  box-sizing: border-box;
+  width: min(520px, 100%);
+  padding: 0;
+  overflow: hidden;
+  text-align: center;
+}
+
+.join-card .invite-pic {
+  height: 224px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 26px;
+}
+
+.join-card .invite-pic .sticker {
+  position: static;
+  width: 138px;
+  margin-bottom: 20px;
+}
+
+.join-words {
+  padding: 24px 28px 28px;
+}
+
+.join-words h1 {
+  margin: 0 0 20px;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  font: 750 30px/35px var(--font-display);
+  letter-spacing: -0.035em;
+  word-spacing: -0.08em;
+}
+
+.join-words h1:has(+ p) {
+  margin-bottom: 8px;
+}
+
+.join-words p {
+  margin: 0 0 20px;
+  color: var(--text-2);
+  font: 400 16px/22px var(--font-ui);
+}
+
+.join-words .btn {
+  width: 100%;
+  height: 48px;
+  margin: 0;
+  justify-content: center;
+  border-radius: 13px;
+  font-size: 16px;
+  text-decoration: none;
+}
+
+.join-words .accent-btn {
+  height: 52px;
+}
+
+.join-words .btn + .btn {
+  margin-top: 10px;
+}
+
+@media (max-width: 1140px) {
+  .help-friends .btn {
+    right: 16px;
+  }
+
+  .help .help-friends .home-tile-art {
+    inset: 72px 0 76px;
+    width: auto;
+    padding: 0;
+    gap: 6px;
+  }
+
+  .help-friends .sticker {
+    width: 62px;
+  }
+
+  .help .help-friends .home-tile-art > .sticker {
+    width: 80px;
+  }
+
+  .invite {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  .invite-send h3 {
+    display: none;
+  }
+
+  .invite-card {
+    margin-top: 0;
+  }
+
+  .invite-send .accent-btn {
+    margin-top: 12px;
+  }
+
+  .invite-sheet .invite-pic {
+    height: 112px;
+  }
+
+  .invite-sheet .invite-pic .sticker {
+    right: 74px;
+    top: 24px;
+    width: 62px;
+  }
+
+  .invite-sheet .invite-pic .sticker:last-child {
+    right: 10px;
+  }
+
+  .invite h4 {
+    margin: 14px 0 4px;
+  }
+
+  .invite-rules li {
+    height: 35px;
+  }
+
+  .invite-friends li {
+    height: 42px;
+  }
+
+  .invite-friends {
+    max-height: 147px;
+  }
+
+  .invite-badge .badge-mark {
+    width: 60px;
+    height: 60px;
+  }
+
+  .join-page main {
+    padding: 0 14px 40px;
+  }
+
+  .join-card .invite-pic {
+    height: 200px;
+  }
+
+  .join-card .invite-pic .sticker {
+    width: 120px;
+  }
+
+  .join-words {
+    padding: 20px 18px 18px;
+  }
+
+  .join-words h1 {
+    font-size: 26px;
+    line-height: 31px;
   }
 }
 
@@ -27936,6 +28576,10 @@ a.blog-card:not(.latest) .blog-card-desc {
 
   .help .home-tile {
     height: 198px;
+  }
+
+  .help .help-friends {
+    height: 264px;
   }
 
   .help-verdicts {

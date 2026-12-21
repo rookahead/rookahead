@@ -68,6 +68,8 @@ export function titleFor(pathname: string): string {
   if (path === '/you') return 'You · Rookahead'
   if (/^\/(profile\/)?friends$/.test(path)) return 'Friends · Rookahead'
   if (/^\/messages(\/|$)/.test(path)) return 'Messages · Rookahead'
+  const inviter = /^\/join\/([A-Za-z0-9_-]+)$/.exec(path)
+  if (inviter) return `${inviter[1]} invited you · Rookahead`
   if (/^\/watch\//.test(path)) return 'Watch · Rookahead'
   if (/^\/profile(\/(games|stats))?$/.test(path)) return 'Profile · Rookahead'
   const player = /^\/(?:@|%40)([A-Za-z0-9_-]+)(?:\/(?:games|stats|friends))?$/.exec(path)

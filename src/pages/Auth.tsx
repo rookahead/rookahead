@@ -1,7 +1,6 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
+import { BrandHead } from '../components/BrandHead'
 import { Link } from '../components/Link'
-import { RookLogo } from '../components/RookLogo'
-import { StackedWordmark } from '../components/Wordmark'
 import {
   BAD_CODE,
   chooseUsername,
@@ -401,14 +400,7 @@ export function AuthPage() {
 
   return (
     <div className="auth-page">
-      <header className="gs">
-        <div className="gs-head">
-          <Link to="/" className="gs-brand" aria-label="Rookahead home">
-            <RookLogo />
-            <StackedWordmark />
-          </Link>
-        </div>
-      </header>
+      <BrandHead />
       <main className="auth-main">
         <Greeter moment={moment} tries={shown ? tries : 0} busy={busy} mood={secret ? 'shut' : happy ? 'happy' : filling ? 'form' : 'out'} />
         <div className="auth-side">

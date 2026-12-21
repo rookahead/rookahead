@@ -5,14 +5,16 @@ import { CoachFace } from '../components/CoachFace'
 import { PersonFace } from '../components/Friends'
 import { HelpTaskWindow } from '../components/HelpTasks'
 import { RookWatch } from '../components/HomeArt'
+import { InviteWindow } from '../components/InviteWindow'
 import { Link } from '../components/Link'
 import { PageHeader } from '../components/PageHeader'
 import { TICK } from '../components/PeopleIcons'
+import { Sticker, StickerGap, type StickerPiece } from '../components/Stickers'
 import { TestAppSteps } from '../components/TestApp'
 import { useMediaQuery } from '../hooks/useMediaQuery'
 import { accountNow } from '../lib/account'
 import { startKnight } from '../lib/boardKnight'
-import type { BadgeKind } from '../lib/badges'
+import { BADGE_NAME, type BadgeKind } from '../lib/badges'
 import { openFeedback } from '../lib/feedback'
 import { useHelpPeople, type HelpPeople, type HelpTask } from '../lib/help'
 import { inApp } from '../lib/install'
@@ -27,9 +29,11 @@ import '../boardKnight.css'
 const TITLE = 'Help us get better'
 const DAY = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' })
 
+type Opened = HelpTask | 'tester' | 'invite'
+
 export function HelpPage({ theme }: { theme: BoardTheme }) {
   const phone = useMediaQuery('(max-width: 1140px)')
-  const [open, setOpen] = useState<HelpTask | 'tester' | null>(null)
+  const [open, setOpen] = useState<Opened | null>(null)
   const people = useHelpPeople()
   const host = useRef<HTMLDivElement>(null)
   useEffect(() => logUse('help', 'page'), [])
@@ -42,7 +46,7 @@ export function HelpPage({ theme }: { theme: BoardTheme }) {
       }),
     [phone],
   )
-  const show = (what: HelpTask | 'tester') => {
+  const show = (what: Opened) => {
     logUse('help', what)
     setOpen(what)
   }
@@ -70,7 +74,7 @@ export function HelpPage({ theme }: { theme: BoardTheme }) {
           <First people={people.first} />
         </main>
       </div>
-      {open === 'tester' ? <TestAppSteps onClose={close} /> : open && <HelpTaskWindow task={open} theme={theme} onClose={close} />}
+      {open === 'tester' ? <TestAppSteps onClose={close} /> : open === 'invite' ? <InviteWindow onClose={close} /> : open && <HelpTaskWindow task={open} theme={theme} onClose={close} />}
     </div>
   )
 }
@@ -84,7 +88,7 @@ function toDonate(e: MouseEvent<HTMLAnchorElement>) {
 }
 
 /** Launch the app, then a tile each. In the app there's nobody to ask to install it, and it doesn't ask for money. */
-function Ways({ onOpen }: { onOpen: (what: HelpTask | 'tester') => void }) {
+function Ways({ onOpen }: { onOpen: (what: Opened) => void }) {
   const app = inApp()
   const tile = (title: string, line: string, art: ReactNode, onClick: () => void, look = '') => (
     <button className="home-card home-tile" onClick={onClick}>
@@ -120,21 +124,39 @@ function Ways({ onOpen }: { onOpen: (what: HelpTask | 'tester') => void }) {
             <span className="home-tile-art">{HEART}</span>
           </a>
         )}
+        <button className="home-card home-tile help-friends" onClick={() => onOpen('invite')} aria-haspopup="dialog">
+          <strong>Bring your friends</strong>
+          <small>Bring three, get the badge</small>
+          <span className="btn">Invite a friend</span>
+          <span className="home-tile-art">
+            <Sticker piece="king" />
+            {FRIENDS.map((piece) => (
+              <span key={piece}>
+                <StickerGap piece={piece} />
+                <Sticker piece={piece} />
+              </span>
+            ))}
+          </span>
+        </button>
       </div>
     </section>
   )
 }
 
+/** Who comes to join the king, one after another. */
+const FRIENDS: StickerPiece[] = ['knight', 'bishop', 'pawn']
+
 const PERKS = ['An exclusive seat in the club', 'A Discord role and private channel', 'See new features first', 'A say in what we build next', 'Your name on this page']
 const BADGES: { kind: BadgeKind; name: string; how: string }[] = [
   { kind: 'tester', name: 'Tester', how: 'Test the app for two weeks' },
   { kind: 'bug', name: 'Bug hunter', how: 'Report a bug we fix' },
+  { kind: 'crew', name: BADGE_NAME.crew, how: 'Bring three friends' },
   { kind: 'supporter', name: 'Supporter', how: 'Donate any amount' },
   { kind: 'first', name: 'First five', how: 'Our first five supporters' },
 ]
 
 function Rewards() {
-  const badges = inApp() ? BADGES.slice(0, 2) : BADGES
+  const badges = inApp() ? BADGES.slice(0, 3) : BADGES
   return (
     <section className="home-card help-rewards" aria-labelledby="help-rewards">
       <h2 id="help-rewards">Rewards</h2>

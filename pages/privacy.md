@@ -1,7 +1,7 @@
 ---
 title: Privacy
 description: What Rookahead does and doesn't collect: optional accounts, games analysed on your device, cookieless analytics.
-updated: 2026-12-18
+updated: 2026-12-21
 ---
 
 <div class="note">
@@ -18,7 +18,7 @@ Reviews, puzzles, the analysis board and playing all work without signing up, an
 - if you sign in with Google, the name and profile picture link Google gives us;
 - your progress: puzzle rating and streaks, games you played here, your review history and your settings, so they are the same on every device;
 - if you connect Lichess while signed in, that connection, encrypted ([more below](#connecting-your-lichess-account));
-- a usage log: when you open Rookahead, start or finish a review, solve a puzzle, open Explain, finish a game against the computer or online, or see and use [Help us get better](/help), with the kind of device (app, phone or computer). It never holds your moves, your games or anything you type. We use it only to see whether people come back and which parts of Rookahead they use, and to count your days towards a badge, which only you see; it is never shared or sold, and it is deleted with your account.
+- a usage log: when you open Rookahead, start or finish a review, solve a puzzle, open Explain, finish a game against the computer or online, or see and use [Help us get better](/help), with the kind of device (app, phone or computer). It never holds your moves, your games or anything you type. We use it only to see whether people come back and which parts of Rookahead they use, and to count your days towards a badge, which only you see (if a friend's link brought you here, they see your first 3: [more below](#bring-your-friends)); it is never shared or sold, and it is deleted with your account.
 
 If you sign up with email, you also choose a password; it is stored only as a secure hash, never as the password itself. Accounts are stored by Supabase, our database provider, and account emails (confirming your address, resetting your password) are sent through Resend. Signing in keeps a login token in your browser's storage; it isn't a tracking cookie. You can delete your account, and everything in it, at any time under Settings → Delete account.
 
@@ -36,7 +36,7 @@ You can delete your Rookahead account yourself, in the Android app or on rookahe
 
 ## Your profile is public unless you make it private
 
-If you have an account, anyone can open your profile at rookahead.com/@yourname and find you by your username. They see your username, your photo, the month you joined, your puzzle rating and results, the days you played and your streak, your friends whose own profiles are public, and the games you played on Rookahead against Cassie or the coach, with your accuracy in the ones you reviewed. Any badges you’ve claimed or earned are on it too: founding member with its number, tester of the Android app, and bug hunter. If you've connected Lichess, they also see your Lichess username, ratings and games, which their browser asks Lichess for. Your profile never shows your email, or anything from Chess.com.
+If you have an account, anyone can open your profile at rookahead.com/@yourname and find you by your username. They see your username, your photo, the month you joined, your puzzle rating and results, the days you played and your streak, your friends whose own profiles are public, and the games you played on Rookahead against Cassie or the coach, with your accuracy in the ones you reviewed. Any badges you’ve claimed or earned are on it too: founding member with its number, tester of the Android app, bug hunter, and the one for bringing three friends. If you've connected Lichess, they also see your Lichess username, ratings and games, which their browser asks Lichess for. Your profile never shows your email, or anything from Chess.com.
 
 Turn on **Private profile** under Settings → Privacy and it stops at once: only your friends can open your profile then. Accounts made before this change are told first, and their profiles become public a week after they've seen the note. Deleting your account deletes your profile too.
 
@@ -45,6 +45,10 @@ Anyone can report a public profile's name or photo. A report holds the username,
 ## Friends
 
 With an account you can add friends by their Rookahead username; you're friends once they accept, and either of you can remove it at any time. Friends see each other's username, photo, Lichess username (if you've connected Lichess) and when you last opened Rookahead, and can open each other's profile even when it's private. Games you send a friend, with your note, are stored for the two of you and deleted when either of you removes them or deletes their account. Your public profile lists your friends whose own profiles are public. Nobody else can see when you last opened Rookahead or the games you send.
+
+## Bring your friends
+
+Your invite link is rookahead.com/join/yourname, and anyone you give it to sees your username on it. We count how often each link is opened, as a number a day, and keep nothing about who opened it. The browser it's opened in remembers whose link it was for 30 days. If you make an account in that time, we store who invited you, and the two of you become friends straight away, as the page says before you join; you can remove each other like any other friend. Whoever invited you sees your username, your photo, when you joined, and on how many days you've used Rookahead, up to 3, as a friend counts towards their badge after 3. This is deleted when either of you deletes their account.
 
 ## Messages
 

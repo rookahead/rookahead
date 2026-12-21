@@ -10,6 +10,7 @@ import { useOnline } from './hooks/useOnline'
 import { transitionsDone } from './hooks/useSettled'
 import { finishAppSignIn, openAccountPage, startAccounts, useAccount } from './lib/account'
 import { setInside, useInside } from './lib/getStarted'
+import { followInvite } from './lib/invite'
 import { startUsage } from './lib/usage'
 import { heldBy, holdBatch } from './lib/batchReview'
 import { runningInstalled } from './lib/install'
@@ -24,7 +25,7 @@ import { BoardPrefsContext } from './lib/boardPrefs'
 import { regradeStale } from './lib/regrade'
 import { titleFor } from './lib/pageMeta'
 import { slidesByHand, tabSlide } from './lib/nav'
-import { chatName, navigate, playerName, playerView, routeFor, scrollLeftAt, settingsSection, usePathname, useRoute, watchedId, type Route } from './lib/router'
+import { chatName, inviterName, navigate, playerName, playerView, routeFor, scrollLeftAt, settingsSection, usePathname, useRoute, watchedId, type Route } from './lib/router'
 import { recentGame } from './lib/session'
 import { useSettings } from './lib/settings'
 import { useStoreVersion } from './lib/syncBus'
@@ -37,6 +38,7 @@ import { EditorPage } from './pages/Editor'
 import { FeedbackHost } from './components/FeedbackDialog'
 import { FeedbackPage } from './pages/Feedback'
 import { HelpPage } from './pages/Help'
+import { JoinPage } from './pages/Join'
 import { FriendsPage } from './pages/Friends'
 import { GetStartedPage } from './pages/GetStarted'
 import { HomePage } from './pages/Home'
@@ -176,6 +178,7 @@ export default function App() {
   const appRoute = auth ? under : route
   // It has the window to itself too.
   const starting = outside && appRoute === 'home'
+  const alone = starting || appRoute === 'join'
   const systemLight = useMediaQuery('(prefers-color-scheme: light)')
 
   // Going from one phone tab to another, the page you left stays on screen just long enough to slide away beside
@@ -212,11 +215,11 @@ export default function App() {
     root.dataset.pieces = settings.pieceSet
     // Opened from the home screen rather than in a browser tab (index.css, the tabs' top bar).
     root.toggleAttribute('data-installed', runningInstalled())
-    root.dataset.side = phone || !appRoute || starting ? 'none' : rail ? 'rail' : 'sidebar'
+    root.dataset.side = phone || !appRoute || alone ? 'none' : rail ? 'rail' : 'sidebar'
     // The browser's (and an installed app's) bars take the page's own background.
     paintStatusBar()
     setBarIcons(theme === 'dark')
-  }, [theme, settings.appearance, settings.palette, settings.pieceSet, phone, rail, appRoute, starting])
+  }, [theme, settings.appearance, settings.palette, settings.pieceSet, phone, rail, appRoute, alone])
 
   // Any page; the boards hold it longer themselves.
   useAwake(true, PAGE_ALONE_MS)
@@ -225,6 +228,7 @@ export default function App() {
     startUsage()
     followLichessAccount()
     followBadges()
+    followInvite()
     // Back from Lichess after Connect Lichess (lichessAuth.ts).
     if (isLichessReturn(location.pathname)) void finishLichess(location.pathname + location.search)
   }, [])
@@ -318,7 +322,7 @@ export default function App() {
   return (
     <BoardPrefsContext.Provider value={boardPrefs}>
       <div className="shell" hidden={!appRoute}>
-        {!phone && appRoute && !starting && <Sidebar
+        {!phone && appRoute && !alone && <Sidebar
             route={appRoute}
             rail={rail}
             footer={userCard}
@@ -352,6 +356,7 @@ export default function App() {
             {appRoute === 'friends' && <FriendsPage />}
             {appRoute === 'feedback' && <FeedbackPage />}
             {appRoute === 'help' && <HelpPage theme={settings.boardTheme} />}
+            {appRoute === 'join' && <JoinPage key={inviterName(pathname)} name={inviterName(pathname) ?? ''} />}
             <FeedbackHost />
             {appRoute === 'messages' && <MessagesPage name={chatName(pathname)} settings={settings} onOpenAnalysis={openAnalysis} />}
             {appRoute === 'watch' && <WatchPage id={watchedId(pathname) ?? ''} settings={settings} onOpenAnalysis={openAnalysis} />}
@@ -394,7 +399,7 @@ export default function App() {
             )}
           </ErrorBoundary>
         </div>
-        {phone && appRoute && !starting && <TabBar route={appRoute} notifyOff={settings.notifyOff} />}
+        {phone && appRoute && !alone && <TabBar route={appRoute} notifyOff={settings.notifyOff} />}
       </div>
       <OpenGameDialog open={gameReviewLoad} onClose={() => setGameReviewLoad(false)} settings={settings} updateSettings={updateSettings} onOpenAnalysis={openAnalysis} />
       {(auth || leaving) && (

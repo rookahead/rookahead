@@ -397,7 +397,8 @@ added shows its clock where others show the hour, and has a dots menu.
 **Player badges** (BadgeMark.tsx): a metal shield, gold for a founding member, silver for a tester, bronze for a bug hunter,
 its right half a shade darker, with a light edge in dark and a dark one in light. On a profile they're 84px (60px on a phone,
 in a row over the buttons) with a ribbon in the edge's colour across them: "No. 23", TESTER, HUNTER. Beside a name they're
-20px, with no ribbon and a plainer picture. No glow, and nothing moves. Three more are given by hand: the club's, the Castle,
+20px, with no ribbon and a plainer picture. No glow, and nothing moves but the crew's: for bringing three friends, our rook in gold on the
+board's blue, edged in gold (navy in light), with no ribbon; every 4.5s light passes over him (beside a name, only when pointed at). Three more are given by hand: the club's, the Castle,
 is Cassie as a shield, white with battlements and eyes, edged in the board's blue; a supporter's is pink with a white heart;
 the first five supporters' is a pink heart edged in gold with the rook in it, numbered #1 to #5. Those two hearts beat once
 when pointed at. Nobody gets one for signing up: founding member is
@@ -406,13 +407,20 @@ ready to claim or has come.
 
 **Help us get better** (/help, HelpCard.tsx): on the blog's board, its knight in the room around the cards. Home's columns: on the
 left Launch the app, a navy card (#0d2a85 in both themes, #3b76ff button) with pawns pushing a phone up, four tiles (Train the
-coach, Tune the verdicts, Design with us, Keep it running) and They made it better; on the right Rewards (the Castle at 96px, its
+coach, Tune the verdicts, Design with us, Keep it running), Bring your friends in a row of its own and They made it better; on the right Rewards (the Castle at 96px, its
 perks ticked, the other badges a row each) and They stood beside us first. Both lists of people are hidden while empty. On a
 phone the ways come first, then Rewards, then the people. The two questions show one move at a time in a 700px window (a sheet on
 a phone). The way in is a card over Support in the sidebar, 88px, pawns carrying the rook; a phone's Home has it as a 96px banner
 with a ✕. In the app there's no testers' card and nothing about money. On Train the coach Cassie sways like a
 pendulum and never stops part way; on Design with us the pencil draws her, 9 seconds round. Never slow near upright: a long edge a degree off
 turns into steps.
+
+**Bring your friends** (InviteWindow.tsx, pages/Join.tsx): on its tile the king, as a sticker (white, a white cut-out edge, a #12308f
+line, the coach's eyes; Stickers.tsx), and three dashed places with a ?, which a knight, a bishop and a pawn drop into one after another. The window
+is 800px, a sheet on a phone: on the left the link as a chat shows it (the picture on the logo's #a5b9e8 over a turned board, the words on
+the main blue) and the ways to send it; on the right the badge, when a friend counts, and your friends, three dots each for their days. The invite's
+own page has the window to itself: the Get started page's bar, and a 520px card with the same picture on the blog's board; once you're friends the ? is a
+knight. The picture in chats is public/join.png.
 
 **Flip board** is one icon everywhere: two arrows chasing each other round a square, the same drawing either way up.
 **An icon in its own circle** (the Friends window, the friend cards, Add game) is one picture, circle and all (`Ringed`,

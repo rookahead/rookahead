@@ -4,7 +4,7 @@ import { flushSync } from 'react-dom'
 import { startViewTransition } from '../hooks/useSettled'
 import { PHONE_TABS, slidesByHand, tabSlide } from './nav'
 
-export type Route = 'home' | 'analysis' | 'board' | 'bootcamp' | 'editor' | 'games' | 'legendary' | 'play' | 'puzzles' | 'settings' | 'you' | 'blog' | 'auth' | 'player' | 'notifications' | 'friends' | 'messages' | 'watch' | 'feedback' | 'help'
+export type Route = 'home' | 'analysis' | 'board' | 'bootcamp' | 'editor' | 'games' | 'legendary' | 'play' | 'puzzles' | 'settings' | 'you' | 'blog' | 'auth' | 'player' | 'notifications' | 'friends' | 'messages' | 'watch' | 'feedback' | 'help' | 'join'
 export type PuzzleTab = 'rated' | 'sprint' | 'daily' | 'mistakes' | 'themes' | 'dashboard' | 'history'
 export type SettingsSection = 'profile' | 'linked' | 'board' | 'appearance' | 'notifications' | 'privacy' | 'account'
 
@@ -22,6 +22,7 @@ export function routeFor(pathname: string): Route {
   if (/^\/legendary\/?$/.test(pathname)) return 'legendary'
   if (/^\/feedback\/?$/.test(pathname)) return 'feedback'
   if (/^\/help\/?$/.test(pathname)) return 'help'
+  if (inviterName(pathname)) return 'join'
   if (/^\/notifications\/?$/.test(pathname)) return 'notifications'
   // Someone's public profile: rookahead.com/@name.
   if (playerName(pathname)) return 'player'
@@ -45,6 +46,9 @@ export const playerName = (pathname: string): string | null => PLAYER.exec(pathn
 
 /** Which page of it. */
 export const playerView = (pathname: string) => (PLAYER.exec(pathname)?.[2] ?? 'front') as 'front' | 'games' | 'stats' | 'friends'
+
+/** Whose invite an address is (/join/<name>), or null. */
+export const inviterName = (pathname: string): string | null => /^\/join\/([A-Za-z0-9][A-Za-z0-9_-]{2,19})\/?$/.exec(pathname)?.[1] ?? null
 
 /** Whose chat an address opens (/messages/<name>), or null. */
 export const chatName = (pathname: string): string | null => /^\/messages\/([A-Za-z0-9_-]+)\/?$/.exec(pathname)?.[1] ?? null
