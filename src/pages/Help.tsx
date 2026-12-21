@@ -19,7 +19,7 @@ import { openFeedback } from '../lib/feedback'
 import { useHelpPeople, type HelpPeople, type HelpTask } from '../lib/help'
 import { inApp } from '../lib/install'
 import { profilePath } from '../lib/publicProfile'
-import type { BoardTheme } from '../lib/settings'
+import type { Settings } from '../lib/settings'
 import { logUse, sendUse } from '../lib/usage'
 import '../boardKnight.css'
 
@@ -31,7 +31,7 @@ const DAY = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' })
 
 type Opened = HelpTask | 'tester' | 'invite'
 
-export function HelpPage({ theme }: { theme: BoardTheme }) {
+export function HelpPage({ settings }: { settings: Settings }) {
   const phone = useMediaQuery('(max-width: 1140px)')
   const [open, setOpen] = useState<Opened | null>(null)
   const people = useHelpPeople()
@@ -74,7 +74,7 @@ export function HelpPage({ theme }: { theme: BoardTheme }) {
           <First people={people.first} />
         </main>
       </div>
-      {open === 'tester' ? <TestAppSteps onClose={close} /> : open === 'invite' ? <InviteWindow onClose={close} /> : open && <HelpTaskWindow task={open} theme={theme} onClose={close} />}
+      {open === 'tester' ? <TestAppSteps onClose={close} /> : open === 'invite' ? <InviteWindow onClose={close} /> : open && <HelpTaskWindow task={open} settings={settings} onClose={close} />}
     </div>
   )
 }

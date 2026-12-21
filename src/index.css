@@ -28589,21 +28589,47 @@ a.blog-card:not(.latest) .blog-card-desc {
 
 /* The two questions (HelpTasks.tsx): the board, then what's said about its move and your answer. */
 .window-dialog.help-dialog {
-  width: min(700px, calc(100vw - 32px));
+  width: min(948px, calc(100vw - 32px));
+  /* Only fades, as Add game's: a board measures itself as it comes in. */
+  transform: none;
 }
 
 .help-task {
   display: grid;
-  grid-template-columns: 232px minmax(0, 1fr);
-  gap: 20px;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 24px;
 }
 
-.help-board-box {
-  align-self: start;
+/* The move's whole game: the board, and under it the arrows with the way back to the move between them. */
+.help-game {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
 }
 
-.help-board-box .mini-board {
-  border-radius: 8px;
+/* Squares of whole screen pixels, as every board's, and the whole window in sight on a short screen. */
+.help-board {
+  --board-size: round(down, max(240px, min(440px, 100dvh - 200px)), var(--board-step));
+  --evalbar-w: 22px;
+  display: flex;
+  gap: 12px;
+}
+
+.help-there.btn {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  margin: 0;
+  padding: 0 6px;
+  justify-content: center;
+  border-radius: 12px;
+  font-size: 14.5px;
+}
+
+.help-there.on {
+  border-color: transparent;
+  background: var(--here);
+  color: var(--text);
 }
 
 .help-ask {
@@ -28639,8 +28665,74 @@ a.blog-card:not(.latest) .blog-card-desc {
   font: 400 14.5px/20px var(--font-ui);
 }
 
-.help-said.verdict p {
+.help-said.verdict b {
   font-weight: 600;
+}
+
+/* The engine's lines, each with its name over it; its moves go on the board. */
+.help-lines {
+  display: grid;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.help-line > span {
+  display: block;
+  margin-bottom: 5px;
+  color: var(--text-2);
+  font: 500 13px/18px var(--font-ui);
+}
+
+.help-line .engine-line {
+  height: 34px;
+  box-sizing: border-box;
+  padding: 0 6px;
+  border-radius: 8px;
+}
+
+.help-line .engine-pv {
+  align-items: center;
+  height: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+  mask-image: none;
+}
+
+/* A move with its number and one without stand on one line. */
+.help-line .pv-move {
+  display: flex;
+  align-items: baseline;
+  height: 26px;
+  padding: 0 4px;
+  line-height: 26px;
+}
+
+.help-line .pv-num {
+  line-height: 1;
+}
+
+.help-line .score-badge {
+  padding: 2px 6px 0;
+}
+
+.help-line .pv-move.on {
+  background: var(--here);
+  color: var(--text);
+}
+
+.help-want {
+  margin-top: 18px;
+}
+
+.help-want h3 {
+  margin: 0;
+  font: 600 16px/21px var(--font-ui);
+}
+
+.help-want p {
+  margin: 3px 0 0;
+  color: var(--text-2);
+  font: 400 14.5px/20px var(--font-ui);
 }
 
 .help-ask textarea.input {
@@ -28648,7 +28740,7 @@ a.blog-card:not(.latest) .blog-card-desc {
   box-sizing: border-box;
   width: 100%;
   min-height: 76px;
-  margin: 14px 0 12px;
+  margin: 12px 0 12px;
   padding: 11px 14px;
   border-radius: 12px;
   font: 15px/1.45 var(--font-ui);
@@ -28657,17 +28749,21 @@ a.blog-card:not(.latest) .blog-card-desc {
 
 .help-picks {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-  margin: 20px 0 12px;
+  gap: 8px;
+  margin: 12px 0;
 }
 
 .help-picks .btn {
-  height: 54px;
-  padding: 0 6px;
-  justify-content: center;
+  height: 44px;
+  padding: 0 14px;
+  justify-content: space-between;
   border-radius: 12px;
   font-size: 14.5px;
+}
+
+.help-picks small {
+  color: var(--text-2);
+  font: 400 13.5px/18px var(--font-ui);
 }
 
 .help-picks .btn.on {
@@ -28681,6 +28777,27 @@ a.blog-card:not(.latest) .blog-card-desc {
   justify-content: flex-end;
   gap: 10px;
   margin-top: auto;
+}
+
+/* On a short screen the answers stand side by side, their names alone. */
+@media (min-width: 1141px) and (max-height: 640px) {
+  .help-lines,
+  .help-want {
+    margin-top: 12px;
+  }
+
+  .help-picks {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .help-picks .btn {
+    justify-content: center;
+    padding: 0 4px;
+  }
+
+  .help-picks small {
+    display: none;
+  }
 }
 
 /* At 360px the longest name just fits. */
@@ -28722,9 +28839,41 @@ a.blog-card:not(.latest) .blog-card-desc {
     gap: 14px;
   }
 
-  .help-board-box {
-    width: min(100%, 38vh);
-    justify-self: center;
+  .help-board {
+    --board-size: round(down, min(100vw - 32px, 32dvh), var(--board-step));
+    flex-direction: column;
+    gap: 8px;
+    align-self: center;
+  }
+
+  .help-board .eval-bar.horizontal {
+    margin: 0;
+  }
+
+  .help-game .add-game-steps {
+    gap: 8px;
+  }
+
+  .help-picks {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .help-picks .btn {
+    justify-content: center;
+    padding: 0 4px;
+  }
+
+  .help-picks small {
+    display: none;
+  }
+
+  .help-lines,
+  .help-want {
+    margin-top: 12px;
+  }
+
+  .help-ask textarea.input {
+    min-height: 68px;
   }
 
   .help-foot .btn {

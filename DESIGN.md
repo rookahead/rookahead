@@ -409,8 +409,10 @@ ready to claim or has come.
 left Launch the app, a navy card (#0d2a85 in both themes, #3b76ff button) with pawns pushing a phone up, four tiles (Train the
 coach, Tune the verdicts, Design with us, Keep it running), Bring your friends in a row of its own and They made it better; on the right Rewards (the Castle at 96px, its
 perks ticked, the other badges a row each) and They stood beside us first. Both lists of people are hidden while empty. On a
-phone the ways come first, then Rewards, then the people. The two questions show one move at a time in a 700px window (a sheet on
-a phone). The way in is a card over Support in the sidebar, 88px, pawns carrying the rook; a phone's Home has it as a 96px banner
+phone the ways come first, then Rewards, then the people. The two questions show one move at a time in a 948px window (a sheet on
+a phone), its whole game on the board with the eval bar: the arrows under it step through, and the button between them goes back to the
+move, which has its own arrow. Beside it, what was said, the engine's lines (each move goes on the board, with an arrow), then what we want
+from you and what it's for, over the answer. The way in is a card over Support in the sidebar, 88px, pawns carrying the rook; a phone's Home has it as a 96px banner
 with a ✕. In the app there's no testers' card and nothing about money. On Train the coach Cassie sways like a
 pendulum and never stops part way; on Design with us the pencil draws her, 9 seconds round. Never slow near upright: a long edge a degree off
 turns into steps.

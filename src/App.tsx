@@ -355,7 +355,7 @@ export default function App() {
             {appRoute === 'notifications' && <NotificationsPage notifyOff={settings.notifyOff} />}
             {appRoute === 'friends' && <FriendsPage />}
             {appRoute === 'feedback' && <FeedbackPage />}
-            {appRoute === 'help' && <HelpPage theme={settings.boardTheme} />}
+            {appRoute === 'help' && <HelpPage settings={settings} />}
             {appRoute === 'join' && <JoinPage key={inviterName(pathname)} name={inviterName(pathname) ?? ''} />}
             <FeedbackHost />
             {appRoute === 'messages' && <MessagesPage name={chatName(pathname)} settings={settings} onOpenAnalysis={openAnalysis} />}

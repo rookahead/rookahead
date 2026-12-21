@@ -1,17 +1,23 @@
-import { Chess } from 'chess.js'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { loadHelp, moveWords, readPeople, toAsk } from './help'
-import { COACH_MOVES, VERDICT_MOVES } from './helpMoves'
+import { COACH_MOVES, helpGame, VERDICT_MOVES } from './helpMoves'
 import { NOTATION } from './spoken'
 
 describe('the moves asked about', () => {
-  it('are real, each on its own board, just played', () => {
+  it('are real, each in its own whole game', () => {
     for (const m of [...COACH_MOVES, ...VERDICT_MOVES]) {
-      const board = new Chess(m.fen)
-      const mover = board.turn() === 'w' ? 'b' : 'w'
       expect(m.id).toMatch(/^\d{4}-\d{1,3}$/)
-      expect(board.get(m.uci.slice(2, 4) as 'a1')?.color, m.id).toBe(mover)
-      expect(board.get(m.uci.slice(0, 2) as 'a1'), m.id).toBeUndefined()
+      const { tree, asked, scores, next, better } = helpGame(m)
+      expect(tree.nodes[asked].ply, m.id).toBe(Number(m.id.split('-')[1]))
+      expect(tree.nodes[asked].san, m.id).toBe(m.san)
+      // A score for every position, and the engine's lines legal to the end.
+      for (const id of Object.keys(tree.nodes)) expect(scores[id], `${m.id} ${id}`).toBeDefined()
+      expect(next.ids).toHaveLength(m.next.split(' ').length)
+      expect(tree.nodes[next.ids[0]].parentId).toBe(asked)
+      if (better) {
+        expect(better.ids).toHaveLength(m.better!.split(' ').length)
+        expect(better.ids[0]).not.toBe(asked)
+      }
     }
   })
 
