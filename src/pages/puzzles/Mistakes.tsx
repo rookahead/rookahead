@@ -18,7 +18,8 @@ import { useMoveSounds } from '../../hooks/useMoveSounds'
 import { LEFT_ALONE_MS, useAwake } from '../../lib/awake'
 import { CLASS_INFO } from '../../lib/classify'
 import { verdictWords } from '../../lib/commentary'
-import { explainMove, playSteps, type CoachFacts, type Explanation } from '../../lib/explain'
+import { explainMove, playSteps, type CoachFacts, type ExplainInput, type Explanation } from '../../lib/explain'
+import { inWords } from '../../lib/explainWords'
 import type { RookMood } from '../../lib/coach'
 import type { Color } from '../../lib/evaluation'
 import { formatDay } from '../../lib/home'
@@ -367,22 +368,29 @@ function MistakeSolver({ turn, mistake, upcoming, left, fixedToday, visit, engin
   }, [done, upcoming, search])
 
   // Why it was a mistake, from Explain: what the move did and allowed, what was missed, what was better.
+  const input = useMemo<ExplainInput | null>(
+    () =>
+      plan?.why
+        ? {
+            fenBefore: mistake.fen,
+            uci: mistake.played,
+            san: mistake.playedSan,
+            cls: mistake.cls,
+            best: { pv: plan.why.best, score: plan.score },
+            reply: plan.why.reply,
+            threat: plan.why.threat,
+          }
+        : null,
+    [plan?.why, plan?.score, mistake],
+  )
   const explanation = useMemo(() => {
-    if (!plan?.why) return null
+    if (!input) return null
     try {
-      return explainMove({
-        fenBefore: mistake.fen,
-        uci: mistake.played,
-        san: mistake.playedSan,
-        cls: mistake.cls,
-        best: { pv: plan.why.best, score: plan.score },
-        reply: plan.why.reply,
-        threat: plan.why.threat,
-      })
+      return explainMove(input)
     } catch {
       return null
     }
-  }, [plan?.why, plan?.score, mistake])
+  }, [input])
   // The story: your move, then the line that punishes it (or, when it was a chance missed, the game's reply).
   const storyMoves = useMemo(() => {
     const punish = explanation?.lines.find((l) => l.from === 'after')?.uci ?? plan?.why?.reply.pv.slice(0, 1) ?? []
@@ -400,9 +408,11 @@ function MistakeSolver({ turn, mistake, upcoming, left, fixedToday, visit, engin
   // The explainer: before you solve it, only what doesn't give the answer away (a chance missed is told after);
   // once it's over, all of it.
   const explainer = useMemo(() => {
-    if (!explanation) return null
+    if (!explanation || !input) return null
+    // Picked by the moves they name, then said in words, to the player.
+    const words = (e: Explanation) => inWords(e, input, mistake.fen.split(' ')[1] === 'w' ? 'white' : 'black')
     // Once it's over, the card's message says what was better: under it, the lines to play through.
-    if (done) return betterText(explanation) ? { ...explanation, rows: [] } : explanation
+    if (done) return betterText(explanation) ? words({ ...explanation, rows: [] }) : words(explanation)
     if (phase !== 'why') return null
     // Nothing that names the answer: the better move's own rows, or any row that says the move.
     const answer = plan?.moves[0] ? new Chess(mistake.fen).move(toMove(plan.moves[0])).san.replace(/[+#]$/, '') : null
@@ -410,8 +420,8 @@ function MistakeSolver({ turn, mistake, upcoming, left, fixedToday, visit, engin
     const said = storyParts(explanation.coach, mistake).join(' ') !== plainStory(mistake) ? ['move', 'loses'] : []
     const rows = explanation.rows.filter((r) => SPOILER_FREE.includes(r.key) && !said.includes(r.key) && !(answer && r.text.includes(answer)))
     const lines = explanation.lines.filter((l) => l.from === 'after')
-    return rows.length || lines.length ? { ...explanation, rows, lines } : null
-  }, [explanation, done, phase, plan?.moves, mistake.fen])
+    return rows.length || lines.length ? words({ ...explanation, rows, lines }) : null
+  }, [explanation, input, done, phase, plan?.moves, mistake.fen])
   // A row pointed at draws on the board; a row clicked (or a line's Show) plays on it.
   const [pick, setPick] = useState<number | null>(null)
   const [explainPlay, setExplainPlay] = useState<{ steps: ReturnType<typeof playSteps>; at: number } | null>(null)

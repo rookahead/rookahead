@@ -60,7 +60,7 @@ export function ExplainPanel({ title, explanation, bestText, active, onPick, onP
             onFocus={() => onPick(i)}
             onClick={() => onPlay(i)}
           >
-            <span className={`explain-label${row.key === 'move' || row.key === 'take' ? ' san' : ''}`}>{row.label}</span>
+            <span className="explain-label">{row.label}</span>
             <span className="explain-text">{row.text}</span>
           </button>
         ))
@@ -81,7 +81,7 @@ export function ExplainPanel({ title, explanation, bestText, active, onPick, onP
         <div className="explain-lines" onMouseLeave={() => onPreview?.(null)}>
           {explanation.lines.map((line, i) => (
             <div key={line.label} className="explain-line">
-              <span className={`explain-label${/\d/.test(line.label) ? ' san' : ''}`}>{line.label}</span>
+              <span className="explain-label">{line.label}</span>
               <span className="explain-moves">
                 {/* One word per move: "21.e5", "Rd7". The preview sits by all the lines, so it stays put. */}
                 {line.text.split(' ').map((word, k) => (

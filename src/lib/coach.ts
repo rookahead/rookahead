@@ -2,6 +2,7 @@ import { Chess, type PieceSymbol, type Square } from 'chess.js'
 import { explainMove, lineWins, type CoachFacts, type ExplainInput, type ExplainRow, type Explanation } from './explain'
 import type { Color } from './evaluation'
 import { OPENING_IDEAS } from '../data/openingIdeas'
+import { inWords } from './explainWords'
 import { boardIdeas, NAMES } from './ideas'
 import { eyesKing, headsForKing, pieceAt, pilesOnPin, shield, winsTime, type Shield } from './plans'
 import { GIFT, OUCH, quiet, short, type Who } from './quips'
@@ -355,15 +356,16 @@ export function reasonFor(input: ExplainInput, you: Color | null, facts = explai
   return `${who} can ${did}. ${shieldWords(held, Boolean(m.captured), ours, theirs)}${takerFalls(held, fenAfter, input.reply.pv, who, theirs)}`
 }
 
-/** Explain's rows with the reason in full on top, in place of a first row that had nothing to say. */
+/** Explain's rows in words, with the reason in full on top, in place of a first row that had nothing to say. */
 export function explainFor(input: ExplainInput, you: Color | null): Explanation | null {
-  const told = explainMove(input)
-  const why = told && reasonFor(input, you, told.coach)
-  if (!told || !why) return told
+  const raw = explainMove(input)
+  if (!raw) return null
+  const told = inWords(raw, input, you)
+  const why = reasonFor(input, you, raw.coach)
+  if (!why) return told
   const [first, ...rest] = told.rows
-  const empty = first?.key === 'idea' && NOTHING.test(first.text)
   const row: ExplainRow = { key: 'idea', label: 'The idea', text: why, shapes: first?.shapes ?? [], play: first?.play }
-  return { ...told, rows: first?.key === 'idea' ? [empty ? row : { ...first, text: why }, ...rest] : [...told.rows, { ...row, key: 'why', label: 'Why it works', shapes: [], play: undefined }] }
+  return { ...told, rows: first?.key === 'idea' ? [{ ...first, text: why }, ...rest] : [...told.rows, { ...row, key: 'why', label: 'Why it works', shapes: [], play: undefined }] }
 }
 
 /** The coach's face for a moment. */

@@ -5722,15 +5722,6 @@ button.explain-row {
   overflow-wrap: anywhere;
 }
 
-/* The move itself, as written. */
-.explain-label.san {
-  font-family: var(--font-mono);
-  font-size: 13px;
-  letter-spacing: 0;
-  text-transform: none;
-  padding-top: 1px;
-}
-
 .explain-row.active .explain-label {
   color: var(--tone-sky);
 }
