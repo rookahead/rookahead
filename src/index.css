@@ -8378,8 +8378,9 @@ button.bc-seat.invite:hover .bc-face {
 .home-counts {
   flex: none;
   display: inline-flex;
+  box-sizing: border-box;
   height: 42px;
-  padding: 0 7px 0 2px;
+  padding: 4px;
   border-radius: 12px;
   background: var(--card);
   color: var(--goal-done);
@@ -8391,10 +8392,18 @@ button.bc-seat.invite:hover .bc-face {
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  padding: 0 7px;
+  /* The icon has room of its own at its left. */
+  padding: 0 10px 0 5px;
+  border-radius: 8px;
   color: inherit;
   text-decoration: none;
-  transition: opacity 0.15s;
+  transition: background 0.15s, opacity 0.15s;
+}
+
+@media (hover: hover) {
+  .home-counts a:hover {
+    background: color-mix(in srgb, var(--goal-done) 14%, transparent);
+  }
 }
 
 .home-counts a:active {
