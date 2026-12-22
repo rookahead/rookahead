@@ -140,7 +140,7 @@ export function MainAction({ label, onClick, disabled }: { label: string; onClic
 }
 
 /** How a game ended, with your new rating once Lichess has it. A game called off has no mark. */
-export function ResultCard({ result, title, detail, rating }: { result: 'win' | 'loss' | 'draw' | null; title: string; detail: string; rating?: { rating: number; diff: number } | null }) {
+export function ResultCard({ result, title, detail, rating, post }: { result: 'win' | 'loss' | 'draw' | null; title: string; detail: string; rating?: { rating: number; diff: number } | null; /** Post to feed. */ post?: ReactNode }) {
   return (
     <section className="an-card play-result" role="status">
       {result && <ResultMark result={result} />}
@@ -154,6 +154,7 @@ export function ResultCard({ result, title, detail, rating }: { result: 'win' | 
           <i className={rating.diff > 0 ? 'up' : rating.diff < 0 ? 'down' : ''}>{signed(rating.diff)}</i>
         </span>
       )}
+      {post}
     </section>
   )
 }

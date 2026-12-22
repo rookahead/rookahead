@@ -1,10 +1,10 @@
 // Home's widget row: five goals and numbers under the greeting, each one swappable for another. A goal counts
-// something you do today up to a target you set; a stat shows one of your numbers. Saved in the settings as
+// something you do today up to a target you set; a stat shows one of your numbers; your moments are what you could post. Saved in the settings as
 // [{ id, target? }], so it follows you between devices.
 
 import type { Speed } from './speed'
 
-export type WidgetId = 'daily' | 'reviews' | 'mistakes' | 'played' | 'rating' | 'phase'
+export type WidgetId = 'moments' | 'daily' | 'reviews' | 'mistakes' | 'played' | 'rating' | 'phase'
 
 export interface HomeWidget {
   id: WidgetId
@@ -18,12 +18,13 @@ interface WidgetInfo {
   name: string
   /** What it shows, in the swap list. */
   about: string
-  kind: 'goal' | 'stat'
+  kind: 'goal' | 'stat' | 'moments'
   /** A goal you can set: its default and its range. */
   target?: { start: number; min: number; max: number }
 }
 
 export const WIDGETS: Record<WidgetId, WidgetInfo> = {
+  moments: { name: 'Share your moments', about: 'Your latest moments, to post on the feed', kind: 'moments' },
   daily: { name: 'Daily puzzle', about: 'Today’s puzzle, ticked once it’s done', kind: 'goal' },
   reviews: { name: 'Review goal', about: 'Games you review today', kind: 'goal', target: { start: 1, min: 1, max: 10 } },
   mistakes: { name: 'Mistakes fixed', about: 'Your own mistakes, solved as puzzles today', kind: 'goal', target: { start: 3, min: 1, max: 10 } },
@@ -32,11 +33,11 @@ export const WIDGETS: Record<WidgetId, WidgetInfo> = {
   phase: { name: 'Weakest phase', about: 'The part of the game that costs you most', kind: 'stat' },
 }
 
-/** The order the swap list shows them in: goals, then numbers. */
-export const WIDGET_ORDER: WidgetId[] = ['daily', 'reviews', 'mistakes', 'played', 'rating', 'phase']
+/** The order the swap list shows them in: your moments, goals, then numbers. */
+export const WIDGET_ORDER: WidgetId[] = ['moments', 'daily', 'reviews', 'mistakes', 'played', 'rating', 'phase']
 
 /** What Home shows until you change it. */
-export const DEFAULT_WIDGETS: HomeWidget[] = [{ id: 'reviews', target: 1 }, { id: 'mistakes', target: 3 }, { id: 'rating' }, { id: 'daily' }, { id: 'phase' }]
+export const DEFAULT_WIDGETS: HomeWidget[] = [{ id: 'moments' }, { id: 'reviews', target: 1 }, { id: 'mistakes', target: 3 }, { id: 'rating' }, { id: 'daily' }]
 
 /** The row always holds this many: you swap one for another, never add or take away. */
 export const WIDGET_COUNT = 5
@@ -72,6 +73,13 @@ export function cleanWidgets(saved: unknown): HomeWidget[] {
     }
   }
   return out
+}
+
+/** A row saved before there were moments, with them first, in place of the weakest phase (else its last): shown so until you next change it. */
+export function withMoments(row: HomeWidget[]): HomeWidget[] {
+  if (row.some((w) => w.id === 'moments')) return row
+  const out = row.some((w) => w.id === 'phase') ? row.filter((w) => w.id !== 'phase') : row.slice(0, -1)
+  return [{ id: 'moments' }, ...out]
 }
 
 /** The row with one widget changed: a new target, or the rating's speed. */

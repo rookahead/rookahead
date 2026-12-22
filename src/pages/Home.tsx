@@ -14,6 +14,7 @@ import { HomeCounts } from '../components/Xp'
 import { CoachFace } from '../components/CoachFace'
 import { TypedLine } from '../components/TypedLine'
 import { BatchCard } from '../components/ReviewGamesDialog'
+import { PostWindow } from '../components/PostWindow'
 import { ScrollHandle } from '../components/ScrollHandle'
 import { Skel } from '../components/Skeleton'
 import { UsernameForm } from '../components/UsernameForm'
@@ -39,7 +40,9 @@ import { dayStreak, loadProgress, visitStreak } from '../lib/puzzleStore'
 import type { CachedReview } from '../lib/reviewCache'
 import type { Settings } from '../lib/settings'
 import { useStoreVersion } from '../lib/syncBus'
-import { cleanWidgets } from '../lib/widgets'
+import { useFeed } from '../lib/feed'
+import { useThings } from '../lib/feedThings'
+import { cleanWidgets, withMoments } from '../lib/widgets'
 import { PHASE_GAMES, reviewedOf, usePhases } from './profile/Dashboard'
 
 /** Your latest games, for the line under the greeting. */
@@ -105,6 +108,12 @@ export function HomePage({ active, settings, updateSettings, onOpenAnalysis }: P
   const phone = useMediaQuery('(max-width: 1140px)')
 
   const mistakes = useMistakes()
+
+  // What you could post on the feed: your latest Legendary move and milestone.
+  const { shared, may } = useFeed('everyone', active && ACCOUNTS_ENABLED)
+  const yours = useThings(games, reviews, users.lichess, shared, active)
+  const moments = yours?.moments ?? null
+  const [posting, setPosting] = useState(false)
 
   // Your weakest phase, read from the same reviews as the profile's How you play (and kept between visits, so Home
   // opens with it).
@@ -219,6 +228,7 @@ export function HomePage({ active, settings, updateSettings, onOpenAnalysis }: P
   const openNext = () => next && void open(next, reviews[next.key])
   const loadDialog = (
     <>
+      {posting && <PostWindow start="moments" things={moments} may={may} games={games} theme={settings.boardTheme} onClose={() => setPosting(false)} />}
       <OpenGameDialog open={loadOpen} onClose={() => setLoadOpen(false)} settings={settings} updateSettings={updateSettings} onOpenAnalysis={onOpenAnalysis} />
     </>
   )
@@ -257,11 +267,13 @@ export function HomePage({ active, settings, updateSettings, onOpenAnalysis }: P
   const feedStrip = ACCOUNTS_ENABLED && !firstVisit && <FeedStrip active={active} theme={settings.boardTheme} />
 
   // What the widgets show (HomeWidgets): today's counts and your numbers.
-  const widgets = cleanWidgets(settings.homeWidgets)
+  const kept = cleanWidgets(settings.homeWidgets)
+  const widgets = settings.homeMoments ? kept : withMoments(kept)
   const midnight = new Date().setHours(0, 0, 0, 0)
   // The play goal is for your time: the speed of the clock you last set up to play online (rapid or classical).
   const playSpeed = speedOf(loadOnlineSetup().clock, 'lichess')
   const widgetData: WidgetData = {
+    moments,
     reviews: tallyToday('review'),
     played: games.filter((g) => g.source === 'rookahead' && g.endedAt >= midnight && speedOf(g.time, g.source) === playSpeed).length,
     playSpeed,
@@ -278,7 +290,7 @@ export function HomePage({ active, settings, updateSettings, onOpenAnalysis }: P
   const widgetRow = waiting ? (
     <HomeWidgetsSkeleton />
   ) : (
-    <HomeWidgets widgets={widgets} onChange={(homeWidgets) => updateSettings({ homeWidgets })} data={widgetData} onReview={next ? openNext : firstVisit ? addGames : loadGame} />
+    <HomeWidgets widgets={widgets} onChange={(homeWidgets) => updateSettings({ homeWidgets, homeMoments: true })} data={widgetData} onReview={next ? openNext : firstVisit ? addGames : loadGame} onMoments={() => setPosting(true)} />
   )
 
   if (phone) {

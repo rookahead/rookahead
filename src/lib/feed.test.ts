@@ -1,12 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import type { MoveClass } from './classify'
 import { readFacts, readPosts } from './feed'
-import { momentsOf, movesIn, positionsOf, shortOpening, tilesOf } from './feedGame'
-import { forFeed, hashed, thingsFrom } from './feedThings'
+import { bigMove, headline, markOf, movesIn, positionsOf, spanOf, shortOpening, tilesOf, titleOf } from './feedGame'
+import { clipAround, clipAt, clipTo, firstPart, forFeed, gameThing, hashed, kindOf, momentsFrom, readyThing, sharing, thingsFrom, type Ready, type Yours } from './feedThings'
 import type { PlayedGame } from './games'
+import type { LegendaryEntry } from '../hooks/useLegendaryMoves'
+import { hundredOf, mondayOf, placeMilestone, ratingMilestones, streakMilestone, type Milestone } from './milestones'
 import type { MyGame } from './myGames'
+import type { Perf } from './profile'
 import type { CachedReview } from './reviewCache'
-import type { SharedGame } from './share'
+import { decodeSaved, type SharedGame } from './share'
 
 const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'
 // The Greek gift: 7. Bxh7+ is the game's 13th move.
@@ -26,7 +29,8 @@ describe('readPosts', () => {
     const [p] = readPosts({ posts: [row] })!
     expect(p).toMatchObject({ id: 3, say: 'hi', likes: 2, liked: true, avatarUrl: null })
     expect(p.facts).toMatchObject({ accuracy: 91.2, change: undefined, opening: undefined })
-    expect(readPosts({ posts: [null, { ...row, kind: 'x' }, { ...row, kind: 'legendary' }, { ...row, id: '3' }] })).toEqual([])
+    expect(readPosts({ posts: [null, { ...row, kind: 'x' }, { ...row, kind: 'legendary' }, { ...row, id: '3' }, { ...row, token: null }, { ...row, kind: 'milestone', token: null }] })).toEqual([])
+    expect(readPosts({ posts: [{ ...row, title: ' Mine ', starts: 3, ends: 9 }, { ...row, kind: 'milestone', token: null, facts: { what: 'rating', n: 1700, speed: 'Blitz' } }] })).toMatchObject([{ title: 'Mine', clip: [3, 9], ply: null }, { kind: 'milestone', clip: null, facts: { what: 'rating', n: 1700 } }])
     expect(readPosts(null)).toBeNull()
   })
   it('keeps facts to what they can be', () => {
@@ -44,21 +48,12 @@ describe('positionsOf', () => {
   })
 })
 
-describe('momentsOf', () => {
-  it('goes through the moves that stood out in order, and ends on the last', () => {
-    expect(momentsOf(game({ 10: 'blunder', 13: 'brilliant' }))).toEqual([
-      { from: 6, to: 10, grade: 'blunder' },
-      { from: 10, to: 13, grade: 'brilliant' },
-      { from: 13, to: 17 },
-    ])
-  })
-  it('stops at three before the end, the best verdicts first, and never at two side by side', () => {
-    const list = momentsOf(game({ 2: 'mistake', 5: 'blunder', 6: 'great', 9: 'blunder', 12: 'mistake', 13: 'brilliant' }))
-    expect(list.map((m) => m.to)).toEqual([6, 9, 13, 17])
-  })
-  it('is the end alone when nothing stood out, or there’s no review', () => {
-    expect(momentsOf(game())).toEqual([{ from: 13, to: 17 }])
-    expect(momentsOf({ ...game(), review: undefined })).toEqual([{ from: 13, to: 17 }])
+describe('bigMove', () => {
+  it('is the loudest verdict, then the biggest swing; none when nothing stood out', () => {
+    expect(bigMove(game({ 10: 'blunder', 13: 'brilliant' }))).toBe(13)
+    expect(bigMove(game({ 6: 'great', 9: 'blunder', 12: 'mistake' }))).toBe(6)
+    expect(bigMove(game())).toBeNull()
+    expect(bigMove({ ...game(), review: undefined })).toBeNull()
   })
 })
 
@@ -75,6 +70,83 @@ describe('tilesOf', () => {
   })
 })
 
+describe('what a post plays', () => {
+  const g = game({ 10: 'blunder', 13: 'brilliant' })
+  it('is the one move, the clip, or the whole game', () => {
+    expect(spanOf(g, { ply: 13, clip: null })).toEqual([12, 13])
+    expect(spanOf(g, { ply: null, clip: [9, 14] })).toEqual([9, 14])
+    expect(spanOf(g, { ply: null, clip: null })).toEqual([0, 17])
+  })
+  it('marks what stood out going by, and the one move whatever it was', () => {
+    const quiet = game({ 9: 'good', 10: 'blunder' })
+    expect([9, 10].map((n) => markOf(quiet, { ply: null, clip: [8, 12] }, n))).toEqual([undefined, 'blunder'])
+    expect(markOf(quiet, { ply: 9, clip: null }, 9)).toBe('good')
+  })
+  it('opens around a move, a little of what followed it in view', () => {
+    expect(clipAround(30, 80)).toEqual([25, 33])
+    expect(clipAround(2, 80)).toEqual([0, 8])
+    expect(clipAround(80, 80)).toEqual([72, 80])
+    expect(clipAround(5, 7)).toEqual([0, 7])
+  })
+  it('slides without changing length', () => {
+    expect(clipAt([20, 30], 75, 80)).toEqual([70, 80])
+    expect(clipAt([20, 30], -4, 80)).toEqual([0, 10])
+  })
+  it('keeps a clip inside the game and to eight moves, whichever end is moved', () => {
+    expect(clipTo([4, 10], 0, 12, 17)).toEqual([12, 13])
+    expect(clipTo([4, 10], 1, 2, 17)).toEqual([1, 2])
+    expect(clipTo([20, 40], 0, 3, 40)).toEqual([3, 11])
+    expect(clipTo([0, 10], 1, 40, 40)).toEqual([32, 40])
+    expect(clipTo([4, 10], 0, 17, 17)).toEqual([16, 17])
+    expect(clipTo([4, 10], 1, 0, 17)).toEqual([0, 1])
+  })
+})
+
+describe('headline', () => {
+  const ended = (Result: string, orientation: 'white' | 'black' = 'white') => ({ ...game(), headers: { Result }, orientation })
+  it('says how it went for whoever posted it', () => {
+    expect(headline('game', ended('1-0'))).toBe('Won in 9 moves')
+    expect(headline('game', ended('1-0', 'black'))).toBe('Lost in 9 moves')
+    expect(headline('game', ended('1/2-1/2'))).toBe('Drew in 9 moves')
+    expect(headline('game', ended('*'))).toBe('A game in 9 moves')
+    expect(headline('cassie', ended('0-1', 'black'))).toBe('Beat Cassie')
+    expect(headline('cassie', ended('0-1'))).toBe('Lost to Cassie')
+    expect(headline('milestone', null, { what: 'rating', n: 1700, speed: 'Blitz' })).toBe('Reached 1700 in blitz')
+    expect(headline('milestone', null, { what: 'xp', n: 2 })).toBe('Second in XP this week')
+    expect(titleOf({ kind: 'game', title: 'My best yet', facts: {}, game: ended('1-0') })).toBe('My best yet')
+  })
+})
+
+describe('milestones', () => {
+  const NOW = Date.UTC(2026, 11, 23, 12)
+  const ago = (days: number, rating: number) => ({ at: NOW - days * 86400000, rating })
+  const perf = (points: { at: number; rating: number }[], id = 'lichess:blitz') => ({ id, source: 'lichess', label: '', games: [], rating: null, points }) as Perf
+  it('is a round hundred, the first time it’s reached', () => {
+    expect(hundredOf([ago(9, 1650), ago(5, 1690), ago(2, 1704), ago(1, 1712)])).toEqual({ n: 1700, at: NOW - 2 * 86400000 })
+    expect(hundredOf([ago(9, 1762), ago(5, 1690), ago(2, 1704)])).toBeNull()
+    expect(hundredOf([ago(9, 1762)])).toBeNull()
+    expect(hundredOf([ago(9, 480), ago(1, 700)])?.n).toBe(700)
+    expect(hundredOf([])).toBeNull()
+  })
+  it('has a rating’s once a speed, while it’s news', () => {
+    expect(ratingMilestones([perf([ago(9, 1690), ago(1, 1704)]), perf([ago(60, 1690), ago(50, 1704)], 'lichess:rapid')], NOW)).toEqual([{ key: 'rating:Blitz:1700', at: NOW - 86400000, facts: { what: 'rating', n: 1700, speed: 'Blitz', change: 14 } }])
+  })
+  it('has the week’s first three, and no worse place once told of a better', () => {
+    const place = (n: number, week = 340) => ({ week: mondayOf(NOW), place: n, xp: { total: 900, week, month: week } })
+    expect(mondayOf(NOW)).toBe('2026-12-21')
+    expect(placeMilestone(place(2), () => false, NOW)).toMatchObject({ key: 'xp:2026-12-21:2', at: Date.UTC(2026, 11, 21), facts: { n: 2, xp: 340 } })
+    expect(placeMilestone(place(2), (k) => k.endsWith(':1'), NOW)).toBeNull()
+    expect(placeMilestone(place(1), (k) => k.endsWith(':2'), NOW)?.facts.n).toBe(1)
+    expect(placeMilestone(place(4), () => false, NOW)).toBeNull()
+    expect(placeMilestone(place(1, 90), () => false, NOW)).toBeNull()
+    expect(placeMilestone({ ...place(1), week: '2026-12-14' }, () => false, NOW)).toBeNull()
+  })
+  it('has days in a row, the last round number passed', () => {
+    expect(streakMilestone(6)).toBeNull()
+    expect(streakMilestone(33, 6, NOW)).toEqual({ key: 'streak:30', at: NOW - 3 * 86400000, facts: { what: 'streak', n: 30, own: 6 } })
+  })
+})
+
 describe('sharing', () => {
   const PGN = '[White "You"]\n[Black "Cassie Level 3"]\n[Result "1-0"]\n\n1. e4 e5 2. Bc4 Nc6 3. Qh5 Nf6 4. Qxf7# 1-0'
   const mine = (over: Partial<MyGame> = {}): MyGame => ({ key: 'https://www.chess.com/game/live/1', source: 'chesscom', pgn: PGN, white: { name: 'hidden_handle' }, black: { name: 'them', rating: 1500 }, color: 'white', result: 'win', time: '10 min', moves: 20, endedAt: 1000, ...over })
@@ -83,21 +155,69 @@ describe('sharing', () => {
 
   it('never sends the name you played under, or where', () => {
     const sent = forFeed(game(), mine({ pgn: '[Termination "hidden_handle won by resignation"]\n\n1. e4' }), 'rookie', 'them')
-    expect(sent.headers).toEqual({ White: 'rookie', Black: 'them', BlackElo: '1500', Termination: 'rookie won by resignation' })
+    expect(sent.headers).toEqual({ White: 'rookie', Black: 'them', BlackElo: '1500', Result: '1-0', Termination: 'rookie won by resignation' })
     expect(JSON.stringify(sent)).not.toMatch(/hidden_handle|chess\.com/)
     expect(hashed(mine().key)).toMatch(/^[0-9a-f]{16}$/)
     expect(hashed('a')).not.toBe(hashed('b'))
   })
+  const yours = (over: Partial<Yours> = {}): Yours => ({ games: [mine()], reviews: { [mine().key]: review }, moves: [], played: [], milestones: [], ...over })
   it('offers games you won and had reviewed, but not one shared already', () => {
     const key = mine().key
-    expect(thingsFrom([mine()], { [key]: review }, [], [], [])).toMatchObject([{ kind: 'game', title: 'Beat them', key: hashed(key) }])
-    expect(thingsFrom([mine()], { [key]: review }, [], [], [hashed(key)])).toEqual([])
-    expect(thingsFrom([mine()], {}, [], [], [])).toEqual([])
-    expect(thingsFrom([mine({ result: 'loss' })], { [key]: review }, [], [], [])).toEqual([])
+    expect(thingsFrom(yours(), {})).toMatchObject([{ kind: 'game', title: 'Beat them', key: hashed(key) }])
+    expect(thingsFrom(yours(), { [hashed(key)]: 4 })).toEqual([])
+    expect(thingsFrom(yours({ reviews: {} }), {})).toEqual([])
+    expect(thingsFrom(yours({ games: [mine({ result: 'loss' })] }), {})).toEqual([])
   })
-  it('offers a win over Cassie, made without help, and never one over the coach', () => {
+  it('offers a win over Cassie, made without help, and never a game with the coach', () => {
     const g = mine({ source: 'rookahead', key: 'pgn:1' })
-    expect(thingsFrom([g], {}, [], [played()], [])).toMatchObject([{ kind: 'cassie', level: 3 }])
-    for (const p of [played({ hints: 1 }), played({ takebacks: 2 }), played({ pgn: PGN.replace('Cassie Level 3', 'Coach') })]) expect(thingsFrom([g], {}, [], [p], [])).toEqual([])
+    expect(gameThing(g, undefined, [played()])).toMatchObject({ kind: 'cassie', level: 3 })
+    for (const p of [played({ hints: 1 }), played({ takebacks: 2 }), played({ pgn: PGN.replace('Cassie Level 3', 'Coach') })]) expect(gameThing(g, undefined, [p])).toBeNull()
+    expect(gameThing({ ...g, result: 'loss' }, undefined, [played({ result: 'loss', hints: 1 })])).not.toBeNull()
+    expect(gameThing(mine({ moves: 3 }), undefined, [])).toBeNull()
+  })
+
+  describe('Home’s two', () => {
+    const legendary = (id: string, endedAt: number) => ({ ply: 13, fen: START, from: 'd3', to: 'h7', id, game: mine({ key: id, endedAt }), review }) as unknown as LegendaryEntry
+    const mile = (at: number): Milestone => ({ key: 'rating:Blitz:1700', at, facts: { what: 'rating', n: 1700, speed: 'Blitz' } })
+    const moves = [legendary('new', 500), legendary('old', 100)]
+    const keys = (y: Yours, shared: Record<string, number> = {}) => momentsFrom(y, shared).map((t) => `${t.title} ${t.at}`)
+    it('are the latest Legendary move and the latest milestone, the newer first; shared, the one before comes', () => {
+      const y = yours({ moves, milestones: [mile(300)] })
+      expect(keys(y)).toEqual(['Legendary move 500', 'Reached 1700 300'])
+      expect(keys(y, { [hashed('new#13')]: 1 })).toEqual(['Reached 1700 300', 'Legendary move 100'])
+      expect(keys(y, { [hashed('rating:Blitz:1700')]: 1 })).toEqual(['Legendary move 500', 'Legendary move 100'])
+      expect(keys(y, { [hashed('new#13')]: 1, [hashed('old#13')]: 2, [hashed('rating:Blitz:1700')]: 3 })).toEqual([])
+    })
+    it('count the first win at each of Cassie’s levels only', () => {
+      const g = (endedAt: number) => mine({ source: 'rookahead', key: `pgn:${endedAt}`, endedAt })
+      const y = yours({ games: [g(900), g(800), g(700)], played: [played({ endedAt: 900 }), played({ endedAt: 800, level: 4 }), played({ endedAt: 700 })] })
+      expect(keys(y)).toEqual(['Beat Cassie 800', 'Beat Cassie 700'])
+    })
+  })
+
+  it('names a post for what’s shown of it, and leaves an opponent out of a Legendary one', async () => {
+    const g = game({ 13: 'brilliant' })
+    g.review = { ...g.review!, scores: Array.from({ length: 18 }, () => ({ type: 'cp', value: 20 })), bestMoves: Array.from({ length: 17 }, () => null) }
+    const ready: Ready = { thing: { ...gameThing(mine(), review, [])! }, game: forFeed(g, mine(), 'rookie', 'them'), facts: { accuracy: 91.2, rating: 1500 }, legendary: [13] }
+    expect(firstPart(ready)).toEqual({ ply: null, clip: [8, 16] })
+    expect(kindOf(ready, { ply: 13, clip: null })).toBe('legendary')
+    expect(kindOf(ready, { ply: 12, clip: null })).toBe('game')
+    const one = await sharing(ready, { ply: 13, clip: null }, ' ', ' hi ')
+    expect(one).toMatchObject({ kind: 'legendary', key: hashed(`${mine().key}#13`), title: '', say: 'hi', ply: 13 })
+    expect((await decodeSaved(one.token!))!.headers).toMatchObject({ White: 'rookie', Black: 'Opponent' })
+    const clip = await sharing(ready, { ply: null, clip: [2, 9] }, 'Mine', '')
+    expect(clip).toMatchObject({ kind: 'game', key: hashed(mine().key), clip: [2, 9], title: 'Mine' })
+    expect((await decodeSaved(clip.token!))!.headers.Black).toBe('them')
+    // Opened for its Legendary move, a clip of it keeps the name, and it isn't offered again.
+    const opened = { ...ready, thing: { ...ready.thing, ply: 13 } }
+    expect(await sharing(opened, firstPart(opened), '', '')).toMatchObject({ kind: 'game', key: hashed(`${mine().key}#13`), title: 'Found a Legendary move' })
+    expect(await sharing(opened, { ply: null, clip: [0, 8] }, '', '')).toMatchObject({ key: hashed(mine().key), title: '' })
+  })
+  it('opens a game that has no review on its last moves', async () => {
+    const g = mine({ result: 'loss', color: 'black', white: { name: 'them' }, black: { name: 'hidden_handle' }, pgn: PGN.replace('Cassie Level 3', 'hidden_handle') })
+    const r = (await readyThing(gameThing(g, undefined, [])!, [g], 'rookie'))!
+    expect(r.game!.headers).toMatchObject({ White: 'them', Black: 'rookie', Result: '1-0' })
+    expect(JSON.stringify(r.game)).not.toContain('hidden_handle')
+    expect(firstPart(r)).toEqual({ ply: null, clip: [0, 7] })
   })
 })

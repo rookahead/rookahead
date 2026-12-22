@@ -10,6 +10,7 @@ import { CoachCard } from '../components/CoachCard'
 import { CoachFace } from '../components/CoachFace'
 import { Dock } from '../components/Dock'
 import { EngineChip } from '../components/EngineChip'
+import { PostButton } from '../components/PostButton'
 import { ReportCards } from '../components/ReportCards'
 import { ReviewCoachCard } from '../components/ReviewCoachCard'
 import { SwitchRow } from '../components/controls'
@@ -1216,6 +1217,9 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
   const phases = useMemo(() => (!report ? [] : accuracyByPhase(line, review.evals)), [report, line, review.evals])
   // The coach's word on the game, with the player's legendary move.
   const legendary = reviewed && report && Object.values(report.moves).find((m) => m.cls === 'brilliant' && (!you || m.color === you))
+  // A game of yours goes up on the feed; one from a link, or somebody else's, isn't yours to post.
+  const postKey = useMemo(() => (reviewed && !fromLink && !watching ? gameKey(headers, line) : null), [reviewed, fromLink, watching, headers, line])
+  const postButton = postKey && <PostButton gameKey={postKey} users={{ chesscom: settings.chesscomUser, lichess: settings.lichessUser }} theme={settings.boardTheme} />
   const quip = gameQuip(headers.Result, headers.Termination, you, legendary ? tree.nodes[legendary.nodeId]?.san : undefined)
   const scores = () => <ReviewSummary report={report!} headers={shownHeaders} medals={reviewMedals(line, report!, headers.Result === '1/2-1/2')} medalSize={20} />
   const explainPanel = () =>
@@ -1546,7 +1550,12 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
           </>
         ) : reviewed ? (
           <ReportCards
-            talk={talk(said.title, said.rest, quip.mood === 'proud' || quip.mood === 'pleased')}
+            talk={
+              <>
+                {talk(said.title, said.rest, quip.mood === 'proud' || quip.mood === 'pleased')}
+                {postButton}
+              </>
+            }
             graph={<EvalGraph line={line} evals={review.evals} currentIndex={currentIndex} onSelect={setCurrentId} report={report} height={110} />}
             summary={scores()}
             phases={phases.length > 1 && <PhaseAccuracy phases={phases} />}
@@ -1688,6 +1697,7 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
   // Desktop's Game review, laid out as Analysis is. Until you step through it there's only settings, and the one
   // thing to do is level with the board's top, as on the puzzle pages.
   const reviewPanel = () => {
+    const post = !reviewing && reviewed && postButton
     if (tab === 'review' && reviewed)
       return (
         <div className="an rv">
@@ -1734,6 +1744,7 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
           {settingsButton}
         </div>
         <div className="rv-start">
+          {post}
           {reviewing ? (
             <button className="rv-go quiet" onClick={cancelReview}>
               Cancel

@@ -2,9 +2,12 @@ import { useEffect, useId, useRef, useState, type CSSProperties, type PointerEve
 import { useRowEdges } from '../hooks/useRowEdges'
 import type { RatingLine } from '../lib/gameRecord'
 import type { Phase } from '../lib/phases'
+import type { Thing } from '../lib/feedThings'
 import { navigate } from '../lib/router'
 import { SPEED_LABEL, type Speed } from '../lib/speed'
 import { changeWidget, moveWidget, swapWidget, targetOf, WIDGET_COUNT, WIDGET_ORDER, WIDGETS, type HomeWidget, type WidgetId } from '../lib/widgets'
+import { ClassIcon } from './ClassIcon'
+import { MomentIcon } from './FeedPost'
 import { Skel } from './Skeleton'
 import { SPEED_ICON } from './SpeedIcon'
 
@@ -40,6 +43,8 @@ export interface WidgetData {
   /** Reviewed games the phases come from, and how many more it needs. */
   reviewed: number
   phaseNeeds: number
+  /** What you could post, the newer first (at most two); null while it's looked for. */
+  moments: Thing[] | null
 }
 
 interface Props {
@@ -48,12 +53,15 @@ interface Props {
   data: WidgetData
   /** Opens the next game to review (or the box to bring games in). */
   onReview: () => void
+  /** Opens what there is to post. */
+  onMoments: () => void
 }
 
 /** One tile's parts: its picture, name and line, where it goes, and what a screen reader says. */
 interface Face {
   picture: ReactNode
-  name: string
+  /** Your moments have none: the line says it. */
+  name?: string
   /** Shown before the name as its icon: the rating's speed. */
   speed?: Speed
   line: string
@@ -78,7 +86,7 @@ function swallowTap() {
   addEventListener('pointercancel', done, true)
 }
 
-export function HomeWidgets({ widgets, onChange, data, onReview }: Props) {
+export function HomeWidgets({ widgets, onChange, data, onReview, onMoments }: Props) {
   // The slot whose pencil was clicked: its dialog is open. A slot, so a swap keeps the dialog on the new widget.
   const [editing, setEditing] = useState<number | null>(null)
   const unused = WIDGET_ORDER.filter((id) => !widgets.some((w) => w.id === id))
@@ -152,6 +160,11 @@ export function HomeWidgets({ widgets, onChange, data, onReview }: Props) {
     const goal = (count: number): ReactNode => <GoalRing count={Math.min(count, target)} of={target} done={count >= target} />
     const progress = (count: number) => (count >= target ? 'Done today' : `${count} of ${target} today`)
     switch (w.id) {
+      case 'moments': {
+        const some = !data.moments || data.moments.length > 0
+        const line = some ? 'Share your moments' : 'Nothing to share yet'
+        return { picture: <Pile moments={data.moments} />, line, go: data.moments?.length ? onMoments : undefined, label: line }
+      }
       case 'daily':
         return {
           picture: <DailyIcon done={!!data.daily} />,
@@ -285,19 +298,28 @@ export function HomeWidgets({ widgets, onChange, data, onReview }: Props) {
   )
 }
 
+/** Your moments side by side, the newer at the left and a little over the other; faded, a Legendary badge while there are none. */
+const Pile = ({ moments }: { moments: Thing[] | null }) => (
+  <span className={`moment-pile ${moments?.length ? '' : 'none'}`} aria-hidden>
+    {moments?.length === 0 ? <ClassIcon cls="brilliant" size={56} /> : moments?.map((m) => <MomentIcon key={m.key} kind={m.kind} facts={m.facts} />)}
+  </span>
+)
+
 /** A tile's picture, name and line: on Home's row, and in the edit dialog's preview and swap list. */
 function WidgetFace({ face }: { face: Face }) {
   return (
     <>
       {face.picture}
-      <strong>
-        {face.speed && (
-          <svg className="widget-speed" viewBox="0 0 24 24" aria-hidden>
-            <path d={SPEED_ICON[face.speed]} />
-          </svg>
-        )}
-        {face.name}
-      </strong>
+      {face.name && (
+        <strong>
+          {face.speed && (
+            <svg className="widget-speed" viewBox="0 0 24 24" aria-hidden>
+              <path d={SPEED_ICON[face.speed]} />
+            </svg>
+          )}
+          {face.name}
+        </strong>
+      )}
       <small>{face.line}</small>
     </>
   )

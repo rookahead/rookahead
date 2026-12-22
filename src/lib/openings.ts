@@ -86,6 +86,8 @@ let loading: Promise<OpeningBook> | null = null
 
 export function loadOpeningBook(): Promise<OpeningBook> {
   loading ??= import('../data/openings.json').then((m) => makeBook(m.default as BookData))
+  // One that didn't come is asked for again the next time.
+  loading.catch(() => (loading = null))
   return loading
 }
 

@@ -18,6 +18,8 @@ interface Props {
   lastMove?: [string, string]
   /** The last move's grade: an arrow along it, in the grade's colour, and its badge on the square it went to. */
   grade?: MoveClass
+  /** The badge alone. */
+  noArrow?: boolean
   label?: string
   /**
    * Counts up to play the last move again: the piece slides in from where it came from over what it took, then the
@@ -36,7 +38,7 @@ function centreOf(square: string, orientation: Color) {
 }
 
 /** A small, static picture of a position (no Chessground), e.g. the daily puzzle on Home. */
-export function MiniBoard({ fen, orientation, theme, lastMove, grade, label = 'Puzzle position', play = 0, captured }: Props) {
+export function MiniBoard({ fen, orientation, theme, lastMove, grade, noArrow = false, label = 'Puzzle position', play = 0, captured }: Props) {
   const squares = useMemo(() => {
     const rows = new Chess(fen).board()
     const ordered = orientation === 'white' ? rows : [...rows].reverse().map((r) => [...r].reverse())
@@ -54,8 +56,8 @@ export function MiniBoard({ fen, orientation, theme, lastMove, grade, label = 'P
   }, [orientation])
   // The big boards' arrow, in the grade's colour: its mark is on the badge.
   const arrow = useMemo(
-    () => (grade && lastMove ? arrowsSvg([{ from: lastMove[0], to: lastMove[1], kind: CLASS_INFO[grade].color as ArrowKind }], names.filter((_, i) => squares[i]), orientation) : ''),
-    [grade, lastMove, names, squares, orientation],
+    () => (grade && lastMove && !noArrow ? arrowsSvg([{ from: lastMove[0], to: lastMove[1], kind: CLASS_INFO[grade].color as ArrowKind }], names.filter((_, i) => squares[i]), orientation) : ''),
+    [grade, lastMove, noArrow, names, squares, orientation],
   )
   const to = grade && lastMove ? centreOf(lastMove[1], orientation) : null
   const replay = play > 0 && lastMove ? { from: centreOf(lastMove[0], orientation), to: centreOf(lastMove[1], orientation) } : null
@@ -97,7 +99,7 @@ export function MiniBoard({ fen, orientation, theme, lastMove, grade, label = 'P
       })}
       {grade && to && (
         <>
-          <svg key={`a${play}`} className={`mini-arrow ${play ? 'replay' : ''}`} viewBox="0 0 8 8" aria-hidden dangerouslySetInnerHTML={{ __html: arrow }} />
+          {!noArrow && <svg key={`a${play}`} className={`mini-arrow ${play ? 'replay' : ''}`} viewBox="0 0 8 8" aria-hidden dangerouslySetInnerHTML={{ __html: arrow }} />}
           {/* On the right-hand file or the top rank it tucks inside: the board's rounded clip would cut it. */}
           <span
             key={`b${play}`}

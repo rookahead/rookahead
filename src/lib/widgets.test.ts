@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { changeWidget, cleanWidgets, DEFAULT_WIDGETS, moveWidget, swapWidget, targetOf, WIDGET_COUNT, type HomeWidget } from './widgets'
+import { changeWidget, cleanWidgets, DEFAULT_WIDGETS, moveWidget, swapWidget, targetOf, WIDGET_COUNT, withMoments, type HomeWidget } from './widgets'
 import { tally, tallyToday } from './dailyTally'
 
 describe('cleanWidgets', () => {
@@ -10,11 +10,11 @@ describe('cleanWidgets', () => {
 
   it('fills a short row from the default row, so there are always five', () => {
     expect(cleanWidgets([])).toEqual(DEFAULT_WIDGETS)
-    expect(cleanWidgets([{ id: 'played' }, { id: 'daily' }])).toEqual([{ id: 'played', target: 1 }, { id: 'daily' }, { id: 'reviews', target: 1 }, { id: 'mistakes', target: 3 }, { id: 'rating' }])
+    expect(cleanWidgets([{ id: 'played' }, { id: 'daily' }])).toEqual([{ id: 'played', target: 1 }, { id: 'daily' }, { id: 'moments' }, { id: 'reviews', target: 1 }, { id: 'mistakes', target: 3 }])
   })
 
   it('drops widgets that were retired, filling their places', () => {
-    expect(cleanWidgets([{ id: 'accuracy' }, { id: 'legendary' }, { id: 'rating' }]).map((w) => w.id)).toEqual(['rating', 'reviews', 'mistakes', 'daily', 'phase'])
+    expect(cleanWidgets([{ id: 'accuracy' }, { id: 'legendary' }, { id: 'rating' }]).map((w) => w.id)).toEqual(['rating', 'moments', 'reviews', 'mistakes', 'daily'])
   })
 
   it("keeps the rating's speed when it's a real one", () => {
@@ -43,15 +43,24 @@ describe('cleanWidgets', () => {
   })
 })
 
+describe('withMoments', () => {
+  const ids = (row: string[]) => withMoments(cleanWidgets(row.map((id) => ({ id })))).map((w) => w.id)
+  it('puts them first in a row from before them, for the weakest phase or else the last', () => {
+    expect(ids(['reviews', 'phase', 'rating', 'daily', 'played'])).toEqual(['moments', 'reviews', 'rating', 'daily', 'played'])
+    expect(ids(['reviews', 'mistakes', 'rating', 'daily', 'played'])).toEqual(['moments', 'reviews', 'mistakes', 'rating', 'daily'])
+    expect(ids(['reviews', 'moments', 'rating', 'daily', 'phase'])).toEqual(['reviews', 'moments', 'rating', 'daily', 'phase'])
+  })
+})
+
 describe('swapWidget', () => {
   it('puts the new widget in the old one’s place, a goal at its default target', () => {
-    expect(swapWidget(DEFAULT_WIDGETS, 'phase', 'played')[4]).toEqual({ id: 'played', target: 1 })
-    expect(swapWidget(DEFAULT_WIDGETS, 'mistakes', 'played').map((w) => w.id)).toEqual(['reviews', 'played', 'rating', 'daily', 'phase'])
+    expect(swapWidget(DEFAULT_WIDGETS, 'daily', 'played')[4]).toEqual({ id: 'played', target: 1 })
+    expect(swapWidget(DEFAULT_WIDGETS, 'mistakes', 'played').map((w) => w.id)).toEqual(['moments', 'reviews', 'played', 'rating', 'daily'])
   })
 
   it('changes one widget: a target, or the speed', () => {
-    expect(changeWidget(DEFAULT_WIDGETS, 'rating', { speed: 'rapid' })[2]).toEqual({ id: 'rating', speed: 'rapid' })
-    expect(changeWidget(DEFAULT_WIDGETS, 'reviews', { target: 4 })[0]).toEqual({ id: 'reviews', target: 4 })
+    expect(changeWidget(DEFAULT_WIDGETS, 'rating', { speed: 'rapid' })[3]).toEqual({ id: 'rating', speed: 'rapid' })
+    expect(changeWidget(DEFAULT_WIDGETS, 'reviews', { target: 4 })[1]).toEqual({ id: 'reviews', target: 4 })
   })
 
   it('gives a goal without a saved target its default', () => {

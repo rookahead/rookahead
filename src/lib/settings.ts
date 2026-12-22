@@ -112,6 +112,8 @@ export interface Settings {
   themes?: number
   /** Home's widget row, in your order (widgets.ts); missing until you change it, which means the default row. */
   homeWidgets?: HomeWidget[]
+  /** That row was saved with your moments among the choices (widgets.ts, withMoments). */
+  homeMoments?: boolean
 }
 
 export const DEFAULT_SETTINGS: Settings = {

@@ -48,8 +48,16 @@ export function readPlayers(raw: unknown): ListedPlayer[] | null {
 /** The last list, so coming back to the page doesn't start it over; whose it was, as who you've blocked isn't in yours. */
 let last: { who: string | null; list: ListedPlayer[] } | null = null
 
-/** The list as it stands, with what you've just done counted: that goes up to the log first. */
-export async function askPlayers(who: string | null): Promise<ListedPlayer[] | null> {
+const asking = new Map<string | null, Promise<ListedPlayer[] | null>>()
+
+/** The list as it stands, with what you've just done counted: that goes up to the log first. Asked for in two places at once (Home's level and its card), it's asked once. */
+export function askPlayers(who: string | null): Promise<ListedPlayer[] | null> {
+  let p = asking.get(who)
+  if (!p) asking.set(who, (p = ask(who).finally(() => asking.delete(who))))
+  return p
+}
+
+async function ask(who: string | null): Promise<ListedPlayer[] | null> {
   try {
     await sendUse()
     const c = await client()
@@ -64,12 +72,12 @@ export async function askPlayers(who: string | null): Promise<ListedPlayer[] | n
 }
 
 /** undefined: asking; false: it couldn't be asked. */
-export function usePlayers(): ListedPlayer[] | undefined | false {
+export function usePlayers(active = true): ListedPlayer[] | undefined | false {
   const { status, account } = useAccount()
   const who = account?.id ?? null
   const [got, setGot] = useState<{ who: string | null; list: ListedPlayer[] | false } | null>(last)
   useEffect(() => {
-    if (status === 'loading') return
+    if (!active || status === 'loading') return
     let live = true
     void (async () => {
       const list = await askPlayers(who)
@@ -78,6 +86,6 @@ export function usePlayers(): ListedPlayer[] | undefined | false {
     return () => {
       live = false
     }
-  }, [status, who])
+  }, [active, status, who])
   return got && got.who === who ? got.list : undefined
 }

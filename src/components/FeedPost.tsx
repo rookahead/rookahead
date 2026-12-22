@@ -1,8 +1,8 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { openAccountPage, useAccount } from '../lib/account'
-import { dropPost, likePost, type Post, type PostKind } from '../lib/feed'
-import { headline, momentsOf, opponentOf, positionsOf, tilesOf, type Moment, type Position } from '../lib/feedGame'
+import { dropPost, likePost, type Facts, type GamePost, type Part, type Post, type PostKind } from '../lib/feed'
+import { markOf, mileOf, opponentOf, positionsOf, resultOf, spanOf, tilesOf, titleOf, type Position } from '../lib/feedGame'
 import { agoText } from '../lib/friends'
 import { exportPgn } from '../lib/pgn'
 import { askLevel } from '../lib/playStore'
@@ -23,7 +23,8 @@ import { Skel, SkelBoard } from './Skeleton'
 import '../feed.css'
 
 // A post on the feed: its board, and beside it (under it on a phone) who shared it, what it is and the facts. A
-// Legendary move waits to be shown; a game plays its big moments by itself while it's on screen.
+// Legendary move waits to be shown; a game plays its big moments, or the clip of it they chose, by itself while it's on
+// screen; any other move alone is a picture. A milestone has its number in the board's place.
 
 const HEART = 'M12 20s-7-4.4-8.9-8.8C1.7 8 3.6 4.5 7 4.5c2 0 3.5 1.1 5 2.8 1.5-1.7 3-2.8 5-2.8 3.4 0 5.3 3.5 3.9 6.7C19 15.6 12 20 12 20z'
 
@@ -43,35 +44,58 @@ const CassieOut = () => (
   </svg>
 )
 
-const MARK: Record<PostKind, ReactNode> = {
-  legendary: (
-    <span className="fd-mark" aria-hidden>
-      <ClassIcon cls="brilliant" size={28} />
-    </span>
-  ),
-  cassie: <CassieOut />,
-  game: <ResultMark result="win" />,
+/** What it is, before its title: a Legendary badge, Cassie beaten, or how the game went. */
+function Mark({ kind, game }: { kind: PostKind; game: SharedGame | null }) {
+  if (kind === 'milestone' || !game) return null
+  if (kind === 'legendary')
+    return (
+      <span className="fd-mark" aria-hidden>
+        <ClassIcon cls="brilliant" size={28} />
+      </span>
+    )
+  const how = resultOf(game)
+  if (kind === 'cassie' && how === 'win') return <CassieOut />
+  return how && <ResultMark result={how} />
 }
 
-/** What it is, after its mark. */
-export const PostTitle = ({ kind, game }: { kind: PostKind; game: SharedGame }) => (
+export const PostTitle = ({ post }: { post: Post }) => (
   <>
-    {MARK[kind]}
-    {headline(kind, game)}
+    <Mark kind={post.kind} game={post.game} />
+    <span>{titleOf(post)}</span>
   </>
+)
+
+/** A milestone's number, where a game has its board. */
+export function MileBoard({ facts }: { facts: Facts }) {
+  const [number, words] = mileOf(facts)
+  return (
+    <div className="mile-board">
+      <b>{number}</b>
+      <small>{words}</small>
+    </div>
+  )
+}
+
+/** A thing in a small square: its badge, Cassie beaten, the win, or the milestone's number. */
+export const MomentIcon = ({ kind, facts }: { kind: PostKind; facts?: Facts }) => (
+  <span className="moment-icon" aria-hidden>
+    {kind === 'milestone' ? <MileBoard facts={facts ?? {}} /> : kind === 'cassie' ? <CassieOut /> : <ClassIcon cls="brilliant" size={56} />}
+  </span>
 )
 
 const moveOf = (p: Position): [string, string] | undefined => (p.from && p.to ? [p.from, p.to] : undefined)
 
-/** The position a post is known by before it plays anything: a Legendary move's, before it's made; else the game's last. */
-export const restOf = (post: Pick<Post, 'kind' | 'ply' | 'game'>): Position => {
-  const all = positionsOf(post.game)
-  return post.kind === 'legendary' ? all[post.ply! - 1] : all[all.length - 1]
+/** The position a post is known by before it plays anything: a Legendary move's, before it's made; else where it ends. */
+export const restOf = ({ kind, ply, clip, game }: Pick<GamePost, 'kind' | 'ply' | 'clip' | 'game'>): Position => {
+  const all = positionsOf(game)
+  return all[kind === 'legendary' ? ply! - 1 : (ply ?? clip?.[1] ?? all.length - 1)]
 }
 
-const FIRST_MS = 700
-const MOVE_MS = 950
-const HOLD_MS = 1900
+/** A clip or a move goes by at a move a second; a whole game quicker, slowing for a verdict. */
+const FIRST_MS = 600
+const MOVE_MS = 1000
+const GAME_MS = 700
+const MARK_MS = 1400
 
 const PLAY = <path d="M8 5.2v13.6a1 1 0 0 0 1.5.86l11-6.8a1 1 0 0 0 0-1.72l-11-6.8A1 1 0 0 0 8 5.2Z" />
 const PAUSE = (
@@ -81,43 +105,50 @@ const PAUSE = (
   </>
 )
 
-/** A game's big moments, one after another: a few moves up to each, then its verdict. It stops on the last. */
-function GameBoard({ post, theme }: { post: Post; theme: BoardTheme }) {
-  const all = positionsOf(post.game)
-  const moments = useMemo(() => momentsOf(post.game), [post.game])
+interface GameBoardProps {
+  game: SharedGame
+  part: Part
+  theme: BoardTheme
+  /** In the window it's posted from: it stands at its first move, and says where it has got to. */
+  onPly?: (ply: number) => void
+}
+
+/** What a post shows of its game, played move by move with a badge on each that stood out. It stops on the last. */
+export function GameBoard({ game, part, theme, onPly }: GameBoardProps) {
+  const all = positionsOf(game)
+  const { ply } = part
+  const [from, to] = spanOf(game, part)
   // Where it is: null until it first plays. `play` counts the moves made, for the board to slide each.
-  const [at, setAt] = useState<{ seg: number; ply: number; play: number } | null>(null)
+  const [at, setAt] = useState<{ ply: number; play: number } | null>(onPly ? { ply: from, play: 0 } : null)
   const [on, setOn] = useState(false)
   const box = useRef<HTMLDivElement>(null)
   // Paused by hand: it stays paused.
   const held = useRef(false)
-  const now: Moment | undefined = at ? moments[at.seg] : undefined
-  const over = !!at && at.seg === moments.length - 1 && at.ply === now!.to
+  const over = at?.ply === to
+  const now = at?.ply ?? from
+  useEffect(() => onPly?.(now), [now, onPly])
   const finished = useRef(false)
   useEffect(() => {
     finished.current = over
     if (over) setOn(false)
   }, [over])
 
+  const mark = at && at.ply > from ? markOf(game, part, at.ply) : undefined
+  const whole = !ply && !part.clip
   useEffect(() => {
-    if (!on) return
-    if (!at) return setAt({ seg: 0, ply: moments[0].from, play: 0 })
-    const m = moments[at.seg]
-    const ended = at.ply === m.to
-    if (ended && at.seg === moments.length - 1) return
-    const t = setTimeout(
-      () => setAt(ended ? { seg: at.seg + 1, ply: moments[at.seg + 1].from, play: 0 } : { ...at, ply: at.ply + 1, play: at.play + 1 }),
-      ended ? HOLD_MS : at.play ? MOVE_MS : FIRST_MS,
-    )
+    if (!on || over) return
+    if (!at) return setAt({ ply: from, play: 0 })
+    const t = setTimeout(() => setAt({ ply: at.ply + 1, play: at.play + 1 }), !at.play ? FIRST_MS : !whole ? MOVE_MS : mark ? MARK_MS : GAME_MS)
     return () => clearTimeout(t)
-  }, [on, at, moments])
+  }, [on, over, at, from, whole, mark])
 
   // By itself while most of its board is on screen; not for anyone who'd rather things kept still.
   useEffect(() => {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const watch = new IntersectionObserver(
-      ([e]) => {
-        if (!e.isIntersecting) setOn(false)
+      (all) => {
+        // How it is now: coming in with its window, it's off screen and on in one go.
+        if (!all[all.length - 1].isIntersecting) setOn(false)
         else if (!held.current && !finished.current) setOn(true)
       },
       { threshold: 0.8 },
@@ -128,42 +159,41 @@ function GameBoard({ post, theme }: { post: Post; theme: BoardTheme }) {
 
   const toggle = () => {
     held.current = on
-    if (over) setAt({ seg: 0, ply: moments[0].from, play: 0 })
+    if (over) setAt({ ply: from, play: 0 })
     setOn(!on)
   }
-  const jump = (seg: number) => {
+  // Pressed along the bar, it goes on from there.
+  const seek = (e: MouseEvent<HTMLButtonElement>) => {
+    const line = e.currentTarget.getBoundingClientRect()
     held.current = false
-    setAt({ seg, ply: moments[seg].from, play: 0 })
+    setAt({ ply: Math.min(to - 1, from + Math.floor(((e.clientX - line.left) / line.width) * (to - from))), play: 0 })
     setOn(true)
   }
-  const p = all[at?.ply ?? all.length - 1]
-  const filled = (i: number) => (!at || i > at.seg ? 0 : i < at.seg ? 1 : (at.ply - now!.from) / Math.max(1, now!.to - now!.from))
+  const p = all[at?.ply ?? to]
   return (
     <>
       <div ref={box}>
-        <MiniBoard fen={p.fen} orientation={post.game.orientation} theme={theme} lastMove={moveOf(p)} grade={at && at.ply === now!.to ? now!.grade : undefined} play={at?.play ?? 0} captured={p.captured} label={p.label ? `After ${p.label}` : 'The start'} />
+        <MiniBoard fen={p.fen} orientation={game.orientation} theme={theme} lastMove={moveOf(p)} grade={mark} noArrow play={at?.play ?? 0} captured={p.captured} label={p.label ? `After ${p.label}` : 'The start'} />
       </div>
       <div className="fd-bar">
-        <button className="fd-pause" onClick={toggle} aria-label={on ? 'Pause' : 'Play'}>
+        <button type="button" className="fd-pause" onClick={toggle} aria-label={on ? 'Pause' : 'Play'}>
           <svg viewBox="0 0 24 24" aria-hidden>
             {on ? PAUSE : PLAY}
           </svg>
         </button>
-        {moments.map((m, i) => (
-          <button key={m.to} className="fd-seg" onClick={() => jump(i)} aria-label={`Moment ${i + 1}: ${all[m.to].label}`}>
-            {/* A part just begun is empty at once, rather than running back. */}
-            <i style={{ width: `${100 * filled(i)}%`, transition: filled(i) ? undefined : 'none' }} />
-          </button>
-        ))}
+        <button type="button" className="fd-seg" onClick={seek} tabIndex={-1} aria-label="Play from here">
+          {/* Begun again, it's empty at once, rather than running back. */}
+          <i style={{ width: `${(100 * (now - from)) / (to - from)}%`, transition: now === from ? 'none' : undefined }} />
+        </button>
       </div>
     </>
   )
 }
 
-/** Its game, opened as Game review with the review it came with. */
-function openReview(post: Post) {
-  const { tree, headers, orientation, evals } = fromSharedGame(post.game)
-  writeSession({ pgn: exportPgn(mainline(tree), headers, { clocks: false }), orientation, currentPly: 0, evals, classes: post.game.review?.classes, replay: true })
+/** Its game, opened as Game review with the review it came with; without one, it's reviewed there. */
+function openReview({ game }: GamePost) {
+  const { tree, headers, orientation, evals } = fromSharedGame(game)
+  writeSession({ pgn: exportPgn(mainline(tree), headers, { clocks: false }), orientation, currentPly: 0, evals, classes: game.review?.classes, ...(game.review ? { replay: true } : { review: true }) })
 }
 
 /** The dots at its corner: taking down your own, or reporting somebody else's. */
@@ -239,26 +269,119 @@ function PostMenu({ post }: { post: Post }) {
   )
 }
 
-export function FeedPost({ post, theme, arrived, onOpenAnalysis }: { post: Post; theme: BoardTheme; /** Just shared: it comes in. */ arrived: boolean; onOpenAnalysis: () => void }) {
-  const guest = useAccount().status === 'guest'
+interface PostProps {
+  post: Post
+  theme: BoardTheme
+  /** Just shared: it comes in. */
+  arrived: boolean
+  onOpenAnalysis: () => void
+}
+
+/** What a post has beside its board. */
+interface Parts {
+  board: ReactNode
+  fact?: ReactNode
+  act?: ReactNode
+  hides?: () => void
+}
+
+export const FeedPost = (props: PostProps) => (props.post.kind === 'milestone' ? <Card {...props} board={<MileBoard facts={props.post.facts} />} /> : <GameCard {...props} post={props.post} />)
+
+function GameCard(props: PostProps & { post: GamePost }) {
+  const { post, theme, onOpenAnalysis } = props
   // A Legendary move's: how many times it's been shown.
   const [shown, setShown] = useState(0)
-  const show = () => setShown((n) => n + 1)
-  const { kind, game } = post
+  const { kind, game, ply } = post
   const rest = restOf(post)
-  const move = kind === 'legendary' ? positionsOf(game)[post.ply!] : null
-  const p = move && shown ? move : rest
-  const white = rest.fen.split(' ')[1] === 'w'
+  if (kind === 'legendary') {
+    const move = positionsOf(game)[ply!]
+    const show = () => setShown((n) => n + 1)
+    const p = shown ? move : rest
+    const turn = `${rest.fen.split(' ')[1] === 'w' ? 'White' : 'Black'} to move`
+    return (
+      <Card
+        {...props}
+        hides={show}
+        board={<MiniBoard fen={p.fen} orientation={game.orientation} theme={theme} lastMove={moveOf(p)} grade={shown ? 'brilliant' : undefined} noArrow play={shown} captured={shown ? move.captured : undefined} label={shown ? `After ${p.label}` : turn} />}
+        fact={
+          shown ? (
+            <b>{move.label}</b>
+          ) : (
+            <>
+              <i className={`fd-turn ${turn[0].toLowerCase()}`} aria-hidden />
+              {turn}
+            </>
+          )
+        }
+        act={
+          <button className="btn line-btn" onClick={show}>
+            {shown ? 'Play it again' : 'Show the move'}
+          </button>
+        }
+      />
+    )
+  }
   const them = kind === 'game' ? opponentOf(game) : null
-  const tiles = tilesOf(post)
+  const level = post.facts.level
   return (
-    <article className={`home-card fd-post ${kind} ${arrived ? 'new' : ''}`} data-post={post.id} aria-label={`${post.username}: ${headline(kind, game)}`}>
-      <div className={`fd-board ${move ? 'hides' : ''}`} onClick={move ? show : undefined}>
-        {kind === 'game' ? (
-          <GameBoard post={post} theme={theme} />
+    <Card
+      {...props}
+      board={ply ? <MiniBoard fen={rest.fen} orientation={game.orientation} theme={theme} lastMove={moveOf(rest)} grade={rest.cls} noArrow label={`After ${rest.label}`} /> : <GameBoard game={game} part={post} theme={theme} />}
+      fact={
+        them && (
+          <>
+            vs {them.name} {them.rating && <small>({them.rating})</small>}
+          </>
+        )
+      }
+      act={
+        kind === 'cassie' ? (
+          <button
+            className="btn line-btn"
+            onClick={() => {
+              if (level) askLevel(level)
+              navigate('/play/computer')
+            }}
+          >
+            {level ? `Play level ${level}` : 'Play Cassie'}
+          </button>
         ) : (
-          <MiniBoard fen={p.fen} orientation={game.orientation} theme={theme} lastMove={moveOf(p)} grade={move && shown ? 'brilliant' : undefined} play={shown} captured={move && shown ? move.captured : undefined} label={move && !shown ? `${white ? 'White' : 'Black'} to move` : `After ${p.label}`} />
-        )}
+          <button
+            className="btn line-btn"
+            onClick={() => {
+              openReview(post)
+              onOpenAnalysis()
+            }}
+          >
+            {game.review ? 'Open the review' : 'Review the game'}
+          </button>
+        )
+      }
+    />
+  )
+}
+
+/** A post's three facts. */
+export function Tiles({ tiles }: { tiles: ReturnType<typeof tilesOf> }) {
+  if (!tiles.length) return null
+  return (
+    <ul className={`fd-tiles ${tiles.some(([v]) => v.length > 10) ? 'long' : ''}`}>
+      {tiles.map(([value, label]) => (
+        <li key={label}>
+          <b>{value}</b>
+          <small>{label}</small>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+function Card({ post, arrived, board, fact, act, hides }: PostProps & Parts) {
+  const guest = useAccount().status === 'guest'
+  return (
+    <article className={`home-card fd-post ${post.kind} ${arrived ? 'new' : ''}`} data-post={post.id} aria-label={`${post.username}: ${titleOf(post)}`}>
+      <div className={`fd-board ${hides ? 'hides' : ''}`} onClick={hides}>
+        {board}
       </div>
       <header className="fd-who">
         <Link to={profilePath(post.username)} className="fd-by">
@@ -274,62 +397,14 @@ export function FeedPost({ post, theme, arrived, onOpenAnalysis }: { post: Post;
       </header>
       <div className="fd-words">
         <h2>
-          <PostTitle kind={kind} game={game} />
+          <PostTitle post={post} />
         </h2>
         {post.say && <p className="fd-say">{post.say}</p>}
-        {move &&
-          (shown ? (
-            <p className="fd-fact">
-              <b>{move.label}</b>
-            </p>
-          ) : (
-            <p className="fd-fact">
-              <i className={`fd-turn ${white ? 'w' : 'b'}`} aria-hidden />
-              {white ? 'White' : 'Black'} to move
-            </p>
-          ))}
-        {them && (
-          <p className="fd-fact">
-            vs {them.name} {them.rating && <small>({them.rating})</small>}
-          </p>
-        )}
-        {tiles.length > 0 && (
-          <ul className={`fd-tiles ${tiles.some(([v]) => v.length > 10) ? 'long' : ''}`}>
-            {tiles.map(([value, label]) => (
-              <li key={label}>
-                <b>{value}</b>
-                <small>{label}</small>
-              </li>
-            ))}
-          </ul>
-        )}
+        {fact && <p className="fd-fact">{fact}</p>}
+        <Tiles tiles={tilesOf(post)} />
       </div>
       <footer className="fd-acts">
-        {move ? (
-          <button className="btn line-btn" onClick={show}>
-            {shown ? 'Play it again' : 'Show the move'}
-          </button>
-        ) : kind === 'cassie' ? (
-          <button
-            className="btn line-btn"
-            onClick={() => {
-              if (post.facts.level) askLevel(post.facts.level)
-              navigate('/play/computer')
-            }}
-          >
-            {post.facts.level ? `Play level ${post.facts.level}` : 'Play Cassie'}
-          </button>
-        ) : (
-          <button
-            className="btn line-btn"
-            onClick={() => {
-              openReview(post)
-              onOpenAnalysis()
-            }}
-          >
-            Open the review
-          </button>
-        )}
+        {act}
         <button className={`fd-like ${post.liked ? 'on' : ''}`} onClick={() => (guest ? openAccountPage('signup') : void likePost(post))} aria-label="Like" aria-pressed={post.liked}>
           <Heart />
           <span>{post.likes || ''}</span>
@@ -371,17 +446,19 @@ export const FeedSkeleton = () => (
 )
 
 let wanted: number | null = null
-/** The post opened from Home: the feed starts at it. */
+/** The post opened from Home, or from the game it's of: the feed starts at it. */
 export const wantPost = (id: number) => {
   wanted = id
 }
-/** Brings it into view once the list is there. */
-export function useWantedPost(ready: boolean) {
+/** Brings it into view once it's there; one further down is asked for (`more`) until it is. */
+export function useWantedPost(posts: Post[] | null, more: (() => void) | null) {
   useLayoutEffect(() => {
-    if (!ready || wanted === null) return
+    if (!posts || wanted === null) return
     const id = wanted
+    if (!posts.some((p) => p.id === id) && more && (posts.at(-1)?.id ?? 0) > id) return more()
     wanted = null
     // After the page has come in, which starts it at the top.
     requestAnimationFrame(() => document.querySelector(`[data-post="${id}"]`)?.scrollIntoView({ block: 'center' }))
-  }, [ready])
+    // Looked for again as each lot comes.
+  }, [posts])
 }

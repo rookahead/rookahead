@@ -429,12 +429,23 @@ knight. The picture in chats is public/join.png.
 **The feed** (/feed, first in Community's menu; feed.css): what people chose to share, never posted for them. A post is one card: its
 board (348px) at the left, and beside it the face, name and when, a 22px headline after its mark (the Legendary badge, the rook cup,
 or Cassie with X eyes, her head tipped), the poster's line, up to three facts as grey tiles (18px over 13px), then one outlined button
-and a heart in the pink. A Legendary move waits to be shown, then plays with its arrow and badge; a game plays its big moments by
-itself while it's on screen, a bar in parts under the board; it stops at the end, and stays still with reduced motion. Under 660px the
-board and words are half each; under 520px the board goes between the headline and the tiles. Friends | Global (pill tabs) and Share in
-the head. Beside it, Ready to share (the only blue button) and this week's first three. Sharing is a 420px window (a sheet on a
-phone): the list, then the board, one line of 120 characters and Post. Home has a row of it under Legendary moves, in the same cards.
-On a phone the Community tab holds Feed, Leaderboard and Blog as tabs, Share a round + in the bar and Ready to share one row.
+and a heart in the pink. A Legendary move waits to be shown, then plays with its badge; a game plays by itself while it's on
+screen, a clip at a move a second and a whole game quicker, slowing at a verdict, with a bar under the board to press along; it stops
+at the end, and stays still with reduced motion. No arrows on the feed, only verdicts. Under 660px the
+board and words are half each; under 520px the board goes between the headline and the tiles. Friends | Global (pill tabs) and Post in
+the head. Beside it, this week's first three. A badge marks each move that has something to say; any other move
+alone is a still board. A milestone (a rating's round hundred, a place in the week's first three for XP, days in a row) has its number
+on a tilted board in #1b4ef5 where a game has its own. Home has a row of the feed under Legendary moves, in the same cards. On a phone
+the Community tab holds Feed, Leaderboard and Blog as tabs, and Post is a round + in the bar.
+
+**Posting** (PostWindow.tsx): an 880px window, a tall sheet on a phone. One step fades into the next: only opacity and transform move. At the left how much goes up, Clip, One move or Full
+game (pill tabs), what's picked in words, the board playing it as the feed will, and the game's graph under it. A clip has a bar at
+each end to drag, and slides whole from its middle; eight moves at most, each side's counted ("7/8" over the board), and the
+arrows move the end last touched, its bar in the link blue. It opens around the Legendary move, or the game's loudest. At the right a title, already written, a description,
+the facts, and Post, the window's one blue button. It opens from Post to feed (outlined), beside Start review on a game's report and
+in the card a game of yours ends with, which then says View post; from the feed's own Post, through a list; and from Home's Share your
+moments, through Cassie: a line from her, typed, and your latest Legendary move and milestone, each with its Post. Once one is up, the
+one before it takes its place. Home's card is those two as 49px squares side by side, the newer just over the other, and no name.
 
 **Leaderboard** (/leaderboard, in Community's menu; a phone's second tab in Community): ranked by XP, This week or This month (pill tabs, level with the title).
 The first three stand on rook towers with the logo's battlements, second, first, third: 132, 100 and 76px of wall in #1b4ef5,

@@ -3248,21 +3248,34 @@ svg {
   }
 }
 
+/* On its way out, before it's closed (WindowDialog's closeWindow). */
+.dialog[data-closing] {
+  opacity: 0;
+  transform: translateY(10px) scale(0.97);
+  transition-duration: 0.16s;
+  transition-timing-function: ease-in;
+}
+
+.dialog[data-closing]::backdrop {
+  opacity: 0;
+}
+
 .dialog::backdrop {
-  background: transparent;
+  background: var(--scrim);
+  opacity: 0;
   transition:
-    background-color 0.2s ease,
+    opacity 0.2s ease,
     overlay 0.2s allow-discrete,
     display 0.2s allow-discrete;
 }
 
-.dialog[open]::backdrop {
-  background: var(--scrim);
+.dialog[open]:not([data-closing])::backdrop {
+  opacity: 1;
 }
 
 @starting-style {
-  .dialog[open]::backdrop {
-    background: transparent;
+  .dialog[open]:not([data-closing])::backdrop {
+    opacity: 0;
   }
 }
 
@@ -24406,7 +24419,8 @@ a.you-row:active {
   .cassie-end {
     position: absolute;
     inset: 0;
-    z-index: 20;
+    /* Over the board's badges too. */
+    z-index: 23;
     display: grid;
     place-items: center;
     background: rgba(0, 0, 0, 0.45);

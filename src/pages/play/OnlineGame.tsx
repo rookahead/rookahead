@@ -61,6 +61,7 @@ import {
 import { lichessNow } from '../../lib/lichessAuth'
 import { materialState } from '../../lib/material'
 import { importGames } from '../../lib/myGames'
+import { lichessGameUrl } from '../../lib/lichess'
 import { loadOpeningBook, openingOf, type OpeningBook } from '../../lib/openings'
 import type { Settings } from '../../lib/settings'
 import { storesReplaced } from '../../lib/syncBus'
@@ -72,6 +73,7 @@ import { StackedWordmark } from '../../components/Wordmark'
 import { encodeShare, toSharedGame } from '../../lib/share'
 import { SPEED_LABEL } from '../../lib/speed'
 import { addLine, createTree, mainline, mainlineToPgn, ROOT_ID } from '../../lib/tree'
+import { PostButton } from '../../components/PostButton'
 import { AnalyseButton, BackButton, boardTools, FocusPlayers, MainAction, MoveSteps, OverActions, QuietAction, ResultCard, RoundButton, signed, useFocus, VsCard } from './parts'
 
 const other = (c: Side): Side => (c === 'white' ? 'black' : 'white')
@@ -650,6 +652,7 @@ export function OnlineGameView({ started, fresh, settings, phone, active, menu, 
   // In Analysis's frame: the pages and buttons level with the player above the board, the cards with the board, and
   // the game's actions and the move buttons with the player below it. Once it's over, what to do next and how it
   // ended come first, and Share takes the place of the way to Lichess.
+  const postButton = result && line.length > 8 && <PostButton gameKey={lichessGameUrl(`https://lichess.org/${started.id}`)} users={{ chesscom: settings.chesscomUser, lichess: lichessUser }} theme={settings.boardTheme} coming />
   const desktopPanel = () => (
     <div className="an">
       <div className="an-top">
@@ -700,6 +703,7 @@ export function OnlineGameView({ started, fresh, settings, phone, active, menu, 
             title={endTitle}
             detail={result ? endDetail : game?.rated ? 'No result, and your rating stays the same.' : 'No result.'}
             rating={result ? afterRating : null}
+            post={postButton}
           />
         )}
         <section className="an-card an-moves">
@@ -829,6 +833,7 @@ export function OnlineGameView({ started, fresh, settings, phone, active, menu, 
           {result && <QuietAction label={`New ${nextClock}`} onClick={onAgain} />}
           <QuietAction label="Rematch" onClick={() => void askRematch()} disabled={!game || Boolean(rematch)} />
         </div>
+        {postButton}
       </section>
     </div>
   )

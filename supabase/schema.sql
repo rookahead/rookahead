@@ -1316,21 +1316,32 @@ grant execute on function public.public_profile(text) to anon, authenticated;
 revoke execute on function public.search_public_profiles(text) from public;
 grant execute on function public.search_public_profiles(text) to anon, authenticated;
 
--- The feed (/feed): what people chose to share. A Legendary move, a game they won, or beating Cassie, each the game itself
--- (a share-link token, with its review), a line of their own, and the facts under it. Read and changed only through the
--- functions below. `key` is the sharer's own name for the thing, so nobody shares it twice; only they get it back.
+-- The feed (/feed): what people chose to share. A Legendary move, a game of theirs (against Cassie or anyone), each the
+-- game itself (a share-link token, with its review), or a milestone, which has only its facts. With it, a title and a few
+-- words of their own, and the facts under it. A game shows all of it, unless it's one move (`ply`) or a clip of it
+-- (`starts` to `ends`, at most eight moves, each side's counted). Read and changed only through the functions below. `key` is the sharer's
+-- own name for the thing, so nobody shares it twice; only they get it back.
 create table if not exists public.feed_posts (
   id bigint generated always as identity primary key,
   user_id uuid not null references public.profiles (id) on delete cascade,
-  kind text not null check (kind in ('legendary', 'game', 'cassie')),
+  kind text not null check (kind in ('legendary', 'game', 'cassie', 'milestone')),
   key text not null check (length(key) between 1 and 300),
-  token text not null check (length(token) between 10 and 20000 and token ~ '^[0-9]+\.[A-Za-z0-9_-]+$'),
+  token text check (length(token) between 10 and 20000 and token ~ '^[0-9]+\.[A-Za-z0-9_-]+$'),
   ply smallint check (ply between 1 and 2000),
-  say text not null default '' check (length(say) <= 120),
+  starts smallint check (starts between 0 and 2000),
+  ends smallint check (ends between 1 and 2000),
+  title text not null default '' check (length(title) <= 60),
+  say text not null default '' check (length(say) <= 240),
   facts jsonb not null default '{}' check (jsonb_typeof(facts) = 'object' and length(facts::text) <= 400),
   created_at timestamptz not null default now(),
   unique (user_id, key),
-  check ((kind = 'legendary') = (ply is not null))
+  constraint feed_posts_token_kind check ((kind = 'milestone') = (token is null)),
+  constraint feed_posts_shows check (
+    (kind <> 'legendary' or ply is not null)
+    and (kind <> 'milestone' or (ply is null and starts is null))
+    and (starts is null) = (ends is null)
+    and (starts is null or (ply is null and ends - starts between 1 and 8))
+  )
 );
 create table if not exists public.feed_likes (
   post_id bigint not null references public.feed_posts (id) on delete cascade,
@@ -1374,7 +1385,7 @@ $$;
 revoke execute on function private.sees_post(bigint, uuid, uuid) from public, anon, authenticated;
 
 -- The feed, newest first, 20 at a time (`before`: the last id you have): everyone's, or only yours and your friends'. With
--- it, what you've shared already, and whether you may (only a public profile can).
+-- it, what you've shared already (each one's key, and its post), and whether you may (only a public profile can).
 create or replace function public.feed(friends_only boolean default false, before bigint default null)
 returns jsonb
 language sql
@@ -1393,12 +1404,13 @@ as $$
   )
   select jsonb_build_object(
     'posts', (select coalesce(jsonb_agg(jsonb_build_object(
-        'id', id, 'username', username, 'avatar_url', avatar_url, 'at', created_at, 'kind', kind, 'token', token, 'ply', ply, 'say', say, 'facts', facts,
+        'id', id, 'username', username, 'avatar_url', avatar_url, 'at', created_at, 'kind', kind, 'token', token, 'ply', ply,
+        'starts', starts, 'ends', ends, 'title', title, 'say', say, 'facts', facts,
         'mine', (user_id = auth.uid()) is true,
         'likes', (select count(*) from public.feed_likes l where l.post_id = them.id),
         'liked', exists (select 1 from public.feed_likes l where l.post_id = them.id and l.user_id = auth.uid())
       ) order by id desc), '[]') from them),
-    'shared', (select coalesce(jsonb_agg(key), '[]') from public.feed_posts where user_id = auth.uid()),
+    'shared', (select coalesce(jsonb_object_agg(key, id), '{}') from public.feed_posts where user_id = auth.uid()),
     'may', public.profile_is_public(auth.uid())
   );
 $$;
@@ -1407,7 +1419,11 @@ grant execute on function public.feed(boolean, bigint) to anon, authenticated;
 
 -- Shares something. Says what happened: its id, or private (your profile isn't public), again (shared already), busy (10 in
 -- a day) or wrong (not something the feed takes).
-create or replace function public.share_post(kind text, key text, token text, ply int default null, say text default '', facts jsonb default '{}')
+drop function if exists public.share_post(text, text, text, int, text, jsonb);
+create or replace function public.share_post(
+  kind text, key text, token text default null, ply int default null, starts int default null, ends int default null,
+  title text default '', say text default '', facts jsonb default '{}'
+)
 returns jsonb
 language plpgsql
 security definer
@@ -1425,8 +1441,12 @@ begin
   if (select count(*) from public.feed_posts f where f.user_id = me and f.created_at > now() - interval '1 day') >= 10 then
     return jsonb_build_object('said', 'busy');
   end if;
-  insert into public.feed_posts (user_id, kind, key, token, ply, say, facts)
-  values (me, share_post.kind, share_post.key, share_post.token, share_post.ply, btrim(regexp_replace(coalesce(share_post.say, ''), '\s+', ' ', 'g')), coalesce(share_post.facts, '{}'))
+  insert into public.feed_posts (user_id, kind, key, token, ply, starts, ends, title, say, facts)
+  values (
+    me, share_post.kind, share_post.key, share_post.token, share_post.ply, share_post.starts, share_post.ends,
+    btrim(regexp_replace(coalesce(share_post.title, ''), '\s+', ' ', 'g')), btrim(regexp_replace(coalesce(share_post.say, ''), '\s+', ' ', 'g')),
+    coalesce(share_post.facts, '{}')
+  )
   returning id into made;
   return jsonb_build_object('said', 'shared', 'id', made);
 exception
@@ -1434,8 +1454,8 @@ exception
   when check_violation or not_null_violation or numeric_value_out_of_range then return jsonb_build_object('said', 'wrong');
 end;
 $$;
-revoke execute on function public.share_post(text, text, text, int, text, jsonb) from public, anon;
-grant execute on function public.share_post(text, text, text, int, text, jsonb) to authenticated;
+revoke execute on function public.share_post(text, text, text, int, int, int, text, text, jsonb) from public, anon;
+grant execute on function public.share_post(text, text, text, int, int, int, text, text, jsonb) to authenticated;
 
 -- Likes a post you can see, or takes your like back. How many it has now; null for a post that isn't there for you.
 create or replace function public.like_post(post bigint, liked boolean)

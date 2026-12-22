@@ -1,11 +1,11 @@
 import { useRef } from 'react'
 import { useRowEdges } from '../hooks/useRowEdges'
 import { useFeed } from '../lib/feed'
-import { headline } from '../lib/feedGame'
+import { titleOf } from '../lib/feedGame'
 import { agoText } from '../lib/friends'
 import type { BoardTheme } from '../lib/settings'
 import { Face } from './DefaultFace'
-import { Heart, PostTitle, restOf, wantPost } from './FeedPost'
+import { Heart, MileBoard, PostTitle, restOf, wantPost } from './FeedPost'
 import { Link } from './Link'
 import { MiniBoard } from './MiniBoard'
 import { Skel, SkelBoard } from './Skeleton'
@@ -56,7 +56,7 @@ export function FeedStrip({ active, theme }: { active: boolean; theme: BoardThem
         ) : (
           <ul className="lstrip-row" ref={row}>
             {posts.map((p) => {
-              const at = restOf(p)
+              const at = p.kind === 'milestone' ? null : restOf(p)
               return (
                 <li key={p.id}>
                   <Link to="/feed" className="lstrip-card fd-home" onClick={() => wantPost(p.id)}>
@@ -76,9 +76,13 @@ export function FeedStrip({ active, theme }: { active: boolean; theme: BoardThem
                       )}
                     </span>
                     <span className="lstrip-move">
-                      <PostTitle kind={p.kind} game={p.game} />
+                      <PostTitle post={p} />
                     </span>
-                    <MiniBoard fen={at.fen} orientation={p.game.orientation} theme={theme} lastMove={at.from && at.to ? [at.from, at.to] : undefined} label={headline(p.kind, p.game)} />
+                    {at && p.game ? (
+                      <MiniBoard fen={at.fen} orientation={p.game.orientation} theme={theme} lastMove={at.from && at.to ? [at.from, at.to] : undefined} label={titleOf(p)} />
+                    ) : (
+                      <MileBoard facts={p.facts} />
+                    )}
                   </Link>
                 </li>
               )

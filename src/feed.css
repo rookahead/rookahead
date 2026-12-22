@@ -1,4 +1,4 @@
-/* The feed (pages/Feed.tsx, components/FeedPost.tsx, FeedShare.tsx) and Home's row of it (FeedStrip.tsx). A post has its
+/* The feed (pages/Feed.tsx, components/FeedPost.tsx, PostWindow.tsx) and Home's row of it (FeedStrip.tsx). A post has its
    board at the left and its words beside it; where there's no room for that, the board goes under the headline. */
 .fd-list {
   container: feed / inline-size;
@@ -445,7 +445,7 @@ button.fd-like:active {
   }
 }
 
-/* The page's head: whose posts, and Share. */
+/* The page's head: whose posts, and Post. */
 .players-head .fd-whose {
   width: 216px;
   margin-left: auto;
@@ -469,61 +469,7 @@ button.fd-like:active {
   flex: 1;
 }
 
-/* Beside it: what's ready to share, and this week's first three. */
-.btn.fd-go {
-  background: #1b4ef5;
-  color: #fff;
-}
-
-.btn.fd-go:hover:not(:disabled) {
-  background: #3563ff;
-  color: #fff;
-}
-
-.fd-thumb {
-  display: block;
-  flex: none;
-}
-
-.fd-thumb .mini-badge {
-  width: 9%;
-}
-
-.fd-ready h2 {
-  margin: 0;
-}
-
-.fd-ready > .fd-thumb {
-  margin: 14px 0;
-}
-
-.fd-ready > div {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.home-card.fd-ready.row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 12px;
-  padding: 12px;
-}
-
-:is(.fd-ready.row, .fd-things) .fd-thumb {
-  width: 60px;
-  margin: 0;
-}
-
-:is(.fd-ready.row, .fd-things) .mini-board {
-  border-radius: 8px;
-}
-
-:is(.fd-ready.row, .fd-things) .mini-badge {
-  display: none;
-}
-
+/* Beside it: this week's first three. */
 .fd-top header {
   display: flex;
   align-items: baseline;
@@ -594,7 +540,7 @@ button.fd-like:active {
   font-size: 15.5px;
 }
 
-/* The share window. */
+/* Posting (PostWindow.tsx): the list of what there is, Cassie with two of them, and the window for one. */
 .window-dialog.fd-dialog {
   width: min(420px, calc(100vw - 32px));
 }
@@ -635,34 +581,473 @@ button.fd-like:active {
   color: var(--muted);
 }
 
-.fd-make {
+.fd-things .fd-thumb {
+  flex: none;
+  display: block;
+  width: 60px;
+}
+
+.fd-things .mini-board {
+  border-radius: 8px;
+}
+
+.fd-things .mini-badge {
+  display: none;
+}
+
+/* A milestone's number, in a board's place. */
+.mile-board {
+  container-type: inline-size;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
   display: grid;
-  gap: 12px;
-  padding: 4px 20px 8px;
+  align-content: center;
+  justify-items: center;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #1b4ef5;
+  color: #fff;
 }
 
-.fd-make .fd-thumb {
-  width: min(100%, 46vh);
-  justify-self: center;
+.mile-board::before {
+  content: '';
+  position: absolute;
+  inset: -30%;
+  rotate: -12deg;
+  background: repeating-conic-gradient(rgba(255, 255, 255, 0.07) 0 25%, transparent 0 50%) 0 0 / 29% 29%;
 }
 
-.fd-make .input {
+.mile-board b {
+  position: relative;
+  font: 800 30cqw/1 var(--font-display);
+  letter-spacing: -0.04em;
+}
+
+.mile-board small {
+  position: relative;
+  margin-top: 2cqw;
+  font: 600 6.4cqw/1.2 var(--font-ui);
+}
+
+/* The same as a small square, in the Legendary badge's frame. */
+.moment-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+}
+
+.moment-icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.moment-icon .mile-board {
+  box-sizing: border-box;
+  border: 4px solid #fff;
+  border-radius: 14px;
+}
+
+.moment-icon .mile-board b {
+  font-size: 39cqw;
+}
+
+.moment-icon .mile-board small {
+  display: none;
+}
+
+/* On Home's card: two side by side, the newer just over the other. */
+.moment-pile {
+  /* The tile's button is under it. */
+  pointer-events: none;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: row-reverse;
+  justify-content: center;
+  align-items: center;
+}
+
+.moment-pile .moment-icon {
+  position: relative;
+  width: 49px;
+  height: 49px;
+}
+
+.moment-pile .moment-icon:nth-child(2) {
+  z-index: 1;
+  margin-right: -8px;
+  border-radius: 13px;
+  box-shadow: 0 0 0 2px var(--card);
+}
+
+.moment-pile .mile-board {
+  border-radius: 13px;
+}
+
+.moment-pile .moment-icon:only-child {
+  width: 60px;
+  height: 60px;
+}
+
+.moment-pile.none svg {
+  width: 60px;
+  height: 60px;
+  opacity: 0.35;
+  filter: grayscale(1);
+}
+
+/* With no name over them its words have two lines, on a narrow tile. */
+.plan-tile > .moment-pile ~ small {
+  white-space: normal;
+  text-wrap: balance;
+}
+
+.moments ul {
+  list-style: none;
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0 18px 6px;
+}
+
+.moments li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px 12px 12px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+}
+
+.moments li .person-text {
+  flex: 1;
+}
+
+.moments li .btn {
+  flex: none;
+  padding: 0 20px;
+}
+
+.moments-talk {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  min-height: 84px;
+  padding: 10px 24px 22px;
+}
+
+.moments-face {
+  flex: none;
+  width: 76px;
+}
+
+.moments-face svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.moments-talk p {
+  margin: 0;
+  font: 500 18px/25px var(--font-ui);
+}
+
+/* One thing: how much of its game at the left, its words at the right. */
+.window-dialog.post-dialog {
+  width: min(880px, calc(100vw - 48px));
+  max-height: calc(100dvh - 24px);
+}
+
+.post-make {
+  --board: min(396px, 100dvh - 364px);
+  display: grid;
+  grid-template-columns: var(--board) minmax(0, 1fr);
+  gap: 28px;
+  padding: 4px 24px 12px;
+}
+
+.post-show {
+  min-width: 0;
+}
+
+/* The game on its way: its own shape already. */
+.post-show.waiting {
+  padding-top: 84px;
+  min-height: calc(var(--board) + 244px);
+}
+
+.post-show .pill-tabs {
+  width: 100%;
+  margin-bottom: 12px;
+}
+
+.post-show .pill-tabs button {
+  flex: 1;
+}
+
+.post-show :is(.mini-board, .skel-board) {
+  display: grid;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.post-show .fd-bar {
+  margin: 4px 0 0;
+}
+
+.post-graph {
+  position: relative;
+  height: 76px;
+  /* Room for a clip's bars at either end of the game. */
+  margin: 4px 12px 0;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+  user-select: none;
+}
+
+.post-graph.drag {
+  cursor: ew-resize;
+  touch-action: none;
+}
+
+.post-graph > [aria-hidden] {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.post-graph .eval-graph {
+  height: 100% !important;
+  border: 0;
+  background: none;
+}
+
+.post-out,
+.post-band {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+
+.post-out {
+  background: color-mix(in srgb, var(--surface) 68%, transparent);
+}
+
+.post-out:first-of-type {
+  border-radius: 12px 0 0 12px;
+}
+
+.post-band {
+  box-sizing: border-box;
+  border: solid var(--text);
+  border-width: 2px 0;
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+}
+
+/* Where it's playing. */
+.post-at {
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: var(--link);
+  transition: left 0.4s linear;
+}
+
+/* A clip's end, just outside it, or the one move. */
+.post-end {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 32px;
+  margin-left: -16px;
+}
+
+.post-end::before {
+  content: '';
+  position: absolute;
+  inset: 0 10px;
+  border-radius: 6px;
+  background: var(--text);
+}
+
+.post-end::after {
+  content: '';
+  position: absolute;
+  top: calc(50% - 10px);
+  left: 15px;
+  width: 2px;
+  height: 20px;
+  border-radius: 1px;
+  background: var(--surface);
+}
+
+.post-end.left {
+  margin-left: -22px;
+}
+
+.post-end.right {
+  margin-left: -10px;
+}
+
+/* The one the arrows move. */
+.post-end.on::before {
+  background: var(--link);
+}
+
+.post-end.one::before {
+  inset: 0 13px;
+}
+
+.post-end.one::after {
+  display: none;
+}
+
+.post-end:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: -2px;
+  border-radius: 8px;
+}
+
+.post-tick {
+  position: absolute;
+  top: calc(50% - 6px);
+  width: 3px;
+  height: 12px;
+  margin-left: -1.5px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--text) 30%, transparent);
+}
+
+.post-says {
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  font: 600 15px/20px var(--font-ui);
+  font-variant-numeric: tabular-nums;
+}
+
+.post-says b {
+  font-weight: 700;
+}
+
+.post-says > span {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.post-says em {
+  padding: 0 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 9%, transparent);
+  font-style: normal;
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.post-foot-row {
+  height: 36px;
+  display: flex;
+  align-items: center;
+  margin-top: 8px;
+}
+
+.post-foot-row > div {
+  display: flex;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.post-foot-row .icon-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+}
+
+.post-foot-row .icon-btn:first-child svg {
+  rotate: 180deg;
+}
+
+.post-words {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.post-words label {
+  margin-bottom: 8px;
+  color: var(--text-2);
+  font: 600 14px/18px var(--font-ui);
+}
+
+.post-words .input {
   box-sizing: border-box;
   width: 100%;
   height: 48px;
+  padding: 0 14px;
   border-radius: 12px;
-  font-size: 16px;
+  font: 500 16px/22px var(--font-ui);
 }
 
-.fd-make .form-error {
-  margin: 0;
+.post-words .input + label {
+  margin-top: 18px;
 }
 
-.fd-make .btn {
+.post-words textarea.input {
+  flex: 1;
+  min-height: 96px;
+  height: auto;
+  padding: 12px 14px;
+  resize: none;
+}
+
+.post-words .fd-tiles {
+  padding-top: 16px;
+}
+
+.post-words .form-error {
+  margin: 12px 0 0;
+}
+
+.post-foot {
+  flex: none;
+  padding-top: 16px;
+}
+
+.post-foot .btn {
   width: 100%;
   height: 48px;
   border-radius: 12px;
   font-size: 16px;
+}
+
+/* No facts over it: at the foot all the same. */
+.post-words textarea + .post-foot {
+  margin-top: auto;
+}
+
+/* The one blue button: Post. */
+.btn.fd-go {
+  background: #1b4ef5;
+  box-shadow: var(--go-glow);
+  color: #fff;
+}
+
+.btn.fd-go:hover:not(:disabled) {
+  background: #3563ff;
+  color: #fff;
 }
 
 .fd-none {
@@ -753,6 +1138,92 @@ button.fd-like:active {
     max-width: none;
     margin: auto 0 0;
     border-radius: 22px 22px 0 0;
+    /* It rises from the foot, and goes back there. */
+    opacity: 1;
+    transform: translateY(100%);
+    transition-duration: 0.24s;
+  }
+
+  .window-dialog.fd-dialog[open] {
+    transform: none;
+    transition-duration: 0.36s;
+    transition-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+  }
+
+  @starting-style {
+    .window-dialog.fd-dialog[open] {
+      opacity: 1;
+      transform: translateY(100%);
+    }
+  }
+
+  .window-dialog.fd-dialog[data-closing] {
+    opacity: 1;
+    transform: translateY(100%);
+    transition-duration: 0.24s;
+    transition-timing-function: ease-in;
+  }
+
+  /* The graph and the words under the board, and Post always in reach. */
+  .window-dialog.post-dialog {
+    max-height: calc(100dvh - 14px);
+  }
+
+  .post-make {
+    display: block;
+    padding: 4px 16px 0;
+  }
+
+  .post-show :is(.mini-board, .skel-board, .mile-board) {
+    width: min(100%, max(264px, 100dvh - 566px));
+    margin: 0 auto;
+  }
+
+  .post-show.waiting {
+    min-height: calc(min(100vw - 32px, max(264px, 100dvh - 566px)) + 222px);
+  }
+
+  .post-show .mile-board {
+    width: min(100%, max(220px, 100dvh - 400px));
+  }
+
+  .post-graph {
+    height: 60px;
+  }
+
+  .post-foot-row {
+    margin-top: 6px;
+  }
+
+  .post-words {
+    margin-top: 14px;
+  }
+
+  .post-words .fd-tiles {
+    display: none;
+  }
+
+  .post-words .input + label {
+    margin-top: 12px;
+  }
+
+  .post-words textarea.input {
+    flex: none;
+    min-height: 0;
+    height: 48px;
+  }
+
+  .post-dialog .window-body {
+    padding-bottom: 0;
+  }
+
+  /* What's above goes under it, on a short screen. */
+  .post-foot {
+    position: sticky;
+    bottom: 0;
+    margin: 0 -16px;
+    padding: 14px 16px calc(14px + var(--safe-bottom, 0px));
+    background: var(--surface);
   }
 }
 
@@ -764,4 +1235,35 @@ button.fd-like:active {
   .fd-seg i {
     transition: none;
   }
+}
+
+/* Post to feed, where a game of yours has ended or been reviewed. */
+.btn.line-btn.post-btn {
+  flex: none;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.rv-start:has(.post-btn) {
+  justify-content: space-between;
+}
+
+.rv-start .btn.post-btn {
+  height: 52px;
+  padding: 0 24px;
+  font-size: 16px;
+}
+
+.cassie-end-card .btn.post-btn {
+  width: 100%;
+  height: 54px;
+  margin: 0;
+  font-size: 16px;
+}
+
+.phone-review .rv-talk + .btn.post-btn {
+  width: calc(100% - 36px);
+  height: 46px;
+  margin: 0 18px 14px;
 }

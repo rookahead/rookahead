@@ -1,15 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
 import { FeedPost, FeedSkeleton, useWantedPost } from '../components/FeedPost'
-import { ReadyToShare, ShareWindow, signUpToShare } from '../components/FeedShare'
 import { PeopleGuest, PersonFace } from '../components/Friends'
 import { Link } from '../components/Link'
 import { PageHeader } from '../components/PageHeader'
 import { PillTabs } from '../components/PillTabs'
+import { PostWindow } from '../components/PostWindow'
 import { Skel } from '../components/Skeleton'
 import { useMyGames } from '../hooks/useMyGames'
-import { useAccount } from '../lib/account'
+import { openAccountPage, useAccount } from '../lib/account'
 import { askFeed, useFeed, type Whose } from '../lib/feed'
-import { useThings, type Thing } from '../lib/feedThings'
+import { useThings } from '../lib/feedThings'
 import { usePlayers } from '../lib/players'
 import { profilePath } from '../lib/publicProfile'
 import { navigate, usePathname } from '../lib/router'
@@ -18,8 +18,8 @@ import { ranked } from '../lib/xp'
 import { BlogPage, BlogPosts } from './Blog'
 import { LeaderboardTab } from './Friends'
 
-// The feed (/feed): what people chose to share, newest first, yours and your friends' or everyone's; beside it what you could
-// share next, and this week's first three. On a phone it's the first of the Community tab's three, with the leaderboard and
+// The feed (/feed): what people chose to share, newest first, yours and your friends' or everyone's; beside it this week's
+// first three. On a phone it's the first of the Community tab's three, with the leaderboard and
 // the blog.
 
 const PLUS = (
@@ -37,19 +37,17 @@ interface Props {
   onOpenAnalysis: () => void
 }
 
-/** What's open: the list of what you could share, or one of them. */
-type Opened = 'list' | Thing | null
-
-/** The feed's state, for the page and its Share button, which sits in the bar on a phone. */
+/** The feed's state, for the page and its Post button, which sits in the bar on a phone. */
 function useFeedPage(settings: Settings, active = true) {
   const { status } = useAccount()
   const [whose, setWhose] = useState<Whose>('everyone')
   const feed = useFeed(whose, active)
   const { games, reviews } = useMyGames({ chesscom: settings.chesscomUser, lichess: settings.lichessUser }, active)
-  const things = useThings(games, reviews, feed.shared)
-  const [opened, setOpened] = useState<Opened>(null)
-  const share = (what: Opened) => (status === 'guest' ? signUpToShare() : setOpened(what))
-  return { whose, setWhose, ...feed, games, things, opened, setOpened, share, guest: status === 'guest' }
+  const yours = useThings(games, reviews, settings.lichessUser, feed.shared, active)
+  const [posting, setPosting] = useState(false)
+  const guest = status === 'guest'
+  const post = () => (guest ? openAccountPage('signup') : setPosting(true))
+  return { whose, setWhose, ...feed, games, things: yours?.things ?? null, posting, setPosting, post, guest }
 }
 type FeedState = ReturnType<typeof useFeedPage>
 
@@ -57,9 +55,9 @@ const WhoseTabs = ({ whose, setWhose }: Pick<FeedState, 'whose' | 'setWhose'>) =
 
 /** The posts, more of them as you near the end. */
 function Posts({ list, whose, guest, arrived, settings, onOpenAnalysis }: FeedState & Props) {
-  useWantedPost(!!list)
   const end = useRef<HTMLDivElement>(null)
   const more = !!list && list.more
+  useWantedPost(list ? list.posts : null, more ? () => void askFeed(whose, true) : null)
   const last = list ? list.posts.at(-1)?.id : undefined
   useEffect(() => {
     if (!more || !end.current) return
@@ -87,21 +85,9 @@ function Posts({ list, whose, guest, arrived, settings, onOpenAnalysis }: FeedSt
   )
 }
 
-/** The Share window, over the page. */
-function Sharing({ opened, setOpened, things, may, games, settings }: FeedState & Pick<Props, 'settings'>) {
-  if (!opened) return null
-  return (
-    <ShareWindow
-      things={things}
-      first={opened === 'list' ? null : opened}
-      may={may}
-      games={games}
-      theme={settings.boardTheme}
-      onShared={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-      onClose={() => setOpened(null)}
-    />
-  )
-}
+/** Everything you could post, in a window over the page. */
+const Posting = ({ posting, setPosting, things, may, games, settings }: FeedState & Pick<Props, 'settings'>) =>
+  posting && <PostWindow start="things" things={things} may={may} games={games} theme={settings.boardTheme} onShared={() => window.scrollTo({ top: 0, behavior: 'smooth' })} onClose={() => setPosting(false)} />
 
 /** This week's first three, as on the leaderboard. */
 function TopThree() {
@@ -144,25 +130,23 @@ function TopThree() {
 /** Desktop's. */
 export function FeedPage(props: Props) {
   const feed = useFeedPage(props.settings)
-  const ready = feed.things?.[0]
   return (
     <div className="home-page">
       <main className="profile friends-page players-page feed-page">
         <div className="players-head">
           <h1>Feed</h1>
           <WhoseTabs {...feed} />
-          <button className="btn line-btn fd-new" onClick={() => feed.share('list')}>
+          <button className="btn line-btn fd-new" onClick={feed.post}>
             {PLUS}
-            Share
+            Post
           </button>
         </div>
         <Posts {...feed} {...props} />
         <div className="friends-side">
-          {ready && <ReadyToShare thing={ready} theme={props.settings.boardTheme} row={false} onShare={() => feed.share(ready)} />}
           <TopThree />
         </div>
       </main>
-      <Sharing {...feed} settings={props.settings} />
+      <Posting {...feed} settings={props.settings} />
     </div>
   )
 }
@@ -179,12 +163,11 @@ export function CommunityPage({ tab, ...props }: Props & { tab: CommunityTab }) 
   const path = usePathname()
   const feed = useFeedPage(props.settings, tab === 'feed')
   if (tab === 'blog' && /^\/blog\/[^/]/.test(path)) return <BlogPage />
-  const ready = feed.things?.[0]
   return (
     <div className="home-page community">
       <PageHeader phoneOnly start={<strong className="community-title">Community</strong>}>
         {tab === 'feed' && (
-          <button className="btn line-btn round" onClick={() => feed.share('list')} aria-label="Share">
+          <button className="btn line-btn round" onClick={feed.post} aria-label="Post">
             {PLUS}
           </button>
         )}
@@ -199,9 +182,8 @@ export function CommunityPage({ tab, ...props }: Props & { tab: CommunityTab }) 
         ) : (
           <div className="feed-page">
             <WhoseTabs {...feed} />
-            {ready && <ReadyToShare row thing={ready} theme={props.settings.boardTheme} onShare={() => feed.share(ready)} />}
             <Posts {...feed} {...props} />
-            <Sharing {...feed} settings={props.settings} />
+            <Posting {...feed} settings={props.settings} />
           </div>
         )}
       </main>

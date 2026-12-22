@@ -12,6 +12,7 @@ import { GearMenu } from '../components/GearMenu'
 import { NavIcon } from '../components/NavIcons'
 import { Sheet } from '../components/Sheet'
 import { PageHeader } from '../components/PageHeader'
+import { PostButton } from '../components/PostButton'
 import { Captured, PlayerBar } from '../components/PlayerBar'
 import { MoveStrip } from '../components/MoveStrip'
 import { ResultMark } from '../components/ResultMark'
@@ -64,6 +65,7 @@ import { answerChallenge, challengerName, takeStarted, useChallenges } from '../
 import { useLichessOnline } from '../lib/lichessOnline'
 import type { Speed } from '../lib/speed'
 import { loadOnlineSetup, saveOnlineSetup, takeFriendAsk, takeSeekAsk, type OnlineSetup } from '../lib/onlineSetup'
+import { gameKey } from '../lib/reviewCache'
 import { goBack, navigate, onReselect, playView, swapPlay, usePathname, type PlayView } from '../lib/router'
 import { encodeShare, toSharedGame } from '../lib/share'
 import { writeSession } from '../lib/session'
@@ -1624,6 +1626,8 @@ function GameView({ game, setGame, engine, settings, onRematch, onNewGame, onRev
     else if (viewPly !== null) setEndShut(true)
   }, [game.outcome, viewPly])
   const resultOf = (outcome: Outcome) => (outcome.result === '1/2-1/2' ? 'draw' : (outcome.result === '1-0') === (game.color === 'white') ? 'win' : 'loss')
+  const postKey = useMemo(() => (game.outcome && !game.practice ? gameKey(headers, line) : null), [game.outcome, game.practice, line])
+  const postButton = postKey && <PostButton gameKey={postKey} users={{ chesscom: settings.chesscomUser, lichess: settings.lichessUser }} theme={settings.boardTheme} />
   // A phone's end of the game: a card on the dimmed board, while the last position is shown (stepping back hides it).
   const endCard = phone && game.outcome && !endShut && viewPly === null && (
     // Tapping off the card shuts it, as its ✕ does.
@@ -1642,6 +1646,7 @@ function GameView({ game, setGame, engine, settings, onRematch, onNewGame, onRev
           <QuietAction label="New game" onClick={onNewGame} />
           <QuietAction label={game.practice ? 'Try again' : 'Rematch'} onClick={onRematch} />
         </div>
+        {postButton}
       </section>
     </div>
   )
@@ -1676,6 +1681,7 @@ function GameView({ game, setGame, engine, settings, onRematch, onNewGame, onRev
             result={resultOf(game.outcome)}
             title={outcomeTitle(game.outcome, game.color)}
             detail={[REASONS[game.outcome.reason], ...counts].join(' · ')}
+            post={postButton}
           />
         )}
         {!ph && (

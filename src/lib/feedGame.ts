@@ -1,11 +1,11 @@
 import { Chess } from 'chess.js'
 import type { MoveClass } from './classify'
 import { winPercent } from './evaluation'
-import type { Post, PostKind } from './feed'
+import type { Facts, Part, Post, PostKind } from './feed'
 import { levelInfo } from './levels'
 import type { SharedGame } from './share'
 
-// What a post shows of its game: its positions, the moments worth stopping at, and the three facts under it.
+// What a post shows of its game: its positions, the moves it plays, and the three facts under it.
 
 export interface Position {
   fen: string
@@ -46,40 +46,23 @@ export function positionsOf(game: SharedGame): Position[] {
   return list
 }
 
-/** A stretch of the game: from one position to the move it's about. */
-export interface Moment {
-  from: number
-  to: number
-  /** Its verdict, when that's worth marking. */
-  grade?: MoveClass
-}
-
 const WEIGHT: Partial<Record<MoveClass, number>> = { brilliant: 4, great: 3, blunder: 2, mistake: 1, miss: 1 }
-/** The moments before the game's end. */
-const MOMENTS = 3
-/** Moves played up to each. */
-const LEAD = 4
 
-/** The game's big moments in order, the end always the last: the moves that stood out, by verdict and then by how much they swung it. */
-export function momentsOf(game: SharedGame): Moment[] {
-  const last = game.moves.length
+/** The move the game is best known by: the loudest verdict, then the one that swung it most. None when nothing stood out. */
+export function bigMove(game: SharedGame): number | null {
   const { classes = [], scores = [] } = game.review ?? {}
   const swing = (ply: number) => (scores[ply] && scores[ply - 1] ? Math.abs(winPercent(scores[ply]) - winPercent(scores[ply - 1])) : 0)
-  const big: number[] = []
-  const found = classes
-    .map((c, i) => ({ ply: i + 1, weight: WEIGHT[c] ?? 0 }))
-    .filter((m) => m.weight && m.ply < last)
-    .sort((a, b) => b.weight - a.weight || swing(b.ply) - swing(a.ply))
-  // Not two on top of each other: a blunder and the move that punished it are one moment.
-  for (const { ply } of found) if (big.length < MOMENTS && big.every((b) => Math.abs(b - ply) > 1)) big.push(ply)
-  let before = 0
-  return [...big.sort((a, b) => a - b), last].map((to) => {
-    const m: Moment = { from: Math.max(before, to - LEAD), to }
-    const cls = classes[to - 1]
-    if (cls && WEIGHT[cls]) m.grade = cls
-    before = to
-    return m
-  })
+  const found = classes.map((c, i) => ({ ply: i + 1, weight: WEIGHT[c] ?? 0 })).filter((m) => m.weight)
+  return found.sort((a, b) => b.weight - a.weight || swing(b.ply) - swing(a.ply))[0]?.ply ?? null
+}
+
+/** What a post plays, from one position to another: its one move, its clip, or the whole game. */
+export const spanOf = (game: SharedGame, { ply, clip }: Part): [from: number, to: number] => (ply ? [ply - 1, ply] : (clip ?? [0, game.moves.length]))
+
+/** The verdict on the board after a move: the one move's own, whatever it is; going by, only one that stands out. */
+export function markOf(game: SharedGame, part: Part, ply: number): MoveClass | undefined {
+  const cls = positionsOf(game)[ply]?.cls
+  return cls && (part.ply === ply || WEIGHT[cls]) ? cls : undefined
 }
 
 /** An opening's name in a word or two: "Dutch Defense: Leningrad Variation" is "Dutch", "Queen's Gambit Declined" "Queen's Gambit". */
@@ -90,10 +73,16 @@ export const shortOpening = (name: string) =>
     .replace(/ (Defen[cs]e|Game|Opening|Declined|Accepted)$/, '')
 
 export type Tile = [value: string, label: string]
+const signed = (n: number) => `${n > 0 ? '+' : '−'}${Math.abs(n)}`
 
 /** The three facts under a post, or as many as are known. */
-export function tilesOf({ kind, facts: f, ply, game }: Pick<Post, 'kind' | 'facts' | 'ply' | 'game'>): Tile[] {
+export function tilesOf({ kind, facts: f, ply, game }: { kind: PostKind; facts: Facts; ply: number | null; game: SharedGame | null }): Tile[] {
   const tiles: Tile[] = []
+  if (kind === 'milestone' || !game) {
+    if (f.what === 'streak') return [[String(f.n), 'Days'], ...(f.own ? [[String(f.own), 'Level'] as Tile] : [])]
+    if (f.what === 'xp') return [...(f.xp ? [[f.xp.toLocaleString('en-US'), 'XP'] as Tile] : []), ...(f.own ? [[String(f.own), 'Level'] as Tile] : [])]
+    return [[String(f.n), f.speed ?? 'Rating'], ...(f.change ? [[signed(f.change), 'This week'] as Tile] : [])]
+  }
   const accuracy: Tile[] = f.accuracy === undefined ? [] : [[f.accuracy.toFixed(1), 'Accuracy']]
   if (kind === 'cassie') {
     if (f.level) tiles.push([String(f.level), 'Level'], [String(levelInfo(f.level).rating), 'Rating'])
@@ -107,7 +96,7 @@ export function tilesOf({ kind, facts: f, ply, game }: Pick<Post, 'kind' | 'fact
     return tiles
   }
   tiles.push(...accuracy)
-  if (f.change) tiles.push([`${f.change > 0 ? '+' : '−'}${Math.abs(f.change)}`, f.speed ?? 'Rating'])
+  if (f.change) tiles.push([signed(f.change), f.speed ?? 'Rating'])
   else if (f.time && f.speed) tiles.push([f.time, f.speed])
   return tiles
 }
@@ -115,9 +104,37 @@ export function tilesOf({ kind, facts: f, ply, game }: Pick<Post, 'kind' | 'fact
 /** How long it was, as people count: a move each. */
 export const movesIn = (game: SharedGame) => Math.ceil(game.moves.length / 2)
 
-export const headline = (kind: PostKind, game: SharedGame) => (kind === 'legendary' ? 'Found a Legendary move' : kind === 'cassie' ? 'Beat Cassie' : `Won in ${movesIn(game)} moves`)
+/** How it went for whoever posted it; null when the game doesn't say. */
+export function resultOf(game: SharedGame): 'win' | 'loss' | 'draw' | null {
+  const said = game.headers.Result
+  if (said === '1/2-1/2') return 'draw'
+  if (said !== '1-0' && said !== '0-1') return null
+  return (said === '1-0') === (game.orientation === 'white') ? 'win' : 'loss'
+}
 
-/** Who they beat, as the game has them. */
+const PLACE = ['First', 'Second', 'Third']
+
+/** What a post is, when it has no title of its own. */
+export function headline(kind: PostKind, game: SharedGame | null, f: Facts = {}): string {
+  if (kind === 'legendary') return 'Found a Legendary move'
+  if (kind === 'milestone' || !game) {
+    if (f.what === 'streak') return `${f.n} days in a row`
+    if (f.what === 'xp') return `${PLACE[f.n! - 1] ?? `Number ${f.n}`} in XP this week`
+    return `Reached ${f.n}${f.speed ? ` in ${f.speed.toLowerCase()}` : ''}`
+  }
+  const how = resultOf(game)
+  if (kind === 'cassie') return how === 'loss' ? 'Lost to Cassie' : how === 'draw' ? 'Drew with Cassie' : 'Beat Cassie'
+  return `${how === 'loss' ? 'Lost' : how === 'draw' ? 'Drew' : how === 'win' ? 'Won' : 'A game'} in ${movesIn(game)} moves`
+}
+
+/** A milestone's number, and the words under it. */
+export const mileOf = (f: Facts): [number: string, words: string] =>
+  f.what === 'xp' ? [`#${f.n}`, 'In XP this week'] : f.what === 'streak' ? [String(f.n), 'Days in a row'] : [String(f.n), f.speed ? `${f.speed} rating` : 'Rating']
+
+/** What it's called on the feed. */
+export const titleOf = (p: Pick<Post, 'kind' | 'title' | 'facts'> & { game: SharedGame | null }) => p.title || headline(p.kind, p.game, p.facts)
+
+/** Who they played, as the game has them. */
 export function opponentOf(game: SharedGame): { name: string; rating: string } {
   const them = game.orientation === 'white' ? 'Black' : 'White'
   return { name: game.headers[them] || 'Opponent', rating: game.headers[`${them}Elo`] ?? '' }

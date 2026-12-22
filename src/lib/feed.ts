@@ -1,11 +1,14 @@
-import { useEffect, useSyncExternalStore } from 'react'
+import { useEffect, useMemo, useSyncExternalStore } from 'react'
 import { accountNow, client, useAccount } from './account'
 import { decodeSaved, type SharedGame } from './share'
 
 // The feed (/feed, and Home's row of it): what people chose to share. The database says what's there for you
 // (supabase/schema.sql, feed); each post is the game itself, with its review, so nothing else is asked for to show it.
+// A milestone has no game, only its facts.
 
-export type PostKind = 'legendary' | 'game' | 'cassie'
+export type GameKind = 'legendary' | 'game' | 'cassie'
+export type PostKind = GameKind | 'milestone'
+export type MileKind = 'rating' | 'xp' | 'streak'
 
 /** The numbers under a post, each there when it was known as it was shared. */
 export interface Facts {
@@ -20,31 +23,55 @@ export interface Facts {
   speed?: string
   /** The clock: "10 min". */
   time?: string
+  /** A milestone's: the rating reached, the place in a week's XP, or the days in a row. */
+  what?: MileKind
+  n?: number
+  /** A place's: the week's XP. */
+  xp?: number
+  /** With a place or days in a row: their own level. */
+  own?: number
 }
 
-export interface Post {
+/** Which part of its game a post shows: one move, a clip, or (neither) all of it. */
+export interface Part {
+  /** The one move; a Legendary post's is the Legendary one. */
+  ply: number | null
+  clip: [from: number, to: number] | null
+}
+
+interface Common extends Part {
   id: number
   username: string
   avatarUrl: string | null
   at: number
-  kind: PostKind
-  token: string
-  /** The Legendary move's. */
-  ply: number | null
+  /** Their own; none, and it's named for what it is (feedGame.ts, headline). */
+  title: string
   say: string
   facts: Facts
   mine: boolean
   likes: number
   liked: boolean
-  /** The game, read from the token. */
+}
+export interface GamePost extends Common {
+  kind: GameKind
+  /** The game, read from its token. */
   game: SharedGame
 }
+export interface MilePost extends Common {
+  kind: 'milestone'
+  game: null
+}
+export type Post = GamePost | MilePost
 
-export const SAY_MAX = 120
+export const TITLE_MAX = 60
+export const SAY_MAX = 240
+/** The most moves in a clip, each side's counted. */
+export const CLIP_MAX = 8
 /** How many come at a time (the database's). */
 const PAGE = 20
 
-const KINDS: PostKind[] = ['legendary', 'game', 'cassie']
+const KINDS: PostKind[] = ['legendary', 'game', 'cassie', 'milestone']
+const MILES: MileKind[] = ['rating', 'xp', 'streak']
 const obj = (raw: unknown) => (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>
 const text = (v: unknown, max: number) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : undefined)
 const number = (v: unknown, min: number, max: number) => (typeof v === 'number' && v >= min && v <= max ? v : undefined)
@@ -60,18 +87,23 @@ export function readFacts(raw: unknown): Facts {
     change: number(f.change, -999, 999),
     speed: text(f.speed, 12),
     time: text(f.time, 12),
+    what: MILES.find((w) => w === f.what),
+    n: number(f.n, 1, 9999),
+    xp: number(f.xp, 1, 9999),
+    own: number(f.own, 1, 999),
   }
 }
 
 /** What the database sent, made safe; the games aren't read yet. */
-export function readPosts(raw: unknown): Omit<Post, 'game'>[] | null {
+export function readPosts(raw: unknown): (Common & { kind: PostKind; token: string })[] | null {
   const { posts } = obj(raw)
   if (!Array.isArray(posts)) return null
   return posts.map(obj).flatMap((p) => {
     const kind = KINDS.find((k) => k === p.kind)
-    if (typeof p.id !== 'number' || typeof p.username !== 'string' || typeof p.token !== 'string' || !kind) return []
+    if (typeof p.id !== 'number' || typeof p.username !== 'string' || !kind) return []
+    const facts = readFacts(p.facts)
     const ply = typeof p.ply === 'number' ? p.ply : null
-    if (kind === 'legendary' && !ply) return []
+    if (kind === 'milestone' ? !facts.what || !facts.n : typeof p.token !== 'string' || (kind === 'legendary' && !ply)) return []
     return [
       {
         id: p.id,
@@ -79,10 +111,12 @@ export function readPosts(raw: unknown): Omit<Post, 'game'>[] | null {
         avatarUrl: typeof p.avatar_url === 'string' ? p.avatar_url : null,
         at: Date.parse(String(p.at)) || 0,
         kind,
-        token: p.token,
+        token: String(p.token),
         ply,
+        clip: typeof p.starts === 'number' && typeof p.ends === 'number' ? ([p.starts, p.ends] as [number, number]) : null,
+        title: text(p.title, TITLE_MAX) ?? '',
         say: text(p.say, SAY_MAX) ?? '',
-        facts: readFacts(p.facts),
+        facts,
         mine: p.mine === true,
         likes: number(p.likes, 0, 1e9) ?? 0,
         liked: p.liked === true,
@@ -103,8 +137,8 @@ interface State {
   /** Whose view of it this is: who you've blocked, and what you've liked, are in it. */
   who: string | null
   lists: Partial<Record<Whose, List | false>>
-  /** The keys of what you've shared; null until it's known. */
-  shared: string[] | null
+  /** What you've shared, by its key, with its post; null until it's known. */
+  shared: Record<string, number> | null
   /** Your profile is public, so you may. */
   may: boolean
   /** The post you've just shared, for a moment: it comes in. */
@@ -114,6 +148,26 @@ interface State {
 const EMPTY: State = { who: null, lists: {}, shared: null, may: false, arrived: null }
 const ARRIVED_MS = 1500
 let state = EMPTY
+
+// What you've shared, from last time: so Home's card opens with the right ones, and a posted game says so at once.
+const KEPT = 'rookahead.shared.v1'
+function fromLast(who: string | null): Pick<State, 'shared' | 'may'> {
+  try {
+    const k = obj(JSON.parse(localStorage.getItem(KEPT) ?? 'null'))
+    if (who && k.who === who) return { shared: obj(k.shared) as Record<string, number>, may: k.may === true }
+  } catch {
+    // Unreadable: it's asked for anyway.
+  }
+  return { shared: null, may: false }
+}
+function keep(who: string | null) {
+  if (!who) return
+  try {
+    localStorage.setItem(KEPT, JSON.stringify({ who, shared: state.shared, may: state.may }))
+  } catch {
+    // Storage full: known once it's been asked for.
+  }
+}
 const listeners = new Set<() => void>()
 const set = (patch: Partial<State>) => {
   state = { ...state, ...patch }
@@ -148,7 +202,7 @@ export function askFeed(whose: Whose, older = false): Promise<void> {
 }
 
 async function ask(who: string | null, whose: Whose, older: boolean) {
-  if (state.who !== who) set({ ...EMPTY, who })
+  if (state.who !== who) set({ ...EMPTY, ...fromLast(who), who })
   const had = state.lists[whose] || null
   const last = older ? had?.posts.at(-1)?.id : undefined
   if (older && !last) return
@@ -162,9 +216,13 @@ async function ask(who: string | null, whose: Whose, older: boolean) {
     if (rows) {
       raw = data
       count = (obj(data).posts as unknown[]).length
-      const games = await Promise.all(rows.map((r) => decodeSaved(r.token)))
-      // One that can't be read, or whose move isn't in it, isn't shown.
-      got = rows.flatMap((r, i) => (games[i] && games[i].moves.length >= (r.ply ?? 1) ? [{ ...r, game: games[i] }] : []))
+      const games = await Promise.all(rows.map((r) => (r.kind === 'milestone' ? null : decodeSaved(r.token))))
+      // One that can't be read, or whose part isn't in it, isn't shown.
+      got = rows.flatMap(({ kind, token: _, ...r }, i): Post[] => {
+        const game = games[i]
+        if (kind === 'milestone') return [{ ...r, kind, game: null }]
+        return game && game.moves.length >= (r.ply ?? r.clip?.[1] ?? 1) ? [{ ...r, kind, game }] : []
+      })
     }
   } catch {
     // Offline: what was there stays.
@@ -182,9 +240,10 @@ async function ask(who: string | null, whose: Whose, older: boolean) {
   const list: List = older && now ? { posts: [...now.posts, ...got.filter((g) => !now.posts.some((x) => x.id === g.id))], more: full } : { posts: [...got, ...kept], more: kept.length ? now!.more : full }
   set({
     lists: { ...state.lists, [whose]: list },
-    shared: Array.isArray(shared) ? shared.filter((k): k is string => typeof k === 'string') : [],
+    shared: Object.fromEntries(Object.entries(obj(shared)).filter((e): e is [string, number] => typeof e[1] === 'number')),
     may: may === true,
   })
+  keep(who)
 }
 
 /** undefined: on its way; false: it couldn't be had. Asked for again each time it comes on screen. */
@@ -196,7 +255,8 @@ export function useFeed(whose: Whose, active = true) {
     if (active && status !== 'loading') void askFeed(whose)
   }, [whose, active, status, who])
   const own = s.who === who
-  return { list: own ? s.lists[whose] : undefined, shared: own ? s.shared : null, may: own && s.may, arrived: s.arrived }
+  const before = useMemo(() => fromLast(who), [who])
+  return { list: own ? s.lists[whose] : undefined, shared: own ? s.shared : before.shared, may: own && s.shared ? s.may : before.may, arrived: s.arrived }
 }
 
 /** Likes it, or takes that back: at once here, and put right if it couldn't be. */
@@ -229,11 +289,12 @@ export async function dropPost(post: Post): Promise<boolean> {
   }
 }
 
-export interface Sharing {
+export interface Sharing extends Part {
   kind: PostKind
   key: string
-  token: string
-  ply: number | null
+  /** The game; none for a milestone. */
+  token: string | null
+  title: string
   say: string
   facts: Facts
 }
@@ -245,13 +306,14 @@ const SAID: Record<string, string> = {
 }
 
 /** Shares it, and puts it at the top. Returns an error message, or null. */
-export async function sharePost(s: Sharing): Promise<string | null> {
+export async function sharePost({ clip, facts, ...s }: Sharing): Promise<string | null> {
   try {
     const c = await client()
-    const { data, error } = await c.rpc('share_post', { ...s, facts: JSON.parse(JSON.stringify(s.facts)) as object })
+    const { data, error } = await c.rpc('share_post', { ...s, starts: clip?.[0] ?? null, ends: clip?.[1] ?? null, facts: JSON.parse(JSON.stringify(facts)) as object })
     const said = error ? '' : String(obj(data).said)
     if (said !== 'shared') return SAID[said] ?? 'That didn’t go. Try again.'
-    set({ arrived: Number(obj(data).id) })
+    const id = Number(obj(data).id)
+    set({ arrived: id, shared: { ...state.shared, [s.key]: id } })
   } catch {
     return 'Couldn’t reach Rookahead. Check your connection and try again.'
   }
