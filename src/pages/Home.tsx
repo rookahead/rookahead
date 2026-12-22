@@ -8,8 +8,8 @@ import { LegendaryStrip } from '../components/LegendaryStrip'
 import { OpenGameDialog } from '../components/LoadGameDialog'
 import { PageHeader } from '../components/PageHeader'
 import { HelpBanner } from '../components/HelpCard'
-import { HomeBarButtons, StreakCount } from '../components/HomeBar'
-import { LevelCount } from '../components/LevelCount'
+import { HomeBarButtons } from '../components/HomeBar'
+import { HomeCounts } from '../components/Xp'
 import { CoachFace } from '../components/CoachFace'
 import { TypedLine } from '../components/TypedLine'
 import { BatchCard } from '../components/ReviewGamesDialog'
@@ -284,12 +284,7 @@ export function HomePage({ active, settings, updateSettings, onOpenAnalysis }: P
     return (
       <div className="home-page">
         {/* Your level and visit streak where the logo was; search and the bell at the right. */}
-        <PageHeader phoneOnly start={!firstVisit && (
-            <div className="home-counts">
-              <LevelCount />
-              <StreakCount days={visitDays} />
-            </div>
-          )}>
+        <PageHeader phoneOnly start={!firstVisit && <HomeCounts streak={visitDays} />}>
           <HomeBarButtons notifyOff={settings.notifyOff} />
         </PageHeader>
         <main className="phone-home">
@@ -358,12 +353,7 @@ export function HomePage({ active, settings, updateSettings, onOpenAnalysis }: P
               </div>
             </div>
             {/* Your level, and your visit streak: days in a row you've opened Rookahead (today counts), at the greeting's end. */}
-            {!firstVisit && (
-              <div className="home-counts">
-                <LevelCount />
-                <StreakCount days={visitDays} />
-              </div>
-            )}
+            {!firstVisit && <HomeCounts streak={visitDays} />}
           </header>
 
           {guestNudge}

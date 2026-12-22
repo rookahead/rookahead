@@ -1153,6 +1153,34 @@ as $$
 $$;
 revoke execute on function private.xp_by_day() from public, anon, authenticated;
 
+-- Where your own XP came from (/xp): how many of each thing you did, a day at a time, for the last 30 days. The page
+-- turns it into XP (src/lib/xp.ts, dayLog), stopping at the same limits. Only ever the asker's own.
+create or replace function public.my_xp()
+returns jsonb
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select coalesce(jsonb_agg(jsonb_build_object('day', d.day, 'kind', d.kind, 'n', d.n) order by d.day desc, d.kind), '[]')
+  from (
+    select (u.at at time zone 'utc')::date as day, k.kind, count(*)::int as n
+    from public.usage_events u
+    cross join lateral (select case
+      when u.event = 'open' then 'visit'
+      when u.event = 'review_done' then 'review'
+      when u.event = 'puzzle_solved' and u.detail = 'rated' then 'puzzle'
+      when u.event = 'puzzle_solved' and u.detail in ('mistake', 'daily', 'sprint') then u.detail
+      when u.event in ('bot_game', 'online_game') then
+        case when u.detail = 'win' or u.detail like '%-win' then 'won' when u.detail = 'draw' or u.detail like '%-draw' then 'drawn' else 'lost' end
+    end as kind) k
+    where u.user_id = auth.uid() and u.at >= date_trunc('day', now() at time zone 'utc') at time zone 'utc' - interval '29 days' and k.kind is not null
+    group by 1, 2
+  ) d;
+$$;
+revoke execute on function public.my_xp() from public, anon;
+grant execute on function public.my_xp() to authenticated;
+
 -- Everyone whose profile is public (/leaderboard), with what their profile shows already and their XP: this week's, this
 -- month's and all of it (their level). Whoever asks is among them even when their own profile is private, marked
 -- `hidden`: only they get that line. Never when somebody was last here: only whether it was today or this week.

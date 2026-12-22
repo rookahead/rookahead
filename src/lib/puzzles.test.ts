@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { dailyIndex, dayDate, dayNumber, DIFFICULTY, localDayNumber, newRating, parsePuzzleLine, pickBand, playerColor, puzzleGoal, revealSolution, solvedLine, sprintRating, startSolve, themeLabels, tryMove, type Puzzle } from './puzzles'
+import { mainTheme, dailyIndex, dayDate, dayNumber, DIFFICULTY, localDayNumber, newRating, parsePuzzleLine, pickBand, playerColor, puzzleGoal, revealSolution, solvedLine, sprintRating, startSolve, themeLabels, tryMove, type Puzzle } from './puzzles'
 
 const MATE_IN_2 = 'XPBtt r3r1k1/pp3p1R/2nb1p2/8/4B1N1/4P3/PP3P2/2K5_b_-_-_0_25 d6e5,g4h6,g8f8,h7f7 1559 mate,mateIn2,middlegame,short'
 const puzzle = (line: string) => parsePuzzleLine(line) as Puzzle
@@ -203,5 +203,14 @@ describe('solvedLine', () => {
   it('has a plain line for themes without one', () => {
     expect(solvedLine({ ...puzzle(QUEEN_FOR_KNIGHT), themes: ['middlegame', 'short'] })).toBe('Nicely found.')
     expect(solvedLine({ ...puzzle(FORK), themes: ['middlegame', 'short'] })).toBe('Nicely found. It won the queen.')
+  })
+})
+
+describe('mainTheme', () => {
+  it('names the idea before the mate, and the mate before the part of the game', () => {
+    expect(mainTheme(['middlegame', 'mateIn2', 'fork', 'short'])).toBe('Fork')
+    expect(mainTheme(['endgame', 'mate', 'mateIn1', 'oneMove'])).toBe('Mate in 1')
+    expect(mainTheme(['crushing', 'rookEndgame', 'long'])).toBe('Rook endgame')
+    expect(mainTheme(['short'])).toBe('Tactic')
   })
 })

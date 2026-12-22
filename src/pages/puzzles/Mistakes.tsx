@@ -6,13 +6,13 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { Board } from '../../components/Board'
 import { ClassIcon } from '../../components/ClassIcon'
 import { CoachFace } from '../../components/CoachFace'
-import { LevelCount } from '../../components/LevelCount'
 import { Link } from '../../components/Link'
 import { OpenGameDialog } from '../../components/LoadGameDialog'
 import { NavIcon } from '../../components/NavIcons'
 import { PuzzleIcon } from '../../components/PuzzleIcons'
 import { NavItemIcon } from '../../components/Sidebar'
 import { TypedLine } from '../../components/TypedLine'
+import { XpStrip } from '../../components/Xp'
 import { useEngine } from '../../hooks/useEngine'
 import { useMediaQuery } from '../../hooks/useMediaQuery'
 import { useMoveSounds } from '../../hooks/useMoveSounds'
@@ -194,9 +194,7 @@ function MistakePage(props: { board: ReactNode; turn: string; tone?: string; lin
         </>
       ) : (
         <>
-          <div className="rp-top">
-            <LevelCount />
-          </div>
+          <div className="rp-top" />
           {go}
           {card}
           {note}
@@ -759,6 +757,7 @@ function MistakeSolver({ turn, mistake, upcoming, left, fixedToday, visit, engin
       <p className="mk-from">
         vs <b>{mistake.opponent}</b> · {formatDay(mistake.at / 1000)}
       </p>
+      <XpStrip />
       <div className="mk-foot">
         <span>
           <b>{(left - (phase === 'solved' ? 1 : 0)).toLocaleString('en-US')}</b> to go

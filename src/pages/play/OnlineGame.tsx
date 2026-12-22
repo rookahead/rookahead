@@ -4,7 +4,6 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { Board } from '../../components/Board'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { Sheet } from '../../components/Sheet'
-import { LevelCount } from '../../components/LevelCount'
 import { Link } from '../../components/Link'
 import { MoveList } from '../../components/MoveList'
 import { MoveStrip } from '../../components/MoveStrip'
@@ -676,7 +675,6 @@ export function OnlineGameView({ started, fresh, settings, phone, active, menu, 
           ))}
         </div>
         <span className="an-end" />
-        <LevelCount />
         {!over && (
           <a className="icon-btn rp-round" href={`https://lichess.org/${started.id}`} target="_blank" rel="noreferrer" aria-label="Open on Lichess" title="Open on Lichess">
             <SolidIcon name="out" />
@@ -857,7 +855,6 @@ export function OnlineGameView({ started, fresh, settings, phone, active, menu, 
               navigate('/play')
             }}
           />
-          <LevelCount />
           <Link to="/" className="page-header-home cassie-logo" aria-label="Rookahead home">
             <RookLogo />
             <StackedWordmark />

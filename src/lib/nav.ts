@@ -87,7 +87,7 @@ export const NAV_ITEMS: NavItem[] = [
     label: 'Community',
     path: null,
     icon: 'M12 2.6a3.7 3.7 0 1 1 0 7.4 3.7 3.7 0 0 1 0-7.4zM9.2 10.5h5.6c-.1 3.2 1.2 5.3 3.6 6.7v4.4H5.6v-4.4c2.4-1.4 3.7-3.5 3.6-6.7zM5 7.4a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3.2 13H6.9C6.6 14.4 5.6 15.7 4.1 16.6V21.6H.4V18.4C2.3 17.4 3.3 15.7 3.2 13zM19 7.4a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM20.8 13H17.1C17.4 14.4 18.4 15.7 19.9 16.6V21.6H23.6V18.4C21.7 17.4 20.7 15.7 20.8 13z',
-    also: ['leaderboard'],
+    also: ['leaderboard', 'xp'],
     menu: [
       { label: 'Leaderboard', path: '/leaderboard', solid: TOWERS },
       { label: 'Blog', path: '/blog', solid: { icon: PAPER, grid: 256 }, outside: true },
@@ -130,8 +130,8 @@ const PERSON = 'M230.93,220a8,8,0,0,1-6.93,4H32a8,8,0,0,1-6.92-12c15.23-26.33,38
 
 /** The sidebar's solid icons: Home's rook with a door, the puzzle piece, the Analysis board's knight. */
 export const PHONE_TABS: PhoneTab[] = [
-  // Only Home itself: Play, Legendary moves and Analysis are pages you go to from it, and light no tab.
-  { id: 'home', label: 'Home', path: '/', icon: HOME_ICON, routes: ['home'] },
+  // Home itself and your XP, opened from its corner: Play, Legendary moves and Analysis are pages you go to from it, and light no tab.
+  { id: 'home', label: 'Home', path: '/', icon: HOME_ICON, routes: ['home', 'xp'] },
   { id: 'puzzles', label: 'Puzzles', path: '/puzzles', icon: PUZZLE_PIECE, grid: 256, routes: ['puzzles'] },
   { id: 'analyze', label: 'Analyze', path: '/board', ...KNIGHT, routes: ['board'] },
   { id: 'blog', label: 'Blog', path: '/blog', icon: PAPER, grid: 256, routes: ['blog'] },

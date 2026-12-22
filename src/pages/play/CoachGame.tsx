@@ -16,7 +16,6 @@ import { PillTabs } from '../../components/PillTabs'
 import { PlayerBar } from '../../components/PlayerBar'
 import { ShareDialog } from '../../components/ShareDialog'
 import type { Tool } from '../../components/ToolFan'
-import { LevelCount } from '../../components/LevelCount'
 import { AvatarFace } from '../../components/UserCard'
 import type { StockfishEngine } from '../../engine/Engine'
 import { reviewSearch, type PositionEval } from '../../hooks/useAnalysis'
@@ -692,7 +691,6 @@ export function CoachGameView({ game, setGame, engine, settings, active, phone, 
                 {game.outcome && <BackButton onClick={onNewGame} />}
                 <h1 className="sr-only">Coach</h1>
                 <span className="an-end" />
-                <LevelCount />
                 {gear}
               </div>
               <div className="an-cards">

@@ -8,7 +8,6 @@ import { Board } from '../components/Board'
 import { CoachFace } from '../components/CoachFace'
 import { NavIcon, SolidIcon } from '../components/NavIcons'
 import { PageHeader } from '../components/PageHeader'
-import { LevelCount } from '../components/LevelCount'
 import { CoachTop } from './play/CoachSetup'
 import { NavItemIcon } from '../components/Sidebar'
 import { PuzzleIcon } from '../components/PuzzleIcons'
@@ -24,10 +23,9 @@ import { useImmersive } from '../lib/immersive'
 import { KNIGHT } from '../lib/nav'
 import { canPlayOut, playItOut } from '../lib/practice'
 import { dailyLine, nextRatedLine, nextThemeLine } from '../lib/puzzleData'
-import { myXpNow } from '../lib/myXp'
-import { chapterAt, markSeen, seenChapter } from '../lib/puzzlePath'
+import { levelUpNow } from '../lib/myXp'
 import { THEME_KEYS } from '../lib/puzzleThemes'
-import { dayDate, dayNumber, DIFFICULTY, localDayNumber, parsePuzzleLine, playerColor, puzzleGoal, solvedLine, themeLabels, themeName, type Difficulty, type Puzzle } from '../lib/puzzles'
+import { dayDate, dayNumber, DIFFICULTY, localDayNumber, mainTheme, parsePuzzleLine, playerColor, puzzleGoal, solvedLine, themeLabels, themeName, type Difficulty, type Puzzle } from '../lib/puzzles'
 import { DAILY_HEARTS, dailyDone, dailyMiss, loadProgress, recordDay, recordRated, saveProgress, startRated, type PuzzleProgress } from '../lib/puzzleStore'
 import { isPuzzleHub, navigate, puzzleTab, puzzleTheme, usePathname, type PuzzleTab } from '../lib/router'
 import type { Settings } from '../lib/settings'
@@ -35,7 +33,6 @@ import { solveWords } from '../lib/solveWords'
 import { playSound } from '../lib/sound'
 import { useStoreVersion } from '../lib/syncBus'
 import { logUse } from '../lib/usage'
-import { BoardPath } from './puzzles/BoardPath'
 import { DailyScore } from './puzzles/Daily'
 import { RatedScore, RecentResults } from './puzzles/Rated'
 import { PuzzleHub } from './puzzles/Start'
@@ -153,7 +150,7 @@ function takeLeft(theme: string | null): LeftPuzzle | null {
   }
 }
 
-/** Rated puzzles: your path of levels; with a `theme`, puzzles of that kind near your rating instead. */
+/** Rated puzzles; with a `theme`, puzzles of that kind near your rating instead. */
 function RatedView({ progress, update, settings, head, headerSlot, onOpenAnalysis, theme }: ViewProps & { theme?: string }) {
   const [left] = useState(() => takeLeft(theme ?? null))
   // Back from Analysis to a puzzle that had counted: it opens on its solution, with Next puzzle.
@@ -204,14 +201,6 @@ function RatedView({ progress, update, settings, head, headerSlot, onOpenAnalysi
     )
   }, [update, fetchNext])
 
-  // Moving on after reaching a level: the board turns to your path, you hop to it, then the next puzzle comes. `hop` is
-  // the level you're hopping from.
-  const [hop, setHop] = useState<number | null>(null)
-  const hopping = useRef(false)
-  const xpNow = useCallback(() => myXpNow() ?? progressRef.current.xp, [])
-  useEffect(() => {
-    if (seenChapter() == null) markSeen(chapterAt(xpNow()).index)
-  }, [xpNow])
   // Back from a past puzzle to the one you hadn't finished: it starts again from its first move, and still counts.
   const backToWaiting = useCallback(() => {
     const waiting = progressRef.current.current
@@ -223,26 +212,8 @@ function RatedView({ progress, update, settings, head, headerSlot, onOpenAnalysi
     return true
   }, [])
   const goNext = useCallback(() => {
-    if (hopping.current) return
-    if (replay && backToWaiting()) return
-    // A theme's puzzles aren't your path: the hop waits for the path (Rated, or the start page).
-    if (theme) return next()
-    const chapter = chapterAt(xpNow()).index
-    const seen = seenChapter()
-    if (seen != null && seen < chapter) {
-      hopping.current = true
-      setHop(seen)
-      return
-    }
-    markSeen(chapter)
-    next()
-  }, [next, theme, replay, backToWaiting, xpNow])
-  const landed = useCallback(() => {
-    markSeen(chapterAt(xpNow()).index)
-    hopping.current = false
-    setHop(null)
-    next()
-  }, [next, xpNow])
+    if (!(replay && backToWaiting())) next()
+  }, [next, replay, backToWaiting])
 
   // First visit: fetch a puzzle, or (resuming one) fetch the one after it.
   const fetched = useRef(false)
@@ -304,7 +275,6 @@ function RatedView({ progress, update, settings, head, headerSlot, onOpenAnalysi
       autoNext={progress.prefs.autoNext && !replay}
       coachHint={progress.prefs.coachHint}
       animations={progress.prefs.animations && !progress.prefs.autoNext}
-      boardOverride={hop != null ? <BoardPath xp={xpNow()} settings={settings} from={hop} onHopped={landed} /> : undefined}
       onAnalyse={(played) => {
         leave()
         analysePuzzle(puzzle, played, onOpenAnalysis)
@@ -314,7 +284,19 @@ function RatedView({ progress, update, settings, head, headerSlot, onOpenAnalysi
       points={!replay && delta != null && delta > 0 ? signed(delta) : undefined}
       solveWords={(mate) => solveWords(puzzle.moves.length / 2, mate)}
       missNote={replay ? undefined : 'This puzzle now counts as a miss.'}
-      score={(_, held) => <RatedScore progress={progress} delta={delta} held={held} />}
+      score={(_, held, seconds) => (
+        <RatedScore
+          progress={progress}
+          delta={delta}
+          held={held}
+          toMove={seconds === undefined ? playerColor(puzzle) : undefined}
+          facts={
+            seconds === undefined
+              ? undefined
+              : [['Theme', theme ? themeName(theme) : mainTheme(puzzle.themes)], ['Difficulty', num(puzzle.rating)], ...(seconds === null ? [] : [['Time', clockFace(seconds)] as [string, string]])]
+          }
+        />
+      )}
       rated={{
         recent: <RecentResults recent={progress.recent} playing={waiting} open={replay ? line : null} onOpen={reopen} onBack={replay ? backToWaiting : undefined} />,
         nextLabel: replay && waiting ? 'Back to puzzle' : undefined,
@@ -403,7 +385,7 @@ function PuzzleLoading({ settings, head, error, onRetry, label, score, recent, g
                 <CoachFace happy={false} moodKey="loading" />
               </span>
               <div className="home-welcome">
-                <p className="rp-turn">{label}</p>
+                {!gear && <p className="rp-turn">{label}</p>}
                 <h1>{say}</h1>
               </div>
             </div>
@@ -428,7 +410,6 @@ function PuzzleLoading({ settings, head, error, onRetry, label, score, recent, g
         <>
           <div className="rp-top">
             {!focused && head}
-            <LevelCount />
             {gear && (
               <GearFan focused={focused}>
                 <button className="icon-btn panel-gear rp-gear" disabled aria-label="Puzzle settings">
@@ -518,8 +499,9 @@ interface SolverProps {
   animations: boolean
   head: ReactNode
   /** The mode's numbers (the rating, or the day), with the clock beside them where it's handed one (phones). `held`:
-   * the points just earned are still on the board (RatedScore). */
-  score: (clock: ReactNode, held: boolean) => ReactNode
+   * the points just earned are still on the board (RatedScore). `seconds`: once it's over, how long it took; null for
+   * one opened again after, whose time isn't known. */
+  score: (clock: ReactNode, held: boolean, seconds?: number | null) => ReactNode
   /** The result has already counted (a refresh after a wrong move, or today's daily done). */
   counted: boolean
   /** A past puzzle played again: solving it earns no XP. */
@@ -541,8 +523,6 @@ interface SolverProps {
   missNote?: string
   /** Options, opened from the foot of the panel. */
   prefs?: ReactNode
-  /** Shown in the board's place for a moment (your path, as you reach a level). */
-  boardOverride?: ReactNode
   /**
    * The page Rated and Daily share: the coach over the board with whose move it is and the clock; beside the board, no
    * panel: Hint (`nextLabel`, "Next puzzle", once it's over), `score`, and the move arrows at the board's foot;
@@ -581,7 +561,7 @@ const PIECES = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 
  * move went; the numbers, the clock and one clear next step follow. On a phone the rook's line sits over the
  * board and the rest under it, in the same order.
  */
-function Solver({ kind, puzzle, settings, coachHint, animations, head, score, counted, replayed, onResult, onSolved, onNext, autoNext, onAnalyse, points, solveWords: wordsFor, missNote, prefs, boardOverride, rated, hearts, finished, onLeave }: SolverProps) {
+function Solver({ kind, puzzle, settings, coachHint, animations, head, score, counted, replayed, onResult, onSolved, onNext, autoNext, onAnalyse, points, solveWords: wordsFor, missNote, prefs, rated, hearts, finished, onLeave }: SolverProps) {
   const phone = useMediaQuery('(max-width: 1140px)')
   // Focus is for pages with a settings button to keep it behind (Rated, the themes; not Daily).
   const focused = usePuzzleFocus(phone) && Boolean(rated?.menu)
@@ -604,8 +584,8 @@ function Solver({ kind, puzzle, settings, coachHint, animations, head, score, co
     setReported(counted ? puzzle.id : null)
     setFlying(false)
   }
-  // Anything else you do (a step back, the same puzzle again, on to the next level) and the points just count.
-  if (flying && (s.viewing || !s.solve.solved || boardOverride)) setFlying(false)
+  // Anything else you do (a step back, the same puzzle again) and the points just count.
+  if (flying && (s.viewing || !s.solve.solved)) setFlying(false)
   const held = flying && Boolean(points)
   const flight = useRef<(() => void) | null>(null)
   useEffect(() => {
@@ -635,7 +615,8 @@ function Solver({ kind, puzzle, settings, coachHint, animations, head, score, co
   // After a solve, the next puzzle comes by itself when that's switched on.
   useEffect(() => {
     if (!s.solve.solved || !autoNext || !onNext) return
-    const t = setTimeout(onNext, 1000)
+    // (A level reached with it is shown on this board first: components/LevelUp.tsx.)
+    const t = setTimeout(onNext, levelUpNow() ? 4400 : 1000)
     return () => clearTimeout(t)
   }, [s.solve.solved, autoNext, onNext])
 
@@ -702,6 +683,7 @@ function Solver({ kind, puzzle, settings, coachHint, animations, head, score, co
           : { tone: 'turn', label: toMove, line: puzzleGoal(puzzle, coachHint), mood: 'neutral' }
   const coach = <PuzzleCoach {...say} color={color} moodKey={`${puzzle.id}:${s.solve.played.length}:${say.label}:${hintSquare ?? ''}`} />
 
+  const took = !s.over ? undefined : finished ? null : seconds
   const clock = (
     <span className="puzzle-time" title="Time on this puzzle">
       <PuzzleIcon name="clock" />
@@ -796,7 +778,7 @@ function Solver({ kind, puzzle, settings, coachHint, animations, head, score, co
     </div>
   )
 
-  const board = boardOverride ?? (
+  const board = (
     <Board
       key={puzzle.id}
       fen={s.node.fen}
@@ -906,8 +888,8 @@ function Solver({ kind, puzzle, settings, coachHint, animations, head, score, co
         className="puzzle-rated"
         head={null}
         bare
-        // The coach over the board, as Home greets you: its face (glad at a clean solve), whose move it is (or how it
-        // went) over what it has to say, and the clock at the row's end.
+        // The coach over the board, as Home greets you: its face (glad at a clean solve), what it has to say under how
+        // it went (Daily: whose move it is, too; Rated's card says that), and the clock at the row's end.
         above={
           !focused && (
             <header className="home-top start-coach rp-coach" role="status">
@@ -916,12 +898,12 @@ function Solver({ kind, puzzle, settings, coachHint, animations, head, score, co
                   <CoachFace happy={clean} moodKey={`${puzzle.id}:${say.line}`} />
                 </span>
                 <div className="home-welcome">
-                  <p className={`rp-turn ${turn.tone}`}>{turn.label}</p>
+                  {(hearts || s.over) && <p className={`rp-turn ${turn.tone}`}>{turn.label}</p>}
                   <h1 aria-label={say.line}>
                     <TypedLine text={say.line} />
                   </h1>
                 </div>
-                {!finished && clock}
+                {(hearts ? !finished : !s.over) && clock}
               </div>
             </header>
           )
@@ -941,7 +923,7 @@ function Solver({ kind, puzzle, settings, coachHint, animations, head, score, co
                 rated.headerSlot,
               )}
             <div className="rp-under-board">
-              {score(null, held)}
+              {score(null, held, took)}
               {rated.recent}
             </div>
             <div className="rp-bar-foot">
@@ -954,17 +936,16 @@ function Solver({ kind, puzzle, settings, coachHint, animations, head, score, co
             {/* Level with the coach: a theme's name with Back, and the settings button at the right, as on Play. */}
             <div className="rp-top">
               {!focused && head}
-              <LevelCount />
               {rated.menu && <GearFan focused={focused}>{gear}</GearFan>}
               {menu}
             </div>
             {go}
-            {score(null, held)}
+            {score(null, held, took)}
             {/* In focus, whose move it is (or how it went) and the clock come under the card, then the pills. */}
             {focused && (
               <div className="rp-focus-row" role="status">
                 <p className={`rp-turn rp-focus-turn ${turn.tone}`}>{turn.label}</p>
-                {!finished && clock}
+                {(hearts ? !finished : !s.over) && clock}
               </div>
             )}
             {focused && rated.recent}
@@ -983,7 +964,7 @@ function Solver({ kind, puzzle, settings, coachHint, animations, head, score, co
     <PuzzleLayout head={head} above={phone && coach} board={board}>
       {phone ? (
         <>
-          {score(clock, held)}
+          {score(clock, held, took)}
           {actions}
           {strip}
           {body && <div className="puzzle-body">{body}</div>}
@@ -991,7 +972,7 @@ function Solver({ kind, puzzle, settings, coachHint, animations, head, score, co
       ) : (
         <>
           {coach}
-          {score(null, held)}
+          {score(null, held, took)}
           <div className="panel-body puzzle-body">{body}</div>
           <div className="puzzle-time-row">{clock}</div>
           {actions}

@@ -5,17 +5,6 @@ import { useUnseenMessages } from './Messages'
 import { RookBell, useUnseen } from './Notifications'
 import { MESSAGES_ICON } from './PeopleIcons'
 import { PlayerSearch } from './PlayerSearch'
-import { Flame } from './PuzzleIcons'
-
-/** Your visit streak, days in a row you've opened Rookahead (today counts): a green flame and the number. */
-export function StreakCount({ days }: { days: number }) {
-  return (
-    <span className="home-streak-count" role="img" title={`${days}-day streak: days in a row you've opened Rookahead`} aria-label={`Streak: ${days} ${days === 1 ? 'day' : 'days'} in a row`}>
-      <Flame size={26} />
-      <b>{days}</b>
-    </span>
-  )
-}
 
 /** A magnifier, its lens with a glint. */
 function SearchIcon() {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { earn, levelAt, NOTHING_YET, ranked, XP_A_DAY } from './xp'
+import { dayLog, earn, levelAt, NOTHING_YET, ranked, readLog, XP_A_DAY, type XpKind } from './xp'
 
 describe('levelAt', () => {
   it('starts at 1 and takes 25 more each time', () => {
@@ -44,5 +44,68 @@ describe('earn', () => {
     expect(earn(all([['puzzle_solved', 'daily']]), 'puzzle_solved', 'daily').xp).toBe(0)
     // 148 so far: the last two only.
     expect(earn(all([...times(14, 'puzzle_solved', 'rated'), ...times(4, 'puzzle_solved', 'sprint')]), 'puzzle_solved', 'rated').xp).toBe(2)
+  })
+})
+
+describe('dayLog', () => {
+  it('has a row for each kind, and they add up to the day', () => {
+    const { rows, xp } = dayLog({ visit: 3, puzzle: 4, daily: 2, review: 1, won: 1 })
+    expect(rows.map((r) => [r.what, r.count, r.xp])).toEqual([
+      ['Daily puzzle', null, 20],
+      ['Puzzles solved', 4, 40],
+      ['Game reviewed', 1, 20],
+      ['Game won', 1, 20],
+      ['Opened Rookahead', null, 10],
+    ])
+    expect(xp).toBe(110)
+  })
+
+  it('stops where the day does', () => {
+    expect(dayLog({ review: 7 }).xp).toBe(100)
+    expect(dayLog({ puzzle: 14, sprint: 30 }).rows.map((r) => r.xp)).toEqual([140, 10])
+    expect(dayLog({ visit: 9, review: 50, puzzle: 50, daily: 1, won: 50, lost: 3 }).xp).toBe(XP_A_DAY)
+  })
+
+  it('agrees with what each thing earned as it was done', () => {
+    const lines: [XpKind, string, string][] = [
+      ['review', 'review_done', ''],
+      ['puzzle', 'puzzle_solved', 'rated'],
+      ['mistake', 'puzzle_solved', 'mistake'],
+      ['daily', 'puzzle_solved', 'daily'],
+      ['sprint', 'puzzle_solved', 'sprint'],
+      ['won', 'online_game', 'rated-win'],
+      ['drawn', 'bot_game', 'draw'],
+      ['lost', 'bot_game', 'coach-loss'],
+    ]
+    let day = NOTHING_YET
+    let sum = 0
+    const counts: Partial<Record<XpKind, number>> = {}
+    // A long day in a mixed order, checked at each step.
+    for (let i = 0; i < 80; i++) {
+      const [kind, event, detail] = lines[(i * 5 + (i >> 3)) % lines.length]
+      const got = earn(day, event, detail)
+      day = got.day
+      sum += got.xp
+      counts[kind] = (counts[kind] ?? 0) + 1
+      expect(dayLog(counts).xp).toBe(sum)
+    }
+  })
+})
+
+describe('readLog', () => {
+  it('puts the newest day first and drops what it does not know', () => {
+    const log = readLog([
+      { day: '2026-12-20', kind: 'review', n: 2 },
+      { day: '2026-12-22', kind: 'visit', n: 1 },
+      { day: '2026-12-22', kind: 'won', n: 1 },
+      { day: '2026-12-21', kind: 'dance', n: 4 },
+      { day: 'x', kind: 'won', n: 1 },
+      null,
+    ])
+    expect(log?.map((d) => [d.day, d.xp])).toEqual([
+      ['2026-12-22', 30],
+      ['2026-12-20', 40],
+    ])
+    expect(readLog({})).toBeNull()
   })
 })

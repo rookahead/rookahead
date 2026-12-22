@@ -1,6 +1,8 @@
 // Rated puzzles' parts beside and under the board: your rating and run, and your last twenty as rating changes.
 import { useLayoutEffect, useRef } from 'react'
 import { Flame } from '../../components/PuzzleIcons'
+import { XpStrip } from '../../components/Xp'
+import type { Color } from '../../lib/evaluation'
 import { RECENT_RESULTS, type PuzzleProgress } from '../../lib/puzzleStore'
 
 const num = (n: number) => n.toLocaleString('en-US')
@@ -43,9 +45,10 @@ function useCountUp(value: number, held: boolean) {
 
 /**
  * Your rating with the last change and the run you're on. `held`: the points just earned are still on the board, so it
- * shows how things stood before them; as they land (on the change, `data-points`) your rating counts up.
+ * shows how things stood before them; as they land (on the change, `data-points`) your rating counts up. While you
+ * solve, whose move it is (`toMove`) at the row's end; once it's over, the puzzle's own numbers (`facts`). Your XP between.
  */
-export function RatedScore({ progress, delta, held = false }: { progress: PuzzleProgress; delta?: number; held?: boolean }) {
+export function RatedScore({ progress, delta, held = false, toMove, facts }: { progress: PuzzleProgress; delta?: number; held?: boolean; toMove?: Color; facts?: [string, string][] }) {
   const rating = progress.rating - (held ? (delta ?? 0) : 0)
   const streak = progress.streak - (held ? 1 : 0)
   const number = useCountUp(rating, held)
@@ -61,11 +64,28 @@ export function RatedScore({ progress, delta, held = false }: { progress: Puzzle
           </span>
         )}
         {/* As Home's streak: the green flame and the number (grey at none). */}
-        <span className={`rp-run home-streak-count ${streak ? 'lit' : ''}`} role="img" title="Rated puzzles solved in a row" aria-label={`${streak} solved in a row`}>
+        <span className={`rp-run home-streak-count ${streak ? 'lit' : ''} ${toMove ? 'near' : ''}`} role="img" title="Rated puzzles solved in a row" aria-label={`${streak} solved in a row`}>
           <Flame size={26} lit={streak > 0} />
           <b>{streak}</b>
         </span>
+        {toMove && (
+          <span className={`rp-mover ${toMove}`}>
+            <i aria-hidden />
+            {toMove === 'white' ? 'White' : 'Black'} to move
+          </span>
+        )}
       </div>
+      <XpStrip />
+      {facts && (
+        <dl className="rp-facts">
+          {facts.map(([what, value]) => (
+            <div key={what}>
+              <dt>{what}</dt>
+              <dd title={value}>{value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
     </section>
   )
 }

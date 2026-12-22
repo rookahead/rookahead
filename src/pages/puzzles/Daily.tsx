@@ -3,6 +3,7 @@
 import { useEffect, useState, type CSSProperties } from 'react'
 import { NavIcon } from '../../components/NavIcons'
 import { Flame } from '../../components/PuzzleIcons'
+import { XpStrip } from '../../components/Xp'
 import { dayDate, dayNumber } from '../../lib/puzzles'
 import { DAILY_HEARTS, type PuzzleProgress } from '../../lib/puzzleStore'
 
@@ -69,6 +70,7 @@ export function DailyScore({ progress, day, today, onPick }: { progress: PuzzleP
         ))}
         <span>{left ? `${left} ${left === 1 ? 'heart' : 'hearts'} left` : 'No hearts left'}</span>
       </div>
+      <XpStrip />
       {calendar && (
         // Opening, the card grows to hold it and its rows grow in one after another, each day from a dot into its
         // tile; closing, it folds back up.

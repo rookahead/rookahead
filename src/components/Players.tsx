@@ -4,12 +4,13 @@ import { acceptFriend, requestFriend, useFriends, type Friend } from '../lib/fri
 import type { Presence } from '../lib/playingNow'
 import type { ListedPlayer } from '../lib/players'
 import { profilePath } from '../lib/publicProfile'
-import { levelAt, ranked, XP_A_DAY, XP_FOR, type XpSpan } from '../lib/xp'
+import { levelAt, ranked, type XpSpan } from '../lib/xp'
 import { Badges } from './BadgeMark'
 import { PersonFace, PlayOrWatch, RESULT, useFriendsHere } from './Friends'
 import { Link } from './Link'
 import { PillTabs } from './PillTabs'
 import { Skel } from './Skeleton'
+import { LevelBar, XpGuest } from './Xp'
 
 // The leaderboard: everyone whose profile is public, ranked by the XP they've earned this week or this month. The first three
 // stand on rook towers, the rest are a row each. Its page (pages/Friends.tsx) is Friends' third tab on a phone.
@@ -201,42 +202,18 @@ export function Ranking({ list, span }: { list: List; span: XpSpan }) {
 export function YourXp({ list, span }: { list: List; span: XpSpan }) {
   const { status, username } = useAccount()
   if (!ACCOUNTS_ENABLED || list === false) return null
-  if (status === 'guest')
-    return (
-      <section className="home-card your-xp" aria-labelledby="your-xp">
-        <h2 id="your-xp">Your XP</h2>
-        <p>Reviews, puzzles and games all earn XP. Sign up and yours starts counting.</p>
-        <button className="btn accent-btn" onClick={() => openAccountPage('signup')}>
-          Sign up
-        </button>
-      </section>
-    )
+  if (status === 'guest') return <XpGuest />
   const order = ranked(list ?? [], span)
   const at = order.findIndex((r) => same(username, r.player.username))
   // Signed in with no username yet: there's no line for you.
   if (list && at < 0) return null
   const me = order[at]
-  const { level, into, need } = levelAt(me?.player.xp.total ?? 0)
   const ahead = me ? order[at - 1]?.player : undefined
   const when = span === 'week' ? 'this week' : 'this month'
   return (
     <section className="home-card your-xp" aria-labelledby="your-xp" aria-busy={!list}>
       <h2 id="your-xp">Your XP</h2>
-      <div className="rp-xp">
-        <div className="rp-xp-main">
-          <div className="rp-xp-head">{me ? `${need - into} XP to level ${level + 1}` : <Skel w="130px" h="15px" />}</div>
-          <div className="rp-bar" role="progressbar" aria-label={`Level ${level}: XP`} aria-valuemin={0} aria-valuemax={need} aria-valuenow={into}>
-            {me && <span style={{ width: `${(into / need) * 100}%` }} />}
-          </div>
-          <div className="rp-xp-nums">
-            <span className="rp-xp-now">{me ? into : ' '}</span>
-            <span>{me && need}</span>
-          </div>
-        </div>
-        <span className="rp-flag" title={me && `Level ${level}`} aria-label={me && `Level ${level}`}>
-          {me && level}
-        </span>
-      </div>
+      <LevelBar total={me?.player.xp.total} />
       <p className="your-place">
         {!me ? (
           <Skel w="150px" h="14px" />
@@ -253,19 +230,3 @@ export function YourXp({ list, span }: { list: List; span: XpSpan }) {
     </section>
   )
 }
-
-export const EarnXp = () => (
-  <section className="home-card earn-xp" aria-labelledby="earn-xp">
-    <h2 id="earn-xp">How to earn XP</h2>
-    <ul>
-      {XP_FOR.map(([what, xp]) => (
-        <li key={what}>
-          {what} <b>+{xp}</b>
-        </li>
-      ))}
-      <li className="most">
-        Most in a day <b>{XP_A_DAY}</b>
-      </li>
-    </ul>
-  </section>
-)
