@@ -4,7 +4,7 @@ import type { MyGame } from './myGames'
 import { perfsFor, perfStats, withTotals } from './profile'
 
 const at = (m: number, d: number, h = 12) => Date.UTC(2026, m, d, h)
-const account = { perfs: { blitz: { games: 40, rating: 1656 }, rapid: { games: 90, rating: 1804 }, bullet: { games: 0, rating: 1500 }, correspondence: { games: 2, rating: 1600 }, puzzle: { games: 9, rating: 1900 } } }
+const account = { count: { all: 131, win: 70 }, perfs: { blitz: { games: 40, rating: 1656 }, rapid: { games: 90, rating: 1804 }, bullet: { games: 0, rating: 1500 }, correspondence: { games: 2, rating: 1600 }, puzzle: { games: 9, rating: 1900 } } }
 const history = [
   { name: 'Blitz', points: [[2026, 8, 1, 1600], [2026, 9, 3, 1656]] },
   { name: 'rapid', points: [[2026, 10, 1, 1780], [2026, 11, 9, 1790], [2026, 11, 10, 1804]] },
@@ -32,6 +32,7 @@ describe('readRatings', () => {
   it('has the ratings when there is no history, and nothing from an answer it cannot read', () => {
     expect(readRatings('me', account, null).speeds.rapid).toMatchObject({ rating: 1804, points: [] })
     expect(readRatings('me', null, 'no').speeds).toEqual({})
+    expect([readRatings('me', account, null).wins, readRatings('me', null, null).wins]).toEqual([70, undefined])
   })
 })
 

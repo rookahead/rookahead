@@ -13,6 +13,7 @@ import type { BoardTheme } from '../lib/settings'
 import { fromSharedGame, type SharedGame } from '../lib/share'
 import { mainline } from '../lib/tree'
 import { ClassIcon } from './ClassIcon'
+import { Coin } from './Coin'
 import { ConfirmDialog } from './ConfirmDialog'
 import { Face } from './DefaultFace'
 import { Link } from './Link'
@@ -23,16 +24,27 @@ import { Skel, SkelBoard } from './Skeleton'
 import '../feed.css'
 
 // A post on the feed: its board, and beside it (under it on a phone) who shared it, what it is and the facts. A
-// Legendary move waits to be shown; a game plays its big moments, or the clip of it they chose, by itself while it's on
-// screen; any other move alone is a picture. A milestone has its number in the board's place.
+// Legendary move waits to be shown; a game, a clip of it or any other move plays by itself while it's on screen. A
+// milestone has its coin in the board's place.
 
 const HEART = 'M12 20s-7-4.4-8.9-8.8C1.7 8 3.6 4.5 7 4.5c2 0 3.5 1.1 5 2.8 1.5-1.7 3-2.8 5-2.8 3.4 0 5.3 3.5 3.9 6.7C19 15.6 12 20 12 20z'
 
-export const Heart = () => (
+const Heart = () => (
   <svg viewBox="0 0 24 24" aria-hidden>
     <path d={HEART} />
   </svg>
 )
+
+/** The heart, and how many have pressed it. */
+export function Like({ post }: { post: Post }) {
+  const guest = useAccount().status === 'guest'
+  return (
+    <button className={`fd-like ${post.liked ? 'on' : ''}`} onClick={() => (guest ? openAccountPage('signup') : void likePost(post))} aria-label="Like" aria-pressed={post.liked}>
+      <Heart />
+      <span>{post.likes}</span>
+    </button>
+  )
+}
 
 /** Cassie, beaten: X eyes, and her head tipped. */
 const CassieOut = () => (
@@ -65,21 +77,25 @@ export const PostTitle = ({ post }: { post: Post }) => (
   </>
 )
 
-/** A milestone's number, where a game has its board. */
-export function MileBoard({ facts }: { facts: Facts }) {
-  const [number, words] = mileOf(facts)
-  return (
-    <div className="mile-board">
-      <b>{number}</b>
-      <small>{words}</small>
-    </div>
-  )
-}
+/** A milestone's coin, where a game has its board. */
+export const MileBoard = ({ facts }: { facts: Facts }) => (
+  <div className="mile-board">
+    <Coin facts={facts} />
+    <small>{mileOf(facts)[1]}</small>
+  </div>
+)
+
+/** Its number alone, in a small square; thousands of wins as "1K". */
+const MileTile = ({ facts }: { facts: Facts }) => (
+  <div className="mile-board">
+    <b>{facts.what === 'wins' && facts.n! >= 1000 ? `${facts.n! / 1000}K` : mileOf(facts)[0]}</b>
+  </div>
+)
 
 /** A thing in a small square: its badge, Cassie beaten, the win, or the milestone's number. */
 export const MomentIcon = ({ kind, facts }: { kind: PostKind; facts?: Facts }) => (
   <span className="moment-icon" aria-hidden>
-    {kind === 'milestone' ? <MileBoard facts={facts ?? {}} /> : kind === 'cassie' ? <CassieOut /> : <ClassIcon cls="brilliant" size={56} />}
+    {kind === 'milestone' ? <MileTile facts={facts ?? {}} /> : kind === 'cassie' ? <CassieOut /> : <ClassIcon cls="brilliant" size={56} />}
   </span>
 )
 
@@ -96,6 +112,8 @@ const FIRST_MS = 600
 const MOVE_MS = 1000
 const GAME_MS = 700
 const MARK_MS = 1400
+/** On the last move, before it's played again. */
+const REST_MS = 2600
 
 const PLAY = <path d="M8 5.2v13.6a1 1 0 0 0 1.5.86l11-6.8a1 1 0 0 0 0-1.72l-11-6.8A1 1 0 0 0 8 5.2Z" />
 const PAUSE = (
@@ -105,44 +123,40 @@ const PAUSE = (
   </>
 )
 
-interface GameBoardProps {
+interface PlayProps {
   game: SharedGame
   part: Part
-  theme: BoardTheme
-  /** In the window it's posted from: it stands at its first move, and says where it has got to. */
-  onPly?: (ply: number) => void
+  /** It stands at its first move until it plays, rather than at its last. */
+  ready?: boolean
+  /** From the start again, after a rest on the last move. */
+  loop?: boolean
 }
 
-/** What a post shows of its game, played move by move with a badge on each that stood out. It stops on the last. */
-export function GameBoard({ game, part, theme, onPly }: GameBoardProps) {
-  const all = positionsOf(game)
-  const { ply } = part
+/** Where a board has got to in what it plays, by itself while most of it is on screen; not for anyone who'd rather things kept still. */
+function usePlay({ game, part, ready = false, loop = false }: PlayProps) {
   const [from, to] = spanOf(game, part)
-  // Where it is: null until it first plays. `play` counts the moves made, for the board to slide each.
-  const [at, setAt] = useState<{ ply: number; play: number } | null>(onPly ? { ply: from, play: 0 } : null)
+  // Null until it first plays. `play` counts the moves made, for the board to slide each.
+  const [at, setAt] = useState<{ ply: number; play: number } | null>(ready ? { ply: from, play: 0 } : null)
   const [on, setOn] = useState(false)
   const box = useRef<HTMLDivElement>(null)
   // Paused by hand: it stays paused.
   const held = useRef(false)
   const over = at?.ply === to
-  const now = at?.ply ?? from
-  useEffect(() => onPly?.(now), [now, onPly])
   const finished = useRef(false)
   useEffect(() => {
-    finished.current = over
-    if (over) setOn(false)
-  }, [over])
+    finished.current = over && !loop
+    if (finished.current) setOn(false)
+  }, [over, loop])
 
   const mark = at && at.ply > from ? markOf(game, part, at.ply) : undefined
-  const whole = !ply && !part.clip
+  const whole = !part.ply && !part.clip
   useEffect(() => {
-    if (!on || over) return
+    if (!on || (over && !loop)) return
     if (!at) return setAt({ ply: from, play: 0 })
-    const t = setTimeout(() => setAt({ ply: at.ply + 1, play: at.play + 1 }), !at.play ? FIRST_MS : !whole ? MOVE_MS : mark ? MARK_MS : GAME_MS)
+    const t = setTimeout(() => setAt(over ? { ply: from, play: 0 } : { ply: at.ply + 1, play: at.play + 1 }), over ? REST_MS : !at.play ? FIRST_MS : !whole ? MOVE_MS : mark ? MARK_MS : GAME_MS)
     return () => clearTimeout(t)
-  }, [on, over, at, from, whole, mark])
+  }, [on, over, loop, at, from, whole, mark])
 
-  // By itself while most of its board is on screen; not for anyone who'd rather things kept still.
   useEffect(() => {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const watch = new IntersectionObserver(
@@ -169,6 +183,39 @@ export function GameBoard({ game, part, theme, onPly }: GameBoardProps) {
     setAt({ ply: Math.min(to - 1, from + Math.floor(((e.clientX - line.left) / line.width) * (to - from))), play: 0 })
     setOn(true)
   }
+  return { box, at, on, mark, from, to, toggle, seek }
+}
+
+interface MovingBoardProps {
+  game: SharedGame
+  part: Part
+  theme: BoardTheme
+}
+
+/** What a post shows, played over and over with nothing to press: on Home's cards, and a post of one move. */
+export function MovingBoard({ game, part, theme }: MovingBoardProps) {
+  const { box, at, mark, from } = usePlay({ game, part, ready: !matchMedia('(prefers-reduced-motion: reduce)').matches, loop: true })
+  const ply = at?.ply ?? spanOf(game, part)[1]
+  const p = positionsOf(game)[ply]
+  return (
+    <div ref={box}>
+      <MiniBoard fen={p.fen} orientation={game.orientation} theme={theme} lastMove={moveOf(p)} grade={at ? mark : markOf(game, part, ply)} noArrow play={ply > from ? (at?.play ?? 0) : 0} captured={p.captured} label={p.label ? `After ${p.label}` : 'The start'} />
+    </div>
+  )
+}
+
+interface GameBoardProps extends MovingBoardProps {
+  /** In the window it's posted from: it stands at its first move, and says where it has got to. */
+  onPly?: (ply: number) => void
+}
+
+/** What a post shows of its game, played move by move with a badge on each that stood out. It stops on the last. */
+export function GameBoard({ game, part, theme, onPly }: GameBoardProps) {
+  const all = positionsOf(game)
+  const { box, at, on, mark, from, to, toggle, seek } = usePlay({ game, part, ready: !!onPly })
+  const now = at?.ply ?? from
+  useEffect(() => onPly?.(now), [now, onPly])
+
   const p = all[at?.ply ?? to]
   return (
     <>
@@ -326,7 +373,7 @@ function GameCard(props: PostProps & { post: GamePost }) {
   return (
     <Card
       {...props}
-      board={ply ? <MiniBoard fen={rest.fen} orientation={game.orientation} theme={theme} lastMove={moveOf(rest)} grade={rest.cls} noArrow label={`After ${rest.label}`} /> : <GameBoard game={game} part={post} theme={theme} />}
+      board={ply ? <MovingBoard game={game} part={post} theme={theme} /> : <GameBoard game={game} part={post} theme={theme} />}
       fact={
         them && (
           <>
@@ -405,10 +452,7 @@ function Card({ post, arrived, board, fact, act, hides }: PostProps & Parts) {
       </div>
       <footer className="fd-acts">
         {act}
-        <button className={`fd-like ${post.liked ? 'on' : ''}`} onClick={() => (guest ? openAccountPage('signup') : void likePost(post))} aria-label="Like" aria-pressed={post.liked}>
-          <Heart />
-          <span>{post.likes || ''}</span>
-        </button>
+        <Like post={post} />
       </footer>
     </article>
   )

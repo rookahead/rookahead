@@ -1,14 +1,15 @@
 import { useEffect, useMemo } from 'react'
 import { useLegendaryMoves, type LegendaryEntry } from '../hooks/useLegendaryMoves'
 import { useAccount } from './account'
-import { CLIP_MAX, type Facts, type Part, type PostKind, type Sharing } from './feed'
+import { CLIP_MAX, type Facts, type MileKind, type Part, type PostKind, type Sharing } from './feed'
+import { winsSince } from './coins'
 import { bigMove, headline } from './feedGame'
 import { howItEnded, ratingAfter, ratingBefore } from './homeGames'
 import { loadGames, type PlayedGame } from './games'
 import { levelInfo } from './levels'
 import { legendaryMoves } from './legendary'
 import { useYourRatings } from './lichessRatings'
-import { mondayOf, placeMilestone, placeOf, ratingMilestones, saidOf, streakMilestone, type Milestone, type Place } from './milestones'
+import { legendaryMilestone, mondayOf, placeMilestone, placeOf, ratingMilestones, saidOf, streakMilestone, winsMilestone, type Milestone, type Place } from './milestones'
 import { dayLabel, finalPosition, type MyGame } from './myGames'
 import { loadOpeningBook, openingOf } from './openings'
 import { usePlayers } from './players'
@@ -98,11 +99,17 @@ const legendaryThing = (m: LegendaryEntry, latest: boolean): Thing => ({
   lastMove: [m.from, m.to],
 })
 
-const mileThing = ({ key, at, facts }: Milestone): Thing => ({
+const MILE_TITLE: Partial<Record<MileKind, (n: number) => string>> = {
+  xp: () => 'XP ranking',
+  streak: (n) => `${n} days in a row`,
+  wins: (n) => `Won ${n.toLocaleString('en-US')} games`,
+  legendary: (n) => `${n} Legendary moves`,
+}
+export const mileThing = ({ key, at, facts }: Milestone): Thing => ({
   key: hashed(key),
   kind: 'milestone',
-  title: facts.what === 'xp' ? 'XP ranking' : facts.what === 'streak' ? `${facts.n} days in a row` : `Reached ${facts.n}`,
-  sub: facts.what === 'xp' ? `#${facts.n} this week` : [facts.speed, dayLabel(at)].filter(Boolean).join(' · '),
+  title: MILE_TITLE[facts.what!]?.(facts.n!) ?? `Reached ${facts.n}`,
+  sub: facts.what === 'xp' ? `#${facts.n} this week` : facts.what === 'wins' ? 'Lichess' : [facts.speed, dayLabel(at)].filter(Boolean).join(' · '),
   at,
   said: saidOf(facts),
   facts,
@@ -157,12 +164,12 @@ function lastPlace(who: string | null): Place | null {
   }
 }
 
-/** What you could share, and Home's two of it; null until it's known. */
+/** What you could share, Home's two of it, and your milestones (null while your wins are asked for); null until it's known. */
 export function useThings(games: MyGame[], reviews: Record<string, CachedReview>, lichessUser: string, shared: Record<string, number> | null, active = true) {
   const { username, account } = useAccount()
   const who = account?.id ?? null
   const { moves, loading } = useLegendaryMoves(games, reviews)
-  const { here: perfs } = useYourRatings(games, lichessUser, active)
+  const { here: perfs, wins, counted } = useYourRatings(games, lichessUser, active)
   const visits = useStoreVersion('puzzles')
   const list = usePlayers(!!username)
   const place = useMemo(() => (list && username ? placeOf(list, username) : lastPlace(who)), [list, username, who])
@@ -177,10 +184,10 @@ export function useThings(games: MyGame[], reviews: Record<string, CachedReview>
   return useMemo(() => {
     if (!shared || loading) return null
     const days = Math.max(1, visitStreak(loadProgress(), localDayNumber(new Date())))
-    const milestones = [...ratingMilestones(perfs), placeMilestone(place, (k) => hashed(k) in shared), streakMilestone(days, place ? levelAt(place.xp.total).level : undefined)]
-    const yours: Yours = { games, reviews, moves, played: loadGames(), milestones: milestones.filter((m) => m !== null) }
-    return { things: thingsFrom(yours, shared), moments: momentsFrom(yours, shared) }
-  }, [games, reviews, moves, loading, shared, perfs, place, visits])
+    const milestones = [...ratingMilestones(perfs), placeMilestone(place, (k) => hashed(k) in shared), streakMilestone(days, place ? levelAt(place.xp.total).level : undefined), legendaryMilestone(moves.map((m) => m.game.endedAt)), wins != null && who ? winsMilestone(wins, (n) => winsSince(who, n)) : null].filter((m) => m !== null)
+    const yours: Yours = { games, reviews, moves, played: loadGames(), milestones }
+    return { things: thingsFrom(yours, shared), moments: momentsFrom(yours, shared), milestones: counted ? milestones : null }
+  }, [games, reviews, moves, loading, shared, perfs, wins, counted, who, place, visits])
 }
 
 /** The game as the feed gets it: your Rookahead name in place of the one you played under, and no link to where it was played. */

@@ -5,7 +5,8 @@ import { bigMove, headline, markOf, movesIn, positionsOf, spanOf, shortOpening, 
 import { clipAround, clipAt, clipTo, firstPart, forFeed, gameThing, hashed, kindOf, momentsFrom, readyThing, sharing, thingsFrom, type Ready, type Yours } from './feedThings'
 import type { PlayedGame } from './games'
 import type { LegendaryEntry } from '../hooks/useLegendaryMoves'
-import { hundredOf, mondayOf, placeMilestone, ratingMilestones, streakMilestone, type Milestone } from './milestones'
+import { freshCoin } from './coins'
+import { hundredOf, legendaryMilestone, mondayOf, placeMilestone, quipOf, ratingMilestones, reachedOf, saidOf, streakMilestone, winsMilestone, type Milestone } from './milestones'
 import type { MyGame } from './myGames'
 import type { Perf } from './profile'
 import type { CachedReview } from './reviewCache'
@@ -117,7 +118,25 @@ describe('headline', () => {
   })
 })
 
+describe('coins', () => {
+  const m = (what: 'rating' | 'wins' | 'xp', n: number, at: number): Milestone => ({ key: `${what}:${n}`, at, facts: { what, n } })
+  const none = () => false
+  it('are the newest not shown yet, nor posted; never a place in a week that is still on', () => {
+    const list = [m('wins', 1000, 5), m('rating', 1800, 9), m('xp', 1, 99)]
+    expect(freshCoin(list, [], none)).toBe(list[1])
+    expect(freshCoin(list, ['rating:1800'], none)).toBe(list[0])
+    expect(freshCoin(list, ['rating:1800'], (k) => k === 'wins:1000')).toBeNull()
+    expect(freshCoin(list, list.map((x) => x.key), none)).toBeNull()
+  })
+})
+
 describe('milestones', () => {
+  it('are round numbers of wins and of Legendary moves', () => {
+    expect([99, 100, 260, 999, 1000, 2750].map((w) => winsMilestone(w, () => 5)?.facts.n)).toEqual([undefined, 100, 250, 500, 1000, 2000])
+    expect(legendaryMilestone([9, 8, 7])).toBeNull()
+    expect(legendaryMilestone([12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2])).toEqual({ key: 'legendary:10', at: 11, facts: { what: 'legendary', n: 10 } })
+    expect([reachedOf({ what: 'wins', n: 1000 }), quipOf({ what: 'wins', n: 3000 }), saidOf({ what: 'rating', n: 1800 }), headline('milestone', null, { what: 'wins', n: 1000 })]).toEqual(['1,000 games won', 'That’s a lot of annoyed people.', '1800! 1900 should be worried.', 'Won 1,000 games'])
+  })
   const NOW = Date.UTC(2026, 11, 23, 12)
   const ago = (days: number, rating: number) => ({ at: NOW - days * 86400000, rating })
   const perf = (points: { at: number; rating: number }[], id = 'lichess:blitz') => ({ id, source: 'lichess', label: '', games: [], rating: null, points }) as Perf

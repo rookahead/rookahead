@@ -618,16 +618,24 @@ button.fd-like:active {
   background: repeating-conic-gradient(rgba(255, 255, 255, 0.07) 0 25%, transparent 0 50%) 0 0 / 29% 29%;
 }
 
+.mile-board .coin {
+  --coin-face: #0f35b8;
+  position: relative;
+  width: 56cqw;
+  height: 56cqw;
+}
+
 .mile-board b {
   position: relative;
-  font: 800 30cqw/1 var(--font-display);
+  font: 800 39cqw/1 var(--font-display);
   letter-spacing: -0.04em;
 }
 
 .mile-board small {
   position: relative;
-  margin-top: 2cqw;
-  font: 600 6.4cqw/1.2 var(--font-ui);
+  margin-top: 5cqw;
+  font: 800 8.4cqw/1.1 var(--font-display);
+  letter-spacing: -0.02em;
 }
 
 /* The same as a small square, in the Legendary badge's frame. */
@@ -648,14 +656,6 @@ button.fd-like:active {
   box-sizing: border-box;
   border: 4px solid #fff;
   border-radius: 14px;
-}
-
-.moment-icon .mile-board b {
-  font-size: 39cqw;
-}
-
-.moment-icon .mile-board small {
-  display: none;
 }
 
 /* On Home's card: two side by side, the newer just over the other. */
@@ -1068,12 +1068,28 @@ button.fd-like:active {
 }
 
 .fd-home {
-  text-decoration: none;
+  position: relative;
+}
+
+.fd-open {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: 16px;
+}
+
+.fd-open:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
 }
 
 .fd-home .fd-like {
-  height: auto;
-  padding: 0;
+  position: relative;
+  z-index: 4;
+  height: 36px;
+  min-width: 36px;
+  justify-content: flex-end;
+  margin-right: -4px;
 }
 
 .fd-home .fd-like svg {
@@ -1266,4 +1282,193 @@ button.fd-like:active {
   width: calc(100% - 36px);
   height: 46px;
   margin: 0 18px 14px;
+}
+
+.coin {
+  display: block;
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+
+/* A milestone, just reached (CoinMoment.tsx): the coin turns in over the whole page, squares fly out as it lands, and
+   the words come up under it. */
+.coin-moment {
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  box-sizing: border-box;
+  padding: 24px 24px calc(24px + var(--safe-bottom, 0px));
+  border: 0;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  text-align: center;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+
+.coin-moment:focus {
+  outline: none;
+}
+
+.coin-moment[open] {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  opacity: 1;
+}
+
+@starting-style {
+  .coin-moment[open] {
+    opacity: 0;
+  }
+}
+
+.coin-moment[data-closing] {
+  opacity: 0;
+}
+
+.coin-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(300px, 42dvh);
+  aspect-ratio: 1;
+  margin-bottom: 26px;
+  perspective: 900px;
+}
+
+.coin-lean {
+  width: 88%;
+  aspect-ratio: 1;
+  transform-style: preserve-3d;
+  transition: transform 0.25s ease-out;
+}
+
+.coin-spin {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  animation: coin-spin 1.25s cubic-bezier(0.16, 0.9, 0.3, 1) both;
+}
+
+.coin-spin > :is(svg, span) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.coin-spin > span {
+  transform: translateZ(8px);
+  backface-visibility: hidden;
+}
+
+.coin-spin > .back {
+  transform: translateZ(-9px) rotateY(180deg);
+}
+
+/* A light goes over it once it's still. */
+.coin-spin > b {
+  position: absolute;
+  inset: 7%;
+  border-radius: 50%;
+  overflow: hidden;
+  transform: translateZ(9px);
+}
+
+.coin-spin > b::after {
+  content: '';
+  position: absolute;
+  inset: -20% auto -20% 0;
+  width: 38%;
+  rotate: 20deg;
+  translate: -190%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+  animation: coin-shine 0.8s 1.15s ease-in-out both;
+}
+
+.coin-stage > i {
+  position: absolute;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 2px;
+  background: var(--tint);
+  animation: coin-fly 0.95s 0.62s cubic-bezier(0.15, 0.8, 0.35, 1) both;
+}
+
+.coin-moment h2 {
+  margin: 0;
+  font: 800 clamp(27px, 7.4vw, 38px)/1.15 var(--font-display);
+  letter-spacing: -0.02em;
+  animation: coin-words 0.4s 0.75s both;
+}
+
+.coin-moment p {
+  margin: 10px 0 34px;
+  color: var(--text-2);
+  font-size: 18px;
+  animation: coin-words 0.4s 0.87s both;
+}
+
+.coin-acts {
+  display: grid;
+  gap: 12px;
+  width: min(360px, 100%);
+  animation: coin-words 0.4s 1s both;
+}
+
+.coin-acts .btn {
+  height: 54px;
+  border-radius: 14px;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+@keyframes coin-spin {
+  from {
+    opacity: 0;
+    transform: translateY(70px) scale(0.35) rotateY(-560deg);
+  }
+
+  25% {
+    opacity: 1;
+  }
+}
+
+@keyframes coin-shine {
+  to {
+    translate: 360%;
+  }
+}
+
+@keyframes coin-fly {
+  from {
+    opacity: 1;
+  }
+
+  70% {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+    transform: translate(var(--x), var(--y)) rotate(var(--turn));
+  }
+}
+
+@keyframes coin-words {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .coin-stage > i {
+    display: none;
+  }
 }

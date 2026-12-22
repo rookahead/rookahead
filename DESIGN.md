@@ -434,8 +434,10 @@ screen, a clip at a move a second and a whole game quicker, slowing at a verdict
 at the end, and stays still with reduced motion. No arrows on the feed, only verdicts. Under 660px the
 board and words are half each; under 520px the board goes between the headline and the tiles. Friends | Global (pill tabs) and Post in
 the head. Beside it, this week's first three. A badge marks each move that has something to say; any other move
-alone is a still board. A milestone (a rating's round hundred, a place in the week's first three for XP, days in a row) has its number
-on a tilted board in #1b4ef5 where a game has its own. Home has a row of the feed under Legendary moves, in the same cards. On a phone
+alone is played over and over. A milestone (a rating's round hundred, a place in the week's first three for XP, days in a row, games won,
+Legendary moves found) has its coin on a tilted board in #1b4ef5 where a game has its own. Home has a row of the feed under Legendary
+moves, in the same cards: each plays what was picked, over and over with 2.6s at the end, while most of it is in view, with nothing to
+press but its heart; the rest of the card opens the post. On a phone
 the Community tab holds Feed, Leaderboard and Blog as tabs, and Post is a round + in the bar.
 
 **Posting** (PostWindow.tsx): an 880px window, a tall sheet on a phone. One step fades into the next: only opacity and transform move. At the left how much goes up, Clip, One move or Full
@@ -446,6 +448,12 @@ the facts, and Post, the window's one blue button. It opens from Post to feed (o
 in the card a game of yours ends with, which then says View post; from the feed's own Post, through a list; and from Home's Share your
 moments, through Cassie: a line from her, typed, and your latest Legendary move and milestone, each with its Post. Once one is up, the
 one before it takes its place. Home's card is those two as 49px squares side by side, the newer just over the other, and no name.
+
+**The coin** (Coin.tsx, CoinMoment.tsx): a rook seen from above, eight battlements round the rim in #a5c2ff, and in the middle a tilted
+board in #1b4ef5 with a small white picture (the rook cup, a speed's icon, the flame, !!) over the number in Elms Sans 800. A milestone
+just reached has the whole page, once, on Home: the coin turns in (1.25s), squares of the board's blues fly out, a light passes over it,
+and it leans toward the pointer. Under it what you did, a line from Cassie, Post to feed (blue) and Close (outlined). One at a time, and
+never over a new level or a window.
 
 **Leaderboard** (/leaderboard, in Community's menu; a phone's second tab in Community): ranked by XP, This week or This month (pill tabs, level with the title).
 The first three stand on rook towers with the logo's battlements, second, first, third: 132, 100 and 76px of wall in #1b4ef5,

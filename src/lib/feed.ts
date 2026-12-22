@@ -8,7 +8,7 @@ import { decodeSaved, type SharedGame } from './share'
 
 export type GameKind = 'legendary' | 'game' | 'cassie'
 export type PostKind = GameKind | 'milestone'
-export type MileKind = 'rating' | 'xp' | 'streak'
+export type MileKind = 'rating' | 'xp' | 'streak' | 'wins' | 'legendary'
 
 /** The numbers under a post, each there when it was known as it was shared. */
 export interface Facts {
@@ -23,7 +23,7 @@ export interface Facts {
   speed?: string
   /** The clock: "10 min". */
   time?: string
-  /** A milestone's: the rating reached, the place in a week's XP, or the days in a row. */
+  /** A milestone's: the rating reached, the place in a week's XP, the days in a row, or how many games won or Legendary moves found. */
   what?: MileKind
   n?: number
   /** A place's: the week's XP. */
@@ -71,7 +71,7 @@ export const CLIP_MAX = 8
 const PAGE = 20
 
 const KINDS: PostKind[] = ['legendary', 'game', 'cassie', 'milestone']
-const MILES: MileKind[] = ['rating', 'xp', 'streak']
+const MILES: MileKind[] = ['rating', 'xp', 'streak', 'wins', 'legendary']
 const obj = (raw: unknown) => (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>
 const text = (v: unknown, max: number) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : undefined)
 const number = (v: unknown, min: number, max: number) => (typeof v === 'number' && v >= min && v <= max ? v : undefined)
@@ -88,7 +88,7 @@ export function readFacts(raw: unknown): Facts {
     speed: text(f.speed, 12),
     time: text(f.time, 12),
     what: MILES.find((w) => w === f.what),
-    n: number(f.n, 1, 9999),
+    n: number(f.n, 1, 999999),
     xp: number(f.xp, 1, 9999),
     own: number(f.own, 1, 999),
   }

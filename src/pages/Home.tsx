@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { DailyCard } from '../components/DailyCard'
 import { HomeFooter } from '../components/HomeFooter'
 import { HomeGrid, HomeTopTiles } from '../components/HomePlay'
@@ -14,6 +14,7 @@ import { HomeCounts } from '../components/Xp'
 import { CoachFace } from '../components/CoachFace'
 import { TypedLine } from '../components/TypedLine'
 import { BatchCard } from '../components/ReviewGamesDialog'
+import { CoinMoment } from '../components/CoinMoment'
 import { PostWindow } from '../components/PostWindow'
 import { ScrollHandle } from '../components/ScrollHandle'
 import { Skel } from '../components/Skeleton'
@@ -40,8 +41,9 @@ import { dayStreak, loadProgress, visitStreak } from '../lib/puzzleStore'
 import type { CachedReview } from '../lib/reviewCache'
 import type { Settings } from '../lib/settings'
 import { useStoreVersion } from '../lib/syncBus'
+import { useCoin } from '../lib/coins'
 import { useFeed } from '../lib/feed'
-import { useThings } from '../lib/feedThings'
+import { hashed, useThings } from '../lib/feedThings'
 import { cleanWidgets, withMoments } from '../lib/widgets'
 import { PHASE_GAMES, reviewedOf, usePhases } from './profile/Dashboard'
 
@@ -114,6 +116,9 @@ export function HomePage({ active, settings, updateSettings, onOpenAnalysis }: P
   const yours = useThings(games, reviews, users.lichess, shared, active)
   const moments = yours?.moments ?? null
   const [posting, setPosting] = useState(false)
+  // A milestone just reached, over the whole page.
+  const isShared = useCallback((key: string) => !!shared && hashed(key) in shared, [shared])
+  const [coin, putAway] = useCoin(active && account.status === 'signed-in' ? (account.account?.id ?? null) : null, yours?.milestones ?? null, isShared)
 
   // Your weakest phase, read from the same reviews as the profile's How you play (and kept between visits, so Home
   // opens with it).
@@ -229,6 +234,7 @@ export function HomePage({ active, settings, updateSettings, onOpenAnalysis }: P
   const loadDialog = (
     <>
       {posting && <PostWindow start="moments" things={moments} may={may} games={games} theme={settings.boardTheme} onClose={() => setPosting(false)} />}
+      {coin && <CoinMoment milestone={coin} may={may} theme={settings.boardTheme} onClose={putAway} />}
       <OpenGameDialog open={loadOpen} onClose={() => setLoadOpen(false)} settings={settings} updateSettings={updateSettings} onOpenAnalysis={onOpenAnalysis} />
     </>
   )

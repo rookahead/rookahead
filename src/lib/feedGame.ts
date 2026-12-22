@@ -80,6 +80,8 @@ export function tilesOf({ kind, facts: f, ply, game }: { kind: PostKind; facts: 
   const tiles: Tile[] = []
   if (kind === 'milestone' || !game) {
     if (f.what === 'streak') return [[String(f.n), 'Days'], ...(f.own ? [[String(f.own), 'Level'] as Tile] : [])]
+    if (f.what === 'wins') return [[f.n!.toLocaleString('en-US'), 'Wins']]
+    if (f.what === 'legendary') return [[String(f.n), 'Legendary']]
     if (f.what === 'xp') return [...(f.xp ? [[f.xp.toLocaleString('en-US'), 'XP'] as Tile] : []), ...(f.own ? [[String(f.own), 'Level'] as Tile] : [])]
     return [[String(f.n), f.speed ?? 'Rating'], ...(f.change ? [[signed(f.change), 'This week'] as Tile] : [])]
   }
@@ -119,6 +121,8 @@ export function headline(kind: PostKind, game: SharedGame | null, f: Facts = {})
   if (kind === 'legendary') return 'Found a Legendary move'
   if (kind === 'milestone' || !game) {
     if (f.what === 'streak') return `${f.n} days in a row`
+    if (f.what === 'wins') return `Won ${f.n!.toLocaleString('en-US')} games`
+    if (f.what === 'legendary') return `${f.n} Legendary moves`
     if (f.what === 'xp') return `${PLACE[f.n! - 1] ?? `Number ${f.n}`} in XP this week`
     return `Reached ${f.n}${f.speed ? ` in ${f.speed.toLowerCase()}` : ''}`
   }
@@ -128,8 +132,13 @@ export function headline(kind: PostKind, game: SharedGame | null, f: Facts = {})
 }
 
 /** A milestone's number, and the words under it. */
-export const mileOf = (f: Facts): [number: string, words: string] =>
-  f.what === 'xp' ? [`#${f.n}`, 'In XP this week'] : f.what === 'streak' ? [String(f.n), 'Days in a row'] : [String(f.n), f.speed ? `${f.speed} rating` : 'Rating']
+export function mileOf({ what, n, speed }: Facts): [number: string, words: string] {
+  if (what === 'xp') return [`#${n}`, 'In XP this week']
+  if (what === 'streak') return [String(n), 'Days in a row']
+  if (what === 'wins') return [n!.toLocaleString('en-US'), 'Games won']
+  if (what === 'legendary') return [String(n), 'Legendary moves']
+  return [String(n), speed ? `${speed} rating` : 'Rating']
+}
 
 /** What it's called on the feed. */
 export const titleOf = (p: Pick<Post, 'kind' | 'title' | 'facts'> & { game: SharedGame | null }) => p.title || headline(p.kind, p.game, p.facts)

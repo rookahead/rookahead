@@ -15,6 +15,8 @@ const SPEEDS: Record<string, Speed> = { ultraBullet: 'ultrabullet', bullet: 'bul
 export interface LichessRatings {
   user: string
   at: number
+  /** Games won, ever. */
+  wins?: number
   speeds: Partial<Record<Speed, { rating: number; games: number; points: RatingPoint[] }>>
 }
 
@@ -31,7 +33,8 @@ export function readRatings(user: string, account: unknown, history: unknown, at
     // A day's entry: the year, the month from 0, the day, and the rating it ended on.
     speeds[speed] = { rating, games, points: (lines.get(name.toLowerCase()) ?? []).map(([y, m, d, r]) => ({ at: Date.UTC(y, m, d, 12), rating: r })) }
   }
-  return { user, at, speeds }
+  const wins = (account as { count?: { win?: unknown } } | null)?.count?.win
+  return { user, at, wins: typeof wins === 'number' ? wins : undefined, speeds }
 }
 
 /**
@@ -133,17 +136,18 @@ export async function mainRatings(users: string[]): Promise<Record<string, { spe
   )
 }
 
-/** Lichess's ratings for `user` (kept from last time, then asked for again), and whether the first ones are on their way. */
-export function useLichessRatings(user: string, active = true): { known: LichessRatings | null; loading: boolean } {
+/** Lichess's ratings for `user` (kept from last time, then asked for again), whether the first ones are on their way, and whether the count of wins has come, or won't. */
+export function useLichessRatings(user: string, active = true): { known: LichessRatings | null; loading: boolean; counted: boolean } {
   const name = user.trim()
   const all = useSyncExternalStore(subscribe, now)
   const done = useSyncExternalStore(subscribe, () => asked)
   const known = all && name && same(all.user, name) ? all : null
   useEffect(() => {
     const have = now()
-    if (active && name && !(have && same(have.user, name) && Date.now() - have.at < FRESH_MS)) void refresh(name)
+    // Ones kept from before wins were counted are asked for again.
+    if (active && name && !(have && same(have.user, name) && have.wins != null && Date.now() - have.at < FRESH_MS)) void refresh(name)
   }, [name, active])
-  return { known, loading: Boolean(name) && !known && done !== name }
+  return { known, loading: Boolean(name) && !known && done !== name, counted: !name || known?.wins != null || done === name }
 }
 
 /**
@@ -151,11 +155,11 @@ export function useLichessRatings(user: string, active = true): { known: Lichess
  * own numbers, then your games'); Chess.com's, from the games brought in, stand in only for someone with none of those.
  */
 export function useYourRatings(games: MyGame[], lichessUser: string, active = true) {
-  const { known, loading } = useLichessRatings(lichessUser, active)
+  const { known, loading, counted } = useLichessRatings(lichessUser, active)
   const online = useMemo(() => withLichess(perfsFor(games, 'lichess'), known), [games, known])
   const chesscom = useMemo(() => perfsFor(games, 'chesscom'), [games])
   const here = useMemo(() => (online.some((p) => p.rating != null) ? online : [...online, ...chesscom]), [online, chesscom])
-  return { online, here, loading }
+  return { online, here, loading, wins: known?.wins, counted }
 }
 
 const TOTALS_KEY = 'rookahead.lichessTotals.v1'

@@ -5,9 +5,8 @@ import { titleOf } from '../lib/feedGame'
 import { agoText } from '../lib/friends'
 import type { BoardTheme } from '../lib/settings'
 import { Face } from './DefaultFace'
-import { Heart, MileBoard, PostTitle, restOf, wantPost } from './FeedPost'
+import { Like, MileBoard, MovingBoard, PostTitle, wantPost } from './FeedPost'
 import { Link } from './Link'
-import { MiniBoard } from './MiniBoard'
 import { Skel, SkelBoard } from './Skeleton'
 
 const POSTS = 10
@@ -55,38 +54,26 @@ export function FeedStrip({ active, theme }: { active: boolean; theme: BoardThem
           </ul>
         ) : (
           <ul className="lstrip-row" ref={row}>
-            {posts.map((p) => {
-              const at = p.kind === 'milestone' ? null : restOf(p)
-              return (
-                <li key={p.id}>
-                  <Link to="/feed" className="lstrip-card fd-home" onClick={() => wantPost(p.id)}>
-                    <span className="lstrip-top">
-                      <span className="user-avatar lstrip-face">
-                        <Face url={p.avatarUrl} name={p.username} />
-                      </span>
-                      <span className="lstrip-who">
-                        <strong>{p.username}</strong>
-                        <small>{agoText(p.at)}</small>
-                      </span>
-                      {p.likes > 0 && (
-                        <span className={`fd-like ${p.liked ? 'on' : ''}`} aria-label={`${p.likes} ${p.likes === 1 ? 'like' : 'likes'}`}>
-                          <Heart />
-                          <span>{p.likes}</span>
-                        </span>
-                      )}
-                    </span>
-                    <span className="lstrip-move">
-                      <PostTitle post={p} />
-                    </span>
-                    {at && p.game ? (
-                      <MiniBoard fen={at.fen} orientation={p.game.orientation} theme={theme} lastMove={at.from && at.to ? [at.from, at.to] : undefined} label={titleOf(p)} />
-                    ) : (
-                      <MileBoard facts={p.facts} />
-                    )}
-                  </Link>
-                </li>
-              )
-            })}
+            {posts.map((p) => (
+              <li key={p.id} className="lstrip-card fd-home">
+                {/* All of the card but its heart opens the post. */}
+                <Link to="/feed" className="fd-open" onClick={() => wantPost(p.id)} aria-label={`${p.username}: ${titleOf(p)}`} />
+                <span className="lstrip-top">
+                  <span className="user-avatar lstrip-face">
+                    <Face url={p.avatarUrl} name={p.username} />
+                  </span>
+                  <span className="lstrip-who">
+                    <strong>{p.username}</strong>
+                    <small>{agoText(p.at)}</small>
+                  </span>
+                  <Like post={p} />
+                </span>
+                <span className="lstrip-move">
+                  <PostTitle post={p} />
+                </span>
+                {p.game ? <MovingBoard game={p.game} part={p} theme={theme} /> : <MileBoard facts={p.facts} />}
+              </li>
+            ))}
           </ul>
         )}
         {edges.left && (

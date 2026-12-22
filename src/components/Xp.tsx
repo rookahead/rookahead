@@ -10,13 +10,13 @@ import { Skel } from './Skeleton'
 
 const num = (n: number) => n.toLocaleString('en-US')
 
-const OUTSIDE = 'M6 3.4H8.8V5.6H10.6V3.4H13.4V5.6H15.2V3.4H18V13C18 17 15.4 19.4 12 20.8C8.6 19.4 6 17 6 13Z'
+export const SHIELD = 'M6 3.4H8.8V5.6H10.6V3.4H13.4V5.6H15.2V3.4H18V13C18 17 15.4 19.4 12 20.8C8.6 19.4 6 17 6 13Z'
 const HOLE = 'M8.65 9.65H15.35V13.2C15.35 15.6 13.9 17.1 12 18.05C10.1 17.1 8.65 15.6 8.65 13.2Z'
 
 /** Your level's shield, a rook's battlements on top: as soft and as open as the streak's flame. `full`: nothing cut out of it. */
 export const Shield = ({ size = 25, full = false }: { size?: number; full?: boolean }) => (
   <svg className="xp-shield" width={size} height={size} viewBox="0 0 24 24" aria-hidden>
-    <path fillRule="evenodd" d={full ? OUTSIDE : OUTSIDE + HOLE} />
+    <path fillRule="evenodd" d={full ? SHIELD : SHIELD + HOLE} />
   </svg>
 )
 

@@ -3,8 +3,8 @@ import type { Perf } from './profile'
 import { SPEED_LABEL, type Speed } from './speed'
 import { levelAt, ranked, type Xp } from './xp'
 
-// The milestones worth telling people about: a rating's next round hundred, a place in the week's first three for XP, and
-// days in a row on Rookahead. Each comes once (its `key`), with what the feed says of it (`facts`).
+// The milestones worth telling people about: a rating's next round hundred, a place in the week's first three for XP, days in
+// a row on Rookahead, games won on Lichess and Legendary moves found. Each comes once (its `key`), with what the feed says of it (`facts`).
 
 export interface Milestone {
   key: string
@@ -18,6 +18,8 @@ const NEWS_MS = 30 * DAY_MS
 /** A place with less XP than this in the week was hardly fought for. */
 const LEAST_XP = 100
 const STREAKS = [7, 30, 50, 100, 200, 365, 500, 1000]
+const WINS = [100, 250, 500, 1000]
+const LEGENDS = [10, 25, 50, 100, 250, 500, 1000]
 
 /** The last round hundred reached for the first time, going up: one you'd been over before isn't reached again. */
 export function hundredOf(points: readonly { at: number; rating: number }[]): { n: number; at: number } | null {
@@ -72,8 +74,29 @@ export function streakMilestone(days: number, level?: number, now = Date.now()):
   return n ? { key: `streak:${n}`, at: now - (days - n) * DAY_MS, facts: { what: 'streak', n, own: level } } : null
 }
 
+/** A round number of wins; past a thousand, every thousand. `since`: when it was first seen. */
+export function winsMilestone(wins: number, since: (n: number) => number): Milestone | null {
+  const n = wins >= 1000 ? Math.floor(wins / 1000) * 1000 : WINS.findLast((w) => w <= wins)
+  return n ? { key: `wins:${n}`, at: since(n), facts: { what: 'wins', n } } : null
+}
+
+/** `at`: when each Legendary move was played, newest first. */
+export function legendaryMilestone(at: readonly number[]): Milestone | null {
+  const n = LEGENDS.findLast((l) => l <= at.length)
+  return n ? { key: `legendary:${n}`, at: at[at.length - n], facts: { what: 'legendary', n } } : null
+}
+
 const PLACE_SAID = ['First in XP. Somebody had to be.', 'Second in XP. I’d want people to know.', 'Third in XP. A podium is a podium.']
 
+const WINS_SAID: Record<number, string> = { 100: 'A hundred people blamed their mouse.', 250: 'Somebody should warn the others.', 500: 'Five hundred handshakes you enjoyed.', 1000: 'A thousand people went home annoyed.' }
+
+/** What Cassie adds to it. */
+export const quipOf = ({ what, n = 0 }: Facts) =>
+  what === 'wins' ? (WINS_SAID[n] ?? 'That’s a lot of annoyed people.') : what === 'legendary' ? 'Leave some for the rest of us.' : what === 'streak' ? 'That deserves an audience.' : `${n + 100} should be worried.`
+
+/** What you did, on its coin's page. */
+export const reachedOf = ({ what, n = 0, speed }: Facts) =>
+  what === 'wins' ? `${n.toLocaleString('en-US')} games won` : what === 'legendary' ? `${n} Legendary moves` : what === 'streak' ? `${n} days in a row` : `You reached ${n}${speed ? ` in ${speed.toLowerCase()}` : ''}`
+
 /** What Cassie says of it. */
-export const saidOf = ({ what, n = 0 }: Facts) =>
-  what === 'xp' ? PLACE_SAID[n - 1] : what === 'streak' ? `${n} days in a row. That deserves an audience.` : `${n}! ${n + 100} should be worried.`
+export const saidOf = (f: Facts) => (f.what === 'xp' ? PLACE_SAID[f.n! - 1] : f.what === 'rating' ? `${f.n}! ${quipOf(f)}` : `${reachedOf(f)}. ${quipOf(f)}`)
