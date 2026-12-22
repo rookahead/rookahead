@@ -22,31 +22,24 @@ export const Shield = ({ size = 25, full = false }: { size?: number; full?: bool
 
 const days = (n: number) => `${n}-day streak`
 
-/** Home's corner: your level and your visit streak (days in a row you've opened Rookahead) in one pill, which opens where your XP came from. A guest has only the streak. */
+/** Home's corner: your level, which opens where your XP came from, and your visit streak (days in a row you've opened Rookahead), which opens its calendar, in one pill. A guest has only the streak. */
 export function HomeCounts({ streak }: { streak: number }) {
   const xp = useMyXp()
-  const flame = (
-    <span>
-      <Flame size={25} />
-      <b>{streak}</b>
-    </span>
-  )
-  if (xp === null)
-    return (
-      <span className="home-counts" role="img" title={`${days(streak)}: days in a row you've opened Rookahead`} aria-label={days(streak)}>
-        {flame}
-      </span>
-    )
-  const label = xp === undefined ? 'Your XP' : `Level ${levelAt(xp).level}, ${days(streak)}`
+  const label = xp === undefined ? 'Your XP' : `Level ${levelAt(xp ?? 0).level}`
   return (
-    <Link to="/xp" className="home-counts" title={label} aria-label={label}>
-      <span className={xp === undefined ? 'waiting' : ''}>
-        <Shield />
-        {/* Not known yet: two digits' room, so nothing moves when it is. */}
-        <b>{xp === undefined ? '00' : levelAt(xp).level}</b>
-      </span>
-      {flame}
-    </Link>
+    <div className="home-counts">
+      {xp !== null && (
+        <Link to="/xp" className={xp === undefined ? 'waiting' : ''} title={label} aria-label={label}>
+          <Shield />
+          {/* Not known yet: two digits' room, so nothing moves when it is. */}
+          <b>{xp === undefined ? '00' : levelAt(xp).level}</b>
+        </Link>
+      )}
+      <Link to="/streak" title={days(streak)} aria-label={days(streak)}>
+        <Flame size={25} />
+        <b>{streak}</b>
+      </Link>
+    </div>
   )
 }
 

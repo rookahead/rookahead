@@ -4,7 +4,7 @@ import { XP, xpFromHistory } from './puzzlePath'
 import { THEME_KEYS } from './puzzleThemes'
 import { markChanged, STORE_KEYS } from './syncBus'
 
-/** A run of days in a row: the last day, how long, the longest, and the last fortnight's days. */
+/** A run of days in a row: the last day, how long, the longest, and the last fortnight's days (every day, for visits). */
 export interface DayRun {
   last: number
   count: number
@@ -273,10 +273,35 @@ export function recordDay(progress: PuzzleProgress, day: number): PuzzleProgress
   return progress.days?.last === day ? progress : { ...progress, days: stepRun(progress.days, day) }
 }
 
-/** Rookahead was opened on `day` (a local day): the visit streak goes on (or starts again). */
-export function recordVisit(progress: PuzzleProgress, day: number): PuzzleProgress {
-  return progress.visits?.last === day ? progress : { ...progress, visits: stepRun(progress.visits, day) }
+/** Every day known to have been a visit: the ones listed, and the current run's (from before they were all listed). */
+export function visitedDays(visits: DayRun | undefined): Set<number> {
+  const days = new Set(visits?.recent)
+  if (visits) for (let d = visits.last; d > visits.last - visits.count; d--) days.add(d)
+  return days
 }
+
+/** The visits these days make: the run up to the last of them, and the longest. */
+export function runOfVisits(days: Set<number>, best = 0): DayRun | undefined {
+  if (!days.size) return undefined
+  const recent = [...days].sort((a, b) => a - b)
+  let count = 0
+  recent.forEach((d) => {
+    count = days.has(d - 1) ? count + 1 : 1
+    best = Math.max(best, count)
+  })
+  return { last: recent[recent.length - 1], count, best, recent }
+}
+
+/** Rookahead was opened on these days (local days): the ones not known yet join the rest. */
+export function addVisits(progress: PuzzleProgress, added: number[]): PuzzleProgress {
+  const days = visitedDays(progress.visits)
+  const known = days.size
+  added.forEach((d) => days.add(d))
+  return days.size === known ? progress : { ...progress, visits: runOfVisits(days, progress.visits?.best) }
+}
+
+/** Rookahead was opened on `day` (a local day): the visit streak goes on (or starts again). */
+export const recordVisit = (progress: PuzzleProgress, day: number): PuzzleProgress => (progress.visits?.last === day ? progress : addVisits(progress, [day]))
 
 /** Notes today's visit in the stored progress, once a day (on opening, and on coming back to the tab). */
 export function noteVisit(day = localDayNumber(new Date()), storage = defaultStorage()): void {

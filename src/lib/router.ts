@@ -4,7 +4,7 @@ import { flushSync } from 'react-dom'
 import { startViewTransition } from '../hooks/useSettled'
 import { PHONE_TABS, slidesByHand, tabSlide } from './nav'
 
-export type Route = 'home' | 'analysis' | 'board' | 'bootcamp' | 'editor' | 'games' | 'legendary' | 'play' | 'puzzles' | 'settings' | 'you' | 'blog' | 'auth' | 'player' | 'notifications' | 'friends' | 'leaderboard' | 'xp' | 'messages' | 'watch' | 'feedback' | 'help' | 'join'
+export type Route = 'home' | 'analysis' | 'board' | 'bootcamp' | 'editor' | 'games' | 'legendary' | 'play' | 'puzzles' | 'settings' | 'you' | 'blog' | 'auth' | 'player' | 'notifications' | 'friends' | 'leaderboard' | 'xp' | 'streak' | 'messages' | 'watch' | 'feedback' | 'help' | 'join'
 export type PuzzleTab = 'rated' | 'sprint' | 'daily' | 'mistakes' | 'themes' | 'dashboard' | 'history'
 export type SettingsSection = 'profile' | 'linked' | 'board' | 'appearance' | 'notifications' | 'privacy' | 'account'
 
@@ -19,6 +19,7 @@ export function routeFor(pathname: string): Route {
   if (/^\/(profile\/)?friends\/?$/.test(pathname)) return 'friends'
   if (/^\/leaderboard\/?$/.test(pathname)) return 'leaderboard'
   if (/^\/xp\/?$/.test(pathname)) return 'xp'
+  if (/^\/streak\/?$/.test(pathname)) return 'streak'
   if (/^\/messages(\/[A-Za-z0-9_-]+)?\/?$/.test(pathname)) return 'messages'
   if (watchedId(pathname)) return 'watch'
   if (/^\/legendary\/?$/.test(pathname)) return 'legendary'

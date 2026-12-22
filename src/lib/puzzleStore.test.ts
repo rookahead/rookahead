@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { puzzlePoints, puzzleTimes } from '../components/PuzzleStats'
 import { localDayNumber } from './puzzles'
-import { dailyDone, dailyMiss, dayStreak, loadProgress, noteVisit, parseProgress, recordDay, recordMistakeSolved, recordRated, recordSprint, recordVisit, saveProgress, solvedOn, startRated, SEEN_LIMIT, tallyThemes, visitStreak } from './puzzleStore'
+import { addVisits, dailyDone, dailyMiss, dayStreak, loadProgress, noteVisit, parseProgress, recordDay, recordMistakeSolved, recordRated, recordSprint, recordVisit, saveProgress, solvedOn, startRated, SEEN_LIMIT, tallyThemes, visitedDays, visitStreak } from './puzzleStore'
 
 function memoryStorage(): Storage {
   const data = new Map<string, string>()
@@ -155,6 +155,21 @@ describe('streaks', () => {
     expect([visitStreak(p, 11), visitStreak(p, 12), visitStreak(p, 13)]).toEqual([2, 2, 0])
     p = recordVisit(p, 14)
     expect(p.visits).toMatchObject({ last: 14, count: 1, best: 2 })
+  })
+
+  it('keeps every day of the visits, the current run from before they were all kept too', () => {
+    let p = parseProgress({ visits: { last: 40, count: 20, best: 25, recent: [39, 40] } })
+    p = recordVisit(p, 60)
+    expect(p.visits).toMatchObject({ last: 60, count: 1, best: 25 })
+    expect(p.visits?.recent).toHaveLength(21)
+    expect([20, 21, 40, 41, 60].map((d) => visitedDays(p.visits).has(d))).toEqual([false, true, true, false, true])
+  })
+
+  it('takes in earlier days, joining them to the run', () => {
+    const p = recordVisit(recordVisit(fresh(), 10), 11)
+    expect(addVisits(p, [10, 11])).toBe(p)
+    expect(addVisits(p, [9, 8, 5]).visits).toEqual({ last: 11, count: 4, best: 4, recent: [5, 8, 9, 10, 11] })
+    expect(addVisits(fresh(), []).visits).toBeUndefined()
   })
 
   it('notes a visit once a day, and keeps it through a save and load', () => {

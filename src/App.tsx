@@ -52,6 +52,7 @@ import { PublicProfilePage } from './pages/PublicProfile'
 import { PuzzlesPage } from './pages/Puzzles'
 import { SettingsPage } from './pages/Settings'
 import { WatchPage } from './pages/Watch'
+import { StreakPage } from './pages/Streak'
 import { XpPage } from './pages/Xp'
 import { YouPage } from './pages/You'
 
@@ -357,6 +358,7 @@ export default function App() {
             {appRoute === 'notifications' && <NotificationsPage notifyOff={settings.notifyOff} />}
             {(appRoute === 'friends' || appRoute === 'leaderboard') && <FriendsPage leaderboard={appRoute === 'leaderboard'} />}
             {appRoute === 'xp' && <XpPage />}
+            {appRoute === 'streak' && <StreakPage />}
             {appRoute === 'feedback' && <FeedbackPage />}
             {appRoute === 'help' && <HelpPage settings={settings} />}
             {appRoute === 'join' && <JoinPage key={inviterName(pathname)} name={inviterName(pathname) ?? ''} />}

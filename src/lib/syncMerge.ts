@@ -3,7 +3,7 @@
 import { mergeAdded, parseAdded } from './addedGames'
 import { mergeBell, parseBell } from './bellStore'
 import { GAMES_LIMIT, type PlayedGame } from './games'
-import { HISTORY_LIMIT, parseProgress, SEEN_LIMIT, type PuzzleDay, type PuzzleProgress } from './puzzleStore'
+import { HISTORY_LIMIT, parseProgress, runOfVisits, SEEN_LIMIT, visitedDays, type PuzzleDay, type PuzzleProgress } from './puzzleStore'
 import { REVIEWS_LIMIT, type CachedReview } from './reviewCache'
 import type { Settings } from './settings'
 
@@ -32,6 +32,12 @@ function mergeDays(a: PuzzleProgress['days'], b: PuzzleProgress['days']): Puzzle
   const later = a.last > b.last || (a.last === b.last && a.count >= b.count) ? a : b
   const recent = [...new Set([...(a.recent ?? []), ...(b.recent ?? [])])].sort((x, y) => x - y)
   return { ...later, best: Math.max(a.best, b.best), recent: recent.length ? recent : undefined }
+}
+
+/** Every day either side was opened on, and the run they make together. */
+function mergeVisits(a: PuzzleProgress['visits'], b: PuzzleProgress['visits']): PuzzleProgress['visits'] {
+  if (!a || !b) return a ?? b
+  return runOfVisits(new Set([...visitedDays(a), ...visitedDays(b)]), Math.max(a.best, b.best))
 }
 
 /** Today's count: the later day's, or on the same day the higher. */
@@ -71,7 +77,7 @@ export function mergePuzzles(local: PuzzleProgress, remote: PuzzleProgress): Puz
     prefs: lead.prefs,
     bestStreak: Math.max(local.bestStreak, remote.bestStreak),
     days: mergeDays(local.days, remote.days),
-    visits: mergeDays(local.visits, remote.visits),
+    visits: mergeVisits(local.visits, remote.visits),
     sprintBest,
     seen: union(remote.seen, local.seen).slice(-SEEN_LIMIT),
     current: local.current,

@@ -101,7 +101,8 @@ describe('mergePuzzles', () => {
 
   it('merges the visit streak like the puzzle streak', () => {
     const m = mergePuzzles(progress({ visits: { last: 20, count: 3, best: 3, recent: [18, 19, 20] } }), progress({ visits: { last: 19, count: 6, best: 6, recent: [19] } }))
-    expect(m.visits).toEqual({ last: 20, count: 3, best: 6, recent: [18, 19, 20] })
+    // Days 14 to 19 on one, 18 to 20 on the other: seven in a row.
+    expect(m.visits).toEqual({ last: 20, count: 7, best: 7, recent: [14, 15, 16, 17, 18, 19, 20] })
   })
 
   it('unions the recent days with a solve', () => {
