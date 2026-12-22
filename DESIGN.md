@@ -465,8 +465,8 @@ name (rating), when · the result, the !! badge; the move; its board. The board 
 **Time choices**: segmented rectangles (30px tall, radius 9px), the picked one filled with the card's text colour.
 
 **Sidebar**: at the top the logo (a 34px black-and-white tile, 2px in from the bars' left edge) and beside it the name in two lines: ROOK (R and K
-dimmed, the O's solid eyes with pupils looking ahead) over AHEAD in white, set 9px to the right; 12px capitals, the two lines (28px) a little shorter than the tile. Then Home, Play, Puzzles, Community (three pawns; a menu: Leaderboard with three rook towers, and Blog), Study (our rook in a graduation cap; a menu: Analysis
-board, and Bootcamp with its tent), Game review (the game you were just on, or Load a game; a soft wash of the board's light square, its word and icon
+dimmed, the O's solid eyes with pupils looking ahead) over AHEAD in white, set 9px to the right; 12px capitals, the two lines (28px) a little shorter than the tile. Then Home, Play, Puzzles, Study (our rook in a graduation cap; a menu: Analysis
+board, and Bootcamp with its tent), Community (three pawns; a menu: Leaderboard with three rook towers, and Blog), Game review (the game you were just on, or Load a game; a soft wash of the board's light square, its word and icon
 in that blue, and a pill of it at the row's end counting this week's games not reviewed yet, up to 99+; in light, the
 Play online card's pale blue under navy words, with a navy count). At the foot, Help us get better (an 88px
 navy card, pawns carrying the rook; a 40px button with a pawn in a window under 676px tall and on the rail), the pink
@@ -491,10 +491,10 @@ waits as an empty lilac pill. A pill opens its puzzle again on the board, played
 waits), and is ringed while it's there; an unfinished puzzle waits, and its lilac pill, or Back to puzzle in Next
 puzzle's place, goes back to it. No panel beside the board: the settings button level with the coach, ringed
 like the round buttons, as on Play (its menu drops in from under the button and lifts back, fading, as the nut turns: Difficulty, Rated, Jump to next puzzle, Coach hint (off: the coach always says "Find the best move.", in Daily and Sprint too)); Hint as a round pill with a thick ring (8px, --pill-ring, a step darker than its inside; the move arrows' pill has the same round them), level with
-the board's top, which slides to the row's right end and widens into Next puzzle once the puzzle is over, in the main blue (#1b4ef5, in both themes) with a soft glow of it; one card with
-your rating, its change and the run in the goal green, whose move it is at the row's end (a 13px square of their colour; the coach then says only
+the board's top, which slides to the row's right end and widens into Next puzzle once the puzzle is over, in the main blue (#1b4ef5, in both themes) with a soft glow of it; one card (22px round it, 20px between its rows) with
+Rating over your rating, its change and the run in the goal green, whose move it is at the row's end (a 13px square of their colour; the coach then says only
 what to find), and your XP: the shield and level, a 12px bar, how far along (+10 in its place as it's earned); once it's over, the theme,
-difficulty and time in three small tiles under it (Daily, Fix mistakes and a finished Sprint have the XP row too); once
+difficulty and time in three plain columns under a line (Daily, Fix mistakes and a finished Sprint have the XP row too); once
 it's over, Analyse (the Analysis board's knight) and Play it out (Cassie's face) as round outlined buttons at the left of
 Next puzzle's row, where Hint was, springing in one after the other as the pill slides off; the move arrows at the right, their foot at the board's foot: two filled round buttons in a pill of the card's colour, the one that can't go further dimmed. No
 flip button anywhere (F flips) and no Try again.

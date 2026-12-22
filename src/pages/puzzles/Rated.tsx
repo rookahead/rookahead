@@ -53,8 +53,9 @@ export function RatedScore({ progress, delta, held = false, toMove, facts }: { p
   const streak = progress.streak - (held ? 1 : 0)
   const number = useCountUp(rating, held)
   return (
-    <section className="rp-score" aria-label="Your rating">
+    <section className="rp-score rated" aria-label="Your rating">
       <div className="rp-score-top">
+        <span className="rp-label">Rating</span>
         <strong ref={number} className="puzzle-num">
           {num(rating)}
         </strong>

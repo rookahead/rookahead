@@ -15022,6 +15022,23 @@ a.gs-brand:focus-visible {
   background: var(--card);
 }
 
+/* Rated's: room round each of its three rows. */
+.rp-score.rated {
+  gap: 20px;
+  padding: 20px 22px 22px;
+}
+
+.rated .rp-score-top {
+  flex-wrap: wrap;
+  row-gap: 9px;
+}
+
+.rp-label {
+  flex-basis: 100%;
+  color: var(--muted);
+  font: 550 14px/1 var(--font-ui);
+}
+
 .rp-score-top {
   display: flex;
   align-items: center;
@@ -15090,19 +15107,18 @@ a.gs-brand:focus-visible {
   display: none;
 }
 
-/* The puzzle's own numbers, once it's over. */
+/* The puzzle's own numbers under a line, once it's over. */
 .rp-facts {
   display: flex;
-  gap: 8px;
-  margin: 2px 0 0;
+  gap: 20px;
+  margin: 0;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
 }
 
 .rp-facts div {
   flex: 1;
   min-width: 0;
-  padding: 10px 12px;
-  border-radius: 9px;
-  background: var(--surface-3);
   animation: rise-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
@@ -15121,11 +15137,11 @@ a.gs-brand:focus-visible {
 
 .rp-facts dt {
   color: var(--muted);
-  font: 550 13px/1 var(--font-ui);
+  font: 550 14px/1 var(--font-ui);
 }
 
 .rp-facts dd {
-  margin: 7px 0 0;
+  margin: 8px 0 0;
   overflow: hidden;
   color: var(--text);
   font: 700 16px/18px var(--font-ui);
@@ -16096,6 +16112,24 @@ a.gs-brand:focus-visible {
   .rp-under-board .rp-score {
     padding: 0;
     background: none;
+  }
+
+  .rp-under-board .rp-score.rated {
+    gap: 14px;
+  }
+
+  /* On the number's own line: the three rows stay clear of the buttons. */
+  .rp-under-board .rp-score-top {
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+
+  .rp-under-board .rp-label {
+    flex-basis: auto;
+  }
+
+  .rp-under-board .rp-facts {
+    padding-top: 12px;
   }
 
   .rp-under-board .rp-recent {

@@ -81,18 +81,6 @@ export const NAV_ITEMS: NavItem[] = [
     icon: PUZZLE_PIECE,
     grid: 256,
   },
-  // Community: a menu, as Study. Three pawns, the two behind showing past a gap round the one in front.
-  {
-    id: 'community',
-    label: 'Community',
-    path: null,
-    icon: 'M12 2.6a3.7 3.7 0 1 1 0 7.4 3.7 3.7 0 0 1 0-7.4zM9.2 10.5h5.6c-.1 3.2 1.2 5.3 3.6 6.7v4.4H5.6v-4.4c2.4-1.4 3.7-3.5 3.6-6.7zM5 7.4a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3.2 13H6.9C6.6 14.4 5.6 15.7 4.1 16.6V21.6H.4V18.4C2.3 17.4 3.3 15.7 3.2 13zM19 7.4a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM20.8 13H17.1C17.4 14.4 18.4 15.7 19.9 16.6V21.6H23.6V18.4C21.7 17.4 20.7 15.7 20.8 13z',
-    also: ['leaderboard', 'xp'],
-    menu: [
-      { label: 'Leaderboard', path: '/leaderboard', solid: TOWERS },
-      { label: 'Blog', path: '/blog', solid: { icon: PAPER, grid: 256 }, outside: true },
-    ],
-  },
   // Study: a menu of its own, no page (clicking it opens the menu). Lit up on the pages it holds, and the board editor
   // (opened from them). Our rook in a graduation cap.
   {
@@ -104,6 +92,18 @@ export const NAV_ITEMS: NavItem[] = [
     menu: [
       { label: 'Analysis board', path: '/board', solid: KNIGHT },
       { label: 'Bootcamp', path: '/bootcamp', solid: TENT },
+    ],
+  },
+  // Community: a menu, as Study. Three pawns, the two behind showing past a gap round the one in front.
+  {
+    id: 'community',
+    label: 'Community',
+    path: null,
+    icon: 'M12 2.6a3.7 3.7 0 1 1 0 7.4 3.7 3.7 0 0 1 0-7.4zM9.2 10.5h5.6c-.1 3.2 1.2 5.3 3.6 6.7v4.4H5.6v-4.4c2.4-1.4 3.7-3.5 3.6-6.7zM5 7.4a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3.2 13H6.9C6.6 14.4 5.6 15.7 4.1 16.6V21.6H.4V18.4C2.3 17.4 3.3 15.7 3.2 13zM19 7.4a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM20.8 13H17.1C17.4 14.4 18.4 15.7 19.9 16.6V21.6H23.6V18.4C21.7 17.4 20.7 15.7 20.8 13z',
+    also: ['leaderboard', 'xp'],
+    menu: [
+      { label: 'Leaderboard', path: '/leaderboard', solid: TOWERS },
+      { label: 'Blog', path: '/blog', solid: { icon: PAPER, grid: 256 }, outside: true },
     ],
   },
   // Rookahead's main thing, one click from any page. The coach's speech bubble, a verdict's star cut out of it.
