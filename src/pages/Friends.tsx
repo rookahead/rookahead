@@ -7,21 +7,10 @@ import { EarnXp } from '../components/Xp'
 import { useMediaQuery } from '../hooks/useMediaQuery'
 import { useAccount } from '../lib/account'
 import { usePlayers } from '../lib/players'
-import { navigate } from '../lib/router'
 import type { XpSpan } from '../lib/xp'
 
-/**
- * All your friends (/friends), a card each, whoever's around first; beside them, adding one and the requests. And
- * everyone (/leaderboard), ranked by XP, beside yours and what earns it. On a phone they're one page, the requests and the
- * leaderboard its tabs.
- */
-export function FriendsPage({ leaderboard }: { /** /leaderboard. */ leaderboard: boolean }) {
-  const phone = useMediaQuery('(max-width: 1140px)')
-  if (leaderboard && !phone) return <LeaderboardPage />
-  return <YourFriends phone={phone} leaderboard={leaderboard} />
-}
-
-function LeaderboardPage() {
+/** Everyone (/leaderboard), ranked by XP, beside yours and what earns it. A phone's is a tab of Community (pages/Feed.tsx). */
+export function LeaderboardPage() {
   const list = usePlayers()
   const [span, setSpan] = useState<XpSpan>('week')
   return (
@@ -42,7 +31,7 @@ function LeaderboardPage() {
 }
 
 /** A phone's Leaderboard tab. */
-function LeaderboardTab() {
+export function LeaderboardTab() {
   const list = usePlayers()
   const [span, setSpan] = useState<XpSpan>('week')
   return (
@@ -55,17 +44,13 @@ function LeaderboardTab() {
   )
 }
 
-function YourFriends({ phone, leaderboard }: { phone: boolean; leaderboard: boolean }) {
+/** All your friends (/friends), a card each, whoever's around first; beside them (on a phone, a tab), adding one and the requests. */
+export function FriendsPage() {
+  const phone = useMediaQuery('(max-width: 1140px)')
   const { status } = useAccount()
   const { friends, incoming, sent, loaded } = useRatedFriends()
-  const [own, setOwn] = useState<'friends' | 'requests'>(incoming.length ? 'requests' : 'friends')
-  const tab = leaderboard ? 'leaderboard' : own
+  const [tab, setTab] = useState<'friends' | 'requests'>(incoming.length ? 'requests' : 'friends')
   const guest = status === 'guest'
-  // The leaderboard has an address of its own; going between the tabs adds no steps to Back.
-  const onTab = (t: typeof tab) => {
-    if (t !== 'leaderboard') setOwn(t)
-    if ((t === 'leaderboard') !== leaderboard) navigate(t === 'leaderboard' ? '/leaderboard' : '/friends', { replace: true })
-  }
 
   const list = guest ? (
     <section className="home-card people-card">
@@ -98,10 +83,8 @@ function YourFriends({ phone, leaderboard }: { phone: boolean; leaderboard: bool
             Friends {friends.length > 0 && <span>{friends.length}</span>}
           </h1>
         )}
-        {phone && <FriendTabs tab={tab} waiting={incoming.length} leaderboard guest={guest} onTab={onTab} />}
-        {tab === 'leaderboard' ? (
-          <LeaderboardTab />
-        ) : phone && !guest && tab === 'requests' ? (
+        {phone && !guest && <FriendTabs tab={tab} waiting={incoming.length} onTab={setTab} />}
+        {phone && !guest && tab === 'requests' ? (
           <section className="home-card people-card" aria-label="Requests">
             <Requests incoming={incoming} sent={sent} />
           </section>

@@ -13,7 +13,7 @@ export interface NavItem {
   cuts?: { d: string; width?: number }[]
   /** Other pages that light it up (Study: the board editor too). */
   also?: Route[]
-  /** Its own pages, shown beside it when it's pointed at (desktop): Study's two boards, Community's leaderboard and blog. */
+  /** Its own pages, shown beside it when it's pointed at (desktop): Study's two boards, Community's feed, leaderboard and blog. */
   menu?: NavShortcut[]
 }
 
@@ -58,6 +58,11 @@ export const TOWERS: Pick<NavItem, 'icon'> = {
 /** The blog's: a page of writing, Phosphor's (MIT). */
 const PAPER = 'M216,48H56A16,16,0,0,0,40,64V184a8,8,0,0,1-16,0V88A8,8,0,0,0,8,88v96.11A24,24,0,0,0,32,208H208a24,24,0,0,0,24-24V64A16,16,0,0,0,216,48ZM176,152H96a8,8,0,0,1,0-16h80a8,8,0,0,1,0,16Zm0-32H96a8,8,0,0,1,0-16h80a8,8,0,0,1,0,16Z'
 
+/** The feed's: a post, its board beside its words, over the next one. */
+export const FEED: Pick<NavItem, 'icon'> = {
+  icon: 'M4.5 3h15A2.5 2.5 0 0 1 22 5.5v7a2.5 2.5 0 0 1-2.5 2.5h-15A2.5 2.5 0 0 1 2 12.5v-7A2.5 2.5 0 0 1 4.5 3ZM5 6v6h6V6ZM13 6.5V8.5H19V6.5ZM13 10v2H17v-2ZM4 17H20a1.5 1.5 0 0 1 0 4H4a1.5 1.5 0 0 1 0-4Z',
+}
+
 export const NAV_ITEMS: NavItem[] = [
   // The logo goes Home too, but a row of its own is easier to find. A rook with a door: a rook you live in.
   {
@@ -100,8 +105,9 @@ export const NAV_ITEMS: NavItem[] = [
     label: 'Community',
     path: null,
     icon: 'M12 2.6a3.7 3.7 0 1 1 0 7.4 3.7 3.7 0 0 1 0-7.4zM9.2 10.5h5.6c-.1 3.2 1.2 5.3 3.6 6.7v4.4H5.6v-4.4c2.4-1.4 3.7-3.5 3.6-6.7zM5 7.4a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3.2 13H6.9C6.6 14.4 5.6 15.7 4.1 16.6V21.6H.4V18.4C2.3 17.4 3.3 15.7 3.2 13zM19 7.4a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM20.8 13H17.1C17.4 14.4 18.4 15.7 19.9 16.6V21.6H23.6V18.4C21.7 17.4 20.7 15.7 20.8 13z',
-    also: ['leaderboard', 'xp', 'streak'],
+    also: ['feed', 'leaderboard', 'xp', 'streak'],
     menu: [
+      { label: 'Feed', path: '/feed', solid: FEED },
       { label: 'Leaderboard', path: '/leaderboard', solid: TOWERS },
       { label: 'Blog', path: '/blog', solid: { icon: PAPER, grid: 256 }, outside: true },
     ],
@@ -117,7 +123,7 @@ export const NAV_ITEMS: NavItem[] = [
 
 /** The phone's tab bar. You is your profile, its settings behind a gear. Playing starts from Home's button. */
 export interface PhoneTab extends Pick<NavItem, 'icon' | 'grid' | 'cuts'> {
-  id: 'home' | 'puzzles' | 'analyze' | 'blog' | 'you'
+  id: 'home' | 'puzzles' | 'analyze' | 'community' | 'you'
   label: string
   path: string
   /** The pages that light this tab up. */
@@ -125,6 +131,7 @@ export interface PhoneTab extends Pick<NavItem, 'icon' | 'grid' | 'cuts'> {
 }
 
 const HOME_ICON = NAV_ITEMS.find((i) => i.id === 'home')!.icon
+const PAWNS = NAV_ITEMS.find((i) => i.id === 'community')!.icon
 // Phosphor's fill set (MIT): a person.
 const PERSON = 'M230.93,220a8,8,0,0,1-6.93,4H32a8,8,0,0,1-6.92-12c15.23-26.33,38.7-45.21,66.09-54.16a72,72,0,1,1,73.66,0c27.39,8.95,50.86,27.83,66.09,54.16A8,8,0,0,1,230.93,220Z'
 
@@ -134,8 +141,9 @@ export const PHONE_TABS: PhoneTab[] = [
   { id: 'home', label: 'Home', path: '/', icon: HOME_ICON, routes: ['home', 'xp', 'streak'] },
   { id: 'puzzles', label: 'Puzzles', path: '/puzzles', icon: PUZZLE_PIECE, grid: 256, routes: ['puzzles'] },
   { id: 'analyze', label: 'Analyze', path: '/board', ...KNIGHT, routes: ['board'] },
-  { id: 'blog', label: 'Blog', path: '/blog', icon: PAPER, grid: 256, routes: ['blog'] },
-  { id: 'you', label: 'You', path: '/profile', icon: PERSON, grid: 256, routes: ['games', 'friends', 'leaderboard', 'you', 'settings', 'help'] },
+  // The feed, with the leaderboard and the blog as its other tabs.
+  { id: 'community', label: 'Community', path: '/feed', icon: PAWNS, routes: ['feed', 'leaderboard', 'blog'] },
+  { id: 'you', label: 'You', path: '/profile', icon: PERSON, grid: 256, routes: ['games', 'friends', 'you', 'settings', 'help'] },
 ]
 
 /** Review's Load a game, asked for from the tab bar. */
@@ -148,10 +156,13 @@ export const PHONE_ACTIONS: Partial<Record<Route, { label: string; icon: Pick<Na
 }
 
 /** The tabs whose pages slide as real elements (App.tsx). Analyze is full screen and has its bar to send away. */
-const HAND_SLID = new Set(['/', '/puzzles', '/blog', '/profile'])
+const HAND_SLID = new Set(['/', '/puzzles', '/feed', '/profile'])
+
+/** Community's three, tabs of one page. */
+const COMMUNITY = /^\/(feed|leaderboard|blog)\/?$/
 
 /** The tab an address belongs to: the profile, with a rating opened or not, is the You tab; All games and Friends are pages you go into. */
-const tabPath = (path: string) => (/^\/profile(\/stats)?\/?$/.test(path) ? '/profile' : path)
+const tabPath = (path: string) => (/^\/profile(\/stats)?\/?$/.test(path) ? '/profile' : COMMUNITY.test(path) ? '/feed' : path)
 
 /**
  * Whether going from one tab to another slides the real pages rather than a view transition. A view transition

@@ -4,7 +4,7 @@ import { flushSync } from 'react-dom'
 import { startViewTransition } from '../hooks/useSettled'
 import { PHONE_TABS, slidesByHand, tabSlide } from './nav'
 
-export type Route = 'home' | 'analysis' | 'board' | 'bootcamp' | 'editor' | 'games' | 'legendary' | 'play' | 'puzzles' | 'settings' | 'you' | 'blog' | 'auth' | 'player' | 'notifications' | 'friends' | 'leaderboard' | 'xp' | 'streak' | 'messages' | 'watch' | 'feedback' | 'help' | 'join'
+export type Route = 'home' | 'analysis' | 'board' | 'bootcamp' | 'editor' | 'games' | 'legendary' | 'play' | 'puzzles' | 'settings' | 'you' | 'blog' | 'auth' | 'player' | 'notifications' | 'friends' | 'feed' | 'leaderboard' | 'xp' | 'streak' | 'messages' | 'watch' | 'feedback' | 'help' | 'join'
 export type PuzzleTab = 'rated' | 'sprint' | 'daily' | 'mistakes' | 'themes' | 'dashboard' | 'history'
 export type SettingsSection = 'profile' | 'linked' | 'board' | 'appearance' | 'notifications' | 'privacy' | 'account'
 
@@ -17,6 +17,7 @@ export function routeFor(pathname: string): Route {
   if (/^\/(games|profile(\/(games|stats))?)\/?$/.test(pathname)) return 'games'
   // (/profile/friends is the address Friends had.)
   if (/^\/(profile\/)?friends\/?$/.test(pathname)) return 'friends'
+  if (/^\/feed\/?$/.test(pathname)) return 'feed'
   if (/^\/leaderboard\/?$/.test(pathname)) return 'leaderboard'
   if (/^\/xp\/?$/.test(pathname)) return 'xp'
   if (/^\/streak\/?$/.test(pathname)) return 'streak'
@@ -34,7 +35,7 @@ export function routeFor(pathname: string): Route {
   if (/^\/editor\/?$/.test(pathname)) return 'editor'
   if (/^\/puzzles(\/(rated|sprint|daily|mistakes|dashboard|history|themes(\/[A-Za-z0-9]+)?))?\/?$/.test(pathname)) return 'puzzles'
   if (/^\/you\/?$/.test(pathname)) return 'you'
-  // Phones' Blog tab; on desktop these addresses are the blog itself (App.tsx).
+  // A tab of a phone's Community; on desktop these addresses are the blog itself (App.tsx).
   if (/^\/blog(\/[a-z0-9-]+)?\/?$/.test(pathname)) return 'blog'
   if (new RegExp(`^/settings(/(${SECTIONS}))?/?$`).test(pathname)) return 'settings'
   if (/^\/(signup|login|reset-password|auth\/google)\/?$/.test(pathname)) return 'auth'
@@ -114,8 +115,8 @@ const pageOf = (pathname: string): string => {
   const route = routeFor(pathname)
   if (route === 'board') return 'analysis'
   if (route === 'games' && !RATINGS.test(pathname) && typeof matchMedia === 'function' && matchMedia('(max-width: 1140px)').matches) return 'profile-page'
-  // A phone's Leaderboard is a tab of Friends.
-  if (route === 'leaderboard' && typeof matchMedia === 'function' && matchMedia('(max-width: 1140px)').matches) return 'friends'
+  // A phone's feed, leaderboard and blog are tabs of one page.
+  if (/^\/(feed|leaderboard|blog)\/?$/.test(pathname) && typeof matchMedia === 'function' && matchMedia('(max-width: 1140px)').matches) return 'community'
   // Play's front and each way's setup come in like pages of their own; so do Puzzles' front, each mode, and a theme's
   // puzzles.
   if (route === 'play') return `play-${playView(pathname)}`

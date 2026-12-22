@@ -4,6 +4,7 @@ import { HomeFooter } from '../components/HomeFooter'
 import { HomeGrid, HomeTopTiles } from '../components/HomePlay'
 import { HomeWidgets, HomeWidgetsSkeleton, type WidgetData } from '../components/HomeWidgets'
 import { HomeGames, HomeGamesSkeleton } from '../components/HomeGames'
+import { FeedStrip } from '../components/FeedStrip'
 import { LegendaryStrip } from '../components/LegendaryStrip'
 import { OpenGameDialog } from '../components/LoadGameDialog'
 import { PageHeader } from '../components/PageHeader'
@@ -253,6 +254,8 @@ export function HomePage({ active, settings, updateSettings, onOpenAnalysis }: P
     <LegendaryStrip games={games} reviews={reviews} theme={settings.boardTheme} onOpen={(m) => void open(m.game, m.review, m.ply)} />
   )
 
+  const feedStrip = ACCOUNTS_ENABLED && !firstVisit && <FeedStrip active={active} theme={settings.boardTheme} />
+
   // What the widgets show (HomeWidgets): today's counts and your numbers.
   const widgets = cleanWidgets(settings.homeWidgets)
   const midnight = new Date().setHours(0, 0, 0, 0)
@@ -319,6 +322,7 @@ export function HomePage({ active, settings, updateSettings, onOpenAnalysis }: P
               {widgetRow}
               {gamesCard}
               {legendaryStrip}
+              {feedStrip}
             </>
           )}
         </main>
@@ -366,6 +370,7 @@ export function HomePage({ active, settings, updateSettings, onOpenAnalysis }: P
           {widgetRow}
           {gamesCard}
           {legendaryStrip}
+          {feedStrip}
         </div>
 
         <aside ref={side} className="home-side" aria-label="Today">

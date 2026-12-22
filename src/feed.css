@@ -1,0 +1,767 @@
+/* The feed (pages/Feed.tsx, components/FeedPost.tsx, FeedShare.tsx) and Home's row of it (FeedStrip.tsx). A post has its
+   board at the left and its words beside it; where there's no room for that, the board goes under the headline. */
+.fd-list {
+  container: feed / inline-size;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  align-content: start;
+}
+
+.home-card.fd-post {
+  display: grid;
+  grid-template: auto 1fr auto / minmax(0, 348px) minmax(0, 1fr);
+  column-gap: 24px;
+  padding: 16px 20px 16px 16px;
+}
+
+.fd-post.new {
+  animation: fd-in 0.45s cubic-bezier(0.3, 0.7, 0, 1);
+}
+
+@keyframes fd-in {
+  from {
+    opacity: 0;
+    translate: 0 -14px;
+  }
+}
+
+.fd-board {
+  grid-row: 1 / 4;
+  min-width: 0;
+}
+
+.fd-board.hides {
+  cursor: pointer;
+}
+
+:is(.fd-board, .fd-thumb) .mini-board,
+.fd-board .skel-board {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.fd-board .skel-board {
+  display: block;
+}
+
+.fd-who {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.fd-by {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.fd-by:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* "yesterday" starts the line. */
+:is(.fd-by, .fd-home) small::first-letter {
+  text-transform: uppercase;
+}
+
+.fd-face {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+}
+
+.fd-more {
+  flex: none;
+  align-self: flex-start;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.fd-more:is(:hover, [aria-expanded='true']) {
+  background: var(--round-hover);
+}
+
+.fd-more svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+
+.gear-menu.fd-menu {
+  min-width: 140px;
+}
+
+.fd-error {
+  order: 3;
+}
+
+.fd-words {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 22px 0 16px;
+}
+
+.fd-words h2 {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin: 0;
+  font: 700 22px/28px var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+.fd-mark {
+  display: flex;
+}
+
+.fd-mark svg,
+.fd-words h2 .game-res {
+  flex: none;
+  width: 28px;
+  height: 28px;
+}
+
+.fd-cassie {
+  flex: none;
+  width: 36px;
+  height: 36px;
+}
+
+.fd-cassie path {
+  fill: var(--mascot);
+}
+
+.fd-cassie .x {
+  fill: none;
+  stroke: var(--mascot-ink);
+  stroke-width: 7;
+  stroke-linecap: round;
+}
+
+.fd-say {
+  margin: 10px 0 0;
+  font: 400 16px/23px var(--font-ui);
+  overflow-wrap: anywhere;
+}
+
+.fd-fact {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 22px;
+  margin: 8px 0 0;
+  color: var(--text-2);
+  font: 500 15px/22px var(--font-ui);
+}
+
+.fd-fact b {
+  color: var(--text);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.fd-fact small {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.fd-turn {
+  flex: none;
+  width: 13px;
+  height: 13px;
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px var(--border-strong);
+}
+
+.fd-turn.w {
+  background: #fafafd;
+}
+
+.fd-turn.b {
+  background: #50536e;
+}
+
+.fd-tiles {
+  list-style: none;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 8px;
+  margin: auto 0 0;
+  padding: 14px 0 0;
+}
+
+.fd-tiles li {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 3px;
+  padding: 11px 4px 10px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+  text-align: center;
+}
+
+.fd-tiles b {
+  font: 700 18px/22px var(--font-display);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* An opening with a long name takes two lines, and the others stand as tall beside it. */
+.fd-tiles.long b {
+  min-height: 34px;
+  display: grid;
+  align-content: center;
+}
+
+.fd-tiles.long li:first-child b {
+  font-size: 15px;
+  line-height: 17px;
+}
+
+.fd-tiles small {
+  color: var(--muted);
+  font: 400 13px/16px var(--font-ui);
+}
+
+.fd-tiles .skel {
+  display: block;
+  border-radius: 12px;
+}
+
+.fd-acts {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.fd-like {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 40px;
+  margin-left: auto;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: 600 15px/1 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+}
+
+button.fd-like {
+  cursor: pointer;
+}
+
+button.fd-like:active {
+  opacity: 0.6;
+}
+
+.fd-like svg {
+  width: 23px;
+  height: 23px;
+  fill: currentColor;
+}
+
+.fd-like.on {
+  color: var(--text);
+}
+
+.fd-like.on svg {
+  fill: var(--heart);
+}
+
+:is(.fd-like, .fd-more, .fd-by, .fd-things button):focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}
+
+/* A game's parts, under its board: how far each has played, and a way to any of them. */
+.fd-bar {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 36px;
+  margin: 8px 0 -6px;
+}
+
+.fd-bar button {
+  height: 36px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.fd-bar button:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: -2px;
+}
+
+.fd-pause {
+  flex: none;
+  width: 36px;
+  margin-right: 3px;
+  display: grid;
+  place-items: center;
+}
+
+.fd-bar .fd-pause {
+  border-radius: 50%;
+}
+
+.fd-bar .fd-pause:hover {
+  background: var(--round-hover);
+}
+
+.fd-pause svg {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+
+.fd-bar .fd-seg {
+  flex: 1;
+  position: relative;
+}
+
+.fd-seg::before,
+.fd-seg i {
+  content: '';
+  position: absolute;
+  top: 16px;
+  left: 0;
+  width: 100%;
+  height: 4px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--text) 14%, transparent);
+}
+
+.fd-seg i {
+  background: var(--text);
+  transition: width 0.4s linear;
+}
+
+/* Less room beside the board: half each. */
+@container feed (max-width: 660px) {
+  .home-card.fd-post {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 18px;
+    padding-right: 16px;
+  }
+
+  .fd-words {
+    padding: 14px 0 12px;
+  }
+
+  .fd-words h2 {
+    font-size: 19px;
+    line-height: 24px;
+  }
+
+  .fd-tiles {
+    gap: 6px;
+  }
+
+  .fd-tiles b {
+    font-size: 16px;
+  }
+}
+
+/* None: the headline, the board, then the facts. */
+@container feed (max-width: 520px) {
+  .home-card.fd-post {
+    grid-template: none / minmax(0, 1fr);
+    padding: 14px 12px 10px;
+  }
+
+  .fd-who {
+    padding: 0 2px;
+  }
+
+  .fd-words {
+    display: contents;
+  }
+
+  .fd-words > * {
+    order: 1;
+    margin-inline: 4px;
+  }
+
+  .fd-words h2 {
+    margin-top: 12px;
+    font-size: 20px;
+    line-height: 26px;
+  }
+
+  .fd-say {
+    margin-top: 6px;
+  }
+
+  .fd-board {
+    grid-row: auto;
+    order: 2;
+    margin-top: 12px;
+  }
+
+  .fd-words > .fd-tiles {
+    order: 3;
+    margin: 12px 0 0;
+    padding: 0;
+  }
+
+  .fd-tiles b {
+    font-size: 18px;
+  }
+
+  .fd-acts {
+    order: 4;
+    margin-top: 12px;
+    padding: 0 2px;
+  }
+}
+
+/* The page's head: whose posts, and Share. */
+.players-head .fd-whose {
+  width: 216px;
+  margin-left: auto;
+}
+
+.players-head .fd-new {
+  margin-left: 12px;
+  gap: 7px;
+}
+
+.fd-new svg.line {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+.fd-whose button {
+  flex: 1;
+}
+
+/* Beside it: what's ready to share, and this week's first three. */
+.btn.fd-go {
+  background: #1b4ef5;
+  color: #fff;
+}
+
+.btn.fd-go:hover:not(:disabled) {
+  background: #3563ff;
+  color: #fff;
+}
+
+.fd-thumb {
+  display: block;
+  flex: none;
+}
+
+.fd-thumb .mini-badge {
+  width: 9%;
+}
+
+.fd-ready h2 {
+  margin: 0;
+}
+
+.fd-ready > .fd-thumb {
+  margin: 14px 0;
+}
+
+.fd-ready > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.home-card.fd-ready.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+  padding: 12px;
+}
+
+:is(.fd-ready.row, .fd-things) .fd-thumb {
+  width: 60px;
+  margin: 0;
+}
+
+:is(.fd-ready.row, .fd-things) .mini-board {
+  border-radius: 8px;
+}
+
+:is(.fd-ready.row, .fd-things) .mini-badge {
+  display: none;
+}
+
+.fd-top header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.fd-top h2 {
+  margin: 0;
+}
+
+.fd-top .see-all {
+  color: var(--text-2);
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.fd-top ol {
+  list-style: none;
+  margin: 10px 0 -8px;
+  padding: 0;
+}
+
+.fd-top li {
+  height: 54px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font: 600 15px/20px var(--font-ui);
+}
+
+.fd-top li > b {
+  width: 14px;
+  color: var(--muted);
+  font-size: 16px;
+}
+
+.fd-top li > a {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.fd-top li strong {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fd-top li > a:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.fd-top li > span:last-child {
+  flex: none;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.fd-top li > span b {
+  color: var(--text);
+  font-size: 15.5px;
+}
+
+/* The share window. */
+.window-dialog.fd-dialog {
+  width: min(420px, calc(100vw - 32px));
+}
+
+.fd-dialog .window-body {
+  padding: 0 0 12px;
+}
+
+.fd-things {
+  list-style: none;
+  margin: 0;
+  padding: 0 8px;
+}
+
+.fd-things button {
+  box-sizing: border-box;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.fd-things button:hover {
+  background: var(--card-hover);
+}
+
+.fd-things button > svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  color: var(--muted);
+}
+
+.fd-make {
+  display: grid;
+  gap: 12px;
+  padding: 4px 20px 8px;
+}
+
+.fd-make .fd-thumb {
+  width: min(100%, 46vh);
+  justify-self: center;
+}
+
+.fd-make .input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 48px;
+  border-radius: 12px;
+  font-size: 16px;
+}
+
+.fd-make .form-error {
+  margin: 0;
+}
+
+.fd-make .btn {
+  width: 100%;
+  height: 48px;
+  border-radius: 12px;
+  font-size: 16px;
+}
+
+.fd-none {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+  padding: 4px 20px 10px;
+}
+
+.fd-none p {
+  margin: 0;
+  color: var(--text-2);
+}
+
+/* Home's row. */
+.fd-strip {
+  margin-top: 28px;
+}
+
+.fd-home {
+  text-decoration: none;
+}
+
+.fd-home .fd-like {
+  height: auto;
+  padding: 0;
+}
+
+.fd-home .fd-like svg {
+  width: 20px;
+  height: 20px;
+}
+
+.fd-home .lstrip-move {
+  height: 26px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  white-space: nowrap;
+}
+
+.fd-home .fd-mark svg,
+.fd-home .game-res {
+  flex: none;
+  width: 22px;
+  height: 22px;
+}
+
+.fd-home .fd-cassie {
+  width: 26px;
+  height: 26px;
+}
+
+/* A phone's Community: the three tabs, and the feed's own pair under them. */
+.community-title {
+  font: 700 20px/26px var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+.friends-page .fd-tabs,
+.feed-page > .fd-whose {
+  width: 100%;
+  margin-bottom: 12px;
+}
+
+.fd-tabs button {
+  flex: 1;
+}
+
+.community .blog-list {
+  /* A strip of the board over the newest post, for the knight. */
+  padding: 72px 0 0;
+}
+
+@media (max-width: 1140px) {
+  .fd-list {
+    gap: 12px;
+  }
+
+  .fd-strip {
+    margin-top: 0;
+  }
+}
+
+@media (max-width: 700px) {
+  .window-dialog.fd-dialog {
+    width: 100%;
+    max-width: none;
+    margin: auto 0 0;
+    border-radius: 22px 22px 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fd-post.new {
+    animation: none;
+  }
+
+  .fd-seg i {
+    transition: none;
+  }
+}

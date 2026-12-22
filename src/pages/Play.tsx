@@ -45,7 +45,7 @@ import { materialState } from '../lib/material'
 import { loadOpeningBook, openingOf, type OpeningBook } from '../lib/openings'
 import { acceptsDraw, DRAW_AFTER_PLIES, outcomeOf, playHeaders, playPgn, takebackPlies, type Outcome } from '../lib/playGame'
 import { loadCoachSetup, saveCoachSetup, type CoachSetup } from '../lib/coachPlay'
-import { clearLiveGame, loadLiveGame, loadSetup, saveLiveGame, saveSetup, takePracticeAsk, type LiveGame, type PlaySetup, type PracticeAsk } from '../lib/playStore'
+import { clearLiveGame, loadLiveGame, loadSetup, saveLiveGame, saveSetup, takeLevelAsk, takePracticeAsk, type LiveGame, type PlaySetup, type PracticeAsk } from '../lib/playStore'
 import { canPlay, connectLichess, useLichess } from '../lib/lichessAuth'
 import {
   challengeFriend,
@@ -354,6 +354,11 @@ export function PlayPage({ active, settings, updateSettings, onOpenAnalysis }: P
       setOnline(null)
     }
     start(setup, ask)
+  })
+  useEffect(() => {
+    if (!active || view !== 'computer') return
+    const level = takeLevelAsk()
+    if (level) setSetup((s) => ({ ...s, level }))
   })
 
   /** A game against Cassie, opened as a review or on the Analysis board. */

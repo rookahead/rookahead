@@ -1316,6 +1316,182 @@ grant execute on function public.public_profile(text) to anon, authenticated;
 revoke execute on function public.search_public_profiles(text) from public;
 grant execute on function public.search_public_profiles(text) to anon, authenticated;
 
+-- The feed (/feed): what people chose to share. A Legendary move, a game they won, or beating Cassie, each the game itself
+-- (a share-link token, with its review), a line of their own, and the facts under it. Read and changed only through the
+-- functions below. `key` is the sharer's own name for the thing, so nobody shares it twice; only they get it back.
+create table if not exists public.feed_posts (
+  id bigint generated always as identity primary key,
+  user_id uuid not null references public.profiles (id) on delete cascade,
+  kind text not null check (kind in ('legendary', 'game', 'cassie')),
+  key text not null check (length(key) between 1 and 300),
+  token text not null check (length(token) between 10 and 20000 and token ~ '^[0-9]+\.[A-Za-z0-9_-]+$'),
+  ply smallint check (ply between 1 and 2000),
+  say text not null default '' check (length(say) <= 120),
+  facts jsonb not null default '{}' check (jsonb_typeof(facts) = 'object' and length(facts::text) <= 400),
+  created_at timestamptz not null default now(),
+  unique (user_id, key),
+  check ((kind = 'legendary') = (ply is not null))
+);
+create table if not exists public.feed_likes (
+  post_id bigint not null references public.feed_posts (id) on delete cascade,
+  user_id uuid not null references public.profiles (id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (post_id, user_id)
+);
+create index if not exists feed_likes_user on public.feed_likes (user_id);
+-- A reported post is gone for whoever reported it, and for everyone but its owner once three have. To look at them:
+-- select * from feed_posts where id in (select post_id from feed_reports). Deleting the post deletes its reports; deleting
+-- its reports brings it back.
+create table if not exists public.feed_reports (
+  post_id bigint not null references public.feed_posts (id) on delete cascade,
+  user_id uuid not null references public.profiles (id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (post_id, user_id)
+);
+create index if not exists feed_reports_user on public.feed_reports (user_id);
+
+alter table public.feed_posts enable row level security;
+alter table public.feed_likes enable row level security;
+alter table public.feed_reports enable row level security;
+revoke all on public.feed_posts, public.feed_likes, public.feed_reports from anon, authenticated;
+
+-- Whether a post is there for whoever asks: their own, or one from a public profile or a friend, neither having blocked
+-- the other, that they haven't reported, nor three others. Only for the functions below.
+create or replace function private.sees_post(post bigint, author uuid, viewer uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select (author = viewer) is true or (
+    (public.profile_is_public(author) or public.are_friends(author, viewer))
+    and not public.is_blocked(author, viewer)
+    and not exists (select 1 from public.feed_reports r where r.post_id = post and r.user_id = viewer)
+    and (select count(*) from public.feed_reports r where r.post_id = post) < 3
+  );
+$$;
+revoke execute on function private.sees_post(bigint, uuid, uuid) from public, anon, authenticated;
+
+-- The feed, newest first, 20 at a time (`before`: the last id you have): everyone's, or only yours and your friends'. With
+-- it, what you've shared already, and whether you may (only a public profile can).
+create or replace function public.feed(friends_only boolean default false, before bigint default null)
+returns jsonb
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  with them as (
+    select f.*, p.username, p.avatar_url
+    from public.feed_posts f
+    join public.profiles p on p.id = f.user_id
+    where (before is null or f.id < before)
+      and (not friends_only or f.user_id = auth.uid() or public.are_friends(f.user_id, auth.uid()))
+      and private.sees_post(f.id, f.user_id, auth.uid())
+    order by f.id desc limit 20
+  )
+  select jsonb_build_object(
+    'posts', (select coalesce(jsonb_agg(jsonb_build_object(
+        'id', id, 'username', username, 'avatar_url', avatar_url, 'at', created_at, 'kind', kind, 'token', token, 'ply', ply, 'say', say, 'facts', facts,
+        'mine', (user_id = auth.uid()) is true,
+        'likes', (select count(*) from public.feed_likes l where l.post_id = them.id),
+        'liked', exists (select 1 from public.feed_likes l where l.post_id = them.id and l.user_id = auth.uid())
+      ) order by id desc), '[]') from them),
+    'shared', (select coalesce(jsonb_agg(key), '[]') from public.feed_posts where user_id = auth.uid()),
+    'may', public.profile_is_public(auth.uid())
+  );
+$$;
+revoke execute on function public.feed(boolean, bigint) from public;
+grant execute on function public.feed(boolean, bigint) to anon, authenticated;
+
+-- Shares something. Says what happened: its id, or private (your profile isn't public), again (shared already), busy (10 in
+-- a day) or wrong (not something the feed takes).
+create or replace function public.share_post(kind text, key text, token text, ply int default null, say text default '', facts jsonb default '{}')
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  me uuid := auth.uid();
+  made bigint;
+begin
+  if me is null or not public.profile_is_public(me) then
+    return jsonb_build_object('said', 'private');
+  end if;
+  -- One at a time for an account, so two at once can't both be the tenth.
+  perform 1 from public.profiles p where p.id = me for update;
+  if (select count(*) from public.feed_posts f where f.user_id = me and f.created_at > now() - interval '1 day') >= 10 then
+    return jsonb_build_object('said', 'busy');
+  end if;
+  insert into public.feed_posts (user_id, kind, key, token, ply, say, facts)
+  values (me, share_post.kind, share_post.key, share_post.token, share_post.ply, btrim(regexp_replace(coalesce(share_post.say, ''), '\s+', ' ', 'g')), coalesce(share_post.facts, '{}'))
+  returning id into made;
+  return jsonb_build_object('said', 'shared', 'id', made);
+exception
+  when unique_violation then return jsonb_build_object('said', 'again');
+  when check_violation or not_null_violation or numeric_value_out_of_range then return jsonb_build_object('said', 'wrong');
+end;
+$$;
+revoke execute on function public.share_post(text, text, text, int, text, jsonb) from public, anon;
+grant execute on function public.share_post(text, text, text, int, text, jsonb) to authenticated;
+
+-- Likes a post you can see, or takes your like back. How many it has now; null for a post that isn't there for you.
+create or replace function public.like_post(post bigint, liked boolean)
+returns integer
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if auth.uid() is null or not exists (select 1 from public.feed_posts f where f.id = post and private.sees_post(f.id, f.user_id, auth.uid())) then
+    return null;
+  end if;
+  if liked then
+    insert into public.feed_likes (post_id, user_id) values (post, auth.uid()) on conflict do nothing;
+  else
+    delete from public.feed_likes l where l.post_id = post and l.user_id = auth.uid();
+  end if;
+  return (select count(*) from public.feed_likes l where l.post_id = post);
+end;
+$$;
+revoke execute on function public.like_post(bigint, boolean) from public, anon;
+grant execute on function public.like_post(bigint, boolean) to authenticated;
+
+-- Takes one of your own posts down.
+create or replace function public.delete_post(post bigint)
+returns boolean
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  delete from public.feed_posts f where f.id = post and f.user_id = auth.uid();
+  return found;
+end;
+$$;
+revoke execute on function public.delete_post(bigint) from public, anon;
+grant execute on function public.delete_post(bigint) to authenticated;
+
+-- Reports somebody else's.
+create or replace function public.report_post(post bigint)
+returns boolean
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if auth.uid() is null or not exists (select 1 from public.feed_posts f where f.id = post and f.user_id <> auth.uid() and private.sees_post(f.id, f.user_id, auth.uid())) then
+    return false;
+  end if;
+  insert into public.feed_reports (post_id, user_id) values (post, auth.uid()) on conflict do nothing;
+  return true;
+end;
+$$;
+revoke execute on function public.report_post(bigint) from public, anon;
+grant execute on function public.report_post(bigint) to authenticated;
+
 -- Feedback from the app: a bug (what happened, the steps, what was expected) or an idea, with the page it's about, up to
 -- three screenshots, and the browser and screen size. Only an account may send, and it reads its own, with our status
 -- and reply (set in the dashboard: Table Editor → feedback). `answered_at` moves when either changes, and the app's bell

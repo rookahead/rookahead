@@ -114,6 +114,19 @@ export const askPractice = (ask: PracticeAsk) => {
   practiceAsk = ask
 }
 
+let levelAsk: number | null = null
+
+/** Play Cassie at this level, from a post on the feed: her setup opens on it. */
+export const askLevel = (level: number) => {
+  levelAsk = level
+}
+
+export function takeLevelAsk(): number | null {
+  const ask = levelAsk
+  levelAsk = null
+  return ask
+}
+
 export function takePracticeAsk(): PracticeAsk | null {
   const ask = practiceAsk
   practiceAsk = null

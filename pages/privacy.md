@@ -6,13 +6,13 @@ updated: 2026-12-22
 
 <div class="note">
 
-**In short:** You can use almost all of Rookahead without an account: only friends, messages, public profiles, sending feedback and starting a bootcamp need one. If you make one, we keep your email, your name and your progress so it follows you to other devices, the messages and games you send to friends, plus a simple log of when you use the app. Your profile is public unless you make it private. Games are analysed on your own device. Visits are counted without cookies.
+**In short:** You can use almost all of Rookahead without an account: only friends, messages, public profiles, sharing on the feed, sending feedback and starting a bootcamp need one. If you make one, we keep your email, your name and your progress so it follows you to other devices, the messages and games you send to friends, plus a simple log of when you use the app. Your profile is public unless you make it private. Games are analysed on your own device. Visits are counted without cookies.
 
 </div>
 
 ## Accounts are optional
 
-Reviews, puzzles, the analysis board and playing all work without signing up, and so does joining a bootcamp. Then we keep no personal information about you at all. Friends, messages, public profiles, sending feedback and starting a bootcamp need an account. If you do sign up, your account holds:
+Reviews, puzzles, the analysis board and playing all work without signing up, and so does joining a bootcamp. Then we keep no personal information about you at all. Friends, messages, public profiles, sharing on the feed, sending feedback and starting a bootcamp need an account. If you do sign up, your account holds:
 
 - your email address and your username, used only for your account (we never send newsletters or share them);
 - if you sign in with Google, the name and profile picture link Google gives us;
@@ -30,7 +30,7 @@ You can delete your Rookahead account yourself, in the Android app or on rookahe
 2. Open **Settings**, then **Account**. On phones, Settings is the gear on the You tab.
 3. Next to **Delete account**, press **Delete**, then **Delete forever**.
 
-**Deleted straight away:** your email, username and photo, your profile, your games and reviews, your puzzle progress, your settings, your Lichess connection, your friends, the messages and games you and your friends sent each other, and your usage log.
+**Deleted straight away:** your email, username and photo, your profile, your games and reviews, your puzzle progress, your settings, your Lichess connection, your friends, the messages and games you and your friends sent each other, what you shared on the feed, your likes, and your usage log.
 
 **Kept, but no longer linked to you:** feedback and reports you sent, with any screenshots, so we can still fix what they're about.
 
@@ -43,6 +43,12 @@ Public profiles are also listed on rookahead.com/leaderboard, with whether you p
 Turn on **Private profile** under Settings → Privacy and it stops at once: only your friends can open your profile then, and you’re off the leaderboard. Accounts made before this change are told first, and their profiles become public a week after they've seen the note. Deleting your account deletes your profile too.
 
 Anyone can report a public profile's name or photo. A report holds the username, the reason and an optional note, plus your account if you're signed in; we read them only to keep profiles within the rules.
+
+## The feed
+
+[The feed](/feed) shows what people chose to share, to anyone, with or without an account. Nothing is ever posted for you. When you share a Legendary move, a game you won or beating Cassie, we store the game with its review, the line you wrote, and the few facts shown under it, such as the opening, your accuracy and what the game did to your rating. Your Rookahead name takes the place of the name you played under, and the link to the game on Chess.com or Lichess is left out. A game you won names your opponent, as the game itself does; the other two don't.
+
+Only people with a public profile can share, and turning on **Private profile** hides what you've shared from everyone but your friends. You can delete a post at any time, and its likes go with it. Others see how many likes a post has, not who gave them. If you report a post, we store that you did, and don't tell its owner.
 
 ## Friends
 

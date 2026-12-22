@@ -67,6 +67,7 @@ export function titleFor(pathname: string): string {
   if (/^\/bootcamp\//.test(path)) return 'Bootcamp · Rookahead'
   if (path === '/you') return 'You · Rookahead'
   if (/^\/(profile\/)?friends$/.test(path)) return 'Friends · Rookahead'
+  if (path === '/feed') return 'Feed · Rookahead'
   if (path === '/leaderboard') return 'Leaderboard · Rookahead'
   if (path === '/xp') return 'Your XP · Rookahead'
   if (path === '/streak') return 'Streak · Rookahead'

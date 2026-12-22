@@ -33,14 +33,14 @@ import { useStoreVersion } from './lib/syncBus'
 import { AnalysisPage } from './pages/Analysis'
 import { AuthPage } from './pages/Auth'
 import { BootcampPage } from './pages/Bootcamp'
-import { BlogPage } from './pages/Blog'
 import { NotificationsPage } from './pages/Notifications'
 import { EditorPage } from './pages/Editor'
 import { FeedbackHost } from './components/FeedbackDialog'
 import { FeedbackPage } from './pages/Feedback'
 import { HelpPage } from './pages/Help'
 import { JoinPage } from './pages/Join'
-import { FriendsPage } from './pages/Friends'
+import { CommunityPage, FeedPage, type CommunityTab } from './pages/Feed'
+import { FriendsPage, LeaderboardPage } from './pages/Friends'
 import { GetStartedPage } from './pages/GetStarted'
 import { HomePage } from './pages/Home'
 import { LegendaryPage } from './pages/Legendary'
@@ -207,6 +207,8 @@ export default function App() {
       style: goes ? ({ '--left-at': `${-sliding.y}px` } as CSSProperties) : undefined,
     }
   }
+  // A phone's Community: one page, whichever of its tabs (or the one sliding away).
+  const community = phone ? [appRoute, sliding?.route].find((r): r is CommunityTab => r === 'feed' || r === 'leaderboard' || r === 'blog') : undefined
   const online = useOnline()
   const theme = settings.appearance === 'system' ? (systemLight ? 'light' : 'dark') : settings.appearance
   // Layout effect, so the first paint already has the right colours and widths.
@@ -356,7 +358,9 @@ export default function App() {
             {appRoute === 'legendary' && <LegendaryPage settings={settings} onOpenAnalysis={openAnalysis} />}
             {appRoute && !auth && <PublicNote route={appRoute} />}
             {appRoute === 'notifications' && <NotificationsPage notifyOff={settings.notifyOff} />}
-            {(appRoute === 'friends' || appRoute === 'leaderboard') && <FriendsPage leaderboard={appRoute === 'leaderboard'} />}
+            {appRoute === 'friends' && <FriendsPage />}
+            {!phone && appRoute === 'feed' && <FeedPage settings={settings} onOpenAnalysis={openAnalysis} />}
+            {!phone && appRoute === 'leaderboard' && <LeaderboardPage />}
             {appRoute === 'xp' && <XpPage />}
             {appRoute === 'streak' && <StreakPage />}
             {appRoute === 'feedback' && <FeedbackPage />}
@@ -374,9 +378,9 @@ export default function App() {
             )}
             {appRoute === 'settings' &&
               (phone && !settingsSection(pathname) ? <YouPage settings={settings} updateSettings={updateSettings} /> : <SettingsPage settings={settings} updateSettings={updateSettings} />)}
-            {(appRoute === 'blog' || sliding?.route === 'blog') && phone && (
-              <div {...slideHost('blog')}>
-                <BlogPage />
+            {community && (
+              <div {...slideHost(community)}>
+                <CommunityPage tab={community} settings={settings} onOpenAnalysis={openAnalysis} />
               </div>
             )}
             {playMounted && (

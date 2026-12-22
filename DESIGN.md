@@ -426,7 +426,17 @@ the main blue) and the ways to send it; on the right the badge, when a friend co
 own page has the window to itself: the Get started page's bar, and a 520px card with the same picture on the blog's board; once you're friends the ? is a
 knight. The picture in chats is public/join.png.
 
-**Leaderboard** (/leaderboard, in Community's menu; a phone's third tab on Friends): ranked by XP, This week or This month (pill tabs, level with the title).
+**The feed** (/feed, first in Community's menu; feed.css): what people chose to share, never posted for them. A post is one card: its
+board (348px) at the left, and beside it the face, name and when, a 22px headline after its mark (the Legendary badge, the rook cup,
+or Cassie with X eyes, her head tipped), the poster's line, up to three facts as grey tiles (18px over 13px), then one outlined button
+and a heart in the pink. A Legendary move waits to be shown, then plays with its arrow and badge; a game plays its big moments by
+itself while it's on screen, a bar in parts under the board; it stops at the end, and stays still with reduced motion. Under 660px the
+board and words are half each; under 520px the board goes between the headline and the tiles. Friends | Global (pill tabs) and Share in
+the head. Beside it, Ready to share (the only blue button) and this week's first three. Sharing is a 420px window (a sheet on a
+phone): the list, then the board, one line of 120 characters and Post. Home has a row of it under Legendary moves, in the same cards.
+On a phone the Community tab holds Feed, Leaderboard and Blog as tabs, Share a round + in the bar and Ready to share one row.
+
+**Leaderboard** (/leaderboard, in Community's menu; a phone's second tab in Community): ranked by XP, This week or This month (pill tabs, level with the title).
 The first three stand on rook towers with the logo's battlements, second, first, third: 132, 100 and 76px of wall in #1b4ef5,
 #3c6bd7 and #4f76cc, the place and the XP on it, the face (68px for the first, 56px) and name above; a grey tower with a ?
 where nobody has earned any yet. Everyone else is a 68px row in one card (66px on a phone): place, face, name and badges, level and
@@ -466,7 +476,7 @@ name (rating), when · the result, the !! badge; the move; its board. The board 
 
 **Sidebar**: at the top the logo (a 34px black-and-white tile, 2px in from the bars' left edge) and beside it the name in two lines: ROOK (R and K
 dimmed, the O's solid eyes with pupils looking ahead) over AHEAD in white, set 9px to the right; 12px capitals, the two lines (28px) a little shorter than the tile. Then Home, Play, Puzzles, Study (our rook in a graduation cap; a menu: Analysis
-board, and Bootcamp with its tent), Community (three pawns; a menu: Leaderboard with three rook towers, and Blog), Game review (the game you were just on, or Load a game; a soft wash of the board's light square, its word and icon
+board, and Bootcamp with its tent), Community (three pawns; a menu: Feed, Leaderboard with three rook towers, and Blog), Game review (the game you were just on, or Load a game; a soft wash of the board's light square, its word and icon
 in that blue, and a pill of it at the row's end counting this week's games not reviewed yet, up to 99+; in light, the
 Play online card's pale blue under navy words, with a navy count). At the foot, Help us get better (an 88px
 navy card, pawns carrying the rook; a 40px button with a pawn in a window under 676px tall and on the rail), the pink
@@ -608,7 +618,7 @@ all), each piece gliding on its own (0.26s), so one can start before the last ar
 draws to a scan line, its badges as it reaches them. A beat (0.45s) later it fades into the report. A
 tap skips it, Start review works during it, and it's never on a reload, a game opened at a move, or with reduced motion.
 
-**Tab bar** (phones, TabBar.tsx): the five tabs (Home, Puzzles, Analyze, Blog, You) in one pill floating 8px over the
+**Tab bar** (phones, TabBar.tsx): the five tabs (Home, Puzzles, Analyze, Community, You) in one pill floating 8px over the
 foot of the page and 16px in from its sides (level with the cards), 58px to 66px tall with the width, the Dock's shadow
 on frosted glass (the grey at 72%, blurred 16px). Each tab is its solid icon over its name; the tab you're on is lit by
 a pill in the colour of the page you're on, which glides to the tab you pick (0.34s). The page's main thing to do is a
@@ -790,7 +800,7 @@ button's), the review with its coach, the ten verdicts, a puzzle to try, Cassie'
 the footer. Get started turns into the username box where it stands. A phone has the same screens in one column, the words first. Boards: only
 Legendary shows its name; at mate both kings get a badge, in and out together.
 
-**The blog** (scripts/build-blog.mjs, public/blog.css; a phone's Blog tab is pages/Blog.tsx): the newest post and the room over it
+**The blog** (scripts/build-blog.mjs, public/blog.css; a phone's is a tab of Community, pages/Blog.tsx): the newest post and the room over it
 fill the window, its words on navy (#0d2a85, in both themes) and its picture coming out of it on the right, under them on a phone; the
 rest are two to a row, the picture over the words (beside them in the app). Every post has a picture of its own (blog/covers): a 3D
 scene of our own pieces, logo, badges or screens on the board's blues, saying what the post is about. No stock photos. Behind it all a

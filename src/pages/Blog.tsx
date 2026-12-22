@@ -22,31 +22,27 @@ const day = (date: string) => new Date(`${date}T12:00:00`).toLocaleDateString(un
 
 let cached: Post[] | null = null
 
-/** The list, on the board with the knight (boardKnight.ts). */
+/** The list, on the board with the knight (boardKnight.ts), who has a strip of it over the newest post. */
 function KnightBoard({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null)
   useEffect(
     () =>
       startKnight(ref.current!, {
-        solid: '.page-header, .blog-heading, .blog-card, .blog-card-skel, .blog-note',
+        solid: '.blog-card, .blog-card-skel, .blog-note',
         knight: '<span class="card-piece knight white"></span>',
         pawn: '<span class="card-piece pawn black"></span>',
       }),
     [],
   )
   return (
-    <div className="blog-page knight-host" ref={ref}>
+    <div className="blog-posts knight-host" ref={ref}>
       {children}
     </div>
   )
 }
 
-/**
- * Phones' Blog tab: the posts, and a post opened in the app (the blog's own page in a frame, showing just the post).
- * Desktop has the blog itself, at the same addresses.
- */
-export function BlogPage() {
-  const slug = /^\/blog\/([a-z0-9-]+)\/?$/.exec(usePathname())?.[1]
+/** The posts; what came before stays while they're asked for. */
+function usePosts() {
   const [posts, setPosts] = useState(cached)
   const [failed, setFailed] = useState(false)
   useEffect(() => {
@@ -57,6 +53,16 @@ export function BlogPage() {
       .then((list: Post[]) => setPosts((cached = list)))
       .catch(() => setFailed(true))
   }, [])
+  return { posts, failed }
+}
+
+/**
+ * A post opened in the app, on a phone: the blog's own page in a frame, showing just the post. Desktop has the blog
+ * itself, at the same addresses.
+ */
+export function BlogPage() {
+  const slug = /^\/blog\/([a-z0-9-]+)\/?$/.exec(usePathname())?.[1]
+  const { posts } = usePosts()
 
   // A link in a post: another post opens here, the rest of the site in the app, and other sites outside it.
   useEffect(() => {
@@ -72,21 +78,21 @@ export function BlogPage() {
     return () => window.removeEventListener('message', open)
   }, [])
 
-  if (slug) {
-    const post = posts?.find((p) => p.slug === slug)
-    return (
-      <div className="blog-page reading">
-        <PageHeader back="/blog" phoneTitle={post?.title ?? 'Blog'} />
-        <iframe key={slug} className="blog-frame" src={`/blog/${slug}${location.hash}`} title={post?.title ?? 'Post'} />
-      </div>
-    )
-  }
+  const post = posts?.find((p) => p.slug === slug)
+  return (
+    <div className="blog-page reading">
+      <PageHeader back="/blog" phoneTitle={post?.title ?? 'Blog'} />
+      <iframe key={slug} className="blog-frame" src={`/blog/${slug}${location.hash}`} title={post?.title ?? 'Post'} />
+    </div>
+  )
+}
 
+/** The posts, for a phone's Community (pages/Feed.tsx). */
+export function BlogPosts() {
+  const { posts, failed } = usePosts()
   return (
     <KnightBoard>
-      <PageHeader phoneOnly />
       <div className="blog-list">
-        <h1 className="blog-heading">Blog</h1>
         {failed && <p className="blog-note">The posts didn’t load. Check your connection.</p>}
         {!posts && !failed && [0, 1, 2].map((i) => <Skel key={i} className={`home-card blog-card-skel ${i ? '' : 'latest'}`} />)}
         {/* The newest post is the big one, its picture over the words; the rest have theirs beside. */}

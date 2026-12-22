@@ -281,19 +281,19 @@ export function PeopleGuest({ title, children }: { title: string; children: Reac
 export const FriendsGuest = () => <PeopleGuest title="Add your friends">See who’s around, write to them, and send them games.</PeopleGuest>
 
 type Tab = 'friends' | 'requests'
-/** Friends and Requests, with how many wait for your answer; on a phone's page, Players too (a guest has no requests). */
-export function FriendTabs<T extends Tab | 'leaderboard'>({ tab, waiting, leaderboard = false, guest = false, onTab }: { tab: T; waiting: number; leaderboard?: boolean; guest?: boolean; onTab: (t: T) => void }) {
-  const options: [Tab | 'leaderboard', ReactNode][] = [['friends', 'Friends']]
-  if (!guest)
-    options.push([
+/** Friends and Requests, with how many wait for your answer. */
+export function FriendTabs({ tab, waiting, onTab }: { tab: Tab; waiting: number; onTab: (t: Tab) => void }) {
+  const options: [Tab, ReactNode][] = [
+    ['friends', 'Friends'],
+    [
       'requests',
       <>
         Requests
         {waiting > 0 && <b>{waiting}</b>}
       </>,
-    ])
-  if (leaderboard) options.push(['leaderboard', 'Leaderboard'])
-  return <PillTabs className="people-tabs" label="Show" value={tab} options={options as [T, ReactNode][]} onChange={onTab} />
+    ],
+  ]
+  return <PillTabs className="people-tabs" label="Show" value={tab} options={options} onChange={onTab} />
 }
 
 /** Friends in the sidebar's row of icons, with a dot while a request waits, and its window. */
