@@ -1,8 +1,8 @@
 import type { Route } from './router'
 
-// The app's sections, for the sidebar. `path: null` = no page: its menu (Study), or not built yet ("Soon"). Your profile opens from the user card at its foot.
+// The app's sections, for the sidebar. `path: null` = no page: its menu (Community, Study), or not built yet ("Soon"). Your profile opens from the user card at its foot.
 export interface NavItem {
-  id: 'home' | 'play' | 'puzzles' | 'analysis' | 'board' | 'games' | 'legendary'
+  id: 'home' | 'play' | 'puzzles' | 'community' | 'analysis' | 'board' | 'games' | 'legendary'
   label: string
   path: string | null
   /** Solid icon (even-odd, so inner shapes are cut out), 24×24 unless `grid` says otherwise. */
@@ -13,7 +13,7 @@ export interface NavItem {
   cuts?: { d: string; width?: number }[]
   /** Other pages that light it up (Study: the board editor too). */
   also?: Route[]
-  /** Its own pages, shown beside it when it's pointed at (desktop): Study's two boards. */
+  /** Its own pages, shown beside it when it's pointed at (desktop): Study's two boards, Community's leaderboard and blog. */
   menu?: NavShortcut[]
 }
 
@@ -22,6 +22,8 @@ export interface NavShortcut {
   path: string
   /** Its solid icon, as the sidebar's own. */
   solid: Pick<NavItem, 'icon' | 'grid' | 'cuts'>
+  /** A site of its own (the blog), so a plain link. */
+  outside?: boolean
 }
 
 // Solid icons, for the Study menu and the pages that borrow them.
@@ -48,6 +50,13 @@ export const KNIGHT: Pick<NavItem, 'icon' | 'cuts'> = {
     { d: 'M13.2 9.4c.9 1.6 1.2 3.4.8 5.4', width: 0.9 },
   ],
 }
+
+/** The leaderboard's three rook towers, the first in the middle. */
+export const TOWERS: Pick<NavItem, 'icon'> = {
+  icon: 'M8.6 3H10.3V4.7H11.15V3H12.85V4.7H13.7V3H15.4V21H8.6ZM1.4 9H3.1V10.7H3.95V9H5.05V10.7H5.9V9H7.6V21H1.4ZM16.4 12H18.1V13.7H18.95V12H20.05V13.7H20.9V12H22.6V21H16.4Z',
+}
+/** The blog's: a page of writing, Phosphor's (MIT). */
+const PAPER = 'M216,48H56A16,16,0,0,0,40,64V184a8,8,0,0,1-16,0V88A8,8,0,0,0,8,88v96.11A24,24,0,0,0,32,208H208a24,24,0,0,0,24-24V64A16,16,0,0,0,216,48ZM176,152H96a8,8,0,0,1,0-16h80a8,8,0,0,1,0,16Zm0-32H96a8,8,0,0,1,0-16h80a8,8,0,0,1,0,16Z'
 
 export const NAV_ITEMS: NavItem[] = [
   // The logo goes Home too, but a row of its own is easier to find. A rook with a door: a rook you live in.
@@ -85,6 +94,18 @@ export const NAV_ITEMS: NavItem[] = [
       { label: 'Bootcamp', path: '/bootcamp', solid: TENT },
     ],
   },
+  // Community: a menu, as Study. Three pawns, the two behind showing past a gap round the one in front.
+  {
+    id: 'community',
+    label: 'Community',
+    path: null,
+    icon: 'M12 2.6a3.7 3.7 0 1 1 0 7.4 3.7 3.7 0 0 1 0-7.4zM9.2 10.5h5.6c-.1 3.2 1.2 5.3 3.6 6.7v4.4H5.6v-4.4c2.4-1.4 3.7-3.5 3.6-6.7zM5 7.4a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3.2 13H6.9C6.6 14.4 5.6 15.7 4.1 16.6V21.6H.4V18.4C2.3 17.4 3.3 15.7 3.2 13zM19 7.4a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM20.8 13H17.1C17.4 14.4 18.4 15.7 19.9 16.6V21.6H23.6V18.4C21.7 17.4 20.7 15.7 20.8 13z',
+    also: ['leaderboard', 'xp'],
+    menu: [
+      { label: 'Leaderboard', path: '/leaderboard', solid: TOWERS },
+      { label: 'Blog', path: '/blog', solid: { icon: PAPER, grid: 256 }, outside: true },
+    ],
+  },
   // Rookahead's main thing, one click from any page. The coach's speech bubble, a verdict's star cut out of it.
   {
     id: 'analysis',
@@ -104,18 +125,17 @@ export interface PhoneTab extends Pick<NavItem, 'icon' | 'grid' | 'cuts'> {
 }
 
 const HOME_ICON = NAV_ITEMS.find((i) => i.id === 'home')!.icon
-// Phosphor's fill set (MIT): a page of writing, and a person.
-const PAPER = 'M216,48H56A16,16,0,0,0,40,64V184a8,8,0,0,1-16,0V88A8,8,0,0,0,8,88v96.11A24,24,0,0,0,32,208H208a24,24,0,0,0,24-24V64A16,16,0,0,0,216,48ZM176,152H96a8,8,0,0,1,0-16h80a8,8,0,0,1,0,16Zm0-32H96a8,8,0,0,1,0-16h80a8,8,0,0,1,0,16Z'
+// Phosphor's fill set (MIT): a person.
 const PERSON = 'M230.93,220a8,8,0,0,1-6.93,4H32a8,8,0,0,1-6.92-12c15.23-26.33,38.7-45.21,66.09-54.16a72,72,0,1,1,73.66,0c27.39,8.95,50.86,27.83,66.09,54.16A8,8,0,0,1,230.93,220Z'
 
 /** The sidebar's solid icons: Home's rook with a door, the puzzle piece, the Analysis board's knight. */
 export const PHONE_TABS: PhoneTab[] = [
-  // Only Home itself: Play, Legendary moves and Analysis are pages you go to from it, and light no tab.
-  { id: 'home', label: 'Home', path: '/', icon: HOME_ICON, routes: ['home'] },
+  // Home itself and your XP, opened from its corner: Play, Legendary moves and Analysis are pages you go to from it, and light no tab.
+  { id: 'home', label: 'Home', path: '/', icon: HOME_ICON, routes: ['home', 'xp'] },
   { id: 'puzzles', label: 'Puzzles', path: '/puzzles', icon: PUZZLE_PIECE, grid: 256, routes: ['puzzles'] },
   { id: 'analyze', label: 'Analyze', path: '/board', ...KNIGHT, routes: ['board'] },
   { id: 'blog', label: 'Blog', path: '/blog', icon: PAPER, grid: 256, routes: ['blog'] },
-  { id: 'you', label: 'You', path: '/profile', icon: PERSON, grid: 256, routes: ['games', 'friends', 'you', 'settings', 'help'] },
+  { id: 'you', label: 'You', path: '/profile', icon: PERSON, grid: 256, routes: ['games', 'friends', 'leaderboard', 'you', 'settings', 'help'] },
 ]
 
 /** Review's Load a game, asked for from the tab bar. */

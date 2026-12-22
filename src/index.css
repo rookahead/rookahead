@@ -1162,7 +1162,7 @@ svg {
   display: none;
 }
 
-@media (max-height: 633px) {
+@media (max-height: 675px) {
   .sidebar .help-card {
     height: 40px;
     border-radius: 12px;
@@ -1184,13 +1184,13 @@ svg {
 }
 
 /* Shorter still: the pages and your card come first. */
-@media (max-height: 645px) {
+@media (max-height: 687px) {
   .sidebar.rail .help-card {
     display: none;
   }
 }
 
-@media (max-height: 584px) {
+@media (max-height: 626px) {
   .sidebar .help-card {
     display: none;
   }
@@ -8341,14 +8341,11 @@ button.bc-seat.invite:hover .bc-face {
   font-size: 14px;
 }
 
-/* Your visit streak (HomeBar.tsx, StreakCount): a green flame and the number, no pill. At the greeting's end on a
-   computer, in the bar's left on a phone. */
+/* A flame and a run's length (Rated's card). */
 .home-streak-count {
   flex: none;
   display: inline-flex;
   align-items: center;
-  gap: 0;
-  height: 44px;
   color: var(--goal-done);
   font: 700 19px/1 var(--font-ui);
   font-variant-numeric: tabular-nums;
@@ -8359,15 +8356,405 @@ button.bc-seat.invite:hover .bc-face {
   height: 26px;
 }
 
-/* Close to the flame (its drawing leaves room at its side), and on its middle line. */
 .home-streak-count b {
   margin-left: -2.5px;
-  translate: 0 0.25px;
 }
 
-/* A computer's screen puts the digits a pixel higher. */
-.home-top .home-streak-count b {
-  translate: 0 1.25px;
+.xp-shield {
+  flex: none;
+  display: block;
+}
+
+/* Its corners rounded as the flame's are. */
+.xp-shield path {
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-width: 1.3;
+  stroke-linejoin: round;
+}
+
+/* Your level and your visit streak (Xp.tsx, HomeCounts), one pill: at the greeting's end on a computer, in the bar's
+   left on a phone. */
+.home-counts {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  height: 42px;
+  padding: 0 14px 0 9px;
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--goal-done);
+  font: 700 18px/1 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+  transition: opacity 0.15s;
+}
+
+a.home-counts:active {
+  opacity: 0.6;
+}
+
+.home-counts > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.home-counts .waiting b {
+  visibility: hidden;
+}
+
+/* Your XP in a puzzle's card (XpStrip): your level, the bar to the next, and how far along it is. */
+.xp-strip {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--goal-done);
+}
+
+.xp-strip-level {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-left: -5px;
+  font: 700 18px/1 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+}
+
+.xp-strip em {
+  min-width: 62px;
+  color: var(--muted);
+  font: normal 650 14px/1 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.xp-strip em.got {
+  color: var(--goal-done);
+  animation: rise-in 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.xp-strip.waiting :is(b, em) {
+  visibility: hidden;
+}
+
+.xp-bar {
+  flex: 1;
+  display: block;
+  height: 12px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--goal-done) 20%, var(--card));
+  overflow: hidden;
+}
+
+.xp-bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--goal-done);
+  transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Your level, large (LevelBar): on Your XP and the leaderboard. */
+.level-bar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--goal-done);
+}
+
+.level-bar .xp-shield {
+  margin: -4px -4px -4px -10px;
+}
+
+.level-bar > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.level-bar strong {
+  display: block;
+  height: 24px;
+  margin-bottom: 13px;
+  color: var(--text);
+  font: 700 23px/24px var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+.level-bar p {
+  display: flex;
+  justify-content: space-between;
+  min-height: 14px;
+  margin: 10px 0 0;
+  color: var(--muted);
+  font: 600 14px/1 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Your XP (/xp): where it came from, a card a day. */
+.xp-log {
+  display: grid;
+  gap: 16px;
+}
+
+.xp-day h2,
+.xp-day li {
+  display: flex;
+  align-items: center;
+}
+
+.xp-day h2 {
+  justify-content: space-between;
+  margin: 0 0 8px;
+  font: 700 17px/22px var(--font-ui);
+}
+
+.xp-day ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.xp-day li {
+  gap: 12px;
+  min-height: 40px;
+  font: 550 15px/1.2 var(--font-ui);
+}
+
+.xp-day li > span {
+  flex: 1;
+}
+
+.xp-day li small {
+  margin-left: 7px;
+  color: var(--muted);
+  font: inherit;
+}
+
+.xp-day b {
+  color: var(--goal-done);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+:is(.xp-day, .earn-xp) li > svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  fill: var(--text-2);
+}
+
+:is(.xp-day, .earn-xp) li > .flame.lit {
+  fill: var(--text-2);
+}
+
+.xp-more {
+  justify-self: center;
+}
+
+/* A new level (LevelUp.tsx), over the board it was reached on, or all of Home: the shield fills, the number turns over
+   and squares fly out. */
+.level-up {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  overflow: hidden;
+  color: var(--goal-done);
+  cursor: pointer;
+  animation: level-up-dim 2.9s linear both;
+}
+
+.level-up.whole {
+  position: fixed;
+  z-index: 200;
+  border-radius: 0;
+}
+
+.level-up-in {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  animation: level-up-in 2.9s both;
+}
+
+.level-up-in > span {
+  color: #fff;
+  font: 700 30px/1 var(--font-display);
+  animation: rise-in 0.4s 1.3s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.level-up-shield {
+  position: relative;
+  width: 170px;
+  height: 170px;
+  animation: level-up-hit 2.9s both;
+}
+
+.level-up-shield > * {
+  position: absolute;
+  inset: 0;
+}
+
+.level-up-shield svg {
+  opacity: 0.24;
+}
+
+.level-up-shield svg + svg {
+  opacity: 1;
+  animation: level-up-fill 0.95s 0.2s cubic-bezier(0.5, 0, 0.3, 1) both;
+}
+
+.level-up-shield b {
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font: 800 54px/1 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  animation: level-up-was 0.2s 1.12s ease-in both;
+}
+
+.level-up-shield b + b {
+  color: #0c2a19;
+  animation: level-up-is 0.34s 1.22s cubic-bezier(0.2, 1.5, 0.4, 1) both;
+}
+
+.level-up-shield i {
+  inset: 50% auto auto 50%;
+  width: var(--size);
+  height: var(--size);
+  margin: calc(var(--size) / -2);
+  border-radius: 3px;
+  background: var(--tint);
+  animation: level-up-fly 0.95s 1.2s cubic-bezier(0.15, 0.8, 0.35, 1) both;
+}
+
+@keyframes level-up-dim {
+  0%,
+  100% {
+    background: rgb(10 12 18 / 0);
+  }
+
+  7%,
+  88% {
+    background: rgb(10 12 18 / 0.74);
+  }
+}
+
+@keyframes level-up-in {
+  0% {
+    opacity: 0;
+    scale: 0.5;
+  }
+
+  9% {
+    opacity: 1;
+    scale: 1.06;
+  }
+
+  14%,
+  88% {
+    opacity: 1;
+    scale: 1;
+    translate: 0 0;
+  }
+
+  100% {
+    opacity: 0;
+    scale: 0.96;
+    translate: 0 -10px;
+  }
+}
+
+@keyframes level-up-hit {
+  0%,
+  37% {
+    scale: 1;
+  }
+
+  40% {
+    scale: 0.9;
+  }
+
+  45% {
+    scale: 1.16;
+  }
+
+  50% {
+    scale: 0.98;
+  }
+
+  55%,
+  100% {
+    scale: 1;
+  }
+}
+
+@keyframes level-up-fill {
+  from {
+    clip-path: inset(88% 0 0);
+  }
+
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes level-up-was {
+  to {
+    opacity: 0;
+    translate: 0 -26px;
+  }
+}
+
+@keyframes level-up-is {
+  from {
+    opacity: 0;
+    translate: 0 28px;
+    scale: 0.7;
+  }
+}
+
+@keyframes level-up-fly {
+  0% {
+    opacity: 0;
+    translate: 0 0;
+  }
+
+  8%,
+  65% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    translate: var(--x) var(--y);
+    rotate: var(--turn);
+  }
+}
+
+/* A phone's result card comes up once it's done. */
+:root[data-level-up] .cassie-end {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xp-bar i {
+    transition: none;
+  }
+
+  .xp-strip em.got,
+  .level-up-in,
+  .level-up-in * {
+    animation: none;
+  }
+
+  .level-up-shield :is(i, b:not(b + b)) {
+    display: none;
+  }
 }
 
 /* The coach at the top of Home: its face, and the greeting beside it. */
@@ -8843,202 +9230,6 @@ button.bc-seat.invite:hover .bc-face {
 /* The coach over a puzzle's board, in the room a player's bar has on Play. */
 .start-coach {
   height: 100%;
-}
-
-/* Where the board would be: a board in your colours with your chapters climbing it (puzzles/BoardPath.tsx). Done
-   ones ticked in the accent, the one you're on lit with the coach's face standing on it, the ones ahead faint. Sizes
-   follow the board's (--sq, a square). */
-.board-path {
-  --sq: calc(var(--board-size) / 8);
-  position: relative;
-  width: var(--board-size);
-  height: var(--board-size);
-  border-radius: 12px;
-  background-size: 100% 100%;
-}
-
-.board-path ol {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.board-path-line {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  fill: none;
-  stroke: #fff;
-  stroke-opacity: 0.55;
-  stroke-width: 0.045;
-  stroke-dasharray: 0.03 0.14;
-  stroke-linecap: round;
-}
-
-.path-step {
-  position: absolute;
-  left: calc((var(--f) + 0.5) * var(--sq));
-  top: calc((var(--r) + 0.5) * var(--sq));
-  width: calc(var(--sq) * 0.72);
-  height: calc(var(--sq) * 0.72);
-  translate: -50% -50%;
-  border-radius: 12px;
-  display: grid;
-  place-items: center;
-  font: 800 18px/1 var(--font-display);
-}
-
-.path-step.done,
-.path-step.current {
-  background: var(--brand);
-  color: var(--brand-ink);
-}
-
-.path-step.ahead {
-  background: rgba(255, 255, 255, 0.3);
-  color: rgba(0, 0, 0, 0.55);
-}
-
-.path-step > svg {
-  width: 45%;
-  height: 45%;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 3;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.path-step.current {
-  box-shadow: 0 0 0 5px color-mix(in srgb, var(--brand) 35%, transparent);
-}
-
-.path-step-go {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  border-radius: inherit;
-  color: inherit;
-  text-decoration: none;
-}
-
-/* You, your avatar in a white frame, floating over the chapter's top edge: a slow rise and fall with a little sway,
-   its shadow on the tile shrinking as it rises (like Cassie on Home). It's placed at the square's middle (--f, --r)
-   and slides to the next chapter's when you move on, jumping in an arc on the way (BoardPath.tsx). */
-.path-me {
-  --face: calc(var(--sq) * 0.62);
-  position: absolute;
-  z-index: 1;
-  left: calc((var(--f) + 0.5) * var(--sq));
-  top: calc((var(--r) + 0.5) * var(--sq));
-  width: 0;
-  height: 0;
-  pointer-events: none;
-  transition: left 0.7s cubic-bezier(0.45, 0, 0.3, 1), top 0.7s cubic-bezier(0.45, 0, 0.3, 1);
-}
-
-.path-me-jump {
-  position: absolute;
-  inset: 0;
-}
-
-.path-me.hopping .path-me-jump {
-  animation: face-hop 0.7s cubic-bezier(0.3, 0, 0.3, 1);
-}
-
-@keyframes face-hop {
-  0%,
-  100% {
-    translate: 0 0;
-  }
-  45% {
-    translate: 0 calc(var(--sq) * -0.6);
-  }
-}
-
-.path-step-face {
-  position: absolute;
-  left: calc(var(--face) / -2);
-  bottom: calc(var(--sq) * 0.36 + 4px);
-  width: var(--face);
-  height: var(--face);
-  box-shadow: 0 0 0 3px #fff;
-  animation: face-float 3.6s ease-in-out infinite;
-}
-
-.path-step-shadow {
-  position: absolute;
-  left: calc(var(--sq) * -0.25);
-  top: calc(var(--sq) * -0.36 - 4px);
-  width: calc(var(--sq) * 0.5);
-  height: 8px;
-  border-radius: 50%;
-  background: rgba(0, 0, 0, 0.3);
-  animation: face-shadow 3.6s ease-in-out infinite;
-}
-
-@keyframes face-float {
-  0%,
-  100% {
-    translate: 0 0;
-    rotate: -4deg;
-  }
-  50% {
-    translate: 0 -7px;
-    rotate: 3deg;
-  }
-}
-
-@keyframes face-shadow {
-  0%,
-  100% {
-    scale: 1;
-    opacity: 1;
-  }
-  50% {
-    scale: 0.7;
-    opacity: 0.6;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .path-step-face,
-  .path-step-shadow,
-  .path-me.hopping .path-me-jump {
-    animation: none;
-  }
-
-  .path-me {
-    transition: none;
-  }
-}
-
-.path-step-label {
-  position: absolute;
-  left: calc(100% + 14px);
-  top: 50%;
-  translate: 0 -50%;
-  padding: 8px 12px;
-  border-radius: 10px;
-  background: var(--bg);
-  color: var(--muted);
-  font: 500 13px/1.35 var(--font-ui);
-  white-space: nowrap;
-  pointer-events: none;
-}
-
-.path-step-label.left {
-  left: auto;
-  right: calc(100% + 14px);
-}
-
-.path-step-label strong {
-  display: block;
-  color: var(--text);
-  font-size: 14px;
-  font-weight: 650;
 }
 
 /* Puzzles' four modes: Home's tiles, square, two by two. */
@@ -14520,6 +14711,14 @@ a.gs-brand:focus-visible {
   color: var(--text-2);
 }
 
+/* What to find, by itself while you solve (Rated: its card says whose move it is): two lines where it's long. */
+.rp-coach .home-welcome > h1:first-child {
+  color: var(--text);
+  font: 600 17px/22px var(--font-ui);
+  letter-spacing: 0;
+  white-space: normal;
+}
+
 .rp-coach .home-welcome .rp-turn {
   margin: 0;
   font-size: 16px;
@@ -14812,7 +15011,7 @@ a.gs-brand:focus-visible {
   border-radius: 999px;
 }
 
-/* Your rating, and your chapter's XP in the dashboard's green. */
+/* Your rating, and your XP in the dashboard's green. */
 .rp-score {
   flex-shrink: 0;
   display: flex;
@@ -14821,6 +15020,23 @@ a.gs-brand:focus-visible {
   padding: 16px 18px;
   border-radius: 10px;
   background: var(--card);
+}
+
+/* Rated's: room round each of its three rows. */
+.rp-score.rated {
+  gap: 20px;
+  padding: 20px 22px 22px;
+}
+
+.rated .rp-score-top {
+  flex-wrap: wrap;
+  row-gap: 9px;
+}
+
+.rp-label {
+  flex-basis: 100%;
+  color: var(--muted);
+  font: 550 14px/1 var(--font-ui);
 }
 
 .rp-score-top {
@@ -14859,86 +15075,79 @@ a.gs-brand:focus-visible {
   margin-left: auto;
 }
 
-/* XP: what this puzzle earned, a thick bar with its fill set in a dark-green track, the numbers under it, and the
-   chapter's number on a flag beside it. */
-.rp-xp {
-  display: flex;
-  align-items: center;
-  gap: 16px;
+/* Whose move it is, at the row's end while you solve (the run steps up beside the rating); a square of their colour. */
+.rp-score-top .rp-run.near {
+  margin-left: 2px;
 }
 
-.rp-xp-main {
+.rp-mover {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  color: var(--text-2);
+  font: 600 15px/1 var(--font-ui);
+  white-space: nowrap;
+}
+
+.rp-mover i {
+  width: 13px;
+  height: 13px;
+  border-radius: 4px;
+  background: #fff;
+  box-shadow: 0 0 0 1.5px var(--muted);
+}
+
+.rp-mover.black i {
+  background: #1c1c1f;
+}
+
+/* Focus says it under the card, with how it went. */
+:root[data-focus] .rp-mover {
+  display: none;
+}
+
+/* The puzzle's own numbers under a line, once it's over. */
+.rp-facts {
+  display: flex;
+  gap: 20px;
+  margin: 0;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+}
+
+.rp-facts div {
   flex: 1;
   min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+  animation: rise-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
-.rp-xp-head {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  font: 750 15px/1 var(--font-ui);
-  color: var(--text);
+/* The theme's name is the long one. */
+.rp-facts div:first-child {
+  flex-grow: 1.65;
 }
 
-.rp-gain {
-  color: var(--goal-done);
-  animation: rise-in 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+.rp-facts div:nth-child(2) {
+  animation-delay: 0.06s;
 }
 
-.rp-bar {
-  height: 20px;
-  padding: 3px;
-  box-sizing: border-box;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--goal-done) 20%, var(--card));
+.rp-facts div:nth-child(3) {
+  animation-delay: 0.12s;
 }
 
-.rp-bar span {
-  display: block;
-  height: 100%;
-  min-width: 14px;
-  border-radius: inherit;
-  background: var(--goal-done);
-  transition: width 0.5s ease-out;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .rp-bar span {
-    transition: none;
-  }
-}
-
-.rp-xp-nums {
-  display: flex;
-  justify-content: space-between;
-  font: 650 13px/1 var(--font-ui);
+.rp-facts dt {
   color: var(--muted);
-  font-variant-numeric: tabular-nums;
+  font: 550 14px/1 var(--font-ui);
 }
 
-.rp-xp-now {
-  color: var(--goal-done);
-}
-
-.rp-flag {
-  flex-shrink: 0;
-  width: 46px;
-  height: 56px;
-  padding-top: 13px;
-  box-sizing: border-box;
-  display: flex;
-  justify-content: center;
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 84%, 0 100%);
-  background: var(--surface-4);
+.rp-facts dd {
+  margin: 8px 0 0;
+  overflow: hidden;
   color: var(--text);
-  font: 800 20px/1 var(--font-display);
-}
-
-:root[data-theme='light'] .rp-flag {
-  background: var(--t-high);
+  font: 700 16px/18px var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* Home's streak (.home-streak-count), in the card's top row; grey until a puzzle is solved. The number a little
@@ -15905,6 +16114,24 @@ a.gs-brand:focus-visible {
     background: none;
   }
 
+  .rp-under-board .rp-score.rated {
+    gap: 14px;
+  }
+
+  /* On the number's own line: the three rows stay clear of the buttons. */
+  .rp-under-board .rp-score-top {
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+
+  .rp-under-board .rp-label {
+    flex-basis: auto;
+  }
+
+  .rp-under-board .rp-facts {
+    padding-top: 12px;
+  }
+
   .rp-under-board .rp-recent {
     display: grid;
     grid-template-columns: repeat(10, 1fr);
@@ -15920,7 +16147,7 @@ a.gs-brand:focus-visible {
     font-size: 11px;
   }
 
-  .rp-under-board .rp-bar {
+  .rp-under-board .xp-bar {
     background: color-mix(in srgb, var(--goal-done) 20%, var(--bg));
   }
 
@@ -15975,7 +16202,6 @@ a.gs-brand:focus-visible {
 
 @media (prefers-reduced-motion: reduce) {
   .rp-delta,
-  .rp-gain,
   .rp-recent li.now,
   .rp-go-acts > *,
   .rp-menu,
@@ -21843,10 +22069,6 @@ a.you-row:active {
 }
 
 /* Both ends' drawings 18px in from the screen's edges: the flame and the bell leave room in their squares. */
-.page-header .home-streak-count {
-  margin-left: -4.5px;
-}
-
 .page-header-actions:has(.home-bar-btn) {
   gap: 0;
   margin-right: -9.2px;
@@ -22661,11 +22883,8 @@ a.you-row:active {
 }
 
 @media (max-width: 1140px) {
-  .friends-page:not(.guest) {
-    display: block;
-  }
-
   .profile.friends-page {
+    display: block;
     padding: 14px 12px calc(var(--tabbar-h) + 24px);
   }
 
@@ -27488,6 +27707,462 @@ a.blog-card:not(.latest) .blog-card-desc {
 
   .profile-who > .player-own {
     order: 3;
+  }
+}
+
+/* Players (Players.tsx): the first three on rook towers, a row each for the rest; beside them your XP and what earns it. */
+.players-head {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.players-head .xp-tabs {
+  width: 216px;
+}
+
+.ranking {
+  min-width: 0;
+  display: grid;
+  gap: 16px;
+}
+
+.towers {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 170px));
+  justify-content: center;
+  align-items: end;
+  gap: 18px;
+  margin: 0;
+  padding: 26px 20px 0;
+  overflow: hidden;
+  list-style: none;
+}
+
+/* Second, first, third, as on a podium; read out in order. */
+.tower.at-2 {
+  order: -1;
+}
+
+.tower > :is(a, span) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.tower .person-face {
+  --face: 56px;
+}
+
+.tower.at-1 .person-face {
+  --face: 68px;
+}
+
+.tower strong {
+  max-width: 100%;
+  min-height: 21px;
+  margin-top: 10px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 600 15.5px/21px var(--font-ui);
+}
+
+.tower small {
+  min-height: 18px;
+  color: var(--muted);
+  font: 400 13px/18px var(--font-ui);
+}
+
+.tower-wall {
+  --wall: #1b4ef5;
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  height: 145px;
+  margin-top: 13px;
+  padding-top: 13px;
+  /* The logo rook's battlements, cut out of its top. */
+  clip-path: polygon(0 0, 20% 0, 20% 8px, 40% 8px, 40% 0, 60% 0, 60% 8px, 80% 8px, 80% 0, 100% 0, 100% 100%, 0 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: var(--wall);
+  color: #ffffff;
+}
+
+.at-2 .tower-wall {
+  --wall: #3c6bd7;
+  height: 113px;
+}
+
+.at-3 .tower-wall {
+  --wall: #4f76cc;
+  height: 89px;
+}
+
+.tower.empty .tower-wall {
+  --wall: var(--surface-4);
+  color: var(--muted);
+}
+
+.tower.empty .user-avatar {
+  background: var(--surface-4);
+  color: var(--muted);
+  font: 700 22px/1 var(--font-display);
+}
+
+.tower.empty strong {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.tower-wall b {
+  font: 800 34px/1 var(--font-display);
+}
+
+.tower-wall span {
+  min-height: 14px;
+  font: 650 14px/1 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+}
+
+.player-rows {
+  margin: 0;
+  padding: 8px 0;
+  overflow: hidden;
+  list-style: none;
+}
+
+.player-row {
+  --own: color-mix(in srgb, var(--link) 11%, transparent);
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 68px;
+  padding: 0 18px 0 8px;
+}
+
+/* Its line starts at the name. */
+.player-row + .player-row::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 112px;
+  right: 20px;
+  height: 1px;
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+}
+
+.player-row.own {
+  background: var(--own);
+}
+
+.player-row.own::before,
+.player-row.own + .player-row::before {
+  opacity: 0;
+}
+
+/* At either end it fills the card to its edge. */
+.player-row.own:first-child {
+  box-shadow: 0 -8px 0 var(--own);
+}
+
+.player-row.own:last-child {
+  box-shadow: 0 8px 0 var(--own);
+}
+
+.player-row.own:only-child {
+  box-shadow: 0 -8px 0 var(--own), 0 8px 0 var(--own);
+}
+
+.player-place {
+  flex: none;
+  width: 44px;
+  margin-right: -8px;
+  color: var(--muted);
+  font: 750 17px/1 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.player-link {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.player-link .person-face {
+  --face: 44px;
+}
+
+.player-link .person-text > .skel + .skel {
+  display: block;
+  margin-top: 8px;
+}
+
+.player-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.player-name strong {
+  font-size: 15.5px;
+}
+
+.player-link small {
+  display: flex;
+  gap: 10px;
+}
+
+.player-link small b {
+  flex: none;
+  color: var(--text-2);
+  font-weight: 600;
+}
+
+.player-link small span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.player-link small .here {
+  color: var(--goal-done);
+}
+
+.player-link small.bad {
+  color: var(--danger);
+}
+
+.player-xp {
+  flex: none;
+  width: 84px;
+  margin-right: 10px;
+  color: var(--muted);
+  font: 600 13px/20px var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.player-xp b {
+  color: var(--text);
+  font-weight: 700;
+  font-size: 16px;
+}
+
+.player-add,
+.player-standing {
+  flex: none;
+  box-sizing: border-box;
+  width: 100px;
+  font: 600 14px/20px var(--font-ui);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.player-standing {
+  color: var(--muted);
+}
+
+.btn.player-add {
+  height: 38px;
+  margin: 0;
+  padding: 0 8px;
+  border: 1px solid color-mix(in srgb, var(--link) 45%, transparent);
+  border-radius: 8px;
+  background: none;
+  color: var(--link);
+}
+
+.btn.player-add.waiting {
+  visibility: hidden;
+}
+
+.player-play {
+  flex: none;
+  width: 40px;
+}
+
+@media (hover: hover) {
+  .player-link:hover strong,
+  .tower a:hover strong {
+    color: var(--link);
+  }
+
+  .btn.player-add:not(:disabled):hover {
+    background: color-mix(in srgb, var(--link) 14%, transparent);
+  }
+}
+
+.your-xp > p {
+  margin: 0 0 14px;
+  color: var(--text-2);
+  font: 400 15px/21px var(--font-ui);
+}
+
+.your-xp > .your-place {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-height: 36px;
+  margin: 16px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid color-mix(in srgb, var(--text) 8%, transparent);
+  font: 500 14px/20px var(--font-ui);
+  white-space: nowrap;
+}
+
+.your-place b {
+  color: var(--text);
+  font-weight: 750;
+  font-size: 17px;
+}
+
+.your-place span:not(.skel) {
+  min-width: 0;
+  margin-left: auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--muted);
+  font-size: 13.5px;
+}
+
+.your-xp > small {
+  display: block;
+  margin-top: 8px;
+  color: var(--muted);
+  font: 400 13.5px/19px var(--font-ui);
+}
+
+.earn-xp ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.earn-xp li {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  height: 38px;
+  font: 500 15px/1 var(--font-ui);
+}
+
+.earn-xp li span {
+  flex: 1;
+}
+
+.earn-xp li small {
+  color: var(--muted);
+  font: 500 13px/1 var(--font-ui);
+}
+
+.earn-xp li b {
+  min-width: 30px;
+  text-align: right;
+  color: var(--goal-done);
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+
+.earn-xp .most {
+  height: auto;
+  margin-top: 8px;
+  padding-top: 14px;
+  border-top: 1px solid color-mix(in srgb, var(--text) 8%, transparent);
+  color: var(--muted);
+}
+
+.earn-xp .most b {
+  color: var(--text);
+}
+
+@media (max-width: 1140px) {
+  .players-tab,
+  .ranking {
+    display: grid;
+    gap: 12px;
+  }
+
+  .xp-log {
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .players-tab :is(.your-xp, .earn-xp) h2 {
+    margin-bottom: 14px;
+  }
+
+  .towers {
+    grid-template-columns: repeat(3, minmax(0, 170px));
+    gap: 10px;
+    padding: 20px 12px 0;
+  }
+
+  .player-row {
+    gap: 6px;
+    min-height: 66px;
+    padding: 0 16px 0 2px;
+  }
+
+  .player-row + .player-row::before {
+    left: 93px;
+    right: 12px;
+  }
+
+  .player-place {
+    width: 34px;
+    margin-right: -4px;
+    font-size: 15px;
+  }
+
+  .player-link {
+    gap: 11px;
+  }
+
+  /* The name comes first: a badge with no room left drops out of sight (they're all on the profile). */
+  .player-name {
+    flex-wrap: wrap;
+    gap: 2px 6px;
+    height: 21px;
+    overflow: hidden;
+  }
+
+  .player-name strong {
+    max-width: 100%;
+  }
+
+  .player-name .name-badges {
+    display: contents;
+  }
+
+  .player-xp {
+    width: auto;
+    margin: 0;
+  }
+
+  .player-xp b {
+    font-size: 15px;
+  }
+
+  /* No room for these beside the rest: a tap opens their profile, which has them. */
+  .player-row :is(.player-add, .player-standing, .player-play) {
+    display: none;
   }
 }
 

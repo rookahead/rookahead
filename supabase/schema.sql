@@ -1126,10 +1126,64 @@ as $$
 $$;
 revoke execute on function public.badges_of(uuid) from public, anon, authenticated;
 
--- Players: everyone whose profile anyone may open (but for Google's reviewer), whoever was here last first, and how
--- many founding members there's still room for. Only what their profile shows already: whether they were here today or
--- this week is from the days they played (`visits`, the streak on their profile), never from the usage log, and never
--- a time.
+-- XP: what an account has done, worked out from the usage log (src/lib/xp.ts has the same amounts, for the page). A day
+-- gives 360 at most, which also bounds what somebody writing lines of their own into the log could get.
+--   a visit that day 10
+--   a review 20, 100 a day
+--   a rated puzzle or a fixed mistake 10, the daily puzzle 20, one in Sprint 2; 150 a day together
+--   a game against the coach, the computer or online 10, one won 20; 100 a day together
+-- Days, weeks (from Monday) and months are this clock's, UTC.
+create or replace function private.xp_by_day()
+returns table (user_id uuid, day date, xp integer)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select u.user_id, (u.at at time zone 'utc')::date,
+    (10 * least(1, count(*) filter (where u.event = 'open'))
+      + least(100, 20 * count(*) filter (where u.event = 'review_done'))
+      + least(150, 10 * count(*) filter (where u.event = 'puzzle_solved' and u.detail in ('rated', 'mistake'))
+        + 20 * least(1, count(*) filter (where u.event = 'puzzle_solved' and u.detail = 'daily'))
+        + 2 * count(*) filter (where u.event = 'puzzle_solved' and u.detail = 'sprint'))
+      + least(100, 10 * count(*) filter (where u.event in ('bot_game', 'online_game'))
+        + 10 * count(*) filter (where u.event in ('bot_game', 'online_game') and (u.detail = 'win' or u.detail like '%-win'))))::int
+  from public.usage_events u
+  group by 1, 2;
+$$;
+revoke execute on function private.xp_by_day() from public, anon, authenticated;
+
+-- Where your own XP came from (/xp): how many of each thing you did, a day at a time, for the last 30 days. The page
+-- turns it into XP (src/lib/xp.ts, dayLog), stopping at the same limits. Only ever the asker's own.
+create or replace function public.my_xp()
+returns jsonb
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select coalesce(jsonb_agg(jsonb_build_object('day', d.day, 'kind', d.kind, 'n', d.n) order by d.day desc, d.kind), '[]')
+  from (
+    select (u.at at time zone 'utc')::date as day, k.kind, count(*)::int as n
+    from public.usage_events u
+    cross join lateral (select case
+      when u.event = 'open' then 'visit'
+      when u.event = 'review_done' then 'review'
+      when u.event = 'puzzle_solved' and u.detail = 'rated' then 'puzzle'
+      when u.event = 'puzzle_solved' and u.detail in ('mistake', 'daily', 'sprint') then u.detail
+      when u.event in ('bot_game', 'online_game') then
+        case when u.detail = 'win' or u.detail like '%-win' then 'won' when u.detail = 'draw' or u.detail like '%-draw' then 'drawn' else 'lost' end
+    end as kind) k
+    where u.user_id = auth.uid() and u.at >= date_trunc('day', now() at time zone 'utc') at time zone 'utc' - interval '29 days' and k.kind is not null
+    group by 1, 2
+  ) d;
+$$;
+revoke execute on function public.my_xp() from public, anon;
+grant execute on function public.my_xp() to authenticated;
+
+-- Everyone whose profile is public (/leaderboard), with what their profile shows already and their XP: this week's, this
+-- month's and all of it (their level). Whoever asks is among them even when their own profile is private, marked
+-- `hidden`: only they get that line. Never when somebody was last here: only whether it was today or this week.
 create or replace function public.players()
 returns jsonb
 language sql
@@ -1137,28 +1191,32 @@ stable
 security definer
 set search_path = ''
 as $$
-  with them as (
-    select p.id, p.username, p.avatar_url, p.lichess, p.created_at,
-      -- (Everyone starts at 1500: no rating before the first rated puzzle.)
-      case when jsonb_typeof(z.data -> 'played') = 'number' and (z.data ->> 'played')::numeric > 0 then z.data -> 'rating' end as puzzles,
+  with points as (
+    select d.user_id, sum(d.xp)::int as total,
+      coalesce(sum(d.xp) filter (where d.day >= date_trunc('week', now() at time zone 'utc')::date), 0)::int as week,
+      coalesce(sum(d.xp) filter (where d.day >= date_trunc('month', now() at time zone 'utc')::date), 0)::int as month
+    from private.xp_by_day() d group by 1
+  ),
+  them as (
+    select p.id, p.username, p.avatar_url, p.lichess, p.created_at, not public.profile_is_public(p.id) as hidden,
+      coalesce(x.total, 0) as total, coalesce(x.week, 0) as week, coalesce(x.month, 0) as month,
       -- (Days are numbered from 1 January 2026: lib/puzzles.ts, localDayNumber.)
       case when jsonb_typeof(z.data #> '{visits,last}') = 'number' then (z.data #>> '{visits,last}')::numeric - ((now() at time zone 'utc')::date - date '2026-01-01') end as ago
     from public.profiles p
+    left join points x on x.user_id = p.id
     left join public.user_stores z on z.user_id = p.id and z.key = 'puzzles'
-    where public.profile_is_public(p.id) and not public.is_blocked(p.id, auth.uid()) and lower(p.username) <> 'playreview'
+    where p.id = auth.uid() or (public.profile_is_public(p.id) and not public.is_blocked(p.id, auth.uid()) and lower(p.username) <> 'playreview')
   ),
   -- (A day's leeway: their day may be ahead of this clock's.)
-  seen as (select *, case when ago between 0 and 1 then 'today' when ago between -6 and 0 then 'week' end as active from them)
-  select jsonb_build_object(
-    'left', (select 100 - coalesce(max(no), 0) from public.badges where kind = 'founder'),
-    'players', coalesce((
-      select jsonb_agg(
-        jsonb_build_object('username', username, 'avatar_url', avatar_url, 'lichess', lichess, 'joined', created_at, 'puzzles', puzzles, 'active', active, 'badges', public.badges_of(id))
-        order by case active when 'today' then 0 when 'week' then 1 else 2 end, created_at
-      )
-      from (select * from seen order by case active when 'today' then 0 when 'week' then 1 else 2 end, created_at limit 200) top
-    ), '[]')
-  );
+  seen as (
+    select *, case when ago between 0 and 1 then 'today' when ago between -6 and 0 then 'week' end as active from them
+    order by (id = auth.uid()) is true desc, week desc, month desc, total desc, created_at limit 200
+  )
+  select jsonb_build_object('players', coalesce(jsonb_agg(
+    jsonb_build_object('username', username, 'avatar_url', avatar_url, 'lichess', lichess, 'joined', created_at, 'active', active, 'badges', public.badges_of(id),
+      'xp', jsonb_build_object('total', total, 'week', week, 'month', month), 'hidden', hidden)
+    order by week desc, month desc, total desc, created_at
+  ), '[]')) from seen;
 $$;
 revoke execute on function public.players() from public;
 grant execute on function public.players() to anon, authenticated;

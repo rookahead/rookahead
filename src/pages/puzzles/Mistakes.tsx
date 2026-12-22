@@ -12,6 +12,7 @@ import { NavIcon } from '../../components/NavIcons'
 import { PuzzleIcon } from '../../components/PuzzleIcons'
 import { NavItemIcon } from '../../components/Sidebar'
 import { TypedLine } from '../../components/TypedLine'
+import { XpStrip } from '../../components/Xp'
 import { useEngine } from '../../hooks/useEngine'
 import { useMediaQuery } from '../../hooks/useMediaQuery'
 import { useMoveSounds } from '../../hooks/useMoveSounds'
@@ -756,6 +757,7 @@ function MistakeSolver({ turn, mistake, upcoming, left, fixedToday, visit, engin
       <p className="mk-from">
         vs <b>{mistake.opponent}</b> · {formatDay(mistake.at / 1000)}
       </p>
+      <XpStrip />
       <div className="mk-foot">
         <span>
           <b>{(left - (phase === 'solved' ? 1 : 0)).toLocaleString('en-US')}</b> to go

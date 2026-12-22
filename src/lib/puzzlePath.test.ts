@@ -1,20 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { chapterAt, chapterNeed, puzzlePath, xpFromHistory } from './puzzlePath'
-
-describe('puzzlePath', () => {
-  it('starts at the first chapter, with four ahead', () => {
-    const { stops, current } = puzzlePath(0)
-    expect(current).toBe(0)
-    expect(stops.map((s) => s.state)).toEqual(['current', 'ahead', 'ahead', 'ahead', 'ahead'])
-  })
-
-  it('moves on a chapter once its XP is earned', () => {
-    expect(puzzlePath(99).current).toBe(0)
-    const { stops, current } = puzzlePath(100)
-    expect(current).toBe(1)
-    expect(stops[0].state).toBe('done')
-  })
-})
+import { chapterAt, chapterNeed, xpFromHistory } from './puzzlePath'
 
 describe('chapters by XP', () => {
   it('takes 100 XP for the first chapter, 25 more each after', () => {

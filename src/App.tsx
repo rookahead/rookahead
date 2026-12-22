@@ -2,13 +2,14 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperti
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { OpenGameDialog } from './components/LoadGameDialog'
 import { Sidebar, SidebarTools } from './components/Sidebar'
+import { LevelUp } from './components/LevelUp'
 import { TabBar } from './components/TabBar'
 import { UserCard } from './components/UserCard'
 import { useEngine } from './hooks/useEngine'
 import { useMediaQuery } from './hooks/useMediaQuery'
 import { useOnline } from './hooks/useOnline'
 import { transitionsDone } from './hooks/useSettled'
-import { finishAppSignIn, openAccountPage, startAccounts, useAccount } from './lib/account'
+import { ACCOUNTS_ENABLED, finishAppSignIn, openAccountPage, startAccounts, useAccount } from './lib/account'
 import { setInside, useInside } from './lib/getStarted'
 import { followInvite } from './lib/invite'
 import { startUsage } from './lib/usage'
@@ -51,6 +52,7 @@ import { PublicProfilePage } from './pages/PublicProfile'
 import { PuzzlesPage } from './pages/Puzzles'
 import { SettingsPage } from './pages/Settings'
 import { WatchPage } from './pages/Watch'
+import { XpPage } from './pages/Xp'
 import { YouPage } from './pages/You'
 
 /** Whether the sidebar is collapsed to a rail ('rail') or full ('expanded', the default), on every page. */
@@ -353,11 +355,13 @@ export default function App() {
             {appRoute === 'legendary' && <LegendaryPage settings={settings} onOpenAnalysis={openAnalysis} />}
             {appRoute && !auth && <PublicNote route={appRoute} />}
             {appRoute === 'notifications' && <NotificationsPage notifyOff={settings.notifyOff} />}
-            {appRoute === 'friends' && <FriendsPage />}
+            {(appRoute === 'friends' || appRoute === 'leaderboard') && <FriendsPage leaderboard={appRoute === 'leaderboard'} />}
+            {appRoute === 'xp' && <XpPage />}
             {appRoute === 'feedback' && <FeedbackPage />}
             {appRoute === 'help' && <HelpPage settings={settings} />}
             {appRoute === 'join' && <JoinPage key={inviterName(pathname)} name={inviterName(pathname) ?? ''} />}
             <FeedbackHost />
+            {ACCOUNTS_ENABLED && <LevelUp home={appRoute === 'home'} />}
             {appRoute === 'messages' && <MessagesPage name={chatName(pathname)} settings={settings} onOpenAnalysis={openAnalysis} />}
             {appRoute === 'watch' && <WatchPage id={watchedId(pathname) ?? ''} settings={settings} onOpenAnalysis={openAnalysis} />}
             {appRoute === 'player' && <PublicProfilePage key={playerName(pathname)} name={playerName(pathname) ?? ''} view={playerView(pathname)} onOpenAnalysis={openAnalysis} />}

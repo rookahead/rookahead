@@ -12,7 +12,9 @@ import { ScrollArea } from '../../components/ScrollArea'
 import { NavItemIcon } from '../../components/Sidebar'
 import { TypedLine } from '../../components/TypedLine'
 import { Gear } from '../../components/UserCard'
+import { XpStrip } from '../../components/Xp'
 import { useMediaQuery } from '../../hooks/useMediaQuery'
+import { levelUpReady } from '../../lib/myXp'
 import { KNIGHT } from '../../lib/nav'
 import { canPlayOut, playItOut } from '../../lib/practice'
 import { nextRatedLine, nextThemeLine } from '../../lib/puzzleData'
@@ -429,6 +431,7 @@ export function SprintView({ progress, update, settings, updateSettings, headerS
                 </span>
               )}
             </div>
+            <XpStrip />
             <RunStats history={finished.history} />
           </section>
         }
@@ -902,6 +905,8 @@ function SprintRun(props: { mode: SprintMode; themes: string[]; from: number; re
       ended.current = true
       saveRun(null)
       saveRecentSprint(ids.current)
+      // A level reached in the run shows now it's over.
+      levelUpReady()
       onEnd(h)
     },
     [onEnd],

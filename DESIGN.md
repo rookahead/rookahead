@@ -229,7 +229,9 @@ highlight covers its square to the last pixel, never a line round it (src/lib/pi
   (never heavy at the bottom), tipped -6° on her tile and floating slowly.
 - **Streak flame**: one flame everywhere, Home's: hollow (a small flame cut out of it), in the goal green once lit,
   muted when the streak is 0, with its number in the text colour. Home's counter at the greeting's end is the visit
-  streak (days in a row you opened Rookahead), on a card. **Heart** ({colors.heart}): Donate.
+  streak (days in a row you opened Rookahead). **Level**, before it in the same pill
+  (42px, the cards' colour, 12px corners): a shield with the rook's battlements and a small shield cut out of it, as soft and as tall as the
+  flame, in the same green. The pill opens Your XP (/xp); a guest's has only the flame. The level is nowhere on Play or Game review. **Heart** ({colors.heart}): Donate.
 
 ### Modes
 
@@ -424,6 +426,22 @@ the main blue) and the ways to send it; on the right the badge, when a friend co
 own page has the window to itself: the Get started page's bar, and a 520px card with the same picture on the blog's board; once you're friends the ? is a
 knight. The picture in chats is public/join.png.
 
+**Leaderboard** (/leaderboard, in Community's menu; a phone's third tab on Friends): ranked by XP, This week or This month (pill tabs, level with the title).
+The first three stand on rook towers with the logo's battlements, second, first, third: 132, 100 and 76px of wall in #1b4ef5,
+#3c6bd7 and #4f76cc, the place and the XP on it, the face (68px for the first, 56px) and name above; a grey tower with a ?
+where nobody has earned any yet. Everyone else is a 68px row in one card (66px on a phone): place, face, name and badges, level and
+whether they were here today or this week (a friend: when), XP, Add friend in a blue outline or where that stands in grey, and
+the swords (not on a phone: a tap opens the profile). Those with none in the span come last with a dash for a place. Your
+own row has a wash of the link blue, to the card's edge. Beside it, Your XP (the shield at 62px, Level N, a 12px goal-green bar and how far it is to the next; your place, and
+how far behind the next) and How to earn XP. XP only grows and gives the level; the rankings start again on Monday and on the 1st.
+
+**Your XP** (/xp, from Home's pill): the same level bar in a card, then a card a day for the last 30 (seven, then Show more), its XP at the
+right of its name: a row for each thing done, how many in grey, what it gave in the goal green, the sidebar's icons in grey. Beside it, How to earn XP.
+
+**New level** (LevelUp.tsx): over the board it was reached on, dimmed: the shield (170px) fills from the foot, the number turns over, small
+squares fly out, New level under it; 2.9s, a click ends it. After a puzzle or a game; a Sprint's waits for the run's end, a review's for Home,
+where it covers the page. Nothing else marks a level.
+
 **Flip board** is one icon everywhere: two arrows chasing each other round a square, the same drawing either way up.
 **An icon in its own circle** (the Friends window, the friend cards, Add game) is one picture, circle and all (`Ringed`,
 PeopleIcons.tsx): a border and an icon apart can round to different screen pixels when the browser is zoomed.
@@ -448,10 +466,10 @@ name (rating), when · the result, the !! badge; the move; its board. The board 
 
 **Sidebar**: at the top the logo (a 34px black-and-white tile, 2px in from the bars' left edge) and beside it the name in two lines: ROOK (R and K
 dimmed, the O's solid eyes with pupils looking ahead) over AHEAD in white, set 9px to the right; 12px capitals, the two lines (28px) a little shorter than the tile. Then Home, Play, Puzzles, Study (our rook in a graduation cap; a menu: Analysis
-board, and Bootcamp with its tent), Game review (the game you were just on, or Load a game; a soft wash of the board's light square, its word and icon
+board, and Bootcamp with its tent), Community (three pawns; a menu: Leaderboard with three rook towers, and Blog), Game review (the game you were just on, or Load a game; a soft wash of the board's light square, its word and icon
 in that blue, and a pill of it at the row's end counting this week's games not reviewed yet, up to 99+; in light, the
 Play online card's pale blue under navy words, with a navy count). At the foot, Help us get better (an 88px
-navy card, pawns carrying the rook; a 40px button with a pawn in a window under 634px tall and on the rail), the pink
+navy card, pawns carrying the rook; a 40px button with a pawn in a window under 676px tall and on the rail), the pink
 Support button, Search, a row of four icons, each drawn as tall as the others (Friends, Messages, the bell, Settings), and your card, which goes to your profile. Settings opens a menu over the row: All settings, the theme, Collapse and Log out. Home has no
 Game review card, and no link to review several games at once (the sidebar's Game review counts them).
 
@@ -473,9 +491,10 @@ waits as an empty lilac pill. A pill opens its puzzle again on the board, played
 waits), and is ringed while it's there; an unfinished puzzle waits, and its lilac pill, or Back to puzzle in Next
 puzzle's place, goes back to it. No panel beside the board: the settings button level with the coach, ringed
 like the round buttons, as on Play (its menu drops in from under the button and lifts back, fading, as the nut turns: Difficulty, Rated, Jump to next puzzle, Coach hint (off: the coach always says "Find the best move.", in Daily and Sprint too)); Hint as a round pill with a thick ring (8px, --pill-ring, a step darker than its inside; the move arrows' pill has the same round them), level with
-the board's top, which slides to the row's right end and widens into Next puzzle once the puzzle is over, in the main blue (#1b4ef5, in both themes) with a soft glow of it; one card with
-your rating, its change and the run in the goal green, then XP (what this puzzle earned), a thick bar with its goal-green
-fill set in a dark-green track, where you are and the chapter's total under it, and the chapter's number on a flag; once
+the board's top, which slides to the row's right end and widens into Next puzzle once the puzzle is over, in the main blue (#1b4ef5, in both themes) with a soft glow of it; one card (22px round it, 20px between its rows) with
+Rating over your rating, its change and the run in the goal green, whose move it is at the row's end (a 13px square of their colour; the coach then says only
+what to find), and your XP: the shield and level, a 12px bar, how far along (+10 in its place as it's earned); once it's over, the theme,
+difficulty and time in three plain columns under a line (Daily, Fix mistakes and a finished Sprint have the XP row too); once
 it's over, Analyse (the Analysis board's knight) and Play it out (Cassie's face) as round outlined buttons at the left of
 Next puzzle's row, where Hint was, springing in one after the other as the pill slides off; the move arrows at the right, their foot at the board's foot: two filled round buttons in a pill of the card's colour, the one that can't go further dimmed. No
 flip button anywhere (F flips) and no Try again.
@@ -641,8 +660,7 @@ kept at its foot; their setups and games keep Back and the name). Tapping Coach,
 card into its page (0.45s, like an app opening from its icon, the front still behind it); Back shrinks the page into
 the card again (router.ts, :root[data-zoom]). First the coach's line
 (Elms Sans 700, 17px to 22px with the width, two lines kept so nothing moves) with its face (66px) at the right, as on
-Home; your chapters on a banner as wide as the cards, the board's bottom three ranks (BoardPath's `banner`), the path
-zigzagging left to right and "Chapter N / x of y XP" in its top-left corner; the four mode tiles two by two (12px
+Home; the four mode tiles two by two (12px
 apart); the Puzzle themes card. 16px from the screen's edges, 16px between, 20px above.
 
 **Dock** (phones, Dock.tsx): two groups of buttons over the foot of the page, the same on both. The right is always the
@@ -862,8 +880,7 @@ Nothing moves when a page arrives: the first frame is the final frame. Everythin
 
 ### Collapsing strategy
 
-Home on phones is the middle column under its own bar: your visit streak at the left (a green flame and, close beside it, the
-number a size smaller (19px), no pill, as at the greeting's end on a computer), and three icons at the right, no backgrounds (26px, as tall as the flame and on its line; both ends 18px from the screen's
+Home on phones is the middle column under its own bar: your level and visit streak at the left in one pill, as at the greeting's end on a computer, and three icons at the right, no backgrounds (26px, as tall as the flame and on its line; both ends 18px from the screen's
 edges): Search players
 (a magnifier with a glint; a box near the top, clear of the keyboard), Messages (a speech bubble with the battlements on top) and the bell (the battlements
 for its top), the last two with a dot while something new waits. No logo there. Then the greeting (22px, "Good evening!!", no

@@ -51,7 +51,7 @@ export function SidebarTools({ rail, onToggleRail, settings, onChange, settingsO
     <div className="user-card-tools">
       <FriendsButton notifyOff={notifyOff} />
       {guest ? (
-        <a className="icon-btn solid community-btn" href={DISCORD_URL} target="_blank" rel="noopener noreferrer" aria-label="Community (Discord)" title="Community">
+        <a className="icon-btn solid community-btn" href={DISCORD_URL} target="_blank" rel="noopener noreferrer" aria-label="Discord" title="Discord">
           {DISCORD_MARK}
         </a>
       ) : (
@@ -205,7 +205,7 @@ export function Sidebar({ route, rail, footer, onGameReview }: Props) {
               )}
             </Link>
           ) : item.menu ? (
-            // No page of its own (Study): a click opens its menu at once, as pointing at it does after a moment.
+            // No page of its own (Community, Study): a click opens its menu at once, as pointing at it does after a moment.
             <button
               key={item.id}
               className={`sidebar-item ${here ? 'active' : ''}`}
@@ -239,7 +239,11 @@ export function Sidebar({ route, rail, footer, onGameReview }: Props) {
               </>
             )
             const leave = (e: FocusEvent<HTMLElement>) => !e.currentTarget.parentElement?.contains(e.relatedTarget) && setMenu(null)
-            return (
+            return m.outside ? (
+              <a key={m.label} href={m.path} role="menuitem" className="side-menu-item" onBlur={leave}>
+                {words}
+              </a>
+            ) : (
               <Link key={m.label} to={m.path} role="menuitem" className="side-menu-item" onClick={() => setMenu(null)} onBlur={leave}>
                 {words}
               </Link>

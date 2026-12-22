@@ -276,6 +276,16 @@ export function themeLabels(themes: string[]): string[] {
     .map(themeName)
 }
 
+/** What a puzzle can be without saying what its idea was: the part of the game, or the side attacked. */
+const PLAIN_THEME = /^(opening|middlegame|endgame|\w+Endgame|kingsideAttack|queensideAttack)$/
+
+/** The theme that says most about a puzzle: its idea ("Fork"), else the mate's length, else the part of the game. */
+export function mainTheme(themes: string[]): string {
+  const shown = themes.filter((t) => !HIDDEN_THEMES.has(t))
+  const best = shown.find((t) => !PLAIN_THEME.test(t) && !/^mateIn\d$/.test(t)) ?? shown.find((t) => !PLAIN_THEME.test(t)) ?? shown[0]
+  return best ? themeName(best) : 'Tactic'
+}
+
 export type Difficulty = 'easiest' | 'easier' | 'normal' | 'harder' | 'hardest'
 
 /** How far from your rating rated puzzles are picked. The rating maths doesn't change. */

@@ -67,6 +67,8 @@ export function titleFor(pathname: string): string {
   if (/^\/bootcamp\//.test(path)) return 'Bootcamp · Rookahead'
   if (path === '/you') return 'You · Rookahead'
   if (/^\/(profile\/)?friends$/.test(path)) return 'Friends · Rookahead'
+  if (path === '/leaderboard') return 'Leaderboard · Rookahead'
+  if (path === '/xp') return 'Your XP · Rookahead'
   if (/^\/messages(\/|$)/.test(path)) return 'Messages · Rookahead'
   const inviter = /^\/join\/([A-Za-z0-9_-]+)$/.exec(path)
   if (inviter) return `${inviter[1]} invited you · Rookahead`
