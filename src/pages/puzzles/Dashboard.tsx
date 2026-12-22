@@ -6,9 +6,10 @@ import { useMediaQuery } from '../../hooks/useMediaQuery'
 import { Link } from '../../components/Link'
 import { PuzzleCard, PuzzleStats, puzzlePoints } from '../../components/PuzzleStats'
 import { PUZZLE_PIECE } from '../../lib/nav'
-import { chapterAt } from '../../lib/puzzlePath'
+import { useMyXp } from '../../lib/myXp'
 import { SPRINT_MODES, themeName, type SprintMode } from '../../lib/puzzles'
 import type { PuzzleProgress, ThemeTally } from '../../lib/puzzleStore'
+import { levelAt } from '../../lib/xp'
 import { PRACTISE } from './Themes'
 
 /** Played this often before a theme counts as one of yours (as Your themes on the themes page). */
@@ -141,11 +142,11 @@ function Tile({ picture, name, line, label, to }: { picture: ReactNode; name: Re
 }
 
 /**
- * Your puzzles in five of Home's widget tiles: the chapter you're on (its XP as a ring), your rating's move this week,
+ * Your puzzles in five of Home's widget tiles: your level (the XP into it as a ring), your rating's move this week,
  * the share you solve (a ring), your best run solved in a row, and your best sprint.
  */
 function DashTiles({ progress }: { progress: PuzzleProgress }) {
-  const chapter = chapterAt(progress.xp)
+  const level = levelAt(useMyXp() ?? progress.xp)
   const rating = Math.round(progress.rating)
   // This week's move: from the week's first rating to now, as the rating card's 7 days says it.
   const since = Date.now() - WEEK
@@ -157,10 +158,10 @@ function DashTiles({ progress }: { progress: PuzzleProgress }) {
     <section className="widgets" aria-label="Your numbers">
       <ul className="widget-grid">
         <Tile
-          picture={<GoalRing count={chapter.into} of={chapter.need} done={false} text={String(chapter.index + 1)} />}
-          name={`Chapter ${chapter.index + 1}`}
-          line={`${num(chapter.into)} of ${num(chapter.need)} XP`}
-          label={`Chapter ${chapter.index + 1}: ${chapter.into} of ${chapter.need} XP`}
+          picture={<GoalRing count={level.into} of={level.need} done={false} text={String(level.level)} />}
+          name={`Level ${level.level}`}
+          line={`${num(level.into)} of ${num(level.need)} XP`}
+          label={`Level ${level.level}: ${level.into} of ${level.need} XP`}
           to="/puzzles/rated"
         />
         <Tile

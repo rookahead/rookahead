@@ -11,6 +11,7 @@ import { PuzzleIcon } from '../../components/PuzzleIcons'
 import { ScrollArea } from '../../components/ScrollArea'
 import { NavItemIcon } from '../../components/Sidebar'
 import { TypedLine } from '../../components/TypedLine'
+import { LevelCount } from '../../components/LevelCount'
 import { Gear } from '../../components/UserCard'
 import { useMediaQuery } from '../../hooks/useMediaQuery'
 import { KNIGHT } from '../../lib/nav'
@@ -537,6 +538,7 @@ function SprintPage(props: { settings: Settings; headerSlot?: HTMLElement | null
       ) : (
         <>
           <div className="rp-top">
+            <LevelCount />
             {gearButton && <GearFan focused={focused}>{gearButton}</GearFan>}
             {menuShown}
           </div>

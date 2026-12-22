@@ -46,7 +46,7 @@ export interface PuzzleProgress {
   dailyLog?: Record<number, DailyEntry>
   /** Mistake puzzle ids solved: they leave the queue. */
   mistakesSolved: string[]
-  /** XP earned from rated puzzles (puzzlePath.ts): it moves you along the path of chapters. */
+  /** XP from rated puzzles on this device (puzzlePath.ts): a guest's level. An account's is in the database (lib/myXp.ts). */
   xp: number
   /** The last rated puzzles' results, oldest first (Rated's last ten): solved or not, and how far the rating moved. */
   recent: RatedResult[]

@@ -42,6 +42,7 @@ import { GamesList } from './addGame/GamesList'
 import { across, useTabsAcross } from '../lib/across'
 import { nameGames, nextName, onlyNew, sourceOf, type AddResult, type NewGame } from '../lib/newGames'
 import { addSaved, GAMES_MAX, packGame, removeSaved, sameGame, savedGames, unpackGame, updateSaved, useSavedGames, type OpenGame } from '../lib/savedGames'
+import { LevelCount } from '../components/LevelCount'
 import { ReportDialog } from '../components/ReportDialog'
 import type { AnalysisResult, EngineStatus, StockfishEngine } from '../engine/Engine'
 import { depthOfReview, terminalState, useGameReview, useLiveAnalysis, useSideLineReview, useTimeLeft, type PositionEval } from '../hooks/useAnalysis'
@@ -1505,6 +1506,7 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
             </>
           ) : (
             <>
+              <LevelCount />
               {!reviewed && !reviewing && <EngineChip on depth={settings.reviewDepth} onOpen={() => openOptions('engine')} />}
               {!reviewing && line.length > 1 && (
                 <button className="icon-btn rp-round" onClick={clearGame} aria-label="Clear the game">
@@ -1694,6 +1696,7 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
           <div className="an-top">
             {backButton}
             <h1 className="rv-title">Game review</h1>
+            <LevelCount />
             <button className="icon-btn rp-round rp-knight an-end" onClick={() => setTab('analysis')} aria-label="Analyse it yourself" title="Analyse it yourself">
               <NavItemIcon item={KNIGHT} />
             </button>
@@ -1726,6 +1729,7 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
           {backButton}
           <h1 className="sr-only">Game review</h1>
           <span className="an-end" />
+          <LevelCount />
           {!reviewing && line.length > 1 && (
             <button className="icon-btn rp-round" onClick={clearGame} aria-label="Clear the game" title="Clear the game">
               <SolidIcon name="close" />

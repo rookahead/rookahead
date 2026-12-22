@@ -1,9 +1,6 @@
-import { useEffect, useId, useRef, useState } from 'react'
-import { useMyXp } from '../lib/players'
+import { useEffect, useRef, useState } from 'react'
 import { navigate } from '../lib/router'
 import type { NotifyKind } from '../lib/settings'
-import { levelAt } from '../lib/xp'
-import { Link } from './Link'
 import { useUnseenMessages } from './Messages'
 import { RookBell, useUnseen } from './Notifications'
 import { MESSAGES_ICON } from './PeopleIcons'
@@ -17,32 +14,6 @@ export function StreakCount({ days }: { days: number }) {
       <Flame size={26} />
       <b>{days}</b>
     </span>
-  )
-}
-
-/** A banner hung from a rook's battlements. */
-const BANNER = 'M5 2.5H8.4V4.8H10.3V2.5H13.7V4.8H15.6V2.5H19V21.5L12 17.6L5 21.5Z'
-
-/** Your level, beside the streak: a banner that fills up as you near the next one, and the number. Opens the leaderboard. */
-export function LevelCount() {
-  const xp = useMyXp()
-  const clip = useId()
-  if (xp === null) return null
-  const { level, into, need } = levelAt(xp ?? 0)
-  const label = xp === undefined ? 'Your level' : `Level ${level}: ${need - into} XP to level ${level + 1}`
-  const top = 21.5 - 19 * (into / need)
-  return (
-    <Link to="/leaderboard" className={`home-streak-count home-level ${xp === undefined ? 'waiting' : ''}`} title={label} aria-label={label}>
-      <svg width={26} height={26} viewBox="0 0 24 24" aria-hidden>
-        <clipPath id={clip}>
-          <rect x="0" y={top} width="24" height="24" />
-        </clipPath>
-        <path className="home-level-back" d={BANNER} />
-        {xp !== undefined && <path d={BANNER} clipPath={`url(#${clip})`} />}
-      </svg>
-      {/* Not known yet: two digits' room, so nothing moves when it is. */}
-      <b>{xp === undefined ? '00' : level}</b>
-    </Link>
   )
 }
 

@@ -1,7 +1,6 @@
-// Rated puzzles' parts beside and under the board: your rating, run and XP, and your last twenty as rating changes.
+// Rated puzzles' parts beside and under the board: your rating and run, and your last twenty as rating changes.
 import { useLayoutEffect, useRef } from 'react'
 import { Flame } from '../../components/PuzzleIcons'
-import { chapterAt } from '../../lib/puzzlePath'
 import { RECENT_RESULTS, type PuzzleProgress } from '../../lib/puzzleStore'
 
 const num = (n: number) => n.toLocaleString('en-US')
@@ -43,17 +42,13 @@ function useCountUp(value: number, held: boolean) {
 }
 
 /**
- * Your rating with the last change and the run you're on; under it your XP: what this puzzle earned once it's over,
- * the bar of your chapter in the dashboard's green with where you are and the chapter's total, and the chapter's
- * number on a flag. `held`: the points just earned are still on the board, so it shows how things stood before them;
- * as they land (on the change, `data-points`) your rating counts up.
+ * Your rating with the last change and the run you're on. `held`: the points just earned are still on the board, so it
+ * shows how things stood before them; as they land (on the change, `data-points`) your rating counts up.
  */
-export function RatedScore({ progress, delta, gain, held = false }: { progress: PuzzleProgress; delta?: number; gain?: number; held?: boolean }) {
-  const { index, into, need } = chapterAt(progress.xp - (held ? (gain ?? 0) : 0))
+export function RatedScore({ progress, delta, held = false }: { progress: PuzzleProgress; delta?: number; held?: boolean }) {
   const rating = progress.rating - (held ? (delta ?? 0) : 0)
   const streak = progress.streak - (held ? 1 : 0)
   const number = useCountUp(rating, held)
-  const chapter = `Chapter ${index + 1}`
   return (
     <section className="rp-score" aria-label="Your rating">
       <div className="rp-score-top">
@@ -69,29 +64,6 @@ export function RatedScore({ progress, delta, gain, held = false }: { progress: 
         <span className={`rp-run home-streak-count ${streak ? 'lit' : ''}`} role="img" title="Rated puzzles solved in a row" aria-label={`${streak} solved in a row`}>
           <Flame size={26} lit={streak > 0} />
           <b>{streak}</b>
-        </span>
-      </div>
-      <div className="rp-xp">
-        <div className="rp-xp-main">
-          <div className="rp-xp-head">
-            XP
-            {gain != null && (
-              <span key={`${progress.played}${held}`} className={`rp-gain ${held ? 'waiting' : ''}`}>
-                +{gain}
-              </span>
-            )}
-          </div>
-          <div className="rp-bar" role="progressbar" aria-label={`${chapter}: XP`} aria-valuemin={0} aria-valuemax={need} aria-valuenow={into}>
-            {/* Keyed by the chapter: a new one starts its bar afresh rather than running it backwards. */}
-            <span key={index} style={{ width: `${(into / need) * 100}%` }} />
-          </div>
-          <div className="rp-xp-nums">
-            <span className="rp-xp-now">{into}</span>
-            <span>{need}</span>
-          </div>
-        </div>
-        <span className="rp-flag" title={chapter} aria-label={chapter}>
-          {index + 1}
         </span>
       </div>
     </section>

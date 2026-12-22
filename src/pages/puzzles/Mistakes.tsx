@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { Board } from '../../components/Board'
 import { ClassIcon } from '../../components/ClassIcon'
 import { CoachFace } from '../../components/CoachFace'
+import { LevelCount } from '../../components/LevelCount'
 import { Link } from '../../components/Link'
 import { OpenGameDialog } from '../../components/LoadGameDialog'
 import { NavIcon } from '../../components/NavIcons'
@@ -193,7 +194,9 @@ function MistakePage(props: { board: ReactNode; turn: string; tone?: string; lin
         </>
       ) : (
         <>
-          <div className="rp-top" />
+          <div className="rp-top">
+            <LevelCount />
+          </div>
           {go}
           {card}
           {note}

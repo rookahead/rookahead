@@ -8,6 +8,7 @@ import { Board } from '../components/Board'
 import { CoachFace } from '../components/CoachFace'
 import { NavIcon, SolidIcon } from '../components/NavIcons'
 import { PageHeader } from '../components/PageHeader'
+import { LevelCount } from '../components/LevelCount'
 import { CoachTop } from './play/CoachSetup'
 import { NavItemIcon } from '../components/Sidebar'
 import { PuzzleIcon } from '../components/PuzzleIcons'
@@ -23,6 +24,7 @@ import { useImmersive } from '../lib/immersive'
 import { KNIGHT } from '../lib/nav'
 import { canPlayOut, playItOut } from '../lib/practice'
 import { dailyLine, nextRatedLine, nextThemeLine } from '../lib/puzzleData'
+import { myXpNow } from '../lib/myXp'
 import { chapterAt, markSeen, seenChapter } from '../lib/puzzlePath'
 import { THEME_KEYS } from '../lib/puzzleThemes'
 import { dayDate, dayNumber, DIFFICULTY, localDayNumber, parsePuzzleLine, playerColor, puzzleGoal, solvedLine, themeLabels, themeName, type Difficulty, type Puzzle } from '../lib/puzzles'
@@ -151,7 +153,7 @@ function takeLeft(theme: string | null): LeftPuzzle | null {
   }
 }
 
-/** Rated puzzles: the steps of your chapter; with a `theme`, puzzles of that kind near your rating instead. */
+/** Rated puzzles: your path of levels; with a `theme`, puzzles of that kind near your rating instead. */
 function RatedView({ progress, update, settings, head, headerSlot, onOpenAnalysis, theme }: ViewProps & { theme?: string }) {
   const [left] = useState(() => takeLeft(theme ?? null))
   // Back from Analysis to a puzzle that had counted: it opens on its solution, with Next puzzle.
@@ -202,13 +204,14 @@ function RatedView({ progress, update, settings, head, headerSlot, onOpenAnalysi
     )
   }, [update, fetchNext])
 
-  // Moving on from a chapter's last puzzle: the board turns to your path, you hop to the next chapter, then the next
-  // puzzle comes. `hop` is the chapter you're hopping from.
+  // Moving on after reaching a level: the board turns to your path, you hop to it, then the next puzzle comes. `hop` is
+  // the level you're hopping from.
   const [hop, setHop] = useState<number | null>(null)
   const hopping = useRef(false)
+  const xpNow = useCallback(() => myXpNow() ?? progressRef.current.xp, [])
   useEffect(() => {
-    if (seenChapter() == null) markSeen(chapterAt(progressRef.current.xp).index)
-  }, [])
+    if (seenChapter() == null) markSeen(chapterAt(xpNow()).index)
+  }, [xpNow])
   // Back from a past puzzle to the one you hadn't finished: it starts again from its first move, and still counts.
   const backToWaiting = useCallback(() => {
     const waiting = progressRef.current.current
@@ -224,7 +227,7 @@ function RatedView({ progress, update, settings, head, headerSlot, onOpenAnalysi
     if (replay && backToWaiting()) return
     // A theme's puzzles aren't your path: the hop waits for the path (Rated, or the start page).
     if (theme) return next()
-    const chapter = chapterAt(progressRef.current.xp).index
+    const chapter = chapterAt(xpNow()).index
     const seen = seenChapter()
     if (seen != null && seen < chapter) {
       hopping.current = true
@@ -233,13 +236,13 @@ function RatedView({ progress, update, settings, head, headerSlot, onOpenAnalysi
     }
     markSeen(chapter)
     next()
-  }, [next, theme, replay, backToWaiting])
+  }, [next, theme, replay, backToWaiting, xpNow])
   const landed = useCallback(() => {
-    markSeen(chapterAt(progressRef.current.xp).index)
+    markSeen(chapterAt(xpNow()).index)
     hopping.current = false
     setHop(null)
     next()
-  }, [next])
+  }, [next, xpNow])
 
   // First visit: fetch a puzzle, or (resuming one) fetch the one after it.
   const fetched = useRef(false)
@@ -294,13 +297,14 @@ function RatedView({ progress, update, settings, head, headerSlot, onOpenAnalysi
       // Rated's panel opens with the puzzle itself; a theme keeps its name, with Back to the themes.
       head={theme ? head : null}
       counted={replay || Boolean(current?.result)}
+      replayed={replay}
       onResult={(won) => !replay && update(() => recordRated(progressRef.current, won))}
       onNext={goNext}
       // A past puzzle stays on the board once solved, so you can look at it or analyse it.
       autoNext={progress.prefs.autoNext && !replay}
       coachHint={progress.prefs.coachHint}
       animations={progress.prefs.animations && !progress.prefs.autoNext}
-      boardOverride={hop != null ? <BoardPath progress={progress} settings={settings} from={hop} onHopped={landed} /> : undefined}
+      boardOverride={hop != null ? <BoardPath xp={xpNow()} settings={settings} from={hop} onHopped={landed} /> : undefined}
       onAnalyse={(played) => {
         leave()
         analysePuzzle(puzzle, played, onOpenAnalysis)
@@ -310,7 +314,7 @@ function RatedView({ progress, update, settings, head, headerSlot, onOpenAnalysi
       points={!replay && delta != null && delta > 0 ? signed(delta) : undefined}
       solveWords={(mate) => solveWords(puzzle.moves.length / 2, mate)}
       missNote={replay ? undefined : 'This puzzle now counts as a miss.'}
-      score={(_, held) => <RatedScore progress={progress} delta={delta} gain={current?.result ? current.xp : undefined} held={held} />}
+      score={(_, held) => <RatedScore progress={progress} delta={delta} held={held} />}
       rated={{
         recent: <RecentResults recent={progress.recent} playing={waiting} open={replay ? line : null} onOpen={reopen} onBack={replay ? backToWaiting : undefined} />,
         nextLabel: replay && waiting ? 'Back to puzzle' : undefined,
@@ -424,6 +428,7 @@ function PuzzleLoading({ settings, head, error, onRetry, label, score, recent, g
         <>
           <div className="rp-top">
             {!focused && head}
+            <LevelCount />
             {gear && (
               <GearFan focused={focused}>
                 <button className="icon-btn panel-gear rp-gear" disabled aria-label="Puzzle settings">
@@ -517,6 +522,8 @@ interface SolverProps {
   score: (clock: ReactNode, held: boolean) => ReactNode
   /** The result has already counted (a refresh after a wrong move, or today's daily done). */
   counted: boolean
+  /** A past puzzle played again: solving it earns no XP. */
+  replayed?: boolean
   /** The first outcome: a wrong move or a hint (false), or solved cleanly (true). */
   onResult: (won: boolean) => void
   /** Solved by you, cleanly or not (for the day streak). */
@@ -534,7 +541,7 @@ interface SolverProps {
   missNote?: string
   /** Options, opened from the foot of the panel. */
   prefs?: ReactNode
-  /** Shown in the board's place for a moment (your path, as you move on a chapter). */
+  /** Shown in the board's place for a moment (your path, as you reach a level). */
   boardOverride?: ReactNode
   /**
    * The page Rated and Daily share: the coach over the board with whose move it is and the clock; beside the board, no
@@ -574,7 +581,7 @@ const PIECES = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 
  * move went; the numbers, the clock and one clear next step follow. On a phone the rook's line sits over the
  * board and the rest under it, in the same order.
  */
-function Solver({ kind, puzzle, settings, coachHint, animations, head, score, counted, onResult, onSolved, onNext, autoNext, onAnalyse, points, solveWords: wordsFor, missNote, prefs, boardOverride, rated, hearts, finished, onLeave }: SolverProps) {
+function Solver({ kind, puzzle, settings, coachHint, animations, head, score, counted, replayed, onResult, onSolved, onNext, autoNext, onAnalyse, points, solveWords: wordsFor, missNote, prefs, boardOverride, rated, hearts, finished, onLeave }: SolverProps) {
   const phone = useMediaQuery('(max-width: 1140px)')
   // Focus is for pages with a settings button to keep it behind (Rated, the themes; not Daily).
   const focused = usePuzzleFocus(phone) && Boolean(rated?.menu)
@@ -597,7 +604,7 @@ function Solver({ kind, puzzle, settings, coachHint, animations, head, score, co
     setReported(counted ? puzzle.id : null)
     setFlying(false)
   }
-  // Anything else you do (a step back, the same puzzle again, on to the next chapter) and the points just count.
+  // Anything else you do (a step back, the same puzzle again, on to the next level) and the points just count.
   if (flying && (s.viewing || !s.solve.solved || boardOverride)) setFlying(false)
   const held = flying && Boolean(points)
   const flight = useRef<(() => void) | null>(null)
@@ -646,7 +653,7 @@ function Solver({ kind, puzzle, settings, coachHint, animations, head, score, co
       if (animations && !autoNext && reported !== puzzle.id && settings.animation !== 'none' && !matchMedia('(prefers-reduced-motion: reduce)').matches) setFlying(true)
       report(true)
       onSolved?.()
-      logUse('puzzle_solved', kind)
+      logUse('puzzle_solved', replayed ? 'again' : kind)
     }
   }
 
@@ -947,6 +954,7 @@ function Solver({ kind, puzzle, settings, coachHint, animations, head, score, co
             {/* Level with the coach: a theme's name with Back, and the settings button at the right, as on Play. */}
             <div className="rp-top">
               {!focused && head}
+              <LevelCount />
               {rated.menu && <GearFan focused={focused}>{gear}</GearFan>}
               {menu}
             </div>

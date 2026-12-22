@@ -1,7 +1,7 @@
 import { chapterAt } from './puzzlePath'
 
 // XP and levels. The database works XP out from what an account has done (supabase/schema.sql, xp_by_day: the amounts
-// there and here go together); nothing here adds any. XP only ever grows; the leaderboard counts a week's or a
+// there and here go together); `earn` says the same a moment sooner, for the page. XP only ever grows; the leaderboard counts a week's or a
 // month's.
 
 export interface Xp {
@@ -36,4 +36,33 @@ export function levelAt(total: number): { level: number; into: number; need: num
 /** Most XP in `span` first, then those with none in it, who have no place; each group otherwise in the order it came. */
 export function ranked<T extends { xp: Xp }>(players: readonly T[], span: XpSpan): { player: T; place: number | null }[] {
   return [...players].sort((a, b) => b.xp[span] - a.xp[span]).map((player, i) => ({ player, place: player.xp[span] ? i + 1 : null }))
+}
+
+/** What a day (UTC) has earned so far, each kind up to its limit. */
+export interface XpDay {
+  date: string
+  reviews: number
+  puzzles: number
+  /** Of the puzzles', the daily's: it counts once. */
+  daily: number
+  games: number
+}
+
+export const NOTHING_YET: XpDay = { date: '', reviews: 0, puzzles: 0, daily: 0, games: 0 }
+
+/** What a line in the usage log earns, by the database's rules (xp_by_day), and the day with it in. The visit isn't here: it has no moment to show. */
+export function earn(day: XpDay, event: string, detail: string): { day: XpDay; xp: number } {
+  const add = (kind: 'reviews' | 'puzzles' | 'games', xp: number, most: number) => {
+    const next = Math.min(most, day[kind] + xp)
+    return { day: { ...day, [kind]: next }, xp: next - day[kind] }
+  }
+  if (event === 'review_done') return add('reviews', 20, 100)
+  if (event === 'bot_game' || event === 'online_game') return add('games', detail === 'win' || detail.endsWith('-win') ? 20 : 10, 100)
+  if (event !== 'puzzle_solved') return { day, xp: 0 }
+  if (detail === 'daily') {
+    if (day.daily) return { day, xp: 0 }
+    const got = add('puzzles', 20, 150)
+    return { ...got, day: { ...got.day, daily: 1 } }
+  }
+  return add('puzzles', detail === 'sprint' ? 2 : detail === 'rated' || detail === 'mistake' ? 10 : 0, 150)
 }

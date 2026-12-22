@@ -231,7 +231,9 @@ highlight covers its square to the last pixel, never a line round it (src/lib/pi
   muted when the streak is 0, with its number in the text colour. Home's counter at the greeting's end is the visit
   streak (days in a row you opened Rookahead). **Level**, before it: a rook's banner (battlements on top, a notch
   below), as tall as the flame, in the link blue, filled from the foot as far as you are to the next level, the rest at 48%;
-  it opens the leaderboard. A guest has none. **Heart** ({colors.heart}): Donate.
+  it opens the leaderboard. A guest has none. The same one is at the top of every page that earns XP (LevelCount.tsx):
+  left of the settings nut and the buttons beside it, after Back on a phone, none in Focus. What you've just earned shows in the number's
+  place in the goal green for 1.8s as the banner rises. One XP everywhere: the puzzle path's steps are your levels. **Heart** ({colors.heart}): Donate.
 
 ### Modes
 
@@ -432,7 +434,7 @@ The first three stand on rook towers with the logo's battlements, second, first,
 where nobody has earned any yet. Everyone else is a 68px row in one card (66px on a phone): place, face, name and badges, level and
 whether they were here today or this week (a friend: when), XP, Add friend in a blue outline or where that stands in grey, and
 the swords (not on a phone: a tap opens the profile). Those with none in the span come last with a dash for a place. Your
-own row has a wash of the link blue, to the card's edge. Beside it, Your XP (Rated's bar and flag, with your level; your place, and
+own row has a wash of the link blue, to the card's edge. Beside it, Your XP (a thick bar with its goal-green fill set in a dark-green track, and your level on a flag; your place, and
 how far behind the next) and How to earn XP. XP only grows and gives the level; the rankings start again on Monday and on the 1st.
 
 **Flip board** is one icon everywhere: two arrows chasing each other round a square, the same drawing either way up.
@@ -485,8 +487,7 @@ waits), and is ringed while it's there; an unfinished puzzle waits, and its lila
 puzzle's place, goes back to it. No panel beside the board: the settings button level with the coach, ringed
 like the round buttons, as on Play (its menu drops in from under the button and lifts back, fading, as the nut turns: Difficulty, Rated, Jump to next puzzle, Coach hint (off: the coach always says "Find the best move.", in Daily and Sprint too)); Hint as a round pill with a thick ring (8px, --pill-ring, a step darker than its inside; the move arrows' pill has the same round them), level with
 the board's top, which slides to the row's right end and widens into Next puzzle once the puzzle is over, in the main blue (#1b4ef5, in both themes) with a soft glow of it; one card with
-your rating, its change and the run in the goal green, then XP (what this puzzle earned), a thick bar with its goal-green
-fill set in a dark-green track, where you are and the chapter's total under it, and the chapter's number on a flag; once
+your rating, its change and the run in the goal green (XP is your level's, at the top); once
 it's over, Analyse (the Analysis board's knight) and Play it out (Cassie's face) as round outlined buttons at the left of
 Next puzzle's row, where Hint was, springing in one after the other as the pill slides off; the move arrows at the right, their foot at the board's foot: two filled round buttons in a pill of the card's colour, the one that can't go further dimmed. No
 flip button anywhere (F flips) and no Try again.
@@ -652,8 +653,8 @@ kept at its foot; their setups and games keep Back and the name). Tapping Coach,
 card into its page (0.45s, like an app opening from its icon, the front still behind it); Back shrinks the page into
 the card again (router.ts, :root[data-zoom]). First the coach's line
 (Elms Sans 700, 17px to 22px with the width, two lines kept so nothing moves) with its face (66px) at the right, as on
-Home; your chapters on a banner as wide as the cards, the board's bottom three ranks (BoardPath's `banner`), the path
-zigzagging left to right and "Chapter N / x of y XP" in its top-left corner; the four mode tiles two by two (12px
+Home; your levels on a banner as wide as the cards, the board's bottom three ranks (BoardPath's `banner`), the path
+zigzagging left to right and "Level N / x of y XP" in its top-left corner; the four mode tiles two by two (12px
 apart); the Puzzle themes card. 16px from the screen's edges, 16px between, 20px above.
 
 **Dock** (phones, Dock.tsx): two groups of buttons over the foot of the page, the same on both. The right is always the

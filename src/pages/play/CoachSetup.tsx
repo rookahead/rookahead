@@ -2,6 +2,7 @@
 // the chat she says hello, what the mode means, and asks which side you want. Answering starts the game.
 import type { ReactNode } from 'react'
 import { CoachFace } from '../../components/CoachFace'
+import { LevelCount } from '../../components/LevelCount'
 import { Link } from '../../components/Link'
 import { NavIcon } from '../../components/NavIcons'
 import { PillTabs } from '../../components/PillTabs'
@@ -41,6 +42,7 @@ export function CoachTop({ children, back = { to: '/play', name: 'Play' } }: { c
   return (
     <div className="cassie-top">
       <BackButton to={back.name} onClick={() => goBack(back.to)} />
+      <LevelCount />
       <Link to="/" className="page-header-home cassie-logo" aria-label="Rookahead home">
         <RookLogo />
         <StackedWordmark />
@@ -90,6 +92,7 @@ export function CoachSetupView({ setup, onChange, onStart, nut, phone }: Props) 
                 </Link>
                 <h1 className="sr-only">Coach</h1>
                 <span className="an-end" />
+                <LevelCount />
                 {nut}
               </div>
             )}

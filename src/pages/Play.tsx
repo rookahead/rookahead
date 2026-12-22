@@ -26,6 +26,7 @@ import { ShareDialog } from '../components/ShareDialog'
 import { HomeGrid } from '../components/HomePlay'
 import { LichessLogo } from '../components/LichessLogo'
 import { PieceMorph } from '../components/PieceMorph'
+import { LevelCount } from '../components/LevelCount'
 import { Link } from '../components/Link'
 import { AvatarFace, Gear } from '../components/UserCard'
 import { useEngine } from '../hooks/useEngine'
@@ -922,6 +923,7 @@ function SetupView({
         )}
         <h1 className={way === 'computer' ? 'sr-only' : 'rv-title'}>{DESKTOP_TITLES[way]}</h1>
         <span className="an-end" />
+        <LevelCount />
         {nut}
       </div>
       <div className="rv-start">{mainAction}</div>
@@ -1042,6 +1044,7 @@ function SetupView({
               <NavIcon name="back" />
             </Link>
           )}
+          <LevelCount />
           <Link to="/" className="page-header-home cassie-logo" aria-label="Rookahead home">
             <RookLogo />
             <StackedWordmark />
@@ -1170,7 +1173,12 @@ function SetupView({
             // The card stays put while what's in it slides across between Play's front and a setup (index.css).
             <div className="setup-slide">
               {/* Desktop's front has no title: only Board settings, in its corner. */}
-              {!phone && <div className="play-hub-top">{gear}</div>}
+              {!phone && (
+                <div className="play-hub-top">
+                  <LevelCount />
+                  {gear}
+                </div>
+              )}
               <div ref={bodyRef} className="setup-body">
                 {challengeCard}
                 {body}
@@ -1655,6 +1663,7 @@ function GameView({ game, setGame, engine, settings, onRematch, onNewGame, onRev
         )}
         <h1 className="rv-title">{game.practice ? 'Practice' : 'Play Cassie'}</h1>
         <span className="an-end" />
+        <LevelCount />
         {gear}
       </div>
       )}
@@ -1736,6 +1745,7 @@ function GameView({ game, setGame, engine, settings, onRematch, onNewGame, onRev
       {phone && (
         <div className="cassie-top">
           <BackButton onClick={() => goBack(game.practice ? game.practice.from : '/')} />
+          <LevelCount />
           <Link to="/" className="page-header-home cassie-logo" aria-label="Rookahead home">
             <RookLogo />
             <StackedWordmark />

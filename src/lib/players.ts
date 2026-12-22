@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useAccount, client } from './account'
 import { readBadges, type Badge } from './badges'
+import { sendUse } from './usage'
 import type { Xp } from './xp'
 
 // Everyone on Rookahead whose profile anyone may open (/leaderboard), and what they've earned. The database says who, with
@@ -47,8 +48,10 @@ export function readPlayers(raw: unknown): ListedPlayer[] | null {
 /** The last list, so coming back to the page doesn't start it over; whose it was, as who you've blocked isn't in yours. */
 let last: { who: string | null; list: ListedPlayer[] } | null = null
 
-async function ask(who: string | null): Promise<ListedPlayer[] | null> {
+/** The list as it stands, with what you've just done counted: that goes up to the log first. */
+export async function askPlayers(who: string | null): Promise<ListedPlayer[] | null> {
   try {
+    await sendUse()
     const c = await client()
     const { data, error } = await c.rpc('players')
     const list = error ? null : readPlayers(data)
@@ -69,7 +72,7 @@ export function usePlayers(): ListedPlayer[] | undefined | false {
     if (status === 'loading') return
     let live = true
     void (async () => {
-      const list = await ask(who)
+      const list = await askPlayers(who)
       if (live) setGot(list ? { who, list } : last?.who === who ? last : { who, list: false })
     })()
     return () => {
@@ -77,43 +80,4 @@ export function usePlayers(): ListedPlayer[] | undefined | false {
     }
   }, [status, who])
   return got && got.who === who ? got.list : undefined
-}
-
-const MINE_KEY = 'rookahead.xp'
-
-/** All the XP you had when it was last asked, on this device. */
-function savedXp(who: string | null): number | undefined {
-  try {
-    const saved = JSON.parse(localStorage.getItem(MINE_KEY) ?? 'null') as { id?: unknown; total?: unknown } | null
-    return saved && who && saved.id === who ? whole(saved.total) : undefined
-  } catch {
-    return undefined
-  }
-}
-
-/** All your XP, for your level: what it was last time at once, then as it stands. undefined: not known yet; null: there's none to show (a guest, no username yet, or it couldn't be asked). */
-export function useMyXp(): number | null | undefined {
-  const { status, username, account } = useAccount()
-  const who = account?.id ?? null
-  const [got, setGot] = useState<{ who: string; total: number | null } | null>(null)
-  useEffect(() => {
-    if (status !== 'signed-in' || !who || !username) return
-    let live = true
-    void (async () => {
-      const list = await ask(who)
-      const total = list?.find((p) => p.username.toLowerCase() === username.toLowerCase())?.xp.total ?? savedXp(who) ?? null
-      try {
-        if (total !== null) localStorage.setItem(MINE_KEY, JSON.stringify({ id: who, total }))
-      } catch {
-        // Storage blocked: asked for again next time.
-      }
-      if (live) setGot({ who, total })
-    })()
-    return () => {
-      live = false
-    }
-  }, [status, who, username])
-  if (status === 'guest') return null
-  if (status === 'signed-in' && !username) return null
-  return got && got.who === who ? got.total : savedXp(who)
 }

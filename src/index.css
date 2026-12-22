@@ -8375,11 +8375,13 @@ button.bc-seat.invite:hover .bc-face {
   flex: none;
   display: inline-flex;
   align-items: center;
-  gap: 14px;
+  gap: 16px;
 }
 
-/* Your level (HomeBar.tsx, LevelCount): a rook's banner, filled as far as you are to the next, and the number. */
+/* Your level (LevelCount.tsx), here and by the settings of every page that earns XP: a rook's banner, filled as far as
+   you are to the next, and the number. */
 .home-level {
+  position: relative;
   color: var(--link);
   text-decoration: none;
   transition: opacity 0.15s;
@@ -8393,6 +8395,10 @@ button.bc-seat.invite:hover .bc-face {
   fill: currentColor;
 }
 
+.home-level clipPath rect {
+  transition: translate 0.6s cubic-bezier(0.3, 0.8, 0.2, 1);
+}
+
 .home-level-back {
   opacity: 0.48;
 }
@@ -8401,8 +8407,91 @@ button.bc-seat.invite:hover .bc-face {
   margin-left: -1px;
 }
 
-.home-level.waiting b {
+.home-level:is(.waiting, .gaining) b {
   visibility: hidden;
+}
+
+/* What you've just earned, in the number's place for a moment. */
+.home-level-gain {
+  position: absolute;
+  left: 25px;
+  font: 750 15px/1 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  color: var(--goal-done);
+  animation: level-gain 1.8s both;
+}
+
+@keyframes level-gain {
+  0% {
+    opacity: 0;
+    translate: 0 5px;
+  }
+
+  12%,
+  85% {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Beside the settings nut; what slides out of the nut covers its place, so it steps aside. Focus has none. */
+:is(.rp-top, .an-top) > .home-level {
+  margin-left: auto;
+}
+
+:is(.rp-top, .play-hub-top) > .home-level:not(:last-child) {
+  margin-right: 14px;
+}
+
+.an-top > .home-level {
+  margin-right: 8px;
+}
+
+.home-level ~ .rp-fan,
+.an-top > .home-level ~ .an-end {
+  margin-left: 0;
+}
+
+.an-top:has(> .tool-fan.out) > .home-level,
+.rp-top:has(> .rp-fan:is(:hover, :has(:focus-visible))) > .home-level {
+  opacity: 0;
+  pointer-events: none;
+}
+
+:root[data-focus] .home-level {
+  display: none;
+}
+
+/* Phones: after Back, clear of the logo in the middle. */
+.cassie-top > .home-level {
+  margin-left: 10px;
+}
+
+/* On the banner's middle (measured by the ink); beside the streak, on one line with its number instead. */
+.home-level b {
+  translate: 0 -1.1px;
+}
+
+.home-counts > .home-level b {
+  translate: 0 0.25px;
+}
+
+.home-counts > .home-level svg {
+  translate: 0 0.8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-level clipPath rect {
+    transition: none;
+  }
+
+  .home-level-gain {
+    animation: none;
+  }
 }
 
 /* The coach at the top of Home: its face, and the greeting beside it. */
@@ -14918,11 +15007,6 @@ a.gs-brand:focus-visible {
   color: var(--text);
 }
 
-.rp-gain {
-  color: var(--goal-done);
-  animation: rise-in 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
 .rp-bar {
   height: 20px;
   padding: 3px;
@@ -16010,7 +16094,6 @@ a.gs-brand:focus-visible {
 
 @media (prefers-reduced-motion: reduce) {
   .rp-delta,
-  .rp-gain,
   .rp-recent li.now,
   .rp-go-acts > *,
   .rp-menu,

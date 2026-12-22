@@ -19,6 +19,9 @@ export const OPEN_AGAIN_MS = 30 * 60_000
 const SEND_AFTER_MS = 3000
 const QUEUE_MAX = 50
 
+/** Told of each event a signed-in account logs, as it happens (your XP). */
+export const usageListeners = new Set<(event: UsageEvent, detail: string) => void>()
+
 let queue: UsageRow[] = []
 let timer: ReturnType<typeof setTimeout> | undefined
 
@@ -38,6 +41,7 @@ export function logUse(event: UsageEvent, detail = ''): void {
   if (accountNow().status === 'guest' && event !== 'open') return
   queue = keepQueued([...queue, { event, detail: tag(detail), platform: platform() }])
   timer ??= setTimeout(send, SEND_AFTER_MS)
+  usageListeners.forEach((l) => l(event, tag(detail)))
 }
 
 /** At most one open waits, and the queue has a ceiling. */
@@ -52,7 +56,14 @@ export const tag = (detail: string) => detail.toLowerCase().replace(/[^a-z0-9-]/
 /** Sends what's waiting now, for a link that leaves the app; it never holds the link up for long. */
 export const sendUse = () => Promise.race([send(), new Promise<void>((done) => setTimeout(done, 700))])
 
-async function send() {
+/** The send on its way, so whoever counts what's in the log can wait for it. */
+let sending: Promise<void> = Promise.resolve()
+
+function send() {
+  return (sending = sending.then(sendNow))
+}
+
+async function sendNow() {
   clearTimeout(timer)
   timer = undefined
   const { status } = accountNow()
