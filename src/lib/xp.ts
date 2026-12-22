@@ -1,7 +1,7 @@
 import { chapterAt } from './puzzlePath'
 
 // XP and levels. The database works XP out from what an account has done (supabase/schema.sql, xp_by_day: the amounts
-// there and here go together); nothing here adds any. XP only ever grows; the ranking on Players counts a week's or a
+// there and here go together); nothing here adds any. XP only ever grows; the leaderboard counts a week's or a
 // month's.
 
 export interface Xp {

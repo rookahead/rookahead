@@ -11,23 +11,23 @@ import type { XpSpan } from '../lib/xp'
 
 /**
  * All your friends (/friends), a card each, whoever's around first; beside them, adding one and the requests. And
- * everyone (/players), ranked by XP, beside yours and what earns it. On a phone they're one page, the requests and the
- * players its tabs.
+ * everyone (/leaderboard), ranked by XP, beside yours and what earns it. On a phone they're one page, the requests and the
+ * leaderboard its tabs.
  */
-export function FriendsPage({ players }: { /** /players. */ players: boolean }) {
+export function FriendsPage({ leaderboard }: { /** /leaderboard. */ leaderboard: boolean }) {
   const phone = useMediaQuery('(max-width: 1140px)')
-  if (players && !phone) return <PlayersPage />
-  return <YourFriends phone={phone} players={players} />
+  if (leaderboard && !phone) return <LeaderboardPage />
+  return <YourFriends phone={phone} leaderboard={leaderboard} />
 }
 
-function PlayersPage() {
+function LeaderboardPage() {
   const list = usePlayers()
   const [span, setSpan] = useState<XpSpan>('week')
   return (
     <div className="home-page">
       <main className="profile friends-page players-page">
         <div className="players-head">
-          <h1>Players</h1>
+          <h1>Leaderboard</h1>
           <SpanTabs span={span} onSpan={setSpan} />
         </div>
         <Ranking list={list} span={span} />
@@ -40,8 +40,8 @@ function PlayersPage() {
   )
 }
 
-/** A phone's Players tab. */
-function PlayersTab() {
+/** A phone's Leaderboard tab. */
+function LeaderboardTab() {
   const list = usePlayers()
   const [span, setSpan] = useState<XpSpan>('week')
   return (
@@ -54,16 +54,16 @@ function PlayersTab() {
   )
 }
 
-function YourFriends({ phone, players }: { phone: boolean; players: boolean }) {
+function YourFriends({ phone, leaderboard }: { phone: boolean; leaderboard: boolean }) {
   const { status } = useAccount()
   const { friends, incoming, sent, loaded } = useRatedFriends()
   const [own, setOwn] = useState<'friends' | 'requests'>(incoming.length ? 'requests' : 'friends')
-  const tab = players ? 'players' : own
+  const tab = leaderboard ? 'leaderboard' : own
   const guest = status === 'guest'
-  // Players has an address of its own; going between the tabs adds no steps to Back.
+  // The leaderboard has an address of its own; going between the tabs adds no steps to Back.
   const onTab = (t: typeof tab) => {
-    if (t !== 'players') setOwn(t)
-    if ((t === 'players') !== players) navigate(t === 'players' ? '/players' : '/friends', { replace: true })
+    if (t !== 'leaderboard') setOwn(t)
+    if ((t === 'leaderboard') !== leaderboard) navigate(t === 'leaderboard' ? '/leaderboard' : '/friends', { replace: true })
   }
 
   const list = guest ? (
@@ -97,9 +97,9 @@ function YourFriends({ phone, players }: { phone: boolean; players: boolean }) {
             Friends {friends.length > 0 && <span>{friends.length}</span>}
           </h1>
         )}
-        {phone && <FriendTabs tab={tab} waiting={incoming.length} players guest={guest} onTab={onTab} />}
-        {tab === 'players' ? (
-          <PlayersTab />
+        {phone && <FriendTabs tab={tab} waiting={incoming.length} leaderboard guest={guest} onTab={onTab} />}
+        {tab === 'leaderboard' ? (
+          <LeaderboardTab />
         ) : phone && !guest && tab === 'requests' ? (
           <section className="home-card people-card" aria-label="Requests">
             <Requests incoming={incoming} sent={sent} />

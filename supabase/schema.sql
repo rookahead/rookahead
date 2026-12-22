@@ -1153,7 +1153,7 @@ as $$
 $$;
 revoke execute on function private.xp_by_day() from public, anon, authenticated;
 
--- Everyone whose profile is public (/players), with what their profile shows already and their XP: this week's, this
+-- Everyone whose profile is public (/leaderboard), with what their profile shows already and their XP: this week's, this
 -- month's and all of it (their level). Whoever asks is among them even when their own profile is private, marked
 -- `hidden`: only they get that line. Never when somebody was last here: only whether it was today or this week.
 create or replace function public.players()

@@ -4,7 +4,7 @@ import { flushSync } from 'react-dom'
 import { startViewTransition } from '../hooks/useSettled'
 import { PHONE_TABS, slidesByHand, tabSlide } from './nav'
 
-export type Route = 'home' | 'analysis' | 'board' | 'bootcamp' | 'editor' | 'games' | 'legendary' | 'play' | 'puzzles' | 'settings' | 'you' | 'blog' | 'auth' | 'player' | 'notifications' | 'friends' | 'players' | 'messages' | 'watch' | 'feedback' | 'help' | 'join'
+export type Route = 'home' | 'analysis' | 'board' | 'bootcamp' | 'editor' | 'games' | 'legendary' | 'play' | 'puzzles' | 'settings' | 'you' | 'blog' | 'auth' | 'player' | 'notifications' | 'friends' | 'leaderboard' | 'messages' | 'watch' | 'feedback' | 'help' | 'join'
 export type PuzzleTab = 'rated' | 'sprint' | 'daily' | 'mistakes' | 'themes' | 'dashboard' | 'history'
 export type SettingsSection = 'profile' | 'linked' | 'board' | 'appearance' | 'notifications' | 'privacy' | 'account'
 
@@ -17,7 +17,7 @@ export function routeFor(pathname: string): Route {
   if (/^\/(games|profile(\/(games|stats))?)\/?$/.test(pathname)) return 'games'
   // (/profile/friends is the address Friends had.)
   if (/^\/(profile\/)?friends\/?$/.test(pathname)) return 'friends'
-  if (/^\/players\/?$/.test(pathname)) return 'players'
+  if (/^\/leaderboard\/?$/.test(pathname)) return 'leaderboard'
   if (/^\/messages(\/[A-Za-z0-9_-]+)?\/?$/.test(pathname)) return 'messages'
   if (watchedId(pathname)) return 'watch'
   if (/^\/legendary\/?$/.test(pathname)) return 'legendary'
@@ -112,8 +112,8 @@ const pageOf = (pathname: string): string => {
   const route = routeFor(pathname)
   if (route === 'board') return 'analysis'
   if (route === 'games' && !RATINGS.test(pathname) && typeof matchMedia === 'function' && matchMedia('(max-width: 1140px)').matches) return 'profile-page'
-  // A phone's Players is a tab of Friends.
-  if (route === 'players' && typeof matchMedia === 'function' && matchMedia('(max-width: 1140px)').matches) return 'friends'
+  // A phone's Leaderboard is a tab of Friends.
+  if (route === 'leaderboard' && typeof matchMedia === 'function' && matchMedia('(max-width: 1140px)').matches) return 'friends'
   // Play's front and each way's setup come in like pages of their own; so do Puzzles' front, each mode, and a theme's
   // puzzles.
   if (route === 'play') return `play-${playView(pathname)}`

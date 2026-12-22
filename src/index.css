@@ -8370,6 +8370,41 @@ button.bc-seat.invite:hover .bc-face {
   translate: 0 1.25px;
 }
 
+/* Your level and the streak, side by side. */
+.home-counts {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+}
+
+/* Your level (HomeBar.tsx, LevelCount): a rook's banner, filled as far as you are to the next, and the number. */
+.home-level {
+  color: var(--link);
+  text-decoration: none;
+  transition: opacity 0.15s;
+}
+
+.home-level:active {
+  opacity: 0.6;
+}
+
+.home-level svg {
+  fill: currentColor;
+}
+
+.home-level-back {
+  opacity: 0.48;
+}
+
+.home-level b {
+  margin-left: -1px;
+}
+
+.home-level.waiting b {
+  visibility: hidden;
+}
+
 /* The coach at the top of Home: its face, and the greeting beside it. */
 .home-coach {
   min-width: 0;
@@ -21843,7 +21878,7 @@ a.you-row:active {
 }
 
 /* Both ends' drawings 18px in from the screen's edges: the flame and the bell leave room in their squares. */
-.page-header .home-streak-count {
+.page-header .home-counts {
   margin-left: -4.5px;
 }
 
@@ -27561,8 +27596,11 @@ a.blog-card:not(.latest) .blog-card-desc {
   position: relative;
   box-sizing: border-box;
   width: 100%;
-  height: 132px;
-  margin-top: 26px;
+  height: 145px;
+  margin-top: 13px;
+  padding-top: 13px;
+  /* The logo rook's battlements, cut out of its top. */
+  clip-path: polygon(0 0, 20% 0, 20% 8px, 40% 8px, 40% 0, 60% 0, 60% 8px, 80% 8px, 80% 0, 100% 0, 100% 100%, 0 100%);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -27574,12 +27612,12 @@ a.blog-card:not(.latest) .blog-card-desc {
 
 .at-2 .tower-wall {
   --wall: #3c6bd7;
-  height: 100px;
+  height: 113px;
 }
 
 .at-3 .tower-wall {
   --wall: #4f76cc;
-  height: 76px;
+  height: 89px;
 }
 
 .tower.empty .tower-wall {
@@ -27596,16 +27634,6 @@ a.blog-card:not(.latest) .blog-card-desc {
 .tower.empty strong {
   color: var(--muted);
   font-weight: 500;
-}
-
-/* Overlaps the wall by a pixel, so no seam shows between them. */
-.tower-wall svg {
-  position: absolute;
-  left: 0;
-  bottom: calc(100% - 1px);
-  width: 100%;
-  height: 14px;
-  fill: var(--wall);
 }
 
 .tower-wall b {

@@ -229,7 +229,9 @@ highlight covers its square to the last pixel, never a line round it (src/lib/pi
   (never heavy at the bottom), tipped -6° on her tile and floating slowly.
 - **Streak flame**: one flame everywhere, Home's: hollow (a small flame cut out of it), in the goal green once lit,
   muted when the streak is 0, with its number in the text colour. Home's counter at the greeting's end is the visit
-  streak (days in a row you opened Rookahead), on a card. **Heart** ({colors.heart}): Donate.
+  streak (days in a row you opened Rookahead). **Level**, before it: a rook's banner (battlements on top, a notch
+  below), as tall as the flame, in the link blue, filled from the foot as far as you are to the next level, the rest at 48%;
+  it opens the leaderboard. A guest has none. **Heart** ({colors.heart}): Donate.
 
 ### Modes
 
@@ -424,7 +426,7 @@ the main blue) and the ways to send it; on the right the badge, when a friend co
 own page has the window to itself: the Get started page's bar, and a 520px card with the same picture on the blog's board; once you're friends the ? is a
 knight. The picture in chats is public/join.png.
 
-**Players** (/players; a phone's third tab on Friends): ranked by XP, This week or This month (pill tabs, level with the title).
+**Leaderboard** (/leaderboard, in Community's menu; a phone's third tab on Friends): ranked by XP, This week or This month (pill tabs, level with the title).
 The first three stand on rook towers with the logo's battlements, second, first, third: 132, 100 and 76px of wall in #1b4ef5,
 #3c6bd7 and #4f76cc, the place and the XP on it, the face (68px for the first, 56px) and name above; a grey tower with a ?
 where nobody has earned any yet. Everyone else is a 68px row in one card (66px on a phone): place, face, name and badges, level and
@@ -456,7 +458,7 @@ name (rating), when · the result, the !! badge; the move; its board. The board 
 **Time choices**: segmented rectangles (30px tall, radius 9px), the picked one filled with the card's text colour.
 
 **Sidebar**: at the top the logo (a 34px black-and-white tile, 2px in from the bars' left edge) and beside it the name in two lines: ROOK (R and K
-dimmed, the O's solid eyes with pupils looking ahead) over AHEAD in white, set 9px to the right; 12px capitals, the two lines (28px) a little shorter than the tile. Then Home, Play, Puzzles, Players (three pawns), Study (our rook in a graduation cap; a menu: Analysis
+dimmed, the O's solid eyes with pupils looking ahead) over AHEAD in white, set 9px to the right; 12px capitals, the two lines (28px) a little shorter than the tile. Then Home, Play, Puzzles, Community (three pawns; a menu: Leaderboard with three rook towers, and Blog), Study (our rook in a graduation cap; a menu: Analysis
 board, and Bootcamp with its tent), Game review (the game you were just on, or Load a game; a soft wash of the board's light square, its word and icon
 in that blue, and a pill of it at the row's end counting this week's games not reviewed yet, up to 99+; in light, the
 Play online card's pale blue under navy words, with a navy count). At the foot, Help us get better (an 88px
@@ -871,7 +873,7 @@ Nothing moves when a page arrives: the first frame is the final frame. Everythin
 
 ### Collapsing strategy
 
-Home on phones is the middle column under its own bar: your visit streak at the left (a green flame and, close beside it, the
+Home on phones is the middle column under its own bar: your level and visit streak at the left (a blue banner, a green flame and, close beside it, the
 number a size smaller (19px), no pill, as at the greeting's end on a computer), and three icons at the right, no backgrounds (26px, as tall as the flame and on its line; both ends 18px from the screen's
 edges): Search players
 (a magnifier with a glint; a box near the top, clear of the keyboard), Messages (a speech bubble with the battlements on top) and the bell (the battlements

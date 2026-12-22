@@ -282,8 +282,8 @@ export const FriendsGuest = () => <PeopleGuest title="Add your friends">See whoâ
 
 type Tab = 'friends' | 'requests'
 /** Friends and Requests, with how many wait for your answer; on a phone's page, Players too (a guest has no requests). */
-export function FriendTabs<T extends Tab | 'players'>({ tab, waiting, players = false, guest = false, onTab }: { tab: T; waiting: number; players?: boolean; guest?: boolean; onTab: (t: T) => void }) {
-  const options: [Tab | 'players', ReactNode][] = [['friends', 'Friends']]
+export function FriendTabs<T extends Tab | 'leaderboard'>({ tab, waiting, leaderboard = false, guest = false, onTab }: { tab: T; waiting: number; leaderboard?: boolean; guest?: boolean; onTab: (t: T) => void }) {
+  const options: [Tab | 'leaderboard', ReactNode][] = [['friends', 'Friends']]
   if (!guest)
     options.push([
       'requests',
@@ -292,7 +292,7 @@ export function FriendTabs<T extends Tab | 'players'>({ tab, waiting, players = 
         {waiting > 0 && <b>{waiting}</b>}
       </>,
     ])
-  if (players) options.push(['players', 'Players'])
+  if (leaderboard) options.push(['leaderboard', 'Leaderboard'])
   return <PillTabs className="people-tabs" label="Show" value={tab} options={options as [T, ReactNode][]} onChange={onTab} />
 }
 

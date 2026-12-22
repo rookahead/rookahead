@@ -11,7 +11,7 @@ import { Link } from './Link'
 import { PillTabs } from './PillTabs'
 import { Skel } from './Skeleton'
 
-// Players: everyone whose profile is public, ranked by the XP they've earned this week or this month. The first three
+// The leaderboard: everyone whose profile is public, ranked by the XP they've earned this week or this month. The first three
 // stand on rook towers, the rest are a row each. Its page (pages/Friends.tsx) is Friends' third tab on a phone.
 
 /** undefined: on its way; false: it couldn't be had. */
@@ -108,16 +108,10 @@ function PlayerRow({ player: p, place, points, friend, presence, own, waiting }:
   )
 }
 
-/** The wall's battlements, the logo rook's. */
-const BATTLEMENTS = 'M0 15V0H20V8H40V0H60V8H80V0H100V15Z'
-
 /** One of the first three on their tower. Nobody there yet: the tower waits. */
 function Tower({ player: p, place, points, here, own, asking }: { player: ListedPlayer | undefined; place: 1 | 2 | 3; points: number; here: boolean; own: boolean; asking: boolean }) {
   const wall = (
     <span className="tower-wall">
-      <svg viewBox="0 0 100 14" preserveAspectRatio="none" aria-hidden>
-        <path d={BATTLEMENTS} />
-      </svg>
       <b>{place}</b>
       <span>{points > 0 && `${num(points)} XP`}</span>
     </span>
