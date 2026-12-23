@@ -12,6 +12,7 @@ import { SITE } from '../lib/pageMeta'
 import { pieceUrls } from '../lib/render'
 import type { Settings } from '../lib/settings'
 import { fromChesscomGame, fromLichessGame, YEAR, yearOf, type Clip, type Year, type YearGame, type YearSite } from '../lib/year'
+import { yearCounter } from '../lib/yearCount'
 import { yearPicture } from '../lib/yearPicture'
 import { WAITING } from '../lib/yearWords'
 import '../year.css'
@@ -248,6 +249,13 @@ function Story({ year, pieces, onClose }: { year: Year; pieces: Record<string, s
   const go = useCallback((n: number) => setAt((was) => Math.max(0, Math.min(cards.length - 1, was + n))), [cards])
   useCount(host, at)
 
+  // Four totals a day, with no one's name (lib/yearCount.ts).
+  const [count] = useState(yearCounter)
+  useEffect(() => count('started'), [count])
+  useEffect(() => {
+    if (last) count('finished')
+  }, [count, last])
+
   // The board plays its moves as its card arrives.
   const clip: Clip | undefined = id === 'opening' || id === 'best' || id === 'worst' ? year[id]?.clip : undefined
   const [playing, setPlaying] = useState(at)
@@ -325,6 +333,7 @@ function Story({ year, pieces, onClose }: { year: Year; pieces: Record<string, s
     try {
       const file = await picture(id)
       download(file, file.name)
+      count('saved')
     } catch {
       tell('Couldn’t draw the picture. Try again.')
     }
@@ -333,9 +342,13 @@ function Story({ year, pieces, onClose }: { year: Year; pieces: Record<string, s
     // The Android app can't pass a picture on, so the page opens in Chrome, which can.
     if (app) return void openInBrowser(`${SITE}/${YEAR}?${year.site}=${encodeURIComponent(year.name)}`)
     try {
-      if (shares) return await navigator.share({ files: [await picture(id)], text: `My ${YEAR} chess rewind. Yours: ${SITE}/${YEAR}` })
+      if (shares) {
+        await navigator.share({ files: [await picture(id)], text: `My ${YEAR} chess rewind. Yours: ${SITE}/${YEAR}` })
+        return count('shared')
+      }
       // No share sheet here: on the clipboard, to paste into a chat or a post.
       await navigator.clipboard.write([new ClipboardItem({ 'image/png': picture(id) })])
+      count('shared')
       tell('Copied. Paste it anywhere.')
     } catch (e) {
       // Closed without sharing.

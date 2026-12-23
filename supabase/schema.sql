@@ -240,6 +240,41 @@ join auth.users u on u.id = e.user_id
 left join public.profiles p on p.id = e.user_id
 order by e.at desc;
 
+-- The year's rewind (/2026): four totals a day, guests included. No name, account, device or time: only the counts, up to a
+-- ceiling. The page can add one through count_rewind and nobody can read them through the API (select * from
+-- stats.rewind_per_day order by day desc).
+create table if not exists stats.rewind_per_day (
+  day date primary key default (now() at time zone 'Asia/Kolkata')::date,
+  started integer not null default 0,
+  finished integer not null default 0,
+  shared integer not null default 0,
+  saved integer not null default 0
+);
+alter table stats.rewind_per_day enable row level security;
+revoke all on stats.rewind_per_day from public, anon, authenticated;
+
+create or replace function public.count_rewind(what text)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if what is null or what not in ('started', 'finished', 'shared', 'saved') then
+    return;
+  end if;
+  insert into stats.rewind_per_day as t (started, finished, shared, saved)
+  values ((what = 'started')::int, (what = 'finished')::int, (what = 'shared')::int, (what = 'saved')::int)
+  on conflict (day) do update set
+    started = least(t.started + excluded.started, 100000),
+    finished = least(t.finished + excluded.finished, 100000),
+    shared = least(t.shared + excluded.shared, 100000),
+    saved = least(t.saved + excluded.saved, 100000);
+end;
+$$;
+revoke execute on function public.count_rewind(text) from public;
+grant execute on function public.count_rewind(text) to anon, authenticated;
+
 -- Public profiles (rookahead.com/@name): who has one is at the end of this file, with the functions that read them, as
 -- they need friendships too. Nobody reads the table directly. `stats` is what the page showed before December 2026.
 create table if not exists public.public_profiles (

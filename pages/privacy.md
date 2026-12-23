@@ -1,7 +1,7 @@
 ---
 title: Privacy
 description: What Rookahead does and doesn't collect: optional accounts, games analysed on your device, cookieless analytics.
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 <div class="note">
@@ -95,6 +95,8 @@ A share link carries the game and its review inside the link itself, after the "
 ## Hosting and visit counts
 
 Rookahead is hosted by Cloudflare. To count visits we use Cloudflare Web Analytics, which uses no cookies and no personal identifiers. It reports totals such as pages viewed, countries, browsers and which sites people came from. Like any web host, Cloudflare processes technical data such as IP addresses to deliver the site and protect it from abuse.
+
+[Your 2026 rewind](/2026) also keeps four totals a day: how many times it was started, watched to the end, shared and saved as a picture. They are only counts, for everyone together: the rewind never sends us the username you type, your games or what's on your cards.
 
 ## Ads
 
