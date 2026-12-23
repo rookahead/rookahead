@@ -144,47 +144,49 @@ export function YearPage({ settings }: { settings: Settings }) {
   if (open) return <Story {...open} onClose={() => history.back()} />
   return (
     <div className="year-start" data-theme="dark">
-      <BrandHead />
-      <form
-        onSubmit={(e) => {
-          e.preventDefault()
-          if (name.trim()) void start(site, name)
-          else field.current?.focus()
-        }}
-      >
-        <svg className="year-cassie" viewBox="0 0 100 104" aria-hidden>
-          <Cassie mood="plain" />
-        </svg>
-        <h1>Your {YEAR} rewind</h1>
-        {reading === null ? (
-          <>
-            <div className="year-sites" role="group" aria-label="Where you play">
-              {(['chesscom', 'lichess'] as const).map((s) => (
-                <button key={s} type="button" aria-pressed={site === s} onClick={() => choose(s)}>
-                  {SITES[s]}
-                </button>
-              ))}
-            </div>
-            <input ref={field} value={name} onChange={(e) => setName(e.target.value)} placeholder="Your username" aria-label={`Your ${SITES[site]} username`} autoComplete="off" autoCapitalize="none" autoCorrect="off" spellCheck={false} maxLength={40} enterKeyHint="go" />
-            <button className="year-go">
-              Show me my year
-            </button>
-            {problem && (
-              <p className="year-problem" role="alert">
-                {problem}
-              </p>
-            )}
-          </>
-        ) : (
-          <Reading
-            count={reading}
-            onCancel={() => {
-              stop.current?.abort()
-              setReading(null)
-            }}
-          />
-        )}
-      </form>
+      <div className="year-page">
+        <BrandHead />
+        <form
+          onSubmit={(e) => {
+            e.preventDefault()
+            if (name.trim()) void start(site, name)
+            else field.current?.focus()
+          }}
+        >
+          <svg className="year-cassie" viewBox="0 0 100 104" aria-hidden>
+            <Cassie mood="plain" />
+          </svg>
+          <h1>Your {YEAR} rewind</h1>
+          {reading === null ? (
+            <>
+              <div className="year-sites" role="group" aria-label="Where you play">
+                {(['chesscom', 'lichess'] as const).map((s) => (
+                  <button key={s} type="button" aria-pressed={site === s} onClick={() => choose(s)}>
+                    {SITES[s]}
+                  </button>
+                ))}
+              </div>
+              <input ref={field} value={name} onChange={(e) => setName(e.target.value)} placeholder="Your username" aria-label={`Your ${SITES[site]} username`} autoComplete="off" autoCapitalize="none" autoCorrect="off" spellCheck={false} maxLength={40} enterKeyHint="go" />
+              <button className="year-go">
+                Show me my year
+              </button>
+              {problem && (
+                <p className="year-problem" role="alert">
+                  {problem}
+                </p>
+              )}
+            </>
+          ) : (
+            <Reading
+              count={reading}
+              onCancel={() => {
+                stop.current?.abort()
+                setReading(null)
+              }}
+            />
+          )}
+        </form>
+      </div>
     </div>
   )
 }

@@ -226,7 +226,8 @@ export default function App() {
     root.dataset.side = phone || !appRoute || alone ? 'none' : rail ? 'rail' : 'sidebar'
     // The browser's (and an installed app's) bars take the page's own background.
     paintStatusBar()
-    setBarIcons(theme === 'dark')
+    // (The rewind is dark in both themes.)
+    setBarIcons(theme === 'dark' || appRoute === 'year')
   }, [theme, settings.appearance, settings.palette, settings.pieceSet, phone, rail, appRoute, alone])
 
   // Any page; the boards hold it longer themselves.
