@@ -96,7 +96,7 @@ export function PublicProfilePage({ name, view, onOpenAnalysis }: { name: string
           {view === 'games' ? (
             <GamesList theirs games={games} reviews={player?.reviews ?? {}} busy={!player || waiting} phone={phone} onOpen={open} />
           ) : (
-            player && <AllFriends player={player} title={title} />
+            player && <AllFriends player={player} title={phone ? undefined : title} />
           )}
         </main>
       </div>
@@ -326,14 +326,16 @@ function PlayerActions({ name, player }: { name: string; player: Player | undefi
 }
 
 /** All of them, on a page of their own. */
-function AllFriends({ player, title }: { player: Player; title: string }) {
+function AllFriends({ player, title }: { player: Player; /** None on a phone: the bar says it. */ title?: string }) {
   if (!player.friends.length) return <p className="home-card friend-none">No friends to show yet</p>
   return (
     <section className="friend-strip">
-      <header className="lstrip-head">
-        <h2>{title}</h2>
-        <span className="friend-count">{player.friends.length}</span>
-      </header>
+      {title && (
+        <header className="lstrip-head">
+          <h2>{title}</h2>
+          <span className="friend-count">{player.friends.length}</span>
+        </header>
+      )}
       <ul className="friend-grid">
         {player.friends.map((f) => (
           <li key={f.username}>

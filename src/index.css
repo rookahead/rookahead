@@ -9520,6 +9520,22 @@ ol.streak-days svg path + path {
   aspect-ratio: 1;
 }
 
+/* A small phone: the longest name fits, and Fix your mistakes' mark stays clear of the line over it. */
+@media (max-width: 400px) {
+  .start-grid.home-grid .home-tile {
+    padding-inline: 14px;
+  }
+
+  .start-grid.home-grid .home-tile strong:not(.rated-num) {
+    font-size: clamp(12px, calc(6vw - 7.2px), 16.5px);
+  }
+
+  .start-grid .fix-mark {
+    width: min(84px, calc(40vw - 72px));
+    height: min(84px, calc(40vw - 72px));
+  }
+}
+
 /* In a narrow window, wider than a phone, as tall as Home's: square they'd fill the screen. */
 @media (min-width: 641px) and (max-width: 1140px) {
   .start-grid.home-grid .home-tile {
@@ -15053,12 +15069,20 @@ a.gs-brand:focus-visible {
 
 @media (max-width: 1140px) {
   .puzzle-rated .puzzle-above .rp-coach {
-    padding: 10px 16px;
+    box-sizing: border-box;
+    min-height: 68px;
+    padding: 4px 16px;
   }
 
   .rp-coach .home-welcome .rp-turn {
     margin-bottom: 2px;
     font-size: 17px;
+  }
+
+  /* Two lines where it's long, and room for them always, so the board stays where it is. */
+  .rp-coach .home-welcome h1 {
+    line-height: 18px;
+    white-space: normal;
   }
 }
 
@@ -20418,8 +20442,7 @@ h2 {
   color: var(--text);
 }
 
-.settings-nav-item svg,
-.settings-back svg {
+.settings-nav-item svg {
   flex-shrink: 0;
   width: 20px;
   height: 20px;
@@ -21429,20 +21452,23 @@ strong.settings-value {
     padding: 18px 18px 22px;
   }
 
-  .settings-back {
-    align-self: flex-start;
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    margin: -4px 0 12px -6px;
-    padding: 4px 8px 4px 2px;
-    border-radius: 8px;
-    border: 0;
-    background: none;
-    color: var(--text-2);
-    font: inherit;
-    text-decoration: none;
-    font-weight: 550;
+  /* The bar has the section's name. */
+  .settings-section-head h2 {
+    display: none;
+  }
+
+  .settings-section-head p {
+    margin-top: 0;
+  }
+
+  .settings-section-head:not(:has(p)) {
+    display: none;
+  }
+
+  .settings-section-head:not(:has(p)) + * > .settings-row:first-child,
+  .settings-section-head:not(:has(p)) + .settings-row {
+    border-top: 0;
+    padding-top: 0;
   }
 
   .board-settings {
