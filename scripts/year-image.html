@@ -1,0 +1,111 @@
+<!doctype html>
+<!--
+  The picture a chat shows with rookahead.com/2026 (public/2026.png, 1200×630; lib/pageMeta.ts). To regenerate, open this
+  file in a 1200×630 headless browser at device scale 1 and screenshot the page, as for join-image.html. Cassie and the queen
+  are the app's own (YearCards.tsx, stickerShapes.ts).
+-->
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      @font-face {
+        font-family: Elms;
+        src: url('../node_modules/@fontsource-variable/elms-sans/files/elms-sans-latin-wght-normal.woff2') format('woff2');
+        font-weight: 100 900;
+      }
+      body {
+        position: relative;
+        width: 1200px;
+        height: 630px;
+        margin: 0;
+        overflow: hidden;
+        isolation: isolate;
+        background: #0d2a85;
+        color: #fff;
+        font-family: Elms, sans-serif;
+      }
+      body::before {
+        content: '';
+        position: absolute;
+        inset: -40%;
+        z-index: -1;
+        background: repeating-conic-gradient(rgba(255, 255, 255, 0.055) 0 25%, transparent 0 50%) 50% / 300px 300px;
+        transform: rotate(-12deg);
+      }
+      h1 {
+        position: absolute;
+        left: 70px;
+        top: 78px;
+        margin: 0;
+        font: 800 122px/0.98 Elms;
+        letter-spacing: -0.045em;
+        word-spacing: -0.1em;
+      }
+      p {
+        position: absolute;
+        left: 72px;
+        bottom: 58px;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        font: 700 40px/1 Elms;
+        letter-spacing: -0.02em;
+      }
+      p svg {
+        width: 58px;
+        height: 58px;
+        fill: currentColor;
+      }
+      .cassie {
+        position: absolute;
+        right: 322px;
+        bottom: 70px;
+        width: 250px;
+        overflow: visible;
+        rotate: -4deg;
+        filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.34));
+      }
+      .queen {
+        position: absolute;
+        right: 44px;
+        top: 74px;
+        width: 262px;
+        overflow: visible;
+        rotate: 7deg;
+        filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.3));
+      }
+      .up {
+        position: absolute;
+        right: 74px;
+        top: 352px;
+        padding: 8px 22px 12px;
+        border-radius: 22px;
+        background: #ffcf4d;
+        box-shadow: 0 0 0 7px #fff;
+        color: #12308f;
+        font: 800 58px/1 Elms;
+        letter-spacing: -0.04em;
+        rotate: -4deg;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Your 2026<br />rewind</h1>
+    <p>
+      <svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M5 3H8V5H10.5V3H13.5V5H16V3H19V11H15.5C15.5 15 16.5 17 19.5 18V21H4.5V18C7.5 17 8.5 15 8.5 11H5ZM10.01 6.5L9.09 9.7H11.19L12.11 6.5ZM14.51 6.5L13.59 9.7H15.69L16.61 6.5Z" /></svg>
+      rookahead.com/2026
+    </p>
+    <svg class="cassie" viewBox="0 0 100 104">
+      <path d="M4 4H22V15H39V4H61V15H78V4H96V100H4Z" fill="#fff" />
+      <path d="M28 46q9-13 18 0M62 46q9-13 18 0" fill="none" stroke="#111" stroke-width="6.5" stroke-linecap="round" />
+    </svg>
+    <svg class="queen" viewBox="8.5 1.4 47 61.2" stroke-linejoin="round">
+      <path d="M28.61 15.86C25.64 12.94 27.89 9.44 32 9.44C36.11 9.44 38.36 12.94 35.39 15.86L39.39 25.09L46.37 20.14C44.83 16.34 48.73 13.91 51.91 15.27C54.68 16.44 55.61 19.94 52.42 22.18L46.47 36.76C45.24 39.97 43.8 43.57 41.96 46.68C41.96 46.68 41.96 46.68 41.96 46.68L40.78 48.66Q43.29 48.87 45.8 49.2C47.1 49.3 48 50.2 48 52.4V56.4H16V52.4C16 50.2 16.9 49.3 18.2 49.2Q20.71 48.87 23.22 48.66L22.04 46.68C22.04 46.68 22.04 46.68 22.04 46.68C20.2 43.57 18.76 39.97 17.53 36.76L11.58 22.18C8.39 19.94 9.32 16.44 12.09 15.27C15.27 13.91 19.17 16.34 17.63 20.14L24.61 25.09Z" fill="#fff" stroke="#fff" stroke-width="9.2" />
+      <path d="M28.61 15.86C25.64 12.94 27.89 9.44 32 9.44C36.11 9.44 38.36 12.94 35.39 15.86L39.39 25.09L46.37 20.14C44.83 16.34 48.73 13.91 51.91 15.27C54.68 16.44 55.61 19.94 52.42 22.18L46.47 36.76C45.24 39.97 43.8 43.57 41.96 46.68C41.96 46.68 41.96 46.68 41.96 46.68L40.78 48.66Q43.29 48.87 45.8 49.2C47.1 49.3 48 50.2 48 52.4V56.4H16V52.4C16 50.2 16.9 49.3 18.2 49.2Q20.71 48.87 23.22 48.66L22.04 46.68C22.04 46.68 22.04 46.68 22.04 46.68C20.2 43.57 18.76 39.97 17.53 36.76L11.58 22.18C8.39 19.94 9.32 16.44 12.09 15.27C15.27 13.91 19.17 16.34 17.63 20.14L24.61 25.09Z" fill="#fff" stroke="#12308f" stroke-width="2.1" />
+      <ellipse cx="28" cy="33.6" rx="1.95" ry="2.8" fill="#111" />
+      <ellipse cx="36" cy="33.6" rx="1.95" ry="2.8" fill="#111" />
+    </svg>
+    <b class="up">+424</b>
+  </body>
+</html>

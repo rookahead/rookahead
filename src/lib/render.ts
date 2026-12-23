@@ -63,6 +63,12 @@ function loadPieces() {
   return pieces
 }
 
+/** The board's pieces as addresses an SVG can use, by letter (capitals are White's). */
+export async function pieceUrls(): Promise<Record<string, string>> {
+  const { images } = await loadPieces()
+  return Object.fromEntries(Object.entries(images).map(([key, img]) => [key, img.src]))
+}
+
 /** A ring's shape filled with a colour, kept for the next frame of a GIF. */
 const tints = new Map<string, HTMLCanvasElement>()
 function tinted(shape: HTMLImageElement, color: string, size: number) {

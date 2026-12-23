@@ -31,6 +31,7 @@ import { loadOnlineSetup, saveOnlineSetup } from '../lib/onlineSetup'
 import { loadSetup, saveSetup } from '../lib/playStore'
 import { navigate } from '../lib/router'
 import type { Settings } from '../lib/settings'
+import { yearSeason } from '../lib/yearCard'
 import { LEVEL_LINES } from './play/cassieLines'
 import { ITALIAN, OPERA, OPERA_CHANCES, PUZZLE, PUZZLE_MOVES, type Line, type Shown } from './start/games'
 import { cornerOf, holdsStill, showBoard, wait, type ShowArrow, type ShowBoard } from './start/showBoard'
@@ -103,6 +104,18 @@ export function GetStartedPage({ theme, settings, updateSettings, onEnter, onOpe
         <main>
           <section className="gs-hero">
             <div className="gs-words">
+              {yearSeason() && (
+                <Link to="/2026" className="gs-year">
+                  <svg viewBox="0 0 100 104" aria-hidden>
+                    <path d="M4 4H22V15H39V4H61V15H78V4H96V100H4Z" fill="#fff" />
+                    <path d="M28 50q9-13 18 0M62 50q9-13 18 0" fill="none" stroke="#111" strokeWidth="7" strokeLinecap="round" />
+                  </svg>
+                  Your 2026 rewind
+                  <svg className="gs-year-go" viewBox="0 0 24 24" aria-hidden>
+                    <path d="M9 5l7 7-7 7" />
+                  </svg>
+                </Link>
+              )}
               <h1>Find the move you missed.</h1>
               {back && !asking ? (
                 <>

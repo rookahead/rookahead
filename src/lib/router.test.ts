@@ -25,6 +25,8 @@ describe('routeFor', () => {
     expect(routeFor('/profile/stats/')).toBe('games')
     expect(routeFor('/profile/other')).toBe('home')
     expect(routeFor('/legendary')).toBe('legendary')
+    expect(routeFor('/2026')).toBe('year')
+    expect(routeFor('/2025')).toBe('home')
     expect(routeFor('/notifications')).toBe('notifications')
     expect(routeFor('/settings/notifications')).toBe('settings')
     expect(routeFor('/legendary/')).toBe('legendary')

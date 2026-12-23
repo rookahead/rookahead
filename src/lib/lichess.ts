@@ -27,6 +27,7 @@ interface ApiPlayer {
   user?: { name: string; id: string }
   aiLevel?: number
   rating?: number
+  ratingDiff?: number
 }
 
 export interface ApiGame {
@@ -34,7 +35,11 @@ export interface ApiGame {
   rated: boolean
   variant: string
   status: string
+  createdAt?: number
   lastMoveAt: number
+  speed?: string
+  /** The moves, with spaces between. */
+  moves?: string
   players: { white: ApiPlayer; black: ApiPlayer }
   winner?: Color
   opening?: { eco: string; name: string }
@@ -115,6 +120,32 @@ export async function fetchRecentGames(username: string, max = 30, token?: strin
     if (game) games.push(game)
   }
   return games
+}
+
+/**
+ * A whole year's games, given to `onGames` as they come. Lichess sends about 20 a second, or three times that with your
+ * token for your own.
+ */
+export async function fetchYear(username: string, year: number, onGames: (games: ApiGame[]) => void, token?: string, signal?: AbortSignal): Promise<void> {
+  const params = new URLSearchParams({ since: String(Date.UTC(year, 0, 1)), until: String(Date.UTC(year + 1, 0, 1) - 1), opening: 'true', perfType: PERF_TYPES })
+  const url = `${API}/games/user/${encodeURIComponent(username.trim().toLowerCase())}?${params}`
+  let res = await fetch(url, { signal, headers: { Accept: 'application/x-ndjson', ...(token && { Authorization: `Bearer ${token}` }) } })
+  if (token && res.status === 401) res = await fetch(url, { signal, headers: { Accept: 'application/x-ndjson' } })
+  if (res.status === 404) throw new Error('No Lichess player with that username.')
+  if (res.status === 429) throw new Error('Lichess is busy. Try again in a minute.')
+  if (!res.ok || !res.body) throw new Error(`Lichess returned ${res.status}. Try again in a moment.`)
+  const reader = res.body.getReader()
+  const decoder = new TextDecoder()
+  let rest = ''
+  for (;;) {
+    const { done, value } = await reader.read()
+    rest += done ? '\n' : decoder.decode(value, { stream: true })
+    const lines = rest.split('\n')
+    rest = lines.pop()!
+    const games = lines.filter((l) => l.trim()).map((l) => JSON.parse(l) as ApiGame)
+    if (games.length) onGames(games.filter((g) => g.variant === 'standard' && !UNPLAYED.has(g.status)))
+    if (done) return
+  }
 }
 
 /** The game's outcome from `username`'s side. */

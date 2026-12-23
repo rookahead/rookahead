@@ -4,7 +4,7 @@ import { flushSync } from 'react-dom'
 import { startViewTransition } from '../hooks/useSettled'
 import { PHONE_TABS, slidesByHand, tabSlide } from './nav'
 
-export type Route = 'home' | 'analysis' | 'board' | 'bootcamp' | 'editor' | 'games' | 'legendary' | 'play' | 'puzzles' | 'settings' | 'you' | 'blog' | 'auth' | 'player' | 'notifications' | 'friends' | 'feed' | 'leaderboard' | 'xp' | 'streak' | 'messages' | 'watch' | 'feedback' | 'help' | 'join'
+export type Route = 'home' | 'analysis' | 'board' | 'bootcamp' | 'editor' | 'games' | 'legendary' | 'play' | 'puzzles' | 'settings' | 'you' | 'blog' | 'auth' | 'player' | 'notifications' | 'friends' | 'feed' | 'leaderboard' | 'xp' | 'streak' | 'messages' | 'watch' | 'feedback' | 'help' | 'join' | 'year'
 export type PuzzleTab = 'rated' | 'sprint' | 'daily' | 'mistakes' | 'themes' | 'dashboard' | 'history'
 export type SettingsSection = 'profile' | 'linked' | 'board' | 'appearance' | 'notifications' | 'privacy' | 'account'
 
@@ -27,6 +27,7 @@ export function routeFor(pathname: string): Route {
   if (/^\/feedback\/?$/.test(pathname)) return 'feedback'
   if (/^\/help\/?$/.test(pathname)) return 'help'
   if (inviterName(pathname)) return 'join'
+  if (/^\/2026\/?$/.test(pathname)) return 'year'
   if (/^\/notifications\/?$/.test(pathname)) return 'notifications'
   // Someone's public profile: rookahead.com/@name.
   if (playerName(pathname)) return 'player'

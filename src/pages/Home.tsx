@@ -19,6 +19,7 @@ import { PostWindow } from '../components/PostWindow'
 import { ScrollHandle } from '../components/ScrollHandle'
 import { Skel } from '../components/Skeleton'
 import { UsernameForm } from '../components/UsernameForm'
+import { YearBanner } from '../components/YearBanner'
 import { useMediaQuery } from '../hooks/useMediaQuery'
 import { useSettled } from '../hooks/useSettled'
 import { useMistakes } from '../hooks/useMistakes'
@@ -41,6 +42,7 @@ import { dayStreak, loadProgress, visitStreak } from '../lib/puzzleStore'
 import type { CachedReview } from '../lib/reviewCache'
 import type { Settings } from '../lib/settings'
 import { useStoreVersion } from '../lib/syncBus'
+import { closeYearCard, yearCardOn } from '../lib/yearCard'
 import { useCoin } from '../lib/coins'
 import { useFeed } from '../lib/feed'
 import { hashed, useThings } from '../lib/feedThings'
@@ -178,6 +180,17 @@ export function HomePage({ active, settings, updateSettings, onOpenAnalysis }: P
 
   // Good news gets a smile; the rest is said plainly.
   const cheerful = !waiting && /^(You won|Up \d|Your accuracy is up|\d+ Legendary)/.test(line)
+
+  // The year's rewind goes before the other banners; closing it leaves the place empty until you're next here.
+  const [yearCard, setYearCard] = useState(() => (yearCardOn() ? 'on' : 'off'))
+  const yearBanner = yearCard === 'on' && (
+    <YearBanner
+      onClose={() => {
+        closeYearCard()
+        setYearCard('closed')
+      }}
+    />
+  )
 
   const guestNudge = saveNudge && (
     <section className="save-nudge" aria-label="Save your progress">
@@ -327,8 +340,8 @@ export function HomePage({ active, settings, updateSettings, onOpenAnalysis }: P
               <CoachFace happy={cheerful} moodKey={line} />
             </span>
           </div>
-          {/* One banner at a time: Android phones are offered the app first. */}
-          {guestNudge || (!firstVisit && <HelpBanner />)}
+          {/* One banner at a time: the year's, then Android phones are offered the app. */}
+          {!firstVisit && yearCard !== 'off' ? yearBanner : guestNudge || (!firstVisit && <HelpBanner />)}
           {firstVisit ? (
             <>
               {hero}
@@ -378,7 +391,7 @@ export function HomePage({ active, settings, updateSettings, onOpenAnalysis }: P
             {!firstVisit && <HomeCounts streak={visitDays} />}
           </header>
 
-          {guestNudge}
+          {!firstVisit && yearCard !== 'off' ? yearBanner : guestNudge}
 
           {/* A first visit: the way to bring your games in heads the page; the rest is the page you'll have after. */}
           {firstVisit && hero}

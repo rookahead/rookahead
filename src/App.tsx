@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { OpenGameDialog } from './components/LoadGameDialog'
 import { Sidebar, SidebarTools } from './components/Sidebar'
@@ -55,6 +55,9 @@ import { WatchPage } from './pages/Watch'
 import { StreakPage } from './pages/Streak'
 import { XpPage } from './pages/Xp'
 import { YouPage } from './pages/You'
+
+/** Loaded when it's opened: most visits never do. */
+const YearPage = lazy(() => import('./pages/Year').then((m) => ({ default: m.YearPage })))
 
 /** Whether the sidebar is collapsed to a rail ('rail') or full ('expanded', the default), on every page. */
 const SIDEBAR_KEY = 'rookahead.sidebar'
@@ -181,7 +184,7 @@ export default function App() {
   const appRoute = auth ? under : route
   // It has the window to itself too.
   const starting = outside && appRoute === 'home'
-  const alone = starting || appRoute === 'join'
+  const alone = starting || appRoute === 'join' || appRoute === 'year'
   const systemLight = useMediaQuery('(prefers-color-scheme: light)')
 
   // Going from one phone tab to another, the page you left stays on screen just long enough to slide away beside
@@ -366,6 +369,11 @@ export default function App() {
             {appRoute === 'feedback' && <FeedbackPage />}
             {appRoute === 'help' && <HelpPage settings={settings} />}
             {appRoute === 'join' && <JoinPage key={inviterName(pathname)} name={inviterName(pathname) ?? ''} />}
+            {appRoute === 'year' && (
+              <Suspense fallback={null}>
+                <YearPage settings={settings} />
+              </Suspense>
+            )}
             <FeedbackHost />
             {ACCOUNTS_ENABLED && <LevelUp home={appRoute === 'home'} />}
             {appRoute === 'messages' && <MessagesPage name={chatName(pathname)} settings={settings} onOpenAnalysis={openAnalysis} />}

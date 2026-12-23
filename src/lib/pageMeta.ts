@@ -6,6 +6,8 @@ export const SITE = 'https://rookahead.com'
 export interface PageMeta {
   title: string
   description: string
+  /** The picture a chat shows with its link, when it has its own (public/). */
+  image?: string
 }
 
 /** The pages search engines should know, by address. */
@@ -45,6 +47,11 @@ export const PAGE_META: Record<string, PageMeta> = {
   '/help': {
     title: 'Help us get better · Rookahead',
     description: 'Help make a free chess site better: test the Android app, train the coach, tune the verdicts or share a design idea, and earn a place in the club.',
+  },
+  '/2026': {
+    title: 'Your 2026 chess rewind · Rookahead',
+    description: 'Your year on Chess.com or Lichess in seven cards: your best win, your worst loss, your favourite opening and more. Free, with no account needed.',
+    image: '/2026.png',
   },
   '/bootcamp': {
     title: 'Bootcamp: study chess together · Rookahead',

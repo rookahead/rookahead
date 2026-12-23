@@ -39,8 +39,8 @@ const API = 'https://api.chess.com/pub'
 /** Chess.com's 404: no such player, or (for a month's games) no games that month. */
 class NotFound extends Error {}
 
-async function getJson<T>(url: string): Promise<T> {
-  const res = await fetch(url)
+async function getJson<T>(url: string, signal?: AbortSignal): Promise<T> {
+  const res = await fetch(url, { signal })
   if (res.status === 404) throw new NotFound('No Chess.com player with that username.')
   if (!res.ok) throw new Error(`Chess.com returned ${res.status}. Try again in a moment.`)
   return res.json() as Promise<T>
@@ -94,8 +94,8 @@ function toGame(g: ApiGame): ChesscomGame | null {
 }
 
 /** A month's games, newest first. */
-async function monthGames(url: string): Promise<ChesscomGame[]> {
-  const { games } = await getJson<{ games: ApiGame[] }>(url)
+async function monthGames(url: string, signal?: AbortSignal): Promise<ChesscomGame[]> {
+  const { games } = await getJson<{ games: ApiGame[] }>(url, signal)
   return games.reverse().flatMap((g) => toGame(g) ?? [])
 }
 
@@ -134,7 +134,14 @@ export async function fetchGamesSince(username: string, since: number, now = Dat
   return games
 }
 
-const DRAW_RESULTS = new Set(['agreed', 'repetition', 'stalemate', 'insufficient', '50move', 'timevsinsufficient'])
+/** A whole year's games, a month at a time (Chess.com turns down several requests at once), given to `onGames` as they come. */
+export async function fetchYear(username: string, year: number, onGames: (games: ChesscomGame[]) => void, signal?: AbortSignal): Promise<void> {
+  const player = `${API}/player/${encodeURIComponent(username.trim().toLowerCase())}/games`
+  const { archives } = await getJson<{ archives: string[] }>(`${player}/archives`, signal)
+  for (const url of archives.filter((a) => a.includes(`/games/${year}/`))) onGames(await monthGames(url, signal))
+}
+
+export const DRAW_RESULTS = new Set(['agreed', 'repetition', 'stalemate', 'insufficient', '50move', 'timevsinsufficient'])
 
 /** The game's outcome from `username`'s side. */
 export function outcomeFor(game: ChesscomGame, username: string): 'win' | 'loss' | 'draw' {

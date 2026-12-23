@@ -1230,6 +1230,145 @@ svg {
   stroke-linecap: round;
 }
 
+/* The way in to the year's rewind (YearBanner.tsx), on its first card's blue: three of the cards coming up over its edge. */
+.year-banner {
+  position: relative;
+}
+
+.year-way {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  height: 96px;
+  box-sizing: border-box;
+  padding-left: 24px;
+  border-radius: 16px;
+  background: #0d2a85;
+  color: #ffffff;
+  text-decoration: none;
+}
+
+.year-way::before {
+  content: '';
+  position: absolute;
+  inset: -140px -60px;
+  z-index: -1;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='112' height='112'%3E%3Cpath d='M0 0h56v56H0zM56 56h56v56H56z' fill='%23fff' fill-opacity='.055'/%3E%3C/svg%3E");
+  rotate: -12deg;
+}
+
+.year-way:active {
+  opacity: 0.7;
+}
+
+@media (hover: hover) {
+  .year-way:hover {
+    filter: brightness(1.12);
+  }
+}
+
+.year-way-words {
+  font: 700 22px/26px var(--font-display);
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.year-way-cards {
+  position: absolute;
+  top: 0;
+  right: 64px;
+  width: 210px;
+  height: 100%;
+}
+
+.year-way-cards img {
+  position: absolute;
+  top: 24px;
+  left: 0;
+  width: 84px;
+  aspect-ratio: 9 / 16;
+  border-radius: 9px;
+  box-shadow: 0 0 0 2.5px #ffffff, 0 4px 10px rgba(0, 0, 0, 0.33);
+  rotate: -9deg;
+}
+
+.year-way-cards img:nth-child(2) {
+  z-index: 1;
+  top: 12px;
+  left: 63px;
+  rotate: -1deg;
+}
+
+.year-way-cards img:nth-child(3) {
+  top: 22px;
+  left: 126px;
+  rotate: 8deg;
+}
+
+.year-banner > .icon-btn {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 36px;
+  height: 36px;
+  color: #ffffff;
+  opacity: 0.75;
+}
+
+.year-banner > .icon-btn svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+/* A phone's: two lines, and the cards closer together. */
+.phone-home .year-way {
+  padding-left: 18px;
+}
+
+.phone-home .year-way-words {
+  font-size: 19px;
+  line-height: 23px;
+}
+
+.phone-home .year-way-words span {
+  display: block;
+}
+
+.phone-home .year-way-cards {
+  right: 36px;
+  width: 142px;
+}
+
+.phone-home .year-way-cards img {
+  top: 26px;
+  width: 64px;
+  border-radius: 7px;
+  box-shadow: 0 0 0 2px #ffffff, 0 3px 8px rgba(0, 0, 0, 0.33);
+}
+
+.phone-home .year-way-cards img:nth-child(2) {
+  top: 14px;
+  left: 39px;
+}
+
+.phone-home .year-way-cards img:nth-child(3) {
+  top: 24px;
+  left: 78px;
+}
+
+/* The narrowest phones have room for two. */
+@media (max-width: 345px) {
+  .phone-home .year-way-cards img:first-child {
+    display: none;
+  }
+}
+
 /* Testing the Android app (TestApp.tsx): its two steps, in a window or a sheet. */
 .window-dialog.test-app-dialog {
   width: min(420px, calc(100vw - 32px));
@@ -17145,6 +17284,18 @@ a.rp-morph {
 /* The Help us get better banner (index.html sets data-boot-help). */
 :root:not([data-boot-help]) .boot-phone .boot-help {
   display: none;
+}
+
+/* The year's rewind has the banner's place while it's on. */
+:root:not([data-boot-year-card]) .boot-year,
+:root[data-boot-year-card] .boot-phone .boot-help {
+  display: none;
+}
+
+.boot-year {
+  --h: 96px;
+  border-radius: 16px;
+  background: #0d2a85;
 }
 
 .boot-help {

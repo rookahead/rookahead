@@ -71,13 +71,14 @@ function routePages(): Plugin {
         if (route === '/') continue
         const title = escapeHtml(meta.title)
         const description = escapeHtml(meta.description)
-        const page = html
+        let page = html
           .replace(/<title>[^<]*<\/title>/, `<title>${title}</title>`)
           .replace(/(<meta name="description" content=")[^"]*/, `$1${description}`)
           .replace(/(<meta property="og:title" content=")[^"]*/, `$1${title}`)
           .replace(/(<meta property="og:description" content=")[^"]*/, `$1${description}`)
           .replace(/(<meta property="og:url" content=")[^"]*/, `$1${SITE}${route}`)
           .replace(/(<link rel="canonical" href=")[^"]*/, `$1${SITE}${route}`)
+        if (meta.image) page = page.replace(/(<meta property="og:image" content=")[^"]*/, `$1${SITE}${meta.image}`)
         const file = path.join(outDir, `${route.slice(1)}.html`)
         fs.mkdirSync(path.dirname(file), { recursive: true })
         fs.writeFileSync(file, page)

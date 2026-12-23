@@ -195,6 +195,52 @@
   margin: 22px 0 36px;
 }
 
+/* The way in to the year's rewind, over the headline (lib/yearCard.ts). */
+.gs .gs-year {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  box-sizing: border-box;
+  margin: 0 0 22px;
+  padding: 0 14px 0 12px;
+  border-radius: 14px;
+  background: #0d2a85;
+  color: #ffffff;
+  font: 600 17px/1 var(--font-ui);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+:root:not([data-boot-year]) .boot-start .gs-year {
+  display: none;
+}
+
+.gs .gs-year svg {
+  flex: none;
+  width: 24px;
+  height: 25px;
+}
+
+.gs .gs-year .gs-year-go {
+  width: 16px;
+  height: 16px;
+  margin-left: -2px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.gs a.gs-year:hover {
+  filter: brightness(1.2);
+}
+
+.gs .gs-year:active {
+  opacity: 0.7;
+}
+
 .gs-hero .gs-go + .gs-link {
   margin-left: 22px;
 }

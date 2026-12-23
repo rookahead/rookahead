@@ -36,6 +36,11 @@ export function shareLink(data: { title?: string; text?: string; url?: string })
   return has('Share') ? call('Share', 'share', data) : navigator.share(data)
 }
 
+/** Whether this browser can hand a picture to other apps. */
+export function canSharePicture(file: File): boolean {
+  return typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] })
+}
+
 /*
  * Signing in with Google, or connecting Lichess, from the app. Google won't sign in inside a WebView, so its page opens in a Chrome tab.
  * The address it comes back to carries a mark (`?app=` or a state ending in `.app-…`), and there this site hands
