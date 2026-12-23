@@ -926,3 +926,4 @@ added.
 
 - The palette is the first of our own; other colour themes come back only after testing.
 - Phones' Play setups aren't redesigned yet.
+- **Watch** (pages/Watch.tsx): a friend's game in the online game's page, its name where the tabs are, the moves to look back through, Flip and the arrows at the foot; once it's over, how it ended and Review game.

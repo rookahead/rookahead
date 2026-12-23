@@ -20,6 +20,9 @@ export interface WatchedGame {
   /** The last move as it's written, for its sound. */
   san: string | null
   moves: number
+  /** Where it started, and its moves from there. */
+  start: string
+  line: string[]
   /** Each side's clock, seconds, as of `at`; none in a game without one. */
   clock: Record<Color, number> | null
   at: number
@@ -28,7 +31,7 @@ export interface WatchedGame {
 }
 
 const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'
-export const NO_GAME: WatchedGame = { players: null, speed: '', rated: false, fen: START, lastMove: null, san: null, moves: 0, clock: null, at: 0, end: null }
+export const NO_GAME: WatchedGame = { players: null, speed: '', rated: false, fen: START, lastMove: null, san: null, moves: 0, start: START, line: [], clock: null, at: 0, end: null }
 
 type Json = Record<string, unknown>
 const obj = (v: unknown): Json => (v && typeof v === 'object' ? (v as Json) : {})
@@ -72,6 +75,8 @@ export function follow(g: WatchedGame, line: Json, now: number): WatchedGame {
     lastMove: lm ? [lm.slice(0, 2), lm.slice(2, 4)] : null,
     san,
     moves: lm ? g.moves + 1 : 0,
+    start: lm ? g.start : line.fen,
+    line: lm ? [...g.line, lm] : [],
     clock: typeof line.wc === 'number' && typeof line.bc === 'number' ? { white: line.wc, black: line.bc } : null,
     at: now,
   }
@@ -128,10 +133,10 @@ export function clocksNow(g: WatchedGame, now: number): Record<Color, number> | 
 
 const HOW: Record<string, string> = { mate: 'by checkmate', resign: 'by resignation', outoftime: 'on time', timeout: 'by timeout', stalemate: 'by stalemate' }
 
-/** "anna won by checkmate", "Draw". `name`: what a player goes by here. */
-export function endLine(g: WatchedGame, name = (c: Color) => g.players![c].name): string {
-  if (!g.end || !g.players) return ''
+/** "anna won" and "by checkmate", "Draw" and "". `name`: what a player goes by here. */
+export function endWords(g: WatchedGame, name = (c: Color) => g.players![c].name): { title: string; detail: string } {
+  if (!g.end || !g.players) return { title: '', detail: '' }
   const { status, winner } = g.end
-  if (status === 'aborted' || status === 'noStart') return 'Game aborted'
-  return `${winner ? `${name(winner)} won` : 'Draw'} ${(winner ? status !== 'stalemate' : status === 'stalemate') ? (HOW[status] ?? '') : ''}`.trim()
+  if (status === 'aborted' || status === 'noStart') return { title: 'Game aborted', detail: '' }
+  return { title: winner ? `${name(winner)} won` : 'Draw', detail: (winner ? status !== 'stalemate' : status === 'stalemate') ? (HOW[status] ?? '') : '' }
 }

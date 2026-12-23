@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { clocksNow, endLine, follow, NO_GAME } from './watchGame'
+import { clocksNow, endWords, follow, NO_GAME } from './watchGame'
 
 const players = { white: { user: { name: 'anna', id: 'anna' }, rating: 1500 }, black: { aiLevel: 3 } }
 const start = follow(NO_GAME, { id: 'x', speed: 'rapid', rated: true, players }, 0)
@@ -18,15 +18,19 @@ describe('watching a game', () => {
   it('follows the moves', () => {
     expect(after(3)).toMatchObject({ moves: 2, san: 'e5', lastMove: ['e7', 'e5'], clock: { white: 600, black: 598 } })
   })
+  it('keeps every move, and starts again when the game is sent again', () => {
+    expect(after(3)).toMatchObject({ start: line[0].fen, line: ['e2e4', 'e7e5'] })
+    expect(follow(after(3), line[0], 2000)).toMatchObject({ moves: 0, line: [] })
+  })
   it('runs the clock of the side to move, once both have moved', () => {
     expect(clocksNow(after(2), 6000)).toEqual({ white: 600, black: 600 })
     expect(clocksNow(after(3), 6000)).toEqual({ white: 595, black: 598 })
   })
   it('says how it ended, and stops the clocks', () => {
     const won = follow(after(3), { players, fen: line[2].fen, status: { id: 30, name: 'mate' }, winner: 'white' }, 2000)
-    expect(endLine(won)).toBe('anna won by checkmate')
+    expect(endWords(won)).toEqual({ title: 'anna won', detail: 'by checkmate' })
     expect(clocksNow(won, 9000)).toEqual({ white: 600, black: 598 })
-    expect(endLine(follow(after(3), { players, status: { name: 'draw' } }, 2000))).toBe('Draw')
-    expect(endLine(follow(after(3), { players, status: { name: 'stalemate' } }, 2000))).toBe('Draw by stalemate')
+    expect(endWords(follow(after(3), { players, status: { name: 'draw' } }, 2000))).toEqual({ title: 'Draw', detail: '' })
+    expect(endWords(follow(after(3), { players, status: { name: 'stalemate' } }, 2000))).toEqual({ title: 'Draw', detail: 'by stalemate' })
   })
 })
