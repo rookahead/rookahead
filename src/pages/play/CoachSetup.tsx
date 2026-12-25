@@ -84,8 +84,8 @@ export function CoachSetupView({ setup, onChange, onStart, nut, phone }: Props) 
           <div className={`an ${phone ? 'coach-phone' : ''}`}>
             {!phone && (
               <div className="an-top">
-                {/* Back to the ways to play, as Cassie's and Play online's setups have it. */}
-                <Link to="/play" className="icon-btn rp-round an-back" aria-label="Back to the ways to play" title="Back to the ways to play">
+                {/* Back to Home, where the ways to play are, as Cassie's and Play online's setups have it. */}
+                <Link to="/" className="icon-btn rp-round an-back" aria-label="Back to Home" title="Back to Home">
                   <NavIcon name="back" />
                 </Link>
                 <h1 className="sr-only">Coach</h1>

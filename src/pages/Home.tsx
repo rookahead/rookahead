@@ -396,8 +396,8 @@ export function HomePage({ active, settings, updateSettings, onOpenAnalysis }: P
         </div>
 
         <aside ref={side} className="home-side" aria-label="Today">
-          {/* Your mistakes and puzzles, the coach and Cassie, then playing online. */}
-          <HomeTopTiles mistakesWaiting={mistakes ? mistakes.filter((m) => !progress.mistakesSolved.includes(m.id)).length : null} mistakesFixed={progress.mistakesSolved.length} />
+          {/* Everything you can play: puzzles, the coach, Cassie, a friend, then online. (Your mistakes are among the widgets.) */}
+          <HomeTopTiles />
           <HomeGrid active={active} games={games} />
         </aside>
         <ScrollHandle target={side} />

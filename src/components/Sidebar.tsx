@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useId, useRef, useState, type FocusEvent, type ReactNode } from 'react'
 import { useAccount } from '../lib/account'
-import { NAV_ITEMS, type NavItem } from '../lib/nav'
+import { DISCORD, NAV_ITEMS, type NavItem } from '../lib/nav'
 import type { Route } from '../lib/router'
 import type { Settings } from '../lib/settings'
+import { logUse } from '../lib/usage'
 import { FriendsButton } from './Friends'
 import { Link } from './Link'
 import { MessagesButton } from './Messages'
@@ -13,12 +14,7 @@ import { SettingsMenu } from './SettingsMenu'
 import { Gear } from './UserCard'
 import { StackedWordmark } from './Wordmark'
 import { PlayerSearch } from './PlayerSearch'
-import { HelpCard } from './HelpCard'
 import { DISCORD_URL } from '../lib/links'
-
-// Discord's own mark, for a guest's row.
-const DISCORD =
-  'M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z'
 
 const HEART = 'M12 20s-7-4.4-8.9-8.8C1.7 8 3.6 4.5 7 4.5c2 0 3.5 1.1 5 2.8 1.5-1.7 3-2.8 5-2.8 3.4 0 5.3 3.5 3.9 6.7C19 15.6 12 20 12 20z'
 
@@ -117,11 +113,14 @@ export function Sidebar({ route, rail, footer, onGameReview }: Props) {
   // on the way down doesn't flash it) and before it closes (time to cross the gap into it).
   const side = useRef<HTMLElement>(null)
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  /** When the one showing came: a click just after pointing opened it is meant to open it, not to close it. */
+  const shownAt = useRef(0)
   const [menu, setMenu] = useState<{ item: NavItem; top: number; left: number } | null>(null)
   const place = (item: NavItem, el: HTMLElement) => {
     // Showing one: a close still waiting (from the item just left) doesn't take it away.
     clearTimeout(timer.current)
     const at = el.getBoundingClientRect()
+    if (menu?.item.id !== item.id) shownAt.current = performance.now()
     setMenu({ item, top: at.top - 8, left: (side.current?.getBoundingClientRect().right ?? at.right) + 10 })
   }
   const openSoon = (item: NavItem, el: HTMLElement) => {
@@ -135,6 +134,10 @@ export function Sidebar({ route, rail, footer, onGameReview }: Props) {
   const closeSoon = () => {
     clearTimeout(timer.current)
     timer.current = setTimeout(() => setMenu(null), 220)
+  }
+  const pick = (path: string) => {
+    if (path === '/help') logUse('help', 'card')
+    setMenu(null)
   }
   useEffect(() => () => clearTimeout(timer.current), [])
   // Gone once you've gone somewhere, or press Escape.
@@ -205,15 +208,16 @@ export function Sidebar({ route, rail, footer, onGameReview }: Props) {
               )}
             </Link>
           ) : item.menu ? (
-            // No page of its own (Community, Study): a click opens its menu at once, as pointing at it does after a moment.
+            // No page of its own (Community, Study, More): a click opens its menu at once, as pointing at it does after a moment.
             <button
               key={item.id}
-              className={`sidebar-item ${here ? 'active' : ''}`}
+              className={`sidebar-item ${here ? 'active' : ''} ${item.id === 'more' ? 'more-item' : ''}`}
+              title={rail ? item.label : undefined}
               aria-haspopup="menu"
               aria-expanded={menu?.item.id === item.id}
               onMouseEnter={(e) => openSoon(item, e.currentTarget)}
               onMouseLeave={closeSoon}
-              onClick={(e) => (menu?.item.id === item.id ? setMenu(null) : place(item, e.currentTarget))}
+              onClick={(e) => (menu?.item.id === item.id && performance.now() - shownAt.current > 500 ? setMenu(null) : place(item, e.currentTarget))}
               onBlur={(e) => !e.relatedTarget?.closest?.('.side-menu') && closeSoon()}
             >
               {icon}
@@ -240,11 +244,12 @@ export function Sidebar({ route, rail, footer, onGameReview }: Props) {
             )
             const leave = (e: FocusEvent<HTMLElement>) => !e.currentTarget.parentElement?.contains(e.relatedTarget) && setMenu(null)
             return m.outside ? (
-              <a key={m.label} href={m.path} role="menuitem" className="side-menu-item" onBlur={leave}>
+              // Another site's in a tab of its own.
+              <a key={m.label} href={m.path} {...(m.path.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})} role="menuitem" className="side-menu-item" onBlur={leave}>
                 {words}
               </a>
             ) : (
-              <Link key={m.label} to={m.path} role="menuitem" className="side-menu-item" onClick={() => setMenu(null)} onBlur={leave}>
+              <Link key={m.label} to={m.path} role="menuitem" className="side-menu-item" onClick={() => pick(m.path)} onBlur={leave}>
                 {words}
               </Link>
             )
@@ -252,7 +257,6 @@ export function Sidebar({ route, rail, footer, onGameReview }: Props) {
         </div>
       )}
       <div className="sidebar-foot">
-        {route !== 'help' && <HelpCard rail={rail} />}
         {/* Support: the donate page, outside the app, so a plain link. In the heart's pink. */}
         <a className="sidebar-support" href="/donate" title={rail ? 'Support Rookahead' : undefined}>
           <svg viewBox="0 0 24 24" aria-hidden>
