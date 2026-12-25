@@ -314,7 +314,7 @@ sharing the main column's width. Game rows: 72px.
 The sidebar, top to bottom: Home, Puzzles, Community, Study, More (rows 34px tall, 42px apart), then Game review on its own, 28px under them
 (its hollow button). More opens in place, unfolding in 0.24s (0.2s to shut): Help us get better and Discord as 32px rows, 14px words, Game review moving along; its chevron turns up. On the
 rail it opens beside, as Study's menu does; at its foot Support, Search, the icons and you. No Play: Home's right column has every way
-to play, so Home is lit while you play, and Back from a setup goes there. No banners in it: they have their place on Home.
+to play, so Home is lit while you play, and Back from a setup goes there. A row that only opens a menu (Community, Study, More) is never lit: the page is the menu's, not its. No banners in it: they have their place on Home.
 
 ### Whitespace philosophy
 

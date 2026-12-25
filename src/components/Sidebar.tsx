@@ -176,7 +176,8 @@ export function Sidebar({ route, rail, footer, onGameReview }: Props) {
       <nav className="sidebar-nav" aria-label="Main">
         {NAV_ITEMS.map((item) => {
           const icon = <NavItemIcon item={item} />
-          const here = route === item.id || Boolean(item.also?.includes(route))
+          // A row that only opens a menu is never where you are: the page is one of the menu's.
+          const here = item.path !== null && (route === item.id || Boolean(item.also?.includes(route)))
           return item.path ? (
             <Link
               key={item.id}
@@ -210,9 +211,9 @@ export function Sidebar({ route, rail, footer, onGameReview }: Props) {
               )}
             </Link>
           ) : item.menu && item.inPlace && !rail ? (
-            // More: a click opens it under its own row, a cross for its icon, and another closes it. Lit for a page it holds only while it's shut: open, that page's row is.
+            // More: a click opens it under its own row, a cross for its icon, and another closes it.
             <div key={item.id} className={`side-drop ${open ? 'open' : ''}`}>
-              <button className={`sidebar-item ${here && !open ? 'active' : ''}`} aria-expanded={open} aria-controls="side-drop" onMouseEnter={() => setMenu(null)} onClick={() => setOpen(!open)}>
+              <button className="sidebar-item" aria-expanded={open} aria-controls="side-drop" onMouseEnter={() => setMenu(null)} onClick={() => setOpen(!open)}>
                 {open ? (
                   <svg viewBox="0 0 24 24" aria-hidden>
                     <path d="M5.5 5.5l13 13M18.5 5.5l-13 13" strokeWidth={2.4} />
@@ -254,7 +255,7 @@ export function Sidebar({ route, rail, footer, onGameReview }: Props) {
             // No page of its own (Community, Study, and More on the rail): a click opens its menu at once, as pointing at it does after a moment.
             <button
               key={item.id}
-              className={`sidebar-item ${here ? 'active' : ''}`}
+              className="sidebar-item"
               title={rail ? item.label : undefined}
               aria-haspopup="menu"
               aria-expanded={menu?.item.id === item.id}
