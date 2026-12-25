@@ -225,7 +225,7 @@ export function TimeRows({ groups, value, onPick }: { groups: ClockGroup[]; valu
  * it (in a sheet on a phone), and picking one closes them; the other block says which of the two it is, and pressing
  * it changes it.
  */
-export function OnlineTime({ groups, value, onPick, rated, onRated }: { groups: ClockGroup[]; value: string; onPick: (value: string) => void; rated: boolean; onRated: (rated: boolean) => void }) {
+export function OnlineTime({ groups, value, onPick, rated, onRated }: { groups: ClockGroup[]; value: string; onPick: (value: string) => void; rated: boolean; /** Not when it can only be casual. */ onRated?: (rated: boolean) => void }) {
   const [open, setOpen] = useState(false)
   const group = groups.find((g) => g.clocks.some((c) => c.value === value)) ?? groups[0]
   // A phone has no room under it: the times open in a sheet from the foot.
@@ -240,17 +240,19 @@ export function OnlineTime({ groups, value, onPick, rated, onRated }: { groups: 
             <path d="M6 9l6 6 6-6" />
           </svg>
         </button>
-        <button
-          className="play-rated"
-          aria-pressed={rated}
-          onClick={() => onRated(!rated)}
-          title={rated ? 'Rated: counts for your Lichess rating. Change' : 'Casual: doesn’t count for your rating. Change'}
-        >
-          <svg viewBox="0 0 24 24" aria-hidden>
-            <path d={rated ? TROPHY : CUP} />
-          </svg>
-          {rated ? 'Rated' : 'Casual'}
-        </button>
+        {onRated && (
+          <button
+            className="play-rated"
+            aria-pressed={rated}
+            onClick={() => onRated(!rated)}
+            title={rated ? 'Rated: counts for your Lichess rating. Change' : 'Casual: doesn’t count for your rating. Change'}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden>
+              <path d={rated ? TROPHY : CUP} />
+            </svg>
+            {rated ? 'Rated' : 'Casual'}
+          </button>
+        )}
       </div>
       {open && phone && (
         <Sheet bottom title="Time" onClose={() => setOpen(false)}>

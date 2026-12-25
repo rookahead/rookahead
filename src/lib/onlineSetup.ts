@@ -5,13 +5,19 @@ import { isFriendClock, isOnlineClock, type FriendClock, type OnlineClock, type 
 export interface OnlineSetup {
   clock: OnlineClock
   rated: boolean
-  /** Play a friend: the time (its own, as it can be blitz and a search can't), their Lichess username, and your side. */
+  /**
+   * Play a friend: the time (its own, as it can be blitz and a search can't), who (`mate`, a friend by their name here, or
+   * `friend`, anyone's Lichess username; neither is whoever opens your link), whether a friend's game is a rated one on
+   * Lichess, and your side.
+   */
   friendClock: FriendClock
+  mate: string
   friend: string
+  friendRated: boolean
   color: Side | 'random'
 }
 
-export const DEFAULT_ONLINE: OnlineSetup = { clock: '10+0', rated: true, friendClock: '10+0', friend: '', color: 'random' }
+export const DEFAULT_ONLINE: OnlineSetup = { clock: '10+0', rated: true, friendClock: '10+0', mate: '', friend: '', friendRated: false, color: 'random' }
 
 const KEY = 'rookahead.onlineSetup'
 const defaultStorage = (): Storage | undefined => (typeof localStorage === 'undefined' ? undefined : localStorage)
@@ -25,7 +31,9 @@ export function loadOnlineSetup(storage = defaultStorage()): OnlineSetup {
       // A setup from before friends had their own time keeps the one it had.
       friendClock: isFriendClock(raw?.friendClock) ? raw.friendClock : clock,
       rated: raw?.rated !== false,
+      mate: typeof raw?.mate === 'string' ? raw.mate : '',
       friend: typeof raw?.friend === 'string' ? raw.friend : '',
+      friendRated: raw?.friendRated === true,
       color: raw?.color === 'white' || raw?.color === 'black' ? raw.color : 'random',
     }
   } catch {
@@ -55,14 +63,17 @@ export function takeSeekAsk(): boolean {
   return was
 }
 
-// Someone's profile: Challenge opens Play a friend with their Lichess username filled in.
-let friendAsked: string | null = null
+/** Who to play: a friend by their name here, anyone by their Lichess username, or whoever opens your link (neither). */
+export type FriendAsk = Pick<OnlineSetup, 'mate' | 'friend'>
 
-export const askForFriend = (lichess: string) => {
-  friendAsked = lichess
+// Play beside a name, or Invite by link: Play a friend opens with them picked.
+let friendAsked: FriendAsk | null = null
+
+export const askForFriend = (who: Partial<FriendAsk>) => {
+  friendAsked = { mate: '', friend: '', ...who }
 }
 
-export function takeFriendAsk(): string | null {
+export function takeFriendAsk(): FriendAsk | null {
   const was = friendAsked
   friendAsked = null
   return was

@@ -285,8 +285,8 @@ function PlayerActions({ name, player }: { name: string; player: Player | undefi
   }
   const challenge = () => {
     if (!player) return
-    if (!player.lichess) return setAsking(true)
-    askForFriend(player.lichess)
+    if (!isFriend && !player.lichess) return setAsking(true)
+    askForFriend(isFriend ? { mate: f!.username } : { friend: player.lichess! })
     navigate('/play/friend')
   }
   return (

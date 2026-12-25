@@ -67,5 +67,6 @@ export const SHARE = svg(<path d="M13.5 4.2v4C7 8.8 3.6 12.6 2.8 19c2.6-3.3 5.9-
 export const BLOCK = svg(<path d="M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17ZM6 6l12 12" />, true)
 export const PERSON = svg(<path d="M12 3.6a4.3 4.3 0 1 1 0 8.6 4.3 4.3 0 0 1 0-8.6ZM12 13.8c4 0 7.2 2.2 8.3 5.2.3.8-.3 1.6-1.1 1.6H4.8c-.8 0-1.4-.8-1.1-1.6 1.1-3 4.3-5.2 8.3-5.2Z" />)
 export const UNFRIEND = svg(<path d="M6.5 6.5l11 11M17.5 6.5l-11 11" />, true)
+export const LINK = svg(<path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1" />, true)
 export const SEND = svg(<path d="M12 19V5m-6 6 6-6 6 6" />, true)
 export const SEARCH = svg(<path d="M10.5 4a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13ZM15.5 15.5l4.5 4.5" />, true)

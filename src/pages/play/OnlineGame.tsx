@@ -12,6 +12,7 @@ import type { Tool } from '../../components/ToolFan'
 import { PlayerBar } from '../../components/PlayerBar'
 import { ShareDialog } from '../../components/ShareDialog'
 import { AvatarFace } from '../../components/UserCard'
+import { Face } from '../../components/DefaultFace'
 import { useMoveSounds } from '../../hooks/useMoveSounds'
 import { useLowTimeNudge } from '../../hooks/useLowTime'
 import { LEFT_ALONE_MS, useAwake } from '../../lib/awake'
@@ -21,6 +22,8 @@ import { useAccount } from '../../lib/account'
 import { logUse } from '../../lib/usage'
 import { formatClockFace } from '../../lib/clocks'
 import { endMarks } from '../../lib/gameEnd'
+import { actOn, did, FIRST_MOVE_MS, followFriendGame, friendEndText, friendPgn, saveFriendGame, sendFriendMove, watchFriendGame, type FriendGame } from '../../lib/friendGame'
+import { profilePath } from '../../lib/publicProfile'
 import {
   abort,
   acceptChallenge,
@@ -98,7 +101,7 @@ interface Props {
   onReview: (pgn: string, color: Side) => void
   /** The finished game's PGN, for the Analysis board. */
   onAnalyse: (pgn: string, color: Side) => void
-  /** Look for another game at the same time control. */
+  /** Look for another game at the same time control; for a friend's, back to setting one up. */
   onAgain: () => void
   /** A new game of yours started (a rematch): play it. */
   onStarted: (game: StartedGame) => void
@@ -120,10 +123,26 @@ const GAME_TABS: { id: GameTab; label: string }[] = [
 const INTRO_MS = 1900
 const NO_SHAPES: { orig: Key; dest?: Key; brush: string }[] = []
 
+/** What this page asks of whoever keeps the game. */
+const LICHESS = {
+  follow: followGame,
+  move: (id: string, uci: string, _moves: string[]) => sendMove(id, uci),
+  resign,
+  abort,
+  answerDraw,
+}
+const OURS: typeof LICHESS = {
+  follow: followFriendGame,
+  move: sendFriendMove,
+  resign: (id) => did(id, 'resign'),
+  abort: (id) => did(id, 'abort'),
+  answerDraw: (id, yes) => did(id, yes ? 'draw' : 'nodraw'),
+}
+
 /**
- * A game against a real player, played on Lichess with your account (Board API) and shown on Rookahead's board.
- * Lichess keeps the moves and the clocks; this page follows them, sends your moves, and has no engine in it
- * (outside help is against Lichess's rules).
+ * A game against a real player, shown on Rookahead's board: one on Lichess with your account (Board API), or a friend's,
+ * played here (friendGame.ts). They keep the moves and the clocks; this page follows them, sends your moves, and has no
+ * engine in it (outside help is against Lichess's rules). A friend's game has no chat, no ratings and nothing of Lichess.
  */
 export function OnlineGameView({ started, fresh, settings, phone, active, menu, onReview, onAnalyse, onAgain, onStarted, onDone, onOver, nextClock }: Props) {
   const [game, setGame] = useState<Game | null>(null)
@@ -146,6 +165,8 @@ export function OnlineGameView({ started, fresh, settings, phone, active, menu, 
   const { focused, toggleFocus } = useFocus(active, phone)
   const [now, setNow] = useState(Date.now)
   const you = started.color
+  const ours = Boolean(started.ours)
+  const host = ours ? OURS : LICHESS
 
   // Desktop's pages beside the board: the game's moves, its chat and its facts.
   const [sub, setSub] = useState<GameTab>('moves')
@@ -219,7 +240,7 @@ export function OnlineGameView({ started, fresh, settings, phone, active, menu, 
         const stop = () => current?.abort()
         ctrl.signal.addEventListener('abort', stop)
         lastHeard = Date.now()
-        const status = await followGame(
+        const status = await host.follow(
           started.id,
           {
             onGame: (g) => {
@@ -227,7 +248,7 @@ export function OnlineGameView({ started, fresh, settings, phone, active, menu, 
               heard.current = g.state.moves.length
               yourName.current = g[you].name.toLowerCase()
               noteClocks(g.state, g.increment)
-              void chatHistory(started.id).then((lines) => lines && setChat(lines))
+              if (!ours) void chatHistory(started.id).then((lines) => lines && setChat(lines))
               setGame(g)
               setState(g.state)
               setDownSince(null)
@@ -235,7 +256,7 @@ export function OnlineGameView({ started, fresh, settings, phone, active, menu, 
               const p = sentNow.current
               if (p?.problem && g.state.moves.length <= p.after) {
                 setSent(null)
-                say(`Lichess didn’t take that move (${p.problem}). Try again.`)
+                say(`${ours ? 'That move didn’t go through' : 'Lichess didn’t take that move'} (${p.problem}). Try again.`)
               }
               over = !LIVE_STATUSES.has(g.state.status)
             },
@@ -260,7 +281,7 @@ export function OnlineGameView({ started, fresh, settings, phone, active, menu, 
         ).catch(() => 0)
         ctrl.signal.removeEventListener('abort', stop)
         if (status === 404 || status === 401) {
-          setNotice(status === 404 ? 'This game isn’t on Lichess any more.' : 'Your Lichess connection ended.')
+          setNotice(status === 404 ? (ours ? 'This game is gone.' : 'This game isn’t on Lichess any more.') : 'Your Lichess connection ended.')
           saveLiveOnline(null)
           return
         }
@@ -300,16 +321,37 @@ export function OnlineGameView({ started, fresh, settings, phone, active, menu, 
     if (!over || !seenLive.current || counted.current) return
     counted.current = true
     const tag = usageTag(state!, you, Boolean(game?.rated))
-    if (tag) logUse('online_game', tag)
+    if (tag) logUse('online_game', ours ? tag.replace('casual', 'friend') : tag)
   }, [over, state, you, game])
   // Over: it's a Lichess game now, so fetch your Lichess games again and it shows in My games straight away
   // (a moment first, for Lichess to file it).
   const lichessUser = (settings.lichessUser || lichessNow()?.username || '').trim()
   useEffect(() => {
-    if (!over || !lichessUser) return
+    if (!over || !lichessUser || ours) return
     const t = setTimeout(() => void importGames('lichess', lichessUser).then(() => storesReplaced(['games']), () => {}), 1500)
     return () => clearTimeout(t)
-  }, [over, lichessUser])
+  }, [over, lichessUser, ours])
+  // A friend's, once it's over, is kept in My games, and followed on for a rematch: the same two, colours swapped.
+  const [ended, setEnded] = useState<FriendGame | null>(null)
+  const [savedKey, setSavedKey] = useState<string | null>(null)
+  useEffect(() => {
+    if (!over || !ours) return
+    const ctrl = new AbortController()
+    let went = false
+    void watchFriendGame(
+      started.id,
+      (g) => {
+        setEnded(g)
+        setSavedKey((k) => k ?? saveFriendGame(g, you))
+        if (g.next && !went) {
+          went = true
+          onStarted({ id: g.next, color: other(you), ours: true })
+        }
+      },
+      ctrl.signal,
+    )
+    return () => ctrl.abort()
+  }, [over, ours, started.id, you, onStarted])
 
   // Lichess's moves, plus yours while it's on its way: once Lichess has more moves than when you sent it, it has
   // yours (and maybe already the reply).
@@ -413,7 +455,7 @@ export function OnlineGameView({ started, fresh, settings, phone, active, menu, 
     if (!new Chess(line[lastPly].fen).moves({ verbose: true }).some((m) => m.lan === uci)) return
     const after = confirmed.length
     setSent({ uci, after })
-    void sendMove(started.id, uci).then((problem) => {
+    void host.move(started.id, uci, confirmed).then((problem) => {
       if (!problem) {
         // Lichess has the move, so the connection should show it: if it doesn't, it's dead, and your opponent's
         // reply would never arrive on it.
@@ -451,7 +493,7 @@ export function OnlineGameView({ started, fresh, settings, phone, active, menu, 
   const blackName = game?.black.name
   const speed = game ? speedOf(game.initial, game.increment) : null
   useEffect(() => {
-    if (!speed) return
+    if (!speed || ours) return
     let alive = true
     for (const [side, name] of [['white', whiteName], ['black', blackName]] as const) {
       if (name) void playerFacts(name, speed).then((f) => alive && f && setFactsBy((was) => ({ ...was, [side]: f })))
@@ -459,20 +501,25 @@ export function OnlineGameView({ started, fresh, settings, phone, active, menu, 
     return () => {
       alive = false
     }
-  }, [whiteName, blackName, speed])
+  }, [whiteName, blackName, speed, ours])
   const daysOld = (f?: PlayerFacts) => (f?.createdAt ? Math.floor((now - f.createdAt) / 86400000) : null)
   const theirs = factsBy[other(you)]
   const theirAge = daysOld(theirs)
-  // Lichess calls the game off if a side doesn't make its first move in time: the side to move sees how long is left.
+  // The game's called off if a side doesn't make its first move in time: the side to move sees how long is left.
   const plies = confirmed.length
   const [waitFrom, setWaitFrom] = useState<{ plies: number; at: number } | null>(null)
   if (live && plies < 2 && waitFrom?.plies !== plies) setWaitFrom({ plies, at: plies === 0 && game?.createdAt ? Math.min(game.createdAt, Date.now()) : Date.now() })
-  const firstLeft = live && plies < 2 && waitFrom && game ? Math.max(0, Math.ceil((firstMoveMs(game.initial, game.increment) - (now - waitFrom.at)) / 1000)) : null
+  const firstLeft =
+    live && plies < 2 && waitFrom && game && state
+      ? Math.max(0, Math.ceil((ours ? FIRST_MOVE_MS - (now - state.at) : firstMoveMs(game.initial, game.increment) - (now - waitFrom.at)) / 1000))
+      : null
   const firstNote = (c: Side) =>
     firstLeft != null &&
+    // A friend's game waits long enough that only its last minute is worth saying.
+    (!ours || firstLeft < 60) &&
     turn === c && (
-      <span className={`player-sub ${firstLeft <= 10 ? 'bad' : ''}`} title="Lichess calls the game off if the first move doesn’t come in time">
-        {c === you ? 'Your move' : 'Their first move'} · called off in 0:{String(firstLeft).padStart(2, '0')}
+      <span className={`player-sub ${firstLeft <= 10 ? 'bad' : ''}`} title={ours ? 'The game is called off if the first move doesn’t come in time' : 'Lichess calls the game off if the first move doesn’t come in time'}>
+        {c === you ? 'Your move' : 'Their first move'} · called off in {Math.floor(firstLeft / 60)}:{String(firstLeft % 60).padStart(2, '0')}
       </span>
     )
   const note = theirs?.marked ? <span className="player-note bad">Marked by Lichess</span> : theirAge != null && theirAge < NEW_ACCOUNT_DAYS ? <span className="player-note warn">New account</span> : null
@@ -493,10 +540,10 @@ export function OnlineGameView({ started, fresh, settings, phone, active, menu, 
     return (
       <PlayerBar
         color={c}
-        name={p ? `${p.title ? `${p.title} ` : ''}${p.name}` : mine ? (username ?? 'You') : 'Opponent'}
+        name={p && !(mine && p.guest) ? `${p.title ? `${p.title} ` : ''}${p.name}` : mine ? (username ?? 'You') : 'Opponent'}
         rating={p?.rating != null ? `${p.rating}${factsBy[c]?.provisional ? '?' : ''}` : undefined}
-        avatar={mine && username ? <AvatarFace account={account} /> : undefined}
-        onName={p ? () => setCard((open) => (open === c ? null : c)) : undefined}
+        avatar={mine && username ? <AvatarFace account={account} /> : ours && p && !p.guest ? <Face url={p.avatarUrl} name={p.name} /> : undefined}
+        onName={p && !ours ? () => setCard((open) => (open === c ? null : c)) : undefined}
         note={mine ? undefined : note}
         sub={firstNote(c) || undefined}
         captured={material.captured[c]}
@@ -527,11 +574,15 @@ export function OnlineGameView({ started, fresh, settings, phone, active, menu, 
     return (
       <VsCard
         side={mine ? 'you' : 'them'}
-        picture={<span className={`player-avatar ${c}`}>{mine && username ? <AvatarFace account={account} /> : p.name[0]?.toUpperCase()}</span>}
+        picture={
+          <span className={`player-avatar ${c}`}>
+            {mine && username ? <AvatarFace account={account} /> : ours && !p.guest ? <Face url={p.avatarUrl} name={p.name} /> : p.name[0]?.toUpperCase()}
+          </span>
+        }
         name={
           <>
             {p.title && <span className="opponent-title">{p.title}</span>}
-            {p.name}
+            {mine && p.guest ? 'You' : p.name}
           </>
         }
         rating={p.rating}
@@ -548,13 +599,13 @@ export function OnlineGameView({ started, fresh, settings, phone, active, menu, 
   const offerFromYou = state?.drawOffer === you
   const canClaim = gone && now >= gone.claimAt
 
-  // While a game is on the board the event stream is its own, for a rematch.
+  // While a game is on the board the event stream is its own, for a rematch. (A friend's holds it too: you're playing.)
   useEffect(() => holdEvents(), [])
   // After the game: a rematch, asked for by you (a challenge kept open until answered) or by your opponent.
   const [rematch, setRematch] = useState<{ ctrl: AbortController } | null>(null)
   const [incoming, setIncoming] = useState<IncomingChallenge | null>(null)
   useEffect(() => {
-    if (!over) return
+    if (!over || ours) return
     const ctrl = new AbortController()
     void watchEvents(
       {
@@ -566,10 +617,17 @@ export function OnlineGameView({ started, fresh, settings, phone, active, menu, 
       true,
     ).catch(() => {})
     return () => ctrl.abort()
-  }, [over, started.id, onStarted])
+  }, [over, ours, started.id, onStarted])
   useEffect(() => () => rematch?.ctrl.abort(), [rematch])
+  // Who has asked for one: your opponent, or you.
+  const wanted = ours ? ended?.rematch === other(you) : Boolean(incoming)
+  const asked = ours ? ended?.rematch === you : Boolean(rematch)
   const askRematch = async () => {
     if (!game) return
+    if (ours) {
+      if (!(await did(started.id, 'rematch'))) say('Couldn’t ask for a rematch. Try again.')
+      return
+    }
     if (incoming) {
       if (!(await acceptChallenge(incoming.id))) say('Couldn’t accept the rematch. Try again.')
       return
@@ -582,16 +640,24 @@ export function OnlineGameView({ started, fresh, settings, phone, active, menu, 
     else if (done === 'failed') say('Lichess didn’t send the rematch. Your opponent may have left.')
   }
 
+  const dropRematch = () => {
+    if (ours) void actOn(started.id, 'norematch')
+    else if (incoming) void declineChallenge(incoming.id).then(() => setIncoming(null))
+  }
+  const cancelRematch = () => (ours ? void actOn(started.id, 'norematch') : rematch?.ctrl.abort())
+
   const review = async () => {
+    if (ours) return ended && onReview(friendPgn(ended, you), you)
     setReviewing(true)
     const pgn = await gamePgn(started.id)
     setReviewing(false)
     if (pgn) onReview(pgn, you)
     else say('Couldn’t get the game from Lichess. Try again.')
   }
-  const headers = useMemo(() => (game && state ? onlineHeaders(game, state) : {}), [game, state])
+  const headers = useMemo(() => (game && state ? { ...onlineHeaders(game, state), ...(ours && { Event: 'Rookahead · Friend game', Site: 'https://rookahead.com' }) } : {}), [game, state, ours])
   // Lichess's copy has the clocks; if it can't be had, the moves as they are here.
   const analyse = async () => {
+    if (ours) return ended && onAnalyse(friendPgn(ended, you), you)
     setReviewing(true)
     const pgn = await gamePgn(started.id)
     setReviewing(false)
@@ -599,14 +665,14 @@ export function OnlineGameView({ started, fresh, settings, phone, active, menu, 
   }
 
   // Desktop: something to know or answer, at the foot of whichever page is open, so the moves stay where they are.
-  const [endTitle, endDetail] = over ? endParts(endText(state!, you)) : ['', '']
+  const [endTitle, endDetail] = over ? endParts((ours ? friendEndText : endText)(state!, you)) : ['', '']
   const told = !state
     ? (notice ?? 'Connecting…')
     : (notice ??
       (over
-        ? incoming
-          ? `${incoming.from} wants a rematch`
-          : rematch
+        ? wanted
+          ? `${incoming?.from ?? game?.[other(you)].name} wants a rematch`
+          : asked
             ? 'Rematch offered. Waiting…'
             : null
         : downSince && now - downSince > 1500
@@ -619,26 +685,26 @@ export function OnlineGameView({ started, fresh, settings, phone, active, menu, 
                 : `Your opponent left. You can claim the win in ${Math.ceil((gone.claimAt - now) / 1000)} s.`
               : null))
   const answers = over ? (
-    incoming && !rematch ? (
+    wanted && !asked ? (
       <>
-        <button className="play-answer quiet" onClick={() => void declineChallenge(incoming.id).then(() => setIncoming(null))}>
+        <button className="play-answer quiet" onClick={dropRematch}>
           Decline
         </button>
         <button className="play-answer" onClick={() => void askRematch()}>
           Accept
         </button>
       </>
-    ) : rematch ? (
-      <button className="play-answer quiet" onClick={() => rematch.ctrl.abort()}>
+    ) : asked ? (
+      <button className="play-answer quiet" onClick={cancelRematch}>
         Cancel
       </button>
     ) : null
   ) : live && offerFromThem ? (
     <>
-      <button className="play-answer quiet" onClick={() => void answerDraw(started.id, false)}>
+      <button className="play-answer quiet" onClick={() => void host.answerDraw(started.id, false)}>
         Decline
       </button>
-      <button className="play-answer" onClick={() => void answerDraw(started.id, true)}>
+      <button className="play-answer" onClick={() => void host.answerDraw(started.id, true)}>
         Accept
       </button>
     </>
@@ -647,12 +713,14 @@ export function OnlineGameView({ started, fresh, settings, phone, active, menu, 
       Claim the win
     </button>
   ) : null
-  const offerDraw = () => void answerDraw(started.id, true).then((ok) => say(ok ? 'Draw offered' : 'Couldn’t offer a draw.'))
+  const offerDraw = () => void host.answerDraw(started.id, true).then((ok) => say(ok ? 'Draw offered' : 'Couldn’t offer a draw.'))
 
   // In Analysis's frame: the pages and buttons level with the player above the board, the cards with the board, and
   // the game's actions and the move buttons with the player below it. Once it's over, what to do next and how it
   // ended come first, and Share takes the place of the way to Lichess.
-  const postButton = result && line.length > 8 && <PostButton gameKey={lichessGameUrl(`https://lichess.org/${started.id}`)} users={{ chesscom: settings.chesscomUser, lichess: lichessUser }} theme={settings.boardTheme} coming />
+  const postKey = ours ? savedKey : lichessGameUrl(`https://lichess.org/${started.id}`)
+  const postButton = result && line.length > 8 && postKey && <PostButton gameKey={postKey} users={{ chesscom: settings.chesscomUser, lichess: lichessUser }} theme={settings.boardTheme} coming />
+  const again = ours ? 'New game' : `New ${nextClock}`
   const desktopPanel = () => (
     <div className="an">
       <div className="an-top">
@@ -666,7 +734,7 @@ export function OnlineGameView({ started, fresh, settings, phone, active, menu, 
         )}
         <h1 className="sr-only">Online game</h1>
         <div className="an-tabs" role="tablist" aria-label="Game">
-          {GAME_TABS.map((t) => (
+          {GAME_TABS.filter((t) => !ours || t.id !== 'chat').map((t) => (
             <button key={t.id} role="tab" aria-selected={sub === t.id} className="an-tab" onMouseDown={(e) => e.preventDefault()} onClick={() => setSub(t.id)}>
               {t.label}
               {t.id === 'chat' && unread > 0 && (
@@ -678,7 +746,7 @@ export function OnlineGameView({ started, fresh, settings, phone, active, menu, 
           ))}
         </div>
         <span className="an-end" />
-        {!over && (
+        {!over && !ours && (
           <a className="icon-btn rp-round" href={`https://lichess.org/${started.id}`} target="_blank" rel="noreferrer" aria-label="Open on Lichess" title="Open on Lichess">
             <SolidIcon name="out" />
           </a>
@@ -687,12 +755,12 @@ export function OnlineGameView({ started, fresh, settings, phone, active, menu, 
       </div>
       {over && (
         <OverActions>
-          {result && <QuietAction label={`New ${nextClock}`} onClick={onAgain} />}
-          <QuietAction label="Rematch" onClick={() => void askRematch()} disabled={!game || Boolean(rematch)} />
+          {result && <QuietAction label={again} onClick={onAgain} />}
+          <QuietAction label="Rematch" onClick={() => void askRematch()} disabled={!game || asked} />
           {result ? (
             <MainAction label={reviewing ? 'One moment…' : 'Review game'} onClick={() => void review()} disabled={reviewing || confirmed.length < 2} />
           ) : (
-            <MainAction label={`New ${nextClock}`} onClick={onAgain} />
+            <MainAction label={again} onClick={onAgain} />
           )}
         </OverActions>
       )}
@@ -717,7 +785,7 @@ export function OnlineGameView({ started, fresh, settings, phone, active, menu, 
           ) : sub === 'chat' ? (
             <ChatPanel lines={chat} game={game} you={you} over={over ? endText(state!, you) : null} rated={afterRating} onSend={(text) => sendChat(started.id, text)} id={started.id} reportBelow />
           ) : (
-            <GameFacts game={game} you={you} />
+            <GameFacts game={game} you={you} ours={ours} />
           )}
           <div className={told ? 'play-told' : 'sr-only'}>
             <p role="status">{told ?? (over ? '' : yourTurn ? 'Your move' : 'Their move')}</p>
@@ -753,7 +821,7 @@ export function OnlineGameView({ started, fresh, settings, phone, active, menu, 
           danger
           onConfirm={() => {
             setConfirming(null)
-            void resign(started.id).then((ok) => ok || say('Couldn’t resign. Try again.'))
+            void host.resign(started.id).then((ok) => ok || say('Couldn’t resign. Try again.'))
           }}
           onClose={() => setConfirming(null)}
         >
@@ -781,11 +849,11 @@ export function OnlineGameView({ started, fresh, settings, phone, active, menu, 
           cancel="Keep playing"
           onConfirm={() => {
             setConfirming(null)
-            void abort(started.id).then((ok) => ok || say('Couldn’t abort. Try again.'))
+            void host.abort(started.id).then((ok) => ok || say('Couldn’t abort. Try again.'))
           }}
           onClose={() => setConfirming(null)}
         >
-          It’s called off before it starts: no result and no rating change. Abort often, though, and Lichess times you out from playing for a while.
+          {ours ? 'It’s called off before it starts, with no result.' : 'It’s called off before it starts: no result and no rating change. Abort often, though, and Lichess times you out from playing for a while.'}
         </ConfirmDialog>
       )}
       {sharing && (
@@ -827,11 +895,11 @@ export function OnlineGameView({ started, fresh, settings, phone, active, menu, 
         {result ? (
           <MainAction label={reviewing ? 'One moment…' : 'Review game'} onClick={() => void review()} disabled={reviewing || confirmed.length < 2} />
         ) : (
-          <MainAction label={`New ${nextClock}`} onClick={onAgain} />
+          <MainAction label={again} onClick={onAgain} />
         )}
         <div className="cassie-end-two">
-          {result && <QuietAction label={`New ${nextClock}`} onClick={onAgain} />}
-          <QuietAction label="Rematch" onClick={() => void askRematch()} disabled={!game || Boolean(rematch)} />
+          {result && <QuietAction label={again} onClick={onAgain} />}
+          <QuietAction label="Rematch" onClick={() => void askRematch()} disabled={!game || asked} />
         </div>
         {postButton}
       </section>
@@ -843,11 +911,11 @@ export function OnlineGameView({ started, fresh, settings, phone, active, menu, 
     ...boardTools({ onShare: () => setSharing(true), canShare: line.length > 1, focused, onFocus: toggleFocus, onFlip: () => setFlipped((f) => !f), phone }).filter((t) => over || t.label !== 'Share game'),
     ...(over
       ? [
-          { label: unread ? `Chat (${unread} new)` : 'Chat', icon: <SolidIcon name="chat" />, onClick: () => setPhoneSheet('chat') },
+          ...(ours ? [] : [{ label: unread ? `Chat (${unread} new)` : 'Chat', icon: <SolidIcon name="chat" />, onClick: () => setPhoneSheet('chat') }]),
           { label: 'Game info', icon: <SolidIcon name="info" />, onClick: () => setPhoneSheet('info') },
         ]
       : []),
-    { label: 'Open on Lichess', icon: <SolidIcon name="out" />, onClick: () => window.open(`https://lichess.org/${started.id}`, '_blank', 'noreferrer') },
+    ...(ours ? [] : [{ label: 'Open on Lichess', icon: <SolidIcon name="out" />, onClick: () => window.open(`https://lichess.org/${started.id}`, '_blank', 'noreferrer') }]),
   ]
   if (phone)
     return (
@@ -932,17 +1000,19 @@ export function OnlineGameView({ started, fresh, settings, phone, active, menu, 
                 <div className="an-foot">
                   {over ? (
                     <>
-                      <QuietAction label="Rematch" onClick={() => void askRematch()} disabled={!game || Boolean(rematch)} />
+                      <QuietAction label="Rematch" onClick={() => void askRematch()} disabled={!game || asked} />
                       <button className="rv-go cassie-new" onClick={onAgain}>
-                        New {nextClock}
+                        {again}
                       </button>
                     </>
                   ) : (
                     <>
-                      <button className="icon-btn rp-round" onClick={() => setPhoneSheet('chat')} aria-label={unread ? `Chat, ${unread} new` : 'Chat'} title="Chat">
-                        <SolidIcon name="chat" />
-                        {unread > 0 && <span className="round-count online-unread">{unread > 9 ? '9+' : unread}</span>}
-                      </button>
+                      {!ours && (
+                        <button className="icon-btn rp-round" onClick={() => setPhoneSheet('chat')} aria-label={unread ? `Chat, ${unread} new` : 'Chat'} title="Chat">
+                          <SolidIcon name="chat" />
+                          {unread > 0 && <span className="round-count online-unread">{unread > 9 ? '9+' : unread}</span>}
+                        </button>
+                      )}
                       <RoundButton icon="info" label="Game info" onClick={() => setPhoneSheet('info')} />
                       <RoundButton icon="draw" label={offerFromYou ? 'Draw offered' : 'Offer a draw'} onClick={() => setConfirming('draw')} disabled={!live || offerFromYou || offerFromThem || confirmed.length < 2} />
                       {canAbort ? (
@@ -977,7 +1047,7 @@ export function OnlineGameView({ started, fresh, settings, phone, active, menu, 
               {phoneSheet === 'chat' ? (
                 <ChatPanel lines={chat} game={game} you={you} over={over ? endText(state!, you) : null} rated={afterRating} onSend={(text) => sendChat(started.id, text)} id={started.id} />
               ) : (
-                <InfoPanel game={game} state={state} you={you} rated={afterRating} id={started.id} onReview={result ? () => void review() : undefined} reviewing={reviewing} />
+                <InfoPanel game={game} state={state} you={you} ours={ours} rated={afterRating} id={started.id} onReview={result ? () => void review() : undefined} reviewing={reviewing} />
               )}
             </Sheet>
           )}
@@ -1238,7 +1308,7 @@ function ChatPanel({ lines, game, you, over, rated, onSend, id, reportBelow }: {
 }
 
 /** Desktop's Info page: the game's time, whether it's rated, when it started and who's playing. */
-function GameFacts({ game, you }: { game: Game | null; you: Side }) {
+function GameFacts({ game, you, ours }: { game: Game | null; you: Side; ours: boolean }) {
   if (!game) return <div className="play-facts" />
   const them = game[other(you)]
   const facts = [
@@ -1258,9 +1328,17 @@ function GameFacts({ game, you }: { game: Game | null; you: Side }) {
           </div>
         ))}
       </dl>
-      <a className="link-btn" href={`https://lichess.org/@/${them.name}`} target="_blank" rel="noreferrer">
-        {them.name}’s profile on Lichess
-      </a>
+      {!ours ? (
+        <a className="link-btn" href={`https://lichess.org/@/${them.name}`} target="_blank" rel="noreferrer">
+          {them.name}’s profile on Lichess
+        </a>
+      ) : (
+        !them.guest && (
+          <Link className="link-btn" to={profilePath(them.name)}>
+            {them.name}’s profile
+          </Link>
+        )
+      )}
     </div>
   )
 }
@@ -1270,6 +1348,7 @@ function InfoPanel({
   game,
   state,
   you,
+  ours,
   rated,
   id,
   onReview,
@@ -1278,6 +1357,7 @@ function InfoPanel({
   game: Game | null
   state: OnlineState | null
   you: Side
+  ours: boolean
   rated: { rating: number; diff: number } | null
   id: string
   onReview?: () => void
@@ -1290,7 +1370,7 @@ function InfoPanel({
     <div className="panel-body online-info">
       {over && (
         <div className="online-info-result">
-          <strong>{endText(state, you)}</strong>
+          <strong>{(ours ? friendEndText : endText)(state, you)}</strong>
           {result && <span className="muted">{result}</span>}
           {rated && (
             <span>
@@ -1333,10 +1413,17 @@ function InfoPanel({
             {reviewing ? 'Getting the game…' : 'Review this game'}
           </button>
         )}
-        <a className="link-btn" href={`https://lichess.org/${id}`} target="_blank" rel="noreferrer">
-          Open on Lichess
-        </a>
-        {them && (
+        {!ours && (
+          <a className="link-btn" href={`https://lichess.org/${id}`} target="_blank" rel="noreferrer">
+            Open on Lichess
+          </a>
+        )}
+        {ours && them && !them.guest && (
+          <Link className="link-btn" to={profilePath(them.name)}>
+            {them.name}’s profile
+          </Link>
+        )}
+        {!ours && them && (
           <a className="link-btn" href={`https://lichess.org/@/${them.name}`} target="_blank" rel="noreferrer">
             {them.name}’s profile on Lichess
           </a>

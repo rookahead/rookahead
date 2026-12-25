@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { askForSeek, DEFAULT_ONLINE, loadOnlineSetup, saveOnlineSetup, takeSeekAsk } from './onlineSetup'
+import { askForFriend, askForSeek, DEFAULT_ONLINE, loadOnlineSetup, saveOnlineSetup, takeFriendAsk, takeSeekAsk } from './onlineSetup'
 
 function memoryStorage(): Storage {
   const data = new Map<string, string>()
@@ -18,19 +18,19 @@ function memoryStorage(): Storage {
 describe('the online setup', () => {
   it('starts as a rated 10+0 game against anyone', () => {
     expect(loadOnlineSetup(memoryStorage())).toEqual(DEFAULT_ONLINE)
-    expect(DEFAULT_ONLINE).toEqual({ clock: '10+0', rated: true, friendClock: '10+0', friend: '', color: 'random' })
+    expect(DEFAULT_ONLINE).toEqual({ clock: '10+0', rated: true, friendClock: '10+0', mate: '', friend: '', friendRated: false, color: 'random' })
   })
 
   it('comes back as it was saved', () => {
     const storage = memoryStorage()
-    saveOnlineSetup({ clock: '15+10', rated: false, friendClock: '3+2', friend: 'mira', color: 'black' }, storage)
-    expect(loadOnlineSetup(storage)).toEqual({ clock: '15+10', rated: false, friendClock: '3+2', friend: 'mira', color: 'black' })
+    saveOnlineSetup({ clock: '15+10', rated: false, friendClock: '3+2', mate: 'mira', friend: '', friendRated: true, color: 'black' }, storage)
+    expect(loadOnlineSetup(storage)).toEqual({ clock: '15+10', rated: false, friendClock: '3+2', mate: 'mira', friend: '', friendRated: true, color: 'black' })
   })
 
   it('keeps what it can of a setup it can’t read', () => {
     const storage = memoryStorage()
     storage.setItem('rookahead.onlineSetup', JSON.stringify({ clock: '3+0', rated: false, friend: 7, color: 'green' }))
-    expect(loadOnlineSetup(storage)).toEqual({ clock: '10+0', rated: false, friendClock: '10+0', friend: '', color: 'random' })
+    expect(loadOnlineSetup(storage)).toEqual({ clock: '10+0', rated: false, friendClock: '10+0', mate: '', friend: '', friendRated: false, color: 'random' })
     storage.setItem('rookahead.onlineSetup', JSON.stringify({ clock: '15+10' }))
     expect(loadOnlineSetup(storage).friendClock).toBe('15+10')
     storage.setItem('rookahead.onlineSetup', '{')
@@ -44,5 +44,16 @@ describe('Home asking Play for a game', () => {
     askForSeek()
     expect(takeSeekAsk()).toBe(true)
     expect(takeSeekAsk()).toBe(false)
+  })
+})
+
+describe('asking for a friend', () => {
+  it('is taken once, as one kind of who', () => {
+    expect(takeFriendAsk()).toBeNull()
+    askForFriend({ mate: 'mira' })
+    expect(takeFriendAsk()).toEqual({ mate: 'mira', friend: '' })
+    expect(takeFriendAsk()).toBeNull()
+    askForFriend({})
+    expect(takeFriendAsk()).toEqual({ mate: '', friend: '' })
   })
 })

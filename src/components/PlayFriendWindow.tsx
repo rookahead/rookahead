@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useAccount } from '../lib/account'
 import type { Presence } from '../lib/playingNow'
+import { askForFriend } from '../lib/onlineSetup'
 import { usePlayers } from '../lib/players'
 import { profilePath } from '../lib/publicProfile'
 import { AddFriendForm, FriendsGuest, leaveFor, PeopleSkeleton, PersonFace, PlayOrWatch, PresenceLine, useFriendsHere } from './Friends'
@@ -8,6 +9,7 @@ import { LichessLogo } from './LichessLogo'
 import { Link } from './Link'
 import { SearchBox } from './Messages'
 import { plain } from './Notifications'
+import { LINK } from './PeopleIcons'
 import { WindowDialog } from './WindowDialog'
 
 const AWAY: Presence = { text: '', here: false, game: null }
@@ -40,14 +42,14 @@ function PersonRow({ who, presence, onGo }: { who: Someone; presence?: Presence;
           {presence && <PresenceLine presence={presence} />}
         </span>
       </Link>
-      {/* Online games are Lichess's: a friend without an account there can be asked to connect one. */}
+      {/* A friend is played here; anyone else on Lichess, if they're there. */}
       {(presence || who.lichess) && <PlayOrWatch friend={who} presence={presence ?? AWAY} bare onGo={onGo} />}
     </li>
   )
 }
 
 /** Who to play: your friends, whoever's around first, or anyone you search for. Play goes on to the time and the rest. */
-export function PlayFriendWindow({ from, onClose }: { from: DOMRect; onClose: () => void }) {
+export function PlayFriendWindow({ from, onClose }: { from?: DOMRect; onClose: () => void }) {
   const { status, username } = useAccount()
   const { friends, loaded } = useFriendsHere()
   const [find, setFind] = useState('')
@@ -114,6 +116,18 @@ export function PlayFriendWindow({ from, onClose }: { from: DOMRect; onClose: ()
   return (
     <WindowDialog title="Play a friend" className="play-friend-dialog" from={from} onClose={onClose}>
       <SearchBox value={find} onChange={setFind} placeholder="Search players" />
+      {!guest && !q && (
+        <button
+          className="btn play-friend-link"
+          onClick={(e) => {
+            askForFriend({})
+            leaveFor('/play/friend', e.currentTarget, onClose)
+          }}
+        >
+          {LINK}
+          Invite by link
+        </button>
+      )}
       {body}
     </WindowDialog>
   )

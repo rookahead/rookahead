@@ -26,6 +26,9 @@ export interface OnlinePlayer {
   name: string
   rating: number | null
   title: string | null
+  /** In a game played here: their picture, and no account for a guest. */
+  avatarUrl?: string | null
+  guest?: boolean
 }
 
 /** A game's fixed facts (gameFull) and its current state. */
@@ -191,6 +194,8 @@ export async function eventsHeldAnywhere(): Promise<boolean> {
 export interface StartedGame {
   id: string
   color: Side
+  /** Played on Rookahead itself (friendGame.ts), not on Lichess. */
+  ours?: boolean
 }
 
 function startedFrom(line: Record<string, unknown>): StartedGame | null {
@@ -434,6 +439,8 @@ export interface IncomingChallenge {
   rated: boolean
   /** A game Rookahead's board can play: standard chess, blitz or slower (Lichess's rule for a challenge on an app). */
   playable: boolean
+  /** A friend's, for a game on Rookahead itself: `from` is their name here. */
+  ours?: boolean
 }
 
 /** What a challenge on the event stream says about itself. */

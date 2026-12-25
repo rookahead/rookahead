@@ -18,6 +18,7 @@ import { runningInstalled } from './lib/install'
 import { followBadges } from './lib/badges'
 import { shareLichessName } from './lib/friends'
 import { listenForChallenges } from './lib/challenges'
+import { listenForFriendGames } from './lib/friendGame'
 import { PAGE_ALONE_MS, useAwake } from './lib/awake'
 import { followLichessAccount } from './lib/lichessAccount'
 import { canPlay, finishLichess, isLichessReturn, useLichess } from './lib/lichessAuth'
@@ -26,7 +27,7 @@ import { BoardPrefsContext } from './lib/boardPrefs'
 import { regradeStale } from './lib/regrade'
 import { titleFor } from './lib/pageMeta'
 import { slidesByHand, tabSlide } from './lib/nav'
-import { chatName, inviterName, navigate, playerName, playerView, routeFor, scrollLeftAt, settingsSection, usePathname, useRoute, watchedId, type Route } from './lib/router'
+import { chatName, friendGameId, inviterName, navigate, playerName, playerView, routeFor, scrollLeftAt, settingsSection, usePathname, useRoute, watchedId, type Route } from './lib/router'
 import { recentGame } from './lib/session'
 import { useSettings } from './lib/settings'
 import { useStoreVersion } from './lib/syncBus'
@@ -41,6 +42,7 @@ import { HelpPage } from './pages/Help'
 import { JoinPage } from './pages/Join'
 import { CommunityPage, FeedPage, type CommunityTab } from './pages/Feed'
 import { FriendsPage, LeaderboardPage } from './pages/Friends'
+import { GamePage } from './pages/Game'
 import { GetStartedPage } from './pages/GetStarted'
 import { HomePage } from './pages/Home'
 import { LegendaryPage } from './pages/Legendary'
@@ -185,7 +187,7 @@ export default function App() {
   const appRoute = auth ? under : route
   // It has the window to itself too.
   const starting = outside && appRoute === 'home'
-  const alone = starting || appRoute === 'join' || appRoute === 'year'
+  const alone = starting || appRoute === 'join' || appRoute === 'game' || appRoute === 'year'
   const systemLight = useMediaQuery('(prefers-color-scheme: light)')
 
   // Going from one phone tab to another, the page you left stays on screen just long enough to slide away beside
@@ -239,6 +241,7 @@ export default function App() {
     followLichessAccount()
     followBadges()
     followInvite()
+    listenForFriendGames()
     // Back from Lichess after Connect Lichess (lichessAuth.ts).
     if (isLichessReturn(location.pathname)) void finishLichess(location.pathname + location.search)
   }, [])
@@ -371,6 +374,7 @@ export default function App() {
             {appRoute === 'feedback' && <FeedbackPage />}
             {appRoute === 'help' && <HelpPage settings={settings} />}
             {appRoute === 'join' && <JoinPage key={inviterName(pathname)} name={inviterName(pathname) ?? ''} />}
+            {appRoute === 'game' && <GamePage key={friendGameId(pathname)} id={friendGameId(pathname) ?? ''} />}
             {appRoute === 'openings' && (
               <Suspense fallback={null}>
                 <OpeningsPage settings={settings} onOpenAnalysis={openAnalysis} />

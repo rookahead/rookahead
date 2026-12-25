@@ -48,8 +48,9 @@ export function useFriendsHere(): { friends: FriendHere[]; incoming: Friend[]; s
   }
 }
 
-/** Goes to a page, out of the window it was asked for in (when there is one). */
-export const leaveFor = (path: string, el: Element, gone?: () => void) => navigate(path, { from: el.closest('.bell-window, dialog'), gone })
+/** Goes to a page, out of the window it was asked for in (when there is one). Home's Play a friend just closes as the page comes:
+ * a whole board growing out of that small window looked wrong. */
+export const leaveFor = (path: string, el: Element, gone?: () => void) => navigate(path, { from: el.closest('.bell-window, dialog:not(.play-friend-dialog)'), gone })
 
 export const messagesPath = (name: string) => `/messages/${name}`
 
@@ -74,6 +75,7 @@ export function NoLichessDialog({ name, onAsk, onClose }: { name: string; /** Of
 /** Play them, or watch the game they're in. */
 export function PlayOrWatch({ friend: f, presence, words = false, bare = false, ringed = false, onGo }: { friend: { username: string; lichess: string | null }; presence: Presence; /** With its word, rather than the icon alone. */ words?: boolean; /** The word alone, on a list whose heading says it's to play. */ bare?: boolean; /** In a circle. */ ringed?: boolean; onGo?: () => void }) {
   const [asking, setAsking] = useState<Element | null>(null)
+  const { friends } = useFriends()
   const label = presence.game ? 'Watch' : bare ? 'Play' : 'Challenge'
   return (
     <>
@@ -83,8 +85,10 @@ export function PlayOrWatch({ friend: f, presence, words = false, bare = false, 
         title={words || bare ? undefined : label}
         onClick={(e) => {
           if (presence.game) return leaveFor(`/watch/${presence.game.id}`, e.currentTarget, onGo)
-          if (!f.lichess) return setAsking(e.currentTarget)
-          askForFriend(f.lichess)
+          // A friend can be played here; anyone else, on Lichess.
+          const mate = friends.find((x) => x.status === 'accepted' && x.username === f.username)
+          if (!mate && !f.lichess) return setAsking(e.currentTarget)
+          askForFriend(mate ? { mate: mate.username } : { friend: f.lichess! })
           leaveFor('/play/friend', e.currentTarget, onGo)
         }}
       >

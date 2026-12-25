@@ -458,7 +458,8 @@ line, the coach's eyes; Stickers.tsx), and three dashed places with a ?, which a
 is 800px, a sheet on a phone: on the left the link as a chat shows it (the picture on the logo's #a5b9e8 over a turned board, the words on
 the main blue) and the ways to send it; on the right the badge, when a friend counts, and your friends, three dots each for their days. The invite's
 own page has the window to itself: the Get started page's bar, and a 520px card with the same picture on the blog's board; once you're friends the ? is a
-knight. The picture in chats is public/join.png.
+knight. The picture in chats is public/join.png. A game's own link (/game/<code>, pages/Game.tsx) opens the same card: who wants to play, the time
+and your side, Play, and Log in first in outline.
 
 **The feed** (/feed, first in Community's menu; feed.css): what people chose to share, never posted for them. A post is one card: its
 board (348px) at the left, and beside it the face, name and when, a 22px headline after its mark (the Legendary badge, the rook cup,
@@ -837,7 +838,9 @@ game, Challenge, Connect Lichess); one card of choices, which scrolls with a fad
 picked choice is ringed and tinted in the words' blue. Cassie's times are always in view, a row a speed, after that speed's icon. Online the picked
 time is a 68px block that opens the same rows under it (shut at first; picking one shuts them), with Rated (a trophy) or
 Casual (a cup) beside it, and pressing that changes it. No list that can be shut starts open. A friend can be
-challenged at blitz too; Lichess lets no app play bullet. Looking for someone (or waiting for a friend): Cancel,
+challenged at blitz too; Lichess lets no app play bullet. For a friend, Opponent comes first: one 68px block like the time's, with their face, name
+and whether they're around (or Invite by link), which opens Home's Play a friend window to change it; Rated is there only when both can play it on Lichess, everything else is played here. A link that's waiting: Cancel and Copy link
+(Send link on touch), with the address in the card. On a phone Who is a row that opens a sheet, and under 845px of height the rows are 48px. Looking for someone (or waiting for a friend): Cancel,
 outlined, a card with the time and how long it's been, and the board softly blurred (2.5px, with filter: Firefox can leave
 backdrop-filter undrawn) and darkened, with the search's piece (see Motion) and a line of words on it.
 

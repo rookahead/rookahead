@@ -2005,3 +2005,475 @@ from private.invites i
 join public.profiles f on f.id = i.user_id
 join public.profiles p on p.id = i.inviter
 order by i.joined_at desc;
+
+-- ── Friend games ──
+-- Casual games between two people, played on Rookahead itself: a friend asked by name, or whoever opens the link first.
+-- The players may have no Lichess account, and the one who joins may have no account at all (they hold a key instead).
+-- The database keeps the moves, whose turn it is and the clocks, all through the functions below; each player's board
+-- checks that the moves are legal. Every change is told to whoever has the game open on the private channel
+-- game:<code>, which only the database can write to.
+create table if not exists private.friend_games (
+  -- The address (/game/<code>): 80 random bits, so it can't be guessed.
+  id text primary key check (id ~ '^[a-z2-7]{16}$'),
+  host uuid references public.profiles (id) on delete cascade,
+  -- Asked by name: only they can take it. Null: a link.
+  invited uuid references public.profiles (id) on delete cascade,
+  white uuid references public.profiles (id) on delete cascade,
+  black uuid references public.profiles (id) on delete cascade,
+  white_name text not null default '',
+  black_name text not null default '',
+  -- The side of a player without an account, and their key, hashed.
+  guest text check (guest in ('white', 'black')),
+  guest_key text,
+  -- What the host picked, for the invite to say.
+  picked text not null check (picked in ('white', 'black', 'random')),
+  initial_ms integer not null check (initial_ms between 60000 and 3600000),
+  increment_ms integer not null check (increment_ms between 0 and 60000),
+  status text not null default 'waiting' check (status in ('waiting', 'started', 'mate', 'stalemate', 'draw', 'resign', 'outoftime', 'aborted', 'noStart', 'declined', 'cancelled')),
+  moves text[] not null default '{}',
+  -- What was left on the mover's clock after each move, ms.
+  clocks integer[] not null default '{}',
+  white_ms integer not null,
+  black_ms integer not null,
+  -- When the side to move began to think.
+  moved_at timestamptz not null default now(),
+  -- Sides that haven't the pieces to ever give mate: when the other runs out of time, it's a draw.
+  lone text not null default '' check (lone in ('', 'white', 'black', 'both')),
+  winner text check (winner in ('white', 'black')),
+  draw_by text check (draw_by in ('white', 'black')),
+  rematch_by text check (rematch_by in ('white', 'black')),
+  next text,
+  created_at timestamptz not null default now(),
+  started_at timestamptz,
+  ended_at timestamptz
+);
+create index if not exists friend_games_host on private.friend_games (host, created_at);
+create index if not exists friend_games_invited on private.friend_games (invited, created_at) where invited is not null;
+create index if not exists friend_games_white on private.friend_games (white) where white is not null;
+create index if not exists friend_games_black on private.friend_games (black) where black is not null;
+create index if not exists friend_games_created on private.friend_games (created_at);
+alter table private.friend_games enable row level security;
+revoke all on private.friend_games from public, anon, authenticated;
+
+-- An invite stays open this long.
+create or replace function private.friend_invite_open(g private.friend_games)
+returns boolean
+language sql
+stable
+set search_path = ''
+as $$
+  select g.status = 'waiting' and g.created_at > now() - interval '30 minutes';
+$$;
+
+create or replace function private.friend_game_code()
+returns text
+language sql
+volatile
+set search_path = ''
+as $$
+  select string_agg(substr('abcdefghijklmnopqrstuvwxyz234567', (get_byte(b.bytes, i) & 31) + 1, 1), '')
+  from (select extensions.gen_random_bytes(16) as bytes) b, generate_series(0, 15) i;
+$$;
+
+-- Which side the asker plays: by their account, or by the key of a player without one.
+create or replace function private.friend_game_side(g private.friend_games, key text)
+returns text
+language sql
+stable
+set search_path = ''
+as $$
+  select case
+    when auth.uid() is not null and g.white = auth.uid() then 'white'
+    when auth.uid() is not null and g.black = auth.uid() then 'black'
+    when g.guest is not null and length(key) >= 20 and g.guest_key = encode(sha256(convert_to(key, 'UTF8')), 'hex') then g.guest
+  end;
+$$;
+
+-- The game as the players' boards get it. `spent`: how long the side to move has been thinking.
+create or replace function private.friend_game_json(g private.friend_games)
+returns jsonb
+language sql
+stable
+set search_path = ''
+as $$
+  select jsonb_build_object(
+    'id', g.id,
+    'status', case when g.status = 'waiting' and not private.friend_invite_open(g) then 'cancelled' else g.status end,
+    'host', (select p.username from public.profiles p where p.id = g.host),
+    'hostAvatar', (select p.avatar_url from public.profiles p where p.id = g.host),
+    'invited', (select p.username from public.profiles p where p.id = g.invited),
+    'picked', g.picked,
+    'white', jsonb_build_object('name', g.white_name, 'avatar', (select p.avatar_url from public.profiles p where p.id = g.white)),
+    'black', jsonb_build_object('name', g.black_name, 'avatar', (select p.avatar_url from public.profiles p where p.id = g.black)),
+    'initial', g.initial_ms,
+    'increment', g.increment_ms,
+    'moves', array_to_string(g.moves, ' '),
+    'clocks', to_jsonb(g.clocks),
+    'wtime', g.white_ms,
+    'btime', g.black_ms,
+    'spent', greatest(0, round(extract(epoch from now() - g.moved_at) * 1000)),
+    'winner', g.winner,
+    'draw', g.draw_by,
+    'rematch', g.rematch_by,
+    'next', g.next,
+    'started', round(extract(epoch from coalesce(g.started_at, g.created_at)) * 1000)
+  );
+$$;
+
+create or replace function private.friend_game_tell(g private.friend_games)
+returns void
+language sql
+volatile
+set search_path = ''
+as $$
+  select realtime.send(private.friend_game_json(g), 'game', 'game:' || g.id, true);
+$$;
+
+-- Tells someone's open pages to look again at who has challenged them.
+create or replace function private.friend_ask_tell(who uuid)
+returns void
+language sql
+volatile
+set search_path = ''
+as $$
+  select realtime.send('{}'::jsonb, 'asked', 'you:' || who, true) where who is not null;
+$$;
+
+-- The game, locked, once the clock has had its say: a first move that never came (2 minutes) calls it off, and a side
+-- out of time loses, or draws when the other could never give mate.
+create or replace function private.friend_game_now(code text)
+returns private.friend_games
+language plpgsql
+volatile
+set search_path = ''
+as $$
+declare
+  g private.friend_games;
+  n integer;
+  turn text;
+  spent double precision;
+begin
+  select * into g from private.friend_games where id = code for update;
+  if not found or g.status <> 'started' then
+    return g;
+  end if;
+  n := cardinality(g.moves);
+  turn := case when n % 2 = 0 then 'white' else 'black' end;
+  spent := extract(epoch from now() - g.moved_at) * 1000;
+  if n < 2 then
+    if spent > 120000 then
+      update private.friend_games set status = 'noStart', ended_at = now() where id = code returning * into g;
+      perform private.friend_game_tell(g);
+    end if;
+  elsif spent > (case turn when 'white' then g.white_ms else g.black_ms end) + 250 then
+    update private.friend_games set
+      status = 'outoftime',
+      winner = case when lone in ('both', case turn when 'white' then 'black' else 'white' end) then null when turn = 'white' then 'black' else 'white' end,
+      white_ms = case turn when 'white' then 0 else white_ms end,
+      black_ms = case turn when 'black' then 0 else black_ms end,
+      moved_at = now(),
+      draw_by = null,
+      ended_at = now()
+    where id = code returning * into g;
+    perform private.friend_game_tell(g);
+  end if;
+  return g;
+end;
+$$;
+revoke execute on function private.friend_invite_open(private.friend_games), private.friend_game_code(), private.friend_game_side(private.friend_games, text),
+  private.friend_game_json(private.friend_games), private.friend_game_tell(private.friend_games), private.friend_ask_tell(uuid), private.friend_game_now(text)
+  from public, anon, authenticated;
+
+-- A new game, waiting for its other player: `friend` by name, or whoever opens the link. It takes the place of one of
+-- yours still waiting.
+create or replace function public.new_friend_game(clock text, color text, friend text default null)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  me uuid := auth.uid();
+  my_name text;
+  them uuid;
+  side text;
+  g private.friend_games;
+  old uuid;
+  initial integer;
+begin
+  select username into my_name from public.profiles where id = me;
+  if my_name is null then
+    return jsonb_build_object('error', 'account');
+  end if;
+  if clock is null or clock not in ('3+0', '3+2', '5+0', '5+3', '10+0', '10+5', '15+10', '30+0', '30+20') or color is null or color not in ('white', 'black', 'random') then
+    return jsonb_build_object('error', 'bad');
+  end if;
+  if friend is not null then
+    select p.id into them from public.profiles p
+    join public.friendships f on f.status = 'accepted' and least(f.requester, f.addressee) = least(me, p.id) and greatest(f.requester, f.addressee) = greatest(me, p.id)
+    where lower(p.username) = lower(friend) and p.id <> me and not public.is_blocked(me, p.id);
+    if them is null then
+      return jsonb_build_object('error', 'not-friends');
+    end if;
+  end if;
+  if (select count(*) from private.friend_games where host = me and created_at > now() - interval '1 hour') >= 30 then
+    return jsonb_build_object('error', 'busy');
+  end if;
+  -- Both players keep their finished games in My games; here they go after a month.
+  delete from private.friend_games where created_at < now() - interval '30 days';
+  for old in update private.friend_games set status = 'cancelled', ended_at = now() where host = me and status = 'waiting' returning invited loop
+    perform private.friend_ask_tell(old);
+  end loop;
+  side := case when color = 'random' then case when random() < 0.5 then 'white' else 'black' end else color end;
+  initial := split_part(clock, '+', 1)::integer * 60000;
+  insert into private.friend_games (id, host, invited, white, black, white_name, black_name, picked, initial_ms, increment_ms, white_ms, black_ms)
+  values (
+    private.friend_game_code(), me, them,
+    case side when 'white' then me end, case side when 'black' then me end,
+    case side when 'white' then my_name else '' end, case side when 'black' then my_name else '' end,
+    color, initial, split_part(clock, '+', 2)::integer * 1000, initial, initial
+  ) returning * into g;
+  perform private.friend_ask_tell(them);
+  return private.friend_game_json(g) || jsonb_build_object('you', side);
+end;
+$$;
+
+-- A game by its code, and which side of it is yours, if either.
+create or replace function public.friend_game(code text, key text default null)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  g private.friend_games := private.friend_game_now(code);
+begin
+  if g.id is null then
+    return null;
+  end if;
+  return private.friend_game_json(g) || jsonb_build_object('you', private.friend_game_side(g, key), 'yours', g.host is not null and g.host is not distinct from auth.uid());
+end;
+$$;
+
+-- Takes the free side, and the game is on. `key`: made up by the browser of somebody without an account, theirs from then on.
+create or replace function public.join_friend_game(code text, key text default null)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  me uuid := auth.uid();
+  my_name text;
+  side text;
+  g private.friend_games := private.friend_game_now(code);
+begin
+  if g.id is null then
+    return jsonb_build_object('error', 'gone');
+  end if;
+  side := private.friend_game_side(g, key);
+  if side is not null and g.status <> 'waiting' then
+    return private.friend_game_json(g) || jsonb_build_object('you', side);
+  end if;
+  if side is not null then
+    return jsonb_build_object('error', 'own');
+  end if;
+  if g.status = 'started' or (g.invited is not null and g.invited is distinct from me) then
+    return jsonb_build_object('error', 'taken');
+  end if;
+  if not private.friend_invite_open(g) or g.host is null or (me is not null and public.is_blocked(me, g.host)) then
+    return jsonb_build_object('error', 'gone');
+  end if;
+  select username into my_name from public.profiles where id = me;
+  if my_name is null then
+    me := null;
+    if key is null or length(key) not between 20 and 100 then
+      return jsonb_build_object('error', 'bad');
+    end if;
+  end if;
+  side := case when g.white is null then 'white' else 'black' end;
+  update private.friend_games set
+    white = case side when 'white' then me else white end,
+    black = case side when 'black' then me else black end,
+    white_name = case side when 'white' then coalesce(my_name, 'Guest') else white_name end,
+    black_name = case side when 'black' then coalesce(my_name, 'Guest') else black_name end,
+    guest = case when me is null then side end,
+    guest_key = case when me is null then encode(sha256(convert_to(key, 'UTF8')), 'hex') end,
+    status = 'started',
+    started_at = now(),
+    moved_at = now()
+  where id = code returning * into g;
+  perform private.friend_game_tell(g);
+  perform private.friend_ask_tell(g.invited);
+  return private.friend_game_json(g) || jsonb_build_object('you', side);
+end;
+$$;
+
+-- Your move, as the `ply`th of the game (so one sent twice counts once). `ends`: it mates, stalemates or draws. `lone`:
+-- the sides left without the pieces to mate.
+create or replace function public.play_friend_move(code text, ply integer, uci text, ends text default null, lone text default '', key text default null)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  g private.friend_games := private.friend_game_now(code);
+  side text;
+  n integer;
+  took integer;
+  left_ms integer;
+begin
+  side := private.friend_game_side(g, key);
+  if side is null then
+    return jsonb_build_object('error', 'gone');
+  end if;
+  n := cardinality(g.moves);
+  -- Sent again after its answer was lost: it's in.
+  if ply = n and g.moves[ply] = uci then
+    return private.friend_game_json(g) || jsonb_build_object('you', side);
+  end if;
+  if g.status <> 'started' then
+    return jsonb_build_object('error', 'over');
+  end if;
+  if ply is distinct from n + 1 or side <> (case when n % 2 = 0 then 'white' else 'black' end) then
+    return jsonb_build_object('error', 'turn');
+  end if;
+  if uci is null or uci !~ '^[a-h][1-8][a-h][1-8][qrbn]?$' or n >= 800 or (ends is not null and ends not in ('mate', 'stalemate', 'draw')) or coalesce(lone, '') not in ('', 'white', 'black', 'both') then
+    return jsonb_build_object('error', 'bad');
+  end if;
+  left_ms := case side when 'white' then g.white_ms else g.black_ms end;
+  -- The clocks run once both sides have moved; a quarter of a second of each move is the network's.
+  if n >= 2 then
+    took := greatest(0, round(extract(epoch from now() - g.moved_at) * 1000) - 250);
+    left_ms := greatest(1, left_ms - took) + g.increment_ms;
+  end if;
+  update private.friend_games set
+    moves = moves || uci,
+    clocks = clocks || left_ms,
+    white_ms = case side when 'white' then left_ms else white_ms end,
+    black_ms = case side when 'black' then left_ms else black_ms end,
+    moved_at = now(),
+    lone = coalesce(play_friend_move.lone, ''),
+    -- Moving on turns down a draw they offered; one you offered stands.
+    draw_by = case when ends is null and draw_by = side then draw_by end,
+    status = coalesce(ends, status),
+    winner = case when ends = 'mate' then side end,
+    ended_at = case when ends is not null then now() end
+  where id = code returning * into g;
+  perform private.friend_game_tell(g);
+  return private.friend_game_json(g) || jsonb_build_object('you', side);
+end;
+$$;
+
+-- Everything else a player does: cancel or decline an invite, abort (until both have moved), resign, offer or accept a
+-- draw, turn one down, and the same for a rematch, which starts with the colours swapped.
+create or replace function public.friend_game_act(code text, act text, key text default null)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  g private.friend_games := private.friend_game_now(code);
+  side text;
+  them text;
+  n integer;
+  again private.friend_games;
+begin
+  if g.id is null then
+    return jsonb_build_object('error', 'gone');
+  end if;
+  if act = 'decline' and g.status = 'waiting' and g.invited = auth.uid() then
+    update private.friend_games set status = 'declined', ended_at = now() where id = code returning * into g;
+    perform private.friend_game_tell(g);
+    perform private.friend_ask_tell(g.invited);
+    return private.friend_game_json(g);
+  end if;
+  side := private.friend_game_side(g, key);
+  if side is null then
+    return jsonb_build_object('error', 'gone');
+  end if;
+  them := case side when 'white' then 'black' else 'white' end;
+  n := cardinality(g.moves);
+  if act = 'cancel' and g.status = 'waiting' then
+    update private.friend_games set status = 'cancelled', ended_at = now() where id = code returning * into g;
+    perform private.friend_ask_tell(g.invited);
+  elsif g.status = 'started' and act = 'abort' and n < 2 then
+    update private.friend_games set status = 'aborted', ended_at = now() where id = code returning * into g;
+  elsif g.status = 'started' and act = 'resign' and n >= 2 then
+    update private.friend_games set status = 'resign', winner = them, draw_by = null, ended_at = now() where id = code returning * into g;
+  elsif g.status = 'started' and act = 'draw' and n >= 2 then
+    if g.draw_by = them then
+      update private.friend_games set status = 'draw', draw_by = null, ended_at = now() where id = code returning * into g;
+    else
+      update private.friend_games set draw_by = side where id = code returning * into g;
+    end if;
+  elsif g.status = 'started' and act = 'void' and n > 0 and side = (case when n % 2 = 0 then 'white' else 'black' end) then
+    -- Their last move isn't one chess allows (only a tampered board sends that): there's no going on from it.
+    update private.friend_games set status = 'aborted', draw_by = null, ended_at = now() where id = code returning * into g;
+  elsif g.status = 'started' and act = 'nodraw' then
+    update private.friend_games set draw_by = null where id = code returning * into g;
+  elsif g.ended_at is not null and g.started_at is not null and act = 'rematch' then
+    if g.next is not null then
+      null;
+    elsif g.rematch_by = them then
+      if g.white is not null and g.black is not null and public.is_blocked(g.white, g.black) then
+        return jsonb_build_object('error', 'gone');
+      end if;
+      insert into private.friend_games (id, host, white, black, white_name, black_name, guest, guest_key, picked, initial_ms, increment_ms, white_ms, black_ms, status, started_at)
+      values (
+        private.friend_game_code(), g.host, g.black, g.white, g.black_name, g.white_name,
+        case g.guest when 'white' then 'black' when 'black' then 'white' end, g.guest_key,
+        g.picked, g.initial_ms, g.increment_ms, g.initial_ms, g.initial_ms, 'started', now()
+      ) returning * into again;
+      update private.friend_games set next = again.id, rematch_by = null where id = code returning * into g;
+    else
+      update private.friend_games set rematch_by = side where id = code returning * into g;
+    end if;
+  elsif act = 'norematch' then
+    update private.friend_games set rematch_by = null where id = code returning * into g;
+  else
+    return jsonb_build_object('error', 'late');
+  end if;
+  perform private.friend_game_tell(g);
+  return private.friend_game_json(g) || jsonb_build_object('you', side);
+end;
+$$;
+
+-- Who's waiting for your answer: friends' challenges still open, the latest first.
+create or replace function public.my_friend_asks()
+returns jsonb
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select coalesce(jsonb_agg(private.friend_game_json(g) order by g.created_at desc), '[]')
+  from private.friend_games g
+  where g.invited = auth.uid() and private.friend_invite_open(g) and g.host is not null and not public.is_blocked(g.host, g.invited);
+$$;
+
+revoke execute on function public.new_friend_game(text, text, text), public.friend_game(text, text), public.join_friend_game(text, text),
+  public.play_friend_move(text, integer, text, text, text, text), public.friend_game_act(text, text, text), public.my_friend_asks()
+  from public, anon, authenticated;
+grant execute on function public.new_friend_game(text, text, text), public.my_friend_asks() to authenticated;
+grant execute on function public.friend_game(text, text), public.join_friend_game(text, text), public.play_friend_move(text, integer, text, text, text, text),
+  public.friend_game_act(text, text, text) to anon, authenticated;
+
+-- Listening: a game's channel by its code, and your own for challenges. There's no way in for sending.
+drop policy if exists "Friend games: listen" on realtime.messages;
+create policy "Friend games: listen" on realtime.messages for select to anon, authenticated
+  using (extension = 'broadcast' and ((select realtime.topic()) ~ '^game:[a-z2-7]{16}$' or (select realtime.topic()) = 'you:' || (select auth.uid())::text));
+
+-- Per day: friend games started and finished, and how many had a player without an account.
+create or replace view stats.friend_games_per_day as
+select
+  (created_at at time zone 'Asia/Kolkata')::date as day,
+  count(*) as made,
+  count(*) filter (where started_at is not null) as played,
+  count(*) filter (where status in ('mate', 'stalemate', 'draw', 'resign', 'outoftime')) as finished,
+  count(*) filter (where guest is not null) as with_a_guest
+from private.friend_games
+group by 1
+order by 1 desc;

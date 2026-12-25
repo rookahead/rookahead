@@ -6,13 +6,13 @@ updated: 2026-12-25
 
 <div class="note">
 
-**In short:** You can use almost all of Rookahead without an account: only friends, messages, public profiles, sharing on the feed, sending feedback and starting a bootcamp need one. If you make one, we keep your email, your name and your progress so it follows you to other devices, the messages and games you send to friends, any message we send you, plus a simple log of when you use the app. Your profile is public unless you make it private. Games are analysed on your own device. Visits are counted without cookies.
+**In short:** You can use almost all of Rookahead without an account: only friends, messages, public profiles, sharing on the feed, sending feedback, inviting a friend to a game and starting a bootcamp need one. If you make one, we keep your email, your name and your progress so it follows you to other devices, the messages and games you send to friends, any message we send you, plus a simple log of when you use the app. Your profile is public unless you make it private. Games are analysed on your own device. Visits are counted without cookies.
 
 </div>
 
 ## Accounts are optional
 
-Reviews, puzzles, the analysis board and playing all work without signing up, and so does joining a bootcamp. Then we keep no personal information about you at all. Friends, messages, public profiles, sharing on the feed, sending feedback and starting a bootcamp need an account. If you do sign up, your account holds:
+Reviews, puzzles, the analysis board and playing all work without signing up, and so does joining a bootcamp or a friend's game. Then we keep no personal information about you at all. Friends, messages, public profiles, sharing on the feed, sending feedback, inviting a friend to a game and starting a bootcamp need an account. If you do sign up, your account holds:
 
 - your email address and your username, used only for your account (we never send newsletters or share them);
 - if you sign in with Google, the name and profile picture link Google gives us;
@@ -30,7 +30,7 @@ You can delete your Rookahead account yourself, in the Android app or on rookahe
 2. Open **Settings**, then **Account**. On phones, Settings is the gear on the You tab.
 3. Next to **Delete account**, press **Delete**, then **Delete forever**.
 
-**Deleted straight away:** your email, username and photo, your profile, your games and reviews, your puzzle progress, your settings, your Lichess connection, your friends, the messages and games you and your friends sent each other, any message from us, what you shared on the feed, your likes, and your usage log.
+**Deleted straight away:** your email, username and photo, your profile, your games and reviews, your puzzle progress, your settings, your Lichess connection, your friends, the messages and games you and your friends sent each other, the games you played with friends here, any message from us, what you shared on the feed, your likes, and your usage log.
 
 **Kept, but no longer linked to you:** feedback and reports you sent, with any screenshots, so we can still fix what they're about.
 
@@ -52,7 +52,7 @@ Only people with a public profile can share, and turning on **Private profile** 
 
 ## Friends
 
-With an account you can add friends by their Rookahead username; you're friends once they accept, and either of you can remove it at any time. Friends see each other's username, photo, Lichess username (if you've connected Lichess) and when you last opened Rookahead, and can open each other's profile even when it's private. Games you send a friend, with your note, are stored for the two of you and deleted when either of you removes them or deletes their account. Your public profile lists your friends whose own profiles are public. Nobody else can see when you last opened Rookahead or the games you send.
+With an account you can add friends by their Rookahead username; you're friends once they accept, and either of you can remove it at any time. Friends see each other's username, photo, Lichess username (if you've connected Lichess) and when you last opened Rookahead, and can open each other's profile even when it's private. Games you send a friend, with your note, are stored for the two of you and deleted when either of you removes them or deletes their account. A game you play with a friend here is stored while you play, with both usernames (or “Guest”), its moves and its clocks, and is deleted after about a month; anyone with its link can see it until then. Each of you keeps your own copy in My games. Your public profile lists your friends whose own profiles are public. Nobody else can see when you last opened Rookahead or the games you send.
 
 ## Bring your friends
 

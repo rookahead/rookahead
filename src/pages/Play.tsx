@@ -1,7 +1,7 @@
 import type { DrawShape } from '@lichess-org/chessground/draw'
 import type { Key } from '@lichess-org/chessground/types'
 import { Chess, DEFAULT_POSITION } from 'chess.js'
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { Board } from '../components/Board'
 import { BoardOptions } from '../components/BoardOptions'
 import { CassieStage } from '../components/CassieStage'
@@ -61,6 +61,8 @@ import {
   type StartedGame,
 } from '../lib/lichessPlay'
 import { useFriends } from '../lib/friends'
+import { cancelInvite, clearNote, GAME_TEXT, gameUrl, inviteToGame, subscribeWaiting, waitingNow, type FriendGame } from '../lib/friendGame'
+import { canShare, shareLink } from '../lib/nativeApp'
 import { answerChallenge, challengerName, takeStarted, useChallenges } from '../lib/challenges'
 import { useLichessOnline } from '../lib/lichessOnline'
 import type { Speed } from '../lib/speed'
@@ -69,7 +71,10 @@ import { gameKey } from '../lib/reviewCache'
 import { goBack, navigate, onReselect, playView, swapPlay, usePathname, type PlayView } from '../lib/router'
 import { encodeShare, toSharedGame } from '../lib/share'
 import { writeSession } from '../lib/session'
-import { useAccount } from '../lib/account'
+import { openAccountPage, useAccount } from '../lib/account'
+import { Face } from '../components/DefaultFace'
+import { OpponentRow } from './play/OpponentRow'
+import { LINK } from '../components/PeopleIcons'
 import type { Settings } from '../lib/settings'
 import { playSound } from '../lib/sound'
 import { formatClockFace, timeSpent } from '../lib/clocks'
@@ -172,7 +177,10 @@ export function PlayPage({ active, settings, updateSettings, onOpenAnalysis }: P
   // A rematch started from the game's end: the next game takes its place.
   // A game that starts here (not one a reload came back to) opens with the two players face to face.
   const [freshId, setFreshId] = useState<string | null>(null)
+  // Your invite to a game here, waiting for its other player.
+  const invite = useSyncExternalStore(subscribeWaiting, waitingNow)
   const startOnline = useCallback((g: StartedGame) => {
+    cancelInvite()
     saveLiveOnline(g)
     setFreshId(g.id)
     setOnline(g)
@@ -219,6 +227,7 @@ export function PlayPage({ active, settings, updateSettings, onOpenAnalysis }: P
 
   const findOpponent = async (s: OnlineSetup) => {
     saveOnlineSetup(s)
+    cancelInvite()
     setOnlineNote(null)
     const ctrl = new AbortController()
     const since = Date.now()
@@ -231,14 +240,16 @@ export function PlayPage({ active, settings, updateSettings, onOpenAnalysis }: P
     else if (!ctrl.signal.aborted) setOnlineNote(Date.now() - since < QUICK_END_MS ? `Lichess ended the search straight away. ${TIMED_OUT}` : 'No opponent turned up. Try again, or pick another time control.')
   }
   // A friend, by their Lichess username: the challenge stays open until they answer (or you call it off).
-  const challengeOne = async (s: OnlineSetup) => {
-    const friend = s.friend.trim()
-    if (!friend) return
+  // Without one it's a game here: for a friend by name, or whoever opens your link (friendGame.ts).
+  const challengeOne = async (s: OnlineSetup, who: Who) => {
     saveOnlineSetup(s)
     setOnlineNote(null)
+    if (!who.lichess) return inviteToGame(s.friendClock, s.color, who.mate)
+    const friend = who.lichess
+    cancelInvite()
     const ctrl = new AbortController()
     setSearching({ since: Date.now(), ctrl, friend })
-    const found = await challengeFriend(friend, s.friendClock, s.rated, s.color, ctrl.signal)
+    const found = await challengeFriend(friend, s.friendClock, who.rated, s.color, ctrl.signal)
     setSearching((was) => (was?.ctrl === ctrl ? null : was))
     if (found === 'declined') setOnlineNote(`${friend} declined the challenge.`)
     else if (found === 'failed') setOnlineNote(`Lichess didn’t send it. Check the username, and that ${friend} takes challenges.`)
@@ -274,11 +285,13 @@ export function PlayPage({ active, settings, updateSettings, onOpenAnalysis }: P
     setOnlineSetup(asked)
     if (!online && !game && !searching) void findOpponent(asked)
   })
-  // Challenge on someone's profile: theirs is the name filled in.
+  // Play beside someone's name, or Invite by link: they're the one picked.
   useLayoutEffect(() => {
-    const friend = active && view === 'friend' ? takeFriendAsk() : null
-    if (friend) setOnlineSetup((s) => ({ ...s, friend }))
+    const who = active && view === 'friend' ? takeFriendAsk() : null
+    if (who) setOnlineSetup((s) => ({ ...s, ...who }))
   })
+  // What came of your last invite is said until you leave.
+  useEffect(() => (view === 'friend' ? () => void clearNote() : undefined), [view])
   // Moving between them after a game has ended: the game is saved, so the setup comes back.
   const [lastPath, setLastPath] = useState(pathname)
   if (pathname !== lastPath) {
@@ -400,7 +413,15 @@ export function PlayPage({ active, settings, updateSettings, onOpenAnalysis }: P
           menu={menu}
           onReview={(pgn, color) => openOnline(pgn, color, { review: true })}
           onAnalyse={(pgn, color) => openOnline(pgn, color, { engine: true })}
-          onAgain={searchAgain}
+          onAgain={
+            online.ours
+              ? () => {
+                  saveLiveOnline(null)
+                  setOnline(null)
+                  navigate('/play/friend')
+                }
+              : searchAgain
+          }
           nextClock={onlineSetup.clock}
           onStarted={startRematch}
           onOver={markOver}
@@ -467,11 +488,13 @@ export function PlayPage({ active, settings, updateSettings, onOpenAnalysis }: P
           view={view}
           online={onlineSetup}
           onOnline={setOnlineSetup}
-          searching={searching?.since ?? null}
-          waitingFor={searching?.friend ?? null}
-          note={onlineNote}
-          onFind={() => void (view === 'friend' ? challengeOne(onlineSetup) : findOpponent(onlineSetup))}
-          onCancel={() => searching?.ctrl.abort()}
+          searching={searching?.since ?? (view === 'friend' ? (invite.game?.startedAt ?? null) : null)}
+          waitingFor={searching?.friend ?? (view === 'friend' ? (invite.game?.invited ?? null) : null)}
+          invite={view === 'friend' && !searching ? invite.game : null}
+          note={onlineNote ?? (view === 'friend' ? invite.note : null)}
+          onFind={() => void findOpponent(onlineSetup)}
+          onChallenge={(who) => challengeOne(onlineSetup, who)}
+          onCancel={() => (searching ? searching.ctrl.abort() : cancelInvite())}
           settings={settings}
           phone={phone}
           active={active}
@@ -491,6 +514,46 @@ const FRIEND_CLOCK_GROUPS = FRIEND_CLOCKS.map(onlineGroup)
 const WAY_TITLES: Record<Exclude<PlayView, 'hub'>, string> = { online: 'New game', computer: 'New game', coach: 'Coach', friend: 'Play a friend' }
 const DESKTOP_TITLES: Record<Exclude<SetupWay, 'hub'>, string> = { online: 'Play online', computer: 'Play Cassie', friend: 'Play a friend' }
 
+/** Hands your link over: a phone's share sheet, or on a computer the clipboard. */
+function SendLink({ url }: { url: string }) {
+  const touch = useMediaQuery('(pointer: coarse)')
+  const [copied, setCopied] = useState(false)
+  useEffect(() => {
+    if (!copied) return
+    const t = setTimeout(() => setCopied(false), 2000)
+    return () => clearTimeout(t)
+  }, [copied])
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(url)
+      setCopied(true)
+    } catch {
+      window.prompt('Copy this', url)
+    }
+  }
+  const share = async () => {
+    try {
+      await shareLink({ text: GAME_TEXT, url })
+    } catch (e) {
+      // Closed without sharing. Anything else: copied instead.
+      if ((e as Error)?.name !== 'AbortError') await copy()
+    }
+  }
+  const sheet = touch && canShare()
+  return (
+    <button className="rv-go play-go" onClick={() => void (sheet ? share() : copy())}>
+      {copied ? 'Copied' : sheet ? 'Send link' : 'Copy link'}
+    </button>
+  )
+}
+
+/** Who a friend's game is with: on Lichess, by their username there; here, a friend by name, or (neither) whoever opens the link. */
+interface Who {
+  lichess: string | null
+  mate: string | null
+  rated: boolean
+}
+
 /** The coach has a setup of its own (CoachSetup.tsx). */
 type SetupWay = Exclude<PlayView, 'coach'>
 
@@ -509,8 +572,10 @@ function SetupView({
   onOnline,
   searching,
   waitingFor,
+  invite,
   note,
   onFind,
+  onChallenge,
   onCancel,
   settings,
   phone,
@@ -529,9 +594,11 @@ function SetupView({
   searching: number | null
   /** The friend a challenge is waiting on. */
   waitingFor: string | null
+  /** Your invite to a game here, waiting. */
+  invite: FriendGame | null
   note: string | null
-  /** Find an opponent, or challenge the friend, as the view says. */
   onFind: () => void
+  onChallenge: (who: Who) => Promise<void>
   onCancel: () => void
   settings: Settings
   phone: boolean
@@ -540,8 +607,8 @@ function SetupView({
   const { link, busy, error } = useLichess()
   // Your games, for your Lichess rating on the front's Play card (kept from Home, not fetched again).
   const { games } = useMyGames({ chesscom: settings.chesscomUser, lichess: settings.lichessUser }, active && view === 'hub')
-  const { account, username } = useAccount()
-  const { friends } = useFriends()
+  const { status, account, username } = useAccount()
+  const { friends, loaded: friendsLoaded } = useFriends()
   // A phone shows the time picked and opens the rest as a page of their own.
   const [picking, setPicking] = useState(false)
   // Cassie's times on a phone open under the time picked, as a dropdown, and close on a pick.
@@ -588,8 +655,25 @@ function SetupView({
   const onlineRule = isFriend ? 'Lichess doesn’t let apps like Rookahead play bullet.' : 'Lichess lets apps like Rookahead play rapid and classical only, or blitz with a friend.'
   const playersOnline = useLichessOnline(active && view === 'online' && !phone)
   const timeRule = isComputer ? 'Minutes each + seconds added a move.' : `Minutes each + seconds added a move. ${onlineRule}`
-  const friendName = online.friend.trim()
-  const lichessFriends = friends.filter((f) => f.status === 'accepted' && f.lichess)
+  // Who it's with: a friend, a Lichess username, or neither: whoever opens your link. Casual games are played here;
+  // a rated one, and anyone known only by their name on Lichess, is played there.
+  const mates = friends.filter((f) => f.status === 'accepted')
+  const mate = mates.find((f) => f.username === online.mate)
+  const mateName = mate || !friendsLoaded ? online.mate : ''
+  const typed = mateName ? '' : online.friend.trim()
+  const friendName = mateName || typed
+  const byLink = isFriend && !friendName
+  const canRate = !isFriend || Boolean(typed) || Boolean(mate?.lichess && linked)
+  const rated = !isFriend || typed ? online.rated : canRate && online.friendRated
+  const setRated = (next: boolean) => onOnline(!isFriend || typed ? { ...online, rated: next } : { ...online, friendRated: next })
+  const onLichess = !isFriend || Boolean(typed) || rated
+  const pickWho = (who: { mate?: string; friend?: string }) => onOnline({ ...online, mate: '', friend: '', ...who })
+  // Making the game takes a moment: one press makes one.
+  const [making, setMaking] = useState(false)
+  const challenge = () => {
+    setMaking(true)
+    void onChallenge({ lichess: onLichess ? typed || (mate?.lichess ?? null) : null, mate: mateName || null, rated }).finally(() => setMaking(false))
+  }
 
   const opponentName = isComputer
     ? `Cassie · Level ${level.level}`
@@ -604,13 +688,13 @@ function SetupView({
       name={opponentName}
       rating={isComputer ? String(level.rating) : undefined}
       face={isComputer ? <CassieStage level={level.level} /> : undefined}
-      avatar={isFriend && friendName ? undefined : '?'}
+      avatar={isFriend && mateName ? <Face url={mate?.avatarUrl} name={mateName} /> : isFriend && friendName ? undefined : '?'}
       captured={[]}
       advantage={0}
       clock={face}
     />
   )
-  const lichessYou = !isComputer && view !== 'hub' && link
+  const lichessYou = !isComputer && view !== 'hub' && onLichess && link
   const you = (
     <PlayerBar
       color={orientation}
@@ -661,40 +745,16 @@ function SetupView({
     <label className="online-rated">
       <span>Rated</span>
       <span className="switch">
-        <input type="checkbox" role="switch" checked={online.rated} disabled={busyNow} onChange={() => onOnline({ ...online, rated: !online.rated })} />
+        <input type="checkbox" role="switch" checked={rated} disabled={busyNow} onChange={() => setRated(!rated)} />
         <span className="switch-track" />
       </span>
     </label>
   )
-  const friendInput = (
-    <>
-      <input
-        id="friend-name"
-        className="setup-input"
-        value={online.friend}
-        placeholder="Username"
-        autoComplete="off"
-        autoCapitalize="off"
-        spellCheck={false}
-        disabled={busyNow}
-        onChange={(e) => onOnline({ ...online, friend: e.target.value.replace(/\s/g, '') })}
-      />
-      {lichessFriends.length > 0 && (
-        <div className="friend-picks" aria-label="Your friends on Lichess">
-          {lichessFriends.map((f) => (
-            <button
-              key={f.id}
-              className={`setup-tile friend-pick ${friendName.toLowerCase() === f.lichess!.toLowerCase() ? 'active' : ''}`}
-              disabled={busyNow}
-              onClick={() => onOnline({ ...online, friend: f.lichess! })}
-            >
-              {f.username}
-            </button>
-          ))}
-        </div>
-      )}
-    </>
-  )
+  const takeChosen = () => {
+    const who = takeFriendAsk()
+    if (who) pickWho(who)
+  }
+  const opponentRow = <OpponentRow name={friendName} mate={Boolean(mateName)} avatarUrl={mate?.avatarUrl ?? null} onChosen={takeChosen} />
   // A challenge to you, at the top of whatever's showing.
   const challengeCard = challenger && (
     <div className="setup-challenge" role="status">
@@ -725,18 +785,19 @@ function SetupView({
     </div>
   )
 
-  const needsLichess = onlineSetupShown && !linked
+  const needsLichess = onlineSetupShown && !linked && onLichess
+  const needsAccount = byLink && status === 'guest'
   const needsText = link
     ? 'One more step: allow Rookahead to play games for your Lichess account. It’s one tap on Lichess.'
     : isFriend
-      ? 'Games with friends are played on Lichess, through your account. Your friend needs a Lichess account too.'
+      ? 'A game with someone on Lichess is played there, through your own account.'
       : 'Real players, through your Lichess account. Rated games count for your Lichess rating, the one on your profile.'
   // Play's front, on a phone as on a computer: Home's own cards, no panel round them. Play online at the time you
   // last picked, one press away, then the coach and Cassie, then a friend.
   const front = <PlayFront active={active} games={games} />
   // While it looks (or waits on a friend) the choices are gone: the panel is the search, what it's for and how long
   // it has run. They come back when it ends.
-  const searchFor = [chosen?.group, online.rated ? 'Rated' : 'Casual', isFriend && online.color !== 'random' ? `You play ${online.color === 'white' ? 'White' : 'Black'}` : null].filter(Boolean).join(' · ')
+  const searchFor = [chosen?.group, rated ? 'Rated' : 'Casual', isFriend && online.color !== 'random' ? `You play ${online.color === 'white' ? 'White' : 'Black'}` : null].filter(Boolean).join(' · ')
   const search = (
     <div className="setup-search">
       <span className="player-avatar setup-search-rook" aria-hidden>
@@ -767,7 +828,7 @@ function SetupView({
       search
     ) : view === 'hub' ? (
       front
-    ) : needsLichess ? (
+    ) : needsLichess && !isFriend ? (
       <p className="muted">{needsText}</p>
     ) : isComputer ? (
       <>
@@ -788,10 +849,8 @@ function SetupView({
     ) : isFriend ? (
       <>
         <div className="setup-field">
-          <label className="setup-label" htmlFor="friend-name">
-            Their Lichess username
-          </label>
-          {friendInput}
+          <h3 className="setup-label">Opponent</h3>
+          {opponentRow}
         </div>
         {colourField(online.color, (c) => onOnline({ ...online, color: c }))}
         {timeField}
@@ -830,7 +889,7 @@ function SetupView({
             {waitingFor ? `Cancel the challenge to ${waitingFor}` : 'Cancel search'}
           </button>
         ) : (
-          <button className="btn accent-btn" disabled={isFriend && !friendName} onClick={onFind}>
+          <button className="btn accent-btn" disabled={making} onClick={isFriend ? challenge : onFind}>
             {isFriend ? 'Send challenge' : 'Find an opponent'}
           </button>
         )}
@@ -843,7 +902,7 @@ function SetupView({
   const times = isComputer ? (
     <TimeRows groups={[...COMPUTER_CLOCKS, NO_CLOCK]} value={clock} onPick={pick} />
   ) : (
-    <OnlineTime groups={groups} value={clock} onPick={pick} rated={online.rated} onRated={(rated) => onOnline({ ...online, rated })} />
+    <OnlineTime groups={groups} value={clock} onPick={pick} rated={rated} onRated={canRate ? setRated : undefined} />
   )
   const field = (label: string, control: ReactNode) => (
     <div className="play-field">
@@ -852,14 +911,23 @@ function SetupView({
     </div>
   )
   const problem = needsLichess ? error : !isComputer && !busyNow ? note : null
-  const mainAction = busyNow ? (
+  // Your link, once it's made: a phone hands it to the app you choose, a computer copies it.
+  const linkInvite = invite && !invite.invited ? invite : null
+  const mainAction = linkInvite ? (
+    <>
+      <QuietAction label="Cancel" onClick={onCancel} />
+      <SendLink url={gameUrl(linkInvite.id)} />
+    </>
+  ) : busyNow ? (
     <QuietAction label="Cancel" onClick={onCancel} />
+  ) : needsAccount ? (
+    <MainAction label="Sign up" onClick={() => openAccountPage('signup')} />
   ) : isComputer ? (
     <MainAction label="Start game" onClick={onStart} />
   ) : needsLichess ? (
     <MainAction label={busy ? 'Connecting…' : link ? 'Allow on Lichess' : 'Connect Lichess'} onClick={() => void connectLichess()} disabled={busy} />
   ) : (
-    <MainAction label={isFriend ? 'Challenge' : 'Find a game'} onClick={onFind} disabled={isFriend && !friendName} />
+    <MainAction label={byLink ? 'Create link' : isFriend ? 'Challenge' : 'Find a game'} onClick={isFriend ? challenge : onFind} disabled={making} />
   )
   // Cassie herself, over her level: she floats, and grows into the level picked as the slider moves.
   // What she says sits over her head: a line for her level, a word on what you pick, another line when she's tapped.
@@ -881,7 +949,8 @@ function SetupView({
       </p>
     </div>
   )
-  const choices = needsLichess ? (
+  const needs = needsLichess ? needsText : needsAccount ? 'You need a free account to send a link. Your friend doesn’t.' : null
+  const choices = needsLichess && !isFriend ? (
     <p>{needsText}</p>
   ) : isComputer ? (
     <>
@@ -899,12 +968,10 @@ function SetupView({
     </>
   ) : isFriend ? (
     <>
-      <div className="play-field">
-        <label htmlFor="friend-name">Their Lichess username</label>
-        {friendInput}
-      </div>
+      {field('Opponent', opponentRow)}
       {field('You play', <SidePicker value={online.color} onPick={(color) => onOnline({ ...online, color })} />)}
       {field('Time', times)}
+      {needs && <p>{needs}</p>}
     </>
   ) : (
     <>
@@ -938,8 +1005,8 @@ function SetupView({
           <section className="an-card play-search" role="status">
             <div className="rv-said">
               <strong>{[chosen?.group, clock].filter(Boolean).join(' ')}</strong>
-              <p>{[online.rated ? 'Rated' : 'Casual', isFriend && online.color !== 'random' ? `you play ${online.color === 'white' ? 'White' : 'Black'}` : null].filter(Boolean).join(' · ')}</p>
-              {waitingFor && <p>The game starts when {waitingFor} accepts, on Lichess or on Rookahead.</p>}
+              <p>{[rated ? 'Rated' : 'Casual', isFriend && online.color !== 'random' ? `you play ${online.color === 'white' ? 'White' : 'Black'}` : null].filter(Boolean).join(' · ')}</p>
+              {linkInvite ? <p className="play-link">{gameUrl(linkInvite.id).replace(/^https?:\/\//, '')}</p> : waitingFor && <p>The game starts when {waitingFor} accepts{invite ? '' : ', on Lichess or on Rookahead'}.</p>}
             </div>
             <b role="timer" aria-label="Time waited">
               {Math.floor(waited / 60)}:{String(waited % 60).padStart(2, '0')}
@@ -964,18 +1031,18 @@ function SetupView({
   const SIDES = ['random', 'white', 'black'] as const
   const sideName = (c: Side | 'random') => (c === 'random' ? 'Random' : c === 'white' ? 'White' : 'Black')
   const nextSide = SIDES[(SIDES.indexOf(online.color) + 1) % SIDES.length]
-  const pickFriend = (name: string) => {
-    onOnline({ ...online, friend: name })
+  const pickFriend = (who: { mate?: string }) => {
+    pickWho(who)
     setFriendSheet(false)
   }
   const friendRows = (
     <div className="friend-rows">
       <div className="play-times-top">
-        <button className="play-time friend-who" aria-label={friendName ? `Friend: ${friendName}. Change` : 'Pick a friend'} onClick={() => setFriendSheet(true)}>
+        <button className="play-time friend-who" aria-label={`Who: ${friendName || 'Invite by link'}. Change`} onClick={() => setFriendSheet(true)}>
           <span className="friend-face" aria-hidden>
-            {friendName ? friendName[0].toUpperCase() : '?'}
+            {mateName ? <Face url={mate?.avatarUrl} name={mateName} /> : friendName ? friendName[0].toUpperCase() : LINK}
           </span>
-          <strong>{friendName || 'Pick a friend'}</strong>
+          <strong>{friendName || 'Invite by link'}</strong>
           <svg className="play-time-chevron" viewBox="0 0 24 24" aria-hidden>
             <path d="M6 9l6 6 6-6" />
           </svg>
@@ -989,6 +1056,26 @@ function SetupView({
       {friendSheet && (
         <Sheet bottom title="Play a friend" onClose={() => setFriendSheet(false)}>
           <div className="friend-sheet">
+            <div className="friend-list">
+              <button className={`friend-row ${byLink ? 'on' : ''}`} onClick={() => pickFriend({})}>
+                <span className="friend-face" aria-hidden>
+                  {LINK}
+                </span>
+                <span>
+                  <strong>Invite by link</strong>
+                </span>
+              </button>
+              {mates.map((f) => (
+                <button key={f.id} className={`friend-row ${mateName === f.username ? 'on' : ''}`} onClick={() => pickFriend({ mate: f.username })}>
+                  <span className="friend-face" aria-hidden>
+                    <Face url={f.avatarUrl} name={f.username} />
+                  </span>
+                  <span>
+                    <strong>{f.username}</strong>
+                  </span>
+                </button>
+              ))}
+            </div>
             <form
               className="online-chat-form"
               onSubmit={(e) => {
@@ -999,36 +1086,20 @@ function SetupView({
               <input
                 id="friend-name"
                 className="setup-input"
-                value={online.friend}
-                placeholder="Their Lichess username"
+                value={typed}
+                placeholder="Or a Lichess username"
                 aria-label="Their Lichess username"
                 autoComplete="off"
                 autoCapitalize="off"
                 spellCheck={false}
-                onChange={(e) => onOnline({ ...online, friend: e.target.value.replace(/\s/g, '') })}
+                onChange={(e) => pickWho({ friend: e.target.value.replace(/\s/g, '') })}
               />
-              <button className="online-chat-send" disabled={!friendName} aria-label="Done">
+              <button className="online-chat-send" disabled={!typed} aria-label="Done">
                 <svg viewBox="0 0 24 24" aria-hidden>
                   <path d="M5 12.5l4.5 4.5L19 7.5" />
                 </svg>
               </button>
             </form>
-            {lichessFriends.length > 0 && (
-              <div className="friend-list" aria-label="Your friends on Lichess">
-                <h3>Friends</h3>
-                {lichessFriends.map((f) => (
-                  <button key={f.id} className={`friend-row ${friendName.toLowerCase() === f.lichess!.toLowerCase() ? 'on' : ''}`} onClick={() => pickFriend(f.lichess!)}>
-                    <span className="friend-face" aria-hidden>
-                      {f.username[0].toUpperCase()}
-                    </span>
-                    <span>
-                      <strong>{f.username}</strong>
-                      <small>{f.lichess} on Lichess</small>
-                    </span>
-                  </button>
-                ))}
-              </div>
-            )}
           </div>
         </Sheet>
       )}
@@ -1064,7 +1135,7 @@ function SetupView({
               {busyNow && (
                 <div className="play-seek-over">
                   <PieceMorph />
-                  <p role="status">{waitingFor ? `Waiting for ${waitingFor}…` : 'Looking for an opponent…'}</p>
+                  <p role="status">{waitingFor || linkInvite ? `Waiting for ${waitingFor ?? 'your friend'}…` : 'Looking for an opponent…'}</p>
                 </div>
               )}
             </div>
@@ -1078,8 +1149,8 @@ function SetupView({
                   <section className="an-card play-search" role="status">
                     <div className="rv-said">
                       <strong>{[chosen?.group, clock].filter(Boolean).join(' ')}</strong>
-                      <p>{[online.rated ? 'Rated' : 'Casual', isFriend && online.color !== 'random' ? `you play ${online.color === 'white' ? 'White' : 'Black'}` : null].filter(Boolean).join(' · ')}</p>
-                      {waitingFor && <p>The game starts when {waitingFor} accepts, on Lichess or on Rookahead.</p>}
+                      <p>{[rated ? 'Rated' : 'Casual', isFriend && online.color !== 'random' ? `you play ${online.color === 'white' ? 'White' : 'Black'}` : null].filter(Boolean).join(' · ')}</p>
+                      {linkInvite ? <p className="play-link">{gameUrl(linkInvite.id).replace(/^https?:\/\//, '')}</p> : waitingFor && <p>The game starts when {waitingFor} accepts{invite ? '' : ', on Lichess or on Rookahead'}.</p>}
                     </div>
                     <b role="timer" aria-label="Time waited">
                       {Math.floor(waited / 60)}:{String(waited % 60).padStart(2, '0')}
@@ -1088,7 +1159,8 @@ function SetupView({
                 ) : (
                   <section className="an-card play-setup">
                     <div className="play-setup-in">
-                      {isFriend && !needsLichess ? friendRows : choices}
+                      {isFriend ? friendRows : choices}
+                      {isFriend && needs && <p>{needs}</p>}
                       {problem && <p className="form-error">{problem}</p>}
                     </div>
                   </section>
@@ -1117,7 +1189,7 @@ function SetupView({
             {busyNow && (
               <div className="play-seek-over">
                 <PieceMorph />
-                <p role="status">{waitingFor ? `Waiting for ${waitingFor}…` : 'Looking for an opponent…'}</p>
+                <p role="status">{waitingFor || linkInvite ? `Waiting for ${waitingFor ?? 'your friend'}…` : 'Looking for an opponent…'}</p>
               </div>
             )}
           </div>

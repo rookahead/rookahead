@@ -91,6 +91,9 @@ export function saveAdded(game: AddedGame, storage = defaultStorage()): string |
   return write([game, ...others], storage) ? null : 'There’s no room left to save it on this device.'
 }
 
+/** Whether it's there, or was and you removed it. */
+export const everAdded = (id: string, storage = defaultStorage()): boolean => read(storage).some((e) => e.id === id)
+
 export const removeAdded = (id: string, storage = defaultStorage()): boolean => write([{ id, at: Date.now(), removed: true }, ...read(storage).filter((e) => e.id !== id)], storage)
 
 // ── What a game says about itself, to fill in the details with ──

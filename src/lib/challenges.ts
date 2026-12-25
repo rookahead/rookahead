@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import { actOn, isError, joinFriendGame } from './friendGame'
 import type { Friend } from './friends'
 import { acceptChallenge, declineChallenge, eventsHeldAnywhere, holdEvents, onEventsHeld, watchEvents, type IncomingChallenge, type StartedGame } from './lichessPlay'
 import { navigate, type Opener } from './router'
@@ -7,6 +8,7 @@ import { navigate, type Opener } from './router'
 // on your account's event stream, and Lichess keeps one of those at a time, so this one gives way to a search, a
 // challenge of yours or an online game (holdEvents), in this tab or another, and only the tab you're looking at listens.
 // Another device with the same connection (lichessAccount.ts) can take it too: those take it back at once, this one slowly.
+// Friends' challenges to a game here come from our own database (friendGame.ts) and are listed first.
 
 interface State {
   incoming: IncomingChallenge[]
@@ -55,6 +57,26 @@ const sleep = (ms: number, signal: AbortSignal) =>
 
 const drop = (id: string) => setState({ incoming: state.incoming.filter((c) => c.id !== id) })
 
+/** Friends' challenges to a game here. */
+let ours: IncomingChallenge[] = []
+/** The list with Lichess's changed. While you play or search, nobody's shows. */
+const withLichess = (list: IncomingChallenge[]) => [...(holdEvents.held() ? [] : ours), ...list.filter((c) => !c.ours)]
+export function setFriendAsks(list: IncomingChallenge[]): void {
+  if (!list.length && !ours.length) return
+  ours = list
+  setState({ incoming: withLichess(state.incoming) })
+}
+
+/** A game here is on: Play takes it, out of what it was opened from. */
+export function startFriendGame(g: StartedGame, { from, gone }: Opener = {}): void {
+  const begin = () => {
+    setState({ started: g, answering: null })
+    gone?.()
+  }
+  if (/^\/play(\/|$)/.test(location.pathname)) begin()
+  else navigate('/play/friend', { from, gone: begin })
+}
+
 async function listen(signal: AbortSignal): Promise<void> {
   let wait = RETRY_MS
   // Not at once: a search or a game that starts as the page opens comes first.
@@ -68,7 +90,7 @@ async function listen(signal: AbortSignal): Promise<void> {
     if (signal.aborted) return
     const opened = Date.now()
     const sent = new Set<string>()
-    const prune = setTimeout(() => setState({ incoming: state.incoming.filter((c) => sent.has(c.id)) }), RESENT_MS)
+    const prune = setTimeout(() => setState({ incoming: withLichess(state.incoming.filter((c) => sent.has(c.id))) }), RESENT_MS)
     const status = await watchEvents(
       {
         onGameStart: (g) => {
@@ -119,13 +141,13 @@ let begun = false
 /** Called by the app with whether your Lichess account is connected and can play. */
 export function listenForChallenges(canPlay: boolean): void {
   linked = canPlay
-  if (!canPlay) setState({ incoming: [], answering: null })
+  if (!canPlay) setState({ incoming: withLichess([]), answering: null })
   if (!begun) {
     begun = true
     document.addEventListener('visibilitychange', update)
     onEventsHeld(() => {
       // Playing or searching: they're asked for again afterwards.
-      if (holdEvents.held()) setState({ incoming: [], answering: null })
+      setState(holdEvents.held() ? { incoming: [], answering: null } : { incoming: withLichess(state.incoming) })
       update()
     })
   }
@@ -146,6 +168,14 @@ export function useChallenges(): State {
 export async function answerChallenge(id: string, yes: boolean, from: Opener = {}): Promise<boolean> {
   if (state.answering) return false
   setState({ answering: id })
+  if (state.incoming.find((c) => c.id === id)?.ours) {
+    const a = yes ? await joinFriendGame(id) : await actOn(id, 'decline')
+    ours = ours.filter((c) => c.id !== id)
+    drop(id)
+    if (yes && !isError(a) && a.you) startFriendGame({ id, color: a.you, ours: true }, from)
+    else setState({ answering: null })
+    return !isError(a)
+  }
   if (yes) {
     accepted = id
     opener = from
@@ -162,7 +192,7 @@ export async function answerChallenge(id: string, yes: boolean, from: Opener = {
 }
 
 /** Who it's from: a friend by their name here, anyone else by their Lichess one. */
-export const challengerName = (c: IncomingChallenge, friends: Friend[]) => friends.find((f) => f.status === 'accepted' && f.lichess?.toLowerCase() === c.from.toLowerCase())?.username ?? c.from
+export const challengerName = (c: IncomingChallenge, friends: Friend[]) => (c.ours ? c.from : (friends.find((f) => f.status === 'accepted' && f.lichess?.toLowerCase() === c.from.toLowerCase())?.username ?? c.from))
 
 /** Play has taken the game. */
 export const takeStarted = () => setState({ started: null })
