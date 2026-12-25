@@ -186,6 +186,10 @@ function skipFades() {
   document.querySelectorAll('.play-layout').forEach((el) => el.getAnimations().forEach((a) => a.finish()))
 }
 
+/** An opening's card on the list (pages/openings/Choose.tsx), which grows into its page; and how far down the list was, to come back to. */
+let openingsAt = 0
+const openingCard = (path: string) => document.querySelector<HTMLElement>(`.op-tile[href="${path}"]`)
+
 // How far down the page you left was scrolled: a page sliding away keeps its place.
 let leftAt = 0
 export const scrollLeftAt = () => leftAt
@@ -258,7 +262,11 @@ function notify(first?: () => void, opener?: Element | null, back = false) {
     const root = document.documentElement
     // On a phone, Play's Coach, Cassie and Play a friend cards grow into their page, and it shrinks back into its card.
     // What you opened it with (a notification) does the same on any screen.
-    const zoom = opener ? ({ way: 'in', card: 'opener' } as const) : !phone ? undefined : from === 'play-hub' && ZOOMS.has(shownPage) ? ({ way: 'in', card: shownPage.slice('play-'.length) } as const) : shownPage === 'play-hub' && ZOOMS.has(from) ? ({ way: 'out', card: from.slice('play-'.length) } as const) : undefined
+    // So does an opening's card on the list.
+    const left = shownPath
+    const card = !opener && from === 'openings-1' && shownPage === 'openings-2' ? openingCard(location.pathname) : null
+    const shut = !opener && from === 'openings-2' && shownPage === 'openings-1'
+    const zoom = opener ? ({ way: 'in', card: 'opener' } as const) : card ? ({ way: 'in', card: 'opening' } as const) : shut ? ({ way: 'out', card: 'opening' } as const) : !phone ? undefined : from === 'play-hub' && ZOOMS.has(shownPage) ? ({ way: 'in', card: shownPage.slice('play-'.length) } as const) : shownPage === 'play-hub' && ZOOMS.has(from) ? ({ way: 'out', card: from.slice('play-'.length) } as const) : undefined
     const slide = zoom ? null : phone
       ? (tabSlide(shownPath, location.pathname) ?? (shownPage === 'profile-page' || shownPage === 'player-page' ? 'forward' : from === 'profile-page' || from === 'player-page' ? 'back' : (playSlide(shownPath, location.pathname) ?? puzzleSlide(shownPath, location.pathname) ?? (SLID.has(from) || SLID.has(shownPage) ? (back || PHONE_TABS.some((t) => t.path === location.pathname) ? 'back' : 'forward') : null))))
       : null
@@ -270,13 +278,23 @@ function notify(first?: () => void, opener?: Element | null, back = false) {
     // Scrolled far down the list its card would fly past on its way back, so the pages just change.
     const list = zoom || phone || (gamesWay === 'out' && leftAt > window.innerHeight / 2) ? undefined : gamesWay
     const done = markChange({ slide, swap, swapPieces, zoom, rate: zoom ? undefined : rate, list })
-    opener?.classList.add('zoom-opener')
+    let grown = opener ?? card
+    grown?.classList.add('zoom-opener')
     // The page's picture is drawn where the next page sits (at the top, mostly): the one you left is moved
     // back to where you had it scrolled (index.css, ::view-transition-old(page)), so it doesn't jump first.
     const wasAt = leftAt
+    if (card) openingsAt = wasAt
+    if (shut) root.style.setProperty('--zoom-left-at', `${wasAt}px`)
     void startViewTransition(() => {
       flushSync(update)
       skipFades()
+      if (shut) {
+        grown = openingCard(left)
+        grown?.classList.add('zoom-opener')
+        window.scrollTo(0, openingsAt)
+        const box = grown?.getBoundingClientRect()
+        if (box && (box.bottom < 0 || box.top > window.innerHeight)) grown?.scrollIntoView({ block: 'center' })
+      }
       // A zoom names the card in one picture and the whole page in the other: from here on it's the next one's.
       if (zoom) root.dataset.zoomNew = ''
       root.style.setProperty('--page-was-at', `${window.scrollY - wasAt}px`)
@@ -284,7 +302,8 @@ function notify(first?: () => void, opener?: Element | null, back = false) {
       .finished.catch(() => {})
       .finally(() => {
         done()
-        opener?.classList.remove('zoom-opener')
+        grown?.classList.remove('zoom-opener')
+        root.style.removeProperty('--zoom-left-at')
         root.style.removeProperty('--page-was-at')
       })
   } else update()

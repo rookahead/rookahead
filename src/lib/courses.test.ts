@@ -1,6 +1,6 @@
 import { Chess } from 'chess.js'
 import { describe, expect, it } from 'vitest'
-import { coachWords, courseState, linesOf, lineKey, metMoves, nextUnknown, OPENINGS, openingById, posKey, wrongWords } from './courses'
+import { ALL_OPENINGS, coachWords, courseState, linesOf, lineKey, metMoves, nextUnknown, OPENINGS, openingById, posKey, searchOpenings, wrongWords } from './courses'
 import { COURSES } from './courses/index'
 import { PAGE_META } from './pageMeta'
 import { mergePuzzles } from './syncMerge'
@@ -27,6 +27,28 @@ describe('the openings', () => {
 
   it('have their page known to search engines', () => {
     for (const id of Object.keys(COURSES)) expect(PAGE_META[`/openings/${id}`]?.title, id).toContain(openingById(id)!.name)
+  })
+})
+
+describe('looking for an opening', () => {
+  const look = (ask: Partial<typeof ALL_OPENINGS>) => searchOpenings({ ...ALL_OPENINGS, ...ask }, COURSES).map((o) => o.id)
+  it('goes by name, family, side and moves', () => {
+    expect(look({ find: '' })).toEqual(OPENINGS.map((o) => o.id))
+    expect(look({ find: 'SCOT' })).toEqual(['scotch-game'])
+    expect(look({ find: 'caro kann' })).toEqual(['caro-kann'])
+    expect(look({ find: 'italian' })).toEqual(['evans-gambit', 'giuoco-piano'])
+    expect(look({ find: '1. d4 d5' })).toEqual(['jobava-london', 'caro-kann'])
+    expect(look({ side: 'black' })).toEqual(['caro-kann'])
+    expect(look({ find: 'zzz' })).toEqual([])
+  })
+  it('sorts, those with no rating yet last', () => {
+    expect(look({ sort: 'name' })[0]).toBe('caro-kann')
+    expect(look({ sort: 'low' }).slice(0, 3)).toEqual(['evans-gambit', 'scotch-game', 'giuoco-piano'])
+    expect(look({ sort: 'high' }).slice(0, 3)).toEqual(['giuoco-piano', 'scotch-game', 'evans-gambit'])
+    expect(OPENINGS[0].id).toBe('evans-gambit')
+  })
+  it('has a rating for every course', () => {
+    for (const id of Object.keys(COURSES)) expect(openingById(id)!.rating, id).toHaveLength(2)
   })
 })
 

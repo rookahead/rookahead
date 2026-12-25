@@ -18,15 +18,46 @@ export interface Opening {
   files: string
   /** Its course's lines; 0 while it's still to come. */
   lines: number
+  /**
+   * The Lichess ratings it suits, worked out from what people at each rating play (Maia-3): from where they mostly stay in
+   * our lines, to where they fall for its traps half as often as at their most.
+   */
+  rating?: [from: number, to: number]
 }
 
 export const OPENINGS: Opening[] = [
-  { id: 'evans-gambit', name: 'Evans Gambit', about: 'Give a pawn, get a wild attack.', moves: 'e4 e5 Nf3 Nc6 Bc4 Bc5 b4', side: 'white', files: 'bcdef', lines: 15 },
-  { id: 'giuoco-piano', name: 'Giuoco Piano', about: 'The name means quiet. The attack isn’t.', moves: 'e4 e5 Nf3 Nc6 Bc4 Bc5 c3', side: 'white', files: 'bcdef', lines: 15 },
-  { id: 'scotch-game', name: 'Scotch Game', about: 'Open the middle right away.', moves: 'e4 e5 Nf3 Nc6 d4', side: 'white', files: 'cdef', lines: 15 },
+  { id: 'evans-gambit', name: 'Evans Gambit', about: 'Give a pawn, get a wild attack.', moves: 'e4 e5 Nf3 Nc6 Bc4 Bc5 b4', side: 'white', files: 'bcdef', lines: 15, rating: [800, 1700] },
+  { id: 'giuoco-piano', name: 'Giuoco Piano', about: 'The name means quiet. The attack isn’t.', moves: 'e4 e5 Nf3 Nc6 Bc4 Bc5 c3', side: 'white', files: 'bcdef', lines: 15, rating: [1000, 2200] },
+  { id: 'scotch-game', name: 'Scotch Game', about: 'Open the middle right away.', moves: 'e4 e5 Nf3 Nc6 d4', side: 'white', files: 'cdef', lines: 15, rating: [800, 2200] },
   { id: 'jobava-london', name: 'Jobava London', about: 'Quick knight, quick bishop, quick attack.', moves: 'd4 d5 Nc3 Nf6 Bf4', side: 'white', files: 'cdef', lines: 0 },
   { id: 'caro-kann', name: 'Caro-Kann', about: 'Solid as a rock. Let them overdo it.', moves: 'e4 c6 d4 d5', side: 'black', files: 'edcb', lines: 0 },
 ]
+
+export type OpeningSort = 'ours' | 'name' | 'low' | 'high'
+
+/** What the list is narrowed to, and its order. */
+export interface OpeningSearch {
+  find: string
+  side: Color | 'both'
+  sort: OpeningSort
+}
+
+export const ALL_OPENINGS: OpeningSearch = { find: '', side: 'both', sort: 'ours' }
+
+const plain = (text: string) => text.toLowerCase().replace(/\d+\.+/g, ' ').replace(/[^a-z0-9]+/g, ' ').trim()
+
+/** The openings that fit: every word looked for is in its name, what it's about, its family or its moves. By rating, one without any goes last. */
+export function searchOpenings({ find, side, sort }: OpeningSearch, courses: Record<string, Pick<Course, 'chips'>>, all = OPENINGS): Opening[] {
+  const words = plain(find).split(' ').filter(Boolean)
+  const fits = all.filter((o) => {
+    const text = plain([o.name, o.about, o.moves, o.side, ...(courses[o.id]?.chips ?? [])].join(' '))
+    return (side === 'both' || o.side === side) && words.every((w) => text.includes(w))
+  })
+  if (sort === 'name') return fits.sort((a, b) => a.name.localeCompare(b.name))
+  if (sort === 'low') return fits.sort((a, b) => (a.rating?.[0] ?? Infinity) - (b.rating?.[0] ?? Infinity) || (a.rating?.[1] ?? 0) - (b.rating?.[1] ?? 0))
+  if (sort === 'high') return fits.sort((a, b) => (b.rating?.[1] ?? 0) - (a.rating?.[1] ?? 0) || (b.rating?.[0] ?? 0) - (a.rating?.[0] ?? 0))
+  return fits
+}
 
 export interface CourseLine {
   /** Kept with your progress, so it never changes. */

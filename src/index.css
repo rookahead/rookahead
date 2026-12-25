@@ -13537,6 +13537,27 @@ a.gs-brand:focus-visible {
   background: var(--bg);
 }
 
+/* An opening's card and its page, on any screen, both ways. The page is long: only the screenful in view grows and
+   shrinks, from where you had it scrolled. */
+:root[data-zoom='in'][data-zoom-card='opening']:not([data-zoom-new]) .zoom-opener,
+:root[data-zoom='out'][data-zoom-card='opening'][data-zoom-new] .zoom-opener,
+:root.page-change[data-zoom='in'][data-zoom-card='opening'][data-zoom-new] .shell-page,
+:root.page-change[data-zoom='out'][data-zoom-card='opening']:not([data-zoom-new]) .shell-page {
+  view-transition-name: play-zoom;
+}
+
+:root.page-change[data-zoom='in'][data-zoom-card='opening'][data-zoom-new] .shell-page,
+:root.page-change[data-zoom='out'][data-zoom-card='opening']:not([data-zoom-new]) .shell-page {
+  display: flow-root;
+  height: var(--app-h);
+  overflow: clip;
+  background: var(--bg);
+}
+
+:root[data-zoom='out'][data-zoom-card='opening']:not([data-zoom-new]) .og {
+  margin-top: calc(-1 * var(--zoom-left-at, 0px));
+}
+
 /* Over the front all the way (the tab bar over it), so the front's other cards never cover it as it shrinks. */
 ::view-transition-group(play-zoom) {
   z-index: 1;

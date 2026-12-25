@@ -14,12 +14,13 @@ import { TypedLine } from '../../components/TypedLine'
 import { useMoveSounds } from '../../hooks/useMoveSounds'
 import { LEFT_ALONE_MS, useAwake } from '../../lib/awake'
 import { coachWords, lineKey, linesOf, metMoves, nextUnknown, posKey, wrongWords, type Course, type LineState, type Opening, type OpeningProgress, type PlayedLine } from '../../lib/courses'
+import { playItOut } from '../../lib/practice'
 import { navigate } from '../../lib/router'
 import type { Settings } from '../../lib/settings'
 import { playSound } from '../../lib/sound'
 import { mainline } from '../../lib/tree'
 import { CoachTop } from '../play/CoachSetup'
-import { lastMoveOf, PuzzleLayout, SettingsMenu, usePresence, useStepKeys, walk, type Step } from '../puzzles/shared'
+import { CassieFace, lastMoveOf, PuzzleLayout, SettingsMenu, usePresence, useStepKeys, walk, type Step } from '../puzzles/shared'
 import { CoachSays, START } from './parts'
 
 /** Before the moves you've met are played for you, then between them; before a reply; how long a wrong move stays. */
@@ -215,6 +216,15 @@ export function Learn({ opening, course, lineId, progress, record, settings, pho
           <NavIcon name="next" />
         </span>
       </button>
+      {/* The line's done: its last position, played on against Cassie, where Hint was. */}
+      {over && (
+        <button className="ot-cassie" onClick={() => playItOut(nodes[last].fen, opening.side)} aria-label="Play with Cassie">
+          <CassieFace />
+          <span>
+            Play<span> with Cassie</span>
+          </span>
+        </button>
+      )}
     </div>
   )
   const arrows = (

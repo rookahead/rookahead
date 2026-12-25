@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react'
 import { useMediaQuery } from '../hooks/useMediaQuery'
-import { openingById, type LineState } from '../lib/courses'
+import { ALL_OPENINGS, openingById, type LineState } from '../lib/courses'
 import { COURSES } from '../lib/courses/index'
 import { useImmersive } from '../lib/immersive'
 import { loadProgress, saveProgress } from '../lib/puzzleStore'
@@ -24,6 +24,8 @@ export function OpeningsPage({ settings }: { settings: Settings }) {
   const line = course?.chapters.flatMap((c) => c.lines).find((l) => l.id === at.line)
   useImmersive(phone && Boolean(course))
 
+  // Kept while you're in an opening, so coming back finds the list as it was.
+  const [search, setSearch] = useState(ALL_OPENINGS)
   const [openings, setOpenings] = useState(() => loadProgress().openings)
   // A sync pass brought progress from the account.
   const version = useStoreVersion('puzzles')
@@ -43,5 +45,5 @@ export function OpeningsPage({ settings }: { settings: Settings }) {
 
   if (opening && course && line) return <Learn opening={opening} course={course} lineId={line.id} progress={openings} record={record} settings={settings} phone={phone} />
   if (opening && course) return <About key={opening.id} opening={opening} course={course} progress={openings} settings={settings} phone={phone} />
-  return <Choose courses={COURSES} progress={openings} settings={settings} phone={phone} />
+  return <Choose search={search} onSearch={setSearch} courses={COURSES} progress={openings} settings={settings} phone={phone} />
 }

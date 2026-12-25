@@ -8,7 +8,6 @@ export const SCOTCH: Course = {
   chips: ['Open middle', 'Easy to learn'],
   facts: [
     ['Moves', '1. e4 e5 2. Nf3 Nc6 3. d4'],
-    ['Made for', '1000 to 1800'],
     ['Best in', 'Blitz and rapid'],
     ['The name', 'From a match Edinburgh won'],
   ],

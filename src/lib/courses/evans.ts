@@ -8,7 +8,6 @@ export const EVANS: Course = {
   chips: ['Attacking', 'Italian Game'],
   facts: [
     ['Moves', '1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. b4'],
-    ['Made for', '1000 to 1800'],
     ['Best in', 'Blitz and rapid'],
     ['Named after', 'Captain Evans, a sailor from Wales'],
   ],

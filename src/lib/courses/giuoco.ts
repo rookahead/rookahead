@@ -9,7 +9,6 @@ export const GIUOCO: Course = {
   chips: ['Big middle', 'Italian Game'],
   facts: [
     ['Moves', '1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3'],
-    ['Made for', '1000 to 1800'],
     ['Best in', 'Blitz and rapid'],
     ['The name', 'Italian for quiet game'],
   ],

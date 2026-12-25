@@ -6,10 +6,13 @@ import { CoachFace } from '../../components/CoachFace'
 import { Link } from '../../components/Link'
 import { MiniBoard } from '../../components/MiniBoard'
 import { NavIcon } from '../../components/NavIcons'
+import { SEARCH } from '../../components/PeopleIcons'
+import { PeriodMenu } from '../../components/PeriodMenu'
 import { PieceIcon } from '../../components/PieceIcon'
+import { PillTabs } from '../../components/PillTabs'
 import { NavItemIcon } from '../../components/Sidebar'
 import { useBoardPrefs } from '../../lib/boardPrefs'
-import { courseState, linesOf, OPENINGS, type Course, type Opening, type OpeningProgress } from '../../lib/courses'
+import { courseState, linesOf, OPENINGS, searchOpenings, type Course, type Opening, type OpeningProgress, type OpeningSearch, type OpeningSort } from '../../lib/courses'
 import { KNIGHT } from '../../lib/nav'
 import type { Settings } from '../../lib/settings'
 import { ChapterBar, sideName } from './parts'
@@ -34,7 +37,7 @@ function Thumb({ opening, n, settings }: { opening: Opening; n: number; settings
   const ranks = opening.side === 'white' ? [6, 5, 4, 3] : [3, 4, 5, 6]
   const style = { '--n': files.length, '--sq-light': colors.light, '--sq-dark': colors.dark, '--last-move': lastMoveTint(lastMoveColor, colors, lastMoveCustom, lastMoveStrength) } as CSSProperties
   return (
-    <span className="op-crop" style={style} role="img" aria-label={`The ${opening.name} on the board`}>
+    <span className={`op-crop ${files.length > 4 ? 'five' : ''}`} style={style} role="img" aria-label={`The ${opening.name} on the board`}>
       {ranks.flatMap((rank) =>
         files.map((file) => {
           const square = `${file}${rank}`
@@ -71,7 +74,8 @@ function Card({ opening, known, settings }: { opening: Opening; known: number | 
       <small>{opening.about}</small>
       <span className="op-foot">
         <b className={`op-side ${opening.side}`}>{sideName(opening.side)}</b>
-        <b>{!opening.lines ? 'Soon' : known === null ? `${opening.lines} lines` : `${known}/${opening.lines} lines`}</b>
+        {/* How far you are is on its Carry on card, until you know it all. */}
+        <b>{!opening.lines ? 'Soon' : known === opening.lines ? `${known}/${known} lines` : opening.rating?.join('–')}</b>
       </span>
     </>
   )
@@ -94,7 +98,19 @@ function Card({ opening, known, settings }: { opening: Opening; known: number | 
   )
 }
 
-export function Choose({ courses, progress, settings, phone }: { courses: Record<string, Course>; progress: OpeningProgress | undefined; settings: Settings; phone: boolean }) {
+const SORTS: [OpeningSort, string][] = [
+  ['ours', 'Suggested'],
+  ['name', 'A to Z'],
+  ['low', 'Lowest rating'],
+  ['high', 'Highest rating'],
+]
+const SIDES = [
+  ['both', 'All'],
+  ['white', 'White'],
+  ['black', 'Black'],
+] as const
+
+export function Choose({ search, onSearch, courses, progress, settings, phone }: { search: OpeningSearch; onSearch: (s: OpeningSearch) => void; courses: Record<string, Course>; progress: OpeningProgress | undefined; settings: Settings; phone: boolean }) {
   const begun = OPENINGS.flatMap((opening) => {
     const course = courses[opening.id]
     const state = course && courseState(progress, course)
@@ -102,6 +118,8 @@ export function Choose({ courses, progress, settings, phone }: { courses: Record
   })
   // One you know from end to end has nothing to go on with: its card says so.
   const going = begun.filter((b) => b.state.known < b.state.total)
+  const found = searchOpenings(search, courses)
+  const looking = Boolean(search.find.trim()) || search.side !== 'both'
   const hello = going.length ? 'Back for more? Pick up where you left off.' : 'Pick an opening. I’ll play the other side.'
   return (
     <main className={`${phone ? 'phone-home' : 'home'} op-page`}>
@@ -126,11 +144,19 @@ export function Choose({ courses, progress, settings, phone }: { courses: Record
           </div>
         </header>
       )}
-      {going.map((b) => (
-        <GoOn key={b.opening.id} {...b} progress={progress} settings={settings} />
-      ))}
+      <div className="op-bar">
+        <label className="people-search">
+          {SEARCH}
+          <input type="search" value={search.find} onChange={(e) => onSearch({ ...search, find: e.target.value })} placeholder="Search openings" aria-label="Search openings" spellCheck={false} autoCapitalize="off" autoComplete="off" enterKeyHint="search" />
+        </label>
+        <PillTabs label="Your side" value={search.side} large options={[...SIDES]} onChange={(side) => onSearch({ ...search, side })} />
+        <PeriodMenu label="Sort" value={search.sort} options={SORTS} onChange={(sort) => onSearch({ ...search, sort })} />
+      </div>
+      {/* Looking for one, they're out of the way. */}
+      {!looking && going.map((b) => <GoOn key={b.opening.id} {...b} progress={progress} settings={settings} />)}
+      {!found.length && <p className="op-none">No openings like that yet.</p>}
       <div className="op-cards">
-        {OPENINGS.map((o) => (
+        {found.map((o) => (
           <Card key={o.id} opening={o} known={begun.find((b) => b.opening === o)?.state.known ?? null} settings={settings} />
         ))}
       </div>

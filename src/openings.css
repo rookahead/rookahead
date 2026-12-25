@@ -11,6 +11,36 @@
   margin-bottom: 20px;
 }
 
+/* Finding one: the search, your side, and the order. */
+.op-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.op-bar .people-search {
+  flex: 1;
+  height: 44px;
+  margin: 0;
+  border-radius: 12px;
+}
+
+.op-bar .period-chip {
+  flex: none;
+  height: 44px;
+  margin: 0;
+  padding: 0 12px 0 16px;
+  font: 600 14.5px/1 var(--font-ui);
+}
+
+.op-none {
+  margin: 28px 0;
+  color: var(--muted);
+  font: 550 16px/22px var(--font-ui);
+  text-align: center;
+}
+
 .op-cards {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -85,6 +115,7 @@
 }
 
 .op-foot b {
+  white-space: nowrap;
   color: var(--text-2);
   font: 600 14px/1 var(--font-ui);
 }
@@ -146,6 +177,15 @@
   inset: 0;
   width: 100%;
   height: 100%;
+}
+
+/* A smaller card has room for four of its files. */
+.op-tile:nth-child(n + 3) .op-crop.five {
+  --n: 4 !important;
+}
+
+.op-tile:nth-child(n + 3) .op-crop.five i:nth-child(5n) {
+  display: none;
 }
 
 /* Where you are, once you've started one. */
@@ -381,6 +421,28 @@
 
 .og-facts dd {
   margin: 0;
+}
+
+/* The ratings it suits, on a scale of them all. */
+.og-rating {
+  flex: 1;
+}
+
+.og-rating span {
+  position: relative;
+  display: block;
+  height: 6px;
+  margin-top: 8px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--text) 13%, transparent);
+}
+
+.og-rating i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 3px;
+  background: var(--text);
 }
 
 .og-act {
@@ -816,6 +878,43 @@
   stroke-linejoin: round;
 }
 
+/* The line's done: Cassie takes the place Hint had, beside what's next. */
+.ot-cassie {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(100% - var(--go-w) - 12px);
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: var(--surface-4);
+  color: var(--text);
+  font: 700 15.5px/1 var(--font-ui);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.15s, opacity 0.15s;
+  animation: fade-in 0.25s ease-out 0.15s both;
+}
+
+.ot-cassie:hover {
+  background: color-mix(in srgb, var(--text) 16%, var(--surface-4));
+}
+
+.ot-cassie:active {
+  opacity: 0.6;
+}
+
+.ot-cassie svg {
+  width: 26px;
+  height: 26px;
+  fill: currentColor;
+}
+
 /* A narrower window: two in a row, so the names stay whole. */
 @media (min-width: 1141px) and (max-width: 1383px) {
   .op-tile {
@@ -829,6 +928,16 @@
     flex-direction: column;
     gap: 20px;
     padding: 22px 16px calc(var(--tab-dock) + 40px);
+  }
+
+  .op-bar {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    margin: 0;
+  }
+
+  .op-bar .people-search {
+    flex: 1 0 100%;
   }
 
   .op-cards {
@@ -850,11 +959,11 @@
   }
 
   /* Four files of it, on every card. */
-  .op-tile .op-crop {
+  .op-tile .op-crop.five {
     --n: 4 !important;
   }
 
-  .op-tile:nth-child(-n + 2) .op-crop i:nth-child(5n) {
+  .op-tile .op-crop.five i:nth-child(5n) {
     display: none;
   }
 
@@ -983,6 +1092,21 @@
   .rp-under-board .ot-card .puzzle-num {
     font-size: 24px;
     line-height: 1.1;
+  }
+
+  /* Beside the arrows there's room for one word. */
+  .ot-cassie {
+    width: 92px;
+    font-size: 15px;
+  }
+
+  .ot-cassie svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  .ot-cassie span span {
+    display: none;
   }
 
   .ot-line-name {

@@ -93,6 +93,25 @@ function Famous({ game: g, from, settings }: { game: Course['famous'][number]; f
   )
 }
 
+const LOWEST = 400
+const HIGHEST = 2600
+
+/** The ratings an opening suits, on a scale of them all. */
+function Rating({ range: [from, to] }: { range: [number, number] }) {
+  const at = (r: number) => `${((r - LOWEST) / (HIGHEST - LOWEST)) * 100}%`
+  return (
+    <div>
+      <dt>Rating</dt>
+      <dd className="og-rating">
+        {from} to {to}
+        <span aria-hidden>
+          <i style={{ left: at(from), right: `calc(100% - ${at(to)})` }} />
+        </span>
+      </dd>
+    </div>
+  )
+}
+
 export function About({ opening, course, progress, settings, phone }: { opening: Opening; course: Course; progress: OpeningProgress | undefined; settings: Settings; phone: boolean }) {
   const state = courseState(progress, course)
   const page = useRef<HTMLDivElement>(null)
@@ -135,6 +154,7 @@ export function About({ opening, course, progress, settings, phone }: { opening:
   )
   const facts = (
     <dl className="og-facts">
+      {opening.rating && <Rating range={opening.rating} />}
       {course.facts.map(([what, value]) => (
         <div key={what}>
           <dt>{what}</dt>
