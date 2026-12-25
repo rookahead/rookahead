@@ -159,7 +159,7 @@ export function HomeBanners({ active }: { active: boolean }) {
         <TestAppSteps
           onClose={() => {
             setSteps(false)
-            if (loadTesters().steps[1] === 'done') drop('app')
+            if (loadTesters().steps[2] === 'done') drop('app')
           }}
         />
       )}

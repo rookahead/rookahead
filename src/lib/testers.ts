@@ -4,22 +4,23 @@
 export type TestStep = 'opened' | 'done' | null
 
 export interface Testers {
-  /** Joining the group, then installing from Google Play. */
-  steps: [TestStep, TestStep]
+  /** Joining the group, saying yes to testing, then installing from Google Play. */
+  steps: [TestStep, TestStep, TestStep]
 }
 
 const KEY = 'rookahead.testers'
 
 export function loadTesters(): Testers {
   try {
-    const saved = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Partial<Testers> | null
+    const saved = JSON.parse(localStorage.getItem(KEY) ?? 'null') as { steps?: unknown[] } | null
     const step = (i: number): TestStep => {
       const s = saved?.steps?.[i]
       return s === 'opened' || s === 'done' ? s : null
     }
-    return { steps: [step(0), step(1)] }
+    // Kept from when the last two were one step: done meant installed.
+    return { steps: [step(0), step(1), saved?.steps?.length === 2 && step(1) === 'done' ? 'done' : step(2)] }
   } catch {
-    return { steps: [null, null] }
+    return { steps: [null, null, null] }
   }
 }
 
