@@ -10,7 +10,7 @@ This page lists every change to the verdict rules, so you can see why a move's v
 
 ## 25 December 2026
 
-- **Learn an opening by playing it:** pick the Evans Gambit, the Giuoco Piano, the Scotch Game or the Jobava London. You play your moves on the board and Cassie plays the other side, first with an arrow to show you the way, then from memory. Each one has 15 short lines for the answers you'll meet most, and a page with the ideas, the traps and its story. They're under Study, or [pick one here](/openings). It's free and you don't need an account. The Caro-Kann is next.
+- **Learn an opening by playing it:** pick the Evans Gambit, the Giuoco Piano, the Scotch Game or the Jobava London. You play your moves on the board and Cassie plays the other side, first with an arrow to show you the way, then from memory. Each one has 15 short lines for the answers you'll meet most, and a page with the ideas, the traps and some famous games. They're under Study, or [pick one here](/openings). It's free and you don't need an account. The Caro-Kann is next.
   ![Learning the Scotch Game: the board with an arrow on the move to play, beside the lines and how many you know](openings)
 - **The Jobava London:** your knight and bishop come out, and by move four the knight jumps at the corner. One wrong answer costs them a rook. [Learn it here](/openings/jobava-london).
 - **An opening line on the Analysis board:** press the knight beside the board, look around with the engine, and Back takes you to the line again. Openings also open and close faster now.

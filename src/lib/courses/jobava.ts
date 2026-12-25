@@ -79,12 +79,17 @@ export const JOBAVA: Course = {
     { line: 'kicks-knight', title: 'They kick the knight', text: 'It’s the first move everyone thinks of. It loses a rook.', at: 'e6 Nb5 c6', arrow: ['b5', 'c7'] },
     { line: 'rook-aside', title: 'The rook steps aside', text: 'They move the rook away from your knight. Your bishop gets it anyway.', at: 'Nc6 Nb5 Rb8', arrow: ['f4', 'c7'] },
   ],
-  famous: [],
+  famous: [
+    { title: 'Jobava beats Mamedyarov', when: 'World Rapid, Dubai, 2014', text: 'He leaves a rook where the king can take it. The king takes it, and the queen is gone.', moves: 'd4 Nf6 Nc3 d5 Bf4 Bf5 f3 e6 g4 Bg6 h4 h6 e3 c5 h5 Bh7 Nb5 Na6 c3 Be7 Bd3 Bxd3 Qxd3 Nd7 Ne2 O-O a4 Bf6 Bd6 Re8 f4 Nb6 g5 hxg5 h6 g6 fxg5 Bxg5 h7+ Kg7 Be5+ f6 Nd6 Rh8 Nf4 Bxf4 Bxf4 g5 O-O-O Nc4 Rh6 Kxh6 Nf7+ Kg7 Nxd8 Raxd8 b3 Nb6 Rg1 Rxh7 e4 Kh8 e5 gxf4 Qg6 Rf8 exf6' },
+    { title: 'Rapport beats Rindlisbacher', when: 'Zurich, 2014', text: 'First he takes the room, then he piles up on one line, and then he starts eating pawns.', moves: 'Nc3 d5 d4 Nf6 Bf4 Bf5 f3 e6 g4 Bg6 h4 h6 e3 Bd6 h5 Bh7 Bd3 Bxf4 exf4 Bxd3 Qxd3 Qd7 O-O-O Na6 Qe3 O-O-O Nh3 Ne8 Nf2 Nd6 Nd3 Nc4 Qe1 Qd6 Na4 b6 Rh2 Rhe8 Re2 Re7 b3 Qa3+ Kb1 c5 Qc3 Rc7 dxc5 b5 bxc4 Qxa4 Nb2 Qb4 Qxb4 Nxb4 cxb5 d4 Na4 Rb7 c4 dxc3 Rxd8+ Kxd8 Nxc3 Nd5' },
+    { title: 'Naroditsky beats Saltvedt', when: 'Helsingør, 2016', text: 'The side pawns run, every line opens, and it’s over in 23 moves.', moves: 'd4 d5 Nc3 Nf6 Bf4 Bf5 f3 e6 g4 Bg6 h4 h6 e3 Bd6 Nge2 a6 Bxd6 Qxd6 Nf4 Nc6 Nxg6 Qg3+ Kd2 fxg6 Bd3 O-O Qe2 g5 hxg5 hxg5 Rag1 Qd6 f4 gxf4 g5 Ne4+ Bxe4 dxe4 Qh5 fxe3+ Kc1 Qxd4 g6 Qd2+ Kb1' },
+  ],
   story: [
     ['1880s', 'James Mason keeps putting his bishop out there on the first few moves. Hardly anyone else does.'],
     ['1922', 'That bishop move shows up seven times at a big tournament in London. That’s where the London part comes from.'],
-    ['Later', 'Baadur Jobava from Georgia brings the knight out first, and beats some of the best with it.'],
-    ['Now', 'Richárd Rapport plays it too, so some people call it the Rapport–Jobava.'],
+    ['2013', 'Baadur Jobava from Georgia starts bringing the knight out first. He beats two former world champions with it.'],
+    ['2010s', 'Richárd Rapport picks it up too, so some people call it the Rapport–Jobava.'],
+    ['2025', 'Magnus Carlsen plays it against Gukesh, the world champion, in Norway. He wins.'],
   ],
   asked: [
     ['Is it any good?', 'Yes. With perfect play it’s about even, but they have to be careful from move three.'],

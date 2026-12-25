@@ -43,8 +43,8 @@ describe('looking for an opening', () => {
   })
   it('sorts, those with no rating yet last', () => {
     expect(look({ sort: 'name' })[0]).toBe('caro-kann')
-    expect(look({ sort: 'low' })).toEqual(['jobava-london', 'evans-gambit', 'scotch-game', 'giuoco-piano', 'caro-kann'])
-    expect(look({ sort: 'high' })).toEqual(['giuoco-piano', 'scotch-game', 'evans-gambit', 'jobava-london', 'caro-kann'])
+    expect(look({ sort: 'low' })).toEqual(['giuoco-piano', 'scotch-game', 'jobava-london', 'evans-gambit', 'caro-kann'])
+    expect(look({ sort: 'high' })).toEqual(['evans-gambit', 'giuoco-piano', 'scotch-game', 'jobava-london', 'caro-kann'])
     expect(OPENINGS[0].id).toBe('evans-gambit')
   })
   it('has a rating for every course', () => {
@@ -87,7 +87,9 @@ describe.each(Object.values(COURSES).map((course) => [openingById(course.id)!.na
     for (const c of course.chapters) expect(() => play(`${opening.moves} ${c.at}`)).not.toThrow()
     for (const f of course.famous) {
       expect(() => play(f.moves), f.title).not.toThrow()
-      expect(f.moves.startsWith(opening.moves), f.title).toBe(true)
+      // Its first moves can come in another order; the opening's position is the same.
+      const at = opening.moves.split(' ').length
+      expect(posKey(play(f.moves.split(' ').slice(0, at).join(' ')).fen()), f.title).toBe(posKey(play(opening.moves).fen()))
     }
     for (const t of course.traps) expect(lines.find((l) => l.id === t.line)?.name).toBe(t.title)
   })

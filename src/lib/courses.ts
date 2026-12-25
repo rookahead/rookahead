@@ -19,17 +19,17 @@ export interface Opening {
   /** Its course's lines; 0 while it's still to come. */
   lines: number
   /**
-   * The Lichess ratings it suits, worked out from what people at each rating play (Maia-3): from where they mostly stay in
-   * our lines, to where they fall for its traps half as often as at their most.
+   * The Lichess ratings it suits: where people playing it score about half the points or more against someone of their own
+   * rating (Maia-3, which knows 600 to 2500 well enough to say).
    */
   rating?: [from: number, to: number]
 }
 
 export const OPENINGS: Opening[] = [
-  { id: 'evans-gambit', name: 'Evans Gambit', about: 'Give a pawn, get a wild attack.', moves: 'e4 e5 Nf3 Nc6 Bc4 Bc5 b4', side: 'white', files: 'bcdef', lines: 15, rating: [800, 1700] },
-  { id: 'giuoco-piano', name: 'Giuoco Piano', about: 'The name means quiet. The attack isn’t.', moves: 'e4 e5 Nf3 Nc6 Bc4 Bc5 c3', side: 'white', files: 'bcdef', lines: 15, rating: [1000, 2200] },
-  { id: 'scotch-game', name: 'Scotch Game', about: 'Open the middle right away.', moves: 'e4 e5 Nf3 Nc6 d4', side: 'white', files: 'cdef', lines: 15, rating: [800, 2200] },
-  { id: 'jobava-london', name: 'Jobava London', about: 'Quick knight, quick bishop, quick attack.', moves: 'd4 d5 Nc3 Nf6 Bf4', side: 'white', files: 'cdef', lines: 15, rating: [800, 1500] },
+  { id: 'evans-gambit', name: 'Evans Gambit', about: 'Give a pawn, get a wild attack.', moves: 'e4 e5 Nf3 Nc6 Bc4 Bc5 b4', side: 'white', files: 'bcdef', lines: 15, rating: [1000, 2500] },
+  { id: 'giuoco-piano', name: 'Giuoco Piano', about: 'The name means quiet. The attack isn’t.', moves: 'e4 e5 Nf3 Nc6 Bc4 Bc5 c3', side: 'white', files: 'bcdef', lines: 15, rating: [600, 2500] },
+  { id: 'scotch-game', name: 'Scotch Game', about: 'Open the middle right away.', moves: 'e4 e5 Nf3 Nc6 d4', side: 'white', files: 'cdef', lines: 15, rating: [600, 2500] },
+  { id: 'jobava-london', name: 'Jobava London', about: 'Quick knight, quick bishop, quick attack.', moves: 'd4 d5 Nc3 Nf6 Bf4', side: 'white', files: 'cdef', lines: 15, rating: [600, 2500] },
   { id: 'caro-kann', name: 'Caro-Kann', about: 'Solid as a rock. Let them overdo it.', moves: 'e4 c6 d4 d5', side: 'black', files: 'edcb', lines: 0 },
 ]
 
