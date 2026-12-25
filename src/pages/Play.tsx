@@ -24,7 +24,7 @@ import { ScrollArea } from '../components/ScrollArea'
 import { ScrollHandle } from '../components/ScrollHandle'
 import { SettingsDialog } from '../components/SettingsDialog'
 import { ShareDialog } from '../components/ShareDialog'
-import { HomeGrid } from '../components/HomePlay'
+import { PlayFront } from '../components/HomePlay'
 import { LichessLogo } from '../components/LichessLogo'
 import { PieceMorph } from '../components/PieceMorph'
 import { Link } from '../components/Link'
@@ -733,7 +733,7 @@ function SetupView({
       : 'Real players, through your Lichess account. Rated games count for your Lichess rating, the one on your profile.'
   // Play's front, on a phone as on a computer: Home's own cards, no panel round them. Play online at the time you
   // last picked, one press away, then the coach and Cassie, then a friend.
-  const front = <HomeGrid active={active} games={games} place="play" />
+  const front = <PlayFront active={active} games={games} />
   // While it looks (or waits on a friend) the choices are gone: the panel is the search, what it's for and how long
   // it has run. They come back when it ends.
   const searchFor = [chosen?.group, online.rated ? 'Rated' : 'Casual', isFriend && online.color !== 'random' ? `You play ${online.color === 'white' ? 'White' : 'Black'}` : null].filter(Boolean).join(' · ')

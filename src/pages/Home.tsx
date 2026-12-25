@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { DailyCard } from '../components/DailyCard'
 import { HomeFooter } from '../components/HomeFooter'
-import { HomeGrid, HomeTopTiles } from '../components/HomePlay'
+import { HomePanel } from '../components/HomePanel'
 import { HomeWidgets, HomeWidgetsSkeleton, type WidgetData } from '../components/HomeWidgets'
 import { HomeGames, HomeGamesSkeleton } from '../components/HomeGames'
 import { FeedStrip } from '../components/FeedStrip'
@@ -386,10 +386,9 @@ export function HomePage({ active, settings, updateSettings, onOpenAnalysis }: P
           {feedStrip}
         </div>
 
-        <aside ref={side} className="home-side" aria-label="Today">
-          {/* Everything you can play: puzzles, the coach, Cassie, a friend, then online. (Your mistakes are among the widgets.) */}
-          <HomeTopTiles />
-          <HomeGrid active={active} games={games} />
+        <aside ref={side} className="home-side home-panel" aria-label="Today">
+          {/* Everything you can play: puzzles, the coach, the bots, a friend, then online. (Your mistakes are among the widgets.) */}
+          <HomePanel active={active} games={games} />
         </aside>
         <ScrollHandle target={side} />
         <HomeFooter />

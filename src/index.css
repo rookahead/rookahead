@@ -10591,6 +10591,529 @@ ol.streak-days svg path + path {
   }
 }
 
+/* ---- Home's right column (HomePanel.tsx): four square cards, then Play online, as tall as the window (648px at most).
+   In a short window the space above and below goes first (36 to 24px), then the play card's buttons (80 to 56px), then the cards. */
+.home-panel {
+  --hp-top: clamp(24px, calc((100vh - 648px) / 2), 36px);
+  --hp-row: clamp(140px, calc((100vh - 300px) / 2), 174px);
+  /* What's left for Play online's two rows of buttons. */
+  --hp-btn: clamp(56px, calc((100vh - 2 * var(--hp-top) - 2 * var(--hp-row) - 140px) / 2), 80px);
+}
+
+.hp-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 174px;
+  gap: 12px;
+}
+
+@container page (min-width: 920px) {
+  .home-side.home-panel {
+    gap: 12px;
+    top: var(--hp-top);
+    margin-top: calc(var(--hp-top) - 36px);
+    height: calc(100vh - 2 * var(--hp-top));
+    max-height: none;
+    border-radius: 24px;
+  }
+
+  .home-panel > .hp-tiles {
+    grid-auto-rows: var(--hp-row);
+  }
+}
+
+/* One pattern: a plain card, its words at the top left, one subject at the bottom right, and on dark a faint glow of the
+   subject's own colour from halfway down. */
+.hp-tile {
+  position: relative;
+  box-sizing: border-box;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 16px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 24px;
+  background: var(--card);
+  color: var(--text);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.15s, opacity 0.2s ease-out;
+}
+
+.hp-tile.puzzles {
+  --own: var(--sq-dark);
+}
+
+.hp-tile.coach {
+  --own: var(--mascot);
+  --glow: 7%;
+}
+
+.hp-tile.bots {
+  --own: #f2836b;
+}
+
+.hp-tile.friend {
+  --own: #f3c55b;
+}
+
+:root:not([data-theme='light']) .hp-tile {
+  background-image: linear-gradient(to top, color-mix(in srgb, var(--own) var(--glow, 10%), transparent), transparent 52%);
+}
+
+.hp-tile:hover {
+  background-color: var(--card-hover);
+}
+
+:is(.hp-tile, .hp-time, .hp-rated, .hp-times button):active {
+  opacity: 0.7;
+  transition-duration: 0s;
+}
+
+.hp-tile[inert] {
+  opacity: 0.5;
+}
+
+.hp-tile strong {
+  font: 700 16px/21px var(--font-display);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+/* A line too long for a narrow card ends in dots. */
+.hp-tile small {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--muted);
+  font: 500 12.5px/17px var(--font-ui);
+  white-space: nowrap;
+}
+
+.hp-art {
+  position: absolute;
+  right: 18px;
+  bottom: 18px;
+  width: 52px;
+  height: 52px;
+  pointer-events: none;
+}
+
+/* A little bigger than its square: the air round it is in the picture (HomePanel.tsx, Subject). */
+.hp-subject {
+  display: block;
+  width: 58.2px;
+  height: auto;
+  margin: -3.1px;
+  overflow: visible;
+  will-change: transform;
+  animation: hp-sway 9s ease-in-out infinite;
+}
+
+.hp-subject .body {
+  fill: var(--own);
+}
+
+.hp-subject :is(.eyes, .under, .glasses) {
+  fill: #141414;
+}
+
+.hp-subject .brow {
+  fill: none;
+  stroke: #141414;
+  stroke-width: 4.5;
+  stroke-linecap: round;
+}
+
+.hp-subject .lens {
+  fill: #3f4046;
+}
+
+.hp-subject .glint {
+  fill: none;
+  stroke: #8d9099;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+.hp-subject .eyes {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: hp-blink 6.4s linear infinite;
+}
+
+.hp-subject .glasses {
+  animation: hp-slip 11s ease-in-out -3s infinite;
+}
+
+/* Each at its own pace, so they never move together. */
+.coach .hp-subject {
+  animation-duration: 8s;
+  animation-delay: -2.6s;
+}
+
+.bots .hp-subject {
+  animation-duration: 10s;
+  animation-delay: -6.1s;
+}
+
+.friend .hp-subject {
+  animation-duration: 8.8s;
+  animation-delay: -4.3s;
+}
+
+.bots .hp-subject .eyes {
+  animation-duration: 7.7s;
+  animation-delay: -3s;
+}
+
+@keyframes hp-sway {
+  0%,
+  100% {
+    transform: rotate(-3deg);
+  }
+
+  50% {
+    transform: translateY(-2px) rotate(3deg);
+  }
+}
+
+@keyframes hp-blink {
+  0%,
+  94%,
+  100% {
+    transform: scaleY(1);
+  }
+
+  96%,
+  97.5% {
+    transform: scaleY(0.1);
+  }
+}
+
+@keyframes hp-slip {
+  0%,
+  86%,
+  100% {
+    transform: none;
+  }
+
+  89%,
+  95% {
+    transform: translateY(13px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hp-subject,
+  .hp-subject :is(.eyes, .glasses) {
+    animation: none;
+  }
+}
+
+/* The puzzle: still and straight, its squares whole pixels at the usual zooms. */
+.hp-tile.puzzles .hp-art {
+  width: 51.2px;
+  height: 51.2px;
+}
+
+.mate-board {
+  --art-light: var(--sq-light);
+  --art-dark: var(--sq-dark);
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 5px;
+  overflow: hidden;
+}
+
+.mate-board .mated {
+  fill: #e5564f;
+}
+
+.mate-board .card-piece {
+  transform: scale(0.85);
+}
+
+/* Play online: how many are there, your time and rated or casual, and Start. */
+.hp-online {
+  box-sizing: border-box;
+  min-height: calc(116px + 2 * var(--hp-btn));
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  border-radius: 24px;
+  background: var(--card);
+  color: var(--text);
+}
+
+.hp-online h2 {
+  margin: 0;
+  font: 700 22px/30px var(--font-display);
+  letter-spacing: -0.01em;
+}
+
+.hp-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 20px;
+  margin: 6px 0 16px;
+  color: var(--muted);
+  font: 500 13px/20px var(--font-ui);
+  white-space: nowrap;
+}
+
+.hp-line > span {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* The narrowest column (just before the phone's layout) has no room for both. */
+@container page (max-width: 919px) {
+  .hp-line > span + span {
+    display: none;
+  }
+}
+
+.hp-line .tile-live {
+  margin: 0;
+}
+
+.hp-line .lichess-logo {
+  width: 20px;
+  height: 20px;
+}
+
+.hp-play {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.hp-controls {
+  height: var(--hp-btn);
+  display: flex;
+  gap: 12px;
+}
+
+.hp-time,
+.hp-rated,
+.hp-times button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  background: var(--surface-3);
+  color: inherit;
+  cursor: pointer;
+  transition: background 0.15s, opacity 0.2s ease-out;
+}
+
+:root[data-theme='light'] :is(.hp-time, .hp-rated, .hp-times button) {
+  background: var(--bg);
+}
+
+:is(.hp-time, .hp-rated, .hp-times button):hover {
+  background: color-mix(in srgb, var(--surface-3) 95%, var(--text));
+}
+
+:root[data-theme='light'] :is(.hp-time, .hp-rated, .hp-times button):hover {
+  background: color-mix(in srgb, var(--bg) 95%, var(--text));
+}
+
+.hp-time {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  gap: 9px;
+}
+
+.hp-time strong {
+  font: 700 18px/1 var(--font-display);
+}
+
+.hp-time svg {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+
+.hp-time .hp-down {
+  position: absolute;
+  right: 20px;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: rotate 0.2s;
+}
+
+.hp-time[aria-expanded='true'] .hp-down {
+  rotate: 180deg;
+}
+
+.hp-rated {
+  flex: none;
+  width: 80px;
+  flex-direction: column;
+  gap: 4px;
+  font: 600 12.5px/1.2 var(--font-ui);
+}
+
+.hp-rated svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.btn.hp-go {
+  height: var(--hp-btn);
+  width: 100%;
+  border-radius: 16px;
+  background: #1b4ef5;
+  color: #fff;
+  font-size: 17px;
+  font-weight: 650;
+}
+
+.btn.hp-go:hover:not(:disabled) {
+  background: color-mix(in srgb, #1b4ef5 88%, #fff);
+}
+
+/* The other times, sliding open between the time and Start: a row a speed, the one picked outlined. */
+.hp-times {
+  display: grid;
+  grid-template-rows: 0fr;
+  margin-top: -12px;
+  opacity: 0;
+  transition: grid-template-rows 0.22s cubic-bezier(0.22, 1, 0.36, 1), margin-top 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.16s;
+}
+
+.hp-times.open {
+  grid-template-rows: 1fr;
+  margin-top: 0;
+  opacity: 1;
+}
+
+.hp-times > div {
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.hp-times > div > div {
+  display: grid;
+  grid-template-columns: 88px repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.hp-times span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font: 600 13px/1 var(--font-ui);
+}
+
+.hp-times span svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+}
+
+.hp-times button {
+  height: 40px;
+  border-radius: 10px;
+  font: 600 14px/1 var(--font-display);
+}
+
+.hp-times button[aria-checked='true'] {
+  box-shadow: inset 0 0 0 2px #1b4ef5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hp-times,
+  .hp-time .hp-down {
+    transition: none;
+  }
+}
+
+/* Play a friend (PlayFriendWindow.tsx): who to play. */
+.play-friend-dialog {
+  --behind: var(--bg);
+  width: min(420px, calc(100vw - 32px));
+}
+
+.play-friend-dialog .window-body {
+  display: flex;
+  flex-direction: column;
+  min-height: 260px;
+  padding-bottom: 16px;
+}
+
+.play-friend-dialog .people-search {
+  margin: 0 0 8px;
+}
+
+.play-friend-dialog :is(.person-row, .people-guest) {
+  padding-inline: 0;
+}
+
+.play-friend-dialog .person-play {
+  flex: none;
+  min-width: 76px;
+  height: 36px;
+  padding: 0 14px;
+  font-size: 14px;
+}
+
+.user-avatar.on-lichess {
+  place-items: center;
+  background: var(--surface-3);
+  color: var(--text);
+}
+
+.user-avatar.on-lichess .lichess-logo {
+  width: 24px;
+  height: 24px;
+}
+
+.play-friend-none {
+  flex: 1;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 12px;
+}
+
+.play-friend-none p {
+  margin: 0;
+  color: var(--muted);
+  font: 500 15px/20px var(--font-ui);
+}
+
 /* The greeting, plain: the coach, then one line, the coach's word for today, typed out from
    the left as the page opens (and when the word changes), as if the coach were writing it (Home.tsx, TypedLine). */
 .home-top .home-coach {
@@ -10696,11 +11219,6 @@ ol.streak-days svg path + path {
   fill: var(--art-dark);
 }
 
-.art-squares .flash {
-  fill: transparent;
-  transition: fill 0.25s 0.3s;
-}
-
 /* The cards' pieces (HomeArt.tsx CardPiece): the board's own (pieces.css), shrunk about the square's centre so they
    sit in the middle of their square. */
 .card-piece {
@@ -10718,14 +11236,6 @@ ol.streak-days svg path + path {
   aspect-ratio: 1;
   /* Eases into its square and stops there, no overshoot. */
   transition: translate 0.5s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-:is(.home-tile, .play-card):hover .art-piece.moves {
-  translate: var(--to-x) var(--to-y);
-}
-
-.puzzle-tile:hover .art-squares .flash {
-  fill: color-mix(in srgb, var(--danger) 75%, transparent);
 }
 
 /* One blue in three steps, all of it saturated: a deep card (21% light), the controls a step lighter (31%), and the
@@ -11053,37 +11563,6 @@ ol.streak-days svg path + path {
 .home-grid .home-tile:hover .art-board {
   rotate: -3deg;
   translate: 0 14px;
-}
-
-/* Puzzles: two boards fanned, the one to solve in front, raised a little higher than the other tiles' boards. */
-.home-grid .puzzle-tile .art-board {
-  translate: -6px 10px;
-  box-shadow: none;
-}
-
-.home-grid .puzzle-tile .art-board.back {
-  position: absolute;
-  bottom: 0;
-  left: calc(50% - 56px);
-  rotate: 4deg;
-  translate: 15px 0;
-  /* Your board's colours faded into the card's, so the one to solve stands out: lighter on a light card, darker on
-     a dark one, the same hue either way. */
-  --art-light: color-mix(in srgb, var(--sq-light) 70%, var(--card));
-  --art-dark: color-mix(in srgb, var(--sq-dark) 70%, var(--card));
-}
-
-.home-grid .puzzle-tile .art-board.back .art-piece {
-  opacity: 0.7;
-}
-
-.home-grid .puzzle-tile:hover .art-board {
-  translate: -8px 0;
-}
-
-.home-grid .puzzle-tile:hover .art-board.back {
-  rotate: 8deg;
-  translate: 21px -3px;
 }
 
 /* The right column's scroll handle (ScrollHandle.tsx): thin, a little outside its edge, there only while it moves. Placed
@@ -12653,22 +13132,6 @@ a.gs-brand:focus-visible {
 
 .friend-rook ellipse {
   fill: #0d1b5e;
-}
-
-/* On Home it's a tile, the two of them side by side at its foot. */
-.friend-tile .friend-play-art {
-  right: 0;
-  left: 0;
-  justify-content: center;
-  height: 96px;
-  overflow: hidden;
-}
-
-.friend-tile .friend-rook {
-  flex: none;
-  width: 92px;
-  height: 92px;
-  margin: 12px -4px -8px;
 }
 
 /* A phone's front: the cards a little in from the screen's edges, no corner row (the gear is in the bar). */
@@ -17254,11 +17717,6 @@ a.rp-morph {
   .boot-games-empty {
     --h: 149.4px;
   }
-}
-
-/* Home's Play online card: fixed at 216px, linked to Lichess or not. */
-.boot-play {
-  --h: 216px;
 }
 
 /* My games: its heading and three rows. */

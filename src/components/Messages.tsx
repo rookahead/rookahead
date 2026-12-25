@@ -76,10 +76,10 @@ export function NewMessageButton() {
   )
 }
 
-export const SearchBox = ({ value, onChange }: { value: string; onChange: (v: string) => void }) => (
+export const SearchBox = ({ value, onChange, placeholder = 'Search' }: { value: string; onChange: (v: string) => void; placeholder?: string }) => (
   <label className="people-search">
     {SEARCH}
-    <input type="search" value={value} onChange={(e) => onChange(e.target.value)} placeholder="Search" aria-label="Search" spellCheck={false} autoCapitalize="off" autoComplete="off" />
+    <input type="search" value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} aria-label={placeholder} spellCheck={false} autoCapitalize="off" autoComplete="off" />
   </label>
 )
 

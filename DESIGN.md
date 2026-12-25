@@ -196,7 +196,7 @@ Shapes are rounded rectangles throughout. Avatars and status dots are the only c
 - **Link** ({colors.link}): words in the accent colour on dark: links, the name in the greeting, the current page in
   the sidebar, outlined row buttons. The primary blue is too dark to read as text on charcoal; this lighter blue is
   the same hue.
-- **Brand card** ({colors.brand-card}): the one deep-blue card (Play online). Its buttons are the primary blue, one
+- **Brand card** ({colors.brand-card}): the one deep-blue card (Play online on Play's front). Its buttons are the primary blue, one
   shade brighter in the same hue, so they sit in the card rather than on it.
 - **Paper** ({colors.paper}): the one white card (Game review), with {colors.on-paper} text and a primary-blue button.
 
@@ -304,11 +304,18 @@ Desktop: sidebar 216px (its items 192px wide, 12px either side); content 1128px 
 in the rest. The right column stays put while the main column scrolls. Designed against a 1536 × 696 CSS-pixel window (a
 1920 × 1080 screen at 125%): the right column scrolls on its own when it's taller than that.
 
-Right column, top to bottom (it scrolls by itself; a 6px handle shows 6px beside it only while it moves): four small
-tiles, two by two, 174 × 198px (everything you can play: Puzzles, two fanned boards in your colours, pieces showing on the one behind; Coach, a teaching board hung on a cord (your colours in a white frame, still) showing back-rank mate just played: the rook's two squares the last move's blue (#20aadc) with a thin white arrow up them, the king's square the Puzzles tile's red (--danger at 75%), the lilac pointer at the rook; Cassie, the white rook, the computer you play, floating slowly; Play a friend, two 92px rooks in the board's blues, eye to eye at its foot), the
-blue card (Play online, about 320px: the players on Lichess now, an 80px time selector beside an 80px
-Rated/Casual block (a trophy or a cup and its word; tapping flips it), an 80px Start, Powered by Lichess with its knight; one saturated blue in three steps: card #00206b, controls #002f9e, Start
-#3874ff with white text, small text #88a2dd; Home's first-visit welcome card and Play's online card use the same three steps). The tiles' little boards use the board pieces (see Pieces), shrunk to 82% about the square's centre. Widgets: five to a row, 128px tall,
+Right column (HomePanel.tsx): as tall as the window, 648px at most, so it all shows without scrolling. In a short window the space
+above and below goes first (36 to 24px), then Play online's buttons (80 to 56px), then the cards (174 to 140px). Four cards, two by two,
+174px square, 24px corners, 12px apart, all one pattern: the name (16px) and at most one short line at the top left, one 52px subject 18px
+from the bottom right corner, and on dark a faint glow of the subject's own colour from halfway down. Puzzles: a corner of a board in your
+colours, a back-rank mate, perfectly still. Coach: Cassie. Bots: a coral rook (#f2836b), one eyebrow raised. Play a friend: yellow
+(#f3c55b), crowned, in thick black glasses that slip down now and then; it opens a window with your friends and a search. The subjects
+lean 3 degrees either way over 8 to 10 seconds, each at its own pace, and blink. Under them Play online, a plain card too (no colour, no glow, not on
+Start either): the players on Lichess now, Powered by Lichess with its knight, the time beside an 80px Rated/Casual block (a trophy or a
+cup and its word; tapping flips it), Start (#1b4ef5). The other times slide open under the time, a row a speed, and push Start down.
+Play's front keeps the blue card (an 80px time selector, Rated or Casual, an 80px Start; one saturated blue in three steps: card #00206b,
+controls #002f9e, Start #3874ff with white text, small text #88a2dd), as do Home's first-visit welcome card and Puzzles' rated tile.
+The tiles' little boards use the board pieces (see Pieces), shrunk to 82% about the square's centre. Widgets: five to a row, 128px tall,
 sharing the main column's width. Game rows: 72px.
 
 The sidebar, top to bottom: Home, Puzzles, Community, Study, More (rows 34px tall, 42px apart), then Game review on its own, 28px under them
