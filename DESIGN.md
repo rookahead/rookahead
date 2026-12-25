@@ -416,12 +416,12 @@ ready to claim or has come.
 Choosing one: the coach's line, then the site's cards, two 192px tall and three 176px under them (two in a row under 1384px, one 148px tall on a
 phone); at each one's right, to its edges, the middle four ranks of the real position, its last move lit, playing the opening once when pointed at.
 Once you've started, a card on top: the next line's board, its name, a bar in the course's chapters, Carry on. At the top, in one 44px row (two on a
-phone): the search, All/White/Black, the order. A card's foot has your side and the ratings it suits; opened, it grows into its page on any screen
+phone): the search, All/White/Black, the order. A card's foot has your side and its lines; opened, it grows into its page on any screen (0.32s, only what's in view drawn until it's there)
 (:root[data-zoom], as Play's cards on a phone), and Back shrinks the page into it, the list as you left it. An opening's page: Home's 1128px; at
 the left the coach's word over a 512px board that keeps playing the moves, at the right its name (display 750, 60px), chips, the ratings as a bar on a
 scale of 400 to 2600, three facts and Start learning; under them a row of the page's parts that sticks to the top. Playing a line is the Rated page's board: an arrow and a word from the coach
 first, then from memory; a tick or a cross on the square (28px), your moves as a bar of green and red, the lines by chapter in the card (a phone: in
-a menu at the top right). A line done, Play with Cassie comes where Hint was, beside what's next (a phone: her face and Play). The coach's words: short, no notation, no promise of what comes next.
+a menu at the top right). A line done, Play with Cassie comes where Hint was, beside what's next (a phone: her face and Play). The knight (a phone: at the top) opens the line on the Analysis board. The coach's words: short, no notation, no promise of what comes next.
 
 **Home's banners** (HomeBanners.tsx, banners.css, lib/banners.ts): one place under the greeting, 96px, 16px corners, dark blue in both
 themes, with one to three banners side by side in it. One is in view; after 8 seconds the next slides in (never while it's pointed at,

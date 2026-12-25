@@ -373,7 +373,7 @@ export default function App() {
             {appRoute === 'join' && <JoinPage key={inviterName(pathname)} name={inviterName(pathname) ?? ''} />}
             {appRoute === 'openings' && (
               <Suspense fallback={null}>
-                <OpeningsPage settings={settings} />
+                <OpeningsPage settings={settings} onOpenAnalysis={openAnalysis} />
               </Suspense>
             )}
             {appRoute === 'year' && (

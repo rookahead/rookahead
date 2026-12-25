@@ -1,13 +1,14 @@
 // An opening's own page: a board that keeps playing it and what to know beside it, then why, the ideas, its lines, traps, famous
 // games, its story and questions.
 import { Chess } from 'chess.js'
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { startTransition, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Board } from '../../components/Board'
 import { Link } from '../../components/Link'
 import { MiniBoard } from '../../components/MiniBoard'
 import { NavIcon } from '../../components/NavIcons'
 import { courseState, type Course, type Opening, type OpeningProgress, type Scene } from '../../lib/courses'
 import type { Settings } from '../../lib/settings'
+import { transitionsDone } from '../../hooks/useSettled'
 import { CoachTop } from '../play/CoachSetup'
 import { ChapterBar, CoachSays, sideName } from './parts'
 
@@ -116,6 +117,16 @@ export function About({ opening, course, progress, settings, phone }: { opening:
   const state = courseState(progress, course)
   const page = useRef<HTMLDivElement>(null)
   const [shown, setShown] = useState<string>(PARTS[0][0])
+  // Growing out of its card, it's only what's in view: the dozen boards further down would hold it up.
+  const [whole, setWhole] = useState(() => document.documentElement.dataset.zoom !== 'in')
+  useEffect(() => {
+    if (whole) return
+    let left = false
+    void transitionsDone().then(() => !left && startTransition(() => setWhole(true)))
+    return () => {
+      left = true
+    }
+  }, [whole])
 
   // The part you're reading is the one lit in the row of names (the last one, at the page's end).
   useEffect(() => {
@@ -248,90 +259,94 @@ export function About({ opening, course, progress, settings, phone }: { opening:
               ))}
             </div>,
           )}
-          {part(
-            'idea',
-            <div className="og-three wide">
-              {course.ideas.map((s) => (
-                <div key={s.title}>
-                  {picture(s.at, s.arrow, s.title)}
-                  <h3>{s.title}</h3>
-                  <p>{s.text}</p>
-                </div>
-              ))}
-            </div>,
+          {whole && (
+            <>
+              {part(
+                'idea',
+                <div className="og-three wide">
+                  {course.ideas.map((s) => (
+                    <div key={s.title}>
+                      {picture(s.at, s.arrow, s.title)}
+                      <h3>{s.title}</h3>
+                      <p>{s.text}</p>
+                    </div>
+                  ))}
+                </div>,
+              )}
+              {part(
+                'lines',
+                <div className="og-lines">
+                  {course.chapters.map((c) => {
+                    const known = c.lines.filter((l) => state.of(l.id) === 2).length
+                    return (
+                      <Link key={c.name} to={to((c.lines.find((l) => state.of(l.id) !== 2) ?? c.lines[0]).id)} className="home-card">
+                        {picture(c.at, undefined, c.name)}
+                        <span>
+                          <strong>{c.name}</strong>
+                          <small>{c.about}</small>
+                          <em>{state.begun ? `${known}/${c.lines.length} lines known` : `${c.lines.length} ${c.lines.length === 1 ? 'line' : 'lines'}`}</em>
+                        </span>
+                      </Link>
+                    )
+                  })}
+                </div>,
+              )}
+              {part(
+                'traps',
+                <div className="og-three">
+                  {course.traps.map((t) => (
+                    <Link key={t.line} to={to(t.line)} className="home-card og-trap">
+                      {picture(t.at, t.arrow, t.title)}
+                      <h3>{t.title}</h3>
+                      <p>{t.text}</p>
+                      <em>
+                        Try it
+                        <NavIcon name="next" />
+                      </em>
+                    </Link>
+                  ))}
+                </div>,
+              )}
+              {part(
+                'games',
+                <div className="og-three">
+                  {course.famous.map((g) => (
+                    <Famous key={g.title} game={g} from={opening.moves.split(' ').length} settings={settings} />
+                  ))}
+                </div>,
+              )}
+              {part(
+                'story',
+                <ol className="og-story">
+                  {course.story.map(([when, text]) => (
+                    <li key={when}>
+                      <b>{when}</b>
+                      <p>{text}</p>
+                    </li>
+                  ))}
+                </ol>,
+              )}
+              {part(
+                'asked',
+                <div className="og-asked">
+                  {course.asked.map(([q, a]) => (
+                    <details key={q}>
+                      <summary>
+                        {q}
+                        <svg className="line-icon" viewBox="0 0 24 24" aria-hidden>
+                          <path d="m6 9 6 6 6-6" />
+                        </svg>
+                      </summary>
+                      <p>{a}</p>
+                    </details>
+                  ))}
+                </div>,
+              )}
+              <Link to={to(state.next)} className="og-start og-last">
+                {go}
+              </Link>
+            </>
           )}
-          {part(
-            'lines',
-            <div className="og-lines">
-              {course.chapters.map((c) => {
-                const known = c.lines.filter((l) => state.of(l.id) === 2).length
-                return (
-                  <Link key={c.name} to={to((c.lines.find((l) => state.of(l.id) !== 2) ?? c.lines[0]).id)} className="home-card">
-                    {picture(c.at, undefined, c.name)}
-                    <span>
-                      <strong>{c.name}</strong>
-                      <small>{c.about}</small>
-                      <em>{state.begun ? `${known}/${c.lines.length} lines known` : `${c.lines.length} ${c.lines.length === 1 ? 'line' : 'lines'}`}</em>
-                    </span>
-                  </Link>
-                )
-              })}
-            </div>,
-          )}
-          {part(
-            'traps',
-            <div className="og-three">
-              {course.traps.map((t) => (
-                <Link key={t.line} to={to(t.line)} className="home-card og-trap">
-                  {picture(t.at, t.arrow, t.title)}
-                  <h3>{t.title}</h3>
-                  <p>{t.text}</p>
-                  <em>
-                    Try it
-                    <NavIcon name="next" />
-                  </em>
-                </Link>
-              ))}
-            </div>,
-          )}
-          {part(
-            'games',
-            <div className="og-three">
-              {course.famous.map((g) => (
-                <Famous key={g.title} game={g} from={opening.moves.split(' ').length} settings={settings} />
-              ))}
-            </div>,
-          )}
-          {part(
-            'story',
-            <ol className="og-story">
-              {course.story.map(([when, text]) => (
-                <li key={when}>
-                  <b>{when}</b>
-                  <p>{text}</p>
-                </li>
-              ))}
-            </ol>,
-          )}
-          {part(
-            'asked',
-            <div className="og-asked">
-              {course.asked.map(([q, a]) => (
-                <details key={q}>
-                  <summary>
-                    {q}
-                    <svg className="line-icon" viewBox="0 0 24 24" aria-hidden>
-                      <path d="m6 9 6 6 6-6" />
-                    </svg>
-                  </summary>
-                  <p>{a}</p>
-                </details>
-              ))}
-            </div>,
-          )}
-          <Link to={to(state.next)} className="og-start og-last">
-            {go}
-          </Link>
         </div>
       </main>
     </div>

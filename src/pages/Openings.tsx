@@ -16,7 +16,7 @@ import '../openings.css'
  * Openings (/openings): choosing one, reading about it (/openings/evans-gambit), and playing its lines
  * (/openings/evans-gambit/castle). One still to come, or a line we don't know, shows the page before it.
  */
-export function OpeningsPage({ settings }: { settings: Settings }) {
+export function OpeningsPage({ settings, onOpenAnalysis }: { settings: Settings; onOpenAnalysis: () => void }) {
   const at = openingAt(usePathname())
   const phone = useMediaQuery('(max-width: 1140px)')
   const opening = openingById(at.opening)
@@ -43,7 +43,7 @@ export function OpeningsPage({ settings }: { settings: Settings }) {
     setOpenings(next)
   }, [])
 
-  if (opening && course && line) return <Learn opening={opening} course={course} lineId={line.id} progress={openings} record={record} settings={settings} phone={phone} />
+  if (opening && course && line) return <Learn onOpenAnalysis={onOpenAnalysis} opening={opening} course={course} lineId={line.id} progress={openings} record={record} settings={settings} phone={phone} />
   if (opening && course) return <About key={opening.id} opening={opening} course={course} progress={openings} settings={settings} phone={phone} />
   return <Choose search={search} onSearch={setSearch} courses={COURSES} progress={openings} settings={settings} phone={phone} />
 }

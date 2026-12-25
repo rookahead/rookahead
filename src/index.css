@@ -13602,6 +13602,23 @@ a.gs-brand:focus-visible {
   background: var(--bg);
 }
 
+/* Quicker than a phone's cards: it crosses a whole window. Nothing else moves, so nothing holds the page after it. */
+:root[data-zoom-card='opening']::view-transition-group(root) {
+  animation: none;
+}
+
+:root[data-zoom-card='opening']::view-transition-group(play-zoom) {
+  animation-duration: 0.32s;
+}
+
+:root[data-zoom='out'][data-zoom-card='opening']::view-transition-new(play-zoom) {
+  animation-delay: 0.1s;
+}
+
+:root[data-zoom='out'][data-zoom-card='opening']::view-transition-old(play-zoom) {
+  animation-delay: 0.12s;
+}
+
 :root[data-zoom='out'][data-zoom-card='opening']:not([data-zoom-new]) .og {
   margin-top: calc(-1 * var(--zoom-left-at, 0px));
 }

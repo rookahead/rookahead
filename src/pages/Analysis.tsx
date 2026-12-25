@@ -497,7 +497,7 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
     if (wasActive.current && !active) setCameFrom(null)
     wasActive.current = active
   }, [active])
-  const toPlay = !backTo && (cameFrom?.startsWith('/play') || cameFrom?.startsWith('/puzzles')) ? cameFrom : null
+  const toPlay = !backTo && /^\/(play|puzzles|openings)/.test(cameFrom ?? '') ? cameFrom : null
   // Stepping through the review: the board shows the review's own arrows, not the live engine's lines.
   const reviewArrows = tab === 'review' && reviewed
 
@@ -1338,7 +1338,7 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
       {navButton('last', 'Last move', '↓', goEnd, !node.children.length)}
     </nav>
   )
-  const backAction = backTo ? { label: `Back to the ${backTo}`, go: goBack } : toPlay ? (toPlay.startsWith('/puzzles') ? { label: 'Back to the puzzle', go: () => leavePage(toPlay) } : { label: 'Back to Play', go: () => navigate(toPlay) }) : null
+  const backAction = backTo ? { label: `Back to the ${backTo}`, go: goBack } : toPlay ? (toPlay.startsWith('/openings') ? { label: 'Back to the line', go: () => leavePage(toPlay) } : toPlay.startsWith('/puzzles') ? { label: 'Back to the puzzle', go: () => leavePage(toPlay) } : { label: 'Back to Play', go: () => navigate(toPlay) }) : null
   const backButton = backAction && (
     <button className="icon-btn rp-round an-back" onClick={backAction.go} aria-label={backAction.label} title={backAction.label}>
       <NavIcon name="back" />

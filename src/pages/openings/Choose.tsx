@@ -74,8 +74,7 @@ function Card({ opening, known, settings }: { opening: Opening; known: number | 
       <small>{opening.about}</small>
       <span className="op-foot">
         <b className={`op-side ${opening.side}`}>{sideName(opening.side)}</b>
-        {/* How far you are is on its Carry on card, until you know it all. */}
-        <b>{!opening.lines ? 'Soon' : known === opening.lines ? `${known}/${known} lines` : opening.rating?.join('–')}</b>
+        <b>{!opening.lines ? 'Soon' : known === null ? `${opening.lines} lines` : `${known}/${opening.lines} lines`}</b>
       </span>
     </>
   )

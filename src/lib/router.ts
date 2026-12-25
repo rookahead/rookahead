@@ -284,7 +284,16 @@ function notify(first?: () => void, opener?: Element | null, back = false) {
     // back to where you had it scrolled (index.css, ::view-transition-old(page)), so it doesn't jump first.
     const wasAt = leftAt
     if (card) openingsAt = wasAt
-    if (shut) root.style.setProperty('--zoom-left-at', `${wasAt}px`)
+    if (shut) {
+      root.style.setProperty('--zoom-left-at', `${wasAt}px`)
+      // The parts of its long page out of view aren't drawn again for the picture, only keep their room.
+      for (const el of document.querySelectorAll<HTMLElement>('.og-body > *')) {
+        const { top, bottom, height } = el.getBoundingClientRect()
+        if (bottom > 0 && top < window.innerHeight) continue
+        el.style.containIntrinsicHeight = `${height}px`
+        el.style.contentVisibility = 'hidden'
+      }
+    }
     void startViewTransition(() => {
       flushSync(update)
       skipFades()

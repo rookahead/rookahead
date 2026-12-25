@@ -10,18 +10,21 @@ import { HoldButton } from '../../components/HoldButton'
 import { Link } from '../../components/Link'
 import { NavIcon } from '../../components/NavIcons'
 import { PuzzleIcon } from '../../components/PuzzleIcons'
+import { NavItemIcon } from '../../components/Sidebar'
 import { TypedLine } from '../../components/TypedLine'
 import { useMoveSounds } from '../../hooks/useMoveSounds'
 import { LEFT_ALONE_MS, useAwake } from '../../lib/awake'
 import { coachWords, lineKey, linesOf, metMoves, nextUnknown, posKey, wrongWords, type Course, type LineState, type Opening, type OpeningProgress, type PlayedLine } from '../../lib/courses'
+import { KNIGHT } from '../../lib/nav'
 import { playItOut } from '../../lib/practice'
 import { navigate } from '../../lib/router'
+import { writeSession } from '../../lib/session'
 import type { Settings } from '../../lib/settings'
 import { playSound } from '../../lib/sound'
-import { mainline } from '../../lib/tree'
+import { mainline, mainlineToPgn } from '../../lib/tree'
 import { CoachTop } from '../play/CoachSetup'
 import { CassieFace, lastMoveOf, PuzzleLayout, SettingsMenu, usePresence, useStepKeys, walk, type Step } from '../puzzles/shared'
-import { CoachSays, START } from './parts'
+import { CoachSays, sideName, START } from './parts'
 
 /** Before the moves you've met are played for you, then between them; before a reply; how long a wrong move stays. */
 const MET_FIRST_MS = 900
@@ -59,6 +62,7 @@ interface Props {
   record: (key: string, state: LineState) => void
   settings: Settings
   phone: boolean
+  onOpenAnalysis: () => void
 }
 
 /** A line's moves as the board makes them. */
@@ -70,7 +74,7 @@ function ucis(line: PlayedLine): string[] {
   })
 }
 
-export function Learn({ opening, course, lineId, progress, record, settings, phone }: Props) {
+export function Learn({ opening, course, lineId, progress, record, settings, phone, onOpenAnalysis }: Props) {
   const lines = useMemo(() => linesOf(opening, course), [opening, course])
   const words = useMemo(() => coachWords(opening, course), [opening, course])
   const fresh = (id: string, memory: boolean): Run => ({
@@ -159,7 +163,7 @@ export function Learn({ opening, course, lineId, progress, record, settings, pho
   }
   // After a line from memory: the next you don't know (this one again when it's the last left, or slipped), or the first of all.
   const after = nextUnknown(progress, course, line.id)
-  const next = !memory ? 'From memory' : after === undefined ? 'Start again' : after === line.id ? 'One more go' : 'Next line'
+  const next = !memory ? 'Test me' : after === undefined ? 'Start again' : after === line.id ? 'One more go' : 'Next line'
   const onNext = () => (memory ? go(after ?? lines[0].id, after === undefined || after === line.id) : go(line.id, true))
 
   const clean = run.marks.filter((m) => m === 'done').length
@@ -237,6 +241,18 @@ export function Learn({ opening, course, lineId, progress, record, settings, pho
       </HoldButton>
     </span>
   )
+  // On the Analysis board: the line's moves so far, at the one on show. Its Back comes here again.
+  const analyse = () => {
+    const side = (color: Opening['side']) => (color === opening.side ? `You (${sideName(color)})` : sideName(color))
+    const pgn = mainlineToPgn(walk(START, moves.slice(0, played)).tree, { Event: `${opening.name}: ${line.name}`, White: side('white'), Black: side('black') })
+    writeSession({ pgn, orientation: opening.side, board: true, currentPly: Math.min(ply, played), evals: {}, engine: true, from: location.pathname })
+    onOpenAnalysis()
+  }
+  const knight = (
+    <button className="icon-btn rp-round rp-knight" onClick={analyse} aria-label="Analysis board" title="Analysis board">
+      <NavItemIcon item={KNIGHT} />
+    </button>
+  )
   const about = `/openings/${opening.id}`
 
   return (
@@ -282,6 +298,7 @@ export function Learn({ opening, course, lineId, progress, record, settings, pho
             {slot &&
               createPortal(
                 <>
+                  {knight}
                   <button className="icon-btn rp-round ot-menu-btn" onClick={() => setListOpen(!listOpen)} aria-expanded={listOpen} aria-label="Lines" title="Lines">
                     <svg className="line-icon" viewBox="0 0 24 24" aria-hidden>
                       <path d="M9.5 6.5H20M9.5 12H20M9.5 17.5H20M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01" />
@@ -320,6 +337,7 @@ export function Learn({ opening, course, lineId, progress, record, settings, pho
               {list}
             </section>
             <div className="rp-nav">
+              {knight}
               <span className="rp-nav-gap" />
               {arrows}
             </div>
