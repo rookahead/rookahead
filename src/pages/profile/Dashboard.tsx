@@ -305,8 +305,8 @@ export function YourOpenings({ games }: { games: MyGame[] }) {
 
 const MONTH = new Intl.DateTimeFormat('en-GB', { month: 'short' })
 
-/** The days you played a game or solved puzzles on, and your streak: a year of them across a wide screen, fewer on a small one (or `weeks`). */
-export function ActivityCard({ times, streak, weeks: wanted }: { times: number[]; streak: number; weeks?: number }) {
+/** The days on Rookahead (yours: every day you came; someone else's: the days they played a game or solved puzzles), and the streak: a year of them across a wide screen, fewer on a small one (or `weeks`). */
+export function ActivityCard({ times, streak, mine = false, weeks: wanted }: { times: number[]; streak: number; mine?: boolean; weeks?: number }) {
   const phone = useMediaQuery('(max-width: 720px)')
   const narrow = useMediaQuery('(max-width: 1140px)')
   const count = wanted ?? (phone ? 12 : narrow ? 26 : 52)
@@ -344,7 +344,7 @@ export function ActivityCard({ times, streak, weeks: wanted }: { times: number[]
         {weeks.flatMap((week, w) => week.map((step, d) => <i key={`${w}-${d}`} className={step == null ? 'ahead' : `s${step}`} />))}
       </div>
       <p className="pf-days-line">
-        {days} {days === 1 ? 'day' : 'days'} played in the last {count === 52 ? 'year' : `${count} weeks`}
+        {days} {days === 1 ? 'day' : 'days'} {mine ? 'on Rookahead' : 'played'} in the last {count === 52 ? 'year' : `${count} weeks`}
       </p>
     </section>
   )

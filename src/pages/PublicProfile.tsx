@@ -24,6 +24,7 @@ import { perfsFor } from '../lib/profile'
 import { isPublic, profilePath, reportProfile, useVisibility, type ReportReason } from '../lib/publicProfile'
 import { localDayNumber } from '../lib/puzzles'
 import { visitStreak } from '../lib/puzzleStore'
+import { playedHere } from '../lib/visits'
 import { NOTE_MAX } from '../lib/reports'
 import { goBack, navigate } from '../lib/router'
 import { writeSession } from '../lib/session'
@@ -43,7 +44,7 @@ const WEEKS = 12
  * they) get it; its owner sees it as others do, with the way back to their own.
  */
 export function PublicProfilePage({ name, view, onOpenAnalysis }: { name: string; view: 'front' | 'games' | 'stats' | 'friends'; onOpenAnalysis: () => void }) {
-  const { player, games, perfs, waiting, gameTimes } = usePlayerPage(name)
+  const { player, games, perfs, waiting } = usePlayerPage(name)
   const { username } = useAccount()
   const phone = useMediaQuery('(max-width: 1140px)')
   const small = useMediaQuery('(max-width: 720px)')
@@ -52,7 +53,8 @@ export function PublicProfilePage({ name, view, onOpenAnalysis }: { name: string
   const [statTab, setStatTab] = useState('highlights')
   const friends = useFriendRatings(player)
   const puzzles = player ? player.puzzles : null
-  const times = useMemo(() => [...gameTimes, ...(puzzles ? puzzleTimes(puzzles) : [])], [gameTimes, puzzles])
+  // What they did here, not every day they came: only friends see when they were last here.
+  const times = useMemo(() => [...playedHere(games), ...(puzzles ? puzzleTimes(puzzles) : [])], [games, puzzles])
   const computer = useMemo(() => perfsFor(games, 'rookahead'), [games])
 
   if (player === null || player === false)

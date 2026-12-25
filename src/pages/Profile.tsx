@@ -31,6 +31,7 @@ import type { CachedReview } from '../lib/reviewCache'
 import { goBack, navigate, playerName, usePathname } from '../lib/router'
 import type { Settings } from '../lib/settings'
 import { useStoreVersion } from '../lib/syncBus'
+import { timesHere } from '../lib/visits'
 import { ActivityCard, averageAccuracy, CloseStats, day, HowYouPlay, pct, PHASE_GAMES, PHASE_LABEL, RatingCard, RatingTiles, reviewedOf, tilesFor, usePhases, YourOpenings, type Reviewed } from './profile/Dashboard'
 import { MyGames } from './profile/MyGames'
 import { ProfileRows } from './settings/Profile'
@@ -77,7 +78,7 @@ export function ProfilePage({ active, settings, updateSettings, onOpenAnalysis, 
   const puzzles = useMemo(() => loadProgress(), [puzzlesVersion])
 
   // Your ratings are the ones you play for here: online, through Lichess (Home's rating is one of them too).
-  const { online, here, loading: ratingsLoading } = useYourRatings(games, users.lichess, active)
+  const { here, loading: ratingsLoading } = useYourRatings(games, users.lichess, active)
   const computer = useMemo(() => perfsFor(games, 'rookahead'), [games])
   const [picked, setPickedNow] = useState<string | null>(() => sessionStorage.getItem(PICKED_KEY))
   const setPicked = (id: string) => {
@@ -88,12 +89,7 @@ export function ProfilePage({ active, settings, updateSettings, onOpenAnalysis, 
   const all = [...here, ...computer]
   const selected = openRating(all, here, picked)
   const tiles = useMemo(() => tilesFor(here, puzzles.rating), [here, puzzles])
-  const times = useMemo(() => {
-    // Lichess says which days you played before the games kept here begin.
-    const oldest = Math.min(...games.filter((g) => g.source === 'lichess').map((g) => g.endedAt))
-    const before = online.flatMap((p) => p.points.filter((point) => point.at < oldest).map((point) => point.at))
-    return [...games.map((g) => g.endedAt), ...before, ...puzzleTimes(puzzles)]
-  }, [games, online, puzzles])
+  const times = useMemo(() => [...timesHere(puzzles, games, reviews, localDayNumber(new Date())), ...puzzleTimes(puzzles)], [games, reviews, puzzles])
 
   const open = async (game: MyGame, review?: CachedReview) => {
     await openMyGame(game, review)
@@ -174,7 +170,7 @@ export function ProfilePage({ active, settings, updateSettings, onOpenAnalysis, 
                 </div>
               )}
             </div>
-            {(!small || front === 'overview') && <ActivityCard times={times} streak={Math.max(1, visitStreak(puzzles, localDayNumber(new Date())))} />}
+            {(!small || front === 'overview') && <ActivityCard mine times={times} streak={Math.max(1, visitStreak(puzzles, localDayNumber(new Date())))} />}
           </>
         )}
       </main>

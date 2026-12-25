@@ -207,7 +207,7 @@ export interface Activity {
   best: number
 }
 
-/** The days you played a game or solved puzzles on, over the last `weeks` weeks. */
+/** The days these times fall on, over the last `weeks` weeks. */
 export function activity(times: number[], weeks = 12, now = new Date()): Activity {
   // Days by the calendar, not by 24 hours: a clock change makes one longer or shorter.
   const dayOf = (d: Date) => Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / DAY_MS)

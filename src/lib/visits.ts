@@ -1,4 +1,5 @@
-import { localDayNumber } from './puzzles'
+import type { MyGame } from './myGames'
+import { localDayNumber, localNoon } from './puzzles'
 import { visitedDays, type PuzzleProgress } from './puzzleStore'
 import type { CachedReview } from './reviewCache'
 
@@ -13,3 +14,15 @@ export function daysWithSomethingDone(progress: PuzzleProgress, reviews: Record<
   for (const at of times) if (at) days.add(localDayNumber(new Date(at)))
   return [...days].filter((d) => Number.isInteger(d) && d <= today)
 }
+
+/**
+ * When you were on Rookahead, for the profile's Activity: a time for each day you came, and one for each game played and
+ * reviewed here. Games brought in from Chess.com and Lichess aren't in it: those days were spent there.
+ */
+export function timesHere(progress: PuzzleProgress, games: MyGame[], reviews: Record<string, CachedReview>, today: number): number[] {
+  const came = new Set([...visitedDays(progress.visits), ...daysWithSomethingDone(progress, reviews, today)])
+  return [...[...came].map(localNoon), ...playedHere(games), ...Object.values(reviews).flatMap((r) => r.at || [])]
+}
+
+/** When the games played on Rookahead ended. */
+export const playedHere = (games: MyGame[]): number[] => games.filter((g) => g.source === 'rookahead').map((g) => g.endedAt)

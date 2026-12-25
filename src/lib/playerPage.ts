@@ -99,8 +99,6 @@ export interface PlayerPage {
   perfs: Perf[]
   /** Lichess's part is still on its way. */
   waiting: boolean
-  /** When they played a game. */
-  gameTimes: number[]
 }
 
 export function usePlayerPage(name: string): PlayerPage {
@@ -146,12 +144,7 @@ export function usePlayerPage(name: string): PlayerPage {
     return [...player.played.map((g) => theirPlayed(g, player.username)), ...(online ?? [])].sort((a, b) => b.endedAt - a.endedAt)
   }, [player, online])
   const perfs = useMemo(() => withLichess(perfsFor(games, 'lichess'), known ?? null), [games, known])
-  const gameTimes = useMemo(() => {
-    // Lichess says which days they played before the games it sent begin.
-    const oldest = Math.min(...games.filter((g) => g.source === 'lichess').map((g) => g.endedAt))
-    return [...games.map((g) => g.endedAt), ...perfs.flatMap((p) => p.points.filter((point) => point.at < oldest).map((point) => point.at))]
-  }, [games, perfs])
-  return { player, games, perfs, waiting: online === undefined || known === undefined, gameTimes }
+  return { player, games, perfs, waiting: online === undefined || known === undefined }
 }
 
 /** How many friends the page shows in its row. */
