@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 import { useMediaQuery } from '../hooks/useMediaQuery'
 import { joinTesters, TESTER_DAYS, useMyBadges, type MyBadges } from '../lib/badges'
 import { onAndroid } from '../lib/install'
-import { TESTERS_GROUP_URL, TESTING_URL } from '../lib/links'
+import { APP_URL, TESTERS_GROUP_URL, TESTING_URL } from '../lib/links'
 import { loadTesters, saveTesters, type TestStep } from '../lib/testers'
 import { logUse } from '../lib/usage'
 import { BadgeMark } from './BadgeMark'
@@ -16,7 +16,8 @@ const title = () => (onAndroid() ? 'Get the Rookahead app' : 'Get the Android ap
 // In this order: Google Play only lets in someone who's in the group.
 const STEPS = [
   { what: 'Join our Google group', why: 'Only members can install it', go: 'Join', did: 'I joined', href: TESTERS_GROUP_URL },
-  { what: 'Become a tester, then install', why: 'Same Google account', go: 'Google Play', did: 'I installed it', href: TESTING_URL },
+  { what: 'Become a tester', why: 'Same Google account', go: 'Open', did: 'I’m a tester', href: TESTING_URL },
+  { what: 'Install the app', why: 'From Google Play', go: 'Install', did: 'I installed it', href: APP_URL },
 ]
 
 /** A plain button for it (the Get started page): the window on a computer, the sheet on a phone. */
@@ -34,7 +35,7 @@ export function TestAppButton({ className, phone, children }: { className: strin
   )
 }
 
-/** The two steps, opened from elsewhere (Help us get better, the Badges card). */
+/** The steps, opened from elsewhere (Help us get better, the Badges card). */
 export function TestAppSteps({ onClose }: { onClose: () => void }) {
   return useMediaQuery('(max-width: 1140px)') ? <TestAppSheet onClose={onClose} /> : <TestAppWindow onClose={onClose} />
 }
@@ -77,7 +78,7 @@ function useSteps(): [TestStep[], Reached] {
   const [steps, setSteps] = useState<TestStep[]>(() => loadTesters().steps)
   const set: Reached = (i, to) => {
     const next = loadTesters().steps.map((s, j) => (j === i ? to : s))
-    saveTesters({ steps: [next[0], next[1]] })
+    saveTesters({ steps: [next[0], next[1], next[2]] })
     setSteps(next)
     // Signed in, the badge's days can start; a guest's Join counts once they have an account (badges.ts).
     if (i === 0) void joinTesters()
@@ -86,7 +87,7 @@ function useSteps(): [TestStep[], Reached] {
 }
 
 /**
- * The two steps, the next one's button blue. Only Google knows who joined, so a step's button opens its page and then asks:
+ * The steps, the next one's button blue. Only Google knows who joined, so a step's button opens its page and then asks:
  * it's ticked when they say so. Its words open the page again.
  */
 function Steps({ steps, set, mine, close }: { steps: TestStep[]; set: Reached; mine: MyBadges | null; close: (el: HTMLDialogElement | null) => void }) {
@@ -128,8 +129,7 @@ function Steps({ steps, set, mine, close }: { steps: TestStep[]; set: Reached; m
         {next >= 0 && (
           <button
             onClick={(e) => {
-              set(0, 'done')
-              set(1, 'done')
+              STEPS.forEach((_, i) => set(i, 'done'))
               logUse('help', 'have-app')
               close(e.currentTarget.closest('dialog'))
             }}

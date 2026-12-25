@@ -80,7 +80,7 @@ export function bannersNow(mine: MyBadges | null): BannerKind[] {
   const tester = mine?.tester?.day != null || Boolean(mine?.badges.some((b) => b.kind === 'tester'))
   return pickBanners({
     device: onAndroid() ? 'android' : onIphone() ? 'iphone' : 'computer',
-    hasApp: !APP_IN_TESTING || inApp() || tester || loadTesters().steps[1] === 'done',
+    hasApp: !APP_IN_TESTING || inApp() || tester || loadTesters().steps[2] === 'done',
     founder: canClaim(mine) && !mine!.resting,
     year: yearCardOn(),
     appClosed: kept.appClosed,
