@@ -1539,7 +1539,7 @@ set search_path = ''
 as $$
   with likes as (
     select l.post_id, l.created_at, p.username, p.avatar_url,
-      l.created_at >= timestamptz '2026-12-25 12:30+00' and (public.profile_is_public(l.user_id) or public.are_friends(l.user_id, auth.uid())) as named
+      l.created_at >= timestamptz '2026-12-25 10:45+00' and (public.profile_is_public(l.user_id) or public.are_friends(l.user_id, auth.uid())) as named
     from public.feed_posts f
     join public.feed_likes l on l.post_id = f.id
     join public.profiles p on p.id = l.user_id
