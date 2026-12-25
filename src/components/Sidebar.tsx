@@ -210,10 +210,16 @@ export function Sidebar({ route, rail, footer, onGameReview }: Props) {
               )}
             </Link>
           ) : item.menu && item.inPlace && !rail ? (
-            // More: a click opens it under its own row, and another closes it. Lit for a page it holds only while it's shut: open, that page's row is.
+            // More: a click opens it under its own row, a cross for its icon, and another closes it. Lit for a page it holds only while it's shut: open, that page's row is.
             <div key={item.id} className={`side-drop ${open ? 'open' : ''}`}>
               <button className={`sidebar-item ${here && !open ? 'active' : ''}`} aria-expanded={open} aria-controls="side-drop" onMouseEnter={() => setMenu(null)} onClick={() => setOpen(!open)}>
-                {icon}
+                {open ? (
+                  <svg viewBox="0 0 24 24" aria-hidden>
+                    <path d="M5.5 5.5l13 13M18.5 5.5l-13 13" strokeWidth={2.4} />
+                  </svg>
+                ) : (
+                  icon
+                )}
                 <span className="sidebar-label">{item.label}</span>
                 <svg className="side-drop-chevron" viewBox="0 0 24 24" aria-hidden>
                   <path d="M6 9.5l6 6 6-6" />
@@ -221,24 +227,29 @@ export function Sidebar({ route, rail, footer, onGameReview }: Props) {
               </button>
               <div id="side-drop" className="side-drop-fold" inert={!open}>
                 <div className="side-drop-rows">
-                  {item.menu.map((m) => {
-                    const words = (
-                      <>
-                        <NavItemIcon item={m.solid} />
-                        <span>{m.label}</span>
-                      </>
-                    )
-                    const on = m.path === `/${route}`
-                    return m.outside ? (
-                      <a key={m.label} href={m.path} target="_blank" rel="noopener noreferrer" className="side-drop-item">
-                        {words}
-                      </a>
-                    ) : (
-                      <Link key={m.label} to={m.path} className={`side-drop-item ${on ? 'active' : ''}`} aria-current={on ? 'page' : undefined} onClick={() => pick(m.path)}>
-                        {words}
-                      </Link>
-                    )
-                  })}
+                  <div className="side-drop-panel">
+                    {item.menu.map((m) => {
+                      const away = m.path.startsWith('http')
+                      const words = (
+                        <>
+                          {m.label}
+                          <svg viewBox="0 0 24 24" aria-hidden>
+                            <path d={away ? 'M7 17L17 7M8.5 7H17v8.5' : 'M9 5l7 7-7 7'} />
+                          </svg>
+                        </>
+                      )
+                      const on = m.path === `/${route}`
+                      return m.outside ? (
+                        <a key={m.label} href={m.path} {...(away ? { target: '_blank', rel: 'noopener noreferrer' } : {})} className="side-drop-item">
+                          {words}
+                        </a>
+                      ) : (
+                        <Link key={m.label} to={m.path} className={`side-drop-item ${on ? 'active' : ''}`} aria-current={on ? 'page' : undefined} onClick={() => pick(m.path)}>
+                          {words}
+                        </Link>
+                      )
+                    })}
+                  </div>
                 </div>
               </div>
             </div>

@@ -20,7 +20,7 @@ export const LOGOS = [
   },
 ]
 
-/** The bottom of Home: whose it is, the site's own pages, where to find us, and that it's open source. */
+/** The bottom of Home (desktop): whose it is, the blog, where to find us, and that it's open source. About and Privacy are under More, in the sidebar. */
 export function HomeFooter() {
   return (
     <footer className="home-footer">
@@ -30,8 +30,6 @@ export function HomeFooter() {
       </span>
       <nav aria-label="Rookahead">
         <a href="/blog">Blog</a>
-        <a href="/about">About</a>
-        <a href="/privacy">Privacy</a>
       </nav>
       <span className="home-footer-note">Free and open source</span>
       <span className="home-footer-logos">

@@ -1615,8 +1615,14 @@ svg {
   margin-top: 20px;
 }
 
-/* More, open in place: smaller, quieter rows under its own, on the same lines. They unfold in 0.24s, coming in as they do, and what's under
-   them moves along; shutting is a little quicker. */
+/* More, open in place: its own row filled, with a cross for its icon, and its pages in a panel of the same colour under it: words and a small
+   arrow, no icons. It unfolds in 0.24s, coming in as it does, and what's under it moves along; shutting is a little quicker. */
+.side-drop.open > .sidebar-item,
+.side-drop.open > .sidebar-item:hover {
+  background: var(--here);
+  color: var(--here-ink);
+}
+
 .side-drop-chevron {
   margin-left: auto;
 }
@@ -1629,11 +1635,12 @@ svg {
 }
 
 .sidebar-item .side-drop-chevron {
-  transition: rotate 0.24s ease;
+  transition: opacity 0.15s ease;
 }
 
+/* (Open, the cross says how to shut it.) */
 .side-drop.open .side-drop-chevron {
-  rotate: 180deg;
+  opacity: 0;
 }
 
 .side-drop-fold {
@@ -1658,11 +1665,20 @@ svg {
   overflow: hidden;
 }
 
-/* (The gap under More folds away with the rows.) */
+/* (The gap under More folds away with the panel.) */
 .side-drop-rows::before {
   content: '';
   flex: none;
-  height: 4px;
+  height: 8px;
+}
+
+.side-drop-panel {
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  padding: 8px 4px;
+  border-radius: 8px;
+  background: var(--here);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1676,39 +1692,75 @@ svg {
 .side-drop-item {
   display: flex;
   align-items: center;
-  gap: 12px;
+  justify-content: space-between;
   flex: none;
   height: 32px;
   box-sizing: border-box;
-  padding: 0 12px 0 14px;
-  border-radius: 8px;
-  color: var(--text-2);
+  /* The words start where the rows' icons do. */
+  padding: 0 10px;
+  border-radius: 6px;
+  color: var(--here-ink);
   text-decoration: none;
   white-space: nowrap;
-  font: 550 14px/1 var(--font-ui);
+  font: 600 14px/1 var(--font-ui);
 }
 
-.side-drop-item:hover {
-  background: var(--surface-3);
+/* Pointed at, and the page you're on: cut out of the panel, in the cards' colour. */
+.side-drop-item:hover,
+.side-drop-item.active {
+  background: var(--card);
   color: var(--text);
 }
 
-/* As wide as the rows' icons, so the words line up; the drawing a little smaller. */
 .side-drop-item svg {
   flex: none;
-  width: 20px;
-  height: 17px;
-  fill: currentColor;
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.75;
 }
 
-/* A short window: a little closer, so your card stays in sight with More open. */
-@media (max-height: 660px) {
-  .sidebar-item.review-item {
-    margin-top: 6px;
+/* A short window: a little closer, step by step, so your card stays in sight with More open (down to 660px: under that the sidebar scrolls). */
+@media (max-height: 745px) {
+  .side-drop-panel {
+    padding-block: 6px;
   }
 
   .side-drop-item {
     height: 30px;
+  }
+}
+
+@media (max-height: 726px) {
+  .sidebar-item.review-item {
+    margin-top: 6px;
+  }
+
+  .side-drop-panel {
+    padding-block: 4px;
+  }
+
+  .side-drop-item {
+    height: 28px;
+  }
+}
+
+@media (max-height: 700px) {
+  .sidebar-nav {
+    gap: 4px;
+  }
+
+  .side-drop-rows::before {
+    height: 4px;
+  }
+
+  .sidebar .sidebar-foot {
+    gap: 6px;
+    padding-top: 8px;
   }
 }
 
@@ -1773,9 +1825,7 @@ svg {
 }
 
 .sidebar-item.active,
-.sidebar-item.active:hover,
-.side-drop-item.active,
-.side-drop-item.active:hover {
+.sidebar-item.active:hover {
   background: var(--here);
   color: var(--here-ink);
 }
@@ -1786,9 +1836,7 @@ svg {
 
 /* Light: the page you're on is a card-coloured pill under the same dark word, nothing louder. */
 :root[data-theme='light'] .sidebar-item.active,
-:root[data-theme='light'] .sidebar-item.active:hover,
-:root[data-theme='light'] .side-drop-item.active,
-:root[data-theme='light'] .side-drop-item.active:hover {
+:root[data-theme='light'] .sidebar-item.active:hover {
   background: var(--card);
   color: var(--text);
 }
