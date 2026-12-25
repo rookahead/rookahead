@@ -43,8 +43,8 @@ describe('looking for an opening', () => {
   })
   it('sorts, those with no rating yet last', () => {
     expect(look({ sort: 'name' })[0]).toBe('caro-kann')
-    expect(look({ sort: 'low' }).slice(0, 3)).toEqual(['evans-gambit', 'scotch-game', 'giuoco-piano'])
-    expect(look({ sort: 'high' }).slice(0, 3)).toEqual(['giuoco-piano', 'scotch-game', 'evans-gambit'])
+    expect(look({ sort: 'low' })).toEqual(['jobava-london', 'evans-gambit', 'scotch-game', 'giuoco-piano', 'caro-kann'])
+    expect(look({ sort: 'high' })).toEqual(['giuoco-piano', 'scotch-game', 'evans-gambit', 'jobava-london', 'caro-kann'])
     expect(OPENINGS[0].id).toBe('evans-gambit')
   })
   it('has a rating for every course', () => {

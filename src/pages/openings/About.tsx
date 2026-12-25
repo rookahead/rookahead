@@ -240,7 +240,7 @@ export function About({ opening, course, progress, settings, phone }: { opening:
         </header>
         <nav className="og-nav" aria-label="On this page">
           <div ref={names}>
-            {PARTS.map(([id, name]) => (
+            {PARTS.filter(([id]) => id !== 'games' || course.famous.length > 0).map(([id, name]) => (
               <button key={id} className={shown === id ? 'on' : undefined} onClick={() => page.current?.querySelector(`#og-${id}`)?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })}>
                 {name}
               </button>
@@ -307,7 +307,7 @@ export function About({ opening, course, progress, settings, phone }: { opening:
                   ))}
                 </div>,
               )}
-              {part(
+              {course.famous.length > 0 && part(
                 'games',
                 <div className="og-three">
                   {course.famous.map((g) => (
