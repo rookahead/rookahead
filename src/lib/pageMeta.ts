@@ -77,6 +77,10 @@ export const PAGE_META: Record<string, PageMeta> = {
     title: 'Jobava London: learn it by playing · Rookahead',
     description: 'Learn the Jobava London, where your knight jumps at the corner on move four, in 15 short lines you play on the board: the ideas, the traps and what to do against every answer. Free, no sign-up.',
   },
+  '/openings/caro-kann': {
+    title: 'Caro-Kann: learn it by playing · Rookahead',
+    description: 'Learn the Caro-Kann, a solid answer to the king’s pawn, in 15 short lines you play as Black on the board: the ideas, the traps and what to do against every answer. Free, no sign-up.',
+  },
   '/board': {
     title: 'Chess analysis board · Rookahead',
     description: 'A free chess analysis board with Stockfish 19 in your browser. Set up any position, paste a PGN or FEN, and explore lines with the engine.',

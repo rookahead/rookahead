@@ -41,9 +41,9 @@ describe('looking for an opening', () => {
     expect(look({ side: 'black' })).toEqual(['caro-kann'])
     expect(look({ find: 'zzz' })).toEqual([])
   })
-  it('sorts, those with no rating yet last', () => {
+  it('sorts by name and by rating', () => {
     expect(look({ sort: 'name' })[0]).toBe('caro-kann')
-    expect(look({ sort: 'low' })).toEqual(['giuoco-piano', 'scotch-game', 'jobava-london', 'evans-gambit', 'caro-kann'])
+    expect(look({ sort: 'low' })).toEqual(['giuoco-piano', 'scotch-game', 'jobava-london', 'caro-kann', 'evans-gambit'])
     expect(look({ sort: 'high' })).toEqual(['evans-gambit', 'giuoco-piano', 'scotch-game', 'jobava-london', 'caro-kann'])
     expect(OPENINGS[0].id).toBe('evans-gambit')
   })

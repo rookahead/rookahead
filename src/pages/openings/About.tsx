@@ -49,7 +49,7 @@ function Film({ opening, settings }: { opening: Opening; settings: Settings }) {
 }
 
 /** A famous game: it opens on its last position; Watch plays it from where the opening ends. */
-function Famous({ game: g, from, settings }: { game: Course['famous'][number]; from: number; settings: Settings }) {
+function Famous({ game: g, from, side, settings }: { game: Course['famous'][number]; from: number; side: Opening['side']; settings: Settings }) {
   const game = useGame(g.moves)
   const end = game.length - 1
   const [at, setAt] = useState(end)
@@ -66,7 +66,7 @@ function Famous({ game: g, from, settings }: { game: Course['famous'][number]; f
   }
   return (
     <div className="home-card og-game">
-      <MiniBoard fen={game[at].fen} orientation="white" theme={settings.boardTheme} lastMove={game[at].last} label={g.title} />
+      <MiniBoard fen={game[at].fen} orientation={side} theme={settings.boardTheme} lastMove={game[at].last} label={g.title} />
       <h3>{g.title}</h3>
       <small>{g.when}</small>
       <p>{g.text}</p>
@@ -311,7 +311,7 @@ export function About({ opening, course, progress, settings, phone }: { opening:
                 'games',
                 <div className="og-three">
                   {course.famous.map((g) => (
-                    <Famous key={g.title} game={g} from={opening.moves.split(' ').length} settings={settings} />
+                    <Famous key={g.title} game={g} from={opening.moves.split(' ').length} side={opening.side} settings={settings} />
                   ))}
                 </div>,
               )}
