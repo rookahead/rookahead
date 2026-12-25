@@ -94,8 +94,8 @@ export const DISCORD = 'M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0
 const INFO = 'M12 2A10 10 0 1 1 11.99 2ZM12 5.8A1.5 1.5 0 1 0 12.01 5.8ZM10.6 10.4V18H13.4V10.4Z'
 /** Privacy's: a shield. */
 const SHIELD = 'M12 1.8L20.5 4.8V11.2C20.5 16.6 17 20.6 12 22.4C7 20.6 3.5 16.6 3.5 11.2V4.8Z'
-/** Three dots, cut out of a tile. */
-const DOTS = 'M6.7 2.5h10.6a4.2 4.2 0 0 1 4.2 4.2v10.6a4.2 4.2 0 0 1 -4.2 4.2h-10.6a4.2 4.2 0 0 1 -4.2 -4.2v-10.6a4.2 4.2 0 0 1 4.2 -4.2ZM7.3 10.35A1.65 1.65 0 1 1 7.29 10.35ZM12 10.35A1.65 1.65 0 1 1 11.99 10.35ZM16.7 10.35A1.65 1.65 0 1 1 16.69 10.35Z'
+/** Three dots. */
+const DOTS = 'M5 9.9A2.1 2.1 0 1 1 4.99 9.9ZM12 9.9A2.1 2.1 0 1 1 11.99 9.9ZM19 9.9A2.1 2.1 0 1 1 18.99 9.9Z'
 
 export const NAV_ITEMS: NavItem[] = [
   // The logo goes Home too, but a row of its own is easier to find. A rook with a door: a rook you live in. Lit up while

@@ -221,9 +221,6 @@ export function Sidebar({ route, rail, footer, onGameReview }: Props) {
                   icon
                 )}
                 <span className="sidebar-label">{item.label}</span>
-                <svg className="side-drop-chevron" viewBox="0 0 24 24" aria-hidden>
-                  <path d="M6 9.5l6 6 6-6" />
-                </svg>
               </button>
               <div id="side-drop" className="side-drop-fold" inert={!open}>
                 <div className="side-drop-rows">

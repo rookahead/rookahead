@@ -1623,26 +1623,6 @@ svg {
   color: var(--here-ink);
 }
 
-.side-drop-chevron {
-  margin-left: auto;
-}
-
-.sidebar-item .side-drop-chevron {
-  width: 16px;
-  height: 16px;
-  stroke: var(--muted);
-  stroke-width: 2.2;
-}
-
-.sidebar-item .side-drop-chevron {
-  transition: opacity 0.15s ease;
-}
-
-/* (Open, the cross says how to shut it.) */
-.side-drop.open .side-drop-chevron {
-  opacity: 0;
-}
-
 .side-drop-fold {
   display: grid;
   grid-template-rows: 0fr;
@@ -1683,8 +1663,7 @@ svg {
 
 @media (prefers-reduced-motion: reduce) {
   .side-drop-fold,
-  .side-drop.open .side-drop-fold,
-  .sidebar-item .side-drop-chevron {
+  .side-drop.open .side-drop-fold {
     transition: none;
   }
 }
