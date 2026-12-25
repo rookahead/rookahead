@@ -10,7 +10,7 @@ This page lists every change to the verdict rules, so you can see why a move's v
 
 ## 25 December 2026
 
-- **Likes in the bell:** when someone likes your post on the feed, the bell tells you, with one line for each post however many people liked it. You see their name if you're friends or their profile is public. You can turn it off in Settings, under Notifications.
+- **Likes in the bell:** when someone likes your post on the feed, the bell tells you who, with one line for each post however many people liked it. You can turn it off in Settings, under Notifications.
 - **Activity on your profile** now shows the days you were on Rookahead. Before, it also counted days you only played on Chess.com or Lichess, so yours may look emptier.
 - Fixed: the Leaderboard and XP pages didn't open for a few hours today.
 

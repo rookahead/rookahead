@@ -9,7 +9,7 @@ export interface PostLikes {
   likes: number
   /** The latest. */
   at: number
-  /** The latest whose name you may see: friends, and people with a public profile. */
+  /** Who the latest is from. */
   who: { username: string; avatarUrl: string | null } | null
 }
 

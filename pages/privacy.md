@@ -48,7 +48,7 @@ Anyone can report a public profile's name or photo. A report holds the username,
 
 [The feed](/feed) shows what people chose to share, to anyone, with or without an account. Nothing is ever posted for you. When you share a Legendary move or a game, we store the whole game with its review (if it has one), which part of it you chose to show, the title and description you wrote, and the few facts shown under it, such as the opening, your accuracy and what the game did to your rating. When you share a milestone, such as reaching 1700 in blitz or your place in XP this week, we store that number, your words and the facts under it. Your Rookahead name takes the place of the name you played under, and the link to the game on Chess.com or Lichess is left out. A game names your opponent, as the game itself does; a Legendary move shared on its own doesn't.
 
-Only people with a public profile can share, and turning on **Private profile** hides what you've shared from everyone but your friends. You can delete a post at any time, and its likes go with it. Everyone sees how many likes a post has. Whoever posted it is also told who liked it, if you're friends or your profile is public; nobody else is. If you report a post, we store that you did, and don't tell its owner.
+Only people with a public profile can share, and turning on **Private profile** hides what you've shared from everyone but your friends. You can delete a post at any time, and its likes go with it. Everyone sees how many likes a post has. Whoever posted it is also told who liked it, even if your profile is private; nobody else is. If you report a post, we store that you did, and don't tell its owner.
 
 ## Friends
 
