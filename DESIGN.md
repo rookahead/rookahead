@@ -311,8 +311,9 @@ Rated/Casual block (a trophy or a cup and its word; tapping flips it), an 80px S
 #3874ff with white text, small text #88a2dd; Home's first-visit welcome card and Play's online card use the same three steps). The tiles' little boards use the board pieces (see Pieces), shrunk to 82% about the square's centre. Widgets: five to a row, 128px tall,
 sharing the main column's width. Game rows: 72px.
 
-The sidebar, top to bottom: Home, Puzzles, Community, Study (rows 34px tall, 42px apart), Game review (its hollow button, 10px lower), More (three
-dots, 16px lower: Help us get better, Discord); at its foot Support, Search, the icons and you. No Play: Home's right column has every way
+The sidebar, top to bottom: Home, Puzzles, Community, Study, More (rows 34px tall, 42px apart), then Game review on its own, 28px under them
+(its hollow button). More opens in place, at once: Help us get better and Discord as 32px rows, 14px words, Game review moving down; its chevron turns up. On the
+rail it opens beside, as Study's menu does; at its foot Support, Search, the icons and you. No Play: Home's right column has every way
 to play, so Home is lit while you play, and Back from a setup goes there. No banners in it: they have their place on Home.
 
 ### Whitespace philosophy

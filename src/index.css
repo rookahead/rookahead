@@ -1610,14 +1610,73 @@ svg {
   color: var(--text);
 }
 
-/* Game review stands a little apart from the pages above it. */
+/* Game review stands on its own, apart from the pages above it. */
 .sidebar-item.review-item {
-  margin-top: 10px;
+  margin-top: 20px;
 }
 
-/* More, and what it holds, a gap below. */
-.sidebar-item.more-item {
-  margin-top: 16px;
+/* More, open in place: smaller, quieter rows under its own, on the same lines. At once, no slide: what's under it moves. */
+.side-drop-chevron {
+  margin-left: auto;
+}
+
+.sidebar-item .side-drop-chevron {
+  width: 16px;
+  height: 16px;
+  stroke: var(--muted);
+  stroke-width: 2.2;
+}
+
+.side-drop.open .side-drop-chevron {
+  rotate: 180deg;
+}
+
+.side-drop-rows {
+  display: flex;
+  flex-direction: column;
+  margin-top: 4px;
+}
+
+.side-drop-rows[hidden] {
+  display: none;
+}
+
+.side-drop-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 32px;
+  box-sizing: border-box;
+  padding: 0 12px 0 14px;
+  border-radius: 8px;
+  color: var(--text-2);
+  text-decoration: none;
+  white-space: nowrap;
+  font: 550 14px/1 var(--font-ui);
+}
+
+.side-drop-item:hover {
+  background: var(--surface-3);
+  color: var(--text);
+}
+
+/* As wide as the rows' icons, so the words line up; the drawing a little smaller. */
+.side-drop-item svg {
+  flex: none;
+  width: 20px;
+  height: 17px;
+  fill: currentColor;
+}
+
+/* A short window: a little closer, so your card stays in sight with More open. */
+@media (max-height: 660px) {
+  .sidebar-item.review-item {
+    margin-top: 6px;
+  }
+
+  .side-drop-item {
+    height: 30px;
+  }
 }
 
 /* Game review, Rookahead's main thing: a hollow button, no fill and a soft grey line round it, its word and icon in the sidebar's own colour, and a red count of this week's games not reviewed yet.
@@ -1681,7 +1740,9 @@ svg {
 }
 
 .sidebar-item.active,
-.sidebar-item.active:hover {
+.sidebar-item.active:hover,
+.side-drop-item.active,
+.side-drop-item.active:hover {
   background: var(--here);
   color: var(--here-ink);
 }
@@ -1692,7 +1753,9 @@ svg {
 
 /* Light: the page you're on is a card-coloured pill under the same dark word, nothing louder. */
 :root[data-theme='light'] .sidebar-item.active,
-:root[data-theme='light'] .sidebar-item.active:hover {
+:root[data-theme='light'] .sidebar-item.active:hover,
+:root[data-theme='light'] .side-drop-item.active,
+:root[data-theme='light'] .side-drop-item.active:hover {
   background: var(--card);
   color: var(--text);
 }

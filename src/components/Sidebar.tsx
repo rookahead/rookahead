@@ -125,7 +125,7 @@ export function Sidebar({ route, rail, footer, onGameReview }: Props) {
   }
   const openSoon = (item: NavItem, el: HTMLElement) => {
     clearTimeout(timer.current)
-    if (!item.menu) return setMenu(null)
+    if (!item.menu || (item.inPlace && !rail)) return setMenu(null)
     // Already open on another item: move over at once.
     if (menu) return place(item, el)
     timer.current = setTimeout(() => place(item, el), 250)
@@ -135,6 +135,8 @@ export function Sidebar({ route, rail, footer, onGameReview }: Props) {
     clearTimeout(timer.current)
     timer.current = setTimeout(() => setMenu(null), 220)
   }
+  /** More, open in place. It stays as you left it while you go from page to page. */
+  const [open, setOpen] = useState(false)
   const pick = (path: string) => {
     if (path === '/help') logUse('help', 'card')
     setMenu(null)
@@ -207,11 +209,42 @@ export function Sidebar({ route, rail, footer, onGameReview }: Props) {
                 </span>
               )}
             </Link>
+          ) : item.menu && item.inPlace && !rail ? (
+            // More: a click opens it under its own row, and another closes it. Lit for a page it holds only while it's shut: open, that page's row is.
+            <div key={item.id} className={`side-drop ${open ? 'open' : ''}`}>
+              <button className={`sidebar-item ${here && !open ? 'active' : ''}`} aria-expanded={open} aria-controls="side-drop" onMouseEnter={() => setMenu(null)} onClick={() => setOpen(!open)}>
+                {icon}
+                <span className="sidebar-label">{item.label}</span>
+                <svg className="side-drop-chevron" viewBox="0 0 24 24" aria-hidden>
+                  <path d="M6 9.5l6 6 6-6" />
+                </svg>
+              </button>
+              <div id="side-drop" className="side-drop-rows" hidden={!open}>
+                {item.menu.map((m) => {
+                  const words = (
+                    <>
+                      <NavItemIcon item={m.solid} />
+                      <span>{m.label}</span>
+                    </>
+                  )
+                  const on = m.path === `/${route}`
+                  return m.outside ? (
+                    <a key={m.label} href={m.path} target="_blank" rel="noopener noreferrer" className="side-drop-item">
+                      {words}
+                    </a>
+                  ) : (
+                    <Link key={m.label} to={m.path} className={`side-drop-item ${on ? 'active' : ''}`} aria-current={on ? 'page' : undefined} onClick={() => pick(m.path)}>
+                      {words}
+                    </Link>
+                  )
+                })}
+              </div>
+            </div>
           ) : item.menu ? (
-            // No page of its own (Community, Study, More): a click opens its menu at once, as pointing at it does after a moment.
+            // No page of its own (Community, Study, and More on the rail): a click opens its menu at once, as pointing at it does after a moment.
             <button
               key={item.id}
-              className={`sidebar-item ${here ? 'active' : ''} ${item.id === 'more' ? 'more-item' : ''}`}
+              className={`sidebar-item ${here ? 'active' : ''}`}
               title={rail ? item.label : undefined}
               aria-haspopup="menu"
               aria-expanded={menu?.item.id === item.id}

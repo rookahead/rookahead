@@ -17,6 +17,8 @@ export interface NavItem {
   also?: Route[]
   /** Its own pages, shown beside it when it's pointed at (desktop): Community's feed, leaderboard and blog, Study's two boards. */
   menu?: NavShortcut[]
+  /** Its menu opens under its row and pushes the rest down (beside it on the rail, which has no room for words). */
+  inPlace?: boolean
 }
 
 export interface NavShortcut {
@@ -123,25 +125,26 @@ export const NAV_ITEMS: NavItem[] = [
       { label: 'Bootcamp', path: '/bootcamp', solid: TENT },
     ],
   },
-  // Rookahead's main thing, one click from any page. The coach's speech bubble, a verdict's star cut out of it.
-  {
-    id: 'analysis',
-    label: 'Game review',
-    path: '/analysis',
-    icon: 'M5 3.1h14a2.9 2.9 0 0 1 2.9 2.9v9a2.9 2.9 0 0 1-2.9 2.9h-6.7l-4.8 3.7a.6.6 0 0 1-1-.5v-3.2H5a2.9 2.9 0 0 1-2.9-2.9V6A2.9 2.9 0 0 1 5 3.1zM12 5.27L13.38 8.83L17.19 9.04L14.22 11.46L15.21 15.15L12 13.07L8.79 15.15L9.78 11.46L6.81 9.04L10.62 8.83Z',
-  },  // The rest, a little apart: what's worth finding but isn't a place you go every day.
+  // The rest: worth finding, but not a place you go every day. It opens in place, under its own row.
   {
     id: 'more',
     label: 'More',
     path: null,
     icon: DOTS,
     also: ['help'],
+    inPlace: true,
     menu: [
       { label: 'Help us get better', path: '/help', solid: { icon: FACE_PIECES.pawn } },
       { label: 'Discord', path: DISCORD_URL, solid: { icon: DISCORD }, outside: true },
     ],
   },
-
+  // Rookahead's main thing, one click from any page, standing apart from the rest. The coach's speech bubble, a verdict's star cut out of it.
+  {
+    id: 'analysis',
+    label: 'Game review',
+    path: '/analysis',
+    icon: 'M5 3.1h14a2.9 2.9 0 0 1 2.9 2.9v9a2.9 2.9 0 0 1-2.9 2.9h-6.7l-4.8 3.7a.6.6 0 0 1-1-.5v-3.2H5a2.9 2.9 0 0 1-2.9-2.9V6A2.9 2.9 0 0 1 5 3.1zM12 5.27L13.38 8.83L17.19 9.04L14.22 11.46L15.21 15.15L12 13.07L8.79 15.15L9.78 11.46L6.81 9.04L10.62 8.83Z',
+  },
 ]
 
 /** The phone's tab bar. You is your profile, its settings behind a gear. Playing starts from Home's button. */
