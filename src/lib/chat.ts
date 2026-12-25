@@ -8,7 +8,8 @@ import { dayLabel } from './myGames'
 
 export const MESSAGE_MAX = 1000
 
-/** Rookahead's own messages (rookahead_says in the schema): read like a chat, not answered. Nobody can take the name. */
+/** Rookahead's own messages (rookahead_says in the schema): read like a chat; what's written back is feedback.
+ *  Nobody can take the name. */
 export const ROOKAHEAD = 'Rookahead'
 export const isRookahead = (name: string) => name.toLowerCase() === 'rookahead'
 
@@ -288,10 +289,13 @@ export const unseenMessages = (chats: Chat[]): number => chats.reduce((n, c) => 
 // ── What Rookahead writes ──
 
 export type NotePart = string | { label: string; to: string }
-export type NoteBlock = { kind: 'title'; text: string } | { kind: 'text'; parts: NotePart[] } | { kind: 'button'; label: string; to: string }
+export type NoteBlock = { kind: 'title'; text: string } | { kind: 'text'; parts: NotePart[] } | { kind: 'button'; label: string; to: string } | { kind: 'answer'; label: string }
 
 /** A page of ours or a secure address, nothing else. */
 const LINK = /\[([^\]\n]+)\]\((\/(?!\/)[^\s)]*|https:\/\/[^\s)]+)\)/g
+
+/** An answer to press under the message: "[Already done](answer)" on a line of its own. */
+const ANSWER = /^\[([^\]\n]+)\]\(answer\)$/
 
 /** "# Words" is the heading, [words](address) a link, and a button on a line of its own; an empty line starts a paragraph. */
 export function readNote(body: string): NoteBlock[] {
@@ -313,7 +317,11 @@ export function readNote(body: string): NoteBlock[] {
   }
   for (const line of body.split('\n')) {
     const [only] = line.trim().matchAll(LINK)
-    if (only && only[0] === line.trim()) {
+    const answer = ANSWER.exec(line.trim())
+    if (answer) {
+      paragraph()
+      blocks.push({ kind: 'answer', label: answer[1] })
+    } else if (only && only[0] === line.trim()) {
       paragraph()
       blocks.push({ kind: 'button', label: only[1], to: only[2] })
     } else if (!blocks.length && !lines.length && line.startsWith('# ')) blocks.push({ kind: 'title', text: line.slice(2).trim() })
@@ -329,6 +337,7 @@ export const noteStart = (body: string) =>
   body
     .replace(/^# .*\n+(?=\S)/, '')
     .replace(/^# /, '')
+    .replace(/^\[[^\]\n]+\]\(answer\)$/gm, '')
     .replace(LINK, '$1')
     .replace(/\[([^\]\n]*)(\]\([^)]*)?$/, '$1')
     .replace(/\s+/g, ' ')

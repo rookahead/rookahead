@@ -6,13 +6,14 @@ import { ChatList, MessagesGuest, NewMessageButton, SearchBox } from '../compone
 import { MiniBoard } from '../components/MiniBoard'
 import { NavIcon } from '../components/NavIcons'
 import { PageHeader } from '../components/PageHeader'
-import { BLOCK, CROSS, DOTS, MESSAGES_ICON, PERSON, Ringed, SEND } from '../components/PeopleIcons'
+import { BLOCK, CROSS, DOTS, MESSAGES_ICON, PERSON, Ringed, SEND, TICK } from '../components/PeopleIcons'
 import { Skel } from '../components/Skeleton'
 import { useMediaQuery } from '../hooks/useMediaQuery'
 import { useAccount } from '../lib/account'
 import { clockTime, groupMessages, isRookahead, loadThread, MESSAGE_MAX, readChat, readNote, ROOKAHEAD, sendMessage, useChats, useThread, type Message, type SentGame } from '../lib/chat'
 import type { MoveClass } from '../lib/classify'
-import { keepDraft, useDraft } from '../lib/drafts'
+import { keepDraft, suggestDraft, useDraft } from '../lib/drafts'
+import { sendFeedback, useMyFeedback } from '../lib/feedback'
 import { useImmersive } from '../lib/immersive'
 import { exportPgn } from '../lib/pgn'
 import { presenceOf, useOnLichess } from '../lib/playingNow'
@@ -183,9 +184,7 @@ function ChatPane({ name, phone, theme, onOpenAnalysis }: { name: string; phone:
         </p>
       )}
       {ours ? (
-        <p className="chat-closed">
-          You can’t reply here. <Link to="/feedback">Send feedback</Link>
-        </p>
+        <WriteToUs last={thread.messages.at(-1)} />
       ) : friend || !(friendsLoaded && chatsLoaded) ? (
         <Composer name={low} focus={!phone} onSend={(t) => void send(t)} />
       ) : (
@@ -324,7 +323,7 @@ function Note({ body }: { body: string }) {
       {readNote(body).map((b, i) =>
         b.kind === 'title' ? (
           <h4 key={i}>{b.text}</h4>
-        ) : b.kind === 'button' ? (
+        ) : b.kind === 'answer' ? null : b.kind === 'button' ? (
           link(b.label, b.to, 'btn small accent-btn', i)
         ) : (
           <div key={i}>{b.parts.map((p, j) => (typeof p === 'string' ? p : link(p.label, p.to, undefined, j)))}</div>
@@ -334,7 +333,65 @@ function Note({ body }: { body: string }) {
   )
 }
 
-function Composer({ name, focus, onSend }: { name: string; focus: boolean; onSend: (text: string) => void }) {
+/**
+ * Under Rookahead's messages: the answer its latest one asks for, and a box for anything else. Both go to us as feedback,
+ * and the bell has our answer.
+ */
+function WriteToUs({ last }: { last?: Message }) {
+  const { items } = useMyFeedback()
+  const [writing, setWriting] = useState(false)
+  const [sending, setSending] = useState(false)
+  const [said, setSaid] = useState<{ ok: boolean; text: string } | null>(null)
+  const note = last ? readNote(last.text) : []
+  const answer = note.find((b) => b.kind === 'answer')?.label
+  // Which message it answers, for us to read.
+  const title = note.find((b) => b.kind === 'title')?.text
+  const words = answer && (title ? `${answer} (${title})` : answer)
+  const answered = Boolean(last && items.some((f) => f.what === words && f.at > last.at))
+
+  const send = async (text: string, typed: boolean) => {
+    setSending(true)
+    setSaid(null)
+    const problem = await sendFeedback({ kind: 'idea', what: text, steps: '', expected: '', place: '' }, [])
+    setSending(false)
+    // Not gone: back in the box, to send again.
+    if (problem && typed) suggestDraft(ROOKAHEAD, text)
+    if (!problem) setWriting(false)
+    setSaid(problem ? { ok: false, text: problem } : { ok: true, text: typed ? 'Thanks, we got it! You’ll hear back in the bell.' : 'Thanks, we got it!' })
+  }
+  return (
+    <>
+      {said && (
+        <p className={said.ok ? 'chat-thanks' : 'form-error chat-error'} role={said.ok ? 'status' : 'alert'}>
+          {said.text}
+        </p>
+      )}
+      {writing ? (
+        <Composer name={ROOKAHEAD} focus words="Write to us" onSend={(t) => void send(t, true)} />
+      ) : (
+        <div className="chat-answers">
+          {words && !answered && (
+            <button className="btn line-btn" disabled={sending} onClick={() => void send(words, false)}>
+              {TICK}
+              {answer}
+            </button>
+          )}
+          <button
+            className="btn line-btn"
+            onClick={() => {
+              setSaid(null)
+              setWriting(true)
+            }}
+          >
+            Write to us
+          </button>
+        </div>
+      )}
+    </>
+  )
+}
+
+function Composer({ name, focus, words = 'Message', onSend }: { name: string; focus: boolean; /** In the empty box. */ words?: string; onSend: (text: string) => void }) {
   const text = useDraft(name)
   const box = useRef<HTMLTextAreaElement>(null)
   const write = (t: string) => keepDraft(name, t)
@@ -368,8 +425,8 @@ function Composer({ name, focus, onSend }: { name: string; focus: boolean; onSen
         rows={1}
         value={text}
         maxLength={MESSAGE_MAX}
-        placeholder="Message"
-        aria-label="Message"
+        placeholder={words}
+        aria-label={words}
         onChange={(e) => write(e.target.value)}
         onKeyDown={(e) => {
           // A keyboard's Enter sends, Shift+Enter starts a line; a touch one's starts a line, its button sends.

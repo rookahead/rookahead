@@ -23590,8 +23590,29 @@ a.you-row:active {
   margin: 0 20px 4px;
 }
 
-.chat-closed a {
-  color: var(--link);
+/* Under Rookahead's messages, before you write. */
+.chat-answers {
+  flex: none;
+  display: flex;
+  gap: 8px;
+  padding: 8px 16px 16px;
+}
+
+.chat-answers svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.chat-thanks {
+  flex: none;
+  margin: 0 20px 4px;
+  color: var(--muted);
+  font: 500 13.5px/20px var(--font-ui);
 }
 
 .chat-closed {

@@ -47,6 +47,11 @@ describe('from Rookahead', () => {
     ])
   })
 
+  it('takes an answer to press from the message', () => {
+    expect(readNote('Hi.\n\n[Already done](answer)')).toEqual([{ kind: 'text', parts: ['Hi.'] }, { kind: 'answer', label: 'Already done' }])
+    expect(noteStart('# A\nHi.\n\n[Already done](answer)')).toBe('Hi.')
+  })
+
   it('links only to us and secure addresses', () => {
     for (const to of ['javascript:alert(1)', 'http://a.com', '//a.com']) expect(readNote(`[a](${to})`)).toEqual([{ kind: 'text', parts: [`[a](${to})`] }])
   })
