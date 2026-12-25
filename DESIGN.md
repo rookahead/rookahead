@@ -397,7 +397,8 @@ tooltip), when, and your accuracy once reviewed. Hairlines between rows start at
 70%: no fill, no movement. The same rows on phones (Home, the You tab, All games), 70px tall, the words a size up.
 
 **My games** (/profile/games): the title and a round + (Add game), then one outlined bar 52px tall: the search, and the
-filters behind the sliders. Filters on are pills in `--here` under it, each taking itself off. **Add game** is a 480px window in
+filters behind the sliders. Filters on are pills in `--here` under it, each taking itself off. The same bar goes wherever a list is
+searched (SearchBar.tsx): never a new one. **Add game** is a 480px window in
 two steps: Make moves (a real board, 45px squares at most) or Paste PGN, then the details, filled in from the game. A game you
 added shows its clock where others show the hour, and has a dots menu.
 
@@ -415,9 +416,10 @@ ready to claim or has come.
 **Openings** (/openings, pages/Openings.tsx, openings.css, lib/courses.ts), in Study's menu and a phone's Study tab. No banner and no pictures: boards.
 Choosing one: the coach's line, then outlined cards, two in a row (one on a phone): a 1px line, nothing behind it, brighter when pointed at. In each
 the whole board (168px, 124px on a phone) from your side with the opening's moves on it, the last one lit, playing them once when pointed at; beside it
-its name, one line about it and how many lines.
-Once you've started, a card on top: the next line's board, its name, a bar in the course's chapters, Carry on. At the top, in one 44px row (two on a
-phone): the search, All/White/Black, the order. Opened, a card grows into its page on any screen (0.32s, only what's in view drawn until it's there)
+its name, one line about it and how many lines. A to Z unless you change the order, a letter (display 750, 24px) over the first card of each; by rating or as we suggest, no letters.
+Once you've started one, its card says 3/15 lines over one plain 5px
+bar; nothing else is said about it on the list. At the top, My games' search bar with the filters behind its sliders:
+Studying (those you're part way through, there once you have one), your side, the order. Opened, a card grows into its page on any screen (0.32s, only what's in view drawn until it's there)
 (:root[data-zoom], as Play's cards on a phone), and Back shrinks the page into it, the list as you left it. An opening's page: Home's 1128px; at
 the left the coach's word over a 512px board that keeps playing the moves, at the right its name (display 750, 60px), chips, the ratings as a bar on a
 scale of 400 to 2600, three facts and Start learning; under them a row of the page's parts that sticks to the top. Playing a line is the Rated page's board: an arrow and a word from the coach

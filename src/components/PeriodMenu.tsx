@@ -1,12 +1,13 @@
-// One choice as a chip that opens a short menu under it: the puzzle history's and rating's stretch of time, the openings' order.
+// A stretch of time as one chip that opens a short menu under it: the puzzle history's, the puzzle rating's.
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import type { Period } from '../lib/legendary'
 
 /**
- * One choice (a stretch of time, unless `label` says otherwise), as a chip that opens a short menu under it (the gear
- * menu's rows): the one chosen ticked. Its right edge stays in line with the chip's.
+ * The stretch of time, as one chip that opens a short menu under it (the gear menu's rows): the stretch chosen
+ * ticked. Its right edge stays in line with the chip's.
  */
-export function PeriodMenu<T extends string>({ label = 'When', value, options, onChange }: { label?: string; value: T; options: [T, string][]; onChange: (p: T) => void }) {
+export function PeriodMenu({ value, options, onChange }: { value: Period; options: [Period, string][]; onChange: (p: Period) => void }) {
   const button = useRef<HTMLButtonElement>(null)
   const menu = useRef<HTMLDivElement>(null)
   const [at, setAt] = useState<{ top: number; right: number } | null>(null)
@@ -38,7 +39,7 @@ export function PeriodMenu<T extends string>({ label = 'When', value, options, o
   const name = options.find(([p]) => p === value)?.[1]
   return (
     <>
-      <button ref={button} className="filter-chip all period-chip" onClick={toggle} aria-haspopup="menu" aria-expanded={!!at} aria-label={`${label}: ${name}`}>
+      <button ref={button} className="filter-chip all period-chip" onClick={toggle} aria-haspopup="menu" aria-expanded={!!at} aria-label={`When: ${name}`}>
         {name}
         <svg viewBox="0 0 24 24" aria-hidden>
           <path d="m6 9 6 6 6-6" />
@@ -46,7 +47,7 @@ export function PeriodMenu<T extends string>({ label = 'When', value, options, o
       </button>
       {at &&
         createPortal(
-          <div ref={menu} className="gear-menu period-menu" style={at} role="menu" aria-label={label}>
+          <div ref={menu} className="gear-menu period-menu" style={at} role="menu" aria-label="When">
             {options.map(([p, text]) => (
               <button
                 key={p}

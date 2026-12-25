@@ -1,18 +1,16 @@
-// The openings to choose from, and, once you've started one, where you are in it.
+// The openings to choose from, each with how far you are once you've started it.
 import { Chess } from 'chess.js'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { CoachFace } from '../../components/CoachFace'
 import { Link } from '../../components/Link'
 import { MiniBoard } from '../../components/MiniBoard'
 import { NavIcon } from '../../components/NavIcons'
-import { SEARCH } from '../../components/PeopleIcons'
-import { PeriodMenu } from '../../components/PeriodMenu'
-import { PillTabs } from '../../components/PillTabs'
+import { FilterRow, FiltersOn, FiltersWindow, SearchBar } from '../../components/SearchBar'
 import { NavItemIcon } from '../../components/Sidebar'
-import { courseState, linesOf, OPENINGS, searchOpenings, type Course, type Opening, type OpeningProgress, type OpeningSearch, type OpeningSort } from '../../lib/courses'
+import { ALL_OPENINGS, courseState, OPENINGS, searchOpenings, type Course, type Opening, type OpeningProgress, type OpeningSearch, type OpeningSort } from '../../lib/courses'
 import { KNIGHT } from '../../lib/nav'
 import type { Settings } from '../../lib/settings'
-import { ChapterBar, sideName } from './parts'
+import { KnownBar, sideName } from './parts'
 
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -31,7 +29,7 @@ function Thumb({ opening, n, settings }: { opening: Opening; n: number; settings
 }
 
 /** An opening's card. Pointed at, its board plays the opening from the start, once, and stays on it. */
-function Card({ opening, known, settings }: { opening: Opening; known: number | null; settings: Settings }) {
+function Card({ opening, begun, settings }: { opening: Opening; begun?: { state: ReturnType<typeof courseState> }; settings: Settings }) {
   const all = opening.moves.split(' ').length
   const [n, setN] = useState(all)
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
@@ -50,7 +48,8 @@ function Card({ opening, known, settings }: { opening: Opening; known: number | 
       <span className="op-words">
         <strong>{opening.name}</strong>
         <small>{opening.about}</small>
-        <b>{!opening.lines ? 'Soon' : known === null ? `${opening.lines} lines` : `${known}/${opening.lines} lines`}</b>
+        <b>{!opening.lines ? 'Soon' : begun ? `${begun.state.known}/${opening.lines} lines` : `${opening.lines} lines`}</b>
+        {begun && <KnownBar known={begun.state.known} total={begun.state.total} />}
       </span>
     </>
   )
@@ -74,27 +73,39 @@ function Card({ opening, known, settings }: { opening: Opening; known: number | 
 }
 
 const SORTS: [OpeningSort, string][] = [
-  ['ours', 'Suggested'],
   ['name', 'A to Z'],
-  ['low', 'Lowest rating'],
-  ['high', 'Highest rating'],
+  ['ours', 'Suggested'],
+  ['low', 'Low rating'],
+  ['high', 'High rating'],
 ]
-const SIDES = [
-  ['both', 'All'],
-  ['white', 'White'],
-  ['black', 'Black'],
-] as const
+
+/** What's been chosen in the filters, with its name. */
+const chosen = ({ side, studying, sort }: OpeningSearch) =>
+  [studying && ['studying', 'Studying'], side !== 'both' && ['side', sideName(side)], sort !== 'name' && ['sort', SORTS.find(([s]) => s === sort)![1]]].filter(Boolean) as ['studying' | 'side' | 'sort', string][]
+
+/** Which openings and their order; nothing changes until they're applied. */
+function Filters({ search, begun, onApply, onClose }: { search: OpeningSearch; begun: boolean; onApply: (s: OpeningSearch) => void; onClose: () => void }) {
+  const [pick, setPick] = useState(search)
+  return (
+    <FiltersWindow none={!chosen(pick).length} onClear={() => setPick({ ...ALL_OPENINGS, find: pick.find })} onApply={() => onApply(pick)} onClose={onClose}>
+      {begun && <FilterRow label="Show" value={pick.studying ? 'studying' : 'all'} options={[['all', 'All'], ['studying', 'Studying']]} onChange={(v) => setPick({ ...pick, studying: v === 'studying' })} />}
+      <FilterRow label="You play" value={pick.side} options={[['both', 'Both'], ['white', 'White'], ['black', 'Black']]} onChange={(side) => setPick({ ...pick, side })} />
+      <FilterRow label="Order" value={pick.sort} options={SORTS} onChange={(sort) => setPick({ ...pick, sort })} />
+    </FiltersWindow>
+  )
+}
 
 export function Choose({ search, onSearch, courses, progress, settings, phone }: { search: OpeningSearch; onSearch: (s: OpeningSearch) => void; courses: Record<string, Course>; progress: OpeningProgress | undefined; settings: Settings; phone: boolean }) {
   const begun = OPENINGS.flatMap((opening) => {
     const course = courses[opening.id]
     const state = course && courseState(progress, course)
-    return state?.begun ? [{ opening, course, state }] : []
+    return state?.begun ? [{ opening, state }] : []
   })
-  // One you know from end to end has nothing to go on with: its card says so.
+  // Those you're part way through: with none of them left, there's nothing to narrow to.
   const going = begun.filter((b) => b.state.known < b.state.total)
-  const found = searchOpenings(search, courses)
-  const looking = Boolean(search.find.trim()) || search.side !== 'both'
+  const asked = { ...search, studying: search.studying && going.length > 0 }
+  const found = searchOpenings(asked, courses, asked.studying ? going.map((b) => b.opening) : OPENINGS)
+  const [filtering, setFiltering] = useState(false)
   const hello = going.length ? 'Back for more? Pick up where you left off.' : 'Pick an opening. I’ll play the other side.'
   return (
     <main className={`${phone ? 'phone-home' : 'home'} op-page`}>
@@ -119,20 +130,19 @@ export function Choose({ search, onSearch, courses, progress, settings, phone }:
           </div>
         </header>
       )}
-      <div className="op-bar">
-        <label className="people-search">
-          {SEARCH}
-          <input type="search" value={search.find} onChange={(e) => onSearch({ ...search, find: e.target.value })} placeholder="Search openings" aria-label="Search openings" spellCheck={false} autoCapitalize="off" autoComplete="off" enterKeyHint="search" />
-        </label>
-        <PillTabs label="Your side" value={search.side} large options={[...SIDES]} onChange={(side) => onSearch({ ...search, side })} />
-        <PeriodMenu label="Sort" value={search.sort} options={SORTS} onChange={(sort) => onSearch({ ...search, sort })} />
+      <div className="op-find">
+        <SearchBar value={search.find} placeholder="Search openings" filtered={chosen(asked).length > 0} onChange={(find) => onSearch({ ...search, find })} onFilters={() => setFiltering(true)} />
+        <FiltersOn on={chosen(asked)} onRemove={(key) => onSearch({ ...search, [key]: ALL_OPENINGS[key] })} onClear={() => onSearch({ ...ALL_OPENINGS, find: search.find })} />
       </div>
-      {/* Looking for one, they're out of the way. */}
-      {!looking && going.map((b) => <GoOn key={b.opening.id} {...b} progress={progress} settings={settings} />)}
+      {filtering && <Filters search={asked} begun={going.length > 0} onApply={onSearch} onClose={() => setFiltering(false)} />}
       {!found.length && <p className="op-none">No openings like that yet.</p>}
       <div className="op-cards">
-        {found.map((o) => (
-          <Card key={o.id} opening={o} known={begun.find((b) => b.opening === o)?.state.known ?? null} settings={settings} />
+        {found.map((o, i) => (
+          <div key={o.id} className="op-cell">
+            {/* A to Z: a letter over the first of its openings, in the room between the rows. */}
+            {search.sort === 'name' && <h2 className="op-letter">{o.name[0] !== found[i - 1]?.name[0] && o.name[0]}</h2>}
+            <Card opening={o} begun={begun.find((b) => b.opening === o)} settings={settings} />
+          </div>
         ))}
       </div>
       {phone && (
@@ -143,39 +153,5 @@ export function Choose({ search, onSearch, courses, progress, settings, phone }:
         </Link>
       )}
     </main>
-  )
-}
-
-/** Where you are in an opening you've started: the line that's next, and the way to it. */
-function GoOn({ opening, course, state, progress, settings }: { opening: Opening; course: Course; state: ReturnType<typeof courseState>; progress: OpeningProgress | undefined; settings: Settings }) {
-  const line = linesOf(opening, course).find((l) => l.id === state.next)!
-  const { fen, last } = useMemo(() => {
-    const chess = new Chess()
-    // Two moves into the line: past what all of them share.
-    let last: [string, string] | undefined
-    for (const san of line.all.slice(0, opening.moves.split(' ').length + 3)) {
-      const m = chess.move(san)
-      last = [m.from, m.to]
-    }
-    return { fen: chess.fen(), last }
-  }, [line, opening])
-  return (
-    <section className="home-card op-on">
-      <MiniBoard fen={fen} orientation={opening.side} theme={settings.boardTheme} lastMove={last} label={line.name} />
-      <div className="op-on-words">
-        <small>{opening.name}</small>
-        <h2>{line.name}</h2>
-        <ChapterBar course={course} progress={progress} />
-        <p>
-          <b>
-            {state.known}/{state.total}
-          </b>{' '}
-          lines known
-        </p>
-      </div>
-      <Link to={`/openings/${opening.id}/${line.id}`} className="op-start">
-        Carry on
-      </Link>
-    </section>
   )
 }

@@ -37,10 +37,12 @@ export type OpeningSort = 'ours' | 'name' | 'low' | 'high'
 export interface OpeningSearch {
   find: string
   side: Color | 'both'
+  /** Only those you're part way through: the caller gives them. */
+  studying: boolean
   sort: OpeningSort
 }
 
-export const ALL_OPENINGS: OpeningSearch = { find: '', side: 'both', sort: 'ours' }
+export const ALL_OPENINGS: OpeningSearch = { find: '', side: 'both', studying: false, sort: 'name' }
 
 const plain = (text: string) => text.toLowerCase().replace(/\d+\.+/g, ' ').replace(/[^a-z0-9]+/g, ' ').trim()
 

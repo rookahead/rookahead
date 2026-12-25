@@ -10,7 +10,7 @@ import { courseState, type Course, type Opening, type OpeningProgress, type Scen
 import type { Settings } from '../../lib/settings'
 import { transitionsDone } from '../../hooks/useSettled'
 import { CoachTop } from '../play/CoachSetup'
-import { ChapterBar, CoachSays, sideName } from './parts'
+import { CoachSays, KnownBar, sideName } from './parts'
 
 const PARTS = [
   ['why', 'Why play it'],
@@ -177,7 +177,7 @@ export function About({ opening, course, progress, settings, phone }: { opening:
   const go = state.known === state.total ? 'Play again' : state.begun ? 'Carry on' : 'Start learning'
   const act = (
     <div className="og-act">
-      {state.begun && <ChapterBar course={course} progress={progress} />}
+      {state.begun && <KnownBar known={state.known} total={state.total} />}
       <p>
         {state.begun ? (
           <>

@@ -7,9 +7,8 @@ import { MenuButton } from '../../components/GearMenu'
 import { GameDays, GameDaysSkeleton } from '../../components/HomeGames'
 import { PencilIcon, SolidIcon } from '../../components/NavIcons'
 import { PageHeader } from '../../components/PageHeader'
-import { DOTS, PLUS, Ringed, SEARCH } from '../../components/PeopleIcons'
-import { PillTabs } from '../../components/PillTabs'
-import { WindowDialog } from '../../components/WindowDialog'
+import { DOTS, PLUS, Ringed } from '../../components/PeopleIcons'
+import { FilterRow, FiltersOn, FiltersWindow, SearchBar } from '../../components/SearchBar'
 import { useAccount } from '../../lib/account'
 import { loadAdded, removeAdded, type AddedGame } from '../../lib/addedGames'
 import { gameDays } from '../../lib/homeGames'
@@ -24,14 +23,6 @@ const PAGE = 40
 const PHONE_PAGE = 15
 /** How long a game you've just added stays lit. */
 const FRESH_MS = 1800
-
-const SLIDERS = (
-  <svg className="line" viewBox="0 0 24 24" aria-hidden>
-    <path d="M3 7.5h9.2M18.8 7.5H21M3 16.5h2.2M11.8 16.5H21" />
-    <circle cx="15.5" cy="7.5" r="3.1" />
-    <circle cx="8.5" cy="16.5" r="3.1" />
-  </svg>
-)
 
 interface ListProps {
   games: MyGame[]
@@ -92,39 +83,17 @@ export function GamesList({ games, reviews, busy, phone, error, theirs = false, 
 
   return (
     <>
-      <div className="my-games-bar">
-        <label>
-          {SEARCH}
-          <input
-            value={search}
-            onChange={(e) => {
-              setSearch(e.target.value)
-              setShown(pageSize)
-            }}
-            placeholder="Search player or opening"
-            aria-label="Search player or opening"
-            spellCheck={false}
-            autoComplete="off"
-            enterKeyHint="search"
-          />
-        </label>
-        <button className={`icon-btn ${narrowed(filters) ? 'on' : ''}`} onClick={() => setFiltering(true)} aria-label="Filters" title="Filters">
-          {SLIDERS}
-        </button>
-      </div>
-      {narrowed(filters) && (
-        <div className="my-games-on">
-          {chosen(filters).map(([key, label]) => (
-            <button key={key} className="my-games-pill" onClick={() => change({ ...filters, [key]: 'all' })} aria-label={`Remove ${label}`}>
-              {label}
-              <span aria-hidden>✕</span>
-            </button>
-          ))}
-          <button className="link-btn" onClick={() => change(ALL)}>
-            Clear all
-          </button>
-        </div>
-      )}
+      <SearchBar
+        value={search}
+        placeholder="Search player or opening"
+        filtered={narrowed(filters)}
+        onChange={(v) => {
+          setSearch(v)
+          setShown(pageSize)
+        }}
+        onFilters={() => setFiltering(true)}
+      />
+      <FiltersOn on={chosen(filters)} onRemove={(key) => change({ ...filters, [key]: 'all' })} onClear={() => change(ALL)} />
       <section ref={list} className={`home-card games-card ${busy ? 'skel-group' : ''}`} aria-label="Games" aria-busy={busy || undefined}>
         {error && <p className="games-error">{error}</p>}
         {busy ? (
@@ -241,34 +210,15 @@ function FiltersDialog({ filters, games, theirs, onApply, onClose }: { filters: 
   const speeds = speedsIn(games)
   const sources = sourcesIn(games)
   const row = <K extends keyof Filters>(key: K, label: string, options: (readonly [Filters[K], string])[]) => (
-    <div className="add-game-field">
-      <span aria-hidden>{label}</span>
-      <PillTabs large label={label} value={pick[key]} options={options} onChange={(v) => setPick((p) => ({ ...p, [key]: v }))} />
-    </div>
+    <FilterRow label={label} value={pick[key]} options={options} onChange={(v) => setPick((p) => ({ ...p, [key]: v }))} />
   )
   return (
-    <WindowDialog title="Filters" className="filters-dialog" onClose={onClose}>
-      <div className="add-game">
-        {row('result', 'Result', [['all', 'All'], ['win', 'Wins'], ['loss', 'Losses'], ['draw', 'Draws']])}
-        {!theirs && row('review', 'Review', [['all', 'All'], ['to', 'To review'], ['done', 'Reviewed']])}
-        {speeds.length > 1 && row('speed', 'Speed', [['all', 'All'], ...speeds.map((s) => [s, SPEED_LABEL[s]] as const)])}
-        {sources.length > 1 && row('source', 'Where from', [['all', 'Everywhere'], ...sources.map((s) => [s, SOURCE_NAME[s]] as const)])}
-        {row('when', 'Played', [['all', 'All time'], ['week', 'This week'], ['month', 'This month']])}
-        <div className="add-game-foot">
-          <button className="btn line-btn" disabled={!narrowed(pick)} onClick={() => setPick(ALL)}>
-            Clear all
-          </button>
-          <button
-            className="btn accent-btn"
-            onClick={(e) => {
-              onApply(pick)
-              e.currentTarget.closest('dialog')?.close()
-            }}
-          >
-            Apply
-          </button>
-        </div>
-      </div>
-    </WindowDialog>
+    <FiltersWindow none={!narrowed(pick)} onClear={() => setPick(ALL)} onApply={() => onApply(pick)} onClose={onClose}>
+      {row('result', 'Result', [['all', 'All'], ['win', 'Wins'], ['loss', 'Losses'], ['draw', 'Draws']])}
+      {!theirs && row('review', 'Review', [['all', 'All'], ['to', 'To review'], ['done', 'Reviewed']])}
+      {speeds.length > 1 && row('speed', 'Speed', [['all', 'All'], ...speeds.map((s) => [s, SPEED_LABEL[s]] as const)])}
+      {sources.length > 1 && row('source', 'Where from', [['all', 'Everywhere'], ...sources.map((s) => [s, SOURCE_NAME[s]] as const)])}
+      {row('when', 'Played', [['all', 'All time'], ['week', 'This week'], ['month', 'This month']])}
+    </FiltersWindow>
   )
 }

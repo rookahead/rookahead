@@ -33,16 +33,17 @@ describe('the openings', () => {
 describe('looking for an opening', () => {
   const look = (ask: Partial<typeof ALL_OPENINGS>) => searchOpenings({ ...ALL_OPENINGS, ...ask }, COURSES).map((o) => o.id)
   it('goes by name, family, side and moves', () => {
-    expect(look({ find: '' })).toEqual(OPENINGS.map((o) => o.id))
+    expect(look({ find: '', sort: 'ours' })).toEqual(OPENINGS.map((o) => o.id))
     expect(look({ find: 'SCOT' })).toEqual(['scotch-game'])
     expect(look({ find: 'caro kann' })).toEqual(['caro-kann'])
     expect(look({ find: 'italian' })).toEqual(['evans-gambit', 'giuoco-piano'])
-    expect(look({ find: '1. d4 d5' })).toEqual(['jobava-london', 'caro-kann'])
+    expect(look({ find: '1. d4 d5' })).toEqual(['caro-kann', 'jobava-london'])
     expect(look({ side: 'black' })).toEqual(['caro-kann'])
     expect(look({ find: 'zzz' })).toEqual([])
+    expect(searchOpenings({ ...ALL_OPENINGS, studying: true }, COURSES, [openingById('scotch-game')!, openingById('caro-kann')!]).map((o) => o.id)).toEqual(['caro-kann', 'scotch-game'])
   })
   it('sorts by name and by rating', () => {
-    expect(look({ sort: 'name' })[0]).toBe('caro-kann')
+    expect(look({})).toEqual(['caro-kann', 'evans-gambit', 'giuoco-piano', 'jobava-london', 'scotch-game'])
     expect(look({ sort: 'low' })).toEqual(['giuoco-piano', 'scotch-game', 'jobava-london', 'caro-kann', 'evans-gambit'])
     expect(look({ sort: 'high' })).toEqual(['evans-gambit', 'giuoco-piano', 'scotch-game', 'jobava-london', 'caro-kann'])
     expect(OPENINGS[0].id).toBe('evans-gambit')
