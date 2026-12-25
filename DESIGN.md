@@ -305,11 +305,16 @@ in the rest. The right column stays put while the main column scrolls. Designed 
 1920 × 1080 screen at 125%): the right column scrolls on its own when it's taller than that.
 
 Right column, top to bottom (it scrolls by itself; a 6px handle shows 6px beside it only while it moves): four small
-tiles, two by two, 174 × 198px (Fix your mistakes, the review's blunder mark at 92px that spins like a coin into the Legendary mark with purple sparkles while you point at it; Puzzles, two fanned boards in your colours, pieces showing on the one behind; Coach, a teaching board hung on a cord (your colours in a white frame, still) showing back-rank mate just played: the rook's two squares the last move's blue (#20aadc) with a thin white arrow up them, the king's square the Puzzles tile's red (--danger at 75%), the lilac pointer at the rook; Cassie, the white rook, the computer you play, floating slowly), the
+tiles, two by two, 174 × 198px (everything you can play: Puzzles, two fanned boards in your colours, pieces showing on the one behind; Coach, a teaching board hung on a cord (your colours in a white frame, still) showing back-rank mate just played: the rook's two squares the last move's blue (#20aadc) with a thin white arrow up them, the king's square the Puzzles tile's red (--danger at 75%), the lilac pointer at the rook; Cassie, the white rook, the computer you play, floating slowly; Play a friend, two 92px rooks in the board's blues, eye to eye at its foot), the
 blue card (Play online, about 320px: the players on Lichess now, an 80px time selector beside an 80px
 Rated/Casual block (a trophy or a cup and its word; tapping flips it), an 80px Start, Powered by Lichess with its knight; one saturated blue in three steps: card #00206b, controls #002f9e, Start
 #3874ff with white text, small text #88a2dd; Home's first-visit welcome card and Play's online card use the same three steps). The tiles' little boards use the board pieces (see Pieces), shrunk to 82% about the square's centre. Widgets: five to a row, 128px tall,
 sharing the main column's width. Game rows: 72px.
+
+The sidebar, top to bottom: Home, Puzzles, Community, Study, More (rows 34px tall, 42px apart), then Game review on its own, 28px under them
+(its hollow button). More opens in place, unfolding in 0.24s (0.2s to shut): Help us get better and Discord as 32px rows, 14px words, Game review moving along; its chevron turns up. On the
+rail it opens beside, as Study's menu does; at its foot Support, Search, the icons and you. No Play: Home's right column has every way
+to play, so Home is lit while you play, and Back from a setup goes there. No banners in it: they have their place on Home.
 
 ### Whitespace philosophy
 
@@ -423,7 +428,7 @@ perks ticked, the other badges a row each) and They stood beside us first. Both 
 phone the ways come first, then Rewards, then the people. The two questions show one move at a time in a 948px window (a sheet on
 a phone), its whole game on the board with the eval bar: the arrows under it step through, and the button between them goes back to the
 move, which has its own arrow. Beside it, what was said, the engine's lines (each move goes on the board, with an arrow), then what we want
-from you and what it's for, over the answer. The way in is a card over Support in the sidebar, 88px, pawns carrying the rook; on a phone, the You tab. In the app there's no testers' card and nothing about money. On Train the coach Cassie sways like a
+from you and what it's for, over the answer. The way in is More in the sidebar; on a phone, the You tab. In the app there's no testers' card and nothing about money. On Train the coach Cassie sways like a
 pendulum and never stops part way; on Design with us the pencil draws her, 9 seconds round. Never slow near upright: a long edge a degree off
 turns into steps.
 

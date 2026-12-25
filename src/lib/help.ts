@@ -1,15 +1,12 @@
 import { useEffect, useState } from 'react'
-import { accountNow, client } from './account'
-import { logUse } from './usage'
+import { client } from './account'
 
-// Help us get better (/help): the card that leads there, what people answer on the page, and the people named on it.
+// Help us get better (/help): what people answer on the page, and the people named on it.
 
 export type HelpTask = 'coach' | 'verdict'
 export type VerdictAnswer = 'harsh' | 'right' | 'generous'
 
 interface Kept {
-  /** The last day the card was noted as seen. */
-  seen: string
   /** The moves already answered, as "coach 0336-21". */
   done: string[]
 }
@@ -20,11 +17,10 @@ export function loadHelp(): Kept {
   try {
     const kept = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Partial<Kept> | null
     return {
-      seen: typeof kept?.seen === 'string' ? kept.seen : '',
       done: Array.isArray(kept?.done) ? kept.done.filter((d) => typeof d === 'string') : [],
     }
   } catch {
-    return { seen: '', done: [] }
+    return { done: [] }
   }
 }
 
@@ -34,15 +30,6 @@ function save(change: Partial<Kept>): void {
   } catch {
     // Asked again next time; harmless.
   }
-}
-
-/** The card is on the screen: noted once a day. */
-export function cardSeen(): void {
-  const today = new Date().toISOString().slice(0, 10)
-  // A guest's isn't noted, so the day stays open for when they've signed in.
-  if (accountNow().status === 'guest' || loadHelp().seen === today) return
-  save({ seen: today })
-  logUse('help', 'seen')
 }
 
 /** The moves still to ask about, in an order of their own each time. */

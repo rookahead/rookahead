@@ -12,7 +12,7 @@ import { useLichessRatings, withLichess } from '../lib/lichessRatings'
 import { perfsFor } from '../lib/profile'
 import { navigate } from '../lib/router'
 import { useDailyPuzzle } from './DailyCard'
-import { DemoBoard, QueenFix, RookWatch, TileBoard } from './HomeArt'
+import { DemoBoard, RookWatch, TileBoard } from './HomeArt'
 import { LichessLogo } from './LichessLogo'
 import { SPEED_ICON } from './SpeedIcon'
 import { Link } from './Link'
@@ -65,24 +65,25 @@ function usePlay(active: boolean, games: MyGame[]) {
 export const TROPHY = 'M7 4h10v3a5 5 0 0 1-10 0zM7 5H4v1.5A3.5 3.5 0 0 0 7.5 10M17 5h3v1.5A3.5 3.5 0 0 1 16.5 10M12 12v4M8.5 20h7M10 16h4l.5 4h-5z'
 export const CUP = 'M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zM16 10.5h1.5a2.5 2.5 0 0 1 0 5H16M8 3.5c0 1.5 1.5 1.5 1.5 3M12 3.5c0 1.5 1.5 1.5 1.5 3'
 
-/**
- * The top of Home's right column: your own mistakes to fix, and puzzles. `mistakesWaiting` is null while they're
- * found; `mistakesFixed`, how many you've fixed (none waiting after some fixed is "All fixed").
- */
-export function HomeTopTiles({ mistakesWaiting, mistakesFixed }: { mistakesWaiting: number | null; mistakesFixed: number }) {
+/** Coach: a teaching board in your board's colours. */
+const coachTile = (squares: { light: string; dark: string }) => (
+  <Link to="/play/coach" className="home-card home-tile coach-tile">
+    <strong>Coach</strong>
+    <small>Learn with live feedback</small>
+    <span className="home-tile-art">
+      <DemoBoard style={{ '--sq-light': squares.light, '--sq-dark': squares.dark } as CSSProperties} />
+    </span>
+  </Link>
+)
+
+/** The top of Home's right column: puzzles, and the coach to learn with. */
+export function HomeTopTiles() {
   const { rating } = useDailyPuzzle()
   // The puzzle's board in your board's colours, as on every board you play on.
   const { boardTheme, palette } = useBoardPrefs()
   const squares = boardColors(boardTheme, palette)
   return (
-    <nav className="home-grid top" aria-label="Puzzles">
-      <Link to="/puzzles/mistakes" className="home-card home-tile mistakes-tile">
-        <strong>Fix your mistakes</strong>
-        <small>{mistakesWaiting ? `${mistakesWaiting} waiting` : mistakesWaiting === 0 && mistakesFixed ? 'All fixed' : 'From your reviews'}</small>
-        <span className="home-tile-art">
-          <QueenFix fixed={mistakesWaiting === 0 && mistakesFixed > 0} />
-        </span>
-      </Link>
+    <nav className="home-grid top" aria-label="Puzzles and the coach">
       <Link to="/puzzles/rated" className="home-card home-tile puzzle-tile">
         <strong>Puzzles</strong>
         <small>Rating {rating}</small>
@@ -113,6 +114,7 @@ export function HomeTopTiles({ mistakesWaiting, mistakesFixed }: { mistakesWaiti
           />
         </span>
       </Link>
+      {coachTile(squares)}
     </nav>
   )
 }
@@ -149,15 +151,9 @@ export function HomeGrid({ active, games, place = 'home' }: { active: boolean; g
     </button>
   )
   const tiles = (
-    // The coach to learn with, and Cassie to play, as tall as the tiles over them.
+    // On Home, Cassie and a friend, as tall as the tiles over them (the coach is one of those); on Play's front, the coach and Cassie.
     <nav className="home-grid top" aria-label="Learn and play">
-      <Link to="/play/coach" className="home-card home-tile coach-tile">
-        <strong>Coach</strong>
-        <small>Learn with live feedback</small>
-        <span className="home-tile-art">
-          <DemoBoard style={{ '--sq-light': squares.light, '--sq-dark': squares.dark } as CSSProperties} />
-        </span>
-      </Link>
+      {place === 'play' && coachTile(squares)}
       {/* Cassie, the rook: the computer you play, at the level you last picked. */}
       <Link to="/play/computer" className="home-card home-tile computer-tile" inert={!!playing}>
         <strong>Cassie</strong>
@@ -166,6 +162,13 @@ export function HomeGrid({ active, games, place = 'home' }: { active: boolean; g
           <RookWatch />
         </span>
       </Link>
+      {place === 'home' && (
+        <Link to="/play/friend" className="home-card home-tile friend-tile" inert={!!playing}>
+          <strong>Play a friend</strong>
+          <small>{tileText.friend}</small>
+          <FriendRooks />
+        </Link>
+      )}
     </nav>
   )
   const card = (
@@ -248,7 +251,7 @@ export function HomeGrid({ active, games, place = 'home' }: { active: boolean; g
       </p>
     </section>
   )
-  // Coach and Cassie, then Play online, on Home and on Play's front alike; Play's front then has a friend under them.
+  // The tiles, then Play online; Play's front then has a friend under them.
   return (
     <>
       {tiles}

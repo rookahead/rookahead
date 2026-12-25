@@ -923,7 +923,7 @@ function SetupView({
     <div className="an">
       <div className="an-top">
         {!busyNow && (
-          <Link to="/play" className="icon-btn rp-round an-back" aria-label="Back to the ways to play" title="Back to the ways to play">
+          <Link to="/" className="icon-btn rp-round an-back" aria-label="Back to Home" title="Back to Home">
             <NavIcon name="back" />
           </Link>
         )}

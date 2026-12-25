@@ -1103,99 +1103,6 @@ svg {
   display: none;
 }
 
-/* Help us get better (HelpCard.tsx): a small card over Support, in the app's navy in both themes, pawns carrying the rook
-   along its foot. In a window too short for it, and on the rail, it's a button like Support, with a pawn. */
-.help-card {
-  flex: none;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  height: 88px;
-  box-sizing: border-box;
-  padding: 0 0 0 14px;
-  border-radius: 16px;
-  background:
-    linear-gradient(90deg, #0d2a85 12%, transparent 60%),
-    url(./assets/help/carry.webp) right bottom / auto 95% no-repeat,
-    #0d2a85;
-  color: #ffffff;
-  text-decoration: none;
-}
-
-@media (hover: hover) {
-  .help-card:hover {
-    filter: brightness(1.12);
-  }
-}
-
-.help-card-words {
-  font: 700 16.5px/21px var(--font-display);
-  letter-spacing: -0.02em;
-  white-space: nowrap;
-}
-
-.help-card-words span {
-  display: block;
-}
-
-.help-card svg {
-  display: none;
-  flex: none;
-  width: 20px;
-  height: 20px;
-  fill: currentColor;
-}
-
-.sidebar.rail .help-card {
-  width: 48px;
-  height: 40px;
-  border-radius: 12px;
-  background: #0d2a85;
-}
-
-.sidebar.rail .help-card svg {
-  display: block;
-}
-
-.sidebar.rail .help-card-words {
-  display: none;
-}
-
-@media (max-height: 675px) {
-  .sidebar .help-card {
-    height: 40px;
-    border-radius: 12px;
-    background: #0d2a85;
-  }
-
-  .sidebar .help-card svg {
-    display: block;
-  }
-
-  .sidebar .help-card-words {
-    font: 650 15.5px/1 var(--font-ui);
-    letter-spacing: normal;
-  }
-
-  .sidebar .help-card-words span {
-    display: inline;
-  }
-}
-
-/* Shorter still: the pages and your card come first. */
-@media (max-height: 687px) {
-  .sidebar.rail .help-card {
-    display: none;
-  }
-}
-
-@media (max-height: 626px) {
-  .sidebar .help-card {
-    display: none;
-  }
-}
-
 /* The way in to the year's rewind (YearWay.tsx), one of Home's banners, on its first card's blue: three of the cards coming up over its edge. */
 .year-way {
   position: relative;
@@ -1703,9 +1610,106 @@ svg {
   color: var(--text);
 }
 
-/* Game review stands a little apart from the pages above it. */
+/* Game review stands on its own, apart from the pages above it. */
 .sidebar-item.review-item {
-  margin-top: 10px;
+  margin-top: 20px;
+}
+
+/* More, open in place: smaller, quieter rows under its own, on the same lines. They unfold in 0.24s, coming in as they do, and what's under
+   them moves along; shutting is a little quicker. */
+.side-drop-chevron {
+  margin-left: auto;
+}
+
+.sidebar-item .side-drop-chevron {
+  width: 16px;
+  height: 16px;
+  stroke: var(--muted);
+  stroke-width: 2.2;
+}
+
+.sidebar-item .side-drop-chevron {
+  transition: rotate 0.24s ease;
+}
+
+.side-drop.open .side-drop-chevron {
+  rotate: 180deg;
+}
+
+.side-drop-fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  opacity: 0;
+  transition: grid-template-rows 0.2s ease, opacity 0.12s ease, visibility 0s linear 0.2s;
+}
+
+.side-drop.open .side-drop-fold {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  opacity: 1;
+  transition: grid-template-rows 0.24s ease, opacity 0.2s ease 0.04s, visibility 0s;
+}
+
+.side-drop-rows {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* (The gap under More folds away with the rows.) */
+.side-drop-rows::before {
+  content: '';
+  flex: none;
+  height: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .side-drop-fold,
+  .side-drop.open .side-drop-fold,
+  .sidebar-item .side-drop-chevron {
+    transition: none;
+  }
+}
+
+.side-drop-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: none;
+  height: 32px;
+  box-sizing: border-box;
+  padding: 0 12px 0 14px;
+  border-radius: 8px;
+  color: var(--text-2);
+  text-decoration: none;
+  white-space: nowrap;
+  font: 550 14px/1 var(--font-ui);
+}
+
+.side-drop-item:hover {
+  background: var(--surface-3);
+  color: var(--text);
+}
+
+/* As wide as the rows' icons, so the words line up; the drawing a little smaller. */
+.side-drop-item svg {
+  flex: none;
+  width: 20px;
+  height: 17px;
+  fill: currentColor;
+}
+
+/* A short window: a little closer, so your card stays in sight with More open. */
+@media (max-height: 660px) {
+  .sidebar-item.review-item {
+    margin-top: 6px;
+  }
+
+  .side-drop-item {
+    height: 30px;
+  }
 }
 
 /* Game review, Rookahead's main thing: a hollow button, no fill and a soft grey line round it, its word and icon in the sidebar's own colour, and a red count of this week's games not reviewed yet.
@@ -1769,7 +1773,9 @@ svg {
 }
 
 .sidebar-item.active,
-.sidebar-item.active:hover {
+.sidebar-item.active:hover,
+.side-drop-item.active,
+.side-drop-item.active:hover {
   background: var(--here);
   color: var(--here-ink);
 }
@@ -1780,7 +1786,9 @@ svg {
 
 /* Light: the page you're on is a card-coloured pill under the same dark word, nothing louder. */
 :root[data-theme='light'] .sidebar-item.active,
-:root[data-theme='light'] .sidebar-item.active:hover {
+:root[data-theme='light'] .sidebar-item.active:hover,
+:root[data-theme='light'] .side-drop-item.active,
+:root[data-theme='light'] .side-drop-item.active:hover {
   background: var(--card);
   color: var(--text);
 }
@@ -11149,153 +11157,6 @@ ol.streak-days svg path + path {
   stroke-linejoin: round;
 }
 
-/* Fix your mistakes (HomeArt.tsx, QueenFix): a corner of the board, tipped like the other tiles' boards. The ghost
-   queen and orange arrow are the mistake; pointing at the card (or all fixed) slides the queen up to mate, and the
-   green squares, the king's red square and the Best badge land with her. */
-.queen-fix {
-  --land: cubic-bezier(0.22, 1, 0.36, 1);
-  position: relative;
-  width: 116px;
-  aspect-ratio: 1;
-  rotate: -8deg;
-  /* As the other tiles' boards: turned as one picture. */
-  will-change: transform;
-  translate: 0 14px;
-  transition: rotate 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), translate 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-.mistakes-tile:hover .queen-fix,
-.queen-fix.fixed {
-  rotate: -3deg;
-  translate: 0 6px;
-}
-
-.queen-fix-board {
-  --art-light: var(--sq-light);
-  --art-dark: var(--sq-dark);
-  position: absolute;
-  inset: 0;
-  border-radius: 10px;
-  overflow: hidden;
-}
-
-/* The squares after the right move, in the review's colours: the move's two in Best's green, the mated king's red. */
-.art-squares .queen-fix-tint {
-  opacity: 0;
-  transition: opacity 0.15s;
-}
-
-.art-squares .queen-fix-tint.best {
-  fill: rgba(79, 154, 60, 0.6);
-}
-
-.art-squares .queen-fix-tint.mated {
-  fill: rgba(199, 55, 47, 0.6);
-}
-
-/* The move played: a thin white arrow, as the Coach tile's. */
-.queen-fix-arrow {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.35));
-  transition: opacity 0.2s;
-}
-
-.queen-fix-arrow path {
-  fill: none;
-  stroke: #fff;
-  stroke-width: 0.09;
-  stroke-linecap: round;
-}
-
-.queen-fix-arrow .head {
-  fill: #fff;
-  stroke: #fff;
-  stroke-width: 0.04;
-  stroke-linejoin: round;
-}
-
-.queen-fix-piece {
-  position: absolute;
-  width: 20%;
-  height: 20%;
-}
-
-.queen-fix-piece.ghost {
-  opacity: 0.45;
-  transition: opacity 0.2s;
-}
-
-.queen-fix-piece.queen {
-  transition: top 0.45s var(--land);
-}
-
-.queen-fix-badge {
-  position: absolute;
-  width: 20%;
-  height: 20%;
-  pointer-events: none;
-}
-
-.queen-fix-badge .class-icon {
-  position: absolute;
-  top: 0;
-  right: 0;
-  width: 52%;
-  height: 52%;
-  translate: 35% -35%;
-  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.45));
-  transition: scale 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.15s;
-}
-
-.queen-fix-badge.best .class-icon {
-  scale: 0;
-  opacity: 0;
-}
-
-/* The right move: the mistake goes at once, the queen slides up, and what marks the mate lands with her (she has
-   all but arrived by a third of a second). */
-.mistakes-tile:hover .queen-fix-piece.ghost,
-.mistakes-tile:hover .queen-fix-arrow,
-.queen-fix.fixed .queen-fix-piece.ghost,
-.queen-fix.fixed .queen-fix-arrow {
-  opacity: 0;
-}
-
-.mistakes-tile:hover .queen-fix-piece.queen,
-.queen-fix.fixed .queen-fix-piece.queen {
-  top: 0 !important;
-}
-
-.mistakes-tile:hover .queen-fix-badge.mistake .class-icon,
-.queen-fix.fixed .queen-fix-badge.mistake .class-icon {
-  scale: 0;
-  opacity: 0;
-}
-
-.mistakes-tile:hover .queen-fix-tint,
-.mistakes-tile:hover .queen-fix-badge.best .class-icon {
-  opacity: 1;
-  scale: 1;
-  transition-delay: 0.28s;
-}
-
-.queen-fix.fixed .queen-fix-tint,
-.queen-fix.fixed .queen-fix-badge.best .class-icon {
-  opacity: 1;
-  scale: 1;
-  transition: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .queen-fix,
-  .queen-fix * {
-    transition: none !important;
-  }
-}
-
 /* Coach: a teaching board hung on the wall (your colours in a white frame, on a cord from a pin) and a lilac pointer on
    the square that matters, a dark one so the pointer stands out. It keeps still. */
 .demo-board {
@@ -12760,6 +12621,22 @@ a.gs-brand:focus-visible {
 
 .friend-rook ellipse {
   fill: #0d1b5e;
+}
+
+/* On Home it's a tile, the two of them side by side at its foot. */
+.friend-tile .friend-play-art {
+  right: 0;
+  left: 0;
+  justify-content: center;
+  height: 96px;
+  overflow: hidden;
+}
+
+.friend-tile .friend-rook {
+  flex: none;
+  width: 92px;
+  height: 92px;
+  margin: 12px -4px -8px;
 }
 
 /* A phone's front: the cards a little in from the screen's edges, no corner row (the gear is in the bar). */
