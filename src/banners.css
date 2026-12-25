@@ -1,0 +1,216 @@
+/* Home's banners (HomeBanners.tsx): one place, 96px, the banners side by side in it. */
+.home-banners {
+  position: relative;
+  overflow: hidden;
+  height: 96px;
+  border-radius: 16px;
+  background: #0d2a85;
+}
+
+.hb-track {
+  display: flex;
+  height: 100%;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.hb-slide {
+  flex: 0 0 100%;
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+/* The place has the corners. */
+.home-banners .year-way {
+  border-radius: 0;
+}
+
+.hb-way {
+  position: relative;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  height: 96px;
+  padding: 0 0 0 24px;
+  border: 0;
+  color: #ffffff;
+  text-align: left;
+  cursor: pointer;
+}
+
+.hb-way:active,
+.hb-way.busy .hb-words {
+  opacity: 0.7;
+}
+
+@media (hover: hover) {
+  .hb-way:hover:not(:disabled) {
+    filter: brightness(1.12);
+  }
+}
+
+.hb-words {
+  font: 700 22px/26px var(--font-display);
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.hb-words small {
+  display: block;
+  margin-top: 3px;
+  color: #c3d1fb;
+  font: 550 14px/18px var(--font-ui);
+  letter-spacing: 0;
+}
+
+/* The app: pawns pushing a phone up (the Help page's picture). */
+.hb-app {
+  background:
+    linear-gradient(90deg, #0d2a85 38%, transparent 66%),
+    url(./assets/help/raise.webp) right bottom / auto 100% no-repeat,
+    #0d2a85;
+}
+
+/* The founder badge, in its own gold light. */
+.hb-founder {
+  background: radial-gradient(circle at calc(100% - 128px) 50%, rgba(255, 196, 64, 0.34), transparent 130px), #00206b;
+}
+
+.hb-founder:disabled {
+  cursor: default;
+}
+
+.hb-badge {
+  position: absolute;
+  top: 4px;
+  right: 84px;
+}
+
+.hb-badge .badge-mark {
+  display: block;
+  width: 88px;
+  height: 88px;
+}
+
+/* The banner is dark in both themes, so the badge has its bright ribbon in both. */
+:root[data-theme='light'] .hb-badge .badge-mark {
+  --edge: #fff0bd;
+  --ribbon-ink: #4d3404;
+}
+
+.got .hb-badge {
+  animation: hb-got 0.5s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+
+@keyframes hb-got {
+  40% {
+    scale: 1.18;
+  }
+}
+
+.hb-close {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 36px;
+  height: 36px;
+  color: #ffffff;
+  opacity: 0.75;
+}
+
+.hb-close svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.hb-dots {
+  position: absolute;
+  left: 50%;
+  bottom: 2px;
+  display: flex;
+  translate: -50% 0;
+}
+
+.hb-dots button {
+  width: 18px;
+  height: 20px;
+  padding: 7px 6px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.hb-dots button::before {
+  content: '';
+  display: block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #ffffff;
+  opacity: 0.4;
+  transition: opacity 0.2s;
+}
+
+.hb-dots .on::before {
+  opacity: 1;
+}
+
+/* A phone's: the words in two lines, the pictures closer. */
+.phone-home .hb-way {
+  padding-left: 18px;
+}
+
+.phone-home .hb-words {
+  font-size: 19px;
+  line-height: 23px;
+}
+
+.phone-home .hb-words > span {
+  display: block;
+}
+
+.phone-home .hb-words small {
+  margin-top: 1px;
+  font-size: 13px;
+  line-height: 17px;
+}
+
+.phone-home .hb-app {
+  background:
+    linear-gradient(90deg, #0d2a85 42%, transparent 66%),
+    url(./assets/help/raise-phone.webp) right bottom / auto 103px no-repeat,
+    #0d2a85;
+}
+
+.phone-home .hb-founder {
+  background: radial-gradient(circle at calc(100% - 96px) 50%, rgba(255, 196, 64, 0.34), transparent 120px), #00206b;
+}
+
+.phone-home .hb-badge {
+  right: 52px;
+}
+
+/* The narrowest phones: the badge clear of the words. */
+@media (max-width: 345px) {
+  .phone-home .hb-badge {
+    right: 34px;
+  }
+
+  .phone-home .hb-badge .badge-mark {
+    width: 72px;
+    height: 88px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .got .hb-badge {
+    animation: none;
+  }
+}

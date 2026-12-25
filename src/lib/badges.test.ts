@@ -28,6 +28,7 @@ describe('readMine', () => {
       badges: [{ kind: 'founder', no: 3 }],
       given: { founder: Date.parse(at) },
       left: 97,
+      resting: false,
       days: 3,
       tester: { day: 5, open: false },
       invited: [],

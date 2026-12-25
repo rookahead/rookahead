@@ -1017,6 +1017,18 @@ as $$
 $$;
 revoke execute on function private.days_used(uuid) from public, anon, authenticated;
 
+-- Home's founder banner goes out ten numbers at a time (#6 to #15, #16 to #25…): once a ten is claimed it rests for three days.
+create or replace function private.founder_resting()
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (select 1 from public.badges where kind = 'founder' and no >= 15 and no % 10 = 5 and given_at > now() - interval '3 days');
+$$;
+revoke execute on function private.founder_resting() from public, anon, authenticated;
+
 -- Your badges, and how far along the others are; a tester's and the crew's are given here, once they're earned. `app`: asked from the
 -- Android app, whose own line in the usage log may still be on its way.
 --   days    used Rookahead on, 3 at most: enough to claim founder
@@ -1060,6 +1072,7 @@ begin
       select coalesce(jsonb_agg(jsonb_build_object('kind', kind, 'no', no, 'at', given_at)), '[]') from public.badges where user_id = me
     ),
     'left', (select 100 - coalesce(max(no), 0) from public.badges where kind = 'founder'),
+    'resting', private.founder_resting(),
     'days', least(3, private.days_here(me)),
     'tester', case when joined is not null then jsonb_build_object(
       'day', case when first_day is not null then least(14, today - first_day + 1) end,
@@ -1855,6 +1868,20 @@ from public.usage_events
 where event = 'help'
 group by 1
 order by 1 desc;
+
+-- How Home's banners do: who saw each one, tapped it, closed it, or said they had the app already.
+create or replace view stats.banners_per_day as
+select
+  (at at time zone 'Asia/Kolkata')::date as day,
+  split_part(detail, '-', 2) as banner,
+  count(distinct user_id) filter (where detail like 'saw-%') as saw,
+  count(distinct user_id) filter (where detail like 'tap-%') as tapped,
+  count(distinct user_id) filter (where detail like 'shut-%') as closed,
+  count(distinct user_id) filter (where detail like 'have-%') as have_it
+from public.usage_events
+where event = 'help' and detail ~ '^(saw|tap|shut|have)-'
+group by 1, 2
+order by 1 desc, 2;
 
 create or replace view stats.help_answers as
 select a.created_at at time zone 'Asia/Kolkata' as at_ist, coalesce(p.username, u.email, 'guest') as who, a.task, a.item, a.answer

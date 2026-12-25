@@ -53,7 +53,7 @@ describe('what is kept on the device', () => {
   it('starts empty, and after anything unreadable', () => {
     for (const bad of [null, '{', '7', '{"done":3}']) {
       if (bad) kept.set('rookahead.help', bad)
-      expect(loadHelp()).toEqual({ closed: false, seen: '', done: [] })
+      expect(loadHelp()).toEqual({ seen: '', done: [] })
     }
   })
 

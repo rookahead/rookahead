@@ -8,7 +8,7 @@ import { FeedStrip } from '../components/FeedStrip'
 import { LegendaryStrip } from '../components/LegendaryStrip'
 import { OpenGameDialog } from '../components/LoadGameDialog'
 import { PageHeader } from '../components/PageHeader'
-import { HelpBanner } from '../components/HelpCard'
+import { HomeBanners } from '../components/HomeBanners'
 import { HomeBarButtons } from '../components/HomeBar'
 import { HomeCounts } from '../components/Xp'
 import { CoachFace } from '../components/CoachFace'
@@ -19,7 +19,6 @@ import { PostWindow } from '../components/PostWindow'
 import { ScrollHandle } from '../components/ScrollHandle'
 import { Skel } from '../components/Skeleton'
 import { UsernameForm } from '../components/UsernameForm'
-import { YearBanner } from '../components/YearBanner'
 import { useMediaQuery } from '../hooks/useMediaQuery'
 import { useSettled } from '../hooks/useSettled'
 import { useMistakes } from '../hooks/useMistakes'
@@ -42,7 +41,7 @@ import { dayStreak, loadProgress, visitStreak } from '../lib/puzzleStore'
 import type { CachedReview } from '../lib/reviewCache'
 import type { Settings } from '../lib/settings'
 import { useStoreVersion } from '../lib/syncBus'
-import { closeYearCard, yearCardOn } from '../lib/yearCard'
+import { yearCardOn } from '../lib/yearCard'
 import { useCoin } from '../lib/coins'
 import { useFeed } from '../lib/feed'
 import { hashed, useThings } from '../lib/feedThings'
@@ -181,16 +180,8 @@ export function HomePage({ active, settings, updateSettings, onOpenAnalysis }: P
   // Good news gets a smile; the rest is said plainly.
   const cheerful = !waiting && /^(You won|Up \d|Your accuracy is up|\d+ Legendary)/.test(line)
 
-  // The year's rewind goes before the other banners; closing it leaves the place empty until you're next here.
-  const [yearCard, setYearCard] = useState(() => (yearCardOn() ? 'on' : 'off'))
-  const yearBanner = yearCard === 'on' && (
-    <YearBanner
-      onClose={() => {
-        closeYearCard()
-        setYearCard('closed')
-      }}
-    />
-  )
+  // While the year's rewind is on, its banners go before the nudge to save your progress.
+  const [yearFirst] = useState(() => yearCardOn())
 
   const guestNudge = saveNudge && (
     <section className="save-nudge" aria-label="Save your progress">
@@ -221,6 +212,7 @@ export function HomePage({ active, settings, updateSettings, onOpenAnalysis }: P
       </button>
     </section>
   )
+  const banner = firstVisit || (guestNudge && !yearFirst) ? guestNudge : <HomeBanners active={active} />
   const hero = (
     <section className="home-card accent-card hero-card home-hero" aria-labelledby="hero">
       <h2 id="hero">Review your games, free</h2>
@@ -340,8 +332,7 @@ export function HomePage({ active, settings, updateSettings, onOpenAnalysis }: P
               <CoachFace happy={cheerful} moodKey={line} />
             </span>
           </div>
-          {/* One banner at a time: the year's, then Android phones are offered the app. */}
-          {!firstVisit && yearCard !== 'off' ? yearBanner : guestNudge || (!firstVisit && <HelpBanner />)}
+          {banner}
           {firstVisit ? (
             <>
               {hero}
@@ -391,7 +382,7 @@ export function HomePage({ active, settings, updateSettings, onOpenAnalysis }: P
             {!firstVisit && <HomeCounts streak={visitDays} />}
           </header>
 
-          {!firstVisit && yearCard !== 'off' ? yearBanner : guestNudge}
+          {banner}
 
           {/* A first visit: the way to bring your games in heads the page; the rest is the page you'll have after. */}
           {firstVisit && hero}

@@ -63,6 +63,8 @@ export interface MyBadges {
   given: Partial<Record<BadgeKind, number>>
   /** Founding members there's still room for. */
   left: number
+  /** Ten were just claimed, so the banner on Home waits a few days (the bell still offers it). */
+  resting: boolean
   /** Days you've used Rookahead, FOUNDER_DAYS at most. */
   days: number
   /** Once you've joined the app's test: the day you're on (null before the app's first opened), and whether it waits for
@@ -89,6 +91,7 @@ export function readMine(raw: unknown): MyBadges | null {
       }),
     ),
     left: count(r.left),
+    resting: r.resting === true,
     days: Math.min(FOUNDER_DAYS, count(r.days)),
     tester: t && { day: typeof t.day === 'number' ? count(t.day) : null, open: t.open === true },
     invited: (Array.isArray(r.invited) ? (r.invited as (Record<string, unknown> | null)[]) : []).flatMap((f) =>
@@ -129,6 +132,17 @@ function kept(id: string): MyBadges | null {
   }
 }
 
+/** Yours as last known here, while a reload restores who's signed in: for what has to be right on the first frame. */
+export function keptBadges(): MyBadges | null {
+  if (mine?.had || accountNow().status !== 'loading') return mine?.had ?? null
+  try {
+    const you = JSON.parse(localStorage.getItem('rookahead.username') ?? 'null') as { id?: unknown } | null
+    return typeof you?.id === 'string' ? kept(you.id) : null
+  } catch {
+    return null
+  }
+}
+
 const tell = () => listeners.forEach((l) => l())
 
 /** Asks one of the database's functions, each of which answers with how your badges stand now. False: it couldn't. */
@@ -156,6 +170,8 @@ async function call(fn: 'my_badges' | 'claim_founder' | 'join_testers'): Promise
 
 /** Founding member, the next number. */
 export const claimFounder = () => call('claim_founder')
+/** Your founding member's number, once it's claimed. */
+export const founderNo = (): number | null => mine?.had?.badges.find((b) => b.kind === 'founder')?.no ?? null
 /** Joins the Android app's test. */
 export const joinTesters = () => call('join_testers')
 /** Asks again: the days go up while a tab stays open. */

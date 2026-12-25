@@ -99,14 +99,11 @@
           // On a phone few pages have the logo over them: a setting, and someone's profile.
           if (/^\/(@|settings\/.)/.test(path)) r.dataset.bootLogo = ''
           if (localStorage.getItem('rookahead.sidebar') === 'rail') r.dataset.bootRail = ''
-          // A phone's Home has the Help us get better banner (HelpBanner), until it's closed (lib/help.ts).
-          var help = JSON.parse(localStorage.getItem('rookahead.help') || 'null')
-          if (!(help && help.closed)) r.dataset.bootHelp = ''
-          // Until the middle of January, the way in to the year's rewind: the front page's button, and Home's banner (lib/yearCard.ts).
-          if (Date.now() < new Date(2027, 0, 16)) {
-            r.dataset.bootYear = ''
-            if (localStorage.getItem('rookahead.year') !== 'closed') r.dataset.bootYearCard = ''
-          }
+          // Until the middle of January, the way in to the year's rewind: the front page's button, and one of Home's banners (lib/yearCard.ts).
+          if (Date.now() < new Date(2027, 0, 16)) r.dataset.bootYear = ''
+          // The banners' place on Home: as it was last time (lib/banners.ts), else for the rewind.
+          var banners = JSON.parse(localStorage.getItem('rookahead.banners') || 'null')
+          if (banners && typeof banners.place === 'boolean' ? banners.place : 'bootYear' in r.dataset && localStorage.getItem('rookahead.year') !== 'closed') r.dataset.bootBanner = ''
           var sync = JSON.parse(localStorage.getItem('rookahead.sync.v1') || 'null')
           // A first visit (no username, no games, not signed in) opens on the welcome card instead.
           var played = JSON.parse(localStorage.getItem('rookahead.games.v1') || '[]')
@@ -202,7 +199,7 @@
                   </div>
                   <div class="home-welcome boot-fill boot-first" style="--h: 54px"><span class="skel" style="width: 280px; height: 26px"></span></div>
                 </div>
-                <div class="boot-fill boot-returning boot-year"></div>
+                <div class="boot-fill boot-returning boot-banner"></div>
                 <div class="home-card accent-card boot-fill boot-first" style="--h: 289.3px"><span class="skel boot-title"></span></div>
                 <div class="widgets boot-widgets">
                   <div class="widget-grid">
@@ -244,8 +241,7 @@
                 <span class="skel" style="width: 88%; height: 13px"></span>
               </div>
             </div>
-            <div class="boot-fill boot-returning boot-year"></div>
-            <div class="boot-fill boot-returning boot-help"></div>
+            <div class="boot-fill boot-returning boot-banner"></div>
             <div class="widgets boot-returning">
               <div class="widget-grid more-right">
                 <div class="home-card plan-tile widget"><span class="skel skel-round boot-ring"></span></div>

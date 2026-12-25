@@ -8,27 +8,23 @@ export type HelpTask = 'coach' | 'verdict'
 export type VerdictAnswer = 'harsh' | 'right' | 'generous'
 
 interface Kept {
-  /** Home's banner was closed. */
-  closed: boolean
   /** The last day the card was noted as seen. */
   seen: string
   /** The moves already answered, as "coach 0336-21". */
   done: string[]
 }
 
-// (index.html reads it too: the banner's place on the loading screen.)
 const KEY = 'rookahead.help'
 
 export function loadHelp(): Kept {
   try {
     const kept = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Partial<Kept> | null
     return {
-      closed: kept?.closed === true,
       seen: typeof kept?.seen === 'string' ? kept.seen : '',
       done: Array.isArray(kept?.done) ? kept.done.filter((d) => typeof d === 'string') : [],
     }
   } catch {
-    return { closed: false, seen: '', done: [] }
+    return { seen: '', done: [] }
   }
 }
 
@@ -47,11 +43,6 @@ export function cardSeen(): void {
   if (accountNow().status === 'guest' || loadHelp().seen === today) return
   save({ seen: today })
   logUse('help', 'seen')
-}
-
-export function closeCard(): void {
-  save({ closed: true })
-  logUse('help', 'closed')
 }
 
 /** The moves still to ask about, in an order of their own each time. */

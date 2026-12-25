@@ -7,3 +7,5 @@ export const YOUTUBE_URL = 'https://www.youtube.com/channel/UCBgLOKhkiQKsYYEhi7m
 /** Testing the Android app: the Google Group whose members may, and the Play page where they say yes and install it. */
 export const TESTERS_GROUP_URL = 'https://groups.google.com/g/rookahead-testers'
 export const TESTING_URL = 'https://play.google.com/apps/testing/com.rookahead.app'
+/** While the app is only for testers, Home offers it (banners.ts). False once it's on Google Play for everyone. */
+export const APP_IN_TESTING: boolean = true

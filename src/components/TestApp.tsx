@@ -2,18 +2,21 @@ import { useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { useMediaQuery } from '../hooks/useMediaQuery'
 import { joinTesters, TESTER_DAYS, useMyBadges, type MyBadges } from '../lib/badges'
+import { onAndroid } from '../lib/install'
 import { TESTERS_GROUP_URL, TESTING_URL } from '../lib/links'
 import { loadTesters, saveTesters, type TestStep } from '../lib/testers'
+import { logUse } from '../lib/usage'
+import { BadgeMark } from './BadgeMark'
 import { TICK } from './PeopleIcons'
 import { Sheet } from './Sheet'
-import { WindowDialog } from './WindowDialog'
+import { closeWindow, WindowDialog } from './WindowDialog'
 
-const TITLE = 'Test the Rookahead Android app'
+const title = () => (onAndroid() ? 'Get the Rookahead app' : 'Get the Android app')
 
 // In this order: Google Play only lets in someone who's in the group.
 const STEPS = [
-  { what: 'Join the testers’ group', go: 'Join', did: 'I joined', href: TESTERS_GROUP_URL },
-  { what: 'Become a tester, then install', go: 'Google Play', did: 'I installed it', href: TESTING_URL },
+  { what: 'Join our Google group', why: 'Only members can install it', go: 'Join', did: 'I joined', href: TESTERS_GROUP_URL },
+  { what: 'Become a tester, then install', why: 'Same Google account', go: 'Google Play', did: 'I installed it', href: TESTING_URL },
 ]
 
 /** A plain button for it (the Get started page): the window on a computer, the sheet on a phone. */
@@ -40,10 +43,11 @@ export function TestAppSteps({ onClose }: { onClose: () => void }) {
 function TestAppWindow({ onClose }: { onClose: () => void }) {
   const [steps, set] = useSteps()
   const mine = useMyBadges()
+  const note = noteFor(steps, mine)
   return (
-    <WindowDialog title={TITLE} className="test-app-dialog" onClose={onClose}>
-      <p className="test-app-note">{noteFor(steps, mine)}</p>
-      <Steps steps={steps} set={set} />
+    <WindowDialog title={title()} className="test-app-dialog" onClose={onClose}>
+      {note && <p className="test-app-note">{note}</p>}
+      <Steps steps={steps} set={set} mine={mine} close={closeWindow} />
     </WindowDialog>
   )
 }
@@ -52,9 +56,9 @@ function TestAppSheet({ onClose }: { onClose: () => void }) {
   const [steps, set] = useSteps()
   const mine = useMyBadges()
   return (
-    <Sheet bottom title={TITLE} sub={noteFor(steps, mine)} onClose={onClose}>
+    <Sheet bottom title={title()} sub={noteFor(steps, mine)} onClose={onClose}>
       <div className="test-app-sheet">
-        <Steps steps={steps} set={set} />
+        <Steps steps={steps} set={set} mine={mine} close={(el) => el?.close()} />
       </div>
     </Sheet>
   )
@@ -63,7 +67,7 @@ function TestAppSheet({ onClose }: { onClose: () => void }) {
 const noteFor = (steps: TestStep[], mine: MyBadges | null) => {
   const day = mine?.tester?.day
   if (day && !mine!.badges.some((b) => b.kind === 'tester')) return `Day ${day} of ${TESTER_DAYS}. Thank you, it means a lot!`
-  return steps.every((s) => s === 'done') ? 'Thank you, it means a lot! Please keep it for two weeks.' : 'We’re almost on Google Play, and we’d love your help.'
+  return steps.every((s) => s === 'done') ? 'Thank you, it means a lot!' : undefined
 }
 
 type Reached = (i: number, to: 'opened' | 'done') => void
@@ -72,7 +76,7 @@ type Reached = (i: number, to: 'opened' | 'done') => void
 function useSteps(): [TestStep[], Reached] {
   const [steps, setSteps] = useState<TestStep[]>(() => loadTesters().steps)
   const set: Reached = (i, to) => {
-    const next = steps.map((s, j) => (j === i ? to : s))
+    const next = loadTesters().steps.map((s, j) => (j === i ? to : s))
     saveTesters({ steps: [next[0], next[1]] })
     setSteps(next)
     // Signed in, the badge's days can start; a guest's Join counts once they have an account (badges.ts).
@@ -85,18 +89,21 @@ function useSteps(): [TestStep[], Reached] {
  * The two steps, the next one's button blue. Only Google knows who joined, so a step's button opens its page and then asks:
  * it's ticked when they say so. Its words open the page again.
  */
-function Steps({ steps, set }: { steps: TestStep[]; set: Reached }) {
+function Steps({ steps, set, mine, close }: { steps: TestStep[]; set: Reached; mine: MyBadges | null; close: (el: HTMLDialogElement | null) => void }) {
   const next = steps.findIndex((s) => s !== 'done')
   return (
     <>
       <ol className="test-app-steps">
-        {STEPS.map(({ what, go, did, href }, i) => {
+        {STEPS.map(({ what, why, go, did, href }, i) => {
           const look = `btn small ${next === i ? 'accent-btn' : 'ghost'}`
           const page = { href, target: '_blank', rel: 'noopener noreferrer' }
           return (
             <li key={go} className={steps[i] === 'done' ? 'done' : undefined}>
               <b>{steps[i] === 'done' ? TICK : i + 1}</b>
-              {steps[i] ? <a {...page}>{what}</a> : <span>{what}</span>}
+              <span>
+                {steps[i] ? <a {...page}>{what}</a> : what}
+                <small>{why}</small>
+              </span>
               {steps[i] === null && (
                 <a className={look} {...page} onClick={() => set(i, 'opened')}>
                   {go}
@@ -111,7 +118,26 @@ function Steps({ steps, set }: { steps: TestStep[]; set: Reached }) {
           )
         })}
       </ol>
-      <p className="test-app-account">Use the same Google account for both.</p>
+      <div className="test-app-foot">
+        {!mine?.badges.some((b) => b.kind === 'tester') && (
+          <span>
+            <BadgeMark badge={{ kind: 'tester', no: null }} />
+            Bonus: a Tester badge
+          </span>
+        )}
+        {next >= 0 && (
+          <button
+            onClick={(e) => {
+              set(0, 'done')
+              set(1, 'done')
+              logUse('help', 'have-app')
+              close(e.currentTarget.closest('dialog'))
+            }}
+          >
+            I have it already
+          </button>
+        )}
+      </div>
     </>
   )
 }

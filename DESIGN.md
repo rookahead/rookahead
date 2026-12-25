@@ -407,6 +407,15 @@ when pointed at. Nobody gets one for signing up: founding member is
 claimed after 3 days here, tester comes after 14 days with the app, bug hunter is given by hand. The bell says when one is
 ready to claim or has come.
 
+**Home's banners** (HomeBanners.tsx, banners.css, lib/banners.ts): one place under the greeting, 96px, 16px corners, dark blue in both
+themes, with one to three banners side by side in it. One is in view; after 8 seconds the next slides in (never while it's pointed at,
+nor in reduced motion; 16 seconds after you've moved it yourself), or swipe, or the 6px dots at its foot. ✕ closes the one in view for good.
+Words at the left (display 700, 22px; 19px in two lines on a phone) with one quiet line under them; the picture at the right; the whole
+banner is the button. Who sees what: on an Android phone without the app, the app first ("Get the Rookahead app"), then the founder
+badge, then the year's rewind; on a computer the app is last ("Try our Android app"); never on an iPhone, nor for whoever has it. The
+founder's says "You're a valuable member to us", claims at a tap, says "You're Founder #6" for 3 seconds and goes; it goes out ten
+numbers at a time, then rests for 3 days. Say what they get, never that we need help. While Home is open nothing joins in front.
+
 **Help us get better** (/help, HelpCard.tsx): on the blog's board, its knight in the room around the cards. Home's columns: on the
 left Launch the app, a navy card (#0d2a85 in both themes, #3b76ff button) with pawns pushing a phone up, four tiles (Train the
 coach, Tune the verdicts, Design with us, Keep it running), Bring your friends in a row of its own and They made it better; on the right Rewards (the Castle at 96px, its
@@ -414,8 +423,7 @@ perks ticked, the other badges a row each) and They stood beside us first. Both 
 phone the ways come first, then Rewards, then the people. The two questions show one move at a time in a 948px window (a sheet on
 a phone), its whole game on the board with the eval bar: the arrows under it step through, and the button between them goes back to the
 move, which has its own arrow. Beside it, what was said, the engine's lines (each move goes on the board, with an arrow), then what we want
-from you and what it's for, over the answer. The way in is a card over Support in the sidebar, 88px, pawns carrying the rook; a phone's Home has it as a 96px banner
-with a ✕. In the app there's no testers' card and nothing about money. On Train the coach Cassie sways like a
+from you and what it's for, over the answer. The way in is a card over Support in the sidebar, 88px, pawns carrying the rook; on a phone, the You tab. In the app there's no testers' card and nothing about money. On Train the coach Cassie sways like a
 pendulum and never stops part way; on Design with us the pencil draws her, 9 seconds round. Never slow near upright: a long edge a degree off
 turns into steps.
 

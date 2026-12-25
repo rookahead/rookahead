@@ -32,7 +32,8 @@ export const runningInstalled = () =>
   typeof window !== 'undefined' &&
   (inApp() || matchMedia('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone === true)
 
-const ios = () => typeof navigator !== 'undefined' && /iPhone|iPad|iPod/.test(navigator.userAgent)
+export const onIphone = () => typeof navigator !== 'undefined' && /iPhone|iPad|iPod/.test(navigator.userAgent)
+export const onAndroid = () => typeof navigator !== 'undefined' && /Android/.test(navigator.userAgent)
 
 export interface InstallState {
   /** How it can be installed here: the browser's offer, the iPhone's Share menu, or not at all (or already is). */
@@ -48,7 +49,7 @@ export function useInstall(): InstallState {
     },
     () => version,
   )
-  const how = runningInstalled() ? null : offer ? 'prompt' : ios() ? 'ios' : null
+  const how = runningInstalled() ? null : offer ? 'prompt' : onIphone() ? 'ios' : null
   return {
     how,
     install: async () => {

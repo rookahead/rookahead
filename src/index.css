@@ -1196,45 +1196,7 @@ svg {
   }
 }
 
-/* The same card across a phone's Home, a size up, its ✕ in the corner. */
-.help-banner {
-  position: relative;
-}
-
-.help-banner .help-card {
-  height: 96px;
-  padding-left: 18px;
-}
-
-.help-banner .help-card-words {
-  font-size: 19px;
-  line-height: 23px;
-}
-
-.help-banner > .icon-btn {
-  position: absolute;
-  top: 4px;
-  right: 4px;
-  width: 36px;
-  height: 36px;
-  color: #ffffff;
-  opacity: 0.75;
-}
-
-.help-banner > .icon-btn svg {
-  width: 18px;
-  height: 18px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-}
-
-/* The way in to the year's rewind (YearBanner.tsx), on its first card's blue: three of the cards coming up over its edge. */
-.year-banner {
-  position: relative;
-}
-
+/* The way in to the year's rewind (YearWay.tsx), one of Home's banners, on its first card's blue: three of the cards coming up over its edge. */
 .year-way {
   position: relative;
   isolation: isolate;
@@ -1307,25 +1269,6 @@ svg {
   rotate: 8deg;
 }
 
-.year-banner > .icon-btn {
-  position: absolute;
-  top: 4px;
-  right: 4px;
-  width: 36px;
-  height: 36px;
-  color: #ffffff;
-  opacity: 0.75;
-}
-
-.year-banner > .icon-btn svg {
-  width: 18px;
-  height: 18px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-}
-
 /* A phone's: two lines, and the cards closer together. */
 .phone-home .year-way {
   padding-left: 18px;
@@ -1388,11 +1331,49 @@ svg {
   font: 500 14.5px/1.5 var(--font-ui);
 }
 
-.test-app-account {
-  margin: 12px 0 0;
+/* Under the steps: the badge that comes with it, and the way out for whoever has the app. */
+.test-app-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 40px;
+  margin-top: 14px;
+  color: var(--text-2);
+  font: 500 14px/19px var(--font-ui);
+}
+
+.test-app-foot > span {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.test-app-foot .badge-mark {
+  flex: none;
+  width: 40px;
+  height: 40px;
+}
+
+.test-app-foot button {
+  margin-left: auto;
+  padding: 10px 0;
+  border: 0;
+  background: none;
+  color: var(--text-2);
+  font: 600 14px/19px var(--font-ui);
+  cursor: pointer;
+}
+
+.test-app-foot button:hover {
+  color: var(--text);
+}
+
+.test-app-steps small {
+  display: block;
+  margin-top: 2px;
   color: var(--muted);
-  font: 500 13.5px/1.5 var(--font-ui);
-  text-align: center;
+  font: 500 13px/17px var(--font-ui);
 }
 
 .test-app-steps {
@@ -17281,27 +17262,15 @@ a.rp-morph {
   display: none;
 }
 
-/* The Help us get better banner (index.html sets data-boot-help). */
-:root:not([data-boot-help]) .boot-phone .boot-help {
+/* Home's banners have a place when there was one last time (index.html sets data-boot-banner). */
+:root:not([data-boot-banner]) .boot-banner {
   display: none;
 }
 
-/* The year's rewind has the banner's place while it's on. */
-:root:not([data-boot-year-card]) .boot-year,
-:root[data-boot-year-card] .boot-phone .boot-help {
-  display: none;
-}
-
-.boot-year {
+.boot-banner {
   --h: 96px;
   border-radius: 16px;
   background: #0d2a85;
-}
-
-.boot-help {
-  --h: 96px;
-  border-radius: 16px;
-  background: var(--card);
 }
 
 .boot-fill {
