@@ -4,6 +4,7 @@ import { HomeGames, HomeGamesSkeleton } from '../components/HomeGames'
 import { PillTabs } from '../components/PillTabs'
 import { puzzlePoints, PuzzleStats, puzzleStatTabs, puzzleTimes } from '../components/PuzzleStats'
 import { MyFriends } from '../components/FriendCards'
+import { ClassIcon } from '../components/ClassIcon'
 import { Link } from '../components/Link'
 import { OpenGameDialog } from '../components/LoadGameDialog'
 import { NavIcon, PencilIcon } from '../components/NavIcons'
@@ -26,6 +27,7 @@ import { LOAD_GAME_EVENT } from '../lib/nav'
 import { PHASES } from '../lib/phases'
 import { perfsFor, perfStats, ratingPoints, withTotals, type Perf, type PerfTotals, type Results } from '../lib/profile'
 import { localDayNumber } from '../lib/puzzles'
+import { hasLegendary } from '../lib/legendary'
 import { loadProgress, visitStreak, type PuzzleProgress } from '../lib/puzzleStore'
 import type { CachedReview } from '../lib/reviewCache'
 import { goBack, navigate, playerName, usePathname } from '../lib/router'
@@ -159,6 +161,16 @@ export function ProfilePage({ active, settings, updateSettings, onOpenAnalysis, 
                       {/* Home's own list. */}
                       {busy ? <HomeGamesSkeleton recent={recent} /> : <HomeGames games={games} reviews={reviews} error={importError} onOpen={(g, r) => void open(g, r)} recent={recent} />}
                     </section>
+                  )}
+                  {/* On a computer it's in the sidebar's Study. */}
+                  {phone && hasLegendary(games, reviews) && (
+                    <Link to="/legendary" className="home-card pf-legendary">
+                      <ClassIcon cls="brilliant" size={24} />
+                      Legendary moves
+                      <svg viewBox="0 0 24 24" aria-hidden>
+                        <path d="M9 5l7 7-7 7" />
+                      </svg>
+                    </Link>
                   )}
                   <MyFriends />
                 </div>

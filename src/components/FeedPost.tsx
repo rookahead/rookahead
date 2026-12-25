@@ -35,13 +35,13 @@ const Heart = () => (
   </svg>
 )
 
-/** The heart, and how many have pressed it. */
-export function Like({ post }: { post: Post }) {
+/** The heart, and how many have pressed it. `quiet`: no number until somebody has. */
+export function Like({ post, quiet = false }: { post: Post; quiet?: boolean }) {
   const guest = useAccount().status === 'guest'
   return (
     <button className={`fd-like ${post.liked ? 'on' : ''}`} onClick={() => (guest ? openAccountPage('signup') : void likePost(post))} aria-label="Like" aria-pressed={post.liked}>
       <Heart />
-      <span>{post.likes}</span>
+      {(!quiet || post.likes > 0) && <span>{post.likes}</span>}
     </button>
   )
 }
@@ -190,16 +190,18 @@ interface MovingBoardProps {
   game: SharedGame
   part: Part
   theme: BoardTheme
+  /** An arrow with each verdict, as on your own Legendary moves. */
+  arrow?: boolean
 }
 
 /** What a post shows, played over and over with nothing to press: on Home's cards, and a post of one move. */
-export function MovingBoard({ game, part, theme }: MovingBoardProps) {
+export function MovingBoard({ game, part, theme, arrow = false }: MovingBoardProps) {
   const { box, at, mark, from } = usePlay({ game, part, ready: !matchMedia('(prefers-reduced-motion: reduce)').matches, loop: true })
   const ply = at?.ply ?? spanOf(game, part)[1]
   const p = positionsOf(game)[ply]
   return (
     <div ref={box}>
-      <MiniBoard fen={p.fen} orientation={game.orientation} theme={theme} lastMove={moveOf(p)} grade={at ? mark : markOf(game, part, ply)} noArrow play={ply > from ? (at?.play ?? 0) : 0} captured={p.captured} label={p.label ? `After ${p.label}` : 'The start'} />
+      <MiniBoard fen={p.fen} orientation={game.orientation} theme={theme} lastMove={moveOf(p)} grade={at ? mark : markOf(game, part, ply)} noArrow={!arrow} play={ply > from ? (at?.play ?? 0) : 0} captured={p.captured} label={p.label ? `After ${p.label}` : 'The start'} />
     </div>
   )
 }

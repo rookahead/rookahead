@@ -53,7 +53,7 @@ export function LegendaryPage({ settings, onOpenAnalysis }: Props) {
   const unreviewed = games.filter((g) => !reviews[g.key]).length
   return (
     <div className="home-page">
-      <PageHeader phoneOnly back="/" phoneTitle="Legendary moves" />
+      <PageHeader phoneOnly back="/profile" phoneTitle="Legendary moves" />
       <main className="home games-page legendary-page">
         <div className="home-main">
           <header className="home-welcome games-title">

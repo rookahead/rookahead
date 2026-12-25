@@ -19674,6 +19674,32 @@ button.pf-tile:hover {
   height: 18px;
 }
 
+/* A phone's way to your Legendary moves. */
+.pf-legendary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.pf-legendary:active {
+  opacity: 0.6;
+}
+
+.pf-legendary > svg:last-child {
+  width: 18px;
+  height: 18px;
+  margin-left: auto;
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 /* An outlined button with its icon, the line Game review has in the sidebar: pointed at, it turns the light accent. */
 .btn.line-btn {
   gap: 8px;
@@ -25535,7 +25561,7 @@ a.blog-card:not(.latest) .blog-card-desc {
   }
 }
 
-/* Home's Legendary moves (LegendaryStrip.tsx): a heading, then cards in a row you swipe or step through with the
+/* Home's feed (FeedStrip.tsx), and a profile's friends: a heading, then cards in a row you swipe or step through with the
    arrows. An edge with more beyond it fades out. */
 .lstrip-head {
   display: flex;

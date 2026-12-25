@@ -39,6 +39,12 @@ export interface Part {
   clip: [from: number, to: number] | null
 }
 
+/** Someone who liked a post. */
+export interface Liker {
+  username: string
+  avatarUrl: string | null
+}
+
 interface Common extends Part {
   id: number
   username: string
@@ -51,6 +57,8 @@ interface Common extends Part {
   mine: boolean
   likes: number
   liked: boolean
+  /** The latest three who liked it, yours first. */
+  who: Liker[]
 }
 export interface GamePost extends Common {
   kind: GameKind
@@ -94,6 +102,13 @@ export function readFacts(raw: unknown): Facts {
   }
 }
 
+/** Who liked it, made safe. */
+export const readLikers = (raw: unknown): Liker[] =>
+  Array.isArray(raw) ? raw.map(obj).flatMap((p) => (typeof p.username === 'string' ? [{ username: p.username, avatarUrl: typeof p.avatar_url === 'string' ? p.avatar_url : null }] : [])) : []
+
+/** The most faces a post has. */
+const FACES = 3
+
 /** What the database sent, made safe; the games aren't read yet. */
 export function readPosts(raw: unknown): (Common & { kind: PostKind; token: string })[] | null {
   const { posts } = obj(raw)
@@ -120,6 +135,7 @@ export function readPosts(raw: unknown): (Common & { kind: PostKind; token: stri
         mine: p.mine === true,
         likes: number(p.likes, 0, 1e9) ?? 0,
         liked: p.liked === true,
+        who: readLikers(p.who).slice(0, FACES),
       },
     ]
   })
@@ -262,7 +278,10 @@ export function useFeed(whose: Whose, active = true) {
 /** Likes it, or takes that back: at once here, and put right if it couldn't be. */
 export async function likePost(post: Post): Promise<void> {
   const liked = !post.liked
-  change(post.id, (p) => ({ ...p, liked, likes: Math.max(0, p.likes + (liked ? 1 : -1)) }))
+  const { username, avatarUrl } = accountNow()
+  const others = post.who.filter((w) => w.username !== username)
+  const who = liked && username ? [{ username, avatarUrl }, ...others].slice(0, FACES) : others
+  change(post.id, (p) => ({ ...p, liked, likes: Math.max(0, p.likes + (liked ? 1 : -1)), who }))
   let likes: unknown = null
   try {
     const c = await client()
@@ -271,7 +290,17 @@ export async function likePost(post: Post): Promise<void> {
   } catch {
     // Offline.
   }
-  change(post.id, (p) => (typeof likes !== 'number' ? { ...p, liked: post.liked, likes: post.likes } : p.liked === liked ? { ...p, likes } : p))
+  change(post.id, (p) => (typeof likes !== 'number' ? { ...p, liked: post.liked, likes: post.likes, who: post.who } : p.liked === liked ? { ...p, likes } : p))
+}
+
+/** Everyone who liked a post, you first and then the latest; null when it couldn't be had. */
+export async function askLikers(post: number): Promise<Liker[] | null> {
+  try {
+    const { data, error } = await (await client()).rpc('post_likes', { post })
+    return error || !Array.isArray(data) ? null : readLikers(data)
+  } catch {
+    return null
+  }
 }
 
 /** Takes down your own, or reports somebody else's: gone from your feed either way. Whether it worked. */

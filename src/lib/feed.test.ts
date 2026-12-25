@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { MoveClass } from './classify'
 import { readFacts, readPosts } from './feed'
-import { bigMove, headline, markOf, movesIn, positionsOf, spanOf, shortOpening, tilesOf, titleOf } from './feedGame'
+import { medalsOf, bigMove, headline, markOf, movesIn, positionsOf, spanOf, shortOpening, tilesOf, titleOf } from './feedGame'
 import { clipAround, clipAt, clipTo, firstPart, forFeed, gameThing, hashed, kindOf, momentsFrom, readyThing, sharing, thingsFrom, type Ready, type Yours } from './feedThings'
 import type { PlayedGame } from './games'
 import type { LegendaryEntry } from '../hooks/useLegendaryMoves'
@@ -34,8 +34,25 @@ describe('readPosts', () => {
     expect(readPosts({ posts: [{ ...row, title: ' Mine ', starts: 3, ends: 9 }, { ...row, kind: 'milestone', token: null, facts: { what: 'rating', n: 1700, speed: 'Blitz' } }] })).toMatchObject([{ title: 'Mine', clip: [3, 9], ply: null }, { kind: 'milestone', clip: null, facts: { what: 'rating', n: 1700 } }])
     expect(readPosts(null)).toBeNull()
   })
+  it('has who liked it, three at most, and nobody without a name', () => {
+    const w = (username: unknown, avatar_url: unknown = null) => ({ username, avatar_url })
+    const [p] = readPosts({ posts: [{ ...row, who: [w('kate', 'piece:queen'), w(7), null, w('tim'), w('amy'), w('zoe')] }] })!
+    expect(p.who).toEqual([{ username: 'kate', avatarUrl: 'piece:queen' }, { username: 'tim', avatarUrl: null }, { username: 'amy', avatarUrl: null }])
+    expect(readPosts({ posts: [row] })![0].who).toEqual([])
+  })
   it('keeps facts to what they can be', () => {
     expect(readFacts({ level: 9, rating: -4, accuracy: 101, speed: 'x'.repeat(40) })).toMatchObject({ level: undefined, rating: undefined, accuracy: undefined, speed: 'x'.repeat(12) })
+  })
+})
+
+describe('medalsOf', () => {
+  it('has what whoever posted it earned, not their opponent', () => {
+    expect(medalsOf(null)).toEqual([])
+    expect(medalsOf(game({ 13: 'brilliant' }))).toEqual(['legendary'])
+    expect(medalsOf(game({ 13: 'brilliant', 15: 'brilliant' }))).toEqual(['backToBack', 'legendary'])
+    expect(medalsOf(game({ 14: 'brilliant' }))).toEqual([])
+    expect(medalsOf({ ...game({ 14: 'brilliant' }), orientation: 'black' })).toEqual(['legendary'])
+    expect(medalsOf({ startFen: START, moves: ['f2f3', 'e7e5', 'g2g4', 'd8h4'], headers: {}, orientation: 'white' })).toEqual(['checkmate'])
   })
 })
 

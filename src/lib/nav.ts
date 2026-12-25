@@ -45,6 +45,11 @@ export const CASSIE: Pick<NavItem, 'icon'> = {
 /** Bootcamp's icon: a tent with a flag on it. */
 export const TENT: Pick<NavItem, 'icon'> = { icon: 'M11.2 1.8H17L15.4 3.6L17 5.4H12.8V7L22.6 21H1.4L11.2 7ZM12 12.2L7.6 18.8H16.4Z' }
 
+/** Your Legendary moves: the verdict's !!. */
+export const LEGENDARY: Pick<NavItem, 'icon'> = {
+  icon: 'M5.6 3.5H10.2L9.6 14.6H6.2ZM13.8 3.5H18.4L17.8 14.6H14.4ZM7.9 16.6A2.1 2.1 0 1 1 7.89 16.6ZM16.1 16.6A2.1 2.1 0 1 1 16.09 16.6Z',
+}
+
 /** The Analysis board's icon: a knight in a monocle, studying the position. */
 export const KNIGHT: Pick<NavItem, 'icon' | 'cuts'> = {
   icon: 'M6 21H19.5C19.5 17 18.8 15 18.8 12.5C18.8 8.2 16.8 5.2 14 4.1L13.6 2.2L11.8 4C9.6 4.5 7.8 6 6.6 7.8L3.8 11.2C3.3 11.9 3.5 12.8 4.2 13.2L4.9 13.6C5.5 14 6.3 13.9 6.8 13.4L7.8 12.6C8.6 12.2 9.6 12.2 10.6 12.6C10.2 15.6 7 17.5 6 21Z',
@@ -125,10 +130,11 @@ export const NAV_ITEMS: NavItem[] = [
     label: 'Study',
     path: null,
     icon: CAP,
-    also: ['bootcamp', 'editor', 'openings'],
+    also: ['legendary', 'bootcamp', 'editor', 'openings'],
     menu: [
       { label: 'Openings', path: '/openings', solid: { icon: BOOK } },
       { label: 'Analysis board', path: '/board', solid: KNIGHT },
+      { label: 'Legendary moves', path: '/legendary', solid: LEGENDARY },
       { label: 'Bootcamp', path: '/bootcamp', solid: TENT },
     ],
   },
@@ -170,14 +176,14 @@ const PERSON = 'M230.93,220a8,8,0,0,1-6.93,4H32a8,8,0,0,1-6.92-12c15.23-26.33,38
 
 /** The sidebar's solid icons: Home's rook with a door, the puzzle piece, Study's cap. */
 export const PHONE_TABS: PhoneTab[] = [
-  // Home itself, your XP and your streak, opened from its corner: Play, Legendary moves and Analysis are pages you go to from it, and light no tab.
+  // Home itself, your XP and your streak, opened from its corner: Play and Analysis are pages you go to from it, and light no tab.
   { id: 'home', label: 'Home', path: '/', icon: HOME_ICON, routes: ['home', 'xp', 'streak'] },
   { id: 'puzzles', label: 'Puzzles', path: '/puzzles', icon: PUZZLE_PIECE, grid: 256, routes: ['puzzles'] },
   // The openings, with the Analysis board under them.
   { id: 'study', label: 'Study', path: '/openings', icon: CAP, routes: ['openings', 'board'] },
   // The feed, with the leaderboard and the blog as its other tabs.
   { id: 'community', label: 'Community', path: '/feed', icon: PAWNS, routes: ['feed', 'leaderboard', 'blog'] },
-  { id: 'you', label: 'You', path: '/profile', icon: PERSON, grid: 256, routes: ['games', 'friends', 'you', 'settings', 'help'] },
+  { id: 'you', label: 'You', path: '/profile', icon: PERSON, grid: 256, routes: ['games', 'legendary', 'friends', 'you', 'settings', 'help'] },
 ]
 
 /** Review's Load a game, asked for from the tab bar. */

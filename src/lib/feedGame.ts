@@ -3,6 +3,7 @@ import type { MoveClass } from './classify'
 import { winPercent } from './evaluation'
 import type { Facts, Part, Post, PostKind } from './feed'
 import { levelInfo } from './levels'
+import type { Medal } from './medals'
 import type { SharedGame } from './share'
 
 // What a post shows of its game: its positions, the moves it plays, and the three facts under it.
@@ -129,6 +130,20 @@ export function headline(kind: PostKind, game: SharedGame | null, f: Facts = {})
   const how = resultOf(game)
   if (kind === 'cassie') return how === 'loss' ? 'Lost to Cassie' : how === 'draw' ? 'Drew with Cassie' : 'Beat Cassie'
   return `${how === 'loss' ? 'Lost' : how === 'draw' ? 'Drew' : how === 'win' ? 'Won' : 'A game'} in ${movesIn(game)} moves`
+}
+
+/** The medals its game earned whoever posted it, the rarest first, as your own games have them. */
+export function medalsOf(game: SharedGame | null): Medal[] {
+  if (!game) return []
+  const all = positionsOf(game)
+  const mine = game.orientation === 'white' ? 'w' : 'b'
+  const theirs = all.slice(1).filter((_, i) => all[i].fen.split(' ')[1] === mine)
+  const legendary = theirs.map((p) => p.cls === 'brilliant')
+  const medals: Medal[] = []
+  if (legendary.some((l, i) => l && legendary[i + 1])) medals.push('backToBack')
+  if (legendary.includes(true)) medals.push('legendary')
+  if (all[all.length - 1].san?.endsWith('#')) medals.push('checkmate')
+  return medals
 }
 
 /** A milestone's number, and the words under it. */

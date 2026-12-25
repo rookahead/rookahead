@@ -1,17 +1,26 @@
 import { useRef } from 'react'
 import { useRowEdges } from '../hooks/useRowEdges'
 import { useFeed } from '../lib/feed'
-import { titleOf } from '../lib/feedGame'
+import { medalsOf, positionsOf, titleOf } from '../lib/feedGame'
 import { agoText } from '../lib/friends'
 import type { BoardTheme } from '../lib/settings'
 import { Face } from './DefaultFace'
 import { Like, MileBoard, MovingBoard, PostTitle, wantPost } from './FeedPost'
+import { LikedBy } from './LikedBy'
 import { Link } from './Link'
+import { MedalStack } from './MedalIcon'
 import { Skel, SkelBoard } from './Skeleton'
 
 const POSTS = 10
 
-/** Home's row of the feed, under your Legendary moves, in the same cards. Nothing while there's nothing on it. */
+/** Comments are still to come: until then their bubble is part of the card, which opens the post. */
+const Comments = () => (
+  <svg className="fd-say-icon" viewBox="0 0 24 24" aria-hidden>
+    <path d="M5 4h14a2.2 2.2 0 0 1 2.2 2.2v8.6A2.2 2.2 0 0 1 19 17h-6.6l-4.9 3.9V17H5a2.2 2.2 0 0 1-2.2-2.2V6.2A2.2 2.2 0 0 1 5 4zM7.5 8.8h9M7.5 12.4h5.6" />
+  </svg>
+)
+
+/** Home's row of the feed: a card a post, each board playing its moves, with its game's medals. Nothing while there's nothing on it. */
 export function FeedStrip({ active, theme }: { active: boolean; theme: BoardTheme }) {
   const { list } = useFeed('everyone', active)
   const posts = list ? list.posts.slice(0, POSTS) : []
@@ -48,6 +57,7 @@ export function FeedStrip({ active, theme }: { active: boolean; theme: BoardThem
                   </span>
                   <Skel w="60%" h="26px" />
                   <SkelBoard />
+                  <Skel w="40%" h="24px" />
                 </span>
               </li>
             ))}
@@ -56,7 +66,7 @@ export function FeedStrip({ active, theme }: { active: boolean; theme: BoardThem
           <ul className="lstrip-row" ref={row}>
             {posts.map((p) => (
               <li key={p.id} className="lstrip-card fd-home">
-                {/* All of the card but its heart opens the post. */}
+                {/* All of the card but its heart and faces opens the post. */}
                 <Link to="/feed" className="fd-open" onClick={() => wantPost(p.id)} aria-label={`${p.username}: ${titleOf(p)}`} />
                 <span className="lstrip-top">
                   <span className="user-avatar lstrip-face">
@@ -66,12 +76,15 @@ export function FeedStrip({ active, theme }: { active: boolean; theme: BoardThem
                     <strong>{p.username}</strong>
                     <small>{agoText(p.at)}</small>
                   </span>
-                  <Like post={p} />
+                  <MedalStack medals={medalsOf(p.game)} size={26} />
                 </span>
-                <span className="lstrip-move">
-                  <PostTitle post={p} />
+                <span className="lstrip-move">{p.kind === 'legendary' && !p.title ? positionsOf(p.game)[p.ply!].label : <PostTitle post={p} />}</span>
+                {p.game ? <MovingBoard game={p.game} part={p} theme={theme} arrow /> : <MileBoard facts={p.facts} />}
+                <span className="fd-foot">
+                  <Like post={p} quiet />
+                  <Comments />
+                  <LikedBy post={p} />
                 </span>
-                {p.game ? <MovingBoard game={p.game} part={p} theme={theme} /> : <MileBoard facts={p.facts} />}
               </li>
             ))}
           </ul>

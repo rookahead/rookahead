@@ -5,7 +5,6 @@ import { HomeGrid, HomeTopTiles } from '../components/HomePlay'
 import { HomeWidgets, HomeWidgetsSkeleton, type WidgetData } from '../components/HomeWidgets'
 import { HomeGames, HomeGamesSkeleton } from '../components/HomeGames'
 import { FeedStrip } from '../components/FeedStrip'
-import { LegendaryStrip } from '../components/LegendaryStrip'
 import { OpenGameDialog } from '../components/LoadGameDialog'
 import { PageHeader } from '../components/PageHeader'
 import { HomeBanners } from '../components/HomeBanners'
@@ -28,7 +27,6 @@ import { unreviewed, useBatchActive } from '../lib/batchReview'
 import { tallyToday } from '../lib/dailyTally'
 import { dismissedNudges, dismissNudge, pickGuestNudge } from '../lib/guestNudge'
 import { greeting, nudges } from '../lib/home'
-import { hasLegendary } from '../lib/legendary'
 import { perfLine, perfSpeeds } from '../lib/gameRecord'
 import { useYourRatings } from '../lib/lichessRatings'
 import { loadOnlineSetup } from '../lib/onlineSetup'
@@ -270,11 +268,6 @@ export function HomePage({ active, settings, updateSettings, onOpenAnalysis }: P
     </section>
   )
 
-  // Your latest Legendary moves, once a review has found one.
-  const legendaryStrip = !waiting && hasLegendary(games, reviews) && (
-    <LegendaryStrip games={games} reviews={reviews} theme={settings.boardTheme} onOpen={(m) => void open(m.game, m.review, m.ply)} />
-  )
-
   const feedStrip = ACCOUNTS_ENABLED && !firstVisit && <FeedStrip active={active} theme={settings.boardTheme} />
 
   // What the widgets show (HomeWidgets): today's counts and your numbers.
@@ -343,7 +336,6 @@ export function HomePage({ active, settings, updateSettings, onOpenAnalysis }: P
               {batchActive && <BatchCard />}
               {widgetRow}
               {gamesCard}
-              {legendaryStrip}
               {feedStrip}
             </>
           )}
@@ -391,7 +383,6 @@ export function HomePage({ active, settings, updateSettings, onOpenAnalysis }: P
           {/* Your widgets: the goals and numbers you picked, in your order. */}
           {widgetRow}
           {gamesCard}
-          {legendaryStrip}
           {feedStrip}
         </div>
 

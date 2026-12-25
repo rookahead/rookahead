@@ -1084,17 +1084,108 @@ button.fd-like:active {
 }
 
 .fd-home .fd-like {
-  position: relative;
-  z-index: 4;
   height: 36px;
-  min-width: 36px;
-  justify-content: flex-end;
-  margin-right: -4px;
+  margin: 0 0 0 -4px;
+  color: var(--text);
 }
 
-.fd-home .fd-like svg {
-  width: 20px;
-  height: 20px;
+/* Under its board: the heart, the comments' bubble, and at the right who liked it. */
+.fd-foot {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 24px;
+  margin-top: 2px;
+}
+
+.fd-foot :is(.fd-like, .fd-faces) {
+  position: relative;
+  z-index: 4;
+}
+
+.fd-foot :is(.fd-like svg, .fd-say-icon) {
+  flex: none;
+  width: 23px;
+  height: 23px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.fd-foot .fd-like.on svg {
+  fill: var(--heart);
+  stroke: var(--heart);
+}
+
+.fd-faces {
+  display: flex;
+  align-items: center;
+  height: 36px;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.fd-faces:active {
+  opacity: 0.6;
+}
+
+.fd-faces:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+.fd-faces .user-avatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  box-shadow: 0 0 0 2px var(--card);
+}
+
+.fd-faces .user-avatar + .user-avatar {
+  margin-left: -6px;
+}
+
+.fd-likers {
+  box-sizing: border-box;
+  max-height: 300px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.fd-likers h3 {
+  margin: 0;
+  padding: 10px 12px 6px;
+  font: 700 16px/20px var(--font-display);
+}
+
+.fd-likers p {
+  margin: 0;
+  padding: 6px 12px 10px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.fd-likers .gear-menu-row {
+  text-decoration: none;
+}
+
+.fd-likers .user-avatar {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+}
+
+.fd-likers .gear-menu-row span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 20px;
 }
 
 .fd-home .lstrip-move {

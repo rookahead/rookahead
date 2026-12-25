@@ -1468,6 +1468,25 @@ as $$
 $$;
 revoke execute on function private.sees_post(bigint, uuid, uuid) from public, anon, authenticated;
 
+-- Who liked a post, as `viewer` may see them: their own like first, then the latest; nobody blocked, either way round.
+create or replace function private.likers(post bigint, viewer uuid, most int)
+returns jsonb
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select coalesce(jsonb_agg(jsonb_build_object('username', w.username, 'avatar_url', w.avatar_url) order by w.own desc, w.created_at desc), '[]')
+  from (
+    select p.username, p.avatar_url, l.created_at, (l.user_id = viewer) is true as own
+    from public.feed_likes l
+    join public.profiles p on p.id = l.user_id
+    where l.post_id = post and p.username is not null and (viewer is null or not public.is_blocked(l.user_id, viewer))
+    order by own desc, l.created_at desc limit most
+  ) w;
+$$;
+revoke execute on function private.likers(bigint, uuid, int) from public, anon, authenticated;
+
 -- The feed, newest first, 20 at a time (`before`: the last id you have): everyone's, or only yours and your friends'. With
 -- it, what you've shared already (each one's key, and its post), and whether you may (only a public profile can).
 create or replace function public.feed(friends_only boolean default false, before bigint default null)
@@ -1492,7 +1511,8 @@ as $$
         'starts', starts, 'ends', ends, 'title', title, 'say', say, 'facts', facts,
         'mine', (user_id = auth.uid()) is true,
         'likes', (select count(*) from public.feed_likes l where l.post_id = them.id),
-        'liked', exists (select 1 from public.feed_likes l where l.post_id = them.id and l.user_id = auth.uid())
+        'liked', exists (select 1 from public.feed_likes l where l.post_id = them.id and l.user_id = auth.uid()),
+        'who', private.likers(them.id, auth.uid(), 3)
       ) order by id desc), '[]') from them),
     'shared', (select coalesce(jsonb_object_agg(key, id), '{}') from public.feed_posts where user_id = auth.uid()),
     'may', public.profile_is_public(auth.uid())
@@ -1500,6 +1520,19 @@ as $$
 $$;
 revoke execute on function public.feed(boolean, bigint) from public;
 grant execute on function public.feed(boolean, bigint) to anon, authenticated;
+
+-- Everyone who liked a post you can see, a hundred at most.
+create or replace function public.post_likes(post bigint)
+returns jsonb
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select private.likers(f.id, auth.uid(), 100) from public.feed_posts f where f.id = post and private.sees_post(f.id, f.user_id, auth.uid());
+$$;
+revoke execute on function public.post_likes(bigint) from public;
+grant execute on function public.post_likes(bigint) to anon, authenticated;
 
 -- Shares something. Says what happened: its id, or private (your profile isn't public), again (shared already), busy (10 in
 -- a day) or wrong (not something the feed takes).
