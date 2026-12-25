@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { ACCOUNTS_ENABLED, openAccountPage, useAccount } from '../lib/account'
 import { useMyXp, useXpGain } from '../lib/myXp'
-import { NAV_ITEMS } from '../lib/nav'
+import { NAV_ITEMS, PLAY, type NavItem } from '../lib/nav'
 import { levelAt, XP_A_DAY, XP_FOR, type XpIcon as Icon } from '../lib/xp'
 import { Link } from './Link'
 import { Flame } from './PuzzleIcons'
@@ -112,10 +112,10 @@ export function LevelBar({ total }: { total: number | undefined }) {
   )
 }
 
-const page = (id: string) => NAV_ITEMS.find((i) => i.id === id)!
+const page = (id: NavItem['id']) => NAV_ITEMS.find((i) => i.id === id)!
 
-/** What earned it: the sidebar's icons for reviews, puzzles and games, and the streak's flame for the day's visit. */
-export const XpIcon = ({ icon }: { icon: Icon }) => (icon === 'visit' ? <Flame size={20} /> : <NavItemIcon item={page({ review: 'analysis', puzzle: 'puzzles', game: 'play' }[icon])} />)
+/** What earned it: the sidebar's icons for reviews and puzzles, Play's for games (it has no row there), and the streak's flame for the day's visit. */
+export const XpIcon = ({ icon }: { icon: Icon }) => (icon === 'visit' ? <Flame size={20} /> : <NavItemIcon item={icon === 'game' ? PLAY : page(icon === 'review' ? 'analysis' : 'puzzles')} />)
 
 /** For a guest: XP needs an account to count it. */
 export const XpGuest = () =>
