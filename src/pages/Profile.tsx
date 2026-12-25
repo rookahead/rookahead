@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Badges } from '../components/BadgeMark'
-import { HomeGames, HomeGamesSkeleton } from '../components/HomeGames'
+import { CoachSessions, HomeGames, HomeGamesSkeleton } from '../components/HomeGames'
 import { PillTabs } from '../components/PillTabs'
 import { puzzlePoints, PuzzleStats, puzzleStatTabs, puzzleTimes } from '../components/PuzzleStats'
 import { MyFriends } from '../components/FriendCards'
@@ -35,19 +35,19 @@ import type { Settings } from '../lib/settings'
 import { useStoreVersion } from '../lib/syncBus'
 import { timesHere } from '../lib/visits'
 import { ActivityCard, averageAccuracy, CloseStats, day, HowYouPlay, pct, PHASE_GAMES, PHASE_LABEL, RatingCard, RatingTiles, reviewedOf, tilesFor, usePhases, YourOpenings, type Reviewed } from './profile/Dashboard'
-import { MyGames } from './profile/MyGames'
+import { CoachPage, MyGames } from './profile/MyGames'
 import { ProfileRows } from './settings/Profile'
 
 /** How long a rating's stats wait for its games before showing the ones there are. */
 const STATS_WAIT_MS = 3500
 
 /** The profile itself, and the pages it opens: every game, a rating's stats. */
-type View = 'overview' | 'games' | 'stats'
+type View = 'overview' | 'games' | 'coach' | 'stats'
 
 const PUZZLES = 'puzzles'
 
-/** /profile, /profile/games (or the old /games), /profile/stats. (Someone else's have the same endings.) */
-const viewFor = (path: string): View => (playerName(path) ? 'overview' : /\/stats\/?$/.test(path) ? 'stats' : /games\/?$/.test(path) ? 'games' : 'overview')
+/** /profile, /profile/games (or the old /games), /profile/coach, /profile/stats. (Someone else's have the same endings.) */
+const viewFor = (path: string): View => (playerName(path) ? 'overview' : /\/stats\/?$/.test(path) ? 'stats' : /games\/?$/.test(path) ? 'games' : /\/coach\/?$/.test(path) ? 'coach' : 'overview')
 
 // The rating whose stats you opened, so a refresh there shows it again.
 const PICKED_KEY = 'rookahead.profile.rating'
@@ -68,7 +68,7 @@ interface Props {
  */
 export function ProfilePage({ active, settings, updateSettings, onOpenAnalysis, onOpenSettings }: Props) {
   const users = { chesscom: settings.chesscomUser, lichess: settings.lichessUser }
-  const { games, reviews, loading, errors } = useMyGames(users, active)
+  const { games, sessions, all: everyGame, reviews, loading, errors } = useMyGames(users, active)
   const busy = useSettled(loading && !games.length)
   const phone = useMediaQuery('(max-width: 1140px)')
   // One column: what you did lately, and how you play, take turns.
@@ -91,7 +91,7 @@ export function ProfilePage({ active, settings, updateSettings, onOpenAnalysis, 
   const all = [...here, ...computer]
   const selected = openRating(all, here, picked)
   const tiles = useMemo(() => tilesFor(here, puzzles.rating), [here, puzzles])
-  const times = useMemo(() => [...timesHere(puzzles, games, reviews, localDayNumber(new Date())), ...puzzleTimes(puzzles)], [games, reviews, puzzles])
+  const times = useMemo(() => [...timesHere(puzzles, everyGame, reviews, localDayNumber(new Date())), ...puzzleTimes(puzzles)], [everyGame, reviews, puzzles])
 
   const open = async (game: MyGame, review?: CachedReview) => {
     await openMyGame(game, review)
@@ -133,6 +133,8 @@ export function ProfilePage({ active, settings, updateSettings, onOpenAnalysis, 
   // Every game is a page of its own.
   if (view === 'games') return <MyGames games={games} reviews={reviews} busy={!none && !games.length} phone={phone} error={importError} settings={settings} none={bringIn} onOpen={(g, r) => void open(g, r)} />
 
+  if (view === 'coach') return <CoachPage sessions={sessions} reviews={reviews} phone={phone} onOpen={(g, r) => void open(g, r)} />
+
   return (
     <div className="home-page">
       <main className="profile games-page">
@@ -162,8 +164,9 @@ export function ProfilePage({ active, settings, updateSettings, onOpenAnalysis, 
                       {busy ? <HomeGamesSkeleton recent={recent} /> : <HomeGames games={games} reviews={reviews} error={importError} onOpen={(g, r) => void open(g, r)} recent={recent} />}
                     </section>
                   )}
+                  {sessions.length > 0 && <CoachSessions sessions={sessions} reviews={reviews} onOpen={(g, r) => void open(g, r)} recent={2} />}
                   {/* On a computer it's in the sidebar's Study. */}
-                  {phone && hasLegendary(games, reviews) && (
+                  {phone && hasLegendary(everyGame, reviews) && (
                     <Link to="/legendary" className="home-card pf-legendary">
                       <ClassIcon cls="brilliant" size={24} />
                       Legendary moves

@@ -141,7 +141,8 @@ export function usePlayerPage(name: string): PlayerPage {
 
   const games = useMemo(() => {
     if (!player) return []
-    return [...player.played.map((g) => theirPlayed(g, player.username)), ...(online ?? [])].sort((a, b) => b.endedAt - a.endedAt)
+    // Their sessions with the coach are theirs alone.
+    return [...player.played.filter((g) => !g.coach).map((g) => theirPlayed(g, player.username)), ...(online ?? [])].sort((a, b) => b.endedAt - a.endedAt)
   }, [player, online])
   const perfs = useMemo(() => withLichess(perfsFor(games, 'lichess'), known ?? null), [games, known])
   return { player, games, perfs, waiting: online === undefined || known === undefined }

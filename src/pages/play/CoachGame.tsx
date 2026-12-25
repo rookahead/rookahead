@@ -346,12 +346,12 @@ export function CoachGameView({ game, setGame, engine, settings, active, phone, 
     return () => clearTimeout(timer)
   }, [answer, tryEnd?.id])
 
-  // Save the game after every change; once it ends, put it in My games.
+  // Save the game after every change; once it ends, put it in Coach sessions.
   const saved = useRef(game.saved)
   useEffect(() => {
     if (game.outcome && !saved.current) {
       saved.current = true
-      saveFinished(game)
+      saveFinished(game, book ? openingOf(book, line)?.name : undefined)
     }
     saveLiveGame({ ...game, saved: saved.current })
   }, [game])

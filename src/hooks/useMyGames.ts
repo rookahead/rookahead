@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { cachedFor, importGames, isFresh, loadImportCache, myGames, type ImportSite, type MyGame, type Usernames } from '../lib/myGames'
+import { cachedFor, importGames, isFresh, loadImportCache, myGames, coachSessions, withoutCoach, type ImportSite, type MyGame, type Usernames } from '../lib/myGames'
 import { loadOpeningBook } from '../lib/openings'
 import { isOutdated, isStale, regrade } from '../lib/regrade'
 import { loadReviews, saveReview, type CachedReview } from '../lib/reviewCache'
@@ -25,7 +25,7 @@ function refresh(site: ImportSite, user: string): Promise<void> {
   return p
 }
 
-/** My games (played here + imported), their saved reviews, and the state of the imports. Refetches stale imports,
+/** My games (played here + imported), your sessions with the coach, `all` of both, their saved reviews, and the state of the imports. Refetches stale imports,
  * each time the page is shown if it stays mounted (`active`), and on coming back to the tab: from a game just
  * finished on Chess.com or Lichess, most of the time. */
 export function useMyGames(users: Usernames, active = true) {
@@ -72,10 +72,12 @@ export function useMyGames(users: Usernames, active = true) {
     }
   }, [users.chesscom, users.lichess, active, back])
 
-  const games = useMemo(() => myGames(users, loadImportCache()), [users.chesscom, users.lichess, cacheVersion, gamesVersion, addedVersion])
+  const all = useMemo(() => myGames(users, loadImportCache()), [users.chesscom, users.lichess, cacheVersion, gamesVersion, addedVersion])
+  const games = useMemo(() => withoutCoach(all), [all])
+  const sessions = useMemo(() => coachSessions(all), [all])
   const reviews = useMemo(() => loadReviews(), [reviewsVersion])
   const busy = SITES.some((s) => loading[s])
-  return { games, reviews, loading: busy, errors, reload: () => setCacheVersion((v) => v + 1) }
+  return { games, sessions, all, reviews, loading: busy, errors, reload: () => setCacheVersion((v) => v + 1) }
 }
 
 /**

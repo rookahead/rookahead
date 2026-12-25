@@ -33,6 +33,8 @@ interface ListProps {
   error?: string
   /** Someone else's: nothing about reviewing them. */
   theirs?: boolean
+  /** Your sessions with the coach. */
+  coach?: boolean
   onOpen: (game: MyGame, review?: CachedReview) => void
   menu?: (game: MyGame) => ReactNode
   /** One just added, by its id. */
@@ -40,13 +42,14 @@ interface ListProps {
 }
 
 /** Games newest first and grouped by day, in Home's rows, under a search with the filters in it. */
-export function GamesList({ games, reviews, busy, phone, error, theirs = false, onOpen, menu, fresh = null }: ListProps) {
+export function GamesList({ games, reviews, busy, phone, error, theirs = false, coach = false, onOpen, menu, fresh = null }: ListProps) {
   const [search, setSearch] = useState('')
   const [filters, setFilters] = useState<Filters>(ALL)
   const [filtering, setFiltering] = useState(false)
   const pageSize = phone ? PHONE_PAGE : PAGE
   const [shown, setShown] = useState(pageSize)
   const list = useRef<HTMLElement>(null)
+  const things = coach ? 'sessions' : 'games'
 
   const narrow = narrowed(filters) || search.trim() !== ''
   const filtered = useMemo(() => (narrow ? filterGames(games, filters, search, reviews) : games), [games, filters, search, reviews, narrow])
@@ -85,7 +88,7 @@ export function GamesList({ games, reviews, busy, phone, error, theirs = false, 
     <>
       <SearchBar
         value={search}
-        placeholder="Search player or opening"
+        placeholder={coach ? 'Search opening' : 'Search player or opening'}
         filtered={narrowed(filters)}
         onChange={(v) => {
           setSearch(v)
@@ -94,7 +97,7 @@ export function GamesList({ games, reviews, busy, phone, error, theirs = false, 
         onFilters={() => setFiltering(true)}
       />
       <FiltersOn on={chosen(filters)} onRemove={(key) => change({ ...filters, [key]: 'all' })} onClear={() => change(ALL)} />
-      <section ref={list} className={`home-card games-card ${busy ? 'skel-group' : ''}`} aria-label="Games" aria-busy={busy || undefined}>
+      <section ref={list} className={`home-card games-card ${coach ? 'coach-card' : ''} ${busy ? 'skel-group' : ''}`} aria-label={coach ? 'Coach sessions' : 'Games'} aria-busy={busy || undefined}>
         {error && <p className="games-error">{error}</p>}
         {busy ? (
           <GameDaysSkeleton rows={8} />
@@ -103,7 +106,7 @@ export function GamesList({ games, reviews, busy, phone, error, theirs = false, 
         ) : (
           <div className="games-empty">
             <p>
-              <strong>{narrow ? 'No games match' : 'No games yet'}</strong>
+              <strong>{narrow ? `No ${things} match` : `No ${things} yet`}</strong>
             </p>
             {narrow && (
               <button className="btn line-btn" onClick={clear}>
@@ -114,11 +117,11 @@ export function GamesList({ games, reviews, busy, phone, error, theirs = false, 
         )}
         {!busy && filtered.length > shown && (
           <button className="btn ghost games-older" onClick={() => setShown((n) => n + pageSize)}>
-            Show older games
+            Show older {things}
           </button>
         )}
       </section>
-      {filtering && <FiltersDialog filters={filters} games={games} theirs={theirs} onApply={change} onClose={() => setFiltering(false)} />}
+      {filtering && <FiltersDialog filters={filters} games={games} theirs={theirs} coach={coach} onApply={change} onClose={() => setFiltering(false)} />}
     </>
   )
 }
@@ -204,8 +207,25 @@ export function MyGames({ games, reviews, busy, phone, error, settings, none, on
   )
 }
 
+/** Coach sessions (/profile/coach): every game you played with the coach. */
+export function CoachPage({ sessions, reviews, phone, onOpen }: { sessions: MyGame[] } & Pick<Props, 'reviews' | 'phone' | 'onOpen'>) {
+  return (
+    <div className="home-page">
+      <PageHeader phoneOnly back="/profile" phoneTitle="Coach sessions" />
+      <main className="profile games-page pf-page my-games">
+        {!phone && (
+          <div className="my-games-top">
+            <h1>Coach sessions</h1>
+          </div>
+        )}
+        <GamesList coach games={sessions} reviews={reviews} busy={false} phone={phone} onOpen={onOpen} />
+      </main>
+    </div>
+  )
+}
+
 /** The choices that narrow the list; nothing changes until they're applied. */
-function FiltersDialog({ filters, games, theirs, onApply, onClose }: { filters: Filters; games: MyGame[]; theirs: boolean; onApply: (f: Filters) => void; onClose: () => void }) {
+function FiltersDialog({ filters, games, theirs, coach, onApply, onClose }: { filters: Filters; games: MyGame[]; theirs: boolean; coach: boolean; onApply: (f: Filters) => void; onClose: () => void }) {
   const [pick, setPick] = useState(filters)
   const speeds = speedsIn(games)
   const sources = sourcesIn(games)
@@ -214,7 +234,7 @@ function FiltersDialog({ filters, games, theirs, onApply, onClose }: { filters: 
   )
   return (
     <FiltersWindow none={!narrowed(pick)} onClear={() => setPick(ALL)} onApply={() => onApply(pick)} onClose={onClose}>
-      {row('result', 'Result', [['all', 'All'], ['win', 'Wins'], ['loss', 'Losses'], ['draw', 'Draws']])}
+      {!coach && row('result', 'Result', [['all', 'All'], ['win', 'Wins'], ['loss', 'Losses'], ['draw', 'Draws']])}
       {!theirs && row('review', 'Review', [['all', 'All'], ['to', 'To review'], ['done', 'Reviewed']])}
       {speeds.length > 1 && row('speed', 'Speed', [['all', 'All'], ...speeds.map((s) => [s, SPEED_LABEL[s]] as const)])}
       {sources.length > 1 && row('source', 'Where from', [['all', 'Everywhere'], ...sources.map((s) => [s, SOURCE_NAME[s]] as const)])}

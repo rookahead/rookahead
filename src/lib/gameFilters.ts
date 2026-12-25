@@ -47,7 +47,8 @@ export function filterGames(games: MyGame[], f: Filters, search: string, reviews
     if (f.speed !== 'all' && speedIn(g) !== f.speed) return false
     if (g.endedAt < from) return false
     if (!words.length) return true
-    const name = plain(g[g.color === 'white' ? 'black' : 'white'].name)
+    // With the coach there's no name to look for.
+    const name = g.coach ? '' : plain(g[g.color === 'white' ? 'black' : 'white'].name)
     const opening = plain(g.opening ?? '')
     return words.every((w) => name.includes(w)) || words.every((w) => opening.includes(w))
   })

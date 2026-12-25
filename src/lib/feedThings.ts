@@ -78,7 +78,7 @@ export function gameThing(game: MyGame, review: CachedReview | undefined, played
   const base = { key: hashed(game.key), game, review, at: game.endedAt }
   if (game.source === 'rookahead') {
     const p = playedOf(game, played)
-    if (!p || /^\[(?:White|Black) "Coach\b/m.test(p.pgn) || (p.result === 'win' && (p.takebacks || p.hints))) return null
+    if (!p || p.coach || /^\[(?:White|Black) "Coach\b/m.test(p.pgn) || (p.result === 'win' && (p.takebacks || p.hints))) return null
     return { ...base, kind: 'cassie', title: 'Beat Cassie', sub: `Level ${p.level} · ${day}`, said: 'You beat me. Go on, tell everyone.', level: p.level }
   }
   const accuracy = review?.accuracy[game.color]

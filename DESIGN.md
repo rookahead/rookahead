@@ -403,6 +403,11 @@ an icon for how fast it was (a bullet, a bolt, a rabbit, a turtle, a paper plane
 tooltip), when, and your accuracy once reviewed. Hairlines between rows start at the name. Pointed at, a row dims to
 70%: no fill, no movement. The same rows on phones (Home, the You tab, All games), 70px tall, the words a size up.
 
+**Coach sessions** (the profile, under Recent games; /profile/coach has them all): games with the coach, kept out of My
+games and off your public profile. My games' rows, with a 22px disc of the side you played where the result was (she
+plays at full strength, so it would always be a loss), the opening as the name, the mode, when and your accuracy, and at
+the end how often she stopped you (No stops in the goal green; nothing in Hardcore). No card without a session.
+
 **My games** (/profile/games): the title and a round + (Add game), then one outlined bar 52px tall: the search, and the
 filters behind the sliders. Filters on are pills in `--here` under it, each taking itself off. The same bar goes wherever a list is
 searched (SearchBar.tsx): never a new one. **Add game** is a 480px window in

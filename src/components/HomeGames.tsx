@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import type { CoachSession } from '../lib/games'
 import { howItEnded, type GameDay } from '../lib/homeGames'
 import { dayLabel, type MyGame } from '../lib/myGames'
 import type { CachedReview } from '../lib/reviewCache'
@@ -33,6 +34,7 @@ interface Props {
 function daySummary(day: GameDay): string {
   const results = [day.won && `${day.won} won`, day.lost && `${day.lost} lost`, day.drawn && `${day.drawn} drawn`].filter(Boolean).join(', ')
   const count = day.won + day.lost + day.drawn
+  if (day.games[0]?.coach) return `${count} ${count === 1 ? 'session' : 'sessions'}`
   const parts = [`${count} ${count === 1 ? 'game' : 'games'}`, results]
   if (day.rating) parts.push(`${day.rating.time}: ${day.rating.from} → ${day.rating.to}`)
   return parts.join(' · ')
@@ -92,6 +94,7 @@ function GameRow({ game, review, onOpen, when = 'day', theirs }: { game: MyGame;
   const ended = howItEnded(game)
   // Of one you added only the day is known: its clock says more than a made-up hour.
   const at = when === 'day' ? dayLabel(game.endedAt) : game.source === 'added' ? game.time : TIME.format(game.endedAt)
+  if (game.coach) return <SessionRow game={game} session={game.coach} review={review} onOpen={onOpen} at={at} />
   return (
     <button
       className="home-game"
@@ -110,31 +113,92 @@ function GameRow({ game, review, onOpen, when = 'day', theirs }: { game: MyGame;
           {/* How fast, as an icon (its name and the clock in its tooltip), then when. */}
           <SpeedIcon speed={speedOf(game.time, game.source)} time={game.time} />
           {at}
-          {/* Not reviewed yet: said in words, in Game review's lilac; the whole row is the way to review it. */}
-          {!review && !theirs && (
-            <>
-              <span aria-hidden>·</span>
-              <span className="game-to-review">To review</span>
-            </>
-          )}
-          {/* Your accuracy once it's reviewed. */}
-          {review && mine != null && (
-            <>
-              <span aria-hidden>·</span>
-              {mine.toFixed(1)} accuracy
-            </>
-          )}
-          {/* Its medals: the rarest, and how many more. */}
-          {medals.length > 0 && (
-            <span className="game-medals">
-              <span aria-hidden>·</span>
-              <MedalIcon medal={medals[0]} size={18} />
-              {medals.length > 1 && <span className="game-medals-more">+{medals.length - 1}</span>}
-            </span>
-          )}
+          <Went review={review} mine={mine} medals={medals} theirs={theirs} />
         </span>
       </span>
     </button>
+  )
+}
+
+/** How a game went, at the end of its row's second line. */
+function Went({ review, mine, medals, theirs }: { review?: CachedReview; mine?: number | null; medals: ReturnType<typeof gameMedals>; theirs?: boolean }) {
+  return (
+    <>
+      {/* Not reviewed yet: said in words, in Game review's lilac; the whole row is the way to review it. */}
+      {!review && !theirs && (
+        <>
+          <span aria-hidden>·</span>
+          <span className="game-to-review">To review</span>
+        </>
+      )}
+      {/* Your accuracy once it's reviewed. */}
+      {review && mine != null && (
+        <>
+          <span aria-hidden>·</span>
+          {mine.toFixed(1)} accuracy
+        </>
+      )}
+      {/* Its medals: the rarest, and how many more. */}
+      {medals.length > 0 && (
+        <span className="game-medals">
+          <span aria-hidden>·</span>
+          <MedalIcon medal={medals[0]} size={18} />
+          {medals.length > 1 && <span className="game-medals-more">+{medals.length - 1}</span>}
+        </span>
+      )}
+    </>
+  )
+}
+
+const cap = (s: string) => s[0].toUpperCase() + s.slice(1)
+const stopsOf = ({ mode, stops }: CoachSession) => (mode === 'hardcore' ? '' : stops ? `${stops} ${stops === 1 ? 'stop' : 'stops'}` : 'No stops')
+
+/** A session with the coach: the side you played, the opening, and how often she stopped you (in Hardcore she never does). */
+function SessionRow({ game, session, review, onOpen, at }: { game: MyGame; session: CoachSession; review?: CachedReview; onOpen: Props['onOpen']; at: string }) {
+  const mine = review?.accuracy[game.color]
+  const name = game.opening ?? 'Game with Cassie'
+  const stops = stopsOf(session)
+  return (
+    <button
+      className="home-game session"
+      onClick={() => onOpen(game, review)}
+      aria-label={`${name}, as ${cap(game.color)}, ${cap(session.mode)}, ${at}${stops ? `, ${stops.toLowerCase()}` : ''}. ${review ? `Your accuracy ${mine != null ? mine.toFixed(1) : 'unknown'}: open the review` : 'Review it'}`}
+    >
+      <span className={`session-side ${game.color}`} />
+      <span className="home-game-text">
+        <span className="home-game-title">
+          <strong>{name}</strong>
+        </span>
+        <span className="home-game-detail">
+          {cap(session.mode)}
+          <span aria-hidden>·</span>
+          {at}
+          <Went review={review} mine={mine} medals={gameMedals(game, review)} />
+        </span>
+      </span>
+      {stops && <span className={`session-stops ${session.stops ? '' : 'none'}`}>{stops}</span>}
+    </button>
+  )
+}
+
+/** The profile's card of your latest sessions with the coach. */
+export function CoachSessions({ sessions, reviews, onOpen, recent }: { sessions: MyGame[]; reviews: Record<string, CachedReview>; onOpen: Props['onOpen']; recent: number }) {
+  return (
+    <section className="home-card games-card coach-card" aria-labelledby="coach-sessions">
+      <header className="home-card-head">
+        <h2 id="coach-sessions">Coach sessions</h2>
+        <button className="link-btn see-all" onClick={() => navigate('/profile/coach')}>
+          All {sessions.length} ›
+        </button>
+      </header>
+      <ul className="home-games">
+        {sessions.slice(0, recent).map((g) => (
+          <li key={`${g.endedAt}`}>
+            <GameRow game={g} review={reviews[g.key]} onOpen={onOpen} />
+          </li>
+        ))}
+      </ul>
+    </section>
   )
 }
 

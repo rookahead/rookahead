@@ -18131,6 +18131,35 @@ button.home-game:hover {
   font-weight: 600;
 }
 
+/* A session with the coach: the side you played, then how often she stopped you at the row's end. */
+.home-game.session {
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+}
+
+.session-side {
+  width: 22px;
+  height: 22px;
+  box-sizing: border-box;
+  border: 2px solid var(--muted);
+  border-radius: 50%;
+  background: #1a1a1a;
+}
+
+.session-side.white {
+  background: #fff;
+}
+
+.session-stops {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.session-stops.none {
+  color: var(--goal-done);
+}
+
 /* Phones: rows a little shorter, their words a little bigger. */
 @media (max-width: 1140px) {
   .home-game {
@@ -18157,6 +18186,23 @@ button.home-game:hover {
 
   .home-game {
     padding: 0 8px;
+  }
+
+  /* How often she stopped you goes beside the opening, so the line under it has the whole row. */
+  .home-game.session {
+    position: relative;
+    grid-template-columns: 22px minmax(0, 1fr);
+  }
+
+  .home-game.session .home-game-title {
+    padding-right: 72px;
+  }
+
+  .session-stops {
+    position: absolute;
+    top: 14px;
+    right: 8px;
+    line-height: 20px;
   }
 
   .home-games > li + li::before {
@@ -19754,10 +19800,11 @@ button.pf-tile:hover {
 }
 
 /* A rating's card grows into its stats, and shrinks back (router.ts, :root[data-rate]); so does Recent games into All
-   games (:root[data-list]). It keeps its colour and corners
+   games, and Coach sessions into theirs (:root[data-list]). It keeps its colour and corners
    all the way: what's on the card goes, then its line comes; the rest of the page fades where it is. */
 :root.page-change[data-rate] :is(.pf-tile.picked, .pf-open),
-:root.page-change[data-list] .profile .games-card {
+:root.page-change[data-list]:not([data-coach]) .profile .games-card:not(.coach-card),
+:root.page-change[data-list][data-coach] .profile .coach-card {
   view-transition-name: pf-rate;
 }
 

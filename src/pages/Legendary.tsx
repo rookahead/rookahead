@@ -31,8 +31,8 @@ const player = (p: { name: string; rating?: number }) => (p.rating ? `${p.name} 
 /** Every Legendary move you've played in your reviewed games, as small boards, like Chess.com's brilliant moves page. */
 export function LegendaryPage({ settings, onOpenAnalysis }: Props) {
   const users = { chesscom: settings.chesscomUser, lichess: settings.lichessUser }
-  const { games, reviews, loading: gamesLoading } = useMyGames(users)
-  const { moves, loading } = useLegendaryMoves(games, reviews)
+  const { games, all, reviews, loading: gamesLoading } = useMyGames(users)
+  const { moves, loading } = useLegendaryMoves(all, reviews)
   const [kind, setKind] = useState<LegendaryKind | 'all'>('all')
   const [period, setPeriod] = useState<Period>('all')
 

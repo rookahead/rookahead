@@ -5,7 +5,7 @@ import { loadAdded, type AddedGame } from './addedGames'
 import * as chesscom from './chesscom'
 import { clockLabel } from './clock'
 import type { Color } from './evaluation'
-import { loadGames, type PlayedGame } from './games'
+import { loadGames, type CoachSession, type PlayedGame } from './games'
 import { movesInPgn } from './home'
 import { levelInfo } from './levels'
 import * as lichess from './lichess'
@@ -36,6 +36,8 @@ export interface MyGame {
   /** When it ended (ms). */
   endedAt: number
   opening?: string
+  /** With the coach: listed in Coach sessions, not My games. */
+  coach?: CoachSession
 }
 
 // ── Imported games, cached on this device (re-fetchable, so not synced) ──
@@ -187,6 +189,7 @@ function fromPlayed(game: PlayedGame): MyGame {
     time: clockLabel(game.clock),
     moves: movesInPgn(game.pgn),
     endedAt: game.endedAt,
+    ...(game.coach && { coach: game.coach, opening: game.coach.opening }),
   }
 }
 
@@ -270,6 +273,10 @@ export function myGames(users: Usernames, cache: ImportCache, played: PlayedGame
   rows.push(...added.filter((g) => !imported.has(g.key)).map(fromAdded))
   return rows.sort((a, b) => b.endedAt - a.endedAt)
 }
+
+/** Your games, and your sessions with the coach. */
+export const withoutCoach = (all: MyGame[]) => all.filter((g) => !g.coach)
+export const coachSessions = (all: MyGame[]) => all.filter((g) => g.coach)
 
 // ── Numbers for the stat cards ──
 

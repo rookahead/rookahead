@@ -207,7 +207,7 @@ describe('sharing', () => {
   it('offers a win over Cassie, made without help, and never a game with the coach', () => {
     const g = mine({ source: 'rookahead', key: 'pgn:1' })
     expect(gameThing(g, undefined, [played()])).toMatchObject({ kind: 'cassie', level: 3 })
-    for (const p of [played({ hints: 1 }), played({ takebacks: 2 }), played({ pgn: PGN.replace('Cassie Level 3', 'Coach') })]) expect(gameThing(g, undefined, [p])).toBeNull()
+    for (const p of [played({ hints: 1 }), played({ takebacks: 2 }), played({ coach: { mode: 'easy', stops: 0 } }), played({ pgn: PGN.replace('Cassie Level 3', 'Coach') })]) expect(gameThing(g, undefined, [p])).toBeNull()
     expect(gameThing({ ...g, result: 'loss' }, undefined, [played({ result: 'loss', hints: 1 })])).not.toBeNull()
     expect(gameThing(mine({ moves: 3 }), undefined, [])).toBeNull()
   })

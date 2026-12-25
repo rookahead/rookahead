@@ -14,7 +14,7 @@ export function routeFor(pathname: string): Route {
   if (/^\/(analysis|r)\/?$/.test(pathname)) return 'analysis'
   if (/^\/play(\/(online|computer|coach|friend))?\/?$/.test(pathname)) return 'play'
   // Your profile and the pages it opens; /games is All games (the address My games had).
-  if (/^\/(games|profile(\/(games|stats))?)\/?$/.test(pathname)) return 'games'
+  if (/^\/(games|profile(\/(games|coach|stats))?)\/?$/.test(pathname)) return 'games'
   // (/profile/friends is the address Friends had.)
   if (/^\/(profile\/)?friends\/?$/.test(pathname)) return 'friends'
   if (/^\/feed\/?$/.test(pathname)) return 'feed'
@@ -122,7 +122,9 @@ const listeners = new Set<() => void>()
 const RATINGS = /^\/(?:profile|(?:@|%40)[\w-]+)(\/stats)?\/?$/
 /** On a wide screen, All games grows out of the profile's Recent games card, and shrinks back into it (index.css, :root[data-list]). A phone slides it in. */
 const FRONT = /^\/(?:profile|(?:@|%40)[\w-]+)\/?$/
-const ALL_GAMES = /^\/(?:(?:profile|(?:@|%40)[\w-]+)\/)?games\/?$/
+const ALL_GAMES = /^\/(?:(?:(?:profile|(?:@|%40)[\w-]+)\/)?games|profile\/coach)\/?$/
+/** Coach sessions, which does the same from its own card (:root[data-list='…'][data-coach]). */
+const SESSIONS = /^\/profile\/coach\/?$/
 const pageOf = (pathname: string): string => {
   const route = routeFor(pathname)
   if (route === 'board') return 'analysis'
@@ -204,7 +206,7 @@ let changes = 0
  * How this change moves, on the root for index.css. A change begun before the last one is over takes its place, so each
  * starts from nothing, and only clears up after itself (the function it returns).
  */
-function markChange(how: { slide?: string | null; swap?: string; swapPieces?: boolean; zoom?: { way: 'in' | 'out'; card: string }; rate?: 'in' | 'out'; list?: 'in' | 'out' }): () => void {
+function markChange(how: { slide?: string | null; swap?: string; swapPieces?: boolean; zoom?: { way: 'in' | 'out'; card: string }; rate?: 'in' | 'out'; list?: 'in' | 'out'; coach?: boolean }): () => void {
   const { dataset } = document.documentElement
   const n = ++changes
   const clear = () => {
@@ -213,6 +215,7 @@ function markChange(how: { slide?: string | null; swap?: string; swapPieces?: bo
     delete dataset.swapPieces
     delete dataset.rate
     delete dataset.list
+    delete dataset.coach
     delete dataset.zoom
     delete dataset.zoomCard
     delete dataset.zoomNew
@@ -222,6 +225,7 @@ function markChange(how: { slide?: string | null; swap?: string; swapPieces?: bo
   if (how.swap) dataset.swap = how.swap
   if (how.rate) dataset.rate = how.rate
   if (how.list) dataset.list = how.list
+  if (how.coach) dataset.coach = ''
   if (how.swapPieces) dataset.swapPieces = ''
   if (how.zoom) {
     dataset.zoom = how.zoom.way
@@ -281,7 +285,7 @@ function notify(first?: () => void, opener?: Element | null, back = false) {
     const swapPieces = Boolean(swap) && (from === 'play-coach' || shownPage === 'play-coach') && !document.querySelector('.play-game')
     // Scrolled far down the list its card would fly past on its way back, so the pages just change.
     const list = zoom || phone || (gamesWay === 'out' && leftAt > window.innerHeight / 2) ? undefined : gamesWay
-    const done = markChange({ slide, swap, swapPieces, zoom, rate: zoom ? undefined : rate, list })
+    const done = markChange({ slide, swap, swapPieces, zoom, rate: zoom ? undefined : rate, list, coach: SESSIONS.test(shownPath) || SESSIONS.test(location.pathname) })
     let grown = opener ?? card
     grown?.classList.add('zoom-opener')
     // The page's picture is drawn where the next page sits (at the top, mostly): the one you left is moved

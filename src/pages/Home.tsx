@@ -88,7 +88,7 @@ let lastLineStep = 0
 /** The home dashboard: your games from everywhere, your numbers, and the ways into review, puzzles and play. */
 export function HomePage({ active, settings, updateSettings, onOpenAnalysis }: Props) {
   const users = { chesscom: settings.chesscomUser, lichess: settings.lichessUser }
-  const { games, reviews, loading: importing, errors } = useMyGames(users, active)
+  const { games, all, reviews, loading: importing, errors } = useMyGames(users, active)
   const account = useAccount()
   // Just signed in on a device with nothing yet: your games are on their way down, so wait for them
   // rather than showing the empty welcome for a moment.
@@ -100,7 +100,11 @@ export function HomePage({ active, settings, updateSettings, onOpenAnalysis }: P
   const waiting = useSettled(arriving)
   // Only the Rookahead username: the Google name would show first and then swap on every reload.
   const name = account.status === 'guest' ? null : account.username
-  const stats = useMemo(() => gameStats(games, reviews), [games, reviews])
+  // (Your Legendary moves count from games with the coach too.)
+  const stats = useMemo(() => {
+    const { legendary, legendaryAll } = gameStats(all, reviews)
+    return { ...gameStats(games, reviews), legendary, legendaryAll }
+  }, [games, all, reviews])
   const puzzlesVersion = useStoreVersion('puzzles')
   // Read again on coming back: puzzles solved meanwhile are in it.
   const progress = useMemo(() => loadProgress(), [puzzlesVersion, active])
@@ -112,7 +116,7 @@ export function HomePage({ active, settings, updateSettings, onOpenAnalysis }: P
 
   // What you could post on the feed: your latest Legendary move and milestone.
   const { shared, may } = useFeed('everyone', active && ACCOUNTS_ENABLED)
-  const yours = useThings(games, reviews, users.lichess, shared, active)
+  const yours = useThings(all, reviews, users.lichess, shared, active)
   const moments = yours?.moments ?? null
   const [posting, setPosting] = useState(false)
   // A milestone just reached, over the whole page.
@@ -141,7 +145,7 @@ export function HomePage({ active, settings, updateSettings, onOpenAnalysis }: P
   }, [games, reviews])
 
   const hasUsers = !!(users.chesscom || users.lichess)
-  const firstVisit = games.length === 0 && !loading && !waiting
+  const firstVisit = all.length === 0 && !loading && !waiting
   const importError = Object.values(errors).find(Boolean)
   const latest = games[0]
   const streak = dayStreak(progress, today)
@@ -236,7 +240,7 @@ export function HomePage({ active, settings, updateSettings, onOpenAnalysis }: P
   const openNext = () => next && void open(next, reviews[next.key])
   const loadDialog = (
     <>
-      {posting && <PostWindow start="moments" things={moments} may={may} games={games} theme={settings.boardTheme} onClose={() => setPosting(false)} />}
+      {posting && <PostWindow start="moments" things={moments} may={may} games={all} theme={settings.boardTheme} onClose={() => setPosting(false)} />}
       {coin && <CoinMoment milestone={coin} may={may} theme={settings.boardTheme} onClose={putAway} />}
       <OpenGameDialog open={loadOpen} onClose={() => setLoadOpen(false)} settings={settings} updateSettings={updateSettings} onOpenAnalysis={onOpenAnalysis} />
     </>

@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { ChesscomGame } from './chesscom'
 import type { PlayedGame } from './games'
 import type { LichessGame } from './lichess'
-import { cachedFor, dayLabel, finalPosition, FRESH_MS, FULL_MS, gameStats, importGames, isFresh, loadImportCache, myGames, type ImportCache, type MyGame } from './myGames'
+import { cachedFor, coachSessions, dayLabel, finalPosition, FRESH_MS, FULL_MS, gameStats, importGames, isFresh, loadImportCache, myGames, type ImportCache, type MyGame, withoutCoach } from './myGames'
 import { mainline, treeFromPgn } from './tree'
 import { loadReviews, type CachedReview } from './reviewCache'
 
@@ -255,4 +255,12 @@ describe('dayLabel on a long list', () => {
     for (let i = 0; i < 5000; i++) dayLabel(now.getTime() - i * 3600000 * 2, now)
     expect(performance.now() - started).toBeLessThan(150)
   })
+})
+
+it('keeps games with the coach apart from your other games', () => {
+  const session: PlayedGame = { ...played, id: 'coach', endedAt: played.endedAt + 1, coach: { mode: 'medium', stops: 2, opening: 'Italian Game' } }
+  const all = myGames({ chesscom: '', lichess: '' }, {}, [session, played], [])
+  expect(all).toHaveLength(2)
+  expect(withoutCoach(all).map((g) => g.coach)).toEqual([undefined])
+  expect(coachSessions(all)).toMatchObject([{ opening: 'Italian Game', coach: { stops: 2 } }])
 })

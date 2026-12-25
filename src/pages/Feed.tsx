@@ -42,7 +42,7 @@ function useFeedPage(settings: Settings, active = true) {
   const { status } = useAccount()
   const [whose, setWhose] = useState<Whose>('everyone')
   const feed = useFeed(whose, active)
-  const { games, reviews } = useMyGames({ chesscom: settings.chesscomUser, lichess: settings.lichessUser }, active)
+  const { all: games, reviews } = useMyGames({ chesscom: settings.chesscomUser, lichess: settings.lichessUser }, active)
   const yours = useThings(games, reviews, settings.lichessUser, feed.shared, active)
   const [posting, setPosting] = useState(false)
   const guest = status === 'guest'

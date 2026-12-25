@@ -22,7 +22,7 @@ export function TabBar({ route, notifyOff }: { route: Route; /** What you've tur
     setPressed(null)
   }, [route])
   // Load a game isn't for a rating's stats, and My games has its own way to add one.
-  const action = route === 'games' && /(\/stats|games)\/?$/.test(location.pathname) ? undefined : PHONE_ACTIONS[route]
+  const action = route === 'games' && /(\/stats|\/coach|games)\/?$/.test(location.pathname) ? undefined : PHONE_ACTIONS[route]
   const lit = PHONE_TABS.findIndex((tab) => (pressed ? pressed === tab.id : tab.routes.includes(route)))
   return (
     <nav className="tabbar" aria-label="Main">
