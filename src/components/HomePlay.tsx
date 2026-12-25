@@ -11,8 +11,7 @@ import { loadLiveGame, loadSetup } from '../lib/playStore'
 import { useLichessRatings, withLichess } from '../lib/lichessRatings'
 import { perfsFor } from '../lib/profile'
 import { navigate } from '../lib/router'
-import { useDailyPuzzle } from './DailyCard'
-import { DemoBoard, RookWatch, TileBoard } from './HomeArt'
+import { DemoBoard, RookWatch } from './HomeArt'
 import { LichessLogo } from './LichessLogo'
 import { SPEED_ICON } from './SpeedIcon'
 import { Link } from './Link'
@@ -25,7 +24,7 @@ const CLOCKS = ONLINE_CLOCKS.flatMap((g) => g.clocks.map((clock) => ({ clock, gr
 const kept = () => ({ online: loadOnlineSetup(), computer: loadSetup(), liveOnline: loadLiveOnline(), liveComputer: loadLiveGame() })
 
 /** Play's state for a card: what Play kept (your last online time, a game still on its board), Lichess, and ways to go. */
-function usePlay(active: boolean, games: MyGame[]) {
+export function usePlay(active: boolean, games: MyGame[]) {
   const { link, busy, error } = useLichess()
   const { friends } = useFriends()
   // Read again on coming back to Home: Play may have changed any of it meanwhile.
@@ -56,9 +55,23 @@ function usePlay(active: boolean, games: MyGame[]) {
   }
   const level = levelInfo(computer.level)
   const onLichess = friends.filter((f) => f.status === 'accepted' && f.lichess).length
-  const playing = liveOnline ?? liveComputer
+  const playing = Boolean(liveOnline ?? liveComputer)
+  const go = playing ? () => navigate(liveOnline ? '/play/online' : liveComputer?.coach ? '/play/coach' : '/play/computer') : linked ? play : () => void connectLichess()
+  const goLabel = busy ? 'Connecting…' : playing ? 'Back to your game' : linked ? 'Start' : link ? 'Allow on Lichess' : 'Connect Lichess'
+  // How many are on Lichess now: the line under the title whenever it's known.
+  const onLichessNow = useLichessOnline(active)
+  const live = !playing && !(error && !linked) ? onLichessNow : null
+  const line = playing
+    ? liveOnline
+      ? 'Still running on Lichess, and so is your clock'
+      : 'Still on the board, where you left it'
+    : !linked
+      ? (error ?? (link ? 'One more step: allow Rookahead on Lichess' : 'Real players near your rating'))
+      : rating
+        ? `Your ${group.toLowerCase()} rating: ${rating}`
+        : `As ${link?.username}`
   const tileText = { level: `Level ${level.level} · ${level.rating}`, friend: !linked ? 'Needs Lichess' : onLichess ? `${onLichess} on Lichess` : 'By Lichess username' }
-  return { link, busy, error, online, liveOnline, liveComputer, linked, group, groupOf, rating, change, play, playing, tileText }
+  return { busy, online, linked, group, change, playing, go, goLabel, line, live, tileText }
 }
 
 /** Rated and casual on the Play card: a trophy, and a cup. */
@@ -76,99 +89,34 @@ const coachTile = (squares: { light: string; dark: string }) => (
   </Link>
 )
 
-/** The top of Home's right column: puzzles, and the coach to learn with. */
-export function HomeTopTiles() {
-  const { rating } = useDailyPuzzle()
-  // The puzzle's board in your board's colours, as on every board you play on.
-  const { boardTheme, palette } = useBoardPrefs()
-  const squares = boardColors(boardTheme, palette)
-  return (
-    <nav className="home-grid top" aria-label="Puzzles and the coach">
-      <Link to="/puzzles/rated" className="home-card home-tile puzzle-tile">
-        <strong>Puzzles</strong>
-        <small>Rating {rating}</small>
-        <span className="home-tile-art" style={{ '--sq-light': squares.light, '--sq-dark': squares.dark } as CSSProperties}>
-          {/* Two puzzles, fanned: one waiting behind the one to solve. */}
-          <TileBoard
-            className="squares back"
-            pieces={[
-              { piece: 'n', at: [1, 1] },
-              { piece: 'k', at: [3, 0] },
-              { piece: 'B', at: [2, 3] },
-              // Along its right edge, the part that shows past the front board.
-              { piece: 'r', at: [4, 0] },
-              { piece: 'p', at: [4, 2] },
-              { piece: 'N', at: [4, 3] },
-            ]}
-          />
-          <TileBoard
-            className="squares"
-            flash={[3, 0]}
-            pieces={[
-              { piece: 'k', at: [3, 0] },
-              { piece: 'p', at: [4, 1] },
-              { piece: 'r', at: [0, 1] },
-              { piece: 'Q', at: [1, 3], to: [2, -2] },
-              { piece: 'K', at: [3, 4] },
-            ]}
-          />
-        </span>
-      </Link>
-      {coachTile(squares)}
-    </nav>
-  )
-}
-
 /**
- * Desktop Home's right column under Your mistakes and Puzzles (DESIGN.md): Coach and Cassie, then the blue Play
- * online card: how many are on Lichess now, your time and rated or casual (a trophy or a cup) side by side, Start,
- * and Lichess's logo under it. Each tile's picture moves while you point at it.
+ * Play's front (DESIGN.md): the coach and Cassie, then the blue Play online card (how many are on Lichess now, your time and
+ * rated or casual side by side, Start, and Lichess's logo under it), then a friend. Home's column has its own (HomePanel.tsx).
  */
-export function HomeGrid({ active, games, place = 'home' }: { active: boolean; games: MyGame[]; place?: 'home' | 'play' }) {
-  const { link, busy, error, online, liveOnline, liveComputer, linked, group, rating, change, play, playing, tileText } = usePlay(active, games)
+export function PlayFront({ active, games }: { active: boolean; games: MyGame[] }) {
+  const { busy, online, linked, group, change, playing, go, goLabel, line, live, tileText } = usePlay(active, games)
   // The coach's board in your board's colours, as the Puzzles tile's is.
   const { boardTheme, palette } = useBoardPrefs()
   const squares = boardColors(boardTheme, palette)
   // The other times, open in the card under the one picked. Leaving the page closes them, so it's always found shut.
   const [picking, setPicking] = useState(false)
   if (!active && picking) setPicking(false)
-  const go = playing ? () => navigate(liveOnline ? '/play/online' : liveComputer?.coach ? '/play/coach' : '/play/computer') : linked ? play : () => void connectLichess()
-  // How many are on Lichess now: the line under the title whenever it's known.
-  const onLichess = useLichessOnline(active)
-  const line = playing
-    ? liveOnline
-      ? 'Still running on Lichess, and so is your clock'
-      : 'Still on the board, where you left it'
-    : !linked
-      ? (error ?? (link ? 'One more step: allow Rookahead on Lichess' : 'Real players near your rating'))
-      : rating
-        ? `Your ${group.toLowerCase()} rating: ${rating}`
-        : `As ${link?.username}`
-  const live = !playing && onLichess != null && !(error && !linked)
   const start = (
     <button className="btn play-card-go" onClick={go} disabled={busy}>
-      {busy ? 'Connecting…' : playing ? 'Back to your game' : linked ? 'Start' : link ? 'Allow on Lichess' : 'Connect Lichess'}
+      {goLabel}
     </button>
   )
   const tiles = (
-    // On Home, Cassie and a friend, as tall as the tiles over them (the coach is one of those); on Play's front, the coach and Cassie.
     <nav className="home-grid top" aria-label="Learn and play">
-      {place === 'play' && coachTile(squares)}
+      {coachTile(squares)}
       {/* Cassie, the rook: the computer you play, at the level you last picked. */}
-      <Link to="/play/computer" className="home-card home-tile computer-tile" inert={!!playing}>
+      <Link to="/play/computer" className="home-card home-tile computer-tile" inert={playing}>
         <strong>Cassie</strong>
         <small>{tileText.level}</small>
         <span className="home-tile-art tile-rook">
           <RookWatch />
         </span>
       </Link>
-      {place === 'home' && (
-        <Link to="/play/friend" className="home-card home-tile friend-tile" inert={!!playing}>
-          <strong>Play a friend</strong>
-          <small>{tileText.friend}</small>
-          <FriendRooks />
-        </Link>
-      )}
     </nav>
   )
   const card = (
@@ -176,8 +124,8 @@ export function HomeGrid({ active, games, place = 'home' }: { active: boolean; g
       <header className="play-card-head">
         <h2 id="play-card">{playing ? 'Game in progress' : 'Play online'}</h2>
         <small>
-          {(live || (linked && !playing)) && <i className="tile-live" aria-hidden />}
-          {live ? `${onLichess.toLocaleString('en-US')} players online` : line}
+          {(live != null || (linked && !playing)) && <i className="tile-live" aria-hidden />}
+          {live != null ? `${live.toLocaleString('en-US')} players online` : line}
         </small>
       </header>
       {/* Your time on one side, rated or casual on the other: big, easy to hit. The time opens the other times right in
@@ -251,12 +199,11 @@ export function HomeGrid({ active, games, place = 'home' }: { active: boolean; g
       </p>
     </section>
   )
-  // The tiles, then Play online; Play's front then has a friend under them.
   return (
     <>
       {tiles}
       {card}
-      {place === 'play' && <FriendCard line={tileText.friend} playing={!!playing} />}
+      <FriendCard line={tileText.friend} playing={playing} />
     </>
   )
 }

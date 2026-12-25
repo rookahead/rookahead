@@ -72,15 +72,15 @@ export function NoLichessDialog({ name, onAsk, onClose }: { name: string; /** Of
 }
 
 /** Play them, or watch the game they're in. */
-export function PlayOrWatch({ friend: f, presence, words = false, ringed = false, onGo }: { friend: { username: string; lichess: string | null }; presence: Presence; /** With its word, rather than the icon alone. */ words?: boolean; /** In a circle. */ ringed?: boolean; onGo?: () => void }) {
+export function PlayOrWatch({ friend: f, presence, words = false, bare = false, ringed = false, onGo }: { friend: { username: string; lichess: string | null }; presence: Presence; /** With its word, rather than the icon alone. */ words?: boolean; /** The word alone, on a list whose heading says it's to play. */ bare?: boolean; /** In a circle. */ ringed?: boolean; onGo?: () => void }) {
   const [asking, setAsking] = useState<Element | null>(null)
-  const label = presence.game ? 'Watch' : 'Challenge'
+  const label = presence.game ? 'Watch' : bare ? 'Play' : 'Challenge'
   return (
     <>
       <button
-        className={`${words ? `btn ${presence.game ? 'accent-btn' : 'line-btn'} person-play` : 'person-btn'} ${presence.game ? 'watch' : ''}`}
+        className={`${bare ? 'btn line-btn person-play' : words ? `btn ${presence.game ? 'accent-btn' : 'line-btn'} person-play` : 'person-btn'} ${presence.game ? 'watch' : ''}`}
         aria-label={words ? undefined : `${label} ${f.username}`}
-        title={words ? undefined : label}
+        title={words || bare ? undefined : label}
         onClick={(e) => {
           if (presence.game) return leaveFor(`/watch/${presence.game.id}`, e.currentTarget, onGo)
           if (!f.lichess) return setAsking(e.currentTarget)
@@ -88,8 +88,8 @@ export function PlayOrWatch({ friend: f, presence, words = false, ringed = false
           leaveFor('/play/friend', e.currentTarget, onGo)
         }}
       >
-        {ringed ? presence.game ? <Ringed icon={EYE} size={22.9} /> : <Ringed icon={SWORDS} /> : presence.game ? EYE : SWORDS}
-        {words && label}
+        {bare ? null : ringed ? presence.game ? <Ringed icon={EYE} size={22.9} /> : <Ringed icon={SWORDS} /> : presence.game ? EYE : SWORDS}
+        {(words || bare) && label}
       </button>
       {asking && <NoLichessDialog name={f.username} onAsk={() => leaveFor(messagesPath(f.username), asking, onGo)} onClose={() => setAsking(null)} />}
     </>

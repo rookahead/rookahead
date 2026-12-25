@@ -35,33 +35,24 @@ function Squares({ size, darkFirst, marks = [] }: { size: number; darkFirst: boo
   )
 }
 
-export interface TilePiece {
+interface TilePiece {
   /** "N" for a white knight, "q" for a black queen. */
   piece: string
   /** Its square: column and row from the top left. */
   at: [number, number]
-  /** Where it goes while you point at the card, in squares. */
-  to?: [number, number]
 }
 
-/** A corner of a board in your board's colours, a few pieces on it. */
-export function TileBoard({ size = 5, pieces, flash, className = '', style }: { size?: number; pieces: TilePiece[]; flash?: [number, number]; className?: string; style?: CSSProperties }) {
-  return (
-    <span className={`art-board ${className}`} style={{ '--n': size, ...style } as CSSProperties} aria-hidden>
-      {/* A real board's top-right corner (h8) is dark, so this corner of one is too. */}
-      <Squares size={size} darkFirst marks={flash && [{ at: flash, className: 'flash' }]} />
-      {pieces.map(({ piece, at, to }) => (
-        <span
-          key={`${piece}${at}`}
-          className={`art-piece ${to ? 'moves' : ''}`}
-          style={{ left: `${(at[0] / size) * 100}%`, top: `${(at[1] / size) * 100}%`, width: `${100 / size}%`, '--to-x': `${(to?.[0] ?? 0) * 100}%`, '--to-y': `${(to?.[1] ?? 0) * 100}%` } as CSSProperties}
-        >
-          <CardPiece piece={piece} />
-        </span>
-      ))}
-    </span>
-  )
-}
+/** Mate on the back rank, on a corner of a board in your colours: the king behind its own pawns, the rook beside it. It keeps still. */
+export const MateBoard = () => (
+  <span className="mate-board" aria-hidden>
+    <Squares size={4} darkFirst={false} marks={[{ at: [1, 0], className: 'mated' }]} />
+    {(['k10', 'R30', 'p01', 'p11', 'p21'] as const).map((p) => (
+      <span key={p} className="art-piece" style={{ left: `${Number(p[1]) * 25}%`, top: `${Number(p[2]) * 25}%`, width: '25%' }}>
+        <CardPiece piece={p[0]} />
+      </span>
+    ))}
+  </span>
+)
 
 /**
  * The coach at work: the big board a coach hangs on the wall to teach from, in your colours in a white frame, and the
