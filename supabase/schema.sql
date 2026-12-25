@@ -1527,6 +1527,35 @@ $$;
 revoke execute on function public.like_post(bigint, boolean) from public, anon;
 grant execute on function public.like_post(bigint, boolean) to authenticated;
 
+-- Who has liked your posts in the last 30 days, a line a post, the latest like first: how many, and the latest of them
+-- whose name you may see (a friend, or someone with a public profile). Likes from before the privacy page said that
+-- whoever posted it is told are never named.
+create or replace function public.my_likes()
+returns jsonb
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  with likes as (
+    select l.post_id, l.created_at, p.username, p.avatar_url,
+      l.created_at >= timestamptz '2026-12-25 12:30+00' and (public.profile_is_public(l.user_id) or public.are_friends(l.user_id, auth.uid())) as named
+    from public.feed_posts f
+    join public.feed_likes l on l.post_id = f.id
+    join public.profiles p on p.id = l.user_id
+    where f.user_id = auth.uid() and l.user_id <> f.user_id and l.created_at > now() - interval '30 days'
+      and not public.is_blocked(l.user_id, f.user_id)
+  ),
+  posts as (
+    select post_id, count(*) as n, max(created_at) as at,
+      (array_agg(jsonb_build_object('username', username, 'avatar_url', avatar_url) order by created_at desc) filter (where named))[1] as who
+    from likes group by post_id order by max(created_at) desc limit 20
+  )
+  select coalesce(jsonb_agg(jsonb_build_object('post', post_id, 'likes', n, 'at', at, 'who', who) order by at desc), '[]') from posts;
+$$;
+revoke execute on function public.my_likes() from public, anon;
+grant execute on function public.my_likes() to authenticated;
+
 -- Takes one of your own posts down.
 create or replace function public.delete_post(post bigint)
 returns boolean

@@ -27,7 +27,7 @@ import '../feed.css'
 // Legendary move waits to be shown; a game, a clip of it or any other move plays by itself while it's on screen. A
 // milestone has its coin in the board's place.
 
-const HEART = 'M12 20s-7-4.4-8.9-8.8C1.7 8 3.6 4.5 7 4.5c2 0 3.5 1.1 5 2.8 1.5-1.7 3-2.8 5-2.8 3.4 0 5.3 3.5 3.9 6.7C19 15.6 12 20 12 20z'
+export const HEART = 'M12 20s-7-4.4-8.9-8.8C1.7 8 3.6 4.5 7 4.5c2 0 3.5 1.1 5 2.8 1.5-1.7 3-2.8 5-2.8 3.4 0 5.3 3.5 3.9 6.7C19 15.6 12 20 12 20z'
 
 const Heart = () => (
   <svg viewBox="0 0 24 24" aria-hidden>
@@ -493,6 +493,12 @@ let wanted: number | null = null
 /** The post opened from Home, or from the game it's of: the feed starts at it. */
 export const wantPost = (id: number) => {
   wanted = id
+}
+/** The same from anywhere, the feed itself too: there already, it's brought into view at once. */
+export const showPost = (id: number) => {
+  const here = document.querySelector(`[data-post="${id}"]`)
+  if (here?.checkVisibility()) here.scrollIntoView({ block: 'center', behavior: 'smooth' })
+  else wantPost(id)
 }
 /** Brings it into view once it's there; one further down is asked for (`more`) until it is. */
 export function useWantedPost(posts: Post[] | null, more: (() => void) | null) {

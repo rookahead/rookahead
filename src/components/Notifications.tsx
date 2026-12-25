@@ -7,6 +7,7 @@ import { growInto, prefetchPage } from '../lib/growInto'
 import type { IncomingChallenge } from '../lib/lichessPlay'
 import { BADGE_NAME, canClaim, claimFounder, earnedLately, joinedLately, useMyBadges, type BadgeKind, type Invited } from '../lib/badges'
 import { answerId, answerTitle, useMyFeedback } from '../lib/feedback'
+import { likesId, likesTitle, useMyLikes } from '../lib/likes'
 import { dayLabel } from '../lib/myGames'
 import { profilePath, publicFrom, useVisibility } from '../lib/publicProfile'
 import { navigate } from '../lib/router'
@@ -14,6 +15,7 @@ import type { NotifyKind } from '../lib/settings'
 import { clearNews, markNewsRead, markRead, markUnread, newsOn, newsTime, unseenNews, useNews, type Announcement } from '../lib/news'
 import { BadgeMark } from './BadgeMark'
 import { Face } from './DefaultFace'
+import { HEART, showPost } from './FeedPost'
 import { Link } from './Link'
 import { SWORDS_PATH } from './PeopleIcons'
 import { noteFrom, PUBLIC_DATE, PUBLIC_ID, PUBLIC_TITLE } from './PublicNote'
@@ -23,7 +25,7 @@ import { Gear } from './UserCard'
 import { WindowDialog } from './WindowDialog'
 
 // The bell: challenges to you, friend requests, our answers to your feedback (opening the Feedback page), a badge to claim or
-// one you've earned (opening Help us get better), a friend who joined with your link (opening their profile), What's new (opening its post) and announcements (opening in a window),
+// one you've earned (opening Help us get better), a friend who joined with your link (opening their profile), likes on your posts (opening the post), What's new (opening its post) and announcements (opening in a window),
 // less what you've turned off (Settings → Notifications). What friends write and send has its own place (Messages.tsx).
 // A window over the sidebar on a wide screen, a page of its own (/notifications) on a phone.
 
@@ -78,9 +80,11 @@ function useBell(off: NotifyKind[]) {
   const mine = useMyBadges()
   const badges = [...(canClaim(mine) ? (['founder'] as const) : []), ...earnedLately(mine)].filter((k) => !cleared.includes(badgeId(k)))
   const joined = off.includes('requests') ? [] : joinedLately(mine).filter((f) => !cleared.includes(joinedId(f)))
-  const rest = [...challenges.map(challengeId), ...asks.map(requestId), ...badges.map(badgeId), ...joined.map(joinedId), ...answers.map(answerId), ...(soon ? [PUBLIC_ID] : [])]
+  const given = useMyLikes()
+  const likes = off.includes('likes') ? [] : given.filter((l) => !cleared.includes(likesId(l)))
+  const rest = [...challenges.map(challengeId), ...asks.map(requestId), ...badges.map(badgeId), ...joined.map(joinedId), ...likes.map(likesId), ...answers.map(answerId), ...(soon ? [PUBLIC_ID] : [])]
   const unread = new Set([...rest.filter((id) => !seen?.includes(id)), ...unseenNews(news, seen).map((n) => n.id)])
-  return { challenges, asks, badges, joined, answers, news, goesPublic, soon, unread, loaded, failed }
+  return { challenges, asks, badges, joined, likes, answers, news, goesPublic, soon, unread, loaded, failed }
 }
 
 /** How many things in the bell are unread. */
@@ -174,10 +178,10 @@ interface ListProps {
 }
 
 export function NotificationList({ off, onAnnouncement, onGo }: ListProps) {
-  const { challenges, asks, badges, joined, answers, news, goesPublic, soon, unread, loaded, failed } = useBell(off)
+  const { challenges, asks, badges, joined, likes, answers, news, goesPublic, soon, unread, loaded, failed } = useBell(off)
   const phone = useMediaQuery('(max-width: 1140px)')
   // A request or a challenge waits for its answer, so only the rest can be cleared.
-  const clearable = [...badges.map(badgeId), ...joined.map(joinedId), ...answers.map(answerId), ...(soon ? [PUBLIC_ID] : []), ...news.map((n) => n.id)]
+  const clearable = [...badges.map(badgeId), ...joined.map(joinedId), ...likes.map(likesId), ...answers.map(answerId), ...(soon ? [PUBLIC_ID] : []), ...news.map((n) => n.id)]
   const ids = [...challenges.map(challengeId), ...asks.map(requestId), ...clearable]
   const markAll = (read: boolean) => {
     if (read) markRead(ids)
@@ -227,6 +231,25 @@ export function NotificationList({ off, onAnnouncement, onGo }: ListProps) {
                 <small>{agoText(f.at)}</small>
               </span>
               {unread.has(joinedId(f)) && NEW}
+            </button>
+          </li>
+        ))}
+        {likes.map((l) => (
+          <li key={likesId(l)}>
+            <button
+              className={rowClass(unread.has(likesId(l)))}
+              onClick={(e) => {
+                markRead([likesId(l)])
+                showPost(l.post)
+                openPage(e, '/feed', onGo)
+              }}
+            >
+              {l.who ? face(l.who.username, l.who.avatarUrl) : icon(HEART)}
+              <span>
+                <strong>{likesTitle(l)}</strong>
+                <small>{agoText(l.at)}</small>
+              </span>
+              {unread.has(likesId(l)) && NEW}
             </button>
           </li>
         ))}

@@ -2,7 +2,7 @@ import { useAccount } from '../../lib/account'
 import type { NotifyKind, Settings } from '../../lib/settings'
 import { Row, Section } from './shared'
 
-const GROUPS: { title: string; friends?: boolean; kinds: [NotifyKind, string][] }[] = [
+const GROUPS: { title: string; /** Needs an account. */ friends?: boolean; kinds: [NotifyKind, string][] }[] = [
   { title: 'Play', kinds: [['challenges', 'Challenges']] },
   {
     title: 'Friends',
@@ -12,6 +12,7 @@ const GROUPS: { title: string; friends?: boolean; kinds: [NotifyKind, string][] 
       ['games', 'Messages'],
     ],
   },
+  { title: 'Feed', friends: true, kinds: [['likes', 'Likes on your posts']] },
   {
     title: 'Rookahead',
     kinds: [

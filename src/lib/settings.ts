@@ -53,7 +53,7 @@ export function tintParts(tint: string): { hex: string; opacity: number } {
 }
 
 /** What the bell can tell you about (Settings → Notifications). */
-export const NOTIFY_KINDS = ['challenges', 'requests', 'games', 'news', 'announcements'] as const
+export const NOTIFY_KINDS = ['challenges', 'requests', 'games', 'likes', 'news', 'announcements'] as const
 export type NotifyKind = (typeof NOTIFY_KINDS)[number]
 
 export interface Settings {
