@@ -18,6 +18,8 @@ interface Props {
   lastMove?: [string, string]
   /** The last move's grade: an arrow along it, in the grade's colour, and its badge on the square it went to. */
   grade?: MoveClass
+  /** A move to make from here: the big boards' arrow. */
+  arrow?: [string, string]
   /** The badge alone. */
   noArrow?: boolean
   label?: string
@@ -38,7 +40,7 @@ function centreOf(square: string, orientation: Color) {
 }
 
 /** A small, static picture of a position (no Chessground), e.g. the daily puzzle on Home. */
-export function MiniBoard({ fen, orientation, theme, lastMove, grade, noArrow = false, label = 'Puzzle position', play = 0, captured }: Props) {
+export function MiniBoard({ fen, orientation, theme, lastMove, grade, arrow: next, noArrow = false, label = 'Puzzle position', play = 0, captured }: Props) {
   const squares = useMemo(() => {
     const rows = new Chess(fen).board()
     const ordered = orientation === 'white' ? rows : [...rows].reverse().map((r) => [...r].reverse())
@@ -59,6 +61,7 @@ export function MiniBoard({ fen, orientation, theme, lastMove, grade, noArrow = 
     () => (grade && lastMove && !noArrow ? arrowsSvg([{ from: lastMove[0], to: lastMove[1], kind: CLASS_INFO[grade].color as ArrowKind }], names.filter((_, i) => squares[i]), orientation) : ''),
     [grade, lastMove, noArrow, names, squares, orientation],
   )
+  const nextArrow = useMemo(() => (next ? arrowsSvg([{ from: next[0], to: next[1], kind: 'best' }], names.filter((_, i) => squares[i]), orientation) : ''), [next, names, squares, orientation])
   const to = grade && lastMove ? centreOf(lastMove[1], orientation) : null
   const replay = play > 0 && lastMove ? { from: centreOf(lastMove[0], orientation), to: centreOf(lastMove[1], orientation) } : null
   return (
@@ -97,6 +100,7 @@ export function MiniBoard({ fen, orientation, theme, lastMove, grade, noArrow = 
           </span>
         )
       })}
+      {nextArrow && <svg className="mini-arrow" viewBox="0 0 8 8" aria-hidden dangerouslySetInnerHTML={{ __html: nextArrow }} />}
       {grade && to && (
         <>
           {!noArrow && <svg key={`a${play}`} className={`mini-arrow ${play ? 'replay' : ''}`} viewBox="0 0 8 8" aria-hidden dangerouslySetInnerHTML={{ __html: arrow }} />}

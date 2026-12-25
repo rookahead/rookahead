@@ -1,4 +1,5 @@
 // Puzzle progress on this device: the rating, counts, puzzles seen, today's daily and solved mistakes.
+import type { OpeningProgress } from './courses'
 import { DIFFICULTY, localDayNumber, newRating, parsePuzzleLine, SPRINT_MODES, type Difficulty, type SprintMode } from './puzzles'
 import { XP, xpFromHistory } from './puzzlePath'
 import { THEME_KEYS } from './puzzleThemes'
@@ -56,6 +57,8 @@ export interface PuzzleProgress {
   history?: HistoryEntry[]
   /** A line per local day (its number) you finished rated puzzles on, kept for good: the history lets its oldest go. */
   byDay?: Record<number, PuzzleDay>
+  /** The opening lines you've played, and the ones you know (lib/courses.ts). Kept here so they sync with the rest. */
+  openings?: OpeningProgress
 }
 
 /** A day's rated puzzles: your rating after the last, how many you tried, and how many you solved. */
@@ -202,6 +205,11 @@ const parseDailyLog = (v: unknown, daily: PuzzleProgress['daily']): PuzzleProgre
   return Object.keys(log).length ? log : undefined
 }
 
+function parseOpenings(raw: unknown): OpeningProgress | undefined {
+  const kept = Object.entries((raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>).filter((e): e is [string, 1 | 2] => e[1] === 1 || e[1] === 2)
+  return kept.length ? Object.fromEntries(kept) : undefined
+}
+
 /** Progress from stored JSON, with anything missing or malformed set to its default. */
 export function parseProgress(parsed: unknown): PuzzleProgress {
   const raw = (parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {}) as Record<string, unknown>
@@ -240,6 +248,7 @@ export function parseProgress(parsed: unknown): PuzzleProgress {
     themes: parseThemes(raw.themes, recent),
     history,
     byDay: parseByDay(raw.byDay, history),
+    openings: parseOpenings(raw.openings),
   }
 }
 

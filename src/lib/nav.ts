@@ -67,6 +67,12 @@ export const FEED: Pick<NavItem, 'icon'> = {
   icon: 'M4.5 3h15A2.5 2.5 0 0 1 22 5.5v7a2.5 2.5 0 0 1-2.5 2.5h-15A2.5 2.5 0 0 1 2 12.5v-7A2.5 2.5 0 0 1 4.5 3ZM5 6v6h6V6ZM13 6.5V8.5H19V6.5ZM13 10v2H17v-2ZM4 17H20a1.5 1.5 0 0 1 0 4H4a1.5 1.5 0 0 1 0-4Z',
 }
 
+/** Study's: our rook in a graduation cap. */
+const CAP =
+  'M12 1.6L23 6.2L12 10.8L1 6.2ZM20.2 8.4L21.8 7.7V13.4H20.2ZM6.4 9.7L12 12.1L17.6 9.7V13.6H15.4C15.4 16.2 16.3 17.6 18.6 18.6V22H5.4V18.6C7.7 17.6 8.6 16.2 8.6 13.6H6.4Z'
+/** An open book. */
+const BOOK = 'M11.2 6.4C9 4.9 5.7 4.4 2.4 5V18.6C5.7 18 9 18.5 11.2 20ZM12.8 6.4C15 4.9 18.3 4.4 21.6 5V18.6C18.3 18 15 18.5 12.8 20Z'
+
 /** Playing: no row of its own in the sidebar, as Home's right column has every way to play; a phone's Home opens /play from its button. */
 export const PLAY: NavItem = {
   id: 'play',
@@ -118,9 +124,10 @@ export const NAV_ITEMS: NavItem[] = [
     id: 'board',
     label: 'Study',
     path: null,
-    icon: 'M12 1.6L23 6.2L12 10.8L1 6.2ZM20.2 8.4L21.8 7.7V13.4H20.2ZM6.4 9.7L12 12.1L17.6 9.7V13.6H15.4C15.4 16.2 16.3 17.6 18.6 18.6V22H5.4V18.6C7.7 17.6 8.6 16.2 8.6 13.6H6.4Z',
-    also: ['bootcamp', 'editor'],
+    icon: CAP,
+    also: ['bootcamp', 'editor', 'openings'],
     menu: [
+      { label: 'Openings', path: '/openings', solid: { icon: BOOK } },
       { label: 'Analysis board', path: '/board', solid: KNIGHT },
       { label: 'Bootcamp', path: '/bootcamp', solid: TENT },
     ],
@@ -149,7 +156,7 @@ export const NAV_ITEMS: NavItem[] = [
 
 /** The phone's tab bar. You is your profile, its settings behind a gear. Playing starts from Home's button. */
 export interface PhoneTab extends Pick<NavItem, 'icon' | 'grid' | 'cuts'> {
-  id: 'home' | 'puzzles' | 'analyze' | 'community' | 'you'
+  id: 'home' | 'puzzles' | 'study' | 'community' | 'you'
   label: string
   path: string
   /** The pages that light this tab up. */
@@ -161,12 +168,13 @@ const PAWNS = NAV_ITEMS.find((i) => i.id === 'community')!.icon
 // Phosphor's fill set (MIT): a person.
 const PERSON = 'M230.93,220a8,8,0,0,1-6.93,4H32a8,8,0,0,1-6.92-12c15.23-26.33,38.7-45.21,66.09-54.16a72,72,0,1,1,73.66,0c27.39,8.95,50.86,27.83,66.09,54.16A8,8,0,0,1,230.93,220Z'
 
-/** The sidebar's solid icons: Home's rook with a door, the puzzle piece, the Analysis board's knight. */
+/** The sidebar's solid icons: Home's rook with a door, the puzzle piece, Study's cap. */
 export const PHONE_TABS: PhoneTab[] = [
   // Home itself, your XP and your streak, opened from its corner: Play, Legendary moves and Analysis are pages you go to from it, and light no tab.
   { id: 'home', label: 'Home', path: '/', icon: HOME_ICON, routes: ['home', 'xp', 'streak'] },
   { id: 'puzzles', label: 'Puzzles', path: '/puzzles', icon: PUZZLE_PIECE, grid: 256, routes: ['puzzles'] },
-  { id: 'analyze', label: 'Analyze', path: '/board', ...KNIGHT, routes: ['board'] },
+  // The openings, with the Analysis board under them.
+  { id: 'study', label: 'Study', path: '/openings', icon: CAP, routes: ['openings', 'board'] },
   // The feed, with the leaderboard and the blog as its other tabs.
   { id: 'community', label: 'Community', path: '/feed', icon: PAWNS, routes: ['feed', 'leaderboard', 'blog'] },
   { id: 'you', label: 'You', path: '/profile', icon: PERSON, grid: 256, routes: ['games', 'friends', 'you', 'settings', 'help'] },
@@ -181,7 +189,7 @@ export const PHONE_ACTIONS: Partial<Record<Route, { label: string; icon: Pick<Na
   games: { label: 'Load a game', icon: { icon: 'M10.6 4h2.8v6.6H20v2.8h-6.6V20h-2.8v-6.6H4v-2.8h6.6Z' }, event: LOAD_GAME_EVENT },
 }
 
-/** The tabs whose pages slide as real elements (App.tsx). Analyze is full screen and has its bar to send away. */
+/** The tabs whose pages slide as real elements (App.tsx). Study changes as pages do elsewhere. */
 const HAND_SLID = new Set(['/', '/puzzles', '/feed', '/profile'])
 
 /** Community's three, tabs of one page. */

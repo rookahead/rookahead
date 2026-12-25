@@ -379,14 +379,14 @@ export function usePresence(open: boolean, ms: number): boolean {
 }
 
 /** The settings button's menu, opening out of the button: it closes on a click outside it or Escape. */
-export function SettingsMenu({ open, onClose, children }: { open: boolean; onClose: () => void; children: ReactNode }) {
+export function SettingsMenu({ open, onClose, label = 'Puzzle settings', children }: { open: boolean; onClose: () => void; label?: string; children: ReactNode }) {
   const box = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (!open) return
     const away = (e: PointerEvent) => {
       const t = e.target as Element
       // Sprint's Puzzle types list opens over the page, outside the menu: a click in it isn't a click away.
-      if (!box.current?.contains(t) && !t.closest('[aria-label="Puzzle settings"], .sprint-menu')) onClose()
+      if (!box.current?.contains(t) && !t.closest(`[aria-label="${label}"], .sprint-menu`)) onClose()
     }
     const esc = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
     document.addEventListener('pointerdown', away)
@@ -395,10 +395,10 @@ export function SettingsMenu({ open, onClose, children }: { open: boolean; onClo
       document.removeEventListener('pointerdown', away)
       document.removeEventListener('keydown', esc)
     }
-  }, [open, onClose])
+  }, [open, onClose, label])
   return (
     // Closing, it stays a moment to shrink back into its button.
-    <div ref={box} className={`rp-menu ${open ? '' : 'leaving'}`} role="dialog" aria-label="Puzzle settings" inert={!open}>
+    <div ref={box} className={`rp-menu ${open ? '' : 'leaving'}`} role="dialog" aria-label={label} inert={!open}>
       {children}
     </div>
   )

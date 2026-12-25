@@ -11,6 +11,17 @@ export function WrongMark({ size = 18 }: { size?: number }) {
   )
 }
 
+/** The same mark for the right move: a tick on green. */
+export function RightMark({ size = 18 }: { size?: number }) {
+  return (
+    <svg className="class-icon" width={size} height={size} viewBox="0 0 100 100" role="img" aria-label="Right move">
+      <circle cx="50" cy="50" r="47" fill="#fff" />
+      <circle cx="50" cy="50" r="41.5" fill="#12a84f" />
+      <path d="M33 52l12 12 23-26" fill="none" stroke="#fff" strokeWidth={7} strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
 export const FLAME = 'M12 2.5c.6 3.3-1.2 5.2-2.8 7C7.6 11.2 6 13 6 15.6A6 6 0 0 0 12 21.5a6 6 0 0 0 6-5.9c0-2.9-1.5-5-2.6-6.3-.3 1.6-1 2.8-2.2 3.4.4-3.7-.2-7.6-1.2-10.2z'
 
 /** The streak flame, as on Home: a small flame cut out of it, showing what it sits on. */

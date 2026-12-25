@@ -92,6 +92,7 @@ export function mergePuzzles(local: PuzzleProgress, remote: PuzzleProgress): Puz
     themes: mergeThemes(local.themes, remote.themes),
     history: mergeHistory(local.history, remote.history),
     byDay: mergeByDay(local.byDay, remote.byDay),
+    openings: mergeOpenings(local.openings, remote.openings),
   }
 }
 
@@ -107,6 +108,14 @@ function mergeByDay(local: PuzzleProgress['byDay'], remote: PuzzleProgress['byDa
   if (!local || !remote) return local ?? remote
   const out = { ...remote }
   for (const [day, d] of Object.entries(local) as unknown as [number, PuzzleDay][]) if (!out[day] || d[1] >= out[day][1]) out[day] = d
+  return out
+}
+
+/** A line known on either side is known. */
+function mergeOpenings(local: PuzzleProgress['openings'], remote: PuzzleProgress['openings']): PuzzleProgress['openings'] {
+  if (!local || !remote) return local ?? remote
+  const out = { ...remote }
+  for (const [key, state] of Object.entries(local)) if (state > (out[key] ?? 0)) out[key] = state
   return out
 }
 

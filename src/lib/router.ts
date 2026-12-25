@@ -4,7 +4,7 @@ import { flushSync } from 'react-dom'
 import { startViewTransition } from '../hooks/useSettled'
 import { PHONE_TABS, slidesByHand, tabSlide } from './nav'
 
-export type Route = 'home' | 'analysis' | 'board' | 'bootcamp' | 'editor' | 'games' | 'legendary' | 'play' | 'puzzles' | 'settings' | 'you' | 'blog' | 'auth' | 'player' | 'notifications' | 'friends' | 'feed' | 'leaderboard' | 'xp' | 'streak' | 'messages' | 'watch' | 'feedback' | 'help' | 'join' | 'year'
+export type Route = 'home' | 'analysis' | 'board' | 'bootcamp' | 'openings' | 'editor' | 'games' | 'legendary' | 'play' | 'puzzles' | 'settings' | 'you' | 'blog' | 'auth' | 'player' | 'notifications' | 'friends' | 'feed' | 'leaderboard' | 'xp' | 'streak' | 'messages' | 'watch' | 'feedback' | 'help' | 'join' | 'year'
 export type PuzzleTab = 'rated' | 'sprint' | 'daily' | 'mistakes' | 'themes' | 'dashboard' | 'history'
 export type SettingsSection = 'profile' | 'linked' | 'board' | 'appearance' | 'notifications' | 'privacy' | 'account'
 
@@ -34,6 +34,7 @@ export function routeFor(pathname: string): Route {
   if (/^\/board\/?$/.test(pathname)) return 'board'
   if (/^\/bootcamp(\/[a-z2-7]+)?\/?$/.test(pathname)) return 'bootcamp'
   if (/^\/editor\/?$/.test(pathname)) return 'editor'
+  if (/^\/openings(\/[a-z0-9-]+){0,2}\/?$/.test(pathname)) return 'openings'
   if (/^\/puzzles(\/(rated|sprint|daily|mistakes|dashboard|history|themes(\/[A-Za-z0-9]+)?))?\/?$/.test(pathname)) return 'puzzles'
   if (/^\/you\/?$/.test(pathname)) return 'you'
   // A tab of a phone's Community; on desktop these addresses are the blog itself (App.tsx).
@@ -63,6 +64,12 @@ export const watchedId = (pathname: string): string | null => /^\/watch\/([A-Za-
 
 /** The code in a bootcamp's address (/bootcamp/<code>), or null. */
 export const bootcampCode = (pathname: string): string | null => /^\/bootcamp\/([a-z2-7]{16})\/?$/.exec(pathname)?.[1] ?? null
+
+/** What an openings address shows: an opening's own page (/openings/evans-gambit), and one of its lines (/openings/evans-gambit/castle). */
+export function openingAt(pathname: string): { opening: string | null; line: string | null } {
+  const m = /^\/openings(?:\/([a-z0-9-]+))?(?:\/([a-z0-9-]+))?\/?$/.exec(pathname)
+  return { opening: m?.[1] ?? null, line: m?.[2] ?? null }
+}
 
 export type PlayView = 'hub' | 'online' | 'computer' | 'coach' | 'friend'
 
@@ -124,17 +131,27 @@ const pageOf = (pathname: string): string => {
   // A phone's open chat is a screen of its own; a wide one's sits beside the list, so changing it isn't a change of page.
   if (route === 'messages' && chatName(pathname) && typeof matchMedia === 'function' && matchMedia('(max-width: 1140px)').matches) return 'chat'
   if (route === 'player') return /^(front|stats)$/.test(playerView(pathname)) ? `player-${playerName(pathname)}` : 'player-page'
+  // The list, an opening's page, and its board: changing lines isn't a change of page.
+  if (route === 'openings') return `openings-${openingsDepth(pathname)}`
   if (route === 'puzzles') return isPuzzleHub(pathname) ? 'puzzles-hub' : `puzzles-${puzzleTab(pathname)}${puzzleTheme(pathname) ? `-${puzzleTheme(pathname)}` : ''}`
   return route
+}
+
+/** How far into the openings a path is: the list, one's page, then playing its lines. */
+function openingsDepth(pathname: string): number {
+  if (routeFor(pathname) !== 'openings') return 0
+  const { opening, line } = openingAt(pathname)
+  return line ? 3 : opening ? 2 : 1
 }
 
 // How far into Puzzles a path is: its front, a mode (or the list of themes), then one theme's puzzles.
 const puzzleDepth = (pathname: string) => (routeFor(pathname) !== 'puzzles' ? 0 : isPuzzleHub(pathname) ? 1 : puzzleTheme(pathname) ? 3 : 2)
 
-/** On a phone, going further into Puzzles slides the next page in from the right, and coming back slides it away, as on Play. */
+/** On a phone, going further into Puzzles or the openings slides the next page in from the right, and coming back slides it away, as on Play. */
 function puzzleSlide(from: string, to: string): 'forward' | 'back' | null {
-  const a = puzzleDepth(from)
-  const b = puzzleDepth(to)
+  const depth = routeFor(to) === 'openings' ? openingsDepth : puzzleDepth
+  const a = depth(from)
+  const b = depth(to)
   if (!a || !b || a === b) return null
   return b > a ? 'forward' : 'back'
 }

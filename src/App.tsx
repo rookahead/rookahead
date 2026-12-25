@@ -57,6 +57,7 @@ import { XpPage } from './pages/Xp'
 import { YouPage } from './pages/You'
 
 /** Loaded when it's opened: most visits never do. */
+const OpeningsPage = lazy(() => import('./pages/Openings').then((m) => ({ default: m.OpeningsPage })))
 const YearPage = lazy(() => import('./pages/Year').then((m) => ({ default: m.YearPage })))
 
 /** Whether the sidebar is collapsed to a rail ('rail') or full ('expanded', the default), on every page. */
@@ -370,6 +371,11 @@ export default function App() {
             {appRoute === 'feedback' && <FeedbackPage />}
             {appRoute === 'help' && <HelpPage settings={settings} />}
             {appRoute === 'join' && <JoinPage key={inviterName(pathname)} name={inviterName(pathname) ?? ''} />}
+            {appRoute === 'openings' && (
+              <Suspense fallback={null}>
+                <OpeningsPage settings={settings} />
+              </Suspense>
+            )}
             {appRoute === 'year' && (
               <Suspense fallback={null}>
                 <YearPage settings={settings} />

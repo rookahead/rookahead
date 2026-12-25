@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { afterSignIn, bootcampCode, navigate, onReselect, playView, puzzleTab, puzzleTheme, routeFor, settingsSection } from './router'
+import { afterSignIn, bootcampCode, navigate, onReselect, playView, puzzleTab, puzzleTheme, routeFor, settingsSection, openingAt } from './router'
 
 describe('bootcampCode', () => {
   it('is the code in an invite, when it’s a whole one', () => {
@@ -17,6 +17,9 @@ describe('routeFor', () => {
     expect(routeFor('/r')).toBe('analysis')
     expect(routeFor('/r/')).toBe('analysis')
     expect(routeFor('/play')).toBe('play')
+    for (const path of ['/openings', '/openings/evans-gambit', '/openings/evans-gambit/castle']) expect(routeFor(path)).toBe('openings')
+    expect(openingAt('/openings/evans-gambit/castle')).toEqual({ opening: 'evans-gambit', line: 'castle' })
+    expect(openingAt('/openings/')).toEqual({ opening: null, line: null })
     expect(routeFor('/play/')).toBe('play')
     expect(routeFor('/games')).toBe('games')
     expect(routeFor('/games/')).toBe('games')

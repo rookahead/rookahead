@@ -18,7 +18,7 @@ import { BOARD_SETTLE, boardResizing } from '../lib/pixelGrid'
 import { hushMove, playLegendary, playSound, readyLegendary } from '../lib/sound'
 import { ClassIcon } from './ClassIcon'
 import { EndBadge, END_COLOR, SaidBadge } from './EndIcon'
-import { WrongMark } from './PuzzleIcons'
+import { RightMark, WrongMark } from './PuzzleIcons'
 import { PieceIcon } from './PieceIcon'
 
 export interface BoardColors {
@@ -115,6 +115,8 @@ interface Props {
   autoQueen?: boolean
   /** The last move is wrong for the puzzle: a ✗ badge on its square. */
   wrong?: boolean
+  /** The last move is the opening's own (the trainer): a tick on its square. */
+  right?: boolean
   /** What solving the puzzle earned ("+12"): the square the piece left fills with green and shows it, then drains. */
   gain?: string
   /** A word or two about the solve ("Puzzle solved"), on a label beside that square. */
@@ -238,7 +240,7 @@ function gainSide([from, to]: [Square, Square], orientation: Color) {
   return `${over ? 'over' : 'under'} ${at.left === 0 ? 'edge-left' : at.left === 87.5 ? 'edge-right' : ''}`
 }
 
-export function Board({ fen, orientation, lastMove, shapes, theme, coordinates, onMove, annotation, viewOnly = false, locked = false, premove, autoQueen = false, wrong = false, gain, gainWords, onGain, ends, verdict, quick = false, legendary, finish = false, drawn, onDraw }: Props) {
+export function Board({ fen, orientation, lastMove, shapes, theme, coordinates, onMove, annotation, viewOnly = false, locked = false, premove, autoQueen = false, wrong = false, right = false, gain, gainWords, onGain, ends, verdict, quick = false, legendary, finish = false, drawn, onDraw }: Props) {
   const el = useRef<HTMLDivElement>(null)
   const root = useRef<HTMLDivElement>(null)
   const api = useRef<Api | null>(null)
@@ -356,8 +358,8 @@ export function Board({ fen, orientation, lastMove, shapes, theme, coordinates, 
 
   // A king's end-of-game badge takes the corner over the move's badge, should they share a square.
   const endOnLanding = Boolean(lastMove && endList.some((m) => m.square === lastMove[1]))
-  const badge = (annotation || wrong) && lastMove && !endOnLanding ? squarePosition(lastMove[1], orientation) : null
-  const badgeKey = badge ? `${lastMove!.join('')}-${annotation ?? 'wrong'}` : ''
+  const badge = (annotation || wrong || right) && lastMove && !endOnLanding ? squarePosition(lastMove[1], orientation) : null
+  const badgeKey = badge ? `${lastMove!.join('')}-${annotation ?? (right ? 'right' : 'wrong')}` : ''
   const celebrate = Boolean(legendary) && moveEffects && annotation === 'brilliant'
   // A Legendary move's squares take its purple (every other verdict leaves them the last move's colour).
   const legendSquares = annotation === 'brilliant' && move ? move : null
@@ -701,7 +703,7 @@ export function Board({ fen, orientation, lastMove, shapes, theme, coordinates, 
         // Keyed by the move, so the badge pops in afresh on every move rather than jumping squares.
         <div key={badgeKey} className={`board-badge ${badgeShown.timing} ${wrong ? 'wrong' : ''} ${flying ? 'legendary' : ''} ${badge.left === 87.5 ? 'edge-right' : ''} ${badge.top === 0 ? 'top-row' : ''}`} style={{ left: `${badge.left}%`, top: `${badge.top}%` }} aria-hidden>
           {flying && <span className={`board-word ${badge.left < 50 ? '' : 'left'}`} style={{ background: CLASS_INFO.brilliant.color }}>{CLASS_INFO.brilliant.label}!</span>}
-          {wrong ? <WrongMark size={28} /> : <ClassIcon cls={annotation!} size={28} />}
+          {wrong ? <WrongMark size={28} /> : right ? <RightMark size={28} /> : <ClassIcon cls={annotation!} size={28} />}
         </div>
       )}
       {promotion && (

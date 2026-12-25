@@ -57,6 +57,22 @@ export const PAGE_META: Record<string, PageMeta> = {
     title: 'Bootcamp: study chess together · Rookahead',
     description: 'One live chess board for up to 8 people: a coach and students, or friends. Share a link and pass the board to anyone. Free, with no account to join.',
   },
+  '/openings': {
+    title: 'Learn chess openings · Rookahead',
+    description: 'Learn a chess opening by playing it: you make your moves, the coach plays the other side, then you do it from memory. Free, no sign-up.',
+  },
+  '/openings/evans-gambit': {
+    title: 'Evans Gambit: learn it by playing · Rookahead',
+    description: 'Learn the Evans Gambit in 15 short lines you play on the board: the ideas, the traps and what to do against every answer. Free, no sign-up.',
+  },
+  '/openings/giuoco-piano': {
+    title: 'Giuoco Piano: learn it by playing · Rookahead',
+    description: 'Learn the Giuoco Piano, the Italian opening that isn’t quiet at all, in 15 short lines you play on the board: the ideas, the traps and what to do against every answer. Free, no sign-up.',
+  },
+  '/openings/scotch-game': {
+    title: 'Scotch Game: learn it by playing · Rookahead',
+    description: 'Learn the Scotch Game, the opening that breaks the middle open on move three, in 15 short lines you play on the board: the ideas, the traps and what to do against every answer. Free, no sign-up.',
+  },
   '/board': {
     title: 'Chess analysis board · Rookahead',
     description: 'A free chess analysis board with Stockfish 19 in your browser. Set up any position, paste a PGN or FEN, and explore lines with the engine.',
@@ -69,6 +85,7 @@ export function titleFor(pathname: string): string {
   if (PAGE_META[path]) return PAGE_META[path].title
   if (/^\/puzzles\//.test(path)) return PAGE_META['/puzzles'].title
   if (/^\/play\//.test(path)) return PAGE_META['/play'].title
+  if (/^\/openings\//.test(path)) return (PAGE_META[path.split('/').slice(0, 3).join('/')] ?? PAGE_META['/openings']).title
   if (/^\/settings/.test(path)) return 'Settings · Rookahead'
   if (/^\/(analysis|r)$/.test(path)) return 'Game review · Rookahead'
   if (/^\/bootcamp\//.test(path)) return 'Bootcamp · Rookahead'

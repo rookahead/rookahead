@@ -842,7 +842,7 @@ svg {
 
 /* ═══════════════ App shell: sidebar + page ═══════════════ */
 :root[data-side='sidebar'] {
-  --side-w: 208px;
+  --side-w: 216px;
 }
 
 :root[data-side='rail'] {
@@ -16997,7 +16997,7 @@ a.rp-morph {
 
 :root[data-boot='profile'] .boot {
   gap: 0;
-  padding: 0 0 0 208px;
+  padding: 0 0 0 216px;
 }
 
 :root[data-boot='profile'][data-boot-rail] .boot {
@@ -17124,7 +17124,7 @@ a.rp-morph {
   align-items: flex-start;
   min-height: 100vh;
   /* The sidebar is fixed (as the app's is), so the page keeps the same room beside it as .shell does. */
-  padding-left: 208px;
+  padding-left: 216px;
 }
 
 :root[data-boot-rail] .boot-desk {

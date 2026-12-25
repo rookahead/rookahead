@@ -113,7 +113,7 @@ spacing:
   card-padding: 20px
   tile-padding: 16px
 layout:
-  sidebar: 208px
+  sidebar: 216px
   main: 720px
   right: 360px
   content-max: 1128px
@@ -300,7 +300,7 @@ own measurements, in CSS pixels.)
 
 ### Grid & container
 
-Desktop: sidebar 208px (a 216px panel, its items 192px wide); content 1128px at most (a 720px main column, a 48px gap, a 360px right column), centred
+Desktop: sidebar 216px (its items 192px wide, 12px either side); content 1128px at most (a 720px main column, a 48px gap, a 360px right column), centred
 in the rest. The right column stays put while the main column scrolls. Designed against a 1536 × 696 CSS-pixel window (a
 1920 × 1080 screen at 125%): the right column scrolls on its own when it's taller than that.
 
@@ -411,6 +411,15 @@ the first five supporters' is a pink heart edged in gold with the rook in it, nu
 when pointed at. Nobody gets one for signing up: founding member is
 claimed after 3 days here, tester comes after 14 days with the app, bug hunter is given by hand. The bell says when one is
 ready to claim or has come.
+
+**Openings** (/openings, pages/Openings.tsx, openings.css, lib/courses.ts), in Study's menu and a phone's Study tab. No banner and no pictures: boards.
+Choosing one: the coach's line, then the site's cards, two 192px tall and three 176px under them (two in a row under 1384px, one 148px tall on a
+phone); at each one's right, to its edges, the middle four ranks of the real position, its last move lit, playing the opening once when pointed at.
+Once you've started, a card on top: the next line's board, its name, a bar in the course's chapters, Carry on. An opening's page: Home's 1128px; at
+the left the coach's word over a 512px board that keeps playing the moves, at the right its name (display 750, 60px), chips, four facts and Start
+learning; under them a row of the page's parts that sticks to the top. Playing a line is the Rated page's board: an arrow and a word from the coach
+first, then from memory; a tick or a cross on the square (28px), your moves as a bar of green and red, the lines by chapter in the card (a phone: in
+a menu at the top right). The coach's words: short, no notation, no promise of what comes next.
 
 **Home's banners** (HomeBanners.tsx, banners.css, lib/banners.ts): one place under the greeting, 96px, 16px corners, dark blue in both
 themes, with one to three banners side by side in it. One is in view; after 8 seconds the next slides in (never while it's pointed at,
