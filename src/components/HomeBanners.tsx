@@ -181,7 +181,7 @@ function AppBanner({ onOpen }: { onOpen: () => void }) {
             Try our <span>Android app</span>
           </>
         )}
-        <small>Just two steps</small>
+        <small>Just three steps</small>
       </span>
     </button>
   )

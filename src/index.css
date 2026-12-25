@@ -1219,7 +1219,7 @@ svg {
   }
 }
 
-/* Testing the Android app (TestApp.tsx): its two steps, in a window or a sheet. */
+/* Testing the Android app (TestApp.tsx): its steps, in a window or a sheet. */
 .window-dialog.test-app-dialog {
   width: min(420px, calc(100vw - 32px));
 }
