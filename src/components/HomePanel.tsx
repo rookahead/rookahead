@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useState, type CSSProperties, type ReactNode } from 'react'
 import { useBoardPrefs } from '../lib/boardPrefs'
 import { ONLINE_CLOCKS } from '../lib/lichessPlay'
 import type { MyGame } from '../lib/myGames'
@@ -109,24 +109,9 @@ export function HomePanel({ active, games }: { active: boolean; games: MyGame[] 
 /** Play online: how many are on Lichess now, your time and rated or casual, and Start. */
 function Online({ active, play }: { active: boolean; play: ReturnType<typeof usePlay> }) {
   const { online, linked, playing, group, busy, change, go, goLabel, line, live } = play
-  // The other times, over the time and Start: nothing on the page moves. Leaving the page closes them.
+  // The other times, open in the card under the one picked. Leaving the page closes them, so it's always found shut.
   const [picking, setPicking] = useState(false)
   if (!active && picking) setPicking(false)
-  const times = useRef<HTMLDivElement>(null)
-  const time = useRef<HTMLButtonElement>(null)
-  useEffect(() => {
-    if (!picking) return
-    times.current?.querySelector<HTMLElement>('[aria-checked="true"]')?.focus({ preventScroll: true })
-    const away = (e: PointerEvent) => {
-      if (!times.current?.contains(e.target as Node)) setPicking(false)
-    }
-    document.addEventListener('pointerdown', away)
-    return () => document.removeEventListener('pointerdown', away)
-  }, [picking])
-  const close = () => {
-    setPicking(false)
-    requestAnimationFrame(() => time.current?.focus({ preventScroll: true }))
-  }
   const speed = (name: string) => (
     <svg viewBox="0 0 24 24" aria-hidden>
       <path d={SPEED_ICON[name === 'Classical' ? 'classical' : 'rapid']} />
@@ -150,8 +135,8 @@ function Online({ active, play }: { active: boolean; play: ReturnType<typeof use
       </p>
       <div className="hp-play">
         {linked && !playing && (
-          <div className="hp-controls" inert={picking}>
-            <button ref={time} className="hp-time" aria-expanded={picking} aria-label={`Time: ${online.clock}, ${group.toLowerCase()}. Change`} onClick={() => setPicking(true)}>
+          <div className="hp-controls">
+            <button className="hp-time" aria-expanded={picking} aria-controls="hp-times" aria-label={`Time: ${online.clock}, ${group.toLowerCase()}. Change`} onClick={() => setPicking(!picking)}>
               {speed(group)}
               <strong>{online.clock}</strong>
               <svg className="hp-down" viewBox="0 0 24 24" aria-hidden>
@@ -171,42 +156,36 @@ function Online({ active, play }: { active: boolean; play: ReturnType<typeof use
             </button>
           </div>
         )}
-        <button className="btn hp-go" onClick={go} disabled={busy} inert={picking}>
-          {goLabel}
-        </button>
-        {picking && (
-          <div
-            ref={times}
-            className="hp-times"
-            role="radiogroup"
-            aria-label="Time"
-            onKeyDown={(e) => {
-              if (e.key === 'Escape') close()
-            }}
-          >
-            {ONLINE_CLOCKS.map((g) => (
-              <div key={g.group}>
-                <span>
-                  {speed(g.group)}
-                  {g.group}
-                </span>
-                {g.clocks.map((clock) => (
-                  <button
-                    key={clock}
-                    role="radio"
-                    aria-checked={clock === online.clock}
-                    onClick={() => {
-                      change({ clock })
-                      close()
-                    }}
-                  >
-                    {clock}
-                  </button>
-                ))}
-              </div>
-            ))}
+        {linked && !playing && (
+          <div id="hp-times" className={`hp-times ${picking ? 'open' : ''}`} inert={!picking}>
+            <div role="radiogroup" aria-label="Time">
+              {ONLINE_CLOCKS.map((g) => (
+                <div key={g.group}>
+                  <span>
+                    {speed(g.group)}
+                    {g.group}
+                  </span>
+                  {g.clocks.map((clock) => (
+                    <button
+                      key={clock}
+                      role="radio"
+                      aria-checked={clock === online.clock}
+                      onClick={() => {
+                        change({ clock })
+                        setPicking(false)
+                      }}
+                    >
+                      {clock}
+                    </button>
+                  ))}
+                </div>
+              ))}
+            </div>
           </div>
         )}
+        <button className="btn hp-go" onClick={go} disabled={busy}>
+          {goLabel}
+        </button>
       </div>
     </section>
   )

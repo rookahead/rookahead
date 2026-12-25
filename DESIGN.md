@@ -312,7 +312,7 @@ colours, a back-rank mate, perfectly still. Coach: Cassie. Bots: a coral rook (#
 (#f3c55b), crowned, in thick black glasses that slip down now and then; it opens a window with your friends and a search. The subjects
 lean 3 degrees either way over 8 to 10 seconds, each at its own pace, and blink. Under them Play online, a plain card too (no colour, no glow, not on
 Start either): the players on Lichess now, Powered by Lichess with its knight, the time beside an 80px Rated/Casual block (a trophy or a
-cup and its word; tapping flips it), Start (#1b4ef5). The other times open over the time and Start, so nothing moves.
+cup and its word; tapping flips it), Start (#1b4ef5). The other times slide open under the time, a row a speed, and push Start down.
 Play's front keeps the blue card (an 80px time selector, Rated or Casual, an 80px Start; one saturated blue in three steps: card #00206b,
 controls #002f9e, Start #3874ff with white text, small text #88a2dd), as do Home's first-visit welcome card and Puzzles' rated tile.
 The tiles' little boards use the board pieces (see Pieces), shrunk to 82% about the square's centre. Widgets: five to a row, 128px tall,

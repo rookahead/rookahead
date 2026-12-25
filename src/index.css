@@ -10595,6 +10595,9 @@ ol.streak-days svg path + path {
    In a short window the space above and below goes first (36 to 24px), then the play card's buttons (80 to 56px), then the cards. */
 .home-panel {
   --hp-top: clamp(24px, calc((100vh - 648px) / 2), 36px);
+  --hp-row: clamp(140px, calc((100vh - 300px) / 2), 174px);
+  /* What's left for Play online's two rows of buttons. */
+  --hp-btn: clamp(56px, calc((100vh - 2 * var(--hp-top) - 2 * var(--hp-row) - 140px) / 2), 80px);
 }
 
 .hp-tiles {
@@ -10615,12 +10618,7 @@ ol.streak-days svg path + path {
   }
 
   .home-panel > .hp-tiles {
-    grid-auto-rows: clamp(140px, calc((100vh - 300px) / 2), 174px);
-  }
-
-  .home-panel > .hp-online {
-    flex: 1 1 228px;
-    max-height: 276px;
+    grid-auto-rows: var(--hp-row);
   }
 }
 
@@ -10845,7 +10843,7 @@ ol.streak-days svg path + path {
 /* Play online: how many are there, your time and rated or casual, and Start. */
 .hp-online {
   box-sizing: border-box;
-  min-height: 228px;
+  min-height: calc(116px + 2 * var(--hp-btn));
   display: flex;
   flex-direction: column;
   padding: 16px;
@@ -10896,7 +10894,6 @@ ol.streak-days svg path + path {
 }
 
 .hp-play {
-  position: relative;
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -10905,9 +10902,7 @@ ol.streak-days svg path + path {
 }
 
 .hp-controls {
-  flex: 1 1 56px;
-  min-height: 56px;
-  max-height: 80px;
+  height: var(--hp-btn);
   display: flex;
   gap: 12px;
 }
@@ -10931,9 +10926,12 @@ ol.streak-days svg path + path {
   background: var(--bg);
 }
 
-:is(.hp-time, .hp-rated, .hp-times button):hover,
+:is(.hp-time, .hp-rated, .hp-times button):hover {
+  background: color-mix(in srgb, var(--surface-3) 95%, var(--text));
+}
+
 :root[data-theme='light'] :is(.hp-time, .hp-rated, .hp-times button):hover {
-  background: color-mix(in srgb, var(--surface-3) 90%, var(--text));
+  background: color-mix(in srgb, var(--bg) 95%, var(--text));
 }
 
 .hp-time {
@@ -10963,6 +10961,11 @@ ol.streak-days svg path + path {
   stroke-width: 2.2;
   stroke-linecap: round;
   stroke-linejoin: round;
+  transition: rotate 0.2s;
+}
+
+.hp-time[aria-expanded='true'] .hp-down {
+  rotate: 180deg;
 }
 
 .hp-rated {
@@ -10984,9 +10987,7 @@ ol.streak-days svg path + path {
 }
 
 .btn.hp-go {
-  flex: 1 1 56px;
-  min-height: 56px;
-  max-height: 80px;
+  height: var(--hp-btn);
   width: 100%;
   border-radius: 16px;
   background: #1b4ef5;
@@ -10999,29 +11000,30 @@ ol.streak-days svg path + path {
   background: color-mix(in srgb, #1b4ef5 88%, #fff);
 }
 
-/* The other times, over the time and Start: a row a speed. */
+/* The other times, sliding open between the time and Start: a row a speed, the one picked outlined. */
 .hp-times {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  background: var(--card);
-  animation: hp-in 0.16s;
+  display: grid;
+  grid-template-rows: 0fr;
+  margin-top: -12px;
+  opacity: 0;
+  transition: grid-template-rows 0.22s cubic-bezier(0.22, 1, 0.36, 1), margin-top 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.16s;
 }
 
-.hp-play > [inert] {
-  visibility: hidden;
-}
-
-@keyframes hp-in {
-  from {
-    opacity: 0;
-  }
+.hp-times.open {
+  grid-template-rows: 1fr;
+  margin-top: 0;
+  opacity: 1;
 }
 
 .hp-times > div {
-  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.hp-times > div > div {
   display: grid;
   grid-template-columns: 88px repeat(3, minmax(0, 1fr));
   gap: 8px;
@@ -11042,11 +11044,20 @@ ol.streak-days svg path + path {
 }
 
 .hp-times button {
-  font: 700 15px/1 var(--font-display);
+  height: 40px;
+  border-radius: 10px;
+  font: 600 14px/1 var(--font-display);
 }
 
 .hp-times button[aria-checked='true'] {
   box-shadow: inset 0 0 0 2px #1b4ef5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hp-times,
+  .hp-time .hp-down {
+    transition: none;
+  }
 }
 
 /* Play a friend (PlayFriendWindow.tsx): who to play. */
