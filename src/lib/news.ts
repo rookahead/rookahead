@@ -202,3 +202,12 @@ export function clearNews(ids: string[]): void {
   markRead(ids)
   keep({ ...bell, cleared: [...new Set([...bell.cleared, ...ids])].slice(-KEPT) })
 }
+
+/** The milestones you've been shown, on any device. */
+export const toldCoins = (): string[] => bell.told ?? []
+
+/** Shown: never again, on any device. */
+export function tellCoins(keys: string[]): void {
+  const told = toldCoins()
+  if (keys.some((k) => !told.includes(k))) keep({ ...bell, told: [...new Set([...told, ...keys])].slice(-KEPT) })
+}

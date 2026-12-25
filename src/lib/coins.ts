@@ -1,7 +1,11 @@
 import { useEffect, useState } from 'react'
+import { useAccount } from './account'
 import type { Milestone } from './milestones'
+import { tellCoins, toldCoins } from './news'
+import { readMeta } from './syncBus'
 
-// The coin a milestone is shown with (components/CoinMoment.tsx): each once on this device, on Home, one at a time.
+// The coin a milestone is shown with (components/CoinMoment.tsx): each once, on Home, one at a time.
+// Which you've been shown goes with your account (news.ts), and is kept here too.
 
 const KEY = 'rookahead.coins.v1'
 const WINS_KEY = 'rookahead.wins.v1'
@@ -48,9 +52,14 @@ export function freshCoin(list: readonly Milestone[], told: readonly string[], s
  */
 export function useCoin(who: string | null, list: Milestone[] | null, shared: (key: string) => boolean): [Milestone | null, () => void] {
   const [coin, setCoin] = useState<Milestone | null>(null)
+  // Another device may have shown it: known once what's in the account has come.
+  const synced = useAccount().sync === 'synced'
   useEffect(() => {
-    if (!who || !list || coin) return
-    const told = read<{ told: string[] }>(KEY, who)?.told ?? []
+    if (!who || !list || coin || !synced || readMeta().user !== who) return
+    const here = read<{ told: string[] }>(KEY, who)?.told ?? []
+    // Shown here before it went with the account.
+    tellCoins(here)
+    const told = [...new Set([...toldCoins(), ...here])]
     const fresh = freshCoin(list, told, shared)
     if (!fresh) return
     let timer = 0
@@ -59,11 +68,13 @@ export function useCoin(who: string | null, list: Milestone[] | null, shared: (k
         timer = window.setTimeout(show, WAIT_MS)
         return
       }
-      write(KEY, { who, told: [...new Set([...told, ...list.map((m) => m.key)])] })
+      const all = [...new Set([...told, ...list.map((m) => m.key)])]
+      write(KEY, { who, told: all })
+      tellCoins(all)
       setCoin(fresh)
     }
     timer = window.setTimeout(show, WAIT_MS)
     return () => clearTimeout(timer)
-  }, [who, list, coin, shared])
+  }, [who, list, coin, shared, synced])
   return [coin, () => setCoin(null)]
 }

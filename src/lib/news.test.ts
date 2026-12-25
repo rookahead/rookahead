@@ -40,6 +40,14 @@ describe('reading', () => {
     const bell = () => JSON.parse(store.get('rookahead.bell.v1') ?? 'null') as Bell | null
     return { news, seen: () => bell() && readIdsOf(bell()!), cleared: () => bell()?.cleared ?? null, store }
   }
+  it('keeps a milestone shown through whatever is read after', async () => {
+    const { news, seen } = await page()
+    news.tellCoins(['wins:1000'])
+    expect(seen()).toBeNull()
+    news.tellCoins(['wins:1000', 'streak:7'])
+    news.markUnread(['a'])
+    expect(news.toldCoins()).toEqual(['wins:1000', 'streak:7'])
+  })
   it('reads one without reading the rest', async () => {
     const { news, seen } = await page({ 'rookahead.news.v1': ['b'] })
     news.markRead(['a'])
@@ -75,6 +83,13 @@ describe('two devices', () => {
     expect(readIdsOf(both)).toEqual(expect.arrayContaining(['a', 'd']))
     expect([...both.cleared].sort()).toEqual(['x', 'y'])
     expect(mergeBell(desk, phone).marks).toEqual(both.marks)
+  })
+  it('keeps the milestones either was shown', () => {
+    const phone: Bell = { marks: null, cleared: [], told: ['rating:Bullet:1800'] }
+    expect(mergeBell(phone, { marks: { a: 1 }, cleared: [] }).told).toEqual(['rating:Bullet:1800'])
+    expect(mergeBell(phone, { marks: null, cleared: [], told: ['wins:1000', 'rating:Bullet:1800'] }).told).toEqual(['wins:1000', 'rating:Bullet:1800'])
+    expect(parseBell({ told: ['a', 7] }).told).toEqual(['a'])
+    expect(parseBell({}).told).toBeUndefined()
   })
   it('takes the other side whole when nothing was marked here', () => {
     const desk: Bell = { marks: { a: 1 }, cleared: [] }
