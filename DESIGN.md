@@ -413,10 +413,11 @@ claimed after 3 days here, tester comes after 14 days with the app, bug hunter i
 ready to claim or has come.
 
 **Openings** (/openings, pages/Openings.tsx, openings.css, lib/courses.ts), in Study's menu and a phone's Study tab. No banner and no pictures: boards.
-Choosing one: the coach's line, then the site's cards, two 192px tall and three 176px under them (two in a row under 1384px, one 148px tall on a
-phone); at each one's right, to its edges, the middle four ranks of the real position, its last move lit, playing the opening once when pointed at.
+Choosing one: the coach's line, then outlined cards, two in a row (one on a phone): a 1px line, nothing behind it, brighter when pointed at. In each
+the whole board (168px, 124px on a phone) from your side with the opening's moves on it, the last one lit, playing them once when pointed at; beside it
+its name, one line about it and how many lines.
 Once you've started, a card on top: the next line's board, its name, a bar in the course's chapters, Carry on. At the top, in one 44px row (two on a
-phone): the search, All/White/Black, the order. A card's foot has your side and its lines; opened, it grows into its page on any screen (0.32s, only what's in view drawn until it's there)
+phone): the search, All/White/Black, the order. Opened, a card grows into its page on any screen (0.32s, only what's in view drawn until it's there)
 (:root[data-zoom], as Play's cards on a phone), and Back shrinks the page into it, the list as you left it. An opening's page: Home's 1128px; at
 the left the coach's word over a 512px board that keeps playing the moves, at the right its name (display 750, 60px), chips, the ratings as a bar on a
 scale of 400 to 2600, three facts and Start learning; under them a row of the page's parts that sticks to the top. Playing a line is the Rated page's board: an arrow and a word from the coach
