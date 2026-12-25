@@ -1724,7 +1724,14 @@ svg {
   opacity: 0.75;
 }
 
-/* A short window: a little closer, step by step, so your card stays in sight with More open (down to 660px: under that the sidebar scrolls). */
+/* A short window: with More open, its panel and the gap under it are a little closer, so your card stays in sight as long as it can (then the
+   sidebar scrolls). Shut, nothing changes: Game review always stands apart. */
+@media (prefers-reduced-motion: no-preference) {
+  .side-drop + .review-item {
+    transition: margin-top 0.24s ease;
+  }
+}
+
 @media (max-height: 745px) {
   .side-drop-panel {
     padding-block: 6px;
@@ -1736,8 +1743,16 @@ svg {
 }
 
 @media (max-height: 726px) {
-  .sidebar-item.review-item {
+  .side-drop.open + .review-item {
     margin-top: 6px;
+  }
+
+  .side-drop-rows::before {
+    height: 4px;
+  }
+
+  .sidebar .sidebar-foot {
+    padding-top: 4px;
   }
 
   .side-drop-panel {
@@ -1746,21 +1761,6 @@ svg {
 
   .side-drop-item {
     height: 28px;
-  }
-}
-
-@media (max-height: 700px) {
-  .sidebar-nav {
-    gap: 4px;
-  }
-
-  .side-drop-rows::before {
-    height: 4px;
-  }
-
-  .sidebar .sidebar-foot {
-    gap: 6px;
-    padding-top: 8px;
   }
 }
 
