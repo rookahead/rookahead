@@ -6,7 +6,7 @@ updated: 2026-12-25
 
 <div class="note">
 
-**In short:** You can use almost all of Rookahead without an account: only friends, messages, public profiles, sharing on the feed, sending feedback and starting a bootcamp need one. If you make one, we keep your email, your name and your progress so it follows you to other devices, the messages and games you send to friends, plus a simple log of when you use the app. Your profile is public unless you make it private. Games are analysed on your own device. Visits are counted without cookies.
+**In short:** You can use almost all of Rookahead without an account: only friends, messages, public profiles, sharing on the feed, sending feedback and starting a bootcamp need one. If you make one, we keep your email, your name and your progress so it follows you to other devices, the messages and games you send to friends, any message we send you, plus a simple log of when you use the app. Your profile is public unless you make it private. Games are analysed on your own device. Visits are counted without cookies.
 
 </div>
 
@@ -30,7 +30,7 @@ You can delete your Rookahead account yourself, in the Android app or on rookahe
 2. Open **Settings**, then **Account**. On phones, Settings is the gear on the You tab.
 3. Next to **Delete account**, press **Delete**, then **Delete forever**.
 
-**Deleted straight away:** your email, username and photo, your profile, your games and reviews, your puzzle progress, your settings, your Lichess connection, your friends, the messages and games you and your friends sent each other, what you shared on the feed, your likes, and your usage log.
+**Deleted straight away:** your email, username and photo, your profile, your games and reviews, your puzzle progress, your settings, your Lichess connection, your friends, the messages and games you and your friends sent each other, any message from us, what you shared on the feed, your likes, and your usage log.
 
 **Kept, but no longer linked to you:** feedback and reports you sent, with any screenshots, so we can still fix what they're about.
 

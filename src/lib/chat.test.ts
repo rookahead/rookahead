@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { chatTime, groupMessages, readMessages, unseenMessages, type Chat, type Message } from './chat'
+import { chatTime, groupMessages, noteStart, readMessages, readNote, unseenMessages, type Chat, type Message } from './chat'
 
 const now = new Date(2026, 11, 14, 13, 0)
 const at = (d: number, h: number, m = 0) => new Date(2026, 11, d, h, m).getTime()
@@ -32,5 +32,28 @@ describe('messages', () => {
   })
   it('counts what is new', () => {
     expect(unseenMessages([{ unseen: 2 }, { unseen: 0 }, { unseen: 1 }] as Chat[])).toBe(3)
+  })
+})
+
+describe('from Rookahead', () => {
+  const body = '# One small favour\n\nHi! See [the feed](/feed).\nThanks.\n\n[Join the group](https://groups.google.com/g/x)\nThen this.'
+
+  it('reads the heading, links and buttons', () => {
+    expect(readNote(body)).toEqual([
+      { kind: 'title', text: 'One small favour' },
+      { kind: 'text', parts: ['Hi! See ', { label: 'the feed', to: '/feed' }, '.\nThanks.'] },
+      { kind: 'button', label: 'Join the group', to: 'https://groups.google.com/g/x' },
+      { kind: 'text', parts: ['Then this.'] },
+    ])
+  })
+
+  it('links only to us and secure addresses', () => {
+    for (const to of ['javascript:alert(1)', 'http://a.com', '//a.com']) expect(readNote(`[a](${to})`)).toEqual([{ kind: 'text', parts: [`[a](${to})`] }])
+  })
+
+  it('starts with its words in the list, cut or not', () => {
+    expect(noteStart(body)).toBe('Hi! See the feed. Thanks. Join the group Then this.')
+    expect(noteStart(body.slice(0, body.indexOf('groups.')))).toBe('Hi! See the feed. Thanks. Join the group')
+    expect(noteStart('# Only a heading')).toBe('Only a heading')
   })
 })

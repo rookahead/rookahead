@@ -10,7 +10,7 @@ import { BLOCK, CROSS, DOTS, MESSAGES_ICON, PERSON, Ringed, SEND } from '../comp
 import { Skel } from '../components/Skeleton'
 import { useMediaQuery } from '../hooks/useMediaQuery'
 import { useAccount } from '../lib/account'
-import { clockTime, groupMessages, loadThread, MESSAGE_MAX, readChat, sendMessage, useChats, useThread, type Message, type SentGame } from '../lib/chat'
+import { clockTime, groupMessages, isRookahead, loadThread, MESSAGE_MAX, readChat, readNote, ROOKAHEAD, sendMessage, useChats, useThread, type Message, type SentGame } from '../lib/chat'
 import type { MoveClass } from '../lib/classify'
 import { keepDraft, useDraft } from '../lib/drafts'
 import { useImmersive } from '../lib/immersive'
@@ -136,7 +136,17 @@ function ChatPane({ name, phone, theme, onOpenAnalysis }: { name: string; phone:
     setError(null)
     setError(await sendMessage(name, text, again))
   }
-  const shownName = who?.username ?? name
+  const ours = isRookahead(name)
+  const shownName = ours ? ROOKAHEAD : (who?.username ?? name)
+  const face = (
+    <>
+      <PersonFace name={shownName} url={who?.avatarUrl ?? null} here={presence?.here} />
+      <span className="person-text">
+        <strong>{shownName}</strong>
+        {presence && <PresenceLine presence={presence} />}
+      </span>
+    </>
+  )
   return (
     <>
       <header className="chat-head">
@@ -145,15 +155,15 @@ function ChatPane({ name, phone, theme, onOpenAnalysis }: { name: string; phone:
             <NavIcon name="back" />
           </button>
         )}
-        <Link to={profilePath(shownName)} className="person-link">
-          <PersonFace name={shownName} url={who?.avatarUrl ?? null} here={presence?.here} />
-          <span className="person-text">
-            <strong>{shownName}</strong>
-            {presence && <PresenceLine presence={presence} />}
-          </span>
-        </Link>
+        {ours ? (
+          <span className="person-link">{face}</span>
+        ) : (
+          <Link to={profilePath(shownName)} className="person-link">
+            {face}
+          </Link>
+        )}
         {friend && <PlayOrWatch friend={friend} presence={friend.presence} ringed />}
-        {who && (
+        {who && !ours && (
           <MenuButton
             className="person-btn dots"
             name="More"
@@ -172,7 +182,11 @@ function ChatPane({ name, phone, theme, onOpenAnalysis }: { name: string; phone:
           {error}
         </p>
       )}
-      {friend || !(friendsLoaded && chatsLoaded) ? (
+      {ours ? (
+        <p className="chat-closed">
+          You can’t reply here. <Link to="/feedback">Send feedback</Link>
+        </p>
+      ) : friend || !(friendsLoaded && chatsLoaded) ? (
         <Composer name={low} focus={!phone} onSend={(t) => void send(t)} />
       ) : (
         <p className="chat-closed">You can only message friends.</p>
@@ -267,6 +281,8 @@ function Lines({ name, thread, theme, onAgain, onOpenAnalysis }: { name: string;
               {g.items.map((m) =>
                 m.game ? (
                   <GameCard key={m.key} game={m.game} theme={theme} onOpenAnalysis={onOpenAnalysis} />
+                ) : isRookahead(name) ? (
+                  <Note key={m.key} body={m.text} />
                 ) : (
                   <p key={m.key} className={m.state ?? ''}>
                     {m.text}
@@ -287,6 +303,33 @@ function Lines({ name, thread, theme, onAgain, onOpenAnalysis }: { name: string;
           ))
         )}
       </div>
+    </div>
+  )
+}
+
+/** A message from Rookahead: its heading, paragraphs, links and buttons. */
+function Note({ body }: { body: string }) {
+  const link = (label: string, to: string, className?: string, key?: number) =>
+    to.startsWith('/') ? (
+      <Link key={key} to={to} className={className}>
+        {label}
+      </Link>
+    ) : (
+      <a key={key} href={to} className={className} target="_blank" rel="noopener noreferrer">
+        {label}
+      </a>
+    )
+  return (
+    <div className="chat-note">
+      {readNote(body).map((b, i) =>
+        b.kind === 'title' ? (
+          <h4 key={i}>{b.text}</h4>
+        ) : b.kind === 'button' ? (
+          link(b.label, b.to, 'btn small accent-btn', i)
+        ) : (
+          <div key={i}>{b.parts.map((p, j) => (typeof p === 'string' ? p : link(p.label, p.to, undefined, j)))}</div>
+        ),
+      )}
     </div>
   )
 }

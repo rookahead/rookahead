@@ -655,6 +655,9 @@ create index if not exists messages_pair on public.messages (least(sender, recip
 create index if not exists shared_games_pair on public.shared_games (least(sender, recipient), greatest(sender, recipient), created_at desc);
 create index if not exists shared_games_sender on public.shared_games (sender, created_at desc);
 
+-- No sender: from Rookahead itself (rookahead_says), read like any chat but not answered. Nobody can take that name.
+alter table public.messages alter column sender drop not null;
+
 alter table public.messages enable row level security;
 
 drop policy if exists "Either side: read" on public.messages;
@@ -717,7 +720,7 @@ security definer
 set search_path = ''
 as $$
   with said as (
-    select case when m.sender = auth.uid() then m.recipient else m.sender end as who, m.created_at, left(m.body, 140) as body, false as game, m.sender = auth.uid() as mine, m.seen_at
+    select case when m.sender = auth.uid() then m.recipient else m.sender end as who, m.created_at, left(m.body, 140) as body, false as game, coalesce(m.sender = auth.uid(), false) as mine, m.seen_at
     from public.messages m
     where m.sender = auth.uid() or m.recipient = auth.uid()
     union all
@@ -728,7 +731,7 @@ as $$
   last as (select distinct on (s.who) s.* from said s order by s.who, s.created_at desc),
   new as (select s.who, count(*) as n from said s where not s.mine and s.seen_at is null group by s.who)
   select
-    p.username,
+    coalesce(p.username, 'Rookahead'),
     p.avatar_url,
     case when public.are_friends(p.id, auth.uid()) then p.lichess end,
     public.are_friends(p.id, auth.uid()),
@@ -739,9 +742,9 @@ as $$
     l.mine,
     coalesce(n.n, 0)
   from last l
-  join public.profiles p on p.id = l.who
-  left join new n on n.who = l.who
-  where not public.is_blocked(p.id, auth.uid())
+  left join public.profiles p on p.id = l.who
+  left join new n on n.who is not distinct from l.who
+  where l.who is null or not public.is_blocked(p.id, auth.uid())
   order by l.created_at desc
   limit 200;
 $$;
@@ -765,6 +768,14 @@ as $$
     from public.messages m, them
     where least(m.sender, m.recipient) = least(them.id, auth.uid()) and greatest(m.sender, m.recipient) = greatest(them.id, auth.uid())
       and (before is null or m.created_at < before)
+    order by m.created_at desc
+    limit 50
+  )
+  union all
+  (
+    select m.id, false, m.created_at, m.seen_at is not null, m.body, null, null, null, null
+    from public.messages m
+    where lower(name) = 'rookahead' and m.sender is null and m.recipient = auth.uid() and (before is null or m.created_at < before)
     order by m.created_at desc
     limit 50
   )
@@ -816,6 +827,10 @@ as $$
 declare
   them uuid;
 begin
+  if lower(name) = 'rookahead' then
+    update public.messages set seen_at = now() where recipient = auth.uid() and sender is null and seen_at is null;
+    return;
+  end if;
   if name is not null then
     select p.id into them from public.profiles p where lower(p.username) = lower(name);
     if them is null then
@@ -828,6 +843,27 @@ end;
 $$;
 revoke execute on function public.read_chat(text) from public, anon;
 grant execute on function public.read_chat(text) to authenticated;
+
+-- A message from Rookahead to one account, friend or not. Run by hand here only: not callable through the API.
+-- "# Words" on the first line is its heading, [words](address) a link, and a button on a line of its own.
+create or replace function public.rookahead_says(name text, body text)
+returns text
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  them uuid;
+begin
+  select p.id into them from public.profiles p where lower(p.username) = lower(name);
+  if them is null then
+    return 'not-found';
+  end if;
+  insert into public.messages (sender, recipient, body) values (null, them, btrim(rookahead_says.body));
+  return 'sent';
+end;
+$$;
+revoke execute on function public.rookahead_says(text, text) from public, anon, authenticated;
 
 -- Everyone's profile is public. An account made since is from the start (the sign-up page says so, and the app adds
 -- its row). One from before is told first, and public a week later: `told_at` is when the app showed it the note. No

@@ -8,6 +8,10 @@ import { dayLabel } from './myGames'
 
 export const MESSAGE_MAX = 1000
 
+/** Rookahead's own messages (rookahead_says in the schema): read like a chat, not answered. Nobody can take the name. */
+export const ROOKAHEAD = 'Rookahead'
+export const isRookahead = (name: string) => name.toLowerCase() === 'rookahead'
+
 export interface Chat {
   username: string
   avatarUrl: string | null
@@ -280,6 +284,55 @@ export function useThread(name: string): Thread {
 
 /** How many messages and games you haven't seen. */
 export const unseenMessages = (chats: Chat[]): number => chats.reduce((n, c) => n + c.unseen, 0)
+
+// ── What Rookahead writes ──
+
+export type NotePart = string | { label: string; to: string }
+export type NoteBlock = { kind: 'title'; text: string } | { kind: 'text'; parts: NotePart[] } | { kind: 'button'; label: string; to: string }
+
+/** A page of ours or a secure address, nothing else. */
+const LINK = /\[([^\]\n]+)\]\((\/(?!\/)[^\s)]*|https:\/\/[^\s)]+)\)/g
+
+/** "# Words" is the heading, [words](address) a link, and a button on a line of its own; an empty line starts a paragraph. */
+export function readNote(body: string): NoteBlock[] {
+  const blocks: NoteBlock[] = []
+  let lines: string[] = []
+  const paragraph = () => {
+    const words = lines.join('\n').trim()
+    lines = []
+    if (!words) return
+    const parts: NotePart[] = []
+    let from = 0
+    for (const m of words.matchAll(LINK)) {
+      if (m.index > from) parts.push(words.slice(from, m.index))
+      parts.push({ label: m[1], to: m[2] })
+      from = m.index + m[0].length
+    }
+    if (from < words.length) parts.push(words.slice(from))
+    blocks.push({ kind: 'text', parts })
+  }
+  for (const line of body.split('\n')) {
+    const [only] = line.trim().matchAll(LINK)
+    if (only && only[0] === line.trim()) {
+      paragraph()
+      blocks.push({ kind: 'button', label: only[1], to: only[2] })
+    } else if (!blocks.length && !lines.length && line.startsWith('# ')) blocks.push({ kind: 'title', text: line.slice(2).trim() })
+    else if (!line.trim()) paragraph()
+    else lines.push(line)
+  }
+  paragraph()
+  return blocks
+}
+
+/** Its first words, for the list of chats (which may cut it in the middle of a link). */
+export const noteStart = (body: string) =>
+  body
+    .replace(/^# .*\n+(?=\S)/, '')
+    .replace(/^# /, '')
+    .replace(LINK, '$1')
+    .replace(/\[([^\]\n]*)(\]\([^)]*)?$/, '$1')
+    .replace(/\s+/g, ' ')
+    .trim()
 
 // ── How a chat reads ──
 

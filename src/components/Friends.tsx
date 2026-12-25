@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { ACCOUNTS_ENABLED, openAccountPage, useAccount } from '../lib/account'
+import { isRookahead } from '../lib/chat'
 import { acceptFriend, agoText, blockPlayer, removeFriend, requestFriend, unseenCount, useFriends, type Friend, type RequestResult } from '../lib/friends'
 import { suggestDraft } from '../lib/drafts'
 import { askForFriend } from '../lib/onlineSetup'
@@ -24,8 +25,8 @@ import { WindowDialog } from './WindowDialog'
 export function PersonFace({ name, url, here = false }: { name: string; url: string | null; here?: boolean }) {
   return (
     <span className={`person-face ${here ? 'here' : ''}`} aria-hidden>
-      <span className="user-avatar">
-        <Face url={url} name={name} />
+      <span className={`user-avatar ${isRookahead(name) ? 'ours' : ''}`}>
+        {isRookahead(name) ? <img src="/favicon.svg" alt="" /> : <Face url={url} name={name} />}
       </span>
     </span>
   )

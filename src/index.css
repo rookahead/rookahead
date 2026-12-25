@@ -11529,6 +11529,11 @@ a.see-all {
   object-fit: cover;
 }
 
+/* Rookahead's own: the logo's blue, so no dark edge shows round it. */
+.user-avatar.ours {
+  background: #a5b9e8;
+}
+
 button.user-avatar.guest:hover {
   color: var(--text);
 }
@@ -23421,7 +23426,44 @@ a.you-row:active {
   color: var(--here-ink);
 }
 
-.chat-group > :is(p, .chat-game):nth-last-child(2) {
+/* From Rookahead: a letter with its heading, links and buttons. */
+.chat-note {
+  box-sizing: border-box;
+  max-width: min(520px, 90%);
+  padding: 15px 18px 17px;
+  border-radius: 16px;
+  background: var(--surface-3);
+  color: var(--text);
+  font: 450 14.5px/1.45 var(--font-ui);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  text-wrap: pretty;
+}
+
+.chat-note > * + * {
+  margin-top: 11px;
+}
+
+.chat-note h4 {
+  margin: 0;
+  font: 700 16px/22px var(--font-ui);
+}
+
+.chat-note > h4 + div {
+  margin-top: 5px;
+}
+
+.chat-note div a {
+  color: var(--link);
+  font-weight: 600;
+}
+
+.chat-note .btn {
+  display: flex;
+  width: fit-content;
+}
+
+.chat-group > :is(p, .chat-game, .chat-note):nth-last-child(2) {
   border-bottom-left-radius: 6px;
 }
 
@@ -23548,6 +23590,10 @@ a.you-row:active {
   margin: 0 20px 4px;
 }
 
+.chat-closed a {
+  color: var(--link);
+}
+
 .chat-closed {
   flex: none;
   margin: 0;
@@ -23596,6 +23642,7 @@ a.you-row:active {
 
 :root[data-theme='light'] .chat-screen .chat-form .input,
 :root[data-theme='light'] .chat-screen .chat-group:not(.me) p,
+:root[data-theme='light'] .chat-screen .chat-note,
 :root[data-theme='light'] .chat-screen .chat-game {
   background: var(--card);
 }
