@@ -10,7 +10,7 @@ const base: RowFacts = {
   played: { count: 0, target: 1, here: true },
   moments: 2,
   rated: true,
-  opening: 'going',
+  opening: true,
   phase: true,
 }
 /** The row as words, what's done in brackets. */
@@ -32,7 +32,7 @@ describe('rowOf', () => {
 
   it('leaves out a card with nothing to do or say', () => {
     expect(row({ reviews: { ...base.reviews, waiting: 0 }, played: { ...base.played, here: false }, moments: 0, rated: false })).toBe('daily mistakes opening phase')
-    expect(row({ mistakes: { ...base.mistakes, waiting: 0 }, phase: false, opening: 'known' })).toBe('daily reviews played moments rating')
+    expect(row({ mistakes: { ...base.mistakes, waiting: 0 }, phase: false, opening: false })).toBe('daily reviews played moments rating')
   })
 
   it('counts a goal as done once there is nothing left for it', () => {
@@ -40,9 +40,9 @@ describe('rowOf', () => {
     expect(row({ mistakes: { count: 1, target: 3, waiting: 0 } })).toMatch(/\(mistakes\)$/)
   })
 
-  it('offers a first opening only when there are few cards', () => {
-    expect(row({ opening: 'none' })).not.toMatch('opening')
-    expect(row({ mistakes: { ...base.mistakes, waiting: 0 }, played: { ...base.played, here: false }, moments: 0, rated: false, opening: 'none', phase: false })).toBe('daily reviews opening')
+  it('has no opening until you are part way through one', () => {
+    expect(row({ opening: false })).not.toMatch('opening')
+    expect(row({ mistakes: { ...base.mistakes, waiting: 0 }, played: { ...base.played, here: false }, moments: 0, rated: false, opening: false, phase: false })).toBe('daily reviews')
   })
 
   it('keeps the place of a card still on its way, if it was there last time', () => {
@@ -78,11 +78,16 @@ describe('what you can set', () => {
 describe('studying', () => {
   it('goes on with the opening begun last that has lines left', () => {
     const all = (id: string) => Object.fromEntries(Array.from({ length: OPENINGS.find((o) => o.id === id)!.lines }, (_, i) => [`${id}/l${i}`, 2 as const]))
-    expect(studying(undefined)).toEqual({ state: 'none', card: null })
-    expect(studying({ 'scotch-game/a': 2, 'caro-kann/a': 2, 'caro-kann/b': 1 }).card).toMatchObject({ opening: { id: 'caro-kann' }, known: 1 })
-    expect(studying({ 'scotch-game/a': 1, ...all('caro-kann') }).card?.opening.id).toBe('scotch-game')
-    expect(studying(all('caro-kann')).state).toBe('known')
-    expect(studying({ 'gone/a': 1 }).state).toBe('none')
+    expect(studying(undefined)).toBeNull()
+    expect(studying({ 'scotch-game/a': 2, 'caro-kann/a': 2, 'caro-kann/b': 1 })).toMatchObject({ opening: { id: 'caro-kann' }, known: 1 })
+    expect(studying({ 'scotch-game/a': 2, ...all('caro-kann') })?.opening.id).toBe('scotch-game')
+    expect(studying(all('caro-kann'))).toBeNull()
+    expect(studying({ 'gone/a': 2 })).toBeNull()
+  })
+
+  it('waits until you know a line', () => {
+    expect(studying({ 'evans-gambit/castle': 1 })).toBeNull()
+    expect(studying({ 'scotch-game/a': 2, 'evans-gambit/castle': 1 })?.opening.id).toBe('scotch-game')
   })
 })
 

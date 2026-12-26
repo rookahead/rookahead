@@ -392,7 +392,7 @@ blue card. One of each per screen at most.
 **`widget`**: a card in Home's row: picture on top (a ring, a number, a corner of a board), name and line at the foot,
 centred. 126 x 128px (120 wide on a phone), radius 16px, one size however many there are: the row never stretches them.
 A card is there only when there's something to do or something new in it: Daily puzzle, Review goal, Mistakes fixed, the
-play goal named for your online time (Rapid goal), Moments, Rating, the opening you're learning, Weakest phase. The row
+play goal named for your online time (Rapid goal), Moments, Rating, the opening you're learning (once you know a line of it), Weakest phase. The row
 orders itself as Home opens: a game just played, what ends today, goals (the nearest to done first), what you could
 post, your numbers. Done today, a card fades to half and waits at the end. More than fit scroll sideways: the ends fade
 (28px, 34px) and a 4px handle sits in the gap under the row while you point at it or move it. Pointed at, a card only

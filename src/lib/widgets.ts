@@ -63,8 +63,8 @@ export interface RowFacts {
   moments: number | null
   /** You've played a rated game this week. */
   rated: boolean
-  /** You're part way through one, you know every line of those you began, or you've begun none. */
-  opening: 'going' | 'known' | 'none'
+  /** You're part way through one. */
+  opening: boolean
   phase: boolean | null
 }
 
@@ -73,9 +73,6 @@ export interface RowCard {
   /** Done for today: it steps back, at the row's end. */
   done: boolean
 }
-
-/** With fewer cards than this, someone who has begun no opening is offered one. */
-const FEW = 5
 
 /**
  * The cards there are right now, in order: a game you've just played, then what ends today, then the goals not met
@@ -91,9 +88,8 @@ export function rowOf(f: RowFacts, last: WidgetId[] = []): RowCard[] {
   if (f.played.here || f.played.count > 0) cards.push(goal('played', f.played, true))
   if (kept(f.moments == null ? null : f.moments > 0, 'moments')) cards.push({ id: 'moments', done: false })
   if (f.rated) cards.push({ id: 'rating', done: false })
-  if (f.opening === 'going') cards.push({ id: 'opening', done: false })
+  if (f.opening) cards.push({ id: 'opening', done: false })
   if (kept(f.phase, 'phase')) cards.push({ id: 'phase', done: false })
-  if (f.opening === 'none' && cards.length < FEW) cards.push({ id: 'opening', done: false })
   const place = (c: RowCard) => (c.done ? 4 : c.id === 'reviews' && f.reviews.justPlayed ? 0 : c.id === 'daily' ? 1 : isGoal(c.id) ? 2 : 3)
   return cards
     .sort((a, b) => place(a) - place(b) || (place(a) === 2 ? b.near! - a.near! : 0) || ORDER.indexOf(a.id) - ORDER.indexOf(b.id))
@@ -114,15 +110,14 @@ export interface StudyCard {
   known: number
 }
 
-/** The opening you're part way through (the last you began), and whether there's one at all. */
-export function studying(progress: OpeningProgress | undefined): { state: RowFacts['opening']; card: StudyCard | null } {
+/** The opening you're part way through: the last you began that you know a line of, with lines left. */
+export function studying(progress: OpeningProgress | undefined): StudyCard | null {
   const begun = [...new Set(Object.keys(progress ?? {}).map((k) => k.split('/')[0]))].reverse()
   const cards = begun.flatMap((id): StudyCard[] => {
     const opening = OPENINGS.find((o) => o.id === id)
     return opening ? [{ opening, known: Object.entries(progress!).filter(([k, at]) => k.startsWith(`${id}/`) && at === 2).length }] : []
   })
-  const card = cards.find((c) => c.known < c.opening.lines) ?? null
-  return { state: card ? 'going' : cards.length ? 'known' : 'none', card }
+  return cards.find((c) => c.known > 0 && c.known < c.opening.lines) ?? null
 }
 
 /** How long is left of today: "15h left", "40m left". */

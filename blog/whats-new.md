@@ -17,7 +17,7 @@ This page lists every change to the verdict rules, so you can see why a move's v
 - The rewind's first page has a Home button now.
 - **Cassie has more to say on Home:** she’s seen your last game, and she has thoughts. She also tells you what’s new here. Press what she says to open the game or the page.
 - **The menu folds away while you play:** on a computer, games and puzzles now have just a slim row of icons at the side. Point at it and the whole menu opens over the page, without moving your board. A dot on your picture means something new is waiting. It does this by itself now, so the Collapse sidebar button is gone from Settings.
-- **Home’s cards sort themselves now:** what you still have to do today comes first, and what you’ve finished moves to the end. A card only shows when there’s something in it, and there’s one for the opening you’re learning. Swipe along the row, or drag the handle under it, to see them all. To change a goal’s number, press its pencil, or hold the card on a phone.
+- **Home’s cards sort themselves now:** what you still have to do today comes first, and what you’ve finished moves to the end. A card only shows when there’s something in it, and the opening you’re learning gets one once you know a line of it. Swipe along the row, or drag the handle under it, to see them all. To change a goal’s number, press its pencil, or hold the card on a phone.
 - **Times in minutes:** a game with no added time now says 10 min instead of 10+0, everywhere. One with added time still says 10+5.
 - **Home on a computer** is a little tidier: the feed sits closer to your games, your level and streak are smaller, and the footer is gone. Blog is under Community, and Discord and About are under More.
 

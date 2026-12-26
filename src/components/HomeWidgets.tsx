@@ -2,7 +2,6 @@ import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type P
 import { Chess } from 'chess.js'
 import { useRowEdges } from '../hooks/useRowEdges'
 import type { Opening } from '../lib/courses'
-import type { Color } from '../lib/evaluation'
 import type { RatingLine } from '../lib/gameRecord'
 import type { Phase } from '../lib/phases'
 import type { Thing } from '../lib/feedThings'
@@ -50,7 +49,7 @@ export interface WidgetData {
   /** What you could post from the last 7 days, the newer first (at most two); null while it's looked for. */
   moments: Thing[] | null
   /** The opening you're part way through. */
-  opening: { state: RowFacts['opening']; card: StudyCard | null }
+  opening: StudyCard | null
 }
 
 interface Props {
@@ -117,7 +116,7 @@ export function HomeWidgets({ active, saved, onChange, data, theme, onReview, on
     played: { ...goal('played', data.played), here: data.playedHere },
     moments: data.moments && data.moments.length,
     rated: !!rating?.lately,
-    opening: data.opening.state,
+    opening: data.opening != null,
     phase: data.weakest === undefined ? null : !!data.weakest,
   }
   const cards = rowOf(facts, last)
@@ -217,13 +216,14 @@ export function HomeWidgets({ active, saved, onChange, data, theme, onReview, on
         }
       }
       case 'opening': {
-        const card = data.opening.card
+        // Only in the row with one (lib/widgets.ts, rowOf).
+        const { opening, known } = data.opening!
         return {
-          picture: <OpeningPicture opening={card?.opening} theme={theme} />,
-          name: card?.opening.name ?? 'Openings',
-          line: card ? `${card.known} of ${card.opening.lines} lines` : 'Learn your first',
-          go: () => navigate(card ? `/openings/${card.opening.id}` : '/openings'),
-          label: card ? `${card.opening.name}: ${card.known} of ${card.opening.lines} lines known` : 'Learn your first opening',
+          picture: <OpeningPicture opening={opening} theme={theme} />,
+          name: opening.name,
+          line: `${known} of ${opening.lines} lines`,
+          go: () => navigate(`/openings/${opening.id}`),
+          label: `${opening.name}: ${known} of ${opening.lines} lines known`,
         }
       }
       case 'phase':
@@ -284,8 +284,7 @@ export function HomeWidgets({ active, saved, onChange, data, theme, onReview, on
 }
 
 /** An opening's own corner of the board: the squares round the move that makes it. */
-function OpeningPicture({ opening, theme }: { opening?: Opening; theme: BoardTheme }) {
-  const { moves, side } = opening ?? { moves: 'e4 c6 d4 d5', side: 'black' as Color }
+function OpeningPicture({ opening: { moves, side }, theme }: { opening: Opening; theme: BoardTheme }) {
   const { fen, at } = useMemo(() => {
     const chess = new Chess()
     for (const san of moves.split(' ')) chess.move(san)
