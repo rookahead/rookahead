@@ -1,9 +1,10 @@
 import { useId, type ReactNode } from 'react'
 import { badgeNo, badgeTitle, type Badge, type BadgeKind } from '../lib/badges'
+import { STICKER_EYES, STICKER_PATH, type StickerPiece } from '../lib/stickerShapes'
 import { ROOK } from './RookLogo'
 
 // The badges (DESIGN.md, "Player badges"): a metal shield with a ribbon across it. The club's is Cassie, a shield with
-// battlements and eyes; the first five supporters' is a heart; the crew's is the rook in gold, light passing over him, with no ribbon. On a 100 grid; the colours are in index.css
+// battlements and eyes; the first five supporters' is a heart; the crew's is three of our pieces in one boat. On a 100 grid; the colours are in index.css
 // (.badge-mark). Beside a name there's no room for the ribbon, and the pictures are plainer.
 const SHIELD = 'M50 7C60 13 73 16.5 87 17V50C87 71 72 85 50 94C28 85 13 71 13 50V17C27 16.5 40 13 50 7Z'
 /** Its right half, in the shade. */
@@ -34,51 +35,74 @@ const Bug = () => (
   </>
 )
 
-/** Between the rook's crown and his neck: his eyes, on their own. */
-const ROOK_EYES = ROOK.slice(ROOK.indexOf('ZM') + 1)
-/** Nine beams from the middle, 20° each. */
-const BEAMS = Array.from({ length: 9 }, (_, i) => {
-  const at = (deg: number) => `${(50 + 90 * Math.cos((deg * Math.PI) / 180)).toFixed(1)} ${(48 + 90 * Math.sin((deg * Math.PI) / 180)).toFixed(1)}`
-  return `M50 48L${at(i * 40 - 90)}L${at(i * 40 - 70)}Z`
-}).join('')
+/** One of our own pieces with its eyes, its middle at `x`, `y`. */
+function Piece({ piece, x, y, size, flip = false, line = 2.6, eyes = true }: { piece: StickerPiece; x: number; y: number; size: number; flip?: boolean; line?: number; eyes?: boolean }) {
+  const [ex, ey, gap, r] = STICKER_EYES[piece]
+  return (
+    <g transform={`translate(${x} ${y}) scale(${flip ? -size : size} ${size}) translate(-32 -32)`}>
+      <path className="piece" d={STICKER_PATH[piece]} strokeWidth={line / size} />
+      {eyes && [-1, 1].map((side) => <ellipse key={side} className="ink" cx={ex + side * gap * 1.12} cy={ey} rx={r * 1.35} ry={r * 1.96} />)}
+    </g>
+  )
+}
 
-/** The crew's picture: our rook in gold. */
-function GoldRook({ small }: { small: boolean }) {
-  const id = useId()
-  const size = small ? 3.2 : 2.85
-  const at = `translate(50 48.5) scale(${size}) translate(-12 -12)`
+/** Its top edge at `y`, `half` of it each side of the middle. */
+function Boat({ y, half }: { y: number; half: number }) {
+  const [l, r] = [50 - half, 50 + half]
   return (
     <>
-      <defs>
-        <clipPath id={`${id}s`}>
-          <path d={SHIELD} />
-        </clipPath>
-        <clipPath id={`${id}r`}>
-          <path clipRule="evenodd" transform={at} d={ROOK} />
-        </clipPath>
-        <linearGradient id={`${id}g`} x1="0" y1="0" x2="0.9" y2="1">
-          <stop offset="0" stopColor="#fff3b0" />
-          <stop offset="0.38" stopColor="#ffd045" />
-          <stop offset="1" stopColor="#e88f0a" />
-        </linearGradient>
-        <linearGradient id={`${id}w`}>
-          <stop offset="0" stopColor="#fff" stopOpacity="0" />
-          <stop offset="0.5" stopColor="#fff" />
-          <stop offset="1" stopColor="#fff" stopOpacity="0" />
-        </linearGradient>
-      </defs>
-      {!small && <path clipPath={`url(#${id}s)`} d={BEAMS} fill="#fff" fillOpacity="0.09" />}
-      <path className="ink" transform={at} d={ROOK_EYES} />
-      <path className="gold" fillRule="evenodd" transform={at} d={ROOK} fill={`url(#${id}g)`} strokeWidth={(small ? 6 : 5) / size} />
-      <g clipPath={`url(#${id}r)`}>
-        <path d="M50 0H100V100H50Z" fill="#b85f00" fillOpacity="0.2" />
-        <g transform="skewX(-18)">
-          <rect className="glint" x="-14" y="0" width="26" height="100" fill={`url(#${id}w)`} />
-        </g>
+      <path className="boat" d={`M${l} ${y}H${r}C${r - 1} ${y + 12} ${r - 9} ${y + 19} ${r - 15} ${y + 19}H${l + 15}C${l + 9} ${y + 19} ${l + 1} ${y + 12} ${l} ${y}Z`} />
+      <path className="plank" d={`M${l + 3} ${y + 7}H${r - 3}`} />
+    </>
+  )
+}
+
+/** The crew's picture: a pawn, a queen and a knight in one boat; beside a name, only the queen. */
+function CrewBoat({ small }: { small: boolean }) {
+  const id = useId()
+  const sea = small ? 72 : 60
+  return (
+    <>
+      <clipPath id={id}>
+        <path d={SHIELD} />
+      </clipPath>
+      <g clipPath={`url(#${id})`}>
+        {small ? (
+          <Piece piece="queen" x={50} y={38} size={1} line={4} eyes={false} />
+        ) : (
+          <>
+            <Piece piece="pawn" x={31} y={38} size={0.66} />
+            <Piece piece="knight" x={69} y={37} size={0.66} flip />
+            <Piece piece="queen" x={50} y={31} size={0.74} />
+          </>
+        )}
+        <Boat y={small ? 50 : 47} half={small ? 33 : 30} />
+        <path className="sea" d={`M8 ${sea}Q15 ${sea - 6} 22 ${sea}T36 ${sea}T50 ${sea}T64 ${sea}T78 ${sea}T92 ${sea}V100H8Z`} />
       </g>
     </>
   )
 }
+
+/** The coach's: what he says of a brilliant move. */
+const Speech = ({ at }: { at: string }) => (
+  <g transform={at}>
+    <path className="ink" d="M50 20C66 20 76 27.5 76 38.5S66 57 50 57C47.4 57 45 56.8 42.7 56.4L31 62.5L33.4 53C27.4 49.8 24 44.6 24 38.5C24 27.5 34 20 50 20Z" />
+    <path className="shade" d="M37.5 27.5H46L44.6 41H38.9ZM54 27.5H62.5L61.1 41H55.4Z" />
+    <circle className="shade" cx="41.75" cy="47" r="3.5" />
+    <circle className="shade" cx="58.25" cy="47" r="3.5" />
+  </g>
+)
+
+/** The designer's pencil, its point at the bottom. */
+const Pencil = ({ x, y, size, turn }: { x: number; y: number; size: number; turn: number }) => (
+  <g className="pencil" transform={`translate(${x} ${y}) rotate(${turn}) scale(${size})`} strokeWidth={3 / size}>
+    <path className="line" d="M-7 -44H7V-6L0 9L-7 -6Z" fill="#ffc64a" />
+    <path d="M0 -44H7V-6L3.5 1.5L0 -6Z" fill="#e79b1e" />
+    <path d="M-7 -6L0 9L7 -6Q3.5 -9 0 -6Q-3.5 -9 -7 -6Z" fill="#ffe7c4" />
+    <path className="ink" d="M-2.6 3.5L0 9L2.6 3.5Z" />
+    <path className="line" d="M-7 -44V-49Q-7 -52 -4 -52H4Q7 -52 7 -49V-44Z" fill="#ff8d8d" />
+  </g>
+)
 
 const PICTURE: Record<Exclude<BadgeKind, 'first'>, { large: ReactNode; small: ReactNode }> = {
   founder: { large: <Rook x={28.2} y={12.5} size={1.813} />, small: <Rook x={21.8} y={20.8} size={2.35} /> },
@@ -96,7 +120,20 @@ const PICTURE: Record<Exclude<BadgeKind, 'first'>, { large: ReactNode; small: Re
       </>
     ),
   },
-  crew: { large: <GoldRook small={false} />, small: <GoldRook small /> },
+  crew: { large: <CrewBoat small={false} />, small: <CrewBoat small /> },
+  coach: { large: <Speech at="translate(50 38.5) scale(.95) translate(-50 -40)" />, small: <Speech at="translate(50 50) scale(1.12) translate(-50 -41)" /> },
+  // Cassie half drawn, and the pencil drawing her.
+  designer: {
+    large: (
+      <>
+        <path className="drawn" d="M27 57V28H35V34H42V28H50V34H57V28H65V40" />
+        <ellipse cx="40" cy="46" rx="3.2" ry="4.8" fill="#fff" />
+        <ellipse cx="53" cy="46" rx="3.2" ry="4.8" fill="#fff" />
+        <Pencil x={63} y={50} size={0.62} turn={32} />
+      </>
+    ),
+    small: <Pencil x={38} y={68} size={1.05} turn={36} />,
+  },
   supporter: {
     large: <Beating at={heartAt(38.5, 2.5)} />,
     small: <Beating at={heartAt(51, 3.2)} />,
@@ -131,7 +168,7 @@ const PICTURE: Record<Exclude<BadgeKind, 'first'>, { large: ReactNode; small: Re
   },
 }
 
-const RIBBON: Record<Exclude<BadgeKind, 'crew'>, string> = { founder: 'FOUNDER', castle: 'CASTLE', tester: 'TESTER', bug: 'HUNTER', first: '#1', supporter: 'SUPPORTER' }
+const RIBBON: Record<BadgeKind, string> = { founder: 'FOUNDER', castle: 'CASTLE', crew: 'CREW', coach: 'COACH', tester: 'TESTER', bug: 'HUNTER', designer: 'DESIGNER', first: '#1', supporter: 'SUPPORTER' }
 
 /** The first five's: the heart itself, edged in gold, the rook in it. */
 function Heart({ small }: { small: boolean }) {
@@ -168,7 +205,7 @@ export function BadgeMark({ badge, small = false }: { badge: Badge; small?: bool
           <path className="edge" d={badge.kind === 'castle' ? WALL : SHIELD} />
         </>
       )}
-      {!small && badge.kind !== 'crew' && (
+      {!small && (
         <g transform={badge.kind === 'first' ? 'translate(0 -5)' : undefined}>
           <path className="fold" d="M2 66L14 63V83L2 86L7 75ZM98 66L86 63V83L98 86L93 75Z" />
           <rect className="ribbon" x="8" y="62" width="84" height="20" rx="4" />

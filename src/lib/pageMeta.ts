@@ -45,8 +45,8 @@ export const PAGE_META: Record<string, PageMeta> = {
     description: 'Set up any chess position: drag pieces on and off the board, choose who is to move and castling, copy the FEN, then analyse it free with Stockfish 19.',
   },
   '/help': {
-    title: 'Help us get better · Rookahead',
-    description: 'Help make a free chess site better: test the Android app, train the coach, tune the verdicts or share a design idea, and earn a place in the club.',
+    title: 'Become a contributor · Rookahead',
+    description: 'Help make a free chess site better: explain moves to the coach, test the Android app, find bugs, send ideas or bring your friends, and earn a badge for each.',
   },
   '/2026': {
     title: 'Your 2026 chess rewind · Rookahead',

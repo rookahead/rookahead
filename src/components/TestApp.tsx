@@ -35,7 +35,7 @@ export function TestAppButton({ className, phone, children }: { className: strin
   )
 }
 
-/** The steps, opened from elsewhere (Help us get better, the Badges card). */
+/** The steps, opened from elsewhere (Become a contributor, the Badges card). */
 export function TestAppSteps({ onClose }: { onClose: () => void }) {
   return useMediaQuery('(max-width: 1140px)') ? <TestAppSheet onClose={onClose} /> : <TestAppWindow onClose={onClose} />
 }

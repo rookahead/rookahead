@@ -18,7 +18,7 @@ import { NavIcon } from './NavIcons'
 import { Sheet } from './Sheet'
 import { WindowDialog } from './WindowDialog'
 
-// Help us get better's two questions, a move at a time in a window (a sheet on a phone): how you'd explain it, and
+// The two questions of Become a contributor (the page asks the first, for the Coach's badge), a move at a time in a window (a sheet on a phone): how you'd explain it, and
 // whether its verdict is right. The board has the move's whole game to step through, with the engine's score and lines. Each answer goes straight in; a move answered isn't asked again on this device.
 
 /** How long an answer shows before the next move. */

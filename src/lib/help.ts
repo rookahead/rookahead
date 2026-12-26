@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { client } from './account'
+import { readBadges, type Badge } from './badges'
 
-// Help us get better (/help): what people answer on the page, and the people named on it.
+// Become a contributor (/help): what people answer on the page, and the people named on it.
 
 export type HelpTask = 'coach' | 'verdict'
 export type VerdictAnswer = 'harsh' | 'right' | 'generous'
@@ -68,35 +69,35 @@ export function moveWords(san: string): string {
   return m ? `${m[1] ? NAMES[m[1]] : 'Pawn'} ${m[2] ? 'takes' : 'to'} ${m[3]}` : san
 }
 
-/** Whose help was used, and what changed. */
-export interface Thanked {
+/** Someone who helped: their badges for it, and what changed when their help was used. */
+export interface Helper {
   username: string
   avatarUrl: string | null
-  what: string
-  /** "2026-12-20". */
-  day: string
+  what: string | null
+  badges: Badge[]
 }
 
 export interface HelpPeople {
-  made: Thanked[]
+  /** The latest first. */
+  people: Helper[]
   /** The first five supporters, #1 first. */
   first: { username: string; no: number }[]
 }
 
 export function readPeople(raw: unknown): HelpPeople {
-  const o = (typeof raw === 'object' && raw ? raw : {}) as { made?: unknown; first?: unknown }
+  const o = (typeof raw === 'object' && raw ? raw : {}) as { people?: unknown; first?: unknown }
   const rows = (list: unknown) => (Array.isArray(list) ? list : []).filter((r): r is Record<string, unknown> => typeof r === 'object' && r !== null && typeof (r as { username?: unknown }).username === 'string')
   return {
-    made: rows(o.made)
-      .filter((r) => typeof r.what === 'string' && typeof r.day === 'string')
-      .map((r) => ({ username: r.username as string, avatarUrl: typeof r.avatar_url === 'string' ? r.avatar_url : null, what: r.what as string, day: r.day as string })),
+    people: rows(o.people)
+      .map((r) => ({ username: r.username as string, avatarUrl: typeof r.avatar_url === 'string' ? r.avatar_url : null, what: typeof r.what === 'string' ? r.what : null, badges: readBadges(r.badges) }))
+      .filter((p) => p.badges.length),
     first: rows(o.first)
       .filter((r) => typeof r.no === 'number')
       .map((r) => ({ username: r.username as string, no: r.no as number })),
   }
 }
 
-let people: HelpPeople = { made: [], first: [] }
+let people: HelpPeople = { people: [], first: [] }
 
 /** The people named on the page; nobody until it's known (and while there is nobody). */
 export function useHelpPeople(): HelpPeople {

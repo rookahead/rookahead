@@ -147,7 +147,7 @@ export const NAV_ITEMS: NavItem[] = [
     icon: DOTS,
     inPlace: true,
     menu: [
-      { label: 'Help us get better', path: '/help', solid: { icon: FACE_PIECES.pawn } },
+      { label: 'Become a contributor', path: '/help', solid: { icon: FACE_PIECES.pawn } },
       { label: 'Discord', path: DISCORD_URL, solid: { icon: DISCORD }, outside: true },
       { label: 'About', path: '/about', solid: { icon: INFO }, outside: true },
       { label: 'Privacy', path: '/privacy', solid: { icon: SHIELD }, outside: true },

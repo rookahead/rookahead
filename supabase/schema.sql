@@ -918,7 +918,9 @@ grant execute on function public.start_public_week() to authenticated;
 -- Badges. Nobody is given one for signing up:
 --   founder  claimed by the first 100 who used Rookahead on 3 days, numbered in the order they claim
 --   tester   joined the Android app's test, and still opened the app a week or more after first opening it, 14 days on
+--   coach    explained 10 moves on /help (my_roles gives it)
 --   bug      a report that led to a fix, by hand: select private.give_badge('name', 'bug')
+--   designer an idea we used, by hand: select private.give_badge('name', 'designer')
 --   castle   the club, for people whose help was used; comes with their place on /help: select private.thank('name', 'Got a verdict fixed')
 --   crew     brought three friends with their link (private.invites), each of whom then used Rookahead on 3 days
 --   first    the first five supporters, #1 to #5; and
@@ -937,7 +939,7 @@ create table if not exists public.badges (
 );
 alter table public.badges drop constraint if exists badges_kind_check, drop constraint if exists badges_no_check, drop constraint if exists badges_check;
 alter table public.badges
-  add constraint badges_kind_check check (kind in ('founder', 'castle', 'crew', 'tester', 'bug', 'first', 'supporter')),
+  add constraint badges_kind_check check (kind in ('founder', 'castle', 'crew', 'coach', 'tester', 'bug', 'designer', 'first', 'supporter')),
   add constraint badges_no_check check (case kind when 'founder' then no is not null and no between 1 and 100 when 'first' then no is not null and no between 1 and 5 else no is null end);
 drop index if exists public.badges_no;
 create unique index if not exists badges_kind_no on public.badges (kind, no);
@@ -1177,7 +1179,7 @@ declare
   n int;
 begin
   select * into them from public.profiles where lower(username) = lower(name);
-  if them.id is null or badge not in ('tester', 'bug', 'castle', 'supporter') then
+  if them.id is null or badge not in ('tester', 'bug', 'designer', 'castle', 'supporter') then
     return null;
   end if;
   if badge = 'supporter' then
@@ -1205,7 +1207,7 @@ stable
 security definer
 set search_path = ''
 as $$
-  select coalesce(jsonb_agg(jsonb_build_object('kind', kind, 'no', no) order by array_position(array['founder', 'castle', 'crew', 'tester', 'bug', 'first', 'supporter'], kind)), '[]')
+  select coalesce(jsonb_agg(jsonb_build_object('kind', kind, 'no', no) order by array_position(array['founder', 'castle', 'crew', 'coach', 'tester', 'bug', 'designer', 'first', 'supporter'], kind)), '[]')
   from public.badges where user_id = who;
 $$;
 revoke execute on function public.badges_of(uuid) from public, anon, authenticated;
@@ -1900,7 +1902,9 @@ end;
 $$;
 revoke execute on function private.thank(text, text) from public, anon, authenticated;
 
--- The people on /help: whose help was used lately, newest first, and the first five supporters.
+-- The people on /help, the latest first: whose help was used, with what changed, and everyone whose profile is public who has
+-- a badge for helping. Someone thanked whose profile is private has only the club's badge there. Then the first five
+-- supporters.
 create or replace function public.help_people()
 returns jsonb
 language sql
@@ -1908,10 +1912,27 @@ stable
 security definer
 set search_path = ''
 as $$
+  with thanked as (
+    select distinct on (user_id) user_id, what, day from public.thanks order by user_id, day desc, id desc
+  ),
+  earned as (
+    select user_id, max(given_at) as at from public.badges where kind <> 'founder' group by user_id
+  ),
+  them as (
+    select p.username, p.avatar_url, t.what, coalesce(e.at, t.day::timestamptz) as at, (
+      select coalesce(jsonb_agg(b), '[]') from jsonb_array_elements(public.badges_of(p.id)) b
+      where b ->> 'kind' = 'castle' or (b ->> 'kind' <> 'founder' and public.profile_is_public(p.id))
+    ) as badges
+    from public.profiles p
+    left join thanked t on t.user_id = p.id
+    left join earned e on e.user_id = p.id
+    where (t.user_id is not null or (e.user_id is not null and public.profile_is_public(p.id)))
+      and lower(p.username) <> 'playreview' and not public.is_blocked(p.id, auth.uid())
+    order by 4 desc limit 20
+  )
   select jsonb_build_object(
-    'made', (
-      select coalesce(jsonb_agg(jsonb_build_object('username', username, 'avatar_url', avatar_url, 'what', what, 'day', day) order by day desc, id desc), '[]')
-      from (select t.id, t.what, t.day, p.username, p.avatar_url from public.thanks t join public.profiles p on p.id = t.user_id order by t.day desc, t.id desc limit 20) latest
+    'people', (
+      select coalesce(jsonb_agg(jsonb_build_object('username', username, 'avatar_url', avatar_url, 'what', what, 'badges', badges) order by at desc), '[]') from them
     ),
     'first', (
       select coalesce(jsonb_agg(jsonb_build_object('username', p.username, 'no', b.no) order by b.no), '[]')
@@ -1921,6 +1942,60 @@ as $$
 $$;
 revoke execute on function public.help_people() from public;
 grant execute on function public.help_people() to anon, authenticated;
+
+-- The jobs someone has joined on /help. A supporter's isn't one: donating is all there is to it.
+create table if not exists public.contributors (
+  user_id uuid not null references public.profiles (id) on delete cascade,
+  job text not null check (job in ('coach', 'tester', 'bug', 'designer', 'crew')),
+  joined_at timestamptz not null default now(),
+  primary key (user_id, job)
+);
+alter table public.contributors enable row level security;
+revoke all on public.contributors from anon, authenticated;
+
+-- Your jobs, and how many moves you've explained (10 at most, each move once); with the tenth comes the coach's badge.
+-- How far along the others are is in my_badges.
+create or replace function public.my_roles()
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  me uuid := auth.uid();
+  explained int;
+begin
+  if not exists (select 1 from public.profiles where id = me) then
+    return null;
+  end if;
+  select count(distinct item) into explained from public.help_answers where user_id = me and task = 'coach';
+  if explained >= 10 then
+    insert into public.badges (user_id, kind) values (me, 'coach') on conflict do nothing;
+  end if;
+  return jsonb_build_object(
+    'jobs', (select coalesce(jsonb_agg(job order by joined_at, job), '[]') from public.contributors where user_id = me),
+    'explained', least(10, explained)
+  );
+end;
+$$;
+revoke execute on function public.my_roles() from public, anon;
+grant execute on function public.my_roles() to authenticated;
+
+create or replace function public.join_job(job text)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if join_job.job in ('coach', 'tester', 'bug', 'designer', 'crew') then
+    insert into public.contributors (user_id, job) select id, join_job.job from public.profiles where id = auth.uid() on conflict do nothing;
+  end if;
+  return public.my_roles();
+end;
+$$;
+revoke execute on function public.join_job(text) from public, anon;
+grant execute on function public.join_job(text) to authenticated;
 
 -- For the dashboard: who saw the Help us card, opened the page and pressed what on it (the usage log's `help`), per
 -- account and per day (India time), and the answers with names.
@@ -1979,6 +2054,13 @@ from public.usage_events
 where event = 'help' and detail ~ '^(saw|tap|shut|have)-'
 group by 1, 2
 order by 1 desc, 2;
+
+-- Who joined which job, and whether they have its badge yet.
+create or replace view stats.contributors as
+select p.username, c.job, c.joined_at at time zone 'Asia/Kolkata' as joined_ist,
+  exists (select 1 from public.badges b where b.user_id = c.user_id and b.kind = c.job) as has_badge
+from public.contributors c join public.profiles p on p.id = c.user_id
+order by c.joined_at desc;
 
 create or replace view stats.help_answers as
 select a.created_at at time zone 'Asia/Kolkata' as at_ist, coalesce(p.username, u.email, 'guest') as who, a.task, a.item, a.answer

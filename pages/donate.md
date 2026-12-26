@@ -31,4 +31,4 @@ No, it's a small independent project, so donations aren't tax-deductible. They g
 
 ### Other ways to help
 
-Test the Android app, train the coach or share a design idea on [Help us get better](/help). Share Rookahead with a friend, send your games to our [Discord](https://discord.gg/ebm3NZNHZH), star the code on [GitHub](https://github.com/rookahead/rookahead) or report a bug. It all helps.
+Explain moves to the coach, test the Android app or send an idea on [Become a contributor](/help). Share Rookahead with a friend, send your games to our [Discord](https://discord.gg/ebm3NZNHZH), star the code on [GitHub](https://github.com/rookahead/rookahead) or report a bug. It all helps.
