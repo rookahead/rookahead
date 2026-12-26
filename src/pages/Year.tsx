@@ -1,19 +1,28 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type RefObject } from 'react'
+import { createPortal } from 'react-dom'
 import { BrandHead } from '../components/BrandHead'
-import { Cassie, CARD_COLOR, cardsOf, isPale, YearCard, type CardId } from '../components/YearCards'
+import { wantPost } from '../components/FeedPost'
+import { PostWindow } from '../components/PostWindow'
+import { cardsOf, isPale, YearCard } from '../components/YearCards'
+import { Cassie } from '../components/YearCassie'
 import { useMediaQuery } from '../hooks/useMediaQuery'
+import { ACCOUNTS_ENABLED, useAccount } from '../lib/account'
 import * as chesscom from '../lib/chesscom'
 import { download } from '../lib/download'
+import { useFeed } from '../lib/feed'
+import { rewindThing, type Thing } from '../lib/feedThings'
 import { inApp } from '../lib/install'
 import * as lichess from '../lib/lichess'
 import { lichessNow } from '../lib/lichessAuth'
 import { canSharePicture, openInBrowser } from '../lib/nativeApp'
 import { SITE } from '../lib/pageMeta'
 import { pieceUrls } from '../lib/render'
+import { navigate } from '../lib/router'
 import type { Settings } from '../lib/settings'
 import { fromChesscomGame, fromLichessGame, YEAR, yearOf, type Clip, type Year, type YearGame, type YearSite } from '../lib/year'
 import { yearCounter } from '../lib/yearCount'
 import { yearPicture } from '../lib/yearPicture'
+import { CARD_COLOR, type CardId } from '../lib/yearPost'
 import { WAITING } from '../lib/yearWords'
 import '../year.css'
 
@@ -73,7 +82,12 @@ async function readYear(site: YearSite, name: string, onCount: (n: number) => vo
   return yearOf(games, site, written)
 }
 
-export function YearPage({ settings }: { settings: Settings }) {
+interface Props {
+  settings: Settings
+  updateSettings: (patch: Partial<Settings>) => void
+}
+
+export function YearPage({ settings, updateSettings }: Props) {
   const [asked] = useState(() => {
     const query = new URLSearchParams(location.search)
     const site: YearSite = query.has('lichess') || (!query.has('chesscom') && !settings.chesscomUser && Boolean(settings.lichessUser)) ? 'lichess' : 'chesscom'
@@ -141,7 +155,7 @@ export function YearPage({ settings }: { settings: Settings }) {
     if (!name || name === mine[site]) setName(mine[next])
   }
 
-  if (open) return <Story {...open} onClose={() => history.back()} />
+  if (open) return <Story {...open} settings={settings} updateSettings={updateSettings} onClose={() => history.back()} />
   return (
     <div className="year-start" data-theme="dark">
       <div className="year-page">
@@ -239,7 +253,38 @@ const Icon = ({ d }: { d: string }) => (
   </svg>
 )
 
-function Story({ year, pieces, onClose }: { year: Year; pieces: Record<string, string>; onClose: () => void }) {
+/** Post to feed, for a card of your own year: the name it's of is the one you've linked. Null for anyone else's. */
+function usePosting(id: CardId, year: Year, settings: Settings, updateSettings: Props['updateSettings']) {
+  const { status } = useAccount()
+  const field = year.site === 'chesscom' ? 'chesscomUser' : 'lichessUser'
+  const linked = settings[field].trim().toLowerCase()
+  const guest = status === 'guest'
+  // A guest who hasn't linked one says it's theirs by posting it.
+  const own = ACCOUNTS_ENABLED && (linked ? linked === year.name.toLowerCase() : guest)
+  const { shared, may } = useFeed('everyone', own && !guest)
+  const [thing, setThing] = useState<Thing | null>(null)
+  if (!own) return null
+  const now = rewindThing(id, year)
+  const post = shared?.[now.key]
+  const press = () => {
+    if (post) {
+      wantPost(post)
+      return navigate('/feed')
+    }
+    if (!guest) return setThing(now)
+    // They come back to it with an account, and the name goes with them.
+    if (!linked) updateSettings({ [field]: year.name })
+    navigate(`/signup?next=${encodeURIComponent(`/${YEAR}?${year.site}=${encodeURIComponent(year.name)}`)}`)
+  }
+  // Out of the story, whose buttons have a look of their own.
+  const window = thing && createPortal(<PostWindow start={thing} things={null} may={may} games={[]} theme={settings.boardTheme} onClose={() => setThing(null)} />, document.body)
+  return { posted: !!post, press, window }
+}
+
+/** A window is over the story: it waits, and the keys are the window's. */
+const covered = () => !!document.querySelector('dialog[open]')
+
+function Story({ year, pieces, settings, updateSettings, onClose }: Props & { year: Year; pieces: Record<string, string>; onClose: () => void }) {
   const phone = useMediaQuery('(max-width: 700px)')
   const [cards] = useState(() => cardsOf(year))
   const [at, setAt] = useState(0)
@@ -281,7 +326,7 @@ function Story({ year, pieces, onClose }: { year: Year; pieces: Record<string, s
     let before = performance.now()
     let frame = requestAnimationFrame(function tick(now) {
       const over = !phone && mouse.current && document.elementFromPoint(...mouse.current)?.closest('.year-card.live, .year-acts')
-      const busy = held.current || over || document.hidden || host.current?.querySelector('.year-acts :focus-visible')
+      const busy = held.current || over || covered() || document.hidden || host.current?.querySelector('.year-acts :focus-visible')
       if (!busy) gone += Math.min(500, now - before)
       before = now
       bar.style.width = `${Math.min(1, gone / STAY[cards[at]]) * 100}%`
@@ -296,6 +341,7 @@ function Story({ year, pieces, onClose }: { year: Year; pieces: Record<string, s
 
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
+      if (covered()) return
       if (e.key === 'ArrowRight') go(1)
       else if (e.key === 'ArrowLeft') go(-1)
       else if (e.key === 'Escape') onClose()
@@ -358,7 +404,8 @@ function Story({ year, pieces, onClose }: { year: Year; pieces: Record<string, s
       await save()
     }
   }
-  const what = last ? 'my year' : 'this card'
+  const posting = usePosting(id, year, settings, updateSettings)
+  const verb = shares || app ? 'Share' : 'Copy'
 
   return (
     <div
@@ -415,8 +462,14 @@ function Story({ year, pieces, onClose }: { year: Year; pieces: Record<string, s
       <div className="year-acts">
         <button className="share" onClick={() => void share()}>
           <Icon d={shares || app ? 'M12 15V4M7.5 8.5L12 4l4.5 4.5M5 13v6h14v-6' : 'M9 9h10v11H9ZM15 9V4H5v11h4'} />
-          <span>{shares || app ? `Share ${what}` : `Copy ${what}`}</span>
+          <span>{phone && posting ? verb : `${verb} ${last ? 'my year' : 'this card'}`}</span>
         </button>
+        {posting && (
+          <button className="to-feed" onClick={posting.press}>
+            <Icon d={posting.posted ? 'M5 12.5l4.5 4.5L19 7.5' : 'M12 5v14M5 12h14'} />
+            <span>{!posting.posted ? 'Post to feed' : phone ? 'See it' : 'See it on the feed'}</span>
+          </button>
+        )}
         {!app && (
           <button className="save" aria-label="Save picture" onClick={() => void save()}>
             <Icon d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19h14" />
@@ -427,6 +480,7 @@ function Story({ year, pieces, onClose }: { year: Year; pieces: Record<string, s
       <p className={`year-note ${note ? 'on' : ''}`} role="status">
         {note}
       </p>
+      {posting?.window}
     </div>
   )
 }

@@ -9,10 +9,11 @@ import { navigate } from '../lib/router'
 import type { BoardTheme } from '../lib/settings'
 import { fromSharedGame, type SharedGame } from '../lib/share'
 import { mainline } from '../lib/tree'
+import { YEAR } from '../lib/year'
 import { ClassIcon } from './ClassIcon'
 import { CoachFace } from './CoachFace'
 import { EvalGraph } from './EvalGraph'
-import { GameBoard, MileBoard, MomentIcon, Tiles } from './FeedPost'
+import { GameBoard, MileBoard, MomentIcon, RewindBoard, Tiles } from './FeedPost'
 import { MiniBoard } from './MiniBoard'
 import { NavIcon } from './NavIcons'
 import { PillTabs } from './PillTabs'
@@ -160,7 +161,8 @@ function Make({ thing, games, theme, onShared }: { thing: Thing; games: MyGame[]
   const [part, setPart] = useState<Part>({ ply: null, clip: null })
   // Yours once you've written one; until then it's named for what's shown.
   const [title, setTitle] = useState<string | null>(null)
-  const [say, setSay] = useState('')
+  // A rewind says where to get one, until they write something else.
+  const [say, setSay] = useState(thing.card ? `Get yours at rookahead.com/${YEAR}` : '')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const post = async (dialog: HTMLDialogElement | null) => {
@@ -182,7 +184,7 @@ function Make({ thing, games, theme, onShared }: { thing: Thing; games: MyGame[]
         void post(e.currentTarget.closest('dialog'))
       }}
     >
-      <div className={`post-show ${thing.game && !ready?.game ? 'waiting' : ''}`}>{ready?.game ? <Show game={ready.game} first={firstPart(ready)} legendary={ready.legendary} theme={theme} onChange={setPart} /> : thing.facts ? <MileBoard facts={thing.facts} /> : <SkelBoard />}</div>
+      <div className={`post-show ${thing.game && !ready?.game ? 'waiting' : ''}`}>{ready?.game ? <Show game={ready.game} first={firstPart(ready)} legendary={ready.legendary} theme={theme} onChange={setPart} /> : thing.card ? <RewindBoard card={thing.card} /> : thing.facts ? <MileBoard facts={thing.facts} /> : <SkelBoard />}</div>
       <div className="post-words">
         <label htmlFor="post-title">Title</label>
         <input id="post-title" className="input" value={title ?? suggested} maxLength={TITLE_MAX} placeholder={suggested} autoComplete="off" onChange={(e) => setTitle(e.target.value)} />

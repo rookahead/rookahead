@@ -132,15 +132,19 @@ export interface Clip {
   moves: [string, string][]
   /** The mated king's square, at the end. */
   mated: string | null
+  /** The moves as they're written, and the position before them when it isn't the start: enough to make it again. */
+  line: string
+  fen?: string
 }
 
-/** The last `most` of a game's moves (all of an opening's), or null when they can't be played. */
-export function clipOf(moves: string, most = Infinity): Clip | null {
+/** The last `most` of a game's moves (all of an opening's), or null when they can't be played. `start`: from a position. */
+export function clipOf(moves: string, most = Infinity, start?: string): Clip | null {
   try {
-    const game = new Chess()
+    const game = new Chess(start)
     const sans = moves.split(' ')
     const from = Math.max(0, sans.length - most)
     for (const san of sans.slice(0, from)) game.move(san)
+    const fen = from || start ? game.fen() : undefined
     const on = new Map<string, Clip['pieces'][number]>()
     for (const p of game.board().flat()) if (p) on.set(p.square, { id: p.square, at: [p.square], as: [p.color === 'w' ? p.type.toUpperCase() : p.type] })
     const pieces = [...on.values()]
@@ -165,7 +169,7 @@ export function clipOf(moves: string, most = Infinity): Clip | null {
       played.push([m.from, m.to])
     }
     const mated = game.isCheckmate() ? (game.findPiece({ type: 'k', color: game.turn() })[0] as Square) : null
-    return { pieces, moves: played, mated }
+    return { pieces, moves: played, mated, line: sans.slice(from).join(' '), fen }
   } catch {
     return null
   }
@@ -191,6 +195,8 @@ export interface Moment {
 export interface Year {
   site: YearSite
   name: string
+  /** Which of Cassie's lines are theirs, where the name isn't known: a card on the feed (yearPost.ts). */
+  voice?: number
   games: number
   won: number
   drawn: number
@@ -348,27 +354,44 @@ function winRun(games: YearGame[]): number {
   return best
 }
 
+/** Each kind's piece. */
+export const KIND_PIECE = {
+  'The Late Knight': 'knight',
+  'The Early Bishop': 'bishop',
+  'The Promoted Pawn': 'queen',
+  'The Giant Slayer': 'pawn',
+  'The One-Trick Pony': 'knight',
+  'The Speeding Bishop': 'bishop',
+  'The Peaceful King': 'king',
+  'The Tireless Rook': 'rook',
+  'The Stubborn King': 'king',
+  'The Hungry Queen': 'queen',
+  'The Brave Pawn': 'pawn',
+} satisfies Record<string, StickerPiece>
+export type KindName = keyof typeof KIND_PIECE
+
 /** What the year made of them: whichever of these they did the most of, next to how much of it is a lot. */
 function kindOf(games: YearGame[], y: Omit<Year, 'kind'>): YearKind {
   const n = games.length
   const live = games.filter((g) => !g.slow)
   const share = (list: YearGame[], of = n) => (of ? list.length / of : 0)
   const between = (from: number, to: number) => share(live.filter((g) => { const h = new Date(g.start).getHours(); return h >= from && h < to }), live.length)
-  const kinds: [number, string, StickerPiece][] = [
-    [(between(23, 24) + between(0, 5)) / 0.3, 'The Late Knight', 'knight'],
-    [between(5, 9) / 0.3, 'The Early Bishop', 'bishop'],
-    [y.rating ? (y.rating.to - y.rating.from) / 250 : 0, 'The Promoted Pawn', 'queen'],
-    [(y.best?.above ?? 0) / 350, 'The Giant Slayer', 'pawn'],
-    [(y.opening?.share ?? 0) / 0.5, 'The One-Trick Pony', 'knight'],
-    [share(games.filter((g) => g.speed === 'bullet')) / 0.65, 'The Speeding Bishop', 'bishop'],
-    [share(games.filter((g) => g.result === 'draw')) / 0.14, 'The Peaceful King', 'king'],
-    [n / 2000, 'The Tireless Rook', 'rook'],
-    [games.reduce((a, g) => a + plies(g), 0) / n / 2 / 46, 'The Stubborn King', 'king'],
-    [y.won / n / 0.58, 'The Hungry Queen', 'queen'],
+  const kinds: [number, KindName][] = [
+    [(between(23, 24) + between(0, 5)) / 0.3, 'The Late Knight'],
+    [between(5, 9) / 0.3, 'The Early Bishop'],
+    [y.rating ? (y.rating.to - y.rating.from) / 250 : 0, 'The Promoted Pawn'],
+    [(y.best?.above ?? 0) / 350, 'The Giant Slayer'],
+    [(y.opening?.share ?? 0) / 0.5, 'The One-Trick Pony'],
+    [share(games.filter((g) => g.speed === 'bullet')) / 0.65, 'The Speeding Bishop'],
+    [share(games.filter((g) => g.result === 'draw')) / 0.14, 'The Peaceful King'],
+    [n / 2000, 'The Tireless Rook'],
+    [games.reduce((a, g) => a + plies(g), 0) / n / 2 / 46, 'The Stubborn King'],
+    [y.won / n / 0.58, 'The Hungry Queen'],
   ]
   const most = kinds.reduce((a, b) => (b[0] > a[0] ? b : a))
   // A handful of games says little about anyone.
-  return n >= 20 && most[0] >= 1 ? { name: most[1], piece: most[2] } : { name: 'The Brave Pawn', piece: 'pawn' }
+  const name = n >= 20 && most[0] >= 1 ? most[1] : 'The Brave Pawn'
+  return { name, piece: KIND_PIECE[name] }
 }
 
 /** Everything the cards say, or null for a year without a game. */

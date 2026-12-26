@@ -4,9 +4,10 @@ import cabin from '@fontsource-variable/cabin/files/cabin-latin-wght-normal.woff
 import elms from '@fontsource-variable/elms-sans/files/elms-sans-latin-wght-normal.woff2?url'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { YearCard, type CardId } from '../components/YearCards'
+import { YearCard } from '../components/YearCards'
 import { canvasToPng } from './render'
 import type { Year } from './year'
+import type { CardId } from './yearPost'
 
 /** A story's size, as phones show them. */
 const WIDTH = 1080

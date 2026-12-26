@@ -1,4 +1,5 @@
 import type { Moment, Year } from './year'
+import type { CardId } from './yearPost'
 
 // What Cassie says on each card of the year (components/YearCards.tsx), and how its numbers are put.
 
@@ -15,20 +16,21 @@ export const percent = (n: number) => `${Math.round(n * 100)}%`
 export const hourName = (h: number) => (h === 0 ? 'Midnight' : h === 12 ? 'Noon' : `${h % 12} ${h < 12 ? 'am' : 'pm'}`)
 export const times = (n: number) => (n === 1 ? 'once' : n === 2 ? 'twice' : `${commas(n)} times`)
 
-/** One of a few lines, the same one for a player each time. */
-function pick(lines: string[], name: string): string {
+/** Which of a few lines is a player's, the same one each time: six covers a list of two and one of three. */
+export function voiceOf(name: string): number {
   let n = 7
   for (const c of name.toLowerCase()) n = (n * 31 + c.charCodeAt(0)) % 9973
-  return lines[n % lines.length]
+  return n % 6
 }
+const pick = (lines: string[], y: Year) => lines[(y.voice ?? voiceOf(y.name)) % lines.length]
 
 export function onGames(y: Year): Said {
-  if (y.games < 20) return { mood: 'plain', text: pick(['That’s it? I barely got to know you.', 'You must be saving yourself for 2027.'], y.name) }
+  if (y.games < 20) return { mood: 'plain', text: pick(['That’s it? I barely got to know you.', 'You must be saving yourself for 2027.'], y) }
   const hours = Math.round(y.played / HOUR)
   const days = Math.round(hours / 24)
-  if (days >= 5) return { mood: 'plain', text: pick([`That’s ${days} whole days. You could’ve learned French.`, `That’s ${days} whole days. Your chair knows you by now.`, `That’s ${days} whole days. I’m not judging. I was there.`], y.name) }
-  if (hours >= 48) return { mood: 'plain', text: pick([`That’s ${days} whole days. Of sitting down.`, `That’s ${days} whole days. And you’d do it again.`], y.name) }
-  if (hours >= 3) return { mood: 'plain', text: pick([`That’s ${hours} hours. It could be worse. It could be golf.`, `That’s ${hours} hours. We both know you wanted more.`], y.name) }
+  if (days >= 5) return { mood: 'plain', text: pick([`That’s ${days} whole days. You could’ve learned French.`, `That’s ${days} whole days. Your chair knows you by now.`, `That’s ${days} whole days. I’m not judging. I was there.`], y) }
+  if (hours >= 48) return { mood: 'plain', text: pick([`That’s ${days} whole days. Of sitting down.`, `That’s ${days} whole days. And you’d do it again.`], y) }
+  if (hours >= 3) return { mood: 'plain', text: pick([`That’s ${hours} hours. It could be worse. It could be golf.`, `That’s ${hours} hours. We both know you wanted more.`], y) }
   if (y.played > 0) return { mood: 'plain', text: 'All of them in under 3 hours. In a hurry?' }
   return { mood: 'plain', text: 'You take your time. I like that.' }
 }
@@ -45,12 +47,12 @@ export function onRating(y: Year): Said {
   const r = y.rating!
   const { way } = ratingStory(r)
   const gain = r.to - r.from
-  if (way === 'up' && gain >= 200) return { mood: 'glad', text: pick(['I’m taking the credit for that.', 'Look at you. All grown up.'], y.name) }
-  if (way === 'up' && gain >= 50) return { mood: 'glad', text: pick(['Slow and steady. Mostly slow.', 'I’m taking half the credit.'], y.name) }
+  if (way === 'up' && gain >= 200) return { mood: 'glad', text: pick(['I’m taking the credit for that.', 'Look at you. All grown up.'], y) }
+  if (way === 'up' && gain >= 50) return { mood: 'glad', text: pick(['Slow and steady. Mostly slow.', 'I’m taking half the credit.'], y) }
   if (way === 'up') return { mood: 'plain', text: 'It’s not a lot. But it’s not down.' }
-  if (way === 'best') return { mood: 'flat', text: pick(['Let’s not talk about what came after.', 'Then you kept playing.'], y.name) }
+  if (way === 'best') return { mood: 'flat', text: pick(['Let’s not talk about what came after.', 'Then you kept playing.'], y) }
   if (way === 'same') return { mood: 'flat', text: 'All those games, and you’re right where you started.' }
-  return { mood: 'flat', text: pick(['It’s a loan. You’ll get it back.', 'It’s only a number. A smaller one.'], y.name) }
+  return { mood: 'flat', text: pick(['It’s a loan. You’ll get it back.', 'It’s only a number. A smaller one.'], y) }
 }
 
 const ON_OPENING: Record<string, string> = {
@@ -70,7 +72,7 @@ const ON_OPENING: Record<string, string> = {
 export function onOpening(y: Year): Said {
   const o = y.opening!
   if (ON_OPENING[o.name]) return { mood: 'plain', text: ON_OPENING[o.name] }
-  return { mood: 'plain', text: pick(['You know there are others, right?', 'You two are very happy together.'], y.name) }
+  return { mood: 'plain', text: pick(['You know there are others, right?', 'You two are very happy together.'], y) }
 }
 
 export function onHour(y: Year): Said {
@@ -87,8 +89,8 @@ export function onBest(y: Year): Said {
   if (m.ending === 'left') return { mood: 'flat', text: 'They left. It still counts. Barely.' }
   if (m.ending === 'time') return { mood: 'plain', text: 'On time. It still counts.' }
   if (m.noQueen && m.ending === 'mate') return { mood: 'glad', text: 'And you didn’t even have a queen. Frame this one.' }
-  if (m.ending === 'mate') return { mood: 'glad', text: pick(['Checkmate, too. Frame this one.', 'I’d show everyone. I already have.'], y.name) }
-  return { mood: 'glad', text: pick(['They gave up. I would have too.', 'I hope you were nice about it.'], y.name) }
+  if (m.ending === 'mate') return { mood: 'glad', text: pick(['Checkmate, too. Frame this one.', 'I’d show everyone. I already have.'], y) }
+  return { mood: 'glad', text: pick(['They gave up. I would have too.', 'I hope you were nice about it.'], y) }
 }
 
 /** "Mated in 7" over "moves, in your favourite opening". */
@@ -99,9 +101,13 @@ export function worstTitle({ ending, length, favourite, opponent }: Moment & { f
 export function onWorst(y: Year): Said {
   const m = y.worst!
   if (m.length <= 4) return { mood: 'flat', text: 'It happens to everyone. Once.' }
-  if (m.length <= 15) return { mood: 'flat', text: pick(['We never speak of this again.', 'I saw nothing.', 'Short. I’ll give it that.'], y.name) }
+  if (m.length <= 15) return { mood: 'flat', text: pick(['We never speak of this again.', 'I saw nothing.', 'Short. I’ll give it that.'], y) }
   return { mood: 'plain', text: 'If that’s your worst, I’m almost impressed.' }
 }
+
+const ON: Record<CardId, ((y: Year) => Said) | null> = { games: onGames, rating: onRating, opening: onOpening, hour: onHour, best: onBest, worst: onWorst, you: null }
+/** What she says on a card; the last one speaks for itself. */
+export const onCard = (id: CardId, y: Year): Said | null => ON[id]?.(y) ?? null
 
 /** The last card's six, the best to show first. */
 export function totals(y: Year): [string, string][] {

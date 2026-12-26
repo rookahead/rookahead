@@ -1401,14 +1401,15 @@ revoke execute on function public.search_public_profiles(text) from public;
 grant execute on function public.search_public_profiles(text) to anon, authenticated;
 
 -- The feed (/feed): what people chose to share. A Legendary move, a game of theirs (against Cassie or anyone), each the
--- game itself (a share-link token, with its review), or a milestone, which has only its facts. With it, a title and a few
+-- game itself (a share-link token, with its review), or a milestone or a card of their rewind, which have only their facts
+-- (a card's: lib/yearPost.ts). With it, a title and a few
 -- words of their own, and the facts under it. A game shows all of it, unless it's one move (`ply`) or a clip of it
 -- (`starts` to `ends`, at most eight moves, each side's counted). Read and changed only through the functions below. `key` is the sharer's
 -- own name for the thing, so nobody shares it twice; only they get it back.
 create table if not exists public.feed_posts (
   id bigint generated always as identity primary key,
   user_id uuid not null references public.profiles (id) on delete cascade,
-  kind text not null check (kind in ('legendary', 'game', 'cassie', 'milestone')),
+  kind text not null check (kind in ('legendary', 'game', 'cassie', 'milestone', 'rewind')),
   key text not null check (length(key) between 1 and 300),
   token text check (length(token) between 10 and 20000 and token ~ '^[0-9]+\.[A-Za-z0-9_-]+$'),
   ply smallint check (ply between 1 and 2000),
@@ -1419,10 +1420,10 @@ create table if not exists public.feed_posts (
   facts jsonb not null default '{}' check (jsonb_typeof(facts) = 'object' and length(facts::text) <= 400),
   created_at timestamptz not null default now(),
   unique (user_id, key),
-  constraint feed_posts_token_kind check ((kind = 'milestone') = (token is null)),
+  constraint feed_posts_token_kind check ((kind in ('milestone', 'rewind')) = (token is null)),
   constraint feed_posts_shows check (
     (kind <> 'legendary' or ply is not null)
-    and (kind <> 'milestone' or (ply is null and starts is null))
+    and (kind not in ('milestone', 'rewind') or (ply is null and starts is null))
     and (starts is null) = (ends is null)
     and (starts is null or (ply is null and ends - starts between 1 and 8))
   )

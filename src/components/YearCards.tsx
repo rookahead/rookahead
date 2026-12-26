@@ -1,8 +1,10 @@
-import type { ReactNode } from 'react'
+import { createContext, useContext, useId, type ReactNode } from 'react'
 import type { Color } from '../lib/evaluation'
 import { STICKER_EYES, STICKER_PATH, type StickerPiece } from '../lib/stickerShapes'
-import type { Clip, Year } from '../lib/year'
-import { commas, hourName, onBest, onGames, onHour, onOpening, onRating, onWorst, percent, ratingStory, times, totals, worstTitle, type Mood, type Said } from '../lib/yearWords'
+import { YEAR, type Clip, type Year } from '../lib/year'
+import { CARD_COLOR, type CardId } from '../lib/yearPost'
+import { commas, hourName, onBest, onGames, onHour, onOpening, onRating, onWorst, percent, ratingStory, times, totals, worstTitle, type Said } from '../lib/yearWords'
+import { Cassie } from './YearCassie'
 
 // The cards of "Your 2026 rewind", each one SVG on a 360×640 grid: the page shows it and the picture that's shared is
 // the same drawing (lib/yearPicture.ts). So everything about its look is on the elements; year.css only adds movement.
@@ -13,8 +15,6 @@ const NAVY = '#12308f'
 const YELLOW = '#ffcf4d'
 const RED = '#ff6d5a'
 
-export type CardId = 'games' | 'rating' | 'opening' | 'hour' | 'best' | 'worst' | 'you'
-export const CARD_COLOR: Record<CardId, string> = { games: '#0d2a85', rating: '#2458d3', opening: '#a5b9e8', hour: '#14152b', best: '#0f5a43', worst: '#b9281f', you: '#5b2fd0' }
 /** The one light card: its words are navy. */
 export const isPale = (id: CardId) => id === 'opening'
 
@@ -36,6 +36,9 @@ export function cardLabel(id: CardId, y: Year): string {
   }
   return words[id]
 }
+
+/** The card being drawn: what its own shapes' ids end with, as there can be several on a page, and whether it's a square. */
+const Drawn = createContext({ own: '', square: false })
 
 // ── Words ──
 
@@ -90,33 +93,10 @@ function lines(text: string, max: number): string[] {
 
 // ── Cassie ──
 
-const HEAD = 'M4 4H22V15H39V4H61V15H78V4H96V100H4Z'
-const LINE = { fill: 'none', stroke: '#111', strokeWidth: 6.5, strokeLinecap: 'round' as const }
-const EYES: Record<Mood, ReactNode> = {
-  plain: (
-    <>
-      <ellipse className="year-eye" cx="37" cy="42" rx="7.5" ry="11" />
-      <ellipse className="year-eye" cx="71" cy="42" rx="7.5" ry="11" />
-    </>
-  ),
-  glad: <path {...LINE} d="M28 46q9-13 18 0M62 46q9-13 18 0" />,
-  tired: (
-    <>
-      <path d="M29 40h16a8 9 0 0 1-16 0ZM63 40h16a8 9 0 0 1-16 0Z" />
-      <path {...LINE} d="M27 40h20M61 40h20" />
-    </>
-  ),
-  flat: <path {...LINE} d="M28 42h18M62 42h18" />,
-}
-export const Cassie = ({ mood, at = '' }: { mood: Mood; at?: string }) => (
-  <g transform={at} fill="#111">
-    <path d={HEAD} fill="#fff" />
-    {EYES[mood]}
-  </g>
-)
-
 /** Cassie at the foot of the card, saying it; on the dial she's in the middle of it, over her words. */
 function Says({ mood, text, under }: Said & { under?: boolean }) {
+  // Beside a square, not in it.
+  if (useContext(Drawn).square) return null
   const said = lines(text, under ? 260 : 190)
   const w = Math.max(...said.map((l) => wide(l, 18, 700, DISPLAY, 0.03, 0.08))) + 32
   const h = said.length * 23 + 23
@@ -138,10 +118,11 @@ function Says({ mood, text, under }: Said & { under?: boolean }) {
 
 /** A piece as a sticker, its middle at `x`,`y` and `size` tall. */
 function Piece({ piece, x, y, size, turn = 0, ink = NAVY }: { piece: StickerPiece; x: number; y: number; size: number; turn?: number; ink?: string }) {
+  const { own } = useContext(Drawn)
   const [ex, ey, gap, r] = STICKER_EYES[piece]
   return (
     <g transform={`translate(${x} ${y}) rotate(${turn}) scale(${size / 58}) translate(-32 -32)`} fill="#111" strokeLinejoin="round">
-      <path d={STICKER_PATH[piece]} fill="#fff" stroke="#fff" strokeWidth="9" filter="url(#year-shade)" />
+      <path d={STICKER_PATH[piece]} fill="#fff" stroke="#fff" strokeWidth="9" filter={`url(#year-shade${own})`} />
       <path d={STICKER_PATH[piece]} fill="#fff" stroke={ink} strokeWidth="2.1" />
       <ellipse className="year-eye" cx={ex - gap} cy={ey} rx={r} ry={r * 1.45} />
       <ellipse className="year-eye" cx={ex + gap} cy={ey} rx={r} ry={r * 1.45} />
@@ -241,6 +222,7 @@ const SQ = SIDE / 8
 
 /** A board and its pieces, after `step` of the clip's moves. */
 function Board({ clip, color, pieces, step = clip.moves.length }: { clip: Clip; color: Color; pieces: Record<string, string>; step?: number }) {
+  const { own } = useContext(Drawn)
   const spot = (square: string) => {
     const f = square.charCodeAt(0) - 97
     const r = 8 - Number(square[1])
@@ -250,8 +232,8 @@ function Board({ clip, color, pieces, step = clip.moves.length }: { clip: Clip; 
   const last = step > 0 ? clip.moves[step - 1] : null
   return (
     <g transform="translate(49 166)">
-      <rect x="-5" y="-5" width={SIDE + 10} height={SIDE + 10} rx="12" fill="#fff" filter="url(#year-shade)" />
-      <g clipPath="url(#year-board)">
+      <rect x="-5" y="-5" width={SIDE + 10} height={SIDE + 10} rx="12" fill="#fff" filter={`url(#year-shade${own})`} />
+      <g clipPath={`url(#year-board${own})`}>
         <rect width={SIDE} height={SIDE} fill="#a5b9e8" />
         <path d={Array.from({ length: 64 }, (_, i) => [i % 8, Math.floor(i / 8)]).filter(([f, r]) => (f + r) % 2).map(([f, r]) => `M${f * SQ} ${r * SQ}h${SQ}v${SQ}h${-SQ}Z`).join('')} fill="#3c6bd7" />
         {last && last.map((s, i) => mark(s, '#12aedb', `${step}${i}`))}
@@ -397,42 +379,78 @@ function You({ y }: CardProps) {
 
 const BODY: Record<CardId, (p: CardProps) => ReactNode> = { games: Games, rating: Rating, opening: Opening, hour: Hour, best: Best, worst: Worst, you: You }
 
-/** One card. `bare`: without its colour, for a phone, where the page behind is that colour from edge to edge. */
-export function YearCard({ id, bare, ...props }: CardProps & { id: CardId; bare?: boolean }) {
+/** What a square shows of each card: from how far down, and how much. Under it there's room for what it is. */
+const CUT: Record<CardId, [top: number, size: number]> = { games: [15, 500], rating: [10, 496], opening: [8, 495], hour: [13, 542], best: [8, 495], worst: [8, 495], you: [7, 589] }
+
+const Logo = ({ pale, size }: { pale: boolean; size: number }) => (
+  <svg width={size} height={size} viewBox="0 0 32 32">
+    <rect width="32" height="32" rx="8" fill={pale ? '#fff' : '#a5b9e8'} />
+    <path transform="translate(4 4)" fill="#3c6bd7" d="M5 3H8V5H10.5V3H13.5V5H16V3H19V11H15.5C15.5 15 16.5 17 19.5 18V21H4.5V18C7.5 17 8.5 15 8.5 11H5ZM10.01 6.5L9.09 9.7H11.19L12.11 6.5ZM14.51 6.5L13.59 9.7H15.69L16.61 6.5Z" />
+  </svg>
+)
+
+/** Along the foot of a square, whatever its post is called: whose it is, what it is, and where to get one. The same size on
+ * each, however much of its card shows. */
+function Foot({ id, ink }: { id: CardId; ink: string }) {
+  const [top, size] = CUT[id]
+  const k = size / 495
+  return (
+    <g transform={`translate(${180 - 218 * k} ${top + size - 49 * k}) scale(${k})`}>
+      <Logo pale={isPale(id)} size={28} />
+      <Words x={38} y={21} size={20} weight={800} family={DISPLAY} fill={ink} track={0.03} space={0.08}>
+        {`${YEAR} rewind`}
+      </Words>
+      <Words x={436} y={20.5} size={17} weight={650} fill={ink} anchor="end">
+        {`rookahead.com/${YEAR}`}
+      </Words>
+    </g>
+  )
+}
+
+/** One card. `bare`: without its colour, for a phone, where the page behind is that colour from edge to edge. `square`: a
+ * post's picture, with what it is at the foot, and without Cassie's line and the name. */
+export function YearCard({ id, bare, square = false, ...props }: CardProps & { id: CardId; bare?: boolean; square?: boolean }) {
+  const own = useId()
   const Body = BODY[id]
+  const [top, size] = CUT[id]
+  // A square is wider than the card, so its colour goes on past the edges.
+  const all = square ? { x: -400, y: -400, width: 1200, height: 1500 } : { width: 360, height: 640 }
   const ink = isPale(id) ? NAVY : '#fff'
   return (
-    <svg className="year-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 640" role="img" aria-label={cardLabel(id, props.y)}>
+    <svg className="year-svg" xmlns="http://www.w3.org/2000/svg" viewBox={square ? `${180 - size / 2} ${top} ${size} ${size}` : '0 0 360 640'} role="img" aria-label={cardLabel(id, props.y)}>
       <defs>
-        <pattern id="year-squares" width="200" height="200" patternUnits="userSpaceOnUse" patternTransform="rotate(-12)">
+        <pattern id={`year-squares${own}`} width="200" height="200" patternUnits="userSpaceOnUse" patternTransform="rotate(-12)">
           <path d="M0 0H100V200H200V100H0Z" fill="#fff" fillOpacity={isPale(id) ? 0.25 : 0.055} />
         </pattern>
-        <filter id="year-shade" x="-20%" y="-20%" width="140%" height="150%">
+        <filter id={`year-shade${own}`} x="-20%" y="-20%" width="140%" height="150%">
           <feDropShadow dx="0" dy="3" stdDeviation="3" floodColor="#000" floodOpacity=".3" />
         </filter>
-        <clipPath id="year-board">
+        <clipPath id={`year-board${own}`}>
           <rect width={SIDE} height={SIDE} rx="8" />
         </clipPath>
       </defs>
       {!bare && (
         <>
-          <rect width="360" height="640" fill={CARD_COLOR[id]} />
-          <rect width="360" height="640" fill="url(#year-squares)" />
+          <rect {...all} fill={CARD_COLOR[id]} />
+          <rect {...all} fill={`url(#year-squares${own})`} />
         </>
       )}
-      <Body {...props} />
-      <g transform="translate(26 592)">
-        <svg width="24" height="24" viewBox="0 0 32 32">
-          <rect width="32" height="32" rx="8" fill={isPale(id) ? '#fff' : '#a5b9e8'} />
-          <path transform="translate(4 4)" fill="#3c6bd7" d="M5 3H8V5H10.5V3H13.5V5H16V3H19V11H15.5C15.5 15 16.5 17 19.5 18V21H4.5V18C7.5 17 8.5 15 8.5 11H5ZM10.01 6.5L9.09 9.7H11.19L12.11 6.5ZM14.51 6.5L13.59 9.7H15.69L16.61 6.5Z" />
-        </svg>
-        <Words x={33} y={17} size={15} weight={650} fill={ink}>
-          rookahead.com/2026
-        </Words>
-        <Words x={308} y={17} size={15} weight={400} fill={ink} anchor="end" opacity={0.75} max={124}>
-          {props.y.name}
-        </Words>
-      </g>
+      <Drawn value={{ own, square }}>
+        <Body {...props} />
+      </Drawn>
+      {square ? (
+        <Foot id={id} ink={ink} />
+      ) : (
+        <g transform="translate(26 592)">
+          <Logo pale={isPale(id)} size={24} />
+          <Words x={33} y={17} size={15} weight={650} fill={ink}>
+            rookahead.com/2026
+          </Words>
+          <Words x={308} y={17} size={15} weight={400} fill={ink} anchor="end" opacity={0.75} max={124}>
+            {props.y.name}
+          </Words>
+        </g>
+      )}
     </svg>
   )
 }
