@@ -21,6 +21,8 @@ import { SPEED_LABEL, speedOf } from './speed'
 import { useStoreVersion } from './syncBus'
 import { addLine, createTree, mainline, ROOT_ID, treeFromPgn } from './tree'
 import { levelAt } from './xp'
+import { YEAR, type Year } from './year'
+import { packCard, type Card, type CardId } from './yearPost'
 
 // What you could share on the feed: your Legendary moves, the games you've won and had reviewed, beating Cassie, and
 // milestones; and any game of yours, from where it ended or was reviewed.
@@ -40,6 +42,8 @@ export interface Thing {
   said: string
   /** A milestone's. */
   facts?: Facts
+  /** A rewind's. */
+  card?: Card
   /** The rest have a game. */
   game?: MyGame
   review?: CachedReview
@@ -113,6 +117,17 @@ export const mileThing = ({ key, at, facts }: Milestone): Thing => ({
   at,
   said: saidOf(facts),
   facts,
+})
+
+/** A card of your year, shared from the year itself (pages/Year.tsx). */
+export const rewindThing = (id: CardId, year: Year): Thing => ({
+  key: hashed(`rewind#${YEAR}#${year.site}#${year.name.toLowerCase()}#${id}`),
+  kind: 'rewind',
+  title: `Your ${YEAR} rewind`,
+  sub: '',
+  at: Date.now(),
+  said: '',
+  card: { id, year },
 })
 
 export interface Yours {
@@ -206,7 +221,7 @@ export function forFeed(shared: SharedGame, game: MyGame, username: string, oppo
 /** A thing opened up to be shared. */
 export interface Ready {
   thing: Thing
-  /** The game as everyone will see it; none for a milestone. */
+  /** The game as everyone will see it; none for a milestone or a rewind's card. */
   game: SharedGame | null
   facts: Facts
   /** The moves of it that are Legendary, and yours. */
@@ -298,7 +313,7 @@ export async function sharing(r: Ready, part: Part, title: string, say: string):
   // The feed names it by its kind; a clip of a Legendary move takes the name along.
   const words = { title: title.trim() || (showsIt(r, part) ? suggestedTitle(r, part) : ''), say: say.trim() }
   const { game, facts, thing } = r
-  if (!game) return { kind, key: thing.key, token: null, ...part, ...words, facts }
+  if (!game) return { kind, key: thing.key, token: null, ...part, ...words, facts: thing.card ? packCard(thing.card) : facts }
   const move = kind === 'legendary' ? part.ply : showsIt(r, part) ? thing.ply : null
   const headers = { ...game.headers }
   if (kind === 'legendary') {

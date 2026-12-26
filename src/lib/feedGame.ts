@@ -5,6 +5,7 @@ import type { Facts, Part, Post, PostKind } from './feed'
 import { levelInfo } from './levels'
 import type { Medal } from './medals'
 import type { SharedGame } from './share'
+import { YEAR } from './year'
 
 // What a post shows of its game: its positions, the moves it plays, and the three facts under it.
 
@@ -79,6 +80,8 @@ const signed = (n: number) => `${n > 0 ? '+' : '−'}${Math.abs(n)}`
 /** The three facts under a post, or as many as are known. */
 export function tilesOf({ kind, facts: f, ply, game }: { kind: PostKind; facts: Facts; ply: number | null; game: SharedGame | null }): Tile[] {
   const tiles: Tile[] = []
+  // Cassie's line is there instead.
+  if (kind === 'rewind') return []
   if (kind === 'milestone' || !game) {
     if (f.what === 'streak') return [[String(f.n), 'Days'], ...(f.own ? [[String(f.own), 'Level'] as Tile] : [])]
     if (f.what === 'wins') return [[f.n!.toLocaleString('en-US'), 'Wins']]
@@ -120,6 +123,7 @@ const PLACE = ['First', 'Second', 'Third']
 /** What a post is, when it has no title of its own. */
 export function headline(kind: PostKind, game: SharedGame | null, f: Facts = {}): string {
   if (kind === 'legendary') return 'Found a Legendary move'
+  if (kind === 'rewind') return `My ${YEAR} rewind`
   if (kind === 'milestone' || !game) {
     if (f.what === 'streak') return `${f.n} days in a row`
     if (f.what === 'wins') return `Won ${f.n!.toLocaleString('en-US')} games`

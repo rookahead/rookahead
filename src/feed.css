@@ -434,6 +434,11 @@ button.fd-like:active {
     padding: 0;
   }
 
+  .fd-words > .yr-says {
+    order: 3;
+    margin: 12px 0 0;
+  }
+
   .fd-tiles b {
     font-size: 18px;
   }
@@ -636,6 +641,38 @@ button.fd-like:active {
   margin-top: 5cqw;
   font: 800 8.4cqw/1.1 var(--font-display);
   letter-spacing: -0.02em;
+}
+
+/* A card of someone's rewind, in a board's place, and Cassie's line where a post has its facts. */
+.yr-sq {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.yr-sq > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.yr-says {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: auto 0 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+  font: 700 16px/21px var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+.yr-says svg {
+  flex: none;
+  width: 38px;
+  height: 42px;
 }
 
 /* The same as a small square, in the Legendary badge's frame. */
@@ -1290,8 +1327,9 @@ button.fd-like:active {
     min-height: calc(min(100vw - 32px, max(264px, 100dvh - 566px)) + 222px);
   }
 
-  .post-show .mile-board {
+  .post-show :is(.mile-board, .yr-sq) {
     width: min(100%, max(220px, 100dvh - 400px));
+    margin-inline: auto;
   }
 
   .post-graph {

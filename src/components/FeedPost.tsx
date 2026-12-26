@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type ComponentType, type MouseEvent, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { openAccountPage, useAccount } from '../lib/account'
 import { dropPost, likePost, type Facts, type GamePost, type Part, type Post, type PostKind } from '../lib/feed'
@@ -12,6 +12,9 @@ import { writeSession } from '../lib/session'
 import type { BoardTheme } from '../lib/settings'
 import { fromSharedGame, type SharedGame } from '../lib/share'
 import { mainline } from '../lib/tree'
+import { YEAR } from '../lib/year'
+import { CARD_COLOR, type Card as YearCard } from '../lib/yearPost'
+import { onCard } from '../lib/yearWords'
 import { ClassIcon } from './ClassIcon'
 import { Coin } from './Coin'
 import { ConfirmDialog } from './ConfirmDialog'
@@ -21,11 +24,12 @@ import { MiniBoard } from './MiniBoard'
 import { ResultMark } from './ResultMark'
 import { COACH_HEAD } from './RookCoach'
 import { Skel, SkelBoard } from './Skeleton'
+import { Cassie } from './YearCassie'
 import '../feed.css'
 
 // A post on the feed: its board, and beside it (under it on a phone) who shared it, what it is and the facts. A
 // Legendary move waits to be shown; a game, a clip of it or any other move plays by itself while it's on screen. A
-// milestone has its coin in the board's place.
+// milestone has its coin in the board's place, and a card of someone's rewind the card, cut to a square.
 
 export const HEART = 'M12 20s-7-4.4-8.9-8.8C1.7 8 3.6 4.5 7 4.5c2 0 3.5 1.1 5 2.8 1.5-1.7 3-2.8 5-2.8 3.4 0 5.3 3.5 3.9 6.7C19 15.6 12 20 12 20z'
 
@@ -84,6 +88,41 @@ export const MileBoard = ({ facts }: { facts: Facts }) => (
     <small>{mileOf(facts)[1]}</small>
   </div>
 )
+
+const YearSquare = lazy(async (): Promise<{ default: ComponentType<{ card: YearCard }> }> => {
+  try {
+    const m = await import('./YearSquare')
+    await m.ready()
+    return { default: m.YearSquare }
+  } catch {
+    // Offline: it stays the card's colour.
+    return { default: () => null }
+  }
+})
+
+/** A card of the year, where a game has its board. */
+export const RewindBoard = ({ card }: { card: YearCard }) => (
+  <div className="yr-sq" style={{ background: CARD_COLOR[card.id] }}>
+    <Suspense fallback={null}>
+      <YearSquare card={card} />
+    </Suspense>
+  </div>
+)
+
+/** What Cassie says of the card, where a post has its facts. */
+function CardSays({ card }: { card: YearCard }) {
+  const said = onCard(card.id, card.year)
+  return (
+    said && (
+      <p className="yr-says">
+        <svg viewBox="2 2 96 100" aria-hidden>
+          <Cassie mood={said.mood} head="var(--mascot)" ink="var(--mascot-ink)" />
+        </svg>
+        <span>{said.text}</span>
+      </p>
+    )
+  )
+}
 
 /** Its number alone, in a small square; thousands of wins as "1K". */
 const MileTile = ({ facts }: { facts: Facts }) => (
@@ -330,11 +369,29 @@ interface PostProps {
 interface Parts {
   board: ReactNode
   fact?: ReactNode
+  /** In the tiles' place. */
+  says?: ReactNode
   act?: ReactNode
   hides?: () => void
 }
 
-export const FeedPost = (props: PostProps) => (props.post.kind === 'milestone' ? <Card {...props} board={<MileBoard facts={props.post.facts} />} /> : <GameCard {...props} post={props.post} />)
+export function FeedPost(props: PostProps) {
+  const { post } = props
+  if (post.kind === 'milestone') return <Card {...props} board={<MileBoard facts={post.facts} />} />
+  if (post.kind !== 'rewind') return <GameCard {...props} post={post} />
+  return (
+    <Card
+      {...props}
+      board={<RewindBoard card={post.card} />}
+      says={<CardSays card={post.card} />}
+      act={
+        <button className="btn line-btn" onClick={() => navigate(`/${YEAR}`)}>
+          See your rewind
+        </button>
+      }
+    />
+  )
+}
 
 function GameCard(props: PostProps & { post: GamePost }) {
   const { post, theme, onOpenAnalysis } = props
@@ -425,7 +482,7 @@ export function Tiles({ tiles }: { tiles: ReturnType<typeof tilesOf> }) {
   )
 }
 
-function Card({ post, arrived, board, fact, act, hides }: PostProps & Parts) {
+function Card({ post, arrived, board, fact, says, act, hides }: PostProps & Parts) {
   const guest = useAccount().status === 'guest'
   return (
     <article className={`home-card fd-post ${post.kind} ${arrived ? 'new' : ''}`} data-post={post.id} aria-label={`${post.username}: ${titleOf(post)}`}>
@@ -450,6 +507,7 @@ function Card({ post, arrived, board, fact, act, hides }: PostProps & Parts) {
         </h2>
         {post.say && <p className="fd-say">{post.say}</p>}
         {fact && <p className="fd-fact">{fact}</p>}
+        {says}
         <Tiles tiles={tilesOf(post)} />
       </div>
       <footer className="fd-acts">

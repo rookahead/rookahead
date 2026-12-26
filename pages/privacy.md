@@ -1,7 +1,7 @@
 ---
 title: Privacy
 description: What Rookahead does and doesn't collect: optional accounts, games analysed on your device, cookieless analytics.
-updated: 2026-12-25
+updated: 2026-12-26
 ---
 
 <div class="note">
@@ -46,7 +46,7 @@ Anyone can report a public profile's name or photo. A report holds the username,
 
 ## The feed
 
-[The feed](/feed) shows what people chose to share, to anyone, with or without an account. Nothing is ever posted for you. When you share a Legendary move or a game, we store the whole game with its review (if it has one), which part of it you chose to show, the title and description you wrote, and the few facts shown under it, such as the opening, your accuracy and what the game did to your rating. When you share a milestone, such as reaching 1700 in blitz or your place in XP this week, we store that number, your words and the facts under it. Your Rookahead name takes the place of the name you played under, and the link to the game on Chess.com or Lichess is left out. A game names your opponent, as the game itself does; a Legendary move shared on its own doesn't.
+[The feed](/feed) shows what people chose to share, to anyone, with or without an account. Nothing is ever posted for you. When you share a Legendary move or a game, we store the whole game with its review (if it has one), which part of it you chose to show, the title and description you wrote, and the few facts shown under it, such as the opening, your accuracy and what the game did to your rating. When you share a milestone, such as reaching 1700 in blitz or your place in XP this week, we store that number, your words and the facts under it. When you share a card from your 2026 rewind, we store your words and only what that card shows, such as your best win's last moves, not the rest of your year. Your Rookahead name takes the place of the name you played under, and the link to the game on Chess.com or Lichess is left out. A game names your opponent, as the game itself does; a Legendary move shared on its own doesn't.
 
 Only people with a public profile can share, and turning on **Private profile** hides what you've shared from everyone but your friends. You can delete a post at any time, and its likes go with it. Everyone who can see a post can see who liked it: your username and photo, even if your profile is private. Whoever posted it is also told. If you report a post, we store that you did, and don't tell its owner.
 
@@ -96,7 +96,7 @@ A share link carries the game and its review inside the link itself, after the "
 
 Rookahead is hosted by Cloudflare. To count visits we use Cloudflare Web Analytics, which uses no cookies and no personal identifiers. It reports totals such as pages viewed, countries, browsers and which sites people came from. Like any web host, Cloudflare processes technical data such as IP addresses to deliver the site and protect it from abuse.
 
-[Your 2026 rewind](/2026) also keeps four totals a day: how many times it was started, watched to the end, shared and saved as a picture. They are only counts, for everyone together: the rewind never sends us the username you type, your games or what's on your cards.
+[Your 2026 rewind](/2026) also keeps four totals a day: how many times it was started, watched to the end, shared and saved as a picture. They are only counts, for everyone together: the rewind never sends us the username you type, your games or what's on your cards, unless you post a card on [the feed](/feed), and then only that card.
 
 ## Ads
 

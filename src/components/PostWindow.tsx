@@ -12,7 +12,7 @@ import { mainline } from '../lib/tree'
 import { ClassIcon } from './ClassIcon'
 import { CoachFace } from './CoachFace'
 import { EvalGraph } from './EvalGraph'
-import { GameBoard, MileBoard, MomentIcon, Tiles } from './FeedPost'
+import { GameBoard, MileBoard, MomentIcon, RewindBoard, Tiles } from './FeedPost'
 import { MiniBoard } from './MiniBoard'
 import { NavIcon } from './NavIcons'
 import { PillTabs } from './PillTabs'
@@ -182,7 +182,7 @@ function Make({ thing, games, theme, onShared }: { thing: Thing; games: MyGame[]
         void post(e.currentTarget.closest('dialog'))
       }}
     >
-      <div className={`post-show ${thing.game && !ready?.game ? 'waiting' : ''}`}>{ready?.game ? <Show game={ready.game} first={firstPart(ready)} legendary={ready.legendary} theme={theme} onChange={setPart} /> : thing.facts ? <MileBoard facts={thing.facts} /> : <SkelBoard />}</div>
+      <div className={`post-show ${thing.game && !ready?.game ? 'waiting' : ''}`}>{ready?.game ? <Show game={ready.game} first={firstPart(ready)} legendary={ready.legendary} theme={theme} onChange={setPart} /> : thing.card ? <RewindBoard card={thing.card} /> : thing.facts ? <MileBoard facts={thing.facts} /> : <SkelBoard />}</div>
       <div className="post-words">
         <label htmlFor="post-title">Title</label>
         <input id="post-title" className="input" value={title ?? suggested} maxLength={TITLE_MAX} placeholder={suggested} autoComplete="off" onChange={(e) => setTitle(e.target.value)} />

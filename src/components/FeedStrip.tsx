@@ -5,7 +5,7 @@ import { medalsOf, positionsOf, titleOf } from '../lib/feedGame'
 import { agoText } from '../lib/friends'
 import type { BoardTheme } from '../lib/settings'
 import { Face } from './DefaultFace'
-import { Like, MileBoard, MovingBoard, PostTitle, wantPost } from './FeedPost'
+import { Like, MileBoard, MovingBoard, PostTitle, RewindBoard, wantPost } from './FeedPost'
 import { LikedBy } from './LikedBy'
 import { Link } from './Link'
 import { MedalStack } from './MedalIcon'
@@ -79,7 +79,7 @@ export function FeedStrip({ active, theme }: { active: boolean; theme: BoardThem
                   <MedalStack medals={medalsOf(p.game)} size={26} />
                 </span>
                 <span className="lstrip-move">{p.kind === 'legendary' && !p.title ? positionsOf(p.game)[p.ply!].label : <PostTitle post={p} />}</span>
-                {p.game ? <MovingBoard game={p.game} part={p} theme={theme} arrow /> : <MileBoard facts={p.facts} />}
+                {p.game ? <MovingBoard game={p.game} part={p} theme={theme} arrow /> : p.kind === 'rewind' ? <RewindBoard card={p.card} /> : <MileBoard facts={p.facts} />}
                 <span className="fd-foot">
                   <Like post={p} quiet />
                   <Comments />

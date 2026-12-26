@@ -1,13 +1,15 @@
 import { useEffect, useMemo, useSyncExternalStore } from 'react'
 import { accountNow, client, useAccount } from './account'
+import { number, obj, text } from './readSafe'
 import { decodeSaved, type SharedGame } from './share'
+import { readCard, type Card } from './yearPost'
 
 // The feed (/feed, and Home's row of it): what people chose to share. The database says what's there for you
 // (supabase/schema.sql, feed); each post is the game itself, with its review, so nothing else is asked for to show it.
-// A milestone has no game, only its facts.
+// A milestone has no game, only its facts, and a card of someone's rewind only what it shows.
 
 export type GameKind = 'legendary' | 'game' | 'cassie'
-export type PostKind = GameKind | 'milestone'
+export type PostKind = GameKind | 'milestone' | 'rewind'
 export type MileKind = 'rating' | 'xp' | 'streak' | 'wins' | 'legendary'
 
 /** The numbers under a post, each there when it was known as it was shared. */
@@ -69,7 +71,13 @@ export interface MilePost extends Common {
   kind: 'milestone'
   game: null
 }
-export type Post = GamePost | MilePost
+/** A card of their year (lib/yearPost.ts). */
+export interface RewindPost extends Common {
+  kind: 'rewind'
+  game: null
+  card: Card
+}
+export type Post = GamePost | MilePost | RewindPost
 
 export const TITLE_MAX = 60
 export const SAY_MAX = 240
@@ -78,11 +86,8 @@ export const CLIP_MAX = 8
 /** How many come at a time (the database's). */
 const PAGE = 20
 
-const KINDS: PostKind[] = ['legendary', 'game', 'cassie', 'milestone']
+const KINDS: PostKind[] = ['legendary', 'game', 'cassie', 'milestone', 'rewind']
 const MILES: MileKind[] = ['rating', 'xp', 'streak', 'wins', 'legendary']
-const obj = (raw: unknown) => (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>
-const text = (v: unknown, max: number) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : undefined)
-const number = (v: unknown, min: number, max: number) => (typeof v === 'number' && v >= min && v <= max ? v : undefined)
 
 /** What came with a post, made safe: it's whatever the poster's browser said. */
 export function readFacts(raw: unknown): Facts {
@@ -110,7 +115,7 @@ export const readLikers = (raw: unknown): Liker[] =>
 const FACES = 3
 
 /** What the database sent, made safe; the games aren't read yet. */
-export function readPosts(raw: unknown): (Common & { kind: PostKind; token: string })[] | null {
+export function readPosts(raw: unknown): (Common & { kind: PostKind; token: string; card: Card | null })[] | null {
   const { posts } = obj(raw)
   if (!Array.isArray(posts)) return null
   return posts.map(obj).flatMap((p) => {
@@ -118,7 +123,8 @@ export function readPosts(raw: unknown): (Common & { kind: PostKind; token: stri
     if (typeof p.id !== 'number' || typeof p.username !== 'string' || !kind) return []
     const facts = readFacts(p.facts)
     const ply = typeof p.ply === 'number' ? p.ply : null
-    if (kind === 'milestone' ? !facts.what || !facts.n : typeof p.token !== 'string' || (kind === 'legendary' && !ply)) return []
+    const card = kind === 'rewind' ? readCard(p.facts) : null
+    if (kind === 'rewind' ? !card : kind === 'milestone' ? !facts.what || !facts.n : typeof p.token !== 'string' || (kind === 'legendary' && !ply)) return []
     return [
       {
         id: p.id,
@@ -127,6 +133,7 @@ export function readPosts(raw: unknown): (Common & { kind: PostKind; token: stri
         at: Date.parse(String(p.at)) || 0,
         kind,
         token: String(p.token),
+        card,
         ply,
         clip: typeof p.starts === 'number' && typeof p.ends === 'number' ? ([p.starts, p.ends] as [number, number]) : null,
         title: text(p.title, TITLE_MAX) ?? '',
@@ -232,11 +239,12 @@ async function ask(who: string | null, whose: Whose, older: boolean) {
     if (rows) {
       raw = data
       count = (obj(data).posts as unknown[]).length
-      const games = await Promise.all(rows.map((r) => (r.kind === 'milestone' ? null : decodeSaved(r.token))))
+      const games = await Promise.all(rows.map((r) => (r.kind === 'milestone' || r.kind === 'rewind' ? null : decodeSaved(r.token))))
       // One that can't be read, or whose part isn't in it, isn't shown.
-      got = rows.flatMap(({ kind, token: _, ...r }, i): Post[] => {
+      got = rows.flatMap(({ kind, token: _, card, ...r }, i): Post[] => {
         const game = games[i]
         if (kind === 'milestone') return [{ ...r, kind, game: null }]
+        if (kind === 'rewind') return card ? [{ ...r, kind, game: null, card }] : []
         return game && game.moves.length >= (r.ply ?? r.clip?.[1] ?? 1) ? [{ ...r, kind, game }] : []
       })
     }
@@ -321,11 +329,12 @@ export async function dropPost(post: Post): Promise<boolean> {
 export interface Sharing extends Part {
   kind: PostKind
   key: string
-  /** The game; none for a milestone. */
+  /** The game; none for a milestone or a rewind's card. */
   token: string | null
   title: string
   say: string
-  facts: Facts
+  /** A rewind's: the card (yearPost.ts, packCard). */
+  facts: Facts | Record<string, unknown>
 }
 
 const SAID: Record<string, string> = {

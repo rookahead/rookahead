@@ -382,7 +382,7 @@ export default function App() {
             )}
             {appRoute === 'year' && (
               <Suspense fallback={null}>
-                <YearPage settings={settings} />
+                <YearPage settings={settings} updateSettings={updateSettings} />
               </Suspense>
             )}
             <FeedbackHost />
