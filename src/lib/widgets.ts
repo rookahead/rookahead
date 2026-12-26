@@ -1,106 +1,153 @@
-// Home's widget row: five goals and numbers under the greeting, each one swappable for another. A goal counts
-// something you do today up to a target you set; a stat shows one of your numbers; your moments are what you could post. Saved in the settings as
-// [{ id, target? }], so it follows you between devices.
+// Home's row of cards: today's goals, what you could post, and your numbers. A card only shows when there's something
+// to do or something new in it, and the row orders itself (rowOf). What you can set (a goal's number, the rating's
+// speed) is saved in the settings as [{ id, target?, speed? }], so it follows you between devices.
 
+import { OPENINGS, type Opening, type OpeningProgress } from './courses'
 import type { Speed } from './speed'
 
-export type WidgetId = 'moments' | 'daily' | 'reviews' | 'mistakes' | 'played' | 'rating' | 'phase'
+export type WidgetId = 'daily' | 'reviews' | 'mistakes' | 'played' | 'moments' | 'rating' | 'opening' | 'phase'
+export type GoalId = 'reviews' | 'mistakes' | 'played'
 
 export interface HomeWidget {
   id: WidgetId
-  /** A goal's target for today (goals with a target only). */
+  /** A goal's target for today (goals only). */
   target?: number
   /** The rating's speed (the rating only); none follows your latest rated game. */
   speed?: Speed
 }
 
-interface WidgetInfo {
-  name: string
-  /** What it shows, in the swap list. */
-  about: string
-  kind: 'goal' | 'stat' | 'moments'
-  /** A goal you can set: its default and its range. */
-  target?: { start: number; min: number; max: number }
+/** The goals you set: the number each starts at, and its range. */
+export const GOALS: Record<GoalId, { start: number; min: number; max: number }> = {
+  reviews: { start: 1, min: 1, max: 10 },
+  mistakes: { start: 3, min: 1, max: 10 },
+  played: { start: 1, min: 1, max: 10 },
 }
+export const isGoal = (id: WidgetId): id is GoalId => id in GOALS
 
-export const WIDGETS: Record<WidgetId, WidgetInfo> = {
-  moments: { name: 'Share your moments', about: 'Your latest moments, to post on the feed', kind: 'moments' },
-  daily: { name: 'Daily puzzle', about: 'Today’s puzzle, ticked once it’s done', kind: 'goal' },
-  reviews: { name: 'Review goal', about: 'Games you review today', kind: 'goal', target: { start: 1, min: 1, max: 10 } },
-  mistakes: { name: 'Mistakes fixed', about: 'Your own mistakes, solved as puzzles today', kind: 'goal', target: { start: 3, min: 1, max: 10 } },
-  played: { name: 'Play goal', about: 'Games you play at your time today, named for it (Rapid goal)', kind: 'goal', target: { start: 1, min: 1, max: 10 } },
-  rating: { name: 'Rating', about: 'How your rating moved this week', kind: 'stat' },
-  phase: { name: 'Weakest phase', about: 'The part of the game that costs you most', kind: 'stat' },
-}
-
-/** The order the swap list shows them in: your moments, goals, then numbers. */
-export const WIDGET_ORDER: WidgetId[] = ['moments', 'daily', 'reviews', 'mistakes', 'played', 'rating', 'phase']
-
-/** What Home shows until you change it. */
-export const DEFAULT_WIDGETS: HomeWidget[] = [{ id: 'moments' }, { id: 'reviews', target: 1 }, { id: 'mistakes', target: 3 }, { id: 'rating' }, { id: 'daily' }]
-
-/** The row always holds this many: you swap one for another, never add or take away. */
-export const WIDGET_COUNT = 5
+/** The cards in their usual order: goals the same way along come in this one. */
+const ORDER: WidgetId[] = ['daily', 'reviews', 'mistakes', 'played', 'moments', 'rating', 'opening', 'phase']
 
 const SPEEDS: readonly string[] = ['bullet', 'blitz', 'rapid', 'classical', 'daily', 'untimed']
 
-/** A goal at its default target, or a stat. */
-const fresh = (id: WidgetId): HomeWidget => (WIDGETS[id].target ? { id, target: WIDGETS[id].target!.start } : { id })
+/** What's saved made safe: known cards only, each once, targets inside their range. */
+export function cleanWidgets(saved: unknown): HomeWidget[] {
+  const out: HomeWidget[] = []
+  for (const w of Array.isArray(saved) ? (saved as (HomeWidget | null)[]) : []) {
+    const id = w?.id
+    if (!id || !ORDER.includes(id) || out.some((o) => o.id === id)) continue
+    const target = Number(w.target)
+    if (isGoal(id) && w.target != null && Number.isFinite(target)) out.push({ id, target: Math.min(GOALS[id].max, Math.max(GOALS[id].min, Math.round(target))) })
+    else if (id === 'rating' && w.speed && SPEEDS.includes(w.speed)) out.push({ id, speed: w.speed })
+    else out.push({ id })
+  }
+  return out
+}
+
+/** What's saved with one card's setting changed. */
+export function changeWidget(saved: HomeWidget[], id: WidgetId, change: Omit<HomeWidget, 'id'>): HomeWidget[] {
+  return [...saved.filter((w) => w.id !== id), { id, ...change }]
+}
+
+/** A goal's target for today, or the number it starts at. */
+export const targetOf = (saved: HomeWidget[], id: GoalId): number => saved.find((w) => w.id === id)?.target ?? GOALS[id].start
+
+/** What the row is worked out from. A null isn't known yet: its card stays if it was there last time. */
+export interface RowFacts {
+  dailyDone: boolean
+  /** `waiting`: this week's games not reviewed yet. `justPlayed`: the latest of them ended within the hour. */
+  reviews: { count: number; target: number; waiting: number; justPlayed: boolean }
+  mistakes: { count: number; target: number; waiting: number | null }
+  /** `here`: you've played on Rookahead in the last 7 days. */
+  played: { count: number; target: number; here: boolean }
+  /** What you could post, from the last 7 days. */
+  moments: number | null
+  /** You've played a rated game this week. */
+  rated: boolean
+  /** You're part way through one, you know every line of those you began, or you've begun none. */
+  opening: 'going' | 'known' | 'none'
+  phase: boolean | null
+}
+
+export interface RowCard {
+  id: WidgetId
+  /** Done for today: it steps back, at the row's end. */
+  done: boolean
+}
+
+/** With fewer cards than this, someone who has begun no opening is offered one. */
+const FEW = 5
 
 /**
- * A saved row made safe: known widgets only, each once, targets inside their range, and exactly five (the first
- * five of a longer row saved before; a short one filled from the default row, then the rest in the picker's order).
+ * The cards there are right now, in order: a game you've just played, then what ends today, then the goals not met
+ * (the nearest to done first), then what you could post, then your numbers; what's done today goes to the end.
  */
-export function cleanWidgets(saved: unknown): HomeWidget[] {
-  const seen = new Set<WidgetId>()
-  const out: HomeWidget[] = []
-  for (const w of Array.isArray(saved) ? saved : []) {
-    const id = (w as HomeWidget | null)?.id
-    if (!id || !(id in WIDGETS) || seen.has(id)) continue
-    seen.add(id)
-    const range = WIDGETS[id].target
-    const raw = Number((w as HomeWidget).target)
-    const speed = (w as HomeWidget).speed
-    if (range) out.push({ id, target: Number.isFinite(raw) ? Math.min(range.max, Math.max(range.min, Math.round(raw))) : range.start })
-    else out.push(id === 'rating' && typeof speed === 'string' && SPEEDS.includes(speed) ? { id, speed } : { id })
-    if (out.length === WIDGET_COUNT) return out
-  }
-  for (const id of [...DEFAULT_WIDGETS.map((w) => w.id), ...WIDGET_ORDER]) {
-    if (out.length === WIDGET_COUNT) break
-    if (!seen.has(id)) {
-      seen.add(id)
-      out.push(fresh(id))
-    }
-  }
+export function rowOf(f: RowFacts, last: WidgetId[] = []): RowCard[] {
+  const goal = (id: GoalId, { count, target }: { count: number; target: number }, left: boolean) => ({ id, done: count >= target || !left, near: count / target })
+  const kept = (known: boolean | null, id: WidgetId) => known ?? last.includes(id)
+  const cards: (RowCard & { near?: number })[] = []
+  cards.push({ id: 'daily', done: f.dailyDone })
+  if (f.reviews.waiting > 0 || f.reviews.count > 0) cards.push(goal('reviews', f.reviews, f.reviews.waiting > 0))
+  if (f.mistakes.count > 0 || kept(f.mistakes.waiting == null ? null : f.mistakes.waiting > 0, 'mistakes')) cards.push(goal('mistakes', f.mistakes, f.mistakes.waiting !== 0))
+  if (f.played.here || f.played.count > 0) cards.push(goal('played', f.played, true))
+  if (kept(f.moments == null ? null : f.moments > 0, 'moments')) cards.push({ id: 'moments', done: false })
+  if (f.rated) cards.push({ id: 'rating', done: false })
+  if (f.opening === 'going') cards.push({ id: 'opening', done: false })
+  if (kept(f.phase, 'phase')) cards.push({ id: 'phase', done: false })
+  if (f.opening === 'none' && cards.length < FEW) cards.push({ id: 'opening', done: false })
+  const place = (c: RowCard) => (c.done ? 4 : c.id === 'reviews' && f.reviews.justPlayed ? 0 : c.id === 'daily' ? 1 : isGoal(c.id) ? 2 : 3)
+  return cards
+    .sort((a, b) => place(a) - place(b) || (place(a) === 2 ? b.near! - a.near! : 0) || ORDER.indexOf(a.id) - ORDER.indexOf(b.id))
+    .map(({ id, done }) => ({ id, done }))
+}
+
+/** The order you're looking at, kept: what has gone leaves, what's new comes in after the card it follows in `next`. */
+export function keepOrder(shown: WidgetId[], next: WidgetId[]): WidgetId[] {
+  const out = shown.filter((id) => next.includes(id))
+  next.forEach((id, i) => {
+    if (!out.includes(id)) out.splice(i ? out.indexOf(next[i - 1]) + 1 : 0, 0, id)
+  })
   return out
 }
 
-/** A row saved before there were moments, with them first, in place of the weakest phase (else its last): shown so until you next change it. */
-export function withMoments(row: HomeWidget[]): HomeWidget[] {
-  if (row.some((w) => w.id === 'moments')) return row
-  const out = row.some((w) => w.id === 'phase') ? row.filter((w) => w.id !== 'phase') : row.slice(0, -1)
-  return [{ id: 'moments' }, ...out]
+export interface StudyCard {
+  opening: Opening
+  known: number
 }
 
-/** The row with one widget changed: a new target, or the rating's speed. */
-export function changeWidget(row: HomeWidget[], id: WidgetId, change: Partial<Omit<HomeWidget, 'id'>>): HomeWidget[] {
-  return row.map((w) => (w.id === id ? { ...w, ...change } : w))
+/** The opening you're part way through (the last you began), and whether there's one at all. */
+export function studying(progress: OpeningProgress | undefined): { state: RowFacts['opening']; card: StudyCard | null } {
+  const begun = [...new Set(Object.keys(progress ?? {}).map((k) => k.split('/')[0]))].reverse()
+  const cards = begun.flatMap((id): StudyCard[] => {
+    const opening = OPENINGS.find((o) => o.id === id)
+    return opening ? [{ opening, known: Object.entries(progress!).filter(([k, at]) => k.startsWith(`${id}/`) && at === 2).length }] : []
+  })
+  const card = cards.find((c) => c.known < c.opening.lines) ?? null
+  return { state: card ? 'going' : cards.length ? 'known' : 'none', card }
 }
 
-/** The row with `to` in `from`'s place. */
-export function swapWidget(row: HomeWidget[], from: WidgetId, to: WidgetId): HomeWidget[] {
-  return row.map((w) => (w.id === from ? fresh(to) : w))
+/** How long is left of today: "15h left", "40m left". */
+export function leftToday(now = new Date()): string {
+  const minutes = Math.max(1, Math.ceil((new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).getTime() - now.getTime()) / 60_000))
+  return minutes >= 60 ? `${Math.floor(minutes / 60)}h left` : `${minutes}m left`
 }
 
-/** The row with one widget dragged to another place: the rest close up around it, in their order. */
-export function moveWidget(row: HomeWidget[], from: number, to: number): HomeWidget[] {
-  const out = [...row]
-  const [moved] = out.splice(from, 1)
-  out.splice(to, 0, moved)
-  return out
+// The row as it was last time, on this device: the loading screen has as many cards (index.html reads it too), and a
+// card whose facts are still on their way keeps its place.
+const ROW_KEY = 'rookahead.homeCards'
+
+export function lastRow(): WidgetId[] {
+  try {
+    const ids: unknown = JSON.parse(localStorage.getItem(ROW_KEY) ?? 'null')
+    return Array.isArray(ids) ? ORDER.filter((id) => ids.includes(id)) : []
+  } catch {
+    return []
+  }
 }
 
-/** A widget's target for today, or its default when it has none saved. */
-export function targetOf(w: HomeWidget): number {
-  return w.target ?? WIDGETS[w.id].target?.start ?? 1
+export function keepRow(ids: WidgetId[]): void {
+  try {
+    localStorage.setItem(ROW_KEY, JSON.stringify(ids))
+  } catch {
+    // The loading screen shows five; harmless.
+  }
 }

@@ -37,6 +37,8 @@ export interface RatingLine {
   /** How far it moved: in the last 7 days when where it stood then is known, else across the points. */
   change: number
   over: 'week' | 'points'
+  /** You've played a rated game in the last 7 days. */
+  lately: boolean
 }
 
 /** A rating's speed for Home's tile; UltraBullet goes with Bullet. */
@@ -58,7 +60,7 @@ export function perfLine(perfs: Perf[], speed?: Speed, now = Date.now()): Rating
   const label = sites ? `${perf.label}, ${SOURCE_LABEL[perf.source]}` : perf.label
   const points = perf.points.slice(-RATING_POINTS).map((p) => p.rating)
   if (points[points.length - 1] !== perf.rating) points.push(perf.rating)
-  const base = { label, speed: tileSpeed(perf), now: perf.rating, points: points.slice(-RATING_POINTS) }
+  const base = { label, speed: tileSpeed(perf), now: perf.rating, points: points.slice(-RATING_POINTS), lately: Math.max(latest(perf), perf.points.at(-1)?.at ?? 0) > now - WEEK_MS }
   const before = perf.points.findLast((p) => p.at <= now - WEEK_MS)
   if (before) return { ...base, change: perf.rating - before.rating, over: 'week' }
   return { ...base, change: perf.rating - base.points[0], over: 'points' }

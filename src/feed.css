@@ -739,19 +739,6 @@ button.fd-like:active {
   height: 60px;
 }
 
-.moment-pile.none svg {
-  width: 60px;
-  height: 60px;
-  opacity: 0.35;
-  filter: grayscale(1);
-}
-
-/* With no name over them its words have two lines, on a narrow tile. */
-.plan-tile > .moment-pile ~ small {
-  white-space: normal;
-  text-wrap: balance;
-}
-
 .moments ul {
   list-style: none;
   display: grid;

@@ -110,10 +110,8 @@ export interface Settings {
   notifyOff: NotifyKind[]
   /** How far the settings have come with the theme changes (see load); missing on settings from before them. */
   themes?: number
-  /** Home's widget row, in your order (widgets.ts); missing until you change it, which means the default row. */
+  /** What you've set on Home's cards (widgets.ts): your goals' numbers, the rating's speed; missing until you change one. */
   homeWidgets?: HomeWidget[]
-  /** That row was saved with your moments among the choices (widgets.ts, withMoments). */
-  homeMoments?: boolean
 }
 
 export const DEFAULT_SETTINGS: Settings = {

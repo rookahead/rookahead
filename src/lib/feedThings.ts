@@ -158,9 +158,9 @@ export function thingsFrom(yours: Yours, shared: Record<string, number>): Thing[
 }
 
 /** Home's two, the newer first: your latest Legendary move, and the latest milestone or first win over one of Cassie's
- * levels. Once one is shared, the one before it takes its place; with none of a kind left, the other has both. */
-export function momentsFrom(yours: Yours, shared: Record<string, number>): Thing[] {
-  const free = (list: Thing[]) => list.filter((t) => !(t.key in shared)).sort(newest)
+ * levels, since a time. Once one is shared, the one before it takes its place; with none of a kind left, the other has both. */
+export function momentsFrom(yours: Yours, shared: Record<string, number>, since = 0): Thing[] {
+  const free = (list: Thing[]) => list.filter((t) => t.at > since && !(t.key in shared)).sort(newest)
   // Your first win at each level: the last of them, as games come newest first.
   const firsts = new Map(won(yours).flatMap((t): [number, Thing][] => (t.kind === 'cassie' ? [[t.level!, t]] : [])))
   const legendary = free(yours.moves.map((m, i) => legendaryThing(m, !i)))
@@ -201,7 +201,7 @@ export function useThings(games: MyGame[], reviews: Record<string, CachedReview>
     const days = Math.max(1, visitStreak(loadProgress(), localDayNumber(new Date())))
     const milestones = [...ratingMilestones(perfs), placeMilestone(place, (k) => hashed(k) in shared), streakMilestone(days, place ? levelAt(place.xp.total).level : undefined), legendaryMilestone(moves.map((m) => m.game.endedAt)), wins != null && who ? winsMilestone(wins, (n) => winsSince(who, n)) : null].filter((m) => m !== null)
     const yours: Yours = { games, reviews, moves, played: loadGames(), milestones }
-    return { things: thingsFrom(yours, shared), moments: momentsFrom(yours, shared), milestones: counted ? milestones : null }
+    return { things: thingsFrom(yours, shared), moments: momentsFrom(yours, shared, Date.now() - 7 * 86400000), milestones: counted ? milestones : null }
   }, [games, reviews, moves, loading, shared, perfs, wins, counted, who, place, visits])
 }
 

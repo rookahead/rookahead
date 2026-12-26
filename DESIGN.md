@@ -383,18 +383,17 @@ while its row is pointed at. A row whose review exists says Open, in the muted o
 **`card`**: flat charcoal, radius 16px, padding 20px. **`card-highlight`**: the white card. **`card-brand`**: the
 blue card. One of each per screen at most.
 
-**`widget`**: a tile in the widget row: picture on top (a ring, a number, a small board), name and caption at the
-foot, centred. 128px tall, radius 16px. Always five in a row, from six: Daily puzzle, Games reviewed, Mistakes fixed,
-Games played, Rating, Weakest phase. Pointed at, a round pencil shows in the corner: it opens
-a dialog: a centred title ("Change your daily goal"), a goal's own number as − n + (lilac
-buttons, the number large, any from 1 to 10, shown on the tile at once) or the speeds Rating can follow as 60px rows
-(the current one outlined in lilac), then "Swap for" with the other widgets as tiles. Every goal with a target is a
-ring (0/1 too) named as a goal: Review goal, Mistakes fixed, and the play goal named for your online time (Rapid
-goal), counting only games at that speed. Pointed at, a widget
-only changes its fill: nothing lifts, tips or draws itself. Drag a widget along the row (mouse) to move it: the
-others slide aside, and the order is saved. On phones the five are one row you swipe, fading at an edge with more beyond
-it (three and a bit in view), and holding one opens its dialog. The Daily puzzle's mark: a calendar page shaped like a
-puzzle piece, today's date cut out of it.
+**`widget`**: a card in Home's row: picture on top (a ring, a number, a corner of a board), name and line at the foot,
+centred. 126 x 128px (120 wide on a phone), radius 16px, one size however many there are: the row never stretches them.
+A card is there only when there's something to do or something new in it: Daily puzzle, Review goal, Mistakes fixed, the
+play goal named for your online time (Rapid goal), Moments, Rating, the opening you're learning, Weakest phase. The row
+orders itself as Home opens: a game just played, what ends today, goals (the nearest to done first), what you could
+post, your numbers. Done today, a card fades to half and waits at the end. More than fit scroll sideways: the ends fade
+(28px, 34px) and a 4px handle sits in the gap under the row while you point at it or move it. Pointed at, a card only
+changes its fill; a goal and the rating also show a round pencil in the corner (hold the card on a phone), for a dialog:
+a goal's number as − n + (lilac buttons, 1 to 10, shown on the card at once) or the speeds Rating can follow as 60px
+rows (the current one outlined in lilac). Rings are 62px and 3.5px thin, with a dot at the head. The Daily puzzle's
+mark: a calendar page shaped like a puzzle piece, today's date cut out of it.
 
 **`tile`**: a small picture card: title and subtitle at the top left, art rising from the foot. 176px tall.
 

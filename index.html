@@ -108,6 +108,9 @@
           // A first visit (no username, no games, not signed in) opens on the welcome card instead.
           var played = JSON.parse(localStorage.getItem('rookahead.games.v1') || '[]')
           if (!s.chesscomUser && !s.lichessUser && !(sync && sync.user) && !(played && played.length)) r.dataset.bootFirst = ''
+          // Home's cards: as many as last time (lib/widgets.ts), up to the one that's cut off; two on a first visit.
+          var cards = JSON.parse(localStorage.getItem('rookahead.homeCards') || 'null')
+          r.dataset.bootCards = 'bootFirst' in r.dataset ? 2 : Math.min(6, (cards && cards.length) || 5)
           // A guest's Home is the Get started page (.boot-start) until they go in; the installed app skips it once there are games (lib/getStarted.ts).
           var guestGames = s.chesscomUser || s.lichessUser || (played && played.length)
           var installed = /RookaheadApp/.test(navigator.userAgent) || matchMedia('(display-mode: standalone)').matches || navigator.standalone === true
@@ -201,13 +204,14 @@
                 </div>
                 <div class="boot-fill boot-returning boot-banner"></div>
                 <div class="home-card accent-card boot-fill boot-first" style="--h: 289.3px"><span class="skel boot-title"></span></div>
-                <div class="widgets boot-widgets">
-                  <div class="widget-grid">
-                    <div class="home-card plan-tile widget"><span class="skel skel-round boot-ring"></span></div>
-                    <div class="home-card plan-tile widget"><span class="skel skel-round boot-ring"></span></div>
-                    <div class="home-card plan-tile widget"><span class="skel skel-round boot-ring"></span></div>
-                    <div class="home-card plan-tile widget"><span class="skel skel-round boot-ring"></span></div>
-                    <div class="home-card plan-tile widget"><span class="skel skel-round boot-ring"></span></div>
+                <div class="day">
+                  <div class="day-row more-right">
+                    <div class="day-card"><span class="day-picture"><span class="skel skel-round boot-ring"></span></span></div>
+                    <div class="day-card"><span class="day-picture"><span class="skel skel-round boot-ring"></span></span></div>
+                    <div class="day-card"><span class="day-picture"><span class="skel skel-round boot-ring"></span></span></div>
+                    <div class="day-card"><span class="day-picture"><span class="skel skel-round boot-ring"></span></span></div>
+                    <div class="day-card"><span class="day-picture"><span class="skel skel-round boot-ring"></span></span></div>
+                    <div class="day-card"><span class="day-picture"><span class="skel skel-round boot-ring"></span></span></div>
                   </div>
                 </div>
                 <div class="home-card games-card boot-fill boot-returning boot-games"><span class="skel boot-title"></span></div>
@@ -240,13 +244,14 @@
               </div>
             </div>
             <div class="boot-fill boot-returning boot-banner"></div>
-            <div class="widgets boot-returning">
-              <div class="widget-grid more-right">
-                <div class="home-card plan-tile widget"><span class="skel skel-round boot-ring"></span></div>
-                <div class="home-card plan-tile widget"><span class="skel skel-round boot-ring"></span></div>
-                <div class="home-card plan-tile widget"><span class="skel skel-round boot-ring"></span></div>
-                <div class="home-card plan-tile widget"><span class="skel skel-round boot-ring"></span></div>
-                <div class="home-card plan-tile widget"><span class="skel skel-round boot-ring"></span></div>
+            <div class="day boot-returning">
+              <div class="day-row more-right">
+                <div class="day-card"><span class="day-picture"><span class="skel skel-round boot-ring"></span></span></div>
+                <div class="day-card"><span class="day-picture"><span class="skel skel-round boot-ring"></span></span></div>
+                <div class="day-card"><span class="day-picture"><span class="skel skel-round boot-ring"></span></span></div>
+                <div class="day-card"><span class="day-picture"><span class="skel skel-round boot-ring"></span></span></div>
+                <div class="day-card"><span class="day-picture"><span class="skel skel-round boot-ring"></span></span></div>
+                <div class="day-card"><span class="day-picture"><span class="skel skel-round boot-ring"></span></span></div>
               </div>
             </div>
             <div class="home-card games-card boot-fill boot-returning boot-phone-games"><span class="skel boot-title"></span></div>

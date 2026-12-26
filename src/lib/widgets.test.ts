@@ -1,90 +1,95 @@
 import { describe, expect, it } from 'vitest'
-import { changeWidget, cleanWidgets, DEFAULT_WIDGETS, moveWidget, swapWidget, targetOf, WIDGET_COUNT, withMoments, type HomeWidget } from './widgets'
+import { OPENINGS } from './courses'
 import { tally, tallyToday } from './dailyTally'
+import { changeWidget, cleanWidgets, keepOrder, leftToday, rowOf, studying, targetOf, type RowFacts, type WidgetId } from './widgets'
 
-describe('cleanWidgets', () => {
-  it('falls back to the default row when nothing is saved', () => {
-    expect(cleanWidgets(undefined)).toEqual(DEFAULT_WIDGETS)
-    expect(cleanWidgets('nonsense')).toEqual(DEFAULT_WIDGETS)
+const base: RowFacts = {
+  dailyDone: false,
+  reviews: { count: 0, target: 5, waiting: 4, justPlayed: false },
+  mistakes: { count: 0, target: 3, waiting: 671 },
+  played: { count: 0, target: 1, here: true },
+  moments: 2,
+  rated: true,
+  opening: 'going',
+  phase: true,
+}
+/** The row as words, what's done in brackets. */
+const row = (f: Partial<RowFacts>, last?: WidgetId[]) => rowOf({ ...base, ...f }, last).map((c) => (c.done ? `(${c.id})` : c.id)).join(' ')
+
+describe('rowOf', () => {
+  it('starts with what ends today, then goals, what to post, and your numbers', () => {
+    expect(row({})).toBe('daily reviews mistakes played moments rating opening phase')
   })
 
-  it('fills a short row from the default row, so there are always five', () => {
-    expect(cleanWidgets([])).toEqual(DEFAULT_WIDGETS)
-    expect(cleanWidgets([{ id: 'played' }, { id: 'daily' }])).toEqual([{ id: 'played', target: 1 }, { id: 'daily' }, { id: 'moments' }, { id: 'reviews', target: 1 }, { id: 'mistakes', target: 3 }])
+  it('puts a game you have just played first, until the goal is met', () => {
+    expect(row({ reviews: { ...base.reviews, justPlayed: true } })).toMatch(/^reviews daily mistakes/)
+    expect(row({ reviews: { ...base.reviews, count: 5, justPlayed: true } })).toMatch(/^daily mistakes .*\(reviews\)$/)
   })
 
-  it('drops widgets that were retired, filling their places', () => {
-    expect(cleanWidgets([{ id: 'accuracy' }, { id: 'legendary' }, { id: 'rating' }]).map((w) => w.id)).toEqual(['rating', 'moments', 'reviews', 'mistakes', 'daily'])
+  it('puts the goal nearest to done first, and what is done today at the end', () => {
+    expect(row({ dailyDone: true, reviews: { ...base.reviews, count: 2 }, mistakes: { ...base.mistakes, count: 2 }, played: { count: 1, target: 1, here: true } })).toBe('mistakes reviews moments rating opening phase (daily) (played)')
   })
 
-  it("keeps the rating's speed when it's a real one", () => {
-    expect(cleanWidgets([{ id: 'rating', speed: 'blitz' }])[0]).toEqual({ id: 'rating', speed: 'blitz' })
-    expect(cleanWidgets([{ id: 'rating', speed: 'turbo' }])[0]).toEqual({ id: 'rating' })
+  it('leaves out a card with nothing to do or say', () => {
+    expect(row({ reviews: { ...base.reviews, waiting: 0 }, played: { ...base.played, here: false }, moments: 0, rated: false })).toBe('daily mistakes opening phase')
+    expect(row({ mistakes: { ...base.mistakes, waiting: 0 }, phase: false, opening: 'known' })).toBe('daily reviews played moments rating')
   })
 
-  it('drops unknown and repeated widgets and keeps the order', () => {
-    expect(cleanWidgets([{ id: 'rating' }, { id: 'bogus' }, { id: 'daily' }, { id: 'rating' }]).slice(0, 2)).toEqual([{ id: 'rating' }, { id: 'daily' }])
+  it('counts a goal as done once there is nothing left for it', () => {
+    expect(row({ reviews: { count: 2, target: 5, waiting: 0, justPlayed: false } })).toMatch(/\(reviews\)$/)
+    expect(row({ mistakes: { count: 1, target: 3, waiting: 0 } })).toMatch(/\(mistakes\)$/)
   })
 
-  it('keeps targets inside their range, and only on goals', () => {
-    expect(cleanWidgets([{ id: 'reviews', target: 99 }, { id: 'played', target: 0 }, { id: 'mistakes' }, { id: 'phase', target: 4 }, { id: 'rating' }])).toEqual([
-      { id: 'reviews', target: 10 },
-      { id: 'played', target: 1 },
-      { id: 'mistakes', target: 3 },
-      { id: 'phase' },
-      { id: 'rating' },
-    ])
+  it('offers a first opening only when there are few cards', () => {
+    expect(row({ opening: 'none' })).not.toMatch('opening')
+    expect(row({ mistakes: { ...base.mistakes, waiting: 0 }, played: { ...base.played, here: false }, moments: 0, rated: false, opening: 'none', phase: false })).toBe('daily reviews opening')
   })
 
-  it('keeps the first five of a longer row', () => {
-    const all = ['daily', 'reviews', 'mistakes', 'played', 'rating', 'phase'].map((id) => ({ id }))
-    expect(cleanWidgets(all).map((w) => w.id)).toEqual(['daily', 'reviews', 'mistakes', 'played', 'rating'])
-    expect(WIDGET_COUNT).toBe(5)
-  })
-})
-
-describe('withMoments', () => {
-  const ids = (row: string[]) => withMoments(cleanWidgets(row.map((id) => ({ id })))).map((w) => w.id)
-  it('puts them first in a row from before them, for the weakest phase or else the last', () => {
-    expect(ids(['reviews', 'phase', 'rating', 'daily', 'played'])).toEqual(['moments', 'reviews', 'rating', 'daily', 'played'])
-    expect(ids(['reviews', 'mistakes', 'rating', 'daily', 'played'])).toEqual(['moments', 'reviews', 'mistakes', 'rating', 'daily'])
-    expect(ids(['reviews', 'moments', 'rating', 'daily', 'phase'])).toEqual(['reviews', 'moments', 'rating', 'daily', 'phase'])
-  })
-})
-
-describe('swapWidget', () => {
-  it('puts the new widget in the old one’s place, a goal at its default target', () => {
-    expect(swapWidget(DEFAULT_WIDGETS, 'daily', 'played')[4]).toEqual({ id: 'played', target: 1 })
-    expect(swapWidget(DEFAULT_WIDGETS, 'mistakes', 'played').map((w) => w.id)).toEqual(['moments', 'reviews', 'played', 'rating', 'daily'])
-  })
-
-  it('changes one widget: a target, or the speed', () => {
-    expect(changeWidget(DEFAULT_WIDGETS, 'rating', { speed: 'rapid' })[3]).toEqual({ id: 'rating', speed: 'rapid' })
-    expect(changeWidget(DEFAULT_WIDGETS, 'reviews', { target: 4 })[1]).toEqual({ id: 'reviews', target: 4 })
-  })
-
-  it('gives a goal without a saved target its default', () => {
-    expect(targetOf({ id: 'mistakes' })).toBe(3)
-    expect(targetOf({ id: 'reviews', target: 2 })).toBe(2)
+  it('keeps the place of a card still on its way, if it was there last time', () => {
+    const f = { moments: null, phase: null, mistakes: { ...base.mistakes, waiting: null } }
+    expect(row(f, ['mistakes', 'moments', 'phase'])).toBe(row({}))
+    expect(row(f)).toBe('daily reviews played rating opening')
   })
 })
 
-describe('moveWidget', () => {
-  const ids = (row: { id: string }[]) => row.map((w) => w.id)
-  const ROW: HomeWidget[] = [{ id: 'daily' }, { id: 'reviews', target: 1 }, { id: 'mistakes', target: 3 }, { id: 'rating' }, { id: 'phase' }]
+describe('keepOrder', () => {
+  it('leaves the cards where they are, lets one go, and brings a new one in where it belongs', () => {
+    expect(keepOrder(['daily', 'reviews', 'rating'], ['reviews', 'rating', 'daily'])).toEqual(['daily', 'reviews', 'rating'])
+    expect(keepOrder(['daily', 'moments', 'rating'], ['daily', 'rating'])).toEqual(['daily', 'rating'])
+    expect(keepOrder(['daily', 'reviews', 'rating'], ['daily', 'reviews', 'moments', 'rating'])).toEqual(['daily', 'reviews', 'moments', 'rating'])
+    expect(keepOrder(['daily'], ['reviews', 'daily', 'phase'])).toEqual(['reviews', 'daily', 'phase'])
+  })
+})
 
-  it('moves a widget right, the ones it passes closing up', () => {
-    expect(ids(moveWidget(ROW, 0, 3))).toEqual(['reviews', 'mistakes', 'rating', 'daily', 'phase'])
+describe('what you can set', () => {
+  it('reads what is saved safely, from the older rows too', () => {
+    expect(cleanWidgets('nonsense')).toEqual([])
+    expect(cleanWidgets([{ id: 'reviews', target: 99 }, { id: 'played', target: 0 }, { id: 'accuracy' }, { id: 'reviews', target: 2 }, { id: 'phase', target: 4 }, null, { id: 'rating', speed: 'turbo' }])).toEqual([{ id: 'reviews', target: 10 }, { id: 'played', target: 1 }, { id: 'phase' }, { id: 'rating' }])
+    expect(cleanWidgets([{ id: 'rating', speed: 'blitz' }])).toEqual([{ id: 'rating', speed: 'blitz' }])
   })
 
-  it('moves a widget left, keeping its settings', () => {
-    const row = moveWidget(ROW, 2, 0)
-    expect(ids(row)).toEqual(['mistakes', 'daily', 'reviews', 'rating', 'phase'])
-    expect(row[0]).toEqual({ id: 'mistakes', target: 3 })
+  it('changes one and leaves the rest', () => {
+    const saved = changeWidget(cleanWidgets([{ id: 'reviews', target: 2 }]), 'mistakes', { target: 6 })
+    expect([targetOf(saved, 'reviews'), targetOf(saved, 'mistakes'), targetOf(saved, 'played')]).toEqual([2, 6, 1])
+    expect(targetOf(changeWidget(saved, 'reviews', { target: 5 }), 'reviews')).toBe(5)
   })
+})
 
-  it('leaves the row as it was when dropped where it started', () => {
-    expect(moveWidget(ROW, 1, 1)).toEqual(ROW)
+describe('studying', () => {
+  it('goes on with the opening begun last that has lines left', () => {
+    const all = (id: string) => Object.fromEntries(Array.from({ length: OPENINGS.find((o) => o.id === id)!.lines }, (_, i) => [`${id}/l${i}`, 2 as const]))
+    expect(studying(undefined)).toEqual({ state: 'none', card: null })
+    expect(studying({ 'scotch-game/a': 2, 'caro-kann/a': 2, 'caro-kann/b': 1 }).card).toMatchObject({ opening: { id: 'caro-kann' }, known: 1 })
+    expect(studying({ 'scotch-game/a': 1, ...all('caro-kann') }).card?.opening.id).toBe('scotch-game')
+    expect(studying(all('caro-kann')).state).toBe('known')
+    expect(studying({ 'gone/a': 1 }).state).toBe('none')
+  })
+})
+
+describe('leftToday', () => {
+  it('says the hours left, then the minutes', () => {
+    expect(leftToday(new Date(2026, 11, 26, 8, 30))).toBe('15h left')
+    expect(leftToday(new Date(2026, 11, 26, 23, 20))).toBe('40m left')
   })
 })
 

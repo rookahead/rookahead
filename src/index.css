@@ -10083,8 +10083,8 @@ ol.streak-days svg path + path {
   }
 }
 
-/* Desktop Home's widgets (HomeWidgets.tsx): five goals and numbers across the column. Every tile is the same
-   shape: a picture, a name, a line. Pointed at, a tile shows its swap button; nothing moves. */
+/* Puzzles' numbers on its dashboard (Dashboard.tsx): five tiles across, each a picture, a name and a line. Home's own
+   cards are .day-card. */
 .widget-grid {
   list-style: none;
   margin: 0;
@@ -10101,24 +10101,6 @@ ol.streak-days svg path + path {
 
 .plan-tile.widget:has(.widget-hit):hover {
   background: var(--card-hover);
-}
-
-/* Arranging the row: the tile you hold rides on top of the others, a little raised, under a closed hand. */
-.widget-grid.arranging,
-.widget-grid.arranging * {
-  cursor: grabbing !important;
-  user-select: none;
-}
-
-.plan-tile.widget.dragging {
-  z-index: 3;
-  scale: 1.04;
-  background: var(--card-hover);
-  box-shadow: 0 14px 30px -12px rgba(0, 0, 0, 0.6);
-}
-
-.plan-tile.widget.dragging .widget-pencil {
-  opacity: 0;
 }
 
 /* The whole tile is the way in; the pencil sits above it. */
@@ -10138,15 +10120,12 @@ ol.streak-days svg path + path {
 }
 
 /* The pencil: round, in the tile's corner while you point at it (or reach it by keyboard).
-   It opens the widget's dialog. */
-.widget-pencil-wrap {
+   It opens the card's dialog. */
+.widget-pencil {
   position: absolute;
   top: 7px;
   right: 7px;
   z-index: 2;
-}
-
-.widget-pencil {
   width: 28px;
   height: 28px;
   display: grid;
@@ -10161,7 +10140,7 @@ ol.streak-days svg path + path {
   transition: opacity 0.12s;
 }
 
-.widget:hover .widget-pencil,
+.day-card:hover .widget-pencil,
 .widget-pencil:focus-visible {
   opacity: 1;
 }
@@ -10181,8 +10160,273 @@ ol.streak-days svg path + path {
   stroke-linejoin: round;
 }
 
+/* Home's cards (HomeWidgets.tsx): today's goals, then your numbers, in one row. Every card is one size, however many
+   there are; more than fit scroll sideways, the ends with more beyond them fading, a thin handle in the gap below. */
+.day {
+  position: relative;
+}
+
+.day-row {
+  --fade-left: 0px;
+  --fade-right: 0px;
+  list-style: none;
+  display: flex;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  border-radius: 16px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  mask-image: linear-gradient(to right, transparent, #000 var(--fade-left), #000 calc(100% - var(--fade-right)), transparent);
+}
+
+.day-row::-webkit-scrollbar {
+  display: none;
+}
+
+.day-row.more-left {
+  --fade-left: 28px;
+}
+
+.day-row.more-right {
+  --fade-right: 34px;
+}
+
+.day-card {
+  position: relative;
+  flex: none;
+  box-sizing: border-box;
+  width: 126px;
+  height: 128px;
+  border-radius: 16px;
+  background: var(--card);
+  text-align: center;
+  transition: background 0.18s;
+}
+
+.day-card:has(.widget-hit):hover {
+  background: var(--card-hover);
+}
+
+/* The row clips an outline drawn outside it. */
+.day-card .widget-hit:focus-visible {
+  outline-offset: -2px;
+}
+
+.day-picture {
+  position: absolute;
+  inset: 11px 0 auto;
+  height: 66px;
+  display: grid;
+  place-items: center;
+}
+
+.day-card strong,
+.day-card small {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.day-card strong {
+  top: 82px;
+  color: var(--text-2);
+  font: 600 13.5px/19px var(--font-ui);
+}
+
+.day-card small {
+  top: 103px;
+  color: var(--muted);
+  font: 500 12px/17px var(--font-ui);
+}
+
+.day-card :is(strong, small).skel-line {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* Done for today: it steps back, at the row's end. */
+.day-card.done {
+  background: color-mix(in srgb, var(--card) 48%, var(--bg));
+}
+
+.day-card.done > :is(.day-picture, strong, small) {
+  opacity: 0.5;
+}
+
+.day-ring {
+  width: 64px;
+  height: 64px;
+  overflow: visible;
+}
+
+.day-ring circle {
+  fill: none;
+  stroke: var(--goal-done);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+}
+
+.day-ring .track {
+  stroke: color-mix(in srgb, var(--goal-done) 22%, transparent);
+}
+
+.day-ring .head {
+  fill: var(--goal-done);
+  stroke: none;
+}
+
+.day-ring text {
+  fill: var(--text);
+  font: 700 16px/1 var(--font-display);
+  text-anchor: middle;
+}
+
+.day-ring.done .arc {
+  stroke-width: 6.5;
+}
+
+.day-ring.done path {
+  fill: none;
+  stroke: var(--goal-done);
+  stroke-width: 4.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.day-card .goal-icon,
+.day-card .goal-icon > svg {
+  width: 52px;
+  height: 52px;
+}
+
+.day-card .goal-icon .goal-check {
+  right: -3px;
+  bottom: -1px;
+}
+
+.day-number {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font: 800 32px/1 var(--font-display);
+  font-variant-numeric: lining-nums;
+  letter-spacing: -0.02em;
+}
+
+.day-number svg {
+  width: 27px;
+  height: 27px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3.2;
+}
+
+.day-number .up {
+  color: var(--goal-done);
+}
+
+.day-number .down {
+  color: var(--danger);
+}
+
+.day-number .flat {
+  color: var(--muted);
+}
+
+/* The rating: how far it moved, a little higher, and where it stands right under it. */
+.day-card.rating .day-picture {
+  inset: 20px 0 auto;
+  height: 44px;
+}
+
+.day-card.rating strong {
+  top: 68px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+}
+
+.day-speed {
+  width: 15px;
+  height: 15px;
+  fill: currentColor;
+}
+
+.day-card .moment-pile {
+  scale: 0.9;
+}
+
+/* An opening: three squares by three of its board, round the move that makes it, so its pieces can be read. */
+.day-opening {
+  position: relative;
+  width: 60px;
+  height: 60px;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.day-opening .mini-board {
+  position: absolute;
+  top: calc(var(--y) * -20px);
+  left: calc(var(--x) * -20px);
+  width: 160px;
+  height: 160px;
+  border-radius: 0;
+}
+
+/* The row's handle (RowHandle.tsx), as a column's (.scroll-handle): there while you point at the row or move it. */
+.row-handle {
+  position: absolute;
+  bottom: -12px;
+  left: 0;
+  height: 4px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--text) 26%, transparent);
+  opacity: 0;
+  touch-action: none;
+  transition: opacity 0.3s, background 0.15s;
+}
+
+/* A wider reach than it looks. */
+.row-handle::before {
+  content: '';
+  position: absolute;
+  inset: -6px 0;
+}
+
+.row-handle:is(.on, .held),
+.day:hover .row-handle {
+  opacity: 1;
+  transition-duration: 0.1s, 0.15s;
+}
+
+.row-handle:hover,
+.row-handle.held {
+  background: color-mix(in srgb, var(--text) 42%, transparent);
+}
+
+/* A phone's are a little narrower, three and a bit in view. Holding one edits it, so its words aren't there to select. */
+@media (max-width: 1140px) {
+  .day-row {
+    gap: 10px;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  .day-card {
+    width: 120px;
+  }
+}
+
 /* The pencil's dialog: a centred title, the widget's choices as rows (the one it has now
-   outlined in the buttons' lilac), then the widgets to swap it for, as tiles. */
+   outlined in the buttons' lilac). */
 .widget-dialog {
   width: min(452px, calc(100vw - 32px));
   border-radius: 20px;
@@ -10338,23 +10582,6 @@ ol.streak-days svg path + path {
 .widget-choice.on b,
 .widget-choice.on small {
   color: var(--link);
-}
-
-.widget-dialog-part h3 {
-  margin: 0 0 10px;
-  color: var(--muted);
-  font: 600 13px/1 var(--font-ui);
-}
-
-.widget-swaps {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(116px, 1fr));
-  gap: 10px;
-}
-
-.widget-dialog .plan-tile.widget {
-  position: relative;
-  width: auto;
 }
 
 /* A number's picture: the number large. */
@@ -17806,10 +18033,18 @@ a.rp-morph {
   --h: 272px;
 }
 
-/* Your widgets, under the greeting: one row of five tiles (the row's own .widget-grid). */
+/* Your cards, under the greeting: one row, as many as last time (the row's own .day-row). */
 .boot-ring {
-  width: var(--ring, 60px);
-  height: var(--ring, 60px);
+  width: 60px;
+  height: 60px;
+}
+
+:root[data-boot-cards='1'] .boot .day-card:nth-child(n + 2),
+:root[data-boot-cards='2'] .boot .day-card:nth-child(n + 3),
+:root[data-boot-cards='3'] .boot .day-card:nth-child(n + 4),
+:root[data-boot-cards='4'] .boot .day-card:nth-child(n + 5),
+:root[data-boot-cards='5'] .boot .day-card:nth-child(n + 6) {
+  display: none;
 }
 
 @media (max-width: 1140px) {
@@ -24411,76 +24646,7 @@ a.you-row:active {
   height: 48px;
 }
 
-/* The widgets: one row you swipe, which fades at an edge with more beyond it, as the Legendary moves' does. The tiles
-   are desktop's, three and a bit in view. Holding one edits it, so its words aren't there to select. */
-.phone-home .widget-grid {
-  --fade-left: 0px;
-  --fade-right: 0px;
-  --ring: 60px;
-  grid-template-columns: repeat(5, 120px);
-  gap: 10px;
-  border-radius: 16px;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scrollbar-width: none;
-  mask-image: linear-gradient(to right, transparent, #000 var(--fade-left), #000 calc(100% - var(--fade-right)), transparent);
-  user-select: none;
-  -webkit-touch-callout: none;
-}
-
-.phone-home .widget-grid::-webkit-scrollbar {
-  display: none;
-}
-
-.phone-home .widget-grid.more-left {
-  --fade-left: 24px;
-}
-
-.phone-home .widget-grid.more-right {
-  --fade-right: 40px;
-}
-
-.phone-home .widget-grid .widget {
-  box-sizing: border-box;
-  height: 128px;
-  padding: 12px 6px;
-}
-
-.phone-home .widget-grid strong {
-  font-size: 13.5px;
-  line-height: 1.4;
-}
-
-.phone-home .widget-grid small {
-  font-size: 12px;
-  line-height: 1.4;
-}
-
-.phone-home .widget-grid :is(.step-ring, .goal-icon) {
-  width: var(--ring);
-  height: var(--ring);
-}
-
-.phone-home .widget-grid .goal-icon > svg {
-  width: 77%;
-  height: 77%;
-}
-
-.phone-home .widget-grid :is(.stat-pic, .rating-move) {
-  height: 56px;
-  margin: 0;
-}
-
-.phone-home .widget-grid :is(.stat-pic, .rating-move) b {
-  font-size: 32px;
-}
-
-.phone-home .widget-grid .rating-move svg {
-  width: 30px;
-  height: 30px;
-}
-
-/* No pointer to show the pencil with: its corner is the tile's. */
+/* No pointer to show the pencil with: its corner is the card's. */
 @media (hover: none) {
   .widget-pencil {
     pointer-events: none;

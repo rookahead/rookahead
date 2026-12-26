@@ -32,7 +32,6 @@ import { useYourRatings } from '../lib/lichessRatings'
 import { loadOnlineSetup } from '../lib/onlineSetup'
 import { speedOf } from '../lib/speed'
 import { gameStats, type MyGame } from '../lib/myGames'
-import { WEAKEST_MIN_REVIEWED } from '../lib/phases'
 import { localDayNumber } from '../lib/puzzles'
 import { navigate } from '../lib/router'
 import { setReviewBadge } from '../lib/reviewBadge'
@@ -44,7 +43,7 @@ import { yearCardOn, yearSeason } from '../lib/yearCard'
 import { useCoin } from '../lib/coins'
 import { useFeed } from '../lib/feed'
 import { hashed, useThings } from '../lib/feedThings'
-import { cleanWidgets, withMoments } from '../lib/widgets'
+import { cleanWidgets, studying } from '../lib/widgets'
 import { PHASE_GAMES, reviewedOf, usePhases } from './profile/Dashboard'
 
 interface Props {
@@ -107,8 +106,6 @@ export function HomePage({ active, settings, updateSettings, onOpenAnalysis }: P
   const [loadOpen, setLoadOpen] = useState(false)
   const loadGame = () => setLoadOpen(true)
   const batchActive = useBatchActive()
-  // Desktop only: a long run is no use on a phone, so its card stays as it is there.
-  const toReview = useMemo(() => (phone ? [] : unreviewed(games, reviews)), [phone, games, reviews])
   // The sidebar's Game review counts this week's games not reviewed yet.
   const weekToReview = useMemo(() => {
     const weekAgo = Date.now() - 7 * 86400000
@@ -212,11 +209,6 @@ export function HomePage({ active, settings, updateSettings, onOpenAnalysis }: P
     </section>
   )
 
-  // No games yet: the goal to review one points at the box that brings them in.
-  const addGames = () => document.querySelector<HTMLInputElement>('.hero-card input')?.focus()
-  // With one game left to review, the card goes to that one, whether or not it's your latest.
-  const next = toReview.length === 1 ? toReview[0] : latest
-  const openNext = () => next && void open(next, reviews[next.key])
   const loadDialog = (
     <>
       {posting && <PostWindow start="moments" things={moments} may={may} games={all} theme={settings.boardTheme} onClose={() => setPosting(false)} />}
@@ -253,16 +245,20 @@ export function HomePage({ active, settings, updateSettings, onOpenAnalysis }: P
 
   const feedStrip = ACCOUNTS_ENABLED && !firstVisit && <FeedStrip active={active} theme={settings.boardTheme} />
 
-  // What the widgets show (HomeWidgets): today's counts and your numbers.
-  const kept = cleanWidgets(settings.homeWidgets)
-  const widgets = settings.homeMoments ? kept : withMoments(kept)
+  // What the cards show (HomeWidgets): today's counts and your numbers.
   const midnight = new Date().setHours(0, 0, 0, 0)
+  const hourAgo = Date.now() - 3_600_000
+  const weekAgo = Date.now() - 7 * 86400000
   // The play goal is for your time: the speed of the clock you last set up to play online (rapid or classical).
   const playSpeed = speedOf(loadOnlineSetup().clock, 'lichess')
+  const playedHere = games.filter((g) => g.source === 'rookahead' && g.endedAt > weekAgo)
   const widgetData: WidgetData = {
     moments,
     reviews: tallyToday('review'),
-    played: games.filter((g) => g.source === 'rookahead' && g.endedAt >= midnight && speedOf(g.time, g.source) === playSpeed).length,
+    toReview: weekToReview.length,
+    justPlayed: (weekToReview[0]?.endedAt ?? 0) > hourAgo,
+    played: playedHere.filter((g) => g.endedAt >= midnight && speedOf(g.time, g.source) === playSpeed).length,
+    playedHere: playedHere.length > 0,
     playSpeed,
     mistakesFixed: progress.today?.day === today ? progress.today.mistakes : 0,
     mistakesWaiting: mistakes ? mistakes.length : null,
@@ -270,18 +266,27 @@ export function HomePage({ active, settings, updateSettings, onOpenAnalysis }: P
     ratingFor: (speed) => (speed ? perfLine(ratings, speed) : rating),
     speeds: perfSpeeds(ratings),
     weakest,
-    reviewed: phases ? latestReviewed.length : 0,
-    phaseNeeds: WEAKEST_MIN_REVIEWED - (phases ? latestReviewed.length : 0),
+    opening: studying(progress.openings),
   }
+  // The latest game still to review, else your latest.
+  const review = weekToReview[0] ?? latest
 
   const widgetRow = waiting ? (
     <HomeWidgetsSkeleton />
   ) : (
-    <HomeWidgets widgets={widgets} onChange={(homeWidgets) => updateSettings({ homeWidgets, homeMoments: true })} data={widgetData} onReview={next ? openNext : firstVisit ? addGames : loadGame} onMoments={() => setPosting(true)} />
+    <HomeWidgets
+      active={active}
+      saved={cleanWidgets(settings.homeWidgets)}
+      onChange={(homeWidgets) => updateSettings({ homeWidgets })}
+      data={widgetData}
+      theme={settings.boardTheme}
+      onReview={review ? () => void open(review, reviews[review.key]) : loadGame}
+      onMoments={() => setPosting(true)}
+    />
   )
 
   if (phone) {
-    // Phones: the desktop page's middle column (the widgets a row you swipe), under the greeting and the coach. Play
+    // Phones: the desktop page's middle column (the cards a row you swipe), under the greeting and the coach. Play
     // stays above the tabs. The site's links are in the You tab.
     return (
       <div className="home-page">
@@ -378,15 +383,14 @@ export function HomePage({ active, settings, updateSettings, onOpenAnalysis }: P
           {/* A first visit: the way to bring your games in heads the page; the rest is the page you'll have after. */}
           {firstVisit && hero}
           {batchActive && <BatchCard />}
-          {/* Today's goals: what to do, across the middle column, under the greeting. */}
-          {/* Your widgets: the goals and numbers you picked, in your order. */}
+          {/* Today's goals and your numbers, in the order they matter now. */}
           {widgetRow}
           {gamesCard}
           {feedStrip}
         </div>
 
         <aside ref={side} className="home-side home-panel" aria-label="Today">
-          {/* Everything you can play: puzzles, the coach, the bots, a friend, then online. (Your mistakes are among the widgets.) */}
+          {/* Everything you can play: puzzles, the coach, the bots, a friend, then online. (Your mistakes are among the cards.) */}
           <HomePanel active={active} games={games} />
         </aside>
         <ScrollHandle target={side} />
