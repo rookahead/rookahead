@@ -4934,6 +4934,12 @@ svg {
   font-variant-numeric: lining-nums tabular-nums;
 }
 
+/* "10 min" stays on one line wherever it's a button. */
+:is(.play-time strong, .play-pick, .play-card-time strong, .play-card-clock, .hp-time strong, .hp-times button, .gs-online button) {
+  white-space: nowrap;
+}
+
+
 .play-time .play-speed {
   width: 26px;
   height: 26px;
@@ -11552,6 +11558,53 @@ ol.streak-days svg path + path {
 
 :root:not([data-theme='light']) .play-card-clock.on {
   background: color-mix(in srgb, var(--pc-control) 80%, var(--pc-go));
+}
+
+/* Phones: the times' rows give their room to the times ("30 min" beside three others). */
+@media (max-width: 400px) {
+  .play-times-row {
+    --time-name: 90px;
+  }
+
+  .play-times-row .play-pick {
+    font-size: 14px;
+  }
+
+  .play-card-clock {
+    padding-inline: 0;
+  }
+}
+
+/* The narrowest: smaller words, and the time picked moves left a little, clear of its arrow. */
+@media (max-width: 350px) {
+  .play-times-row {
+    --time-name: 73px;
+    gap: 5px;
+  }
+
+  .play-times-row > span {
+    gap: 5px;
+    font-size: 13px;
+  }
+
+  .play-times-row .play-pick {
+    font-size: 12px;
+    word-spacing: -0.1em;
+  }
+
+  .play-card-speed-row {
+    grid-template-columns: 80px repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .play-card-clock {
+    font-size: 12.5px;
+  }
+
+  .play-time {
+    gap: 8px;
+    padding: 0 36px 0 12px;
+  }
 }
 
 .play-card-time[aria-expanded='true'] .play-card-chevron {

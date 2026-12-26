@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { CLOCK_GROUPS, clockLabel, flagged, isClockSetting, pause, press, remaining, resume, startClock } from './clock'
+import { CLOCK_GROUPS, clockLabel, flagged, isClockSetting, pause, press, remaining, resume, startClock, timeText } from './clock'
 
 describe('clock', () => {
   it('has no clock for untimed games', () => {
@@ -40,12 +40,16 @@ describe('clock edge cases', () => {
 describe('time controls', () => {
   it('offers bullet, blitz, rapid and classical', () => {
     expect(CLOCK_GROUPS.map((g) => [g.name, g.settings.map(clockLabel)])).toEqual([
-      ['Bullet', ['1+0', '2+1']],
-      ['Blitz', ['3+0', '3+2', '5+0', '5+3']],
-      ['Rapid', ['10+0', '10+5', '15+10']],
-      ['Classical', ['30+0', '30+20']],
+      ['Bullet', ['1 min', '2+1']],
+      ['Blitz', ['3 min', '3+2', '5 min', '5+3']],
+      ['Rapid', ['10 min', '10+5', '15+10']],
+      ['Classical', ['30 min', '30+20']],
     ])
     expect(clockLabel('none')).toBe('Untimed')
+  })
+
+  it('says a time with no increment in minutes, and leaves the rest', () => {
+    expect(['10+0', '0.5+0', '10+5', '1.5+0', '10 min', '3 | 2', 'Untimed'].map(timeText)).toEqual(['10 min', '30s', '10+5', '1.5 min', '10 min', '3 | 2', 'Untimed'])
   })
 
   it('starts a bullet clock with its increment', () => {

@@ -16,7 +16,7 @@ import { Face } from '../../components/DefaultFace'
 import { useMoveSounds } from '../../hooks/useMoveSounds'
 import { useLowTimeNudge } from '../../hooks/useLowTime'
 import { LEFT_ALONE_MS, useAwake } from '../../lib/awake'
-import { lowTimeMs } from '../../lib/clock'
+import { lowTimeMs, timeText } from '../../lib/clock'
 import { playSound } from '../../lib/sound'
 import { useAccount } from '../../lib/account'
 import { logUse } from '../../lib/usage'
@@ -720,7 +720,7 @@ export function OnlineGameView({ started, fresh, settings, phone, active, menu, 
   // ended come first, and Share takes the place of the way to Lichess.
   const postKey = ours ? savedKey : lichessGameUrl(`https://lichess.org/${started.id}`)
   const postButton = result && line.length > 8 && postKey && <PostButton gameKey={postKey} users={{ chesscom: settings.chesscomUser, lichess: lichessUser }} theme={settings.boardTheme} coming />
-  const again = ours ? 'New game' : `New ${nextClock}`
+  const again = ours ? 'New game' : `New ${timeText(nextClock)}`
   const desktopPanel = () => (
     <div className="an">
       <div className="an-top">
@@ -1203,7 +1203,7 @@ const reportUrl = (name: string, id: string) =>
   `https://lichess.org/report?username=${encodeURIComponent(name)}&reason=verbalabuse&postUrl=${encodeURIComponent(`https://lichess.org/${id}`)}`
 
 const speedName = (g: Game) => SPEED_LABEL[speedOf(g.initial, g.increment)]
-const timeOf = (g: Game) => `${g.initial / 60000}+${g.increment / 1000}`
+const timeOf = (g: Game) => timeText(`${g.initial / 60000}+${g.increment / 1000}`)
 const nameOf = (p: Game['white']) => `${p.title ? `${p.title} ` : ''}${p.name}${p.rating != null ? ` (${p.rating})` : ''}`
 
 /** Quick things to say, a tap each: hello while the game is on, good game after it. */

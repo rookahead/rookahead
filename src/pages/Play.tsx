@@ -36,7 +36,7 @@ import { useLowTimeNudge } from '../hooks/useLowTime'
 import { LEFT_ALONE_MS, useAwake } from '../lib/awake'
 import { endMarks } from '../lib/gameEnd'
 import { cassieMove } from '../lib/cassieMove'
-import { CLOCK_GROUPS, clockLabel, flagged, lowTimeMs, pause, press, remaining, resume, startClock, type ClockSetting } from '../lib/clock'
+import { CLOCK_GROUPS, clockLabel, flagged, lowTimeMs, pause, press, remaining, resume, startClock, timeText, type ClockSetting } from '../lib/clock'
 import { winPercent, type Color } from '../lib/evaluation'
 import { gameMeta, saveFinished } from '../lib/finishedGame'
 import { useMyGames } from '../hooks/useMyGames'
@@ -506,7 +506,7 @@ export function PlayPage({ active, settings, updateSettings, onOpenAnalysis }: P
 
 const COMPUTER_CLOCKS: ClockGroup[] = CLOCK_GROUPS.map((g) => ({ name: g.name, speed: g.name.toLowerCase() as Speed, clocks: g.settings.map((value) => ({ value, label: clockLabel(value) })) }))
 const NO_CLOCK: ClockGroup = { name: 'No clock', speed: 'untimed', clocks: [{ value: 'none', label: 'Untimed' }] }
-const onlineGroup = (g: { group: string; clocks: readonly string[] }): ClockGroup => ({ name: g.group, speed: g.group.toLowerCase() as Speed, clocks: g.clocks.map((value) => ({ value, label: value })) })
+const onlineGroup = (g: { group: string; clocks: readonly string[] }): ClockGroup => ({ name: g.group, speed: g.group.toLowerCase() as Speed, clocks: g.clocks.map((value) => ({ value, label: timeText(value) })) })
 const ONLINE_CLOCK_GROUPS = ONLINE_CLOCKS.map(onlineGroup)
 const FRIEND_CLOCK_GROUPS = FRIEND_CLOCKS.map(onlineGroup)
 
@@ -804,8 +804,8 @@ function SetupView({
         <SearchingRook />
       </span>
       <div className="setup-search-lines" role="status">
-        <h3>{waitingFor ? `Waiting for ${waitingFor}` : `Looking for a ${online.clock} game`}</h3>
-        <p className="muted">{waitingFor ? `${clock} · ${searchFor}` : searchFor}</p>
+        <h3>{waitingFor ? `Waiting for ${waitingFor}` : `Looking for a ${timeText(online.clock)} game`}</h3>
+        <p className="muted">{waitingFor ? `${timeText(clock)} · ${searchFor}` : searchFor}</p>
       </div>
       <span className="setup-search-time" role="timer" aria-label="Time waited">
         {Math.floor(waited / 60)}:{String(waited % 60).padStart(2, '0')}
@@ -1004,7 +1004,7 @@ function SetupView({
         {busyNow ? (
           <section className="an-card play-search" role="status">
             <div className="rv-said">
-              <strong>{[chosen?.group, clock].filter(Boolean).join(' ')}</strong>
+              <strong>{[chosen?.group, chosen?.label ?? clock].filter(Boolean).join(' ')}</strong>
               <p>{[rated ? 'Rated' : 'Casual', isFriend && online.color !== 'random' ? `you play ${online.color === 'white' ? 'White' : 'Black'}` : null].filter(Boolean).join(' · ')}</p>
               {linkInvite ? <p className="play-link">{gameUrl(linkInvite.id).replace(/^https?:\/\//, '')}</p> : waitingFor && <p>The game starts when {waitingFor} accepts{invite ? '' : ', on Lichess or on Rookahead'}.</p>}
             </div>
@@ -1148,7 +1148,7 @@ function SetupView({
                 {busyNow ? (
                   <section className="an-card play-search" role="status">
                     <div className="rv-said">
-                      <strong>{[chosen?.group, clock].filter(Boolean).join(' ')}</strong>
+                      <strong>{[chosen?.group, chosen?.label ?? clock].filter(Boolean).join(' ')}</strong>
                       <p>{[rated ? 'Rated' : 'Casual', isFriend && online.color !== 'random' ? `you play ${online.color === 'white' ? 'White' : 'Black'}` : null].filter(Boolean).join(' · ')}</p>
                       {linkInvite ? <p className="play-link">{gameUrl(linkInvite.id).replace(/^https?:\/\//, '')}</p> : waitingFor && <p>The game starts when {waitingFor} accepts{invite ? '' : ', on Lichess or on Rookahead'}.</p>}
                     </div>

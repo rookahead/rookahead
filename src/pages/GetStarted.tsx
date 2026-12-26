@@ -22,6 +22,7 @@ import { useMyGames } from '../hooks/useMyGames'
 import { ACCOUNTS_ENABLED, openAccountPage } from '../lib/account'
 import { unreviewed } from '../lib/batchReview'
 import { CLASS_INFO, type MoveClass } from '../lib/classify'
+import { timeText } from '../lib/clock'
 import { hasGuestGames } from '../lib/getStarted'
 import { inApp } from '../lib/install'
 import { LEVELS } from '../lib/levels'
@@ -787,7 +788,7 @@ function Online() {
           </span>
           {clocks.map((clock) => (
             <button key={clock} onClick={pick(clock)}>
-              {clock}
+              {timeText(clock)}
             </button>
           ))}
         </div>

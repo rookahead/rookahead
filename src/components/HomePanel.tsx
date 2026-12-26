@@ -1,5 +1,6 @@
 import { useState, type CSSProperties, type ReactNode } from 'react'
 import { useBoardPrefs } from '../lib/boardPrefs'
+import { timeText } from '../lib/clock'
 import { ONLINE_CLOCKS } from '../lib/lichessPlay'
 import type { MyGame } from '../lib/myGames'
 import { boardColors } from './Board'
@@ -136,9 +137,9 @@ function Online({ active, play }: { active: boolean; play: ReturnType<typeof use
       <div className="hp-play">
         {linked && !playing && (
           <div className="hp-controls">
-            <button className="hp-time" aria-expanded={picking} aria-controls="hp-times" aria-label={`Time: ${online.clock}, ${group.toLowerCase()}. Change`} onClick={() => setPicking(!picking)}>
+            <button className="hp-time" aria-expanded={picking} aria-controls="hp-times" aria-label={`Time: ${timeText(online.clock)}, ${group.toLowerCase()}. Change`} onClick={() => setPicking(!picking)}>
               {speed(group)}
-              <strong>{online.clock}</strong>
+              <strong>{timeText(online.clock)}</strong>
               <svg className="hp-down" viewBox="0 0 24 24" aria-hidden>
                 <path d="M6 9l6 6 6-6" />
               </svg>
@@ -175,7 +176,7 @@ function Online({ active, play }: { active: boolean; play: ReturnType<typeof use
                         setPicking(false)
                       }}
                     >
-                      {clock}
+                      {timeText(clock)}
                     </button>
                   ))}
                 </div>

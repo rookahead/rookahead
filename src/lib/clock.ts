@@ -17,11 +17,19 @@ export function isClockSetting(value: unknown): value is ClockSetting {
   return typeof value === 'string' && SETTINGS.includes(value)
 }
 
-/** "10+5": minutes + increment seconds. */
+/** A time as it's shown: "10+0" is "10 min" (under a minute "30s"), and one with an increment stays as it is, "10+5". */
+export function timeText(time: string): string {
+  const m = /^([\d.]+)\+0$/.exec(time)
+  if (!m) return time
+  const minutes = Number(m[1])
+  return minutes < 1 ? `${Math.round(minutes * 60)}s` : `${minutes} min`
+}
+
+/** "10 min", or "10+5": minutes + increment seconds. */
 export function clockLabel(setting: ClockSetting): string {
   if (setting === 'none') return 'Untimed'
   const [base, inc] = setting.split('+').map(Number)
-  return `${base / 60}+${inc}`
+  return timeText(`${base / 60}+${inc}`)
 }
 
 export interface ClockState {
