@@ -45,7 +45,7 @@ describe('what a pasted game says about itself', () => {
   })
   it('reads the clocks PGNs have', () => {
     const clock = (TimeControl?: string) => clockName(clockIn(TimeControl === undefined ? {} : { TimeControl }))
-    expect([clock('600'), clock('40/5400+30:1800+30'), clock('1/86400'), clock('-'), clock('?'), clock()]).toEqual(['10+0', '90+30', 'Untimed', 'Untimed', 'Untimed', 'Untimed'])
+    expect([clock('600'), clock('40/5400+30:1800+30'), clock('1/86400'), clock('-'), clock('?'), clock()]).toEqual(['10 min', '90+30', 'Untimed', 'Untimed', 'Untimed', 'Untimed'])
   })
   it('takes today for a day it can’t use', () => {
     for (const Date of ['2026.??.??', '2026.02.31', '2027.01.01', '']) expect(dayIn({ Date }, NOW)).toBe('2026-12-14')

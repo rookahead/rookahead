@@ -2,6 +2,7 @@
 // They can't be fetched again, so they sync with your account. Nobody else sees them: your public profile has only
 // what's in the `games` store (supabase/schema.sql, player_page).
 import { Chess } from 'chess.js'
+import { timeText } from './clock'
 import type { Color } from './evaluation'
 import { gameKey } from './reviewCache'
 import { markChanged, STORE_KEYS } from './syncBus'
@@ -18,7 +19,7 @@ export interface AddedGame {
   opponent: string
   rating?: number
   result: Result
-  /** "90+30", "Untimed". */
+  /** "90+30", "10 min", "Untimed". */
   time: string
   /** When it was played (ms): the day is what you said, the hour only puts it in order. */
   playedAt: number
@@ -173,11 +174,11 @@ export function clockIn(headers: PgnHeaders): string {
   return Number(m[2]) > 0 ? `${m[2]}+${m[3] ?? 0}` : '-'
 }
 
-/** "5400+30" → "90+30"; "-" → "Untimed". */
+/** "5400+30" → "90+30"; "600+0" → "10 min"; "-" → "Untimed". */
 export function clockName(clock: string): string {
   if (clock === '-') return 'Untimed'
   const [base, inc] = clock.split('+').map(Number)
-  return `${+(base / 60).toFixed(1)}+${inc}`
+  return timeText(`${+(base / 60).toFixed(1)}+${inc}`)
 }
 
 export interface Details {

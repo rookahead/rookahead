@@ -1,4 +1,5 @@
 import { DEFAULT_POSITION } from 'chess.js'
+import { timeText } from './clock'
 import { standardMoves } from './cloudEval'
 import { lichessNow, lichessTokenRefused } from './lichessAuth'
 
@@ -434,7 +435,7 @@ export interface IncomingChallenge {
   from: string
   /** The game it's a rematch of, if it is one. */
   rematchOf: string | null
-  /** Its clock, "10+5" (null for no clock or days a move), and whether it's rated. */
+  /** Its clock, "10 min" or "10+5" (null for no clock or days a move), and whether it's rated. */
   clock: string | null
   rated: boolean
   /** A game Rookahead's board can play: standard chess, blitz or slower (Lichess's rule for a challenge on an app). */
@@ -448,7 +449,7 @@ export function incomingFrom(c: Record<string, unknown>): IncomingChallenge {
   const from = (c.challenger as Record<string, unknown> | undefined)?.name
   const tc = (c.timeControl ?? {}) as Record<string, unknown>
   const variant = (c.variant as Record<string, unknown> | undefined)?.key
-  const clock = tc.type === 'clock' && typeof tc.limit === 'number' && typeof tc.increment === 'number' ? `${tc.limit / 60}+${tc.increment}` : null
+  const clock = tc.type === 'clock' && typeof tc.limit === 'number' && typeof tc.increment === 'number' ? timeText(`${tc.limit / 60}+${tc.increment}`) : null
   return {
     id: c.id as string,
     from: typeof from === 'string' ? from : 'Your opponent',

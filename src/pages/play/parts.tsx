@@ -228,14 +228,15 @@ export function TimeRows({ groups, value, onPick }: { groups: ClockGroup[]; valu
 export function OnlineTime({ groups, value, onPick, rated, onRated }: { groups: ClockGroup[]; value: string; onPick: (value: string) => void; rated: boolean; /** Not when it can only be casual. */ onRated?: (rated: boolean) => void }) {
   const [open, setOpen] = useState(false)
   const group = groups.find((g) => g.clocks.some((c) => c.value === value)) ?? groups[0]
+  const label = group.clocks.find((c) => c.value === value)?.label ?? value
   // A phone has no room under it: the times open in a sheet from the foot.
   const phone = useMediaQuery('(max-width: 1140px)')
   return (
     <div>
       <div className="play-times-top">
-        <button className="play-time" aria-expanded={open} aria-label={`Time: ${value}, ${group.name.toLowerCase()}. Change`} onClick={() => setOpen(!open)}>
+        <button className="play-time" aria-expanded={open} aria-label={`Time: ${label}, ${group.name.toLowerCase()}. Change`} onClick={() => setOpen(!open)}>
           <SpeedMark speed={group.speed} />
-          <strong>{value}</strong>
+          <strong>{label}</strong>
           <svg className="play-time-chevron" viewBox="0 0 24 24" aria-hidden>
             <path d="M6 9l6 6 6-6" />
           </svg>

@@ -1,5 +1,6 @@
 import { useMemo, useState, type CSSProperties } from 'react'
 import { useBoardPrefs } from '../lib/boardPrefs'
+import { timeText } from '../lib/clock'
 import { useFriends } from '../lib/friends'
 import { levelInfo } from '../lib/levels'
 import { canPlay, connectLichess, useLichess } from '../lib/lichessAuth'
@@ -136,13 +137,13 @@ export function PlayFront({ active, games }: { active: boolean; games: MyGame[] 
             className="play-card-time"
             aria-expanded={picking}
             aria-controls="play-card-times"
-            aria-label={`Time: ${online.clock}, ${group.toLowerCase()}. Change`}
+            aria-label={`Time: ${timeText(online.clock)}, ${group.toLowerCase()}. Change`}
             onClick={() => setPicking(!picking)}
           >
             <svg className="play-card-speed" viewBox="0 0 24 24" aria-hidden>
               <path d={SPEED_ICON[group === 'Classical' ? 'classical' : 'rapid']} />
             </svg>
-            <strong>{online.clock}</strong>
+            <strong>{timeText(online.clock)}</strong>
             <svg className="play-card-chevron" viewBox="0 0 24 24" aria-hidden>
               <path d="M6 9l6 6 6-6" />
             </svg>
@@ -183,7 +184,7 @@ export function PlayFront({ active, games }: { active: boolean; games: MyGame[] 
                       setPicking(false)
                     }}
                   >
-                    {clock}
+                    {timeText(clock)}
                   </button>
                 ))}
               </div>

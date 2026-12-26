@@ -1,5 +1,6 @@
 import { Chess } from 'chess.js'
 import type { MoveClass } from './classify'
+import { timeText } from './clock'
 import { winPercent } from './evaluation'
 import type { Facts, Part, Post, PostKind } from './feed'
 import { levelInfo } from './levels'
@@ -100,7 +101,7 @@ export function tilesOf({ kind, facts: f, ply, game }: { kind: PostKind; facts: 
   }
   tiles.push(...accuracy)
   if (f.change) tiles.push([signed(f.change), f.speed ?? 'Rating'])
-  else if (f.time && f.speed) tiles.push([f.time, f.speed])
+  else if (f.time && f.speed) tiles.push([timeText(f.time), f.speed])
   return tiles
 }
 

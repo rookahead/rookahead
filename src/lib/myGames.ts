@@ -3,7 +3,7 @@
 import { Chess } from 'chess.js'
 import { loadAdded, type AddedGame } from './addedGames'
 import * as chesscom from './chesscom'
-import { clockLabel } from './clock'
+import { clockLabel, timeText } from './clock'
 import type { Color } from './evaluation'
 import { loadGames, type CoachSession, type PlayedGame } from './games'
 import { movesInPgn } from './home'
@@ -206,7 +206,8 @@ export function fromAdded(game: AddedGame): MyGame {
     black: game.color === 'black' ? you : them,
     color: game.color,
     result: game.result,
-    time: game.time,
+    // (One added before times were said this way still has "10+0".)
+    time: timeText(game.time),
     moves: movesInPgn(game.pgn),
     endedAt: game.playedAt,
     opening: game.opening,

@@ -2,6 +2,7 @@ import { Chess, DEFAULT_POSITION } from 'chess.js'
 import { ACCOUNTS_ENABLED, accountNow, client, subscribeAccount } from './account'
 import { clockName, everAdded, resultFor, saveAdded, type AddedGame } from './addedGames'
 import { setFriendAsks, startFriendGame } from './challenges'
+import { timeText } from './clock'
 import { endText, LIVE_STATUSES, sideToMove, type FriendClock, type GameStreamHandlers, type OnlineGame, type OnlineState, type Side } from './lichessPlay'
 import { formatClock } from './pgn'
 import { outcomeOf } from './playGame'
@@ -90,8 +91,8 @@ export function readGame(raw: unknown, now = Date.now()): FriendGame | null {
   }
 }
 
-/** "10+0". */
-export const clockOf = (g: Pick<FriendGame, 'initial' | 'increment'>) => `${g.initial / 60_000}+${g.increment / 1000}`
+/** "10 min", "10+5". */
+export const clockOf = (g: Pick<FriendGame, 'initial' | 'increment'>) => timeText(`${g.initial / 60_000}+${g.increment / 1000}`)
 export const isOver = (g: Pick<FriendGame, 'status'>) => g.status !== 'waiting' && !LIVE_STATUSES.has(g.status)
 
 /** Whether `got` can't be news: from before what's known already. */
