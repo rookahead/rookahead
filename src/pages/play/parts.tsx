@@ -196,7 +196,7 @@ export function TimeRows({ groups, value, onPick }: { groups: ClockGroup[]; valu
   return (
     <div className="play-times-rows" role="radiogroup" aria-label="Time">
       {groups.map((g) => (
-        <div key={g.name} className="play-times-row" style={{ gridTemplateColumns: `104px repeat(${columns}, minmax(0, 1fr))` }}>
+        <div key={g.name} className="play-times-row" style={{ gridTemplateColumns: `var(--time-name, 104px) repeat(${columns}, minmax(0, 1fr))` }}>
           <span>
             <SpeedMark speed={g.speed} />
             {g.name}
