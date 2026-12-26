@@ -11578,7 +11578,7 @@ ol.streak-days svg path + path {
 /* The narrowest: smaller words, and the time picked moves left a little, clear of its arrow. */
 @media (max-width: 350px) {
   .play-times-row {
-    --time-name: 78px;
+    --time-name: 73px;
     gap: 5px;
   }
 
@@ -11588,7 +11588,8 @@ ol.streak-days svg path + path {
   }
 
   .play-times-row .play-pick {
-    font-size: 12.5px;
+    font-size: 12px;
+    word-spacing: -0.1em;
   }
 
   .play-card-speed-row {
