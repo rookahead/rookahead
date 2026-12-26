@@ -11221,6 +11221,37 @@ ol.streak-days svg path + path {
   visibility: hidden;
 }
 
+/* The line opens what it's about; it reads as plain words until you point at it. */
+.home-said {
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: opacity 0.2s ease-out;
+}
+
+.home-top .home-said {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (hover: hover) {
+  .home-said:hover {
+    opacity: 0.75;
+  }
+}
+
+.home-said:active {
+  opacity: 0.5;
+  transition-duration: 0s;
+}
+
 /* The widgets: five across the column, 128px tall. */
 .plan-tile.widget {
   height: 128px;
