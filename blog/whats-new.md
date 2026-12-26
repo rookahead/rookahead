@@ -10,7 +10,7 @@ This page lists every change to the verdict rules, so you can see why a move's v
 
 ## 26 December 2026
 
-- **Become a contributor:** six ways to help Rookahead, each with its own badge. Explain ten moves for Coach, use our Android app for Tester, find a bug for Bug hunter, send an idea for Designer, bring three friends for Crew, or donate for Supporter. Press Join and the page counts how far you've got. Badges show on your profile. It's [here](/help), or under More.
+- **Become a contributor:** six ways to help Rookahead, each with its own badge. Explain ten moves for Analyst, use our Android app for Tester, find a bug for Bug hunter, send an idea for Designer, bring three friends for Crew, or donate for Supporter. Press Join and the page counts how far you've got. Badges show on your profile. It's [here](/help), or under More.
   ![Six cards, each with a job, its badge and a button to join, beside the club for people who make Rookahead better](contributors)
 - **Post your rewind to the feed:** press Post to feed on any card of [your 2026 rewind](/2026), add a few words if you like, and post it. Cassie's line goes with it, and the username you typed doesn't. You need an account and a public profile to post, and you can delete it any time.
   ![Two rewind cards on the feed: a win against a 1,901 and a rating up 439, each with a few words and Cassie's line](rewind-post)

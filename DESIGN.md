@@ -417,7 +417,7 @@ added shows its clock where others show the hour, and has a dots menu.
 its right half a shade darker, with a light edge in dark and a dark one in light. On a profile they're 84px (60px on a phone,
 in a row over the buttons) with a ribbon in the edge's colour across them: "#23", TESTER, HUNTER. Beside a name they're
 20px, with no ribbon and a plainer picture. No glow, and nothing moves. Crew, for bringing three friends, is sea green: a pawn, a
-queen and a knight in one yellow boat (small, only the queen). Coach, for explaining ten moves, is purple with a !! in a speech bubble.
+queen and a knight in one yellow boat (small, only the queen). Analyst, for explaining ten moves, is purple with a !! in a speech bubble.
 Designer, an idea we used, is sky blue: a pencil drawing Cassie (small, only the pencil). Never two badges with the same piece alone on a shield. Three more are given by hand: the club's, the Castle,
 is Cassie as a shield, white with battlements and eyes, edged in the board's blue; a supporter's is pink with a white heart;
 the first five supporters' is a pink heart edged in gold with the rook in it, numbered #1 to #5. Those two hearts beat once
@@ -448,7 +448,8 @@ founder's says "You're a valuable member to us", claims at a tap, says "You're F
 numbers at a time, then rests for 3 days. Say what they get, never that we need help. While Home is open nothing joins in front.
 
 **Become a contributor** (/help): on the blog's board, its knight in the room around the cards. Home's columns: on the left six
-jobs, three rows of two, all on one screen (168px cards, 16px apart): Coach, Tester, Bug hunter, Designer, Crew, Supporter. A card has
+jobs, three rows of two, all on one screen (168px cards, 16px apart): Analyst, Tester, Bug hunter, Designer, Crew, Supporter. Never call
+one Coach: that word is for real coaches. A card has
 its name, what to do in a few words, its badge at 116px on the right and Join (a hollow button) at the foot. Joined, the words become
 the count ("3 of 10 moves") over a bar and a blue button that does some of it; earned, a tick and Badge earned. Supporter's button is
 Donate, and it isn't in the app. Joining takes one press and nothing opens; a guest makes an account first and comes back joined. Whoever has

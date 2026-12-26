@@ -28707,7 +28707,7 @@ a.blog-card:not(.latest) .blog-card-desc {
 
 /* Player badges (BadgeMark.tsx): a metal shield, gold, silver or bronze, with a light edge (a dark one on the light
    theme) and a ribbon in the edge's colour. The club's is Cassie in white, edged in the board's blue; a supporter's is
-   pink, and the first five's a pink heart edged in gold. A coach's is purple, a designer's sky blue, the crew's sea green. */
+   pink, and the first five's a pink heart edged in gold. An analyst's is purple, a designer's sky blue, the crew's sea green. */
 .badge-mark {
   flex: none;
   display: block;
@@ -28757,7 +28757,7 @@ a.blog-card:not(.latest) .blog-card-desc {
   --ink: #063b35;
 }
 
-.badge-mark.coach {
+.badge-mark.analyst {
   --metal: #8b5cf6;
   --metal-shade: #7748e4;
   --edge: #ded0ff;
@@ -28808,7 +28808,7 @@ a.blog-card:not(.latest) .blog-card-desc {
   --edge: #0b6659;
 }
 
-:root[data-theme='light'] .badge-mark.coach {
+:root[data-theme='light'] .badge-mark.analyst {
   --edge: #4c25a8;
 }
 

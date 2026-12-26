@@ -83,7 +83,7 @@ function CrewBoat({ small }: { small: boolean }) {
   )
 }
 
-/** The coach's: what he says of a brilliant move. */
+/** The analyst's: what's said of a brilliant move. */
 const Speech = ({ at }: { at: string }) => (
   <g transform={at}>
     <path className="ink" d="M50 20C66 20 76 27.5 76 38.5S66 57 50 57C47.4 57 45 56.8 42.7 56.4L31 62.5L33.4 53C27.4 49.8 24 44.6 24 38.5C24 27.5 34 20 50 20Z" />
@@ -121,7 +121,7 @@ const PICTURE: Record<Exclude<BadgeKind, 'first'>, { large: ReactNode; small: Re
     ),
   },
   crew: { large: <CrewBoat small={false} />, small: <CrewBoat small /> },
-  coach: { large: <Speech at="translate(50 38.5) scale(.95) translate(-50 -40)" />, small: <Speech at="translate(50 50) scale(1.12) translate(-50 -41)" /> },
+  analyst: { large: <Speech at="translate(50 38.5) scale(.95) translate(-50 -40)" />, small: <Speech at="translate(50 50) scale(1.12) translate(-50 -41)" /> },
   // Cassie half drawn, and the pencil drawing her.
   designer: {
     large: (
@@ -168,7 +168,7 @@ const PICTURE: Record<Exclude<BadgeKind, 'first'>, { large: ReactNode; small: Re
   },
 }
 
-const RIBBON: Record<BadgeKind, string> = { founder: 'FOUNDER', castle: 'CASTLE', crew: 'CREW', coach: 'COACH', tester: 'TESTER', bug: 'HUNTER', designer: 'DESIGNER', first: '#1', supporter: 'SUPPORTER' }
+const RIBBON: Record<BadgeKind, string> = { founder: 'FOUNDER', castle: 'CASTLE', crew: 'CREW', analyst: 'ANALYST', tester: 'TESTER', bug: 'HUNTER', designer: 'DESIGNER', first: '#1', supporter: 'SUPPORTER' }
 
 /** The first five's: the heart itself, edged in gold, the rook in it. */
 function Heart({ small }: { small: boolean }) {

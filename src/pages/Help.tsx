@@ -11,7 +11,7 @@ import { TestAppSteps } from '../components/TestApp'
 import { useMediaQuery } from '../hooks/useMediaQuery'
 import { accountNow } from '../lib/account'
 import { startKnight } from '../lib/boardKnight'
-import { COACH_ANSWERS, joinJob, refreshRoles, useJobs, type Job, type Standing } from '../lib/contribute'
+import { ANALYST_MOVES, joinJob, refreshRoles, useJobs, type Job, type Standing } from '../lib/contribute'
 import { openFeedback } from '../lib/feedback'
 import { useHelpPeople, type HelpPeople } from '../lib/help'
 import { inApp } from '../lib/install'
@@ -24,10 +24,10 @@ import '../boardKnight.css'
 // club, and the people who helped (hidden while there's nobody). On the blog's board, its knight hunting pawns in the room
 // around the cards.
 
-type Opened = 'coach' | 'tester' | 'crew'
+type Opened = 'analyst' | 'tester' | 'crew'
 
 const JOBS: { job: Job; name: string; what: string; units: string; go: string }[] = [
-  { job: 'coach', name: 'Coach', what: `Explain ${COACH_ANSWERS} moves`, units: 'moves', go: 'Explain a move' },
+  { job: 'analyst', name: 'Analyst', what: `Explain ${ANALYST_MOVES} moves`, units: 'moves', go: 'Explain a move' },
   { job: 'tester', name: 'Tester', what: 'Use our Android app', units: 'days', go: 'Get the app' },
   { job: 'bug', name: 'Bug hunter', what: 'Find a bug we fix', units: 'bug', go: 'Report a bug' },
   { job: 'designer', name: 'Designer', what: 'Send an idea we use', units: 'idea', go: 'Send an idea' },
@@ -57,7 +57,7 @@ export function HelpPage({ settings }: { settings: Settings }) {
     else setOpen(job)
   }
   const close = () => {
-    if (open === 'coach') refreshRoles()
+    if (open === 'analyst') refreshRoles()
     setOpen(null)
   }
   const donor = Boolean(mine?.badges.some((b) => b.kind === 'supporter' || b.kind === 'first'))

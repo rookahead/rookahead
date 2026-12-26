@@ -918,7 +918,7 @@ grant execute on function public.start_public_week() to authenticated;
 -- Badges. Nobody is given one for signing up:
 --   founder  claimed by the first 100 who used Rookahead on 3 days, numbered in the order they claim
 --   tester   joined the Android app's test, and still opened the app a week or more after first opening it, 14 days on
---   coach    explained 10 moves on /help (my_roles gives it)
+--   analyst  explained 10 moves on /help (my_roles gives it); never `coach`, which is for real ones
 --   bug      a report that led to a fix, by hand: select private.give_badge('name', 'bug')
 --   designer an idea we used, by hand: select private.give_badge('name', 'designer')
 --   castle   the club, for people whose help was used; comes with their place on /help: select private.thank('name', 'Got a verdict fixed')
@@ -939,7 +939,7 @@ create table if not exists public.badges (
 );
 alter table public.badges drop constraint if exists badges_kind_check, drop constraint if exists badges_no_check, drop constraint if exists badges_check;
 alter table public.badges
-  add constraint badges_kind_check check (kind in ('founder', 'castle', 'crew', 'coach', 'tester', 'bug', 'designer', 'first', 'supporter')),
+  add constraint badges_kind_check check (kind in ('founder', 'castle', 'crew', 'analyst', 'tester', 'bug', 'designer', 'first', 'supporter')),
   add constraint badges_no_check check (case kind when 'founder' then no is not null and no between 1 and 100 when 'first' then no is not null and no between 1 and 5 else no is null end);
 drop index if exists public.badges_no;
 create unique index if not exists badges_kind_no on public.badges (kind, no);
@@ -1207,7 +1207,7 @@ stable
 security definer
 set search_path = ''
 as $$
-  select coalesce(jsonb_agg(jsonb_build_object('kind', kind, 'no', no) order by array_position(array['founder', 'castle', 'crew', 'coach', 'tester', 'bug', 'designer', 'first', 'supporter'], kind)), '[]')
+  select coalesce(jsonb_agg(jsonb_build_object('kind', kind, 'no', no) order by array_position(array['founder', 'castle', 'crew', 'analyst', 'tester', 'bug', 'designer', 'first', 'supporter'], kind)), '[]')
   from public.badges where user_id = who;
 $$;
 revoke execute on function public.badges_of(uuid) from public, anon, authenticated;
@@ -1946,14 +1946,14 @@ grant execute on function public.help_people() to anon, authenticated;
 -- The jobs someone has joined on /help. A supporter's isn't one: donating is all there is to it.
 create table if not exists public.contributors (
   user_id uuid not null references public.profiles (id) on delete cascade,
-  job text not null check (job in ('coach', 'tester', 'bug', 'designer', 'crew')),
+  job text not null check (job in ('analyst', 'tester', 'bug', 'designer', 'crew')),
   joined_at timestamptz not null default now(),
   primary key (user_id, job)
 );
 alter table public.contributors enable row level security;
 revoke all on public.contributors from anon, authenticated;
 
--- Your jobs, and how many moves you've explained (10 at most, each move once); with the tenth comes the coach's badge.
+-- Your jobs, and how many moves you've explained (10 at most, each move once); with the tenth comes the analyst's badge.
 -- How far along the others are is in my_badges.
 create or replace function public.my_roles()
 returns jsonb
@@ -1970,7 +1970,7 @@ begin
   end if;
   select count(distinct item) into explained from public.help_answers where user_id = me and task = 'coach';
   if explained >= 10 then
-    insert into public.badges (user_id, kind) values (me, 'coach') on conflict do nothing;
+    insert into public.badges (user_id, kind) values (me, 'analyst') on conflict do nothing;
   end if;
   return jsonb_build_object(
     'jobs', (select coalesce(jsonb_agg(job order by joined_at, job), '[]') from public.contributors where user_id = me),
@@ -1988,7 +1988,7 @@ security definer
 set search_path = ''
 as $$
 begin
-  if join_job.job in ('coach', 'tester', 'bug', 'designer', 'crew') then
+  if join_job.job in ('analyst', 'tester', 'bug', 'designer', 'crew') then
     insert into public.contributors (user_id, job) select id, join_job.job from public.profiles where id = auth.uid() on conflict do nothing;
   end if;
   return public.my_roles();
@@ -2030,11 +2030,11 @@ select
   count(distinct user_id) filter (where detail = 'closed') as closed,
   count(distinct user_id) filter (where detail = 'page') as opened,
   count(distinct user_id) filter (where detail = 'tester') as tester,
-  count(distinct user_id) filter (where detail = 'coach') as coach,
+  count(distinct user_id) filter (where detail in ('coach', 'analyst')) as coach,
   count(distinct user_id) filter (where detail = 'verdict') as verdict,
-  count(distinct user_id) filter (where detail = 'design') as design,
+  count(distinct user_id) filter (where detail in ('design', 'designer')) as design,
   count(distinct user_id) filter (where detail = 'donate') as donate,
-  count(distinct user_id) filter (where detail = 'invite') as invite,
+  count(distinct user_id) filter (where detail in ('invite', 'crew')) as invite,
   count(distinct user_id) filter (where detail in ('invite-copy', 'invite-send')) as sent_link
 from public.usage_events
 where event = 'help'

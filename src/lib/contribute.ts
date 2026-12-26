@@ -7,11 +7,11 @@ import { logUse } from './usage'
 // The jobs on /help: join one, and it counts towards its badge. Joining is kept with the account (public.contributors in
 // supabase/schema.sql); how far along you are comes from there and from your badges.
 
-export type Job = 'coach' | 'tester' | 'bug' | 'designer' | 'crew'
-const JOBS: Job[] = ['coach', 'tester', 'bug', 'designer', 'crew']
+export type Job = 'analyst' | 'tester' | 'bug' | 'designer' | 'crew'
+const JOBS: Job[] = ['analyst', 'tester', 'bug', 'designer', 'crew']
 
-/** Moves to explain for the coach's badge. */
-export const COACH_ANSWERS = 10
+/** Moves to explain for the analyst's badge. (Never Coach: that's for real ones.) */
+export const ANALYST_MOVES = 10
 
 interface Roles {
   jobs: Job[]
@@ -24,7 +24,7 @@ export function readRoles(raw: unknown): Roles | null {
   const r = raw && typeof raw === 'object' ? (raw as { jobs?: unknown; explained?: unknown }) : null
   if (!r || !Array.isArray(r.jobs)) return null
   const had = r.jobs
-  return { jobs: JOBS.filter((j) => had.includes(j)), explained: typeof r.explained === 'number' ? Math.min(COACH_ANSWERS, Math.max(0, Math.round(r.explained))) : 0 }
+  return { jobs: JOBS.filter((j) => had.includes(j)), explained: typeof r.explained === 'number' ? Math.min(ANALYST_MOVES, Math.max(0, Math.round(r.explained))) : 0 }
 }
 
 export interface Standing {
@@ -41,7 +41,7 @@ export interface Standing {
 export function standing(job: Job, roles: Roles | null, mine: MyBadges | null): Standing {
   const earned = Boolean(mine?.badges.some((b) => b.kind === job))
   const [at, of] = {
-    coach: [roles?.explained ?? 0, COACH_ANSWERS],
+    analyst: [roles?.explained ?? 0, ANALYST_MOVES],
     tester: [mine?.tester?.day ?? 0, TESTER_DAYS],
     bug: [0, 1],
     designer: [0, 1],
@@ -101,7 +101,7 @@ async function ask(job?: Job): Promise<boolean> {
   if (myId() !== id) return false
   set(id, roles ?? (mine?.id === id ? mine.roles : null))
   // The tenth answer brings the badge.
-  if (roles?.explained === COACH_ANSWERS) void refreshBadges()
+  if (roles?.explained === ANALYST_MOVES) void refreshBadges()
   return Boolean(roles)
 }
 
