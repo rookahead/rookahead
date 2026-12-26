@@ -16,8 +16,8 @@ const PICTURE = (
 
 /** The Send feedback window, wherever it was opened from (openFeedback, lib/feedback.ts). */
 export function FeedbackHost() {
-  const kind = useFeedbackOpen()
-  return kind && <FeedbackDialog opensOn={kind} />
+  const open = useFeedbackOpen()
+  return open && <FeedbackDialog key={open.nth} opensOn={open.kind} onGone={() => closeFeedback(open)} />
 }
 
 interface Shot {
@@ -26,7 +26,7 @@ interface Shot {
 }
 
 /** A bug (what happened, the steps, what you expected, where) or an idea, up to three screenshots, then a thank-you. */
-function FeedbackDialog({ opensOn }: { opensOn: FeedbackKind }) {
+function FeedbackDialog({ opensOn, onGone }: { opensOn: FeedbackKind; onGone: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const picker = useRef<HTMLInputElement>(null)
   const [kind, setKind] = useState<FeedbackKind>(opensOn)
@@ -99,7 +99,7 @@ function FeedbackDialog({ opensOn }: { opensOn: FeedbackKind }) {
       className="dialog confirm-dialog feedback-dialog"
       onClose={() => {
         // Unmount once the closing fade (0.16s in index.css) has played.
-        setTimeout(closeFeedback, 160)
+        setTimeout(onGone, 160)
         requestAnimationFrame(() => (document.activeElement as HTMLElement | null)?.blur())
       }}
       onClick={(e) => {

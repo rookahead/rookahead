@@ -238,16 +238,19 @@ export async function shotLinks(paths: string[]): Promise<Record<string, string>
 }
 
 // The Send feedback window, opened from anywhere (the Settings menu, the You tab, the Feedback page), and what it opens on.
-let open: FeedbackKind | null = null
+let open: { kind: FeedbackKind; nth: number } | null = null
+let opened = 0
 const openListeners = new Set<() => void>()
 const tellOpen = () => openListeners.forEach((l) => l())
 /** Opens it; a guest gets the Feedback page instead, which asks them to sign up or log in. */
 export const openFeedback = (kind: FeedbackKind = 'bug') => {
   if (accountNow().status === 'guest') return navigate('/feedback')
-  open = kind
+  open = { kind, nth: ++opened }
   tellOpen()
 }
-export const closeFeedback = () => {
+/** Lets go of the one that has faded out, unless another was opened meanwhile. */
+export const closeFeedback = (faded: typeof open) => {
+  if (open !== faded) return
   open = null
   tellOpen()
 }

@@ -58,7 +58,8 @@ export function HelpPage({ settings }: { settings: Settings }) {
   }
   const close = () => {
     if (open === 'analyst') refreshRoles()
-    setOpen(null)
+    // Not one opened while this was fading out.
+    setOpen((now) => (now === open ? null : now))
   }
   const donor = Boolean(mine?.badges.some((b) => b.kind === 'supporter' || b.kind === 'first'))
   const contributor = donor || JOBS.some(({ job }) => of(job).joined)
