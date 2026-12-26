@@ -101,6 +101,10 @@ export function puzzleTheme(pathname: string): string | null {
  * your history. */
 export const isPuzzleHub = (pathname: string) => /^\/puzzles(\/(dashboard|themes|history))?\/?$/.test(pathname)
 
+/** A board to play or solve on: every way to play, every puzzle, and a game you're watching. The sidebar folds itself
+ * there. (index.html has the same list, for the loading screen.) */
+export const isBoardPage = (pathname: string) => /^\/(play\/(online|computer|coach|friend)|puzzles\/(rated|sprint|daily|mistakes|themes\/[A-Za-z0-9]+)|watch\/[A-Za-z0-9]{8})\/?$/.test(pathname)
+
 /** The Settings page's section: /settings/board and so on; plain /settings is none (phones show the list). */
 export function settingsSection(pathname: string): SettingsSection | null {
   const m = new RegExp(`^/settings/(${SECTIONS})/?$`).exec(pathname)
@@ -219,6 +223,7 @@ function markChange(how: { slide?: string | null; swap?: string; swapPieces?: bo
     delete dataset.zoom
     delete dataset.zoomCard
     delete dataset.zoomNew
+    delete dataset.fold
   }
   clear()
   if (how.slide) dataset.slide = how.slide
@@ -302,9 +307,19 @@ function notify(first?: () => void, opener?: Element | null, back = false) {
         el.style.contentVisibility = 'hidden'
       }
     }
+    // Into a board's page the sidebar folds, and out of it it opens: the page starts further left or right.
+    const beside = () => ({ x: document.querySelector('.shell-page')?.getBoundingClientRect(), side: document.querySelector('.sidebar')?.getBoundingClientRect().width })
+    const was = beside()
     void startViewTransition(() => {
       flushSync(update)
       skipFades()
+      const now = beside()
+      if (was.x && now.x && was.side && now.side && was.x.left !== now.x.left) {
+        root.style.setProperty('--page-was-x', `${was.x.left - now.x.left}px`)
+        root.style.setProperty('--page-was-w', `${was.x.width}px`)
+        root.style.setProperty('--side-was-w', `${was.side}px`)
+        root.dataset.fold = was.side > now.side ? 'in' : was.side < now.side ? 'out' : 'open'
+      }
       if (shut) {
         grown = openingCard(left)
         grown?.classList.add('zoom-opener')
@@ -321,7 +336,7 @@ function notify(first?: () => void, opener?: Element | null, back = false) {
         done()
         grown?.classList.remove('zoom-opener')
         root.style.removeProperty('--zoom-left-at')
-        root.style.removeProperty('--page-was-at')
+        for (const at of ['--page-was-at', '--page-was-x', '--page-was-w', '--side-was-w']) root.style.removeProperty(at)
       })
   } else update()
 }

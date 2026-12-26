@@ -5,8 +5,6 @@ import { Face } from './DefaultFace'
 import { Link } from './Link'
 
 interface Props {
-  rail: boolean
-  onSettings: () => void
   /** The row of icons over it (Sidebar.tsx, SidebarTools). */
   tools?: ReactNode
 }
@@ -34,13 +32,13 @@ export function AvatarFace({ account }: { account: Account | null }) {
  * Who you are and the way into settings, at the foot of the sidebar, with no box of its own: the sidebar's row of
  * icons, then you on the menu's lines. Guests get the way to sign up.
  */
-export function UserCard({ rail, onSettings, tools }: Props) {
+export function UserCard({ tools }: Props) {
   const { status, account, username, needsUsername, sync } = useAccount()
   const guest = status !== 'signed-in'
   const onProfile = useRoute() === 'games'
   const canSignUp = ACCOUNTS_ENABLED && status === 'guest'
-  // Expanded, a guest gets the row, then real buttons side by side: Sign up (the one coloured thing) and Log in.
-  if (canSignUp && !rail) {
+  // A guest gets the row, then real buttons side by side: Sign up (the one coloured thing) and Log in.
+  if (canSignUp) {
     return (
       <div className="user-card guest-card">
         {tools}
@@ -57,13 +55,8 @@ export function UserCard({ rail, onSettings, tools }: Props) {
   }
   // Until the username arrives (just signed in, on a new device) nothing shows, rather than the Google name.
   const waiting = !username && !needsUsername && status !== 'guest'
-  const face = canSignUp ? '?' : waiting ? '' : <AvatarFace account={account} />
-  // In the rail only the avatar shows, so it's the way into settings (sign-up is in there too).
-  const avatar = rail ? (
-    <button className={`user-avatar ${guest ? 'guest' : ''}`} onClick={onSettings} aria-label="Settings" title="Settings">
-      {face}
-    </button>
-  ) : (
+  const face = waiting ? '' : <AvatarFace account={account} />
+  const avatar = (
     <span className={`user-avatar ${guest ? 'guest' : ''}`} aria-hidden>
       {face}
     </span>
@@ -88,7 +81,7 @@ export function UserCard({ rail, onSettings, tools }: Props) {
       </div>
     )
   }
-  // Anyone else (and a guest on the rail): the avatar and a line, then the row.
+  // Anyone else: the avatar and a line, then the row.
   return (
     <div className="user-card stacked">
       {tools}

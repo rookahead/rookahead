@@ -27,7 +27,7 @@ import { BoardPrefsContext } from './lib/boardPrefs'
 import { regradeStale } from './lib/regrade'
 import { titleFor } from './lib/pageMeta'
 import { slidesByHand, tabSlide } from './lib/nav'
-import { chatName, friendGameId, inviterName, navigate, playerName, playerView, routeFor, scrollLeftAt, settingsSection, usePathname, useRoute, watchedId, type Route } from './lib/router'
+import { chatName, friendGameId, inviterName, isBoardPage, navigate, playerName, playerView, routeFor, scrollLeftAt, settingsSection, usePathname, useRoute, watchedId, type Route } from './lib/router'
 import { recentGame } from './lib/session'
 import { useSettings } from './lib/settings'
 import { useStoreVersion } from './lib/syncBus'
@@ -62,8 +62,6 @@ import { YouPage } from './pages/You'
 const OpeningsPage = lazy(() => import('./pages/Openings').then((m) => ({ default: m.OpeningsPage })))
 const YearPage = lazy(() => import('./pages/Year').then((m) => ({ default: m.YearPage })))
 
-/** Whether the sidebar is collapsed to a rail ('rail') or full ('expanded', the default), on every page. */
-const SIDEBAR_KEY = 'rookahead.sidebar'
 /** How long the account page takes to fade in, and out (the .auth-layer animations in index.css). */
 const AUTH_FADE_MS = 220
 
@@ -85,14 +83,6 @@ function paintStatusBar() {
 const GAMES_EARLY_MS = 1500
 /** A little longer than the pages' slide (index.css, .page-leaving). */
 const SLIDE_MS = 320
-
-const readRail = () => {
-  try {
-    return localStorage.getItem(SIDEBAR_KEY) === 'rail'
-  } catch {
-    return false
-  }
-}
 
 /** The app shell: settings, the engine (shared by every page), navigation and the current page. */
 export default function App() {
@@ -122,7 +112,8 @@ export default function App() {
   useEffect(() => {
     if (accountStatus === 'signed-in') setInside(false)
   }, [accountStatus])
-  const [rail, setRail] = useState(readRail)
+  // Folded beside a board, and only there: the game has the room. Pointing at it opens it (Sidebar.tsx).
+  const rail = isBoardPage(pathname)
   // Analysis mounts on first visit and then stays, hidden, so a running review or a loaded game
   // survives a trip to Home. Opening a game from Home remounts it (new key) to read that game.
   // /board (Analyze) is the same page, opened on a clean board.
@@ -283,17 +274,6 @@ export default function App() {
     if (accountStatus === 'signed-in' && needsUsername && !auth) openAccountPage('signup')
   }, [accountStatus, needsUsername, auth])
 
-  const toggleRail = () => {
-    setRail((was) => {
-      try {
-        localStorage.setItem(SIDEBAR_KEY, was ? 'expanded' : 'rail')
-      } catch {
-        // Not remembered; fine.
-      }
-      return !was
-    })
-  }
-
   const enter = () => {
     setInside(true)
     window.scrollTo(0, 0)
@@ -318,9 +298,7 @@ export default function App() {
   const openSettings = () => navigate('/settings')
   const userCard = (
     <UserCard
-      rail={rail}
-      onSettings={openSettings}
-      tools={<SidebarTools rail={rail} onToggleRail={toggleRail} settings={settings} onChange={updateSettings} settingsOpen={route === 'settings'} onSettings={openSettings} />}
+      tools={<SidebarTools settings={settings} onChange={updateSettings} settingsOpen={route === 'settings'} onSettings={openSettings} />}
     />
   )
 

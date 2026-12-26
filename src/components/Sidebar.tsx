@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useRef, useState, type FocusEvent, type ReactNode } from 'react'
+import { useCallback, useEffect, useId, useRef, useState, type FocusEvent, type MouseEvent, type PointerEvent as PointerEvent_, type ReactNode, type RefObject } from 'react'
 import { useAccount } from '../lib/account'
 import { DISCORD, NAV_ITEMS, type NavItem } from '../lib/nav'
 import type { Route } from '../lib/router'
@@ -26,8 +26,6 @@ export const DISCORD_MARK = (
 )
 
 interface ToolsProps {
-  rail: boolean
-  onToggleRail: () => void
   settings: Settings
   onChange: (patch: Partial<Settings>) => void
   settingsOpen: boolean
@@ -38,7 +36,7 @@ interface ToolsProps {
  * The user card's row (UserCard, tools): Friends, Messages, the bell and Settings, which opens a menu. A guest has no
  * messages, and Discord in their place.
  */
-export function SidebarTools({ rail, onToggleRail, settings, onChange, settingsOpen, onSettings }: ToolsProps) {
+export function SidebarTools({ settings, onChange, settingsOpen, onSettings }: ToolsProps) {
   const guest = useAccount().status === 'guest'
   const [menuAt, setMenuAt] = useState<HTMLElement | null>(null)
   const closeMenu = useCallback(() => setMenuAt(null), [])
@@ -67,14 +65,14 @@ export function SidebarTools({ rail, onToggleRail, settings, onChange, settingsO
       >
         <Gear />
       </button>
-      {menuAt && <SettingsMenu anchor={menuAt} rail={rail} onToggleRail={onToggleRail} settings={settings} onChange={onChange} onAll={onSettings} onClose={closeMenu} />}
+      {menuAt && <SettingsMenu anchor={menuAt} settings={settings} onChange={onChange} onAll={onSettings} onClose={closeMenu} />}
     </div>
   )
 }
 
 interface Props {
   route: Route
-  /** Icons only; the full sidebar is the default. */
+  /** Folded to its icons; pointing at it opens it over the page. */
   rail: boolean
   /** The user card. */
   footer: ReactNode
@@ -102,16 +100,88 @@ export function NavItemIcon({ item }: { item: Pick<NavItem, 'icon' | 'grid' | 'c
   )
 }
 
+/** Pointed at this long, the folded sidebar opens; left this long, it folds again. */
+const OPEN_MS = 30
+const SHUT_MS = 60
+/** Its full width, px (index.css). */
+const FULL_W = 216
+
+/**
+ * The folded sidebar, open for now: while the pointer (or the keyboard) is in it, or something opened from it is on
+ * screen. A finger's first tap on it only opens it; a press anywhere else folds it.
+ */
+function useOpened(side: RefObject<HTMLElement | null>, folded: boolean) {
+  const [opened, setOpened] = useState(false)
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const swallow = useRef(false)
+  const wait = (then: () => void, ms: number) => {
+    clearTimeout(timer.current)
+    timer.current = setTimeout(then, ms)
+  }
+  const open = (ms = 0) => (ms ? wait(() => setOpened(true), ms) : (clearTimeout(timer.current), setOpened(true)))
+  const shut = () =>
+    wait(() => {
+      const at = document.activeElement
+      const typing = at instanceof HTMLInputElement && side.current?.contains(at)
+      // Its windows and menus stand beside it: it stays while they do.
+      if (typing || document.querySelector('.side-window, .account-menu, .side-menu') || side.current?.matches(':hover')) shut()
+      else setOpened(false)
+    }, SHUT_MS)
+  useEffect(() => () => clearTimeout(timer.current), [])
+  // It wipes open and shut once it's folded; the folding itself, with a new page, is at once.
+  const [wipes, setWipes] = useState(false)
+  useEffect(() => {
+    if (!folded) return setWipes(false)
+    const t = setTimeout(() => setWipes(true), 50)
+    return () => clearTimeout(t)
+  }, [folded])
+  useEffect(() => {
+    if (!folded || !opened) return
+    const onDown = (e: PointerEvent) => {
+      if ((e.target as Element).closest('.sidebar, .side-window, .account-menu, dialog')) return
+      const at = document.activeElement
+      if (at instanceof HTMLElement && side.current?.contains(at)) at.blur()
+      // With one of its windows up, that shuts first.
+      if (document.querySelector('.side-window, .account-menu')) shut()
+      else setOpened(false)
+    }
+    document.addEventListener('pointerdown', onDown)
+    return () => document.removeEventListener('pointerdown', onDown)
+  })
+  return {
+    opened: folded && opened,
+    wipes: folded && wipes,
+    on: {
+      onPointerEnter: (e: PointerEvent_) => e.pointerType !== 'touch' && open(opened ? 0 : OPEN_MS),
+      onPointerLeave: (e: PointerEvent_) => e.pointerType !== 'touch' && shut(),
+      onPointerDownCapture: (e: PointerEvent_) => {
+        swallow.current = e.pointerType === 'touch' && folded && !opened
+        if (swallow.current) open()
+      },
+      onClickCapture: (e: MouseEvent) => {
+        if (!swallow.current) return
+        swallow.current = false
+        e.preventDefault()
+        e.stopPropagation()
+      },
+      onFocus: (e: FocusEvent) => e.target.matches(':focus-visible') && open(),
+      onBlur: (e: FocusEvent) => !side.current?.contains(e.relatedTarget) && shut(),
+    },
+  }
+}
+
 /**
  * Desktop navigation: a floating panel, full window height, with the logo at the top
- * and the user card at the bottom. Collapsing (in its Settings menu) folds it to a rail of icons at once: the icons, logo and avatar keep their places
- * while the words fade. The logo is the way Home in both.
+ * and the user card at the bottom. Beside a board it's a rail: the logo, the
+ * pages' icons and you, each where it is in the full one, so nothing jumps when pointing at it opens the rest over the page.
  */
-export function Sidebar({ route, rail, footer, onGameReview }: Props) {
+export function Sidebar({ route, rail: folded, footer, onGameReview }: Props) {
   const toReview = useReviewBadge()
   // An item's own pages, beside it while it's pointed at (or focused). A moment's wait before it opens (passing over
   // on the way down doesn't flash it) and before it closes (time to cross the gap into it).
   const side = useRef<HTMLElement>(null)
+  const { opened, wipes, on } = useOpened(side, folded)
+  const rail = folded && !opened
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   /** When the one showing came: a click just after pointing opened it is meant to open it, not to close it. */
   const shownAt = useRef(0)
@@ -121,11 +191,11 @@ export function Sidebar({ route, rail, footer, onGameReview }: Props) {
     clearTimeout(timer.current)
     const at = el.getBoundingClientRect()
     if (menu?.item.id !== item.id) shownAt.current = performance.now()
-    setMenu({ item, top: at.top - 8, left: (side.current?.getBoundingClientRect().right ?? at.right) + 10 })
+    setMenu({ item, top: at.top - 8, left: FULL_W + 10 })
   }
   const openSoon = (item: NavItem, el: HTMLElement) => {
     clearTimeout(timer.current)
-    if (!item.menu || (item.inPlace && !rail)) return setMenu(null)
+    if (!item.menu || item.inPlace) return setMenu(null)
     // Already open on another item: move over at once.
     if (menu) return place(item, el)
     timer.current = setTimeout(() => place(item, el), 250)
@@ -137,6 +207,8 @@ export function Sidebar({ route, rail, footer, onGameReview }: Props) {
   }
   /** More, open in place. It stays as you left it while you go from page to page. */
   const [open, setOpen] = useState(false)
+  // Folded again, it's shut, so the icons under it are back in their places.
+  if (rail && open) setOpen(false)
   const pick = (path: string) => {
     if (path === '/help') logUse('help', 'card')
     setMenu(null)
@@ -166,7 +238,7 @@ export function Sidebar({ route, rail, footer, onGameReview }: Props) {
   }, [menu])
 
   return (
-    <aside ref={side} className={`sidebar ${rail ? 'rail' : ''}`} aria-label="Sidebar">
+    <aside ref={side} className={`sidebar ${rail ? 'rail' : ''} ${opened ? 'over' : ''} ${wipes ? 'wipes' : ''}`} aria-label="Sidebar" {...on}>
       <div className="sidebar-head">
         <Link to="/" className="sidebar-brand" aria-label="Rookahead home" title="Home">
           <RookLogo />
@@ -184,7 +256,6 @@ export function Sidebar({ route, rail, footer, onGameReview }: Props) {
               to={item.path}
               className={`sidebar-item ${here ? 'active' : ''} ${item.id === 'analysis' ? 'review-item' : ''}`}
               aria-current={here ? 'page' : undefined}
-              title={rail && !item.menu ? item.label : undefined}
               aria-haspopup={item.menu ? 'menu' : undefined}
               aria-expanded={item.menu ? menu?.item.id === item.id : undefined}
               onMouseEnter={(e) => openSoon(item, e.currentTarget)}
@@ -210,7 +281,7 @@ export function Sidebar({ route, rail, footer, onGameReview }: Props) {
                 </span>
               )}
             </Link>
-          ) : item.menu && item.inPlace && !rail ? (
+          ) : item.menu && item.inPlace ? (
             // More: a click opens it under its own row, a cross for its icon, and another closes it.
             <div key={item.id} className={`side-drop ${open ? 'open' : ''}`}>
               <button className="sidebar-item" aria-expanded={open} aria-controls="side-drop" onMouseEnter={() => setMenu(null)} onClick={() => setOpen(!open)}>
@@ -252,11 +323,10 @@ export function Sidebar({ route, rail, footer, onGameReview }: Props) {
               </div>
             </div>
           ) : item.menu ? (
-            // No page of its own (Community, Study, and More on the rail): a click opens its menu at once, as pointing at it does after a moment.
+            // No page of its own (Community, Study): a click opens its menu at once, as pointing at it does after a moment.
             <button
               key={item.id}
               className="sidebar-item"
-              title={rail ? item.label : undefined}
               aria-haspopup="menu"
               aria-expanded={menu?.item.id === item.id}
               onMouseEnter={(e) => openSoon(item, e.currentTarget)}
@@ -302,7 +372,7 @@ export function Sidebar({ route, rail, footer, onGameReview }: Props) {
       )}
       <div className="sidebar-foot">
         {/* Support: the donate page, outside the app, so a plain link. In the heart's pink. */}
-        <a className="sidebar-support" href="/donate" title={rail ? 'Support Rookahead' : undefined}>
+        <a className="sidebar-support" href="/donate">
           <svg viewBox="0 0 24 24" aria-hidden>
             <path d={HEART} />
           </svg>

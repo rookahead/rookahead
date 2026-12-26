@@ -949,39 +949,58 @@ svg {
 }
 
 /*
- * The rail: the same panel at 72px, at once (sliding it laid the page beside it out again on every frame,
- * which stuttered). Icons, logo and avatar are placed so they sit on the rail's centre line (36px) in both
- * states; the words fade out and the width clips them.
+ * The rail: the same panel at 72px: the logo, the pages' icons and your picture, on its centre line (36px) and where they
+ * are in the full one. The width clips the words; the foot's buttons wait for the full one.
  */
 .sidebar.rail {
   width: 72px;
 }
 
-:root {
-  --side-t: 0.32s;
-  --side-ease: cubic-bezier(0.32, 0.72, 0, 1);
+/* Pointed at, the full one over the page, which keeps still. In the page's colour with no edge, so it reads as the page. */
+.sidebar:is(.rail, .over) {
+  height: 100vh;
+  padding-bottom: 24px;
+  border-radius: 0;
+  background: var(--bg);
+}
+
+/* It wipes open and shut, the page beside it never laid out again. */
+.sidebar.wipes {
+  transition: width 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.sidebar.rail :is(.sidebar-wordmark, .sidebar-label, .side-badge, .soon-tag, .user-card-text) {
+  opacity: 0;
+}
+
+.sidebar.wipes.rail :is(.sidebar-wordmark, .sidebar-label, .side-badge, .soon-tag, .user-card-text) {
+  transition: opacity 0.08s linear 0.12s;
+}
+
+/* As wide while it wipes as when it's open, so nothing in them squeezes. */
+.sidebar:is(.rail, .over) :is(.sidebar-support, .player-search, .user-card-tools, .guest-card-buttons) {
+  box-sizing: border-box;
+  min-width: 192px;
+}
+
+.sidebar.rail :is(.sidebar-support, .player-search, .user-card-tools, .guest-card-buttons) {
+  visibility: hidden;
+  opacity: 0;
+}
+
+.sidebar.wipes :is(.sidebar-support, .player-search, .user-card-tools, .guest-card-buttons) {
+  transition: opacity 0.12s ease, visibility 0s;
+}
+
+.sidebar.wipes.rail :is(.sidebar-support, .player-search, .user-card-tools, .guest-card-buttons) {
+  transition: opacity 0.12s ease, visibility 0s linear 0.12s;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :root {
-    --side-t: 0s;
+  .sidebar.wipes,
+  .sidebar.wipes * {
+    transition: none !important;
   }
-}
-
-/* Fade in once there's room (expanding); fade out at once (collapsing). */
-.sidebar-wordmark,
-.sidebar-label,
-.side-badge,
-.soon-tag,
-.user-card-text,
-.user-card-gear {
-  transition: opacity 0.2s ease 0.12s, visibility 0s;
-}
-
-.sidebar.rail :is(.sidebar-wordmark, .sidebar-label, .side-badge, .soon-tag, .user-card-text, .user-card-gear) {
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity 0.1s ease, visibility 0s linear var(--side-t);
 }
 
 .sidebar-head {
@@ -1064,7 +1083,7 @@ svg {
 
 /* Support: one big button over the search, in the heart's pink rather than your colour, its heart and word on
    the menu's lines (icons at 26px, words at 58px). The sidebar's foot is buttons, not rows: Support, Search, Sign up
-   and Log in are all 40px tall. On the rail, the heart. */
+   and Log in are all 40px tall. The rail has none of them. */
 .sidebar-support {
   flex: none;
   display: flex;
@@ -1092,15 +1111,6 @@ svg {
   width: 20px;
   height: 20px;
   fill: currentColor;
-}
-
-.sidebar.rail .sidebar-support {
-  width: 48px;
-  gap: 0;
-}
-
-.sidebar.rail .sidebar-support .sidebar-label {
-  display: none;
 }
 
 /* The way in to the year's rewind (YearWay.tsx), one of Home's banners, on its first card's blue: three of the cards coming up over its edge. */
@@ -1369,14 +1379,10 @@ svg {
   box-sizing: border-box;
 }
 
-/* Search players: a box over your card; what it finds opens above it. Not on the rail. */
+/* Search players: a box over your card; what it finds opens above it. */
 .player-search {
   position: relative;
   flex: none;
-}
-
-.sidebar.rail .player-search {
-  display: none;
 }
 
 .player-search-box {
@@ -12420,8 +12426,7 @@ button.user-avatar.guest:hover {
   font-weight: 600;
 }
 
-/* The row over you: Friends, Messages, the bell and Settings, plain icons that take a tint when pointed at. On the rail
-   one over the other, on the avatar's line. */
+/* The row over you: Friends, Messages, the bell and Settings, plain icons that take a tint when pointed at. */
 .user-card-tools {
   display: grid;
   grid-auto-flow: column;
@@ -12456,13 +12461,7 @@ button.user-avatar.guest:hover {
   height: 18px;
 }
 
-.sidebar.rail .user-card-tools {
-  grid-auto-flow: row;
-  grid-template-columns: 38px;
-  padding-left: 5px;
-}
-
-/* Signed in (or on the rail): the row on top, you under. */
+/* Signed in: the row on top, you under. */
 .user-card.stacked {
   flex-direction: column;
   align-items: stretch;
@@ -12478,6 +12477,7 @@ button.user-avatar.guest:hover {
 /* Signed in, you are a row as wide and tall as the menu's: your name from its icons' line, your photo small at
    the row's right end, always in the same place. On the rail the photo alone, on its centre line. */
 .sidebar .user-card.stacked > .user-card-who {
+  position: relative;
   flex: none;
   width: 100%;
   max-width: 100%;
@@ -12510,10 +12510,27 @@ button.user-avatar.guest:hover {
   font-size: 13px;
 }
 
-.sidebar.rail .user-card.stacked > .user-card-who {
-  max-width: 48px;
+/* On the rail your picture is on its line, and stays there as it opens, your name beside it on the words' line. */
+.sidebar:is(.rail, .over) .user-card.stacked > .user-card-who {
   padding: 0 10px;
-  gap: 0;
+}
+
+.sidebar:is(.rail, .over) .user-card.stacked > .user-card-who .user-avatar {
+  order: 0;
+  margin-left: 0;
+}
+
+/* Something new in the bell, Messages or Friends, which the rail hides: a dot on your picture. */
+.sidebar.rail .user-card.stacked:has(.bell-dot) > .user-card-who::after {
+  content: '';
+  position: absolute;
+  top: 4px;
+  left: 32px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--brand);
+  box-shadow: 0 0 0 2px var(--bg);
 }
 
 .user-card-top {
@@ -14223,6 +14240,46 @@ a.gs-brand:focus-visible {
 
 ::view-transition-new(page) {
   animation: page-in 0.34s cubic-bezier(0.22, 1, 0.36, 1) 0.04s both;
+}
+
+/* The sidebar folding or opening on the way (router.ts, data-fold): the page you leave fades where it was and as wide as
+   it was, instead of being fitted to the next one's place, and the sidebar wipes shut or open as it does when pointed
+   at, the two pictures of it fading into each other: what's in both, the icons, doesn't change. */
+:root[data-fold]::view-transition-old(page) {
+  inline-size: var(--page-was-w);
+  translate: var(--page-was-x) var(--page-was-at, 0px);
+}
+
+:root[data-fold]::view-transition-old(sidebar) {
+  display: block;
+  inline-size: var(--side-was-w);
+  animation: page-out 0.2s linear both;
+}
+
+:root[data-fold]::view-transition-new(sidebar) {
+  animation: fade-in 0.2s linear both;
+}
+
+:root[data-fold]::view-transition-old(sidebar),
+:root[data-fold]::view-transition-new(sidebar) {
+  mix-blend-mode: plus-lighter;
+}
+
+:root[data-fold='in']::view-transition-old(sidebar) {
+  animation: page-out 0.2s linear both, sidebar-shut 0.2s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+:root[data-fold='out']::view-transition-new(sidebar) {
+  animation: fade-in 0.2s linear both, sidebar-shut 0.2s cubic-bezier(0.8, 0, 0.6, 1) reverse both;
+}
+
+@keyframes sidebar-shut {
+  from {
+    clip-path: inset(0);
+  }
+  to {
+    clip-path: inset(0 144px 0 0);
+  }
 }
 
 /* One phone tab to another: the two pages slide along together, like a track, towards the tab you chose. These
@@ -21597,15 +21654,10 @@ strong.settings-value {
   background: var(--btn);
 }
 
-/* The rail is only as wide as the avatar: so is the button, or focusing it would scroll the rail sideways. */
 .sidebar .user-card-who {
   max-width: 200px;
   overflow: hidden;
-  transition: background 0.12s, max-width var(--side-t) var(--side-ease);
-}
-
-.sidebar.rail .user-card-who {
-  max-width: 44px;
+  transition: background 0.12s;
 }
 
 .sidebar.rail .user-card-who:hover,

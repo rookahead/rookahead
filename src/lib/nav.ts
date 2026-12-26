@@ -17,7 +17,7 @@ export interface NavItem {
   also?: Route[]
   /** Its own pages, shown beside it when it's pointed at (desktop): Community's feed, leaderboard and blog, Study's two boards. */
   menu?: NavShortcut[]
-  /** Its menu opens under its row and pushes the rest down (beside it on the rail, which has no room for words). */
+  /** Its menu opens under its row and pushes the rest down. */
   inPlace?: boolean
 }
 
