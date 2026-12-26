@@ -25,7 +25,7 @@ import { Gear } from './UserCard'
 import { WindowDialog } from './WindowDialog'
 
 // The bell: challenges to you, friend requests, our answers to your feedback (opening the Feedback page), a badge to claim or
-// one you've earned (opening Help us get better), a friend who joined with your link (opening their profile), likes on your posts (opening the post), What's new (opening its post) and announcements (opening in a window),
+// one you've earned (opening Become a contributor), a friend who joined with your link (opening their profile), likes on your posts (opening the post), What's new (opening its post) and announcements (opening in a window),
 // less what you've turned off (Settings → Notifications). What friends write and send has its own place (Messages.tsx).
 // A window over the sidebar on a wide screen, a page of its own (/notifications) on a phone.
 

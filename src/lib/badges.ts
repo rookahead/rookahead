@@ -4,11 +4,12 @@ import { inApp } from './install'
 import { loadTesters } from './testers'
 
 // Badges: a founding member's, claimed after a few days here and numbered, a tester's, earned over two weeks in the Android
-// app, the crew's, for bringing three friends (invite.ts), and those given by hand: a bug hunter's, the club's (the Castle, for people whose help was used) and a supporter's,
+// app, the crew's, for bringing three friends (invite.ts), a coach's, for explaining ten moves (contribute.ts), and those given by hand: a bug
+// hunter's, a designer's (an idea we used), the club's (the Castle, for people whose help was used) and a supporter's,
 // the first five of them numbered in a badge of their own. The database decides (supabase/schema.sql, my_badges); someone else's come with
 // their profile (playerPage.ts).
 
-export type BadgeKind = 'founder' | 'castle' | 'crew' | 'tester' | 'bug' | 'first' | 'supporter'
+export type BadgeKind = 'founder' | 'castle' | 'crew' | 'coach' | 'tester' | 'bug' | 'designer' | 'first' | 'supporter'
 
 export interface Badge {
   kind: BadgeKind
@@ -19,9 +20,11 @@ export interface Badge {
 export const BADGE_NAME: Record<BadgeKind, string> = {
   founder: 'Founding member',
   castle: 'The Castle',
-  crew: 'Brought the crew',
+  crew: 'Crew',
+  coach: 'Coach',
   tester: 'Tester',
   bug: 'Bug hunter',
+  designer: 'Designer',
   first: 'First five',
   supporter: 'Supporter',
 }

@@ -28541,8 +28541,7 @@ a.blog-card:not(.latest) .blog-card-desc {
 
 /* Player badges (BadgeMark.tsx): a metal shield, gold, silver or bronze, with a light edge (a dark one on the light
    theme) and a ribbon in the edge's colour. The club's is Cassie in white, edged in the board's blue; a supporter's is
-   pink, and the first five's a pink heart edged in gold. The crew's is the board's blue edged in gold, the rook on it gold
-   with light passing over him. */
+   pink, and the first five's a pink heart edged in gold. A coach's is purple, a designer's sky blue, the crew's sea green. */
 .badge-mark {
   flex: none;
   display: block;
@@ -28586,10 +28585,25 @@ a.blog-card:not(.latest) .blog-card-desc {
 }
 
 .badge-mark.crew {
-  --metal: #2445b8;
-  --metal-shade: #1b3594;
-  --edge: #ffdf85;
-  --ink: #0b1a4d;
+  --metal: #1fae99;
+  --metal-shade: #17978a;
+  --edge: #c9f7ec;
+  --ink: #063b35;
+}
+
+.badge-mark.coach {
+  --metal: #8b5cf6;
+  --metal-shade: #7748e4;
+  --edge: #ded0ff;
+  --ink: #ffffff;
+  --ribbon-ink: #2f1470;
+}
+
+.badge-mark.designer {
+  --metal: #2f9fe8;
+  --metal-shade: #2188cf;
+  --edge: #cdeaff;
+  --ink: #0a2f4d;
 }
 
 .badge-mark.supporter {
@@ -28625,7 +28639,15 @@ a.blog-card:not(.latest) .blog-card-desc {
 }
 
 :root[data-theme='light'] .badge-mark.crew {
-  --edge: #0f2470;
+  --edge: #0b6659;
+}
+
+:root[data-theme='light'] .badge-mark.coach {
+  --edge: #4c25a8;
+}
+
+:root[data-theme='light'] .badge-mark.designer {
+  --edge: #115a8f;
 }
 
 :root[data-theme='light'] .badge-mark.supporter {
@@ -28680,7 +28702,7 @@ a.blog-card:not(.latest) .blog-card-desc {
   letter-spacing: -0.01em;
 }
 
-.badge-mark.supporter text {
+.badge-mark:is(.supporter, .designer) text {
   font-size: 13px;
 }
 
@@ -28693,36 +28715,40 @@ a.blog-card:not(.latest) .blog-card-desc {
   stroke-width: 1.7;
 }
 
-.badge-mark .gold {
+.badge-mark .piece {
+  fill: #ffffff;
   stroke: var(--ink);
   stroke-linejoin: round;
   paint-order: stroke;
 }
 
-/* Light passes over the gold rook now and then; beside a name, once when he's pointed at. */
-@media (prefers-reduced-motion: no-preference) {
-  .badge-mark:not(.small) .glint {
-    animation: glint 4.5s ease-in-out infinite;
-  }
+.badge-mark :is(.boat, .plank) {
+  fill: #ffc64a;
+  stroke: var(--ink);
+  stroke-width: 3;
+  stroke-linejoin: round;
 }
 
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .badge-mark.small:hover .glint,
-  li:hover > .badge-mark.small .glint {
-    animation: glint 1.2s ease-in-out;
-  }
+.badge-mark .plank {
+  stroke-width: 2.4;
 }
 
-@keyframes glint {
-  0%,
-  45% {
-    transform: translateX(0);
-  }
+.badge-mark .sea {
+  fill: #0d6f63;
+}
 
-  80%,
-  100% {
-    transform: translateX(150px);
-  }
+.badge-mark .pencil .line {
+  stroke: var(--ink);
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+
+.badge-mark .drawn {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 4.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 /* Pointed at, a supporter's heart beats. */
@@ -29264,17 +29290,10 @@ a.blog-card:not(.latest) .blog-card-desc {
   height: 24px;
 }
 
-/* ═══════════════ Help us get better (pages/Help.tsx) ═══════════════ */
-/* Home's two columns: the ways to help, then who did; the rewards, then the first five. The knight's board behind. */
+/* ═══════════════ Become a contributor (pages/Help.tsx) ═══════════════ */
+/* Home's two columns: the six jobs; the club, then who helped. The knight's board behind. */
 .help-page {
-  --help-paper: #3a3a3a;
-  --help-line: #565656;
   min-height: 100vh;
-}
-
-:root[data-theme='light'] .help-page {
-  --help-paper: #e4e4e8;
-  --help-line: #c9c9d0;
 }
 
 .help-title {
@@ -29312,12 +29331,11 @@ a.blog-card:not(.latest) .blog-card-desc {
   gap: 20px 40px;
 }
 
-.help > :is(.help-ways, .help-made) {
-  grid-column: 1;
-}
-
-.help > :is(.help-rewards, .help-first) {
-  grid-column: 2;
+.help-side {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
 }
 
 .help .home-card {
@@ -29341,346 +29359,146 @@ a.blog-card:not(.latest) .blog-card-desc {
   padding: 0;
 }
 
-.help-ways {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
+/* Three rows of two, all on one screen: the badge on the right, the button at the foot. */
+.help-jobs {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
 }
 
-/* Launch the app: the navy card, pawns pushing a phone up on its right. */
-.help .help-app {
+.help-job {
+  position: relative;
   box-sizing: border-box;
-  min-height: 148px;
-  padding: 20px;
+  height: 168px;
+  padding: 18px 20px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-  background:
-    linear-gradient(90deg, #0d2a85 12%, transparent 60%),
-    url(./assets/help/raise.webp) center / cover no-repeat,
-    #0d2a85;
-  color: #ffffff;
 }
 
-.help-app h2 {
-  font-size: 21px;
-  line-height: 26px;
+.help .help-job h2 {
+  font-size: 22px;
+  line-height: 28px;
 }
 
-.help-app small {
-  display: block;
+.help-job > small {
   margin-top: 3px;
-  color: #c3d1fb;
+  font-size: 15px;
+  line-height: 20px;
 }
 
-.help-app .btn {
-  height: 46px;
-  padding: 0 20px;
-  border: 0;
+.help-job > .badge-mark {
+  position: absolute;
+  right: 18px;
+  bottom: 26px;
+  width: 116px;
+  height: 116px;
+}
+
+.help-job .btn {
+  box-sizing: border-box;
+  height: 40px;
+  margin-top: auto;
+  padding: 0 22px;
   border-radius: 12px;
-  background: #3b76ff;
-  color: #ffffff;
   font-size: 15px;
 }
 
-.help-app .btn:hover {
-  filter: brightness(1.08);
+.help-going {
+  width: 164px;
+  margin-top: auto;
 }
 
-.help .home-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+.help-going .btn {
+  width: 100%;
+  margin-top: 14px;
+  padding: 0 12px;
 }
 
-.help .home-tile {
-  height: 176px;
-  border: 0;
-  color: inherit;
-  text-align: left;
-  cursor: pointer;
+.help-bar {
+  display: block;
+  height: 8px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--text) 13%, transparent);
 }
 
-/* Bring your friends has a row of its own; and in the app, with no Keep it running, so does the one before it. */
-.help .home-tile:is(.help-friends, :nth-last-child(2):nth-child(odd)) {
-  grid-column: 1 / -1;
+.help-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--brand);
 }
 
-.help-verdicts {
+.help-earned {
+  height: 30px;
+  margin: auto 0 0;
   display: flex;
   align-items: center;
-  margin-bottom: 18px;
+  gap: 7px;
+  font: 650 15px/20px var(--font-ui);
 }
 
-.help-verdicts svg:first-child {
-  rotate: -10deg;
-  margin-right: -10px;
-}
-
-.help-verdicts svg:nth-child(2) {
-  z-index: 1;
-}
-
-.help-verdicts svg:last-child {
-  rotate: 10deg;
-  margin-left: -10px;
-}
-
-.help-design {
-  align-self: flex-end;
-  width: 150px;
-  height: 112px;
-  overflow: visible;
-  will-change: transform;
-}
-
-.help-design .paper {
-  fill: var(--help-paper);
-}
-
-.help-design .line {
-  fill: var(--help-line);
-}
-
-/* As it's left without motion: Cassie drawn, the pencil laid beside her. */
-.help-drawing .body {
-  fill: var(--mascot);
-}
-
-.help-drawing .outline {
+.help-earned svg {
+  width: 19px;
+  height: 19px;
   fill: none;
-  stroke: #3c6bd7;
-  stroke-width: 3;
-  stroke-linejoin: round;
+  stroke: var(--link);
+  stroke-width: 2.8;
   stroke-linecap: round;
-  stroke-dasharray: 228;
+  stroke-linejoin: round;
 }
 
-.help-drawing .eyes {
-  fill: var(--mascot-ink);
-  transform-box: fill-box;
-  transform-origin: center;
-}
-
-.help-drawing :is(.body, .eyes) {
-  transition:
-    opacity 0.4s,
-    scale 0.12s;
-}
-
-.help-drawing.blank :is(.body, .eyes) {
-  opacity: 0;
-  transition: none;
-}
-
-.help-drawing.shut .eyes {
-  scale: 1 0.1;
-}
-
-.help-drawing.out {
-  opacity: 0;
-  transition: opacity 0.5s;
-}
-
-.help-pencil {
-  translate: 104px 92px;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .help-pencil {
-    animation: help-pencil 9s linear infinite;
-  }
-}
-
-/* Nine seconds round: the outline from 5% to 45%, the pencil's stops as far along as its corners are. The line and the rest
-   follow it (Help.tsx, DesignArt). */
-@keyframes help-pencil {
-  0% {
-    translate: 104px 92px;
-  }
-  5.00% {
-    translate: 48px 104px;
-  }
-  14.47% {
-    translate: 48px 50px;
-  }
-  16.23% {
-    translate: 58px 50px;
-  }
-  17.46% {
-    translate: 58px 57px;
-  }
-  18.86% {
-    translate: 66px 57px;
-  }
-  20.09% {
-    translate: 66px 50px;
-  }
-  21.84% {
-    translate: 76px 50px;
-  }
-  23.07% {
-    translate: 76px 57px;
-  }
-  24.47% {
-    translate: 84px 57px;
-  }
-  25.70% {
-    translate: 84px 50px;
-  }
-  27.46% {
-    translate: 94px 50px;
-  }
-  36.93% {
-    translate: 94px 104px;
-  }
-  45.00% {
-    translate: 48px 104px;
+/* On a phone, or beside the club in a narrow window: taller, the badge in the middle. */
+@container (max-width: 640px) {
+  .help-job {
+    height: 206px;
+    padding: 14px;
   }
 
-  52%,
-  100% {
-    translate: 104px 92px;
-  }
-}
-
-.help-heart {
-  align-self: flex-end;
-  width: 112px;
-  height: 101px;
-  margin-bottom: 8px;
-  fill: #111111;
-}
-
-.help-heart path {
-  fill: var(--heart);
-}
-
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  :is(.help-verdicts, .help-heart) {
-    transition: translate 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  .help .help-job h2 {
+    font-size: 18px;
+    line-height: 22px;
   }
 
-  .home-tile:hover :is(.help-verdicts, .help-heart) {
-    translate: 0 -5px;
-  }
-}
-
-/* Bring your friends: the king, and three who could be there, who drop in one after another and stay a while. */
-.help .help-friends {
-  height: 172px;
-}
-
-.help-friends .btn {
-  position: absolute;
-  left: 16px;
-  bottom: 16px;
-  height: 42px;
-  padding: 0 18px;
-  border-radius: 12px;
-  background: var(--brand);
-  color: var(--brand-ink);
-  font-size: 15px;
-}
-
-.help .help-friends .home-tile-art {
-  position: absolute;
-  inset: 0 0 0 auto;
-  width: 62%;
-  height: auto;
-  margin: 0;
-  padding-bottom: 16px;
-  box-sizing: border-box;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  gap: 10px;
-}
-
-.help-friends .sticker {
-  display: block;
-  width: 80px;
-}
-
-.help .help-friends .home-tile-art > .sticker {
-  width: 104px;
-  margin-right: 6px;
-}
-
-.help .help-friends .home-tile-art > span {
-  position: relative;
-}
-
-.help .help-friends .home-tile-art > span > .sticker:not(.gap) {
-  position: absolute;
-  left: 0;
-  bottom: 0;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .help .help-friends .home-tile-art > span > .sticker {
-    transform-origin: 50% 100%;
-    animation: friend-comes 9s linear var(--wait, 0s) infinite backwards;
+  .help-job > small {
+    font-size: 14px;
+    line-height: 18px;
+    white-space: nowrap;
   }
 
-  .help .help-friends .home-tile-art > span > .sticker.gap {
-    animation-name: friend-missing;
+  .help-job > .badge-mark {
+    right: calc(50% - 42px);
+    bottom: 62px;
+    width: 84px;
+    height: 84px;
   }
 
-  .help .help-friends .home-tile-art > span:nth-of-type(2) {
-    --wait: 1.3s;
+  .help-job:has(.help-going .btn) > .badge-mark {
+    right: calc(50% - 36px);
+    bottom: 72px;
+    width: 72px;
+    height: 72px;
   }
 
-  .help .help-friends .home-tile-art > span:nth-of-type(3) {
-    --wait: 2.6s;
-  }
-}
-
-@keyframes friend-comes {
-  0%,
-  9% {
-    opacity: 0;
-    transform: translateY(-34px);
+  .help-job .btn {
+    width: 100%;
+    height: 38px;
+    padding: 0 8px;
   }
 
-  13% {
-    opacity: 1;
-    transform: none;
+  .help-going {
+    width: 100%;
   }
 
-  14.5% {
-    transform: scale(1.06, 0.92);
+  .help-going .btn {
+    margin-top: 8px;
   }
 
-  17%,
-  64% {
-    opacity: 1;
-    transform: none;
-  }
-
-  68%,
-  100% {
-    opacity: 0;
-    transform: none;
-  }
-}
-
-@keyframes friend-missing {
-  0%,
-  11% {
-    opacity: 1;
-  }
-
-  13%,
-  64% {
-    opacity: 0;
-  }
-
-  68%,
-  100% {
-    opacity: 1;
+  .help-earned {
+    align-self: center;
+    height: 38px;
   }
 }
 
@@ -30071,25 +29889,6 @@ a.blog-card:not(.latest) .blog-card-desc {
 }
 
 @media (max-width: 1140px) {
-  .help-friends .btn {
-    right: 16px;
-  }
-
-  .help .help-friends .home-tile-art {
-    inset: 72px 0 76px;
-    width: auto;
-    padding: 0;
-    gap: 6px;
-  }
-
-  .help-friends .sticker {
-    width: 62px;
-  }
-
-  .help .help-friends .home-tile-art > .sticker {
-    width: 80px;
-  }
-
   .invite {
     grid-template-columns: minmax(0, 1fr);
     gap: 20px;
@@ -30164,28 +29963,22 @@ a.blog-card:not(.latest) .blog-card-desc {
   }
 }
 
-/* Rewards: the club with its badge and what comes with it, then the other badges, a row each. */
-.help :is(.help-rewards, .help-made, .help-first) {
-  padding: 20px;
+/* The club: its badge, then what comes with it. */
+.help :is(.help-club, .help-people, .help-first) {
+  padding: 24px;
 }
 
-.help-club {
+.help-club header {
   display: flex;
   align-items: center;
   gap: 18px;
-  margin: 16px 0 14px;
+  margin-bottom: 14px;
 }
 
 .help-club .badge-mark {
   width: 96px;
   height: 96px;
   margin: 0 4px;
-}
-
-.help-club strong {
-  display: block;
-  font: 700 19px/24px var(--font-display);
-  letter-spacing: -0.02em;
 }
 
 .help-perks li {
@@ -30207,75 +30000,30 @@ a.blog-card:not(.latest) .blog-card-desc {
   stroke-linejoin: round;
 }
 
-.help .help-badges {
-  margin-top: 16px;
-  padding-top: 12px;
-  border-top: 1px solid color-mix(in srgb, var(--text) 9%, transparent);
-}
-
-.help-badges li {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 40px;
-}
-
-.help-badges .badge-mark {
-  width: 26px;
-  height: 26px;
-}
-
-.help-badges strong {
-  flex: 1;
-  font: 600 15.5px/21px var(--font-ui);
-  white-space: nowrap;
-}
-
-.help-badges small {
-  white-space: nowrap;
-}
-
-/* They made it better: a face, what they helped with, and when. */
-.help .help-made ul {
+/* Who helped: a face, their name over what changed, and their badges. */
+.help .help-people ul {
   margin-top: 10px;
 }
 
-.help-made li {
-  position: relative;
-  box-sizing: border-box;
-  min-height: 66px;
-  padding: 9px 0;
+.help-people li {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
+  min-height: 58px;
 }
 
-.help-made li + li::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto 58px;
-  height: 1px;
-  background: color-mix(in srgb, var(--text) 8%, transparent);
+.help-people .user-avatar {
+  width: 40px;
+  height: 40px;
 }
 
-.help-made .user-avatar {
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-}
-
-.help-made li > div {
+.help-people li > div {
   flex: 1;
   min-width: 0;
 }
 
-.help-made li > div > span {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-}
-
-.help :is(.help-made, .help-first) a {
+.help :is(.help-people, .help-first) a {
+  display: block;
   overflow: hidden;
   color: inherit;
   font: 600 15.5px/21px var(--font-ui);
@@ -30283,15 +30031,13 @@ a.blog-card:not(.latest) .blog-card-desc {
   text-overflow: ellipsis;
 }
 
-.help-made small {
+.help-people small {
   display: block;
-  margin-top: 1px;
 }
 
-.help-made time {
-  flex: none;
-  color: var(--muted);
-  font: 400 14px/20px var(--font-ui);
+.help-people .badge-mark {
+  width: 24px;
+  height: 24px;
 }
 
 /* The first five: three over two, each badge over its name. */
@@ -30315,7 +30061,6 @@ a.blog-card:not(.latest) .blog-card-desc {
 }
 
 .help .help-first a {
-  display: block;
   font-size: 14px;
   line-height: 19px;
 }
@@ -30334,24 +30079,21 @@ a.blog-card:not(.latest) .blog-card-desc {
     gap: 12px;
   }
 
-  .help .help-app {
-    min-height: 172px;
-    background:
-      linear-gradient(90deg, #0d2a85 12%, transparent 60%),
-      url(./assets/help/raise-phone.webp) center / cover no-repeat,
-      #0d2a85;
+  .help-side {
+    gap: 12px;
   }
 
-  .help .home-tile {
-    height: 198px;
+  .help :is(.help-club, .help-people, .help-first) {
+    padding: 18px 16px;
   }
 
-  .help .help-friends {
-    height: 264px;
+  .help-jobs {
+    gap: 12px;
   }
 
-  .help-verdicts {
-    scale: 0.74;
+  /* An odd one out (the app has no Supporter) has the row to itself. */
+  .help-job:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
   }
 }
 
@@ -30565,13 +30307,6 @@ a.blog-card:not(.latest) .blog-card-desc {
 
   .help-picks small {
     display: none;
-  }
-}
-
-/* At 360px the longest name just fits. */
-@media (max-width: 380px) {
-  .help .home-tile strong {
-    font-size: 13.5px;
   }
 }
 

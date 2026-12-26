@@ -69,10 +69,10 @@ describe('readPeople', () => {
   it('reads who is named', () => {
     expect(
       readPeople({
-        made: [{ username: 'a', avatar_url: null, what: 'Got a verdict fixed', day: '2026-12-20' }, { username: 'b' }, null],
+        people: [{ username: 'a', avatar_url: null, what: 'Got a verdict fixed', badges: [{ kind: 'castle', no: null }] }, { username: 'd', badges: [{ kind: 'crew', no: null }] }, { username: 'b' }, null],
         first: [{ username: 'c', no: 1 }, { username: 'd' }],
       }),
-    ).toEqual({ made: [{ username: 'a', avatarUrl: null, what: 'Got a verdict fixed', day: '2026-12-20' }], first: [{ username: 'c', no: 1 }] })
-    for (const raw of [null, undefined, 3, {}, { made: 'x' }]) expect(readPeople(raw)).toEqual({ made: [], first: [] })
+    ).toEqual({ people: [{ username: 'a', avatarUrl: null, what: 'Got a verdict fixed', badges: [{ kind: 'castle', no: null }] }, { username: 'd', avatarUrl: null, what: null, badges: [{ kind: 'crew', no: null }] }], first: [{ username: 'c', no: 1 }] })
+    for (const raw of [null, undefined, 3, {}, { people: 'x' }]) expect(readPeople(raw)).toEqual({ people: [], first: [] })
   })
 })

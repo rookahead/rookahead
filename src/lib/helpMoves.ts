@@ -3,7 +3,7 @@ import { checkmatedScore } from './evaluation'
 import { addLine, addMove, createTree, mainline, pathTo, ROOT_ID, type GameTree } from './tree'
 import type { Score } from './uci'
 
-// The moves Help us get better asks about, from real games: ones the coach has little to say on (coach), and ones whose
+// The moves Become a contributor asks about, from real games: ones the coach has little to say on (coach), and ones whose
 // verdict could be argued with (verdict). `id` is the game's last four digits and the move's number in it, counting both
 // sides; the answers name it (schema.sql, help_answers), so an id is never used again for another move.
 
