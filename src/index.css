@@ -8496,12 +8496,6 @@ button.bc-seat.invite:hover .bc-face {
   .home {
     column-gap: 48px;
   }
-
-  /* The footer ends where the middle column does (the same sum as the columns' own), clear of the pinned one. */
-  .home > .home-footer {
-    box-sizing: border-box;
-    flex: 0 0 calc(560px + (100% - 888px) * 2 / 3);
-  }
 }
 
 .home-welcome {
@@ -10586,6 +10580,24 @@ ol.streak-days svg path + path {
     column-gap: 48px;
   }
 
+  /* Home's two columns start on one line, higher in a short window (--hp-top, below). The same room at the foot, so the
+     right one stays put to the page's very end. */
+  .home:has(> .home-panel) {
+    padding-block: var(--hp-top);
+  }
+
+  /* Your level and streak: small, level with the top of the cards beside them. */
+  .home-top .home-counts {
+    align-self: flex-start;
+    height: 36px;
+    font-size: 16px;
+  }
+
+  .home-top .home-counts svg {
+    width: 21px;
+    height: 21px;
+  }
+
   .home-main {
     flex: 1 1 0;
     gap: 24px;
@@ -10601,10 +10613,6 @@ ol.streak-days svg path + path {
     top: 36px;
     max-height: calc(100vh - 72px);
     border-radius: 16px;
-  }
-
-  .home > .home-footer {
-    flex: 0 0 calc(100% - 360px - 48px);
   }
 
   .home .home-card {
@@ -10632,8 +10640,11 @@ ol.streak-days svg path + path {
 
 /* ---- Home's right column (HomePanel.tsx): four square cards, then Play online, as tall as the window (648px at most).
    In a short window the space above and below goes first (36 to 24px), then the play card's buttons (80 to 56px), then the cards. */
-.home-panel {
+.home {
   --hp-top: clamp(24px, calc((100vh - 648px) / 2), 36px);
+}
+
+.home-panel {
   --hp-row: clamp(140px, calc((100vh - 300px) / 2), 174px);
   /* What's left for Play online's two rows of buttons. */
   --hp-btn: clamp(56px, calc((100vh - 2 * var(--hp-top) - 2 * var(--hp-row) - 140px) / 2), 80px);
@@ -10650,7 +10661,6 @@ ol.streak-days svg path + path {
   .home-side.home-panel {
     gap: 12px;
     top: var(--hp-top);
-    margin-top: calc(var(--hp-top) - 36px);
     height: calc(100vh - 2 * var(--hp-top));
     max-height: none;
     border-radius: 24px;
@@ -10955,22 +10965,20 @@ ol.streak-days svg path + path {
   padding: 0;
   border: 0;
   border-radius: 16px;
-  background: var(--surface-3);
+  /* A step up from the card (#313131 on #222222). */
+  --hp-fill: color-mix(in srgb, var(--card), #fff 6.8%);
+  background: var(--hp-fill);
   color: inherit;
   cursor: pointer;
   transition: background 0.15s, opacity 0.2s ease-out;
 }
 
 :root[data-theme='light'] :is(.hp-time, .hp-rated, .hp-times button) {
-  background: var(--bg);
+  --hp-fill: var(--bg);
 }
 
 :is(.hp-time, .hp-rated, .hp-times button):hover {
-  background: color-mix(in srgb, var(--surface-3) 95%, var(--text));
-}
-
-:root[data-theme='light'] :is(.hp-time, .hp-rated, .hp-times button):hover {
-  background: color-mix(in srgb, var(--bg) 95%, var(--text));
+  background: color-mix(in srgb, var(--hp-fill) 95%, var(--text));
 }
 
 .hp-time {
@@ -11961,67 +11969,6 @@ a.see-all {
 .skel-lines {
   display: flex;
   flex-direction: column;
-}
-
-/* The bottom of Home: the site's pages, where to find us, and that it's open source. */
-.home-footer {
-  flex: 1 1 100%;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px 20px;
-  margin-top: 8px;
-  padding: 18px 4px 0;
-  border-top: 1px solid var(--border);
-  color: var(--muted);
-  font-size: 13px;
-}
-
-.home-footer-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  color: var(--text-2);
-}
-
-.home-footer-brand .brand-logo {
-  width: 22px;
-  height: 22px;
-}
-
-.home-footer-brand .brand-logo svg {
-  width: 16px;
-  height: 16px;
-}
-
-.home-footer nav {
-  display: flex;
-  gap: 18px;
-}
-
-.home-footer a {
-  color: var(--muted);
-  text-decoration: none;
-}
-
-.home-footer a:hover {
-  color: var(--text);
-}
-
-.home-footer-logos {
-  display: flex;
-  gap: 14px;
-  margin-left: auto;
-}
-
-.home-footer-logos a {
-  display: inline-flex;
-}
-
-.home-footer-logos svg {
-  width: 16px;
-  height: 16px;
-  fill: currentColor;
 }
 
 /* User card: who you are and the way into settings, at the sidebar's foot, with no box of its own (the

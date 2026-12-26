@@ -191,7 +191,7 @@ Shapes are rounded rectangles throughout. Avatars and status dots are the only c
 
 ### Brand & accent
 
-- **Primary** ({colors.primary}): every button that does the main thing: Review, Play, Sign up. (The logo is the board's blue #3c6bd7 rook on a square tile of its light blue #a5b9e8: the tab icon, the app icons and everywhere outside the site. On the site itself (sidebar, header, footer, blog) it's black and white: a black rook on a square white tile, white on black in the light theme.)
+- **Primary** ({colors.primary}): every button that does the main thing: Review, Play, Sign up. (The logo is the board's blue #3c6bd7 rook on a square tile of its light blue #a5b9e8: the tab icon, the app icons and everywhere outside the site. On the site itself (sidebar, header, blog) it's black and white: a black rook on a square white tile, white on black in the light theme.)
 - **Primary hover** ({colors.primary-hover}): the same button, pointed at.
 - **Link** ({colors.link}): words in the accent colour on dark: links, the name in the greeting, the current page in
   the sidebar, outlined row buttons. The primary blue is too dark to read as text on charcoal; this lighter blue is
@@ -230,7 +230,7 @@ highlight covers its square to the last pixel, never a line round it (src/lib/pi
 - **Streak flame**: one flame everywhere, Home's: hollow (a small flame cut out of it), in the goal green once lit,
   muted when the streak is 0, with its number in the text colour. Home's counter at the greeting's end is the visit
   streak (days in a row you opened Rookahead). **Level**, before it in the same pill
-  (42px, the cards' colour, 12px corners): a shield with the rook's battlements and a small shield cut out of it, as soft and as tall as the
+  (36px on a computer, its top level with the cards of the right column; 42px on a phone; the cards' colour, 12px corners): a shield with the rook's battlements and a small shield cut out of it, as soft and as tall as the
   flame, in the same green. The pill opens Your XP (/xp); a guest's has only the flame. The level is nowhere on Play or Game review. **Heart** ({colors.heart}): Donate.
 
 ### Modes
@@ -295,7 +295,7 @@ ROOKAHEAD in one word, drawn, not typed (src/wordmark.json, from Russo One, OFL)
 ### Spacing system
 
 A 4px unit. Between cards and tiles: 13px; between widgets: 12px. Greeting to widgets: 24px; widgets to My games:
-28px. Between the two columns: 48px. Inside cards: 20px; inside small tiles: 16px. (These are the reference app's
+28px; My games to the Feed's heading: 32px. Between the two columns: 48px. Inside cards: 20px; inside small tiles: 16px. (These are the reference app's
 own measurements, in CSS pixels.)
 
 ### Grid & container
@@ -312,7 +312,7 @@ colours, a back-rank mate, perfectly still. Coach: Cassie. Bots: a coral rook (#
 (#f3c55b), crowned, in thick black glasses that slip down now and then; it opens a window with your friends and a search. The subjects
 lean 3 degrees either way over 8 to 10 seconds, each at its own pace, and blink. Under them Play online, a plain card too (no colour, no glow, not on
 Start either): the players on Lichess now, Powered by Lichess with its knight, the time beside an 80px Rated/Casual block (a trophy or a
-cup and its word; tapping flips it), Start (#1b4ef5). The other times slide open under the time, a row a speed, and push Start down.
+cup and its word; tapping flips it), both the card's own colour in a 1px line, Start (#1b4ef5). The other times slide open under the time, a row a speed, and push Start down.
 Play's front keeps the blue card (an 80px time selector, Rated or Casual, an 80px Start; one saturated blue in three steps: card #00206b,
 controls #002f9e, Start #3874ff with white text, small text #88a2dd), as do Home's first-visit welcome card and Puzzles' rated tile.
 The tiles' little boards use the board pieces (see Pieces), shrunk to 82% about the square's centre. Widgets: five to a row, 128px tall,

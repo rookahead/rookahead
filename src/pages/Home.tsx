@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { DailyCard } from '../components/DailyCard'
-import { HomeFooter } from '../components/HomeFooter'
 import { HomePanel } from '../components/HomePanel'
 import { HomeWidgets, HomeWidgetsSkeleton, type WidgetData } from '../components/HomeWidgets'
 import { HomeGames, HomeGamesSkeleton } from '../components/HomeGames'
@@ -395,7 +394,6 @@ export function HomePage({ active, settings, updateSettings, onOpenAnalysis }: P
           <HomePanel active={active} games={games} />
         </aside>
         <ScrollHandle target={side} />
-        <HomeFooter />
       </main>
       {loadDialog}
     </div>
