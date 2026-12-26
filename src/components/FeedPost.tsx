@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type ComponentType, type MouseEvent, type ReactNode } from 'react'
+import { Fragment, lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type ComponentType, type MouseEvent, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { openAccountPage, useAccount } from '../lib/account'
 import { dropPost, likePost, type Facts, type GamePost, type Part, type Post, type PostKind } from '../lib/feed'
@@ -467,6 +467,22 @@ function GameCard(props: PostProps & { post: GamePost }) {
   )
 }
 
+/** An address of ours, and what may follow it at the end of a sentence. */
+const OURS = /^(?:https?:\/\/)?(?:www\.)?(rookahead\.com((?:\/[\w-]+)*)\/?)([.,!?)]*)$/i
+
+/** What they wrote, with our own addresses as links; anyone else's stay words. */
+const Say = ({ text }: { text: string }) =>
+  text.split(' ').map((word, i) => {
+    const [, address, path, after] = OURS.exec(word) ?? []
+    return (
+      <Fragment key={i}>
+        {i > 0 && ' '}
+        {!address ? word : path === `/${YEAR}` ? <Link to={path}>{address}</Link> : <a href={path || '/'}>{address}</a>}
+        {after}
+      </Fragment>
+    )
+  })
+
 /** A post's three facts. */
 export function Tiles({ tiles }: { tiles: ReturnType<typeof tilesOf> }) {
   if (!tiles.length) return null
@@ -505,7 +521,11 @@ function Card({ post, arrived, board, fact, says, act, hides }: PostProps & Part
         <h2>
           <PostTitle post={post} />
         </h2>
-        {post.say && <p className="fd-say">{post.say}</p>}
+        {post.say && (
+          <p className="fd-say">
+            <Say text={post.say} />
+          </p>
+        )}
         {fact && <p className="fd-fact">{fact}</p>}
         {says}
         <Tiles tiles={tilesOf(post)} />

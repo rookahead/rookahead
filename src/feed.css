@@ -165,6 +165,16 @@
   overflow-wrap: anywhere;
 }
 
+.fd-say a {
+  color: var(--link);
+  text-decoration: none;
+}
+
+.fd-say a:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 .fd-fact {
   display: flex;
   align-items: center;

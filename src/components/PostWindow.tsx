@@ -9,6 +9,7 @@ import { navigate } from '../lib/router'
 import type { BoardTheme } from '../lib/settings'
 import { fromSharedGame, type SharedGame } from '../lib/share'
 import { mainline } from '../lib/tree'
+import { YEAR } from '../lib/year'
 import { ClassIcon } from './ClassIcon'
 import { CoachFace } from './CoachFace'
 import { EvalGraph } from './EvalGraph'
@@ -160,7 +161,8 @@ function Make({ thing, games, theme, onShared }: { thing: Thing; games: MyGame[]
   const [part, setPart] = useState<Part>({ ply: null, clip: null })
   // Yours once you've written one; until then it's named for what's shown.
   const [title, setTitle] = useState<string | null>(null)
-  const [say, setSay] = useState('')
+  // A rewind says where to get one, until they write something else.
+  const [say, setSay] = useState(thing.card ? `Get yours at rookahead.com/${YEAR}` : '')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const post = async (dialog: HTMLDialogElement | null) => {

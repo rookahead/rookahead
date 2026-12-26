@@ -1,7 +1,7 @@
 import { createContext, useContext, useId, type ReactNode } from 'react'
 import type { Color } from '../lib/evaluation'
 import { STICKER_EYES, STICKER_PATH, type StickerPiece } from '../lib/stickerShapes'
-import type { Clip, Year } from '../lib/year'
+import { YEAR, type Clip, type Year } from '../lib/year'
 import { CARD_COLOR, type CardId } from '../lib/yearPost'
 import { commas, hourName, onBest, onGames, onHour, onOpening, onRating, onWorst, percent, ratingStory, times, totals, worstTitle, type Said } from '../lib/yearWords'
 import { Cassie } from './YearCassie'
@@ -379,11 +379,36 @@ function You({ y }: CardProps) {
 
 const BODY: Record<CardId, (p: CardProps) => ReactNode> = { games: Games, rating: Rating, opening: Opening, hour: Hour, best: Best, worst: Worst, you: You }
 
-/** What a square shows of each card: from how far down, and how much. */
-const CUT: Record<CardId, [top: number, size: number]> = { games: [15, 456], rating: [10, 456], opening: [8, 456], hour: [13, 500], best: [8, 456], worst: [8, 456], you: [7, 540] }
+/** What a square shows of each card: from how far down, and how much. Under it there's room for what it is. */
+const CUT: Record<CardId, [top: number, size: number]> = { games: [15, 500], rating: [10, 496], opening: [8, 495], hour: [13, 542], best: [8, 495], worst: [8, 495], you: [7, 589] }
+
+const Logo = ({ pale, size }: { pale: boolean; size: number }) => (
+  <svg width={size} height={size} viewBox="0 0 32 32">
+    <rect width="32" height="32" rx="8" fill={pale ? '#fff' : '#a5b9e8'} />
+    <path transform="translate(4 4)" fill="#3c6bd7" d="M5 3H8V5H10.5V3H13.5V5H16V3H19V11H15.5C15.5 15 16.5 17 19.5 18V21H4.5V18C7.5 17 8.5 15 8.5 11H5ZM10.01 6.5L9.09 9.7H11.19L12.11 6.5ZM14.51 6.5L13.59 9.7H15.69L16.61 6.5Z" />
+  </svg>
+)
+
+/** Along the foot of a square, whatever its post is called: whose it is, what it is, and where to get one. The same size on
+ * each, however much of its card shows. */
+function Foot({ id, ink }: { id: CardId; ink: string }) {
+  const [top, size] = CUT[id]
+  const k = size / 495
+  return (
+    <g transform={`translate(${180 - 218 * k} ${top + size - 49 * k}) scale(${k})`}>
+      <Logo pale={isPale(id)} size={28} />
+      <Words x={38} y={21} size={20} weight={800} family={DISPLAY} fill={ink} track={0.03} space={0.08}>
+        {`${YEAR} rewind`}
+      </Words>
+      <Words x={436} y={20.5} size={17} weight={650} fill={ink} anchor="end">
+        {`rookahead.com/${YEAR}`}
+      </Words>
+    </g>
+  )
+}
 
 /** One card. `bare`: without its colour, for a phone, where the page behind is that colour from edge to edge. `square`: a
- * post's picture, without Cassie's line and the address. */
+ * post's picture, with what it is at the foot, and without Cassie's line and the name. */
 export function YearCard({ id, bare, square = false, ...props }: CardProps & { id: CardId; bare?: boolean; square?: boolean }) {
   const own = useId()
   const Body = BODY[id]
@@ -413,12 +438,11 @@ export function YearCard({ id, bare, square = false, ...props }: CardProps & { i
       <Drawn value={{ own, square }}>
         <Body {...props} />
       </Drawn>
-      {!square && (
+      {square ? (
+        <Foot id={id} ink={ink} />
+      ) : (
         <g transform="translate(26 592)">
-          <svg width="24" height="24" viewBox="0 0 32 32">
-            <rect width="32" height="32" rx="8" fill={isPale(id) ? '#fff' : '#a5b9e8'} />
-            <path transform="translate(4 4)" fill="#3c6bd7" d="M5 3H8V5H10.5V3H13.5V5H16V3H19V11H15.5C15.5 15 16.5 17 19.5 18V21H4.5V18C7.5 17 8.5 15 8.5 11H5ZM10.01 6.5L9.09 9.7H11.19L12.11 6.5ZM14.51 6.5L13.59 9.7H15.69L16.61 6.5Z" />
-          </svg>
+          <Logo pale={isPale(id)} size={24} />
           <Words x={33} y={17} size={15} weight={650} fill={ink}>
             rookahead.com/2026
           </Words>
