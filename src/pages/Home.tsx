@@ -19,13 +19,14 @@ import { Skel } from '../components/Skeleton'
 import { UsernameForm } from '../components/UsernameForm'
 import { useMediaQuery } from '../hooks/useMediaQuery'
 import { useSettled } from '../hooks/useSettled'
+import { useHomeLine } from '../hooks/useHomeLine'
 import { useMistakes } from '../hooks/useMistakes'
 import { openMyGame, useMyGames } from '../hooks/useMyGames'
 import { ACCOUNTS_ENABLED, openAccountPage, useAccount } from '../lib/account'
 import { unreviewed, useBatchActive } from '../lib/batchReview'
 import { tallyToday } from '../lib/dailyTally'
 import { dismissedNudges, dismissNudge, pickGuestNudge } from '../lib/guestNudge'
-import { greeting, nudges } from '../lib/home'
+import { greeting } from '../lib/home'
 import { perfLine, perfSpeeds } from '../lib/gameRecord'
 import { useYourRatings } from '../lib/lichessRatings'
 import { loadOnlineSetup } from '../lib/onlineSetup'
@@ -33,20 +34,18 @@ import { speedOf } from '../lib/speed'
 import { gameStats, type MyGame } from '../lib/myGames'
 import { WEAKEST_MIN_REVIEWED } from '../lib/phases'
 import { localDayNumber } from '../lib/puzzles'
+import { navigate } from '../lib/router'
 import { setReviewBadge } from '../lib/reviewBadge'
 import { dayStreak, loadProgress, visitStreak } from '../lib/puzzleStore'
 import type { CachedReview } from '../lib/reviewCache'
 import type { Settings } from '../lib/settings'
 import { useStoreVersion } from '../lib/syncBus'
-import { yearCardOn } from '../lib/yearCard'
+import { yearCardOn, yearSeason } from '../lib/yearCard'
 import { useCoin } from '../lib/coins'
 import { useFeed } from '../lib/feed'
 import { hashed, useThings } from '../lib/feedThings'
 import { cleanWidgets, withMoments } from '../lib/widgets'
 import { PHASE_GAMES, reviewedOf, usePhases } from './profile/Dashboard'
-
-/** Your latest games, for the line under the greeting. */
-const FORM_GAMES = 10
 
 interface Props {
   /** It stays mounted: whether it's the page on screen. */
@@ -56,33 +55,6 @@ interface Props {
   /** A game has been put in the session (or the Load dialog requested): show Analysis. */
   onOpenAnalysis: () => void
 }
-
-/** How long one of the coach's lines stays before the next, ms. */
-const LINE_MS = 20_000
-/** Which line the coach said last, so the next visit opens on the one after it. */
-const LINE_KEY = 'rookahead.homeLine'
-
-/** The coach's turn through its lines: the next one each time Home opens, then a new one every LINE_MS while it's on screen. */
-function useLineTurn(active: boolean) {
-  const [turn, setTurn] = useState(() => Number(localStorage.getItem(LINE_KEY)) || 0)
-  useEffect(() => {
-    if (!active) return
-    const next = () => {
-      lastLineStep = Date.now()
-      const t = (Number(localStorage.getItem(LINE_KEY)) || 0) + 1
-      localStorage.setItem(LINE_KEY, String(t))
-      setTurn(t)
-    }
-    // Once per visit, however many times the page wakes on the way in (with two lines, two steps would be none).
-    if (Date.now() - lastLineStep > 2000) next()
-    const timer = setInterval(() => document.visibilityState === 'visible' && next(), LINE_MS)
-    return () => clearInterval(timer)
-  }, [active])
-  return turn
-}
-
-/** When the coach last moved on a line, ms. */
-let lastLineStep = 0
 
 /** The home dashboard: your games from everywhere, your numbers, and the ways into review, puzzles and play. */
 export function HomePage({ active, settings, updateSettings, onOpenAnalysis }: Props) {
@@ -138,10 +110,13 @@ export function HomePage({ active, settings, updateSettings, onOpenAnalysis }: P
   // Desktop only: a long run is no use on a phone, so its card stays as it is there.
   const toReview = useMemo(() => (phone ? [] : unreviewed(games, reviews)), [phone, games, reviews])
   // The sidebar's Game review counts this week's games not reviewed yet.
-  useEffect(() => {
+  const weekToReview = useMemo(() => {
     const weekAgo = Date.now() - 7 * 86400000
-    setReviewBadge(unreviewed(games, reviews).filter((g) => g.endedAt > weekAgo).length)
+    return unreviewed(games, reviews).filter((g) => g.endedAt > weekAgo)
   }, [games, reviews])
+  useEffect(() => {
+    setReviewBadge(weekToReview.length)
+  }, [weekToReview])
 
   const hasUsers = !!(users.chesscom || users.lichess)
   const firstVisit = all.length === 0 && !loading && !waiting
@@ -156,30 +131,35 @@ export function HomePage({ active, settings, updateSettings, onOpenAnalysis }: P
   // Your ratings as the profile has them: Lichess's own numbers, not only the games brought in.
   const { here: ratings } = useYourRatings(games, users.lichess, active)
   const rating = useMemo(() => perfLine(ratings), [ratings])
-  const lastGames = games.slice(0, FORM_GAMES)
-  const lineTurn = useLineTurn(active)
   // The right column scrolls by itself; its handle shows only while it moves.
   const side = useRef<HTMLElement>(null)
-  const lines = nudges({
-    mistakes: mistakes?.length ?? 0,
-    streak,
-    solvedToday: progress.days?.last === today,
-    legendary: stats.legendary,
-    ratingUp:
-      rating && rating.change > 0 && (rating.over === 'week' || rating.points.length >= FORM_GAMES)
-        ? { points: rating.change, time: rating.label.split(',')[0].toLowerCase(), over: rating.over === 'week' ? 'this week' : `over your last ${rating.points.length} games` }
-        : null,
-    trend: stats.trend,
-    won: lastGames.filter((g) => g.result === 'win').length,
-    played: lastGames.length,
-    hasGames: games.length > 0,
-  })
-  const line = loading && !games.length ? 'Loading your games…' : lines[lineTurn % lines.length]
-
+  const reviewedLast = games.find((g) => reviews[g.key]?.accuracy[g.color] != null)
+  const said = useHomeLine(
+    active,
+    waiting || (loading && !games.length)
+      ? null
+      : {
+          now: Date.now(),
+          games,
+          accuracy: reviewedLast && Date.now() - reviewedLast.endedAt < 7 * 86400000 ? { game: reviewedLast, value: reviews[reviewedLast.key].accuracy[reviewedLast.color]! } : null,
+          toReview: weekToReview.length ? { game: weekToReview[0], count: weekToReview.length } : null,
+          mistakes: mistakes?.length ?? 0,
+          streak,
+          solvedToday: progress.days?.last === today,
+          dailyDone: progress.daily?.day === today,
+          legendary: stats.legendary,
+          rating: rating?.over === 'week' ? { change: rating.change, speed: rating.speed } : null,
+          trend: stats.trend,
+          weakest: weakest?.phase ?? null,
+          year: yearSeason(),
+        },
+  )
+  const line = said?.text ?? 'Loading your games…'
   const welcomeLine = firstVisit ? 'Welcome! Bring in your games and I’ll go through every move.' : line
-
   // Good news gets a smile; the rest is said plainly.
-  const cheerful = !waiting && /^(You won|Up \d|Your accuracy is up|\d+ Legendary)/.test(line)
+  const cheerful = !waiting && !!said?.glad
+  // The line opens what it's about: a game in review, or a page.
+  const follow = firstVisit || !said ? undefined : said.game ? () => void open(said.game!, reviews[said.game!.key]) : said.to ? () => navigate(said.to!) : undefined
 
   // While the year's rewind is on, its banners go before the nudge to save your progress.
   const [yearFirst] = useState(() => yearCardOn())
@@ -321,7 +301,17 @@ export function HomePage({ active, settings, updateSettings, onOpenAnalysis }: P
                   </span>
                 </p>
               ) : (
-                !firstVisit && <p>{line}</p>
+                !firstVisit && (
+                  <p>
+                    {follow ? (
+                      <button type="button" className="home-said" onClick={follow}>
+                        {line}
+                      </button>
+                    ) : (
+                      line
+                    )}
+                  </p>
+                )
               )}
             </div>
             <span className="phone-welcome-face">
@@ -368,7 +358,13 @@ export function HomePage({ active, settings, updateSettings, onOpenAnalysis }: P
                   </span>
                 ) : (
                   <h1 title={name ? greeting(hour, name) : undefined} aria-label={welcomeLine}>
-                    <TypedLine text={welcomeLine} />
+                    {follow ? (
+                      <button type="button" className="home-said" onClick={follow} aria-label={welcomeLine}>
+                        <TypedLine text={welcomeLine} />
+                      </button>
+                    ) : (
+                      <TypedLine text={welcomeLine} />
+                    )}
                   </h1>
                 )}
               </div>

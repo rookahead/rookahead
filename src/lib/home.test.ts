@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatDay, greeting, movesInPgn, nudge, nudges, playedRow } from './home'
+import { formatDay, greeting, movesInPgn, playedRow } from './home'
 
 describe('movesInPgn', () => {
   it('counts full moves, ignoring headers, clocks and black move numbers', () => {
@@ -48,48 +48,5 @@ describe('greeting', () => {
     expect(greeting(19, null)).toBe('Good evening')
     expect(greeting(2, 'bijoy')).toBe('Up late, bijoy?')
     expect(greeting(4)).toBe('Up late?')
-  })
-})
-
-describe('nudge', () => {
-  const base = { mistakes: 0, streak: 0, solvedToday: false, legendary: 0, ratingUp: null, trend: null, won: 0, played: 0, hasGames: true }
-
-  it('keeps a streak that is about to end above everything else', () => {
-    expect(nudge({ ...base, streak: 4, legendary: 2 })).toBe("Solve today's puzzle to keep your 4-day puzzle streak.")
-  })
-
-  it('then says how you are playing, the best news first', () => {
-    const solved = { ...base, streak: 4, solvedToday: true }
-    expect(nudge({ ...solved, legendary: 1, ratingUp: { points: 20, time: '10 min', over: 'this month' } })).toBe('1 Legendary move this week.')
-    expect(nudge({ ...solved, legendary: 3 })).toBe('3 Legendary moves this week.')
-    expect(nudge({ ...solved, ratingUp: { points: 20, time: '10 min', over: 'this month' }, trend: 2.14 })).toBe('Up 20 points in 10 min this month.')
-    expect(nudge({ ...solved, ratingUp: { points: 12, time: 'Blitz', over: 'over your last 30 games' } })).toBe('Up 12 points in Blitz over your last 30 games.')
-    expect(nudge({ ...solved, trend: 2.14, won: 7, played: 10 })).toBe('Your accuracy is up 2.1 over your last 10 games.')
-    expect(nudge({ ...solved, won: 7, played: 10 })).toBe('You won 7 of your last 10 games.')
-  })
-
-  it('leaves out a losing run and a handful of games', () => {
-    expect(nudge({ ...base, won: 3, played: 10 })).toBe('Pick a game and see where it turned.')
-    expect(nudge({ ...base, won: 3, played: 4 })).toBe('Pick a game and see where it turned.')
-  })
-
-  it('lists every line that is true, the plain one last, for Home to take turns through', () => {
-    expect(nudges({ ...base, streak: 2, mistakes: 3, won: 6, played: 10 })).toEqual([
-      "Solve today's puzzle to keep your 2-day puzzle streak.",
-      'You won 6 of your last 10 games.',
-      '3 mistakes from your games are waiting as puzzles.',
-      'Pick a game and see where it turned.',
-    ])
-    expect(nudges({ ...base, streak: 2, solvedToday: true })).toEqual(['Pick a game and see where it turned.'])
-  })
-
-  it('offers your mistakes when there is nothing to report', () => {
-    expect(nudge({ ...base, mistakes: 14 })).toBe('14 mistakes from your games are waiting as puzzles.')
-    expect(nudge({ ...base, mistakes: 1 })).toBe('A mistake from your games is waiting as a puzzle.')
-  })
-
-  it('falls back to an invitation', () => {
-    expect(nudge(base)).toBe('Pick a game and see where it turned.')
-    expect(nudge({ ...base, hasGames: false, trend: 0.2 })).toBe('Load a game and see where it turned.')
   })
 })
