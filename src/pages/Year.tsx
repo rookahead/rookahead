@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties, type RefO
 import { createPortal } from 'react-dom'
 import { BrandHead } from '../components/BrandHead'
 import { wantPost } from '../components/FeedPost'
+import { Link } from '../components/Link'
 import { PostWindow } from '../components/PostWindow'
 import { cardsOf, isPale, YearCard } from '../components/YearCards'
 import { Cassie } from '../components/YearCassie'
@@ -160,6 +161,10 @@ export function YearPage({ settings, updateSettings }: Props) {
     <div className="year-start" data-theme="dark">
       <div className="year-page">
         <BrandHead />
+        <Link to="/" className="year-home">
+          <Icon d="M15 5l-7 7 7 7" />
+          Home
+        </Link>
         <form
           onSubmit={(e) => {
             e.preventDefault()
