@@ -554,6 +554,19 @@ describe('book, great, brilliant, miss, forced', () => {
     })
   })
 
+  it('is not a sacrifice when the piece only came into reach later in the line', () => {
+    // Reported, 2026: 7.exd6 Bxd6 8.Nbd2 Nxd2 9.Qe2+ checks before taking the knight back, but 8.Nbd2 offered it.
+    const { line, evals } = game(
+      ['e5d6'],
+      [
+        { score: cp(8), bestMove: 'e1g1' },
+        { score: cp(-15), pv: ['f8d6', 'b1d2', 'e4d2', 'd1e2', 'd8e7', 'e2e7'] },
+      ],
+      'r1bqkb1r/p1p2ppp/2pp4/4P3/4n3/5N2/PPP2PPP/RNBQK2R w KQkq - 0 7',
+    )
+    expect(classifyGame(line, evals).moves[line[1].id].cls).toBe('good')
+  })
+
   it('does not count an even trade left on offer as a sacrifice', () => {
     // Bxf6: the pawn can take back, but bishop for knight is a trade, not a sacrifice.
     expect(isSacrifice('4k3/6p1/5n2/8/8/8/1B6/4K3 w - - 0 1', '4k3/6p1/5B2/8/8/8/8/4K3 b - - 0 1', ['e8f7'], 'white')).toBe(false)

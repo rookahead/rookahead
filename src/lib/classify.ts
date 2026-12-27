@@ -69,7 +69,7 @@ const HOLDS = 45
  * The verdict rules' version. Bump it whenever docs/rulebook.md changes a verdict: a saved review graded
  * under older rules is reviewed again when it's opened, rather than showing verdicts the rules no longer give.
  */
-export const RULES_VERSION = 12
+export const RULES_VERSION = 13
 
 /** A Legendary sacrifice may fall this far short of the best move (expected points). */
 export const LEGENDARY_LOSS = 0.035
@@ -259,6 +259,7 @@ function acceptedSacrifice(beforeFen: string, afterFen: string, pv: string[], co
   const kind = (): Sacrifice => (taken.length === 1 && taken[0] === 'r' && material - balance() < 3 ? 'exchange' : 'material')
   let pieceTaken = false
   let takerFrom: Square | null = null // where the opponent's last capture came from
+  let movedTo: Square | null = null // where the mover's last move in the line went
   for (const uci of pv.slice(0, 4)) {
     let move
     try {
@@ -271,6 +272,10 @@ function acceptedSacrifice(beforeFen: string, afterFen: string, pv: string[], co
       baseline -= VALUES[move.captured] // it was left hanging again: taking it now isn't a sacrifice
       continue
     }
+    // A piece the mover only put there later in the line is that move's to give, not this one's
+    // (7.exd6 Bxd6 8.Nbd2 Nxd2 9.Qe2+: the knights are 8.Nbd2's trade).
+    if (!ours && move.captured && !pieceTaken && move.to === movedTo) return null
+    if (ours) movedTo = move.to
     // The opponent has to go straight for it: a quiet move first means they had to set up the attack,
     // so whatever they win later, this move didn't offer it (23.g4 Be7 24.Kb1 Bxg5).
     if (!ours && !move.captured && !pieceTaken) return null

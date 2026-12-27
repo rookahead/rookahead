@@ -61,6 +61,9 @@ Blunders, not Slips.
     play a quiet move first, the move didn't offer anything: they had to set up the attack, and you chose
     not to answer it. 23.g4 (Rudra_Yagami vs MelonLord-009) isn't a sacrifice of the g5 knight, which
     Black could only win with 23…Be7 and 24…Bxg5.
+  - A piece you only move into reach later in the line is that later move's to give. After 6…Nxe4 7.exd6,
+    the engine's line 7…Bxd6 8.Nbd2 Nxd2 9.Qe2+ loses a knight for a moment, but 8.Nbd2 offered it, so
+    7.exd6 isn't a sacrifice.
   - Also not a sacrifice: giving back material the engine already counted as lost (a pinned or trapped
     piece: the evaluation is two pawns or more below the material count; less than that is just
     compensation, as in 12.dxe5, a bishop given for a pawn while a pawn up at 0.00); a check that leaves
