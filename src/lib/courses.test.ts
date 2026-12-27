@@ -127,7 +127,7 @@ describe('the moves you know', () => {
 describe('your progress', () => {
   const key = (id: string) => lineKey(EVANS.id, id)
   it('goes on with the first line you don’t know', () => {
-    expect(courseState(undefined, EVANS)).toMatchObject({ begun: false, known: 0, total: 15, next: lines[0].id })
+    expect(courseState(undefined, EVANS)).toMatchObject({ begun: false, known: 0, total: lines.length, next: lines[0].id })
     expect(courseState({ [key(lines[0].id)]: 2, [key(lines[1].id)]: 1 }, EVANS)).toMatchObject({ begun: true, known: 1, next: lines[1].id })
     expect(nextUnknown({ [key(lines[1].id)]: 2 }, EVANS, lines[0].id)).toBe(lines[2].id)
     expect(nextUnknown(Object.fromEntries(lines.map((l) => [key(l.id), 2 as const])), EVANS, lines[0].id)).toBeUndefined()
