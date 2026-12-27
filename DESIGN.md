@@ -556,6 +556,12 @@ Game review card, and no link to review several games at once (the sidebar's Gam
 `--bg` with its right corners rounded, over the page, which stays put. Its name and foot stay while the list scrolls. It slides
 out in 0.26s and back, speeding up, in 0.22s, melting away at the sidebar's edge; another of the three takes its place at once. Its ✕ is in a circle, as the button beside it.
 
+**Unread** (UnreadIcon.tsx): the three have a red count on their corner, Game review's but 16px (17px on a phone), 9+ past
+nine. Messages and the bell also shake: 1.1s, swinging 16° each way and a third bigger, back to where they were. Once as you
+open Rookahead with something unread, once when something new comes in (a minute apart at least), and for the same unread
+things not again for 4 hours; opening it counts as having shaken. One at a time, never beside a board, never for a guest's
+bell, and not with reduced motion.
+
 **Sidebar item**: Cabin 600, 16px, 34px tall with 8px between, radius 8px, a solid 20px icon (the same on its page and off it). The
 words and icons are white, on every row; the current page is filled with the board's light square, muted and darkened
 (#56689c), under the same white word and icon (in light, a white pill under the same dark word), and a grey background
@@ -964,7 +970,7 @@ Nothing moves when a page arrives: the first frame is the final frame. Everythin
 Home on phones is the middle column under its own bar: your level and visit streak at the left in one pill, as at the greeting's end on a computer, and three icons at the right, no backgrounds (26px, as tall as the flame and on its line; both ends 18px from the screen's
 edges): Search players
 (a magnifier with a glint; a box near the top, clear of the keyboard), Messages (a speech bubble with the battlements on top) and the bell (the battlements
-for its top), the last two with a dot while something new waits. No logo there. Then the greeting (22px, "Good evening!!", no
+for its top), the last two with a red count of what's unread, and a shake now and then (below). No logo there. Then the greeting (22px, "Good evening!!", no
 name) with the coach at its right (her glow as on desktop)
 and her line under it, two lines kept for it; then the widgets, My games and the Legendary moves, with Play over the
 tabs. Desktop's sizes: widgets 120 x 128px (three and a bit in view), game rows 70px, the coach 66px. The tabs' pages have the sidebar's logo at the top left.

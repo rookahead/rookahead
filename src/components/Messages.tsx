@@ -9,14 +9,16 @@ import { Link } from './Link'
 import { plain } from './Notifications'
 import { MESSAGES_ICON, PLUS, SEARCH } from './PeopleIcons'
 import { SideWindow, useSideWindow } from './SideWindow'
+import { UnreadIcon } from './UnreadIcon'
 import { WindowDialog } from './WindowDialog'
 
 // Your chats with friends: the sidebar's window with the latest of them, and the parts its page (pages/Messages.tsx) shares.
 
-/** Messages and games you haven't seen; none when you've turned them off. */
-export const useUnseenMessages = (off: NotifyKind[]): number => {
-  const n = unseenMessages(useChats().chats)
-  return off.includes('games') ? 0 : n
+/** Messages and games you haven't seen, how many and by id; none when you've turned them off. */
+export const useUnseenMessages = (off: NotifyKind[]): { unseen: number; ids: string[] } => {
+  const { chats } = useChats()
+  if (off.includes('games')) return { unseen: 0, ids: [] }
+  return { unseen: unseenMessages(chats), ids: chats.filter((c) => c.unseen > 0).map((c) => `${c.username} ${c.at}`) }
 }
 
 const preview = (c: Chat) => (isRookahead(c.username) ? noteStart(c.text) : c.game ? (c.mine ? 'You sent a game' : 'Sent you a game') : `${c.mine ? 'You: ' : ''}${c.text}`)
@@ -133,7 +135,7 @@ export const MessagesGuest = () => <PeopleGuest title="Message your friends">Wri
 
 /** Messages in the sidebar's row of icons, with a dot while there's something new, and its window. */
 export function MessagesButton({ notifyOff }: { /** What you've turned off. */ notifyOff: NotifyKind[] }) {
-  const unseen = useUnseenMessages(notifyOff)
+  const { unseen, ids } = useUnseenMessages(notifyOff)
   const { at, onClick, onClose } = useSideWindow()
   return (
     <>
@@ -145,8 +147,9 @@ export function MessagesButton({ notifyOff }: { /** What you've turned off. */ n
         aria-expanded={Boolean(at)}
         title="Messages"
       >
-        {MESSAGES_ICON}
-        {unseen > 0 && <i className="bell-dot" />}
+        <UnreadIcon which="messages" ids={ids} count={unseen} open={Boolean(at)}>
+          {MESSAGES_ICON}
+        </UnreadIcon>
       </button>
       {at && <MessagesWindow anchor={at} onClose={onClose} />}
     </>

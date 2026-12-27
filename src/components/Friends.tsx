@@ -16,6 +16,7 @@ import { BUBBLE, EYE, FRIENDS_ICON, PLUS, Ringed, SWORDS } from './PeopleIcons'
 import { PillTabs } from './PillTabs'
 import { SideWindow, useSideWindow } from './SideWindow'
 import { Skel } from './Skeleton'
+import { UnreadCount } from './UnreadIcon'
 import { WindowDialog } from './WindowDialog'
 
 // Your friends: the sidebar's window with a few of them and the requests, and the parts its page (pages/Friends.tsx)
@@ -316,7 +317,7 @@ export function FriendsButton({ notifyOff }: { /** What you've turned off. */ no
         title="Friends"
       >
         {FRIENDS_ICON}
-        {waiting > 0 && <i className="bell-dot" />}
+        <UnreadCount n={waiting} />
       </button>
       {at && <FriendsWindow anchor={at} onClose={onClose} />}
     </>

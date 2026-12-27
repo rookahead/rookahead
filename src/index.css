@@ -12521,7 +12521,7 @@ button.user-avatar.guest:hover {
 }
 
 /* Something new in the bell, Messages or Friends, which the rail hides: a dot on your picture. */
-.sidebar.rail .user-card.stacked:has(.bell-dot) > .user-card-who::after {
+.sidebar.rail .user-card.stacked:has(.unread-count) > .user-card-who::after {
   content: '';
   position: absolute;
   top: 4px;
@@ -23349,33 +23349,50 @@ a.you-row:active {
   margin-right: -9.2px;
 }
 
-/* A challenge to you, or something in the news. */
-.home-bar-dot {
-  position: absolute;
-  top: 8px;
-  right: 6px;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--brand);
-  box-shadow: 0 0 0 2px var(--bg);
-}
-
 /* The bell's list (Notifications.tsx): a row for each thing, its icon, its name over what it is and when, a dot
    while it's new, and an arrow when it opens the blog; a challenge has its answers. In a window over the sidebar's icons, and on phones a page's card. */
 :is(.bell-btn, .friends-btn, .msg-btn) {
   position: relative;
 }
 
-.bell-dot {
+/* An icon and how many are unread, moving as one when it shakes (UnreadIcon.tsx). */
+.unread-icon {
   position: absolute;
-  top: 6px;
-  left: calc(50% + 4px);
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--brand);
-  box-shadow: 0 0 0 2px var(--bg);
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  transform-origin: 50% 62%;
+}
+
+/* At the very top of a phone's screen: it grows downwards, so the number stays on it. */
+.home-bar-btn .unread-icon {
+  transform-origin: 62% 14%;
+}
+
+/* Game review's red count (.side-badge), smaller. */
+.unread-count {
+  position: absolute;
+  top: 1px;
+  left: calc(50% + 2px);
+  box-sizing: border-box;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: #e5383b;
+  color: #ffffff;
+  font: 700 10.5px/16px var(--font-ui);
+  text-align: center;
+}
+
+.home-bar-btn .unread-count {
+  top: 3px;
+  min-width: 17px;
+  height: 17px;
+  border-radius: 9px;
+  font-size: 11px;
+  line-height: 17px;
 }
 
 /* Where the panel out of the sidebar shows (SideWindow.tsx): from the sidebar's edge, `left`, so sliding out and back

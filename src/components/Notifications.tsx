@@ -1,6 +1,7 @@
 import { useState, type MouseEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { useMediaQuery } from '../hooks/useMediaQuery'
+import { useAccount } from '../lib/account'
 import { answerChallenge, challengerName, useChallenges } from '../lib/challenges'
 import { acceptFriend, agoText, removeFriend, useFriends, type Friend } from '../lib/friends'
 import { growInto, prefetchPage } from '../lib/growInto'
@@ -21,6 +22,7 @@ import { SWORDS_PATH } from './PeopleIcons'
 import { noteFrom, PUBLIC_DATE, PUBLIC_ID, PUBLIC_TITLE } from './PublicNote'
 import { SideWindow, useSideWindow } from './SideWindow'
 import { Skel } from './Skeleton'
+import { UnreadIcon } from './UnreadIcon'
 import { Gear } from './UserCard'
 import { WindowDialog } from './WindowDialog'
 
@@ -87,8 +89,8 @@ function useBell(off: NotifyKind[]) {
   return { challenges, asks, badges, joined, likes, answers, news, goesPublic, soon, unread, loaded, failed }
 }
 
-/** How many things in the bell are unread. */
-export const useUnseen = (off: NotifyKind[]): number => useBell(off).unread.size
+/** What in the bell is unread, by id. */
+export const useUnseen = (off: NotifyKind[]): string[] => [...useBell(off).unread]
 
 const face = (name: string, url: string | null) => (
   <span className="user-avatar news-face" aria-hidden>
@@ -407,6 +409,8 @@ export function AnnouncementDialog({ item, from, onClose }: { item: Announcement
 /** The bell in the sidebar's row of icons, and its window over them. */
 export function BellButton({ notifyOff }: { notifyOff: NotifyKind[] }) {
   const unseen = useUnseen(notifyOff)
+  // A guest's is all news of ours, a first visit's most of all: a number is enough.
+  const guest = useAccount().status !== 'signed-in'
   const { at, onClick, onClose } = useSideWindow()
   const [reading, setReading] = useState<{ item: Announcement; from: DOMRect } | null>(null)
   return (
@@ -414,13 +418,14 @@ export function BellButton({ notifyOff }: { notifyOff: NotifyKind[] }) {
       <button
         className={`icon-btn solid bell-btn ${at ? 'active' : ''}`}
         onClick={onClick}
-        aria-label={unseen ? `Notifications: ${unseen} new` : 'Notifications'}
+        aria-label={unseen.length ? `Notifications: ${unseen.length} new` : 'Notifications'}
         aria-haspopup="dialog"
         aria-expanded={Boolean(at)}
         title="Notifications"
       >
-        <RookBell />
-        {unseen > 0 && <i className="bell-dot" />}
+        <UnreadIcon which="bell" ids={unseen} open={Boolean(at)} off={guest}>
+          <RookBell />
+        </UnreadIcon>
       </button>
       {at && (
         <BellWindow

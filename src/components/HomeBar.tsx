@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
+import { useAccount } from '../lib/account'
 import { navigate } from '../lib/router'
 import type { NotifyKind } from '../lib/settings'
+import { keepShaken, type Shaker } from '../lib/shake'
 import { useUnseenMessages } from './Messages'
 import { RookBell, useUnseen } from './Notifications'
 import { MESSAGES_ICON } from './PeopleIcons'
 import { PlayerSearch } from './PlayerSearch'
+import { UnreadIcon } from './UnreadIcon'
 
 /** A magnifier, its lens with a glint. */
 function SearchIcon() {
@@ -17,26 +20,35 @@ function SearchIcon() {
   )
 }
 
+/** Opened: what's unread was seen, so it doesn't shake for it as you come back. */
+function openPage(which: Shaker, ids: string[]) {
+  if (ids.length) keepShaken(which, ids)
+  navigate(which === 'bell' ? '/notifications' : '/messages')
+}
+
 /**
  * Phones: Home's bar's buttons, round as the board pages' top row. Search finds players (in a box near the top, clear of
- * the keyboard); Messages and the bell open their pages, each with a dot while there's something new.
+ * the keyboard); Messages and the bell open their pages, each with how many are unread (UnreadIcon).
  */
 export function HomeBarButtons({ notifyOff }: { /** What you've turned off in the bell. */ notifyOff: NotifyKind[] }) {
   const unseen = useUnseen(notifyOff)
   const messages = useUnseenMessages(notifyOff)
+  const guest = useAccount().status !== 'signed-in'
   const [searching, setSearching] = useState(false)
   return (
     <>
       <button className="home-bar-btn" onClick={() => setSearching(true)} aria-label="Search players">
         <SearchIcon />
       </button>
-      <button className="home-bar-btn" onClick={() => navigate('/messages')} aria-label={messages ? `Messages: ${messages} new` : 'Messages'}>
-        {MESSAGES_ICON}
-        {messages > 0 && <i className="home-bar-dot" />}
+      <button className="home-bar-btn" onClick={() => openPage('messages', messages.ids)} aria-label={messages.unseen ? `Messages: ${messages.unseen} new` : 'Messages'}>
+        <UnreadIcon which="messages" ids={messages.ids} count={messages.unseen}>
+          {MESSAGES_ICON}
+        </UnreadIcon>
       </button>
-      <button className="home-bar-btn" onClick={() => navigate('/notifications')} aria-label={unseen ? `Notifications: ${unseen} new` : 'Notifications'}>
-        <RookBell />
-        {unseen > 0 && <i className="home-bar-dot" />}
+      <button className="home-bar-btn" onClick={() => openPage('bell', unseen)} aria-label={unseen.length ? `Notifications: ${unseen.length} new` : 'Notifications'}>
+        <UnreadIcon which="bell" ids={unseen} off={guest}>
+          <RookBell />
+        </UnreadIcon>
       </button>
       {searching && <SearchSheet onClose={() => setSearching(false)} />}
     </>

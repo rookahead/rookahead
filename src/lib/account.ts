@@ -8,6 +8,7 @@ import { inApp } from './install'
 import { appReturnTarget, appReturnUrl, appState, openInBrowser } from './nativeApp'
 import { afterSignIn, navigate } from './router'
 import { deviceLook, restoreLook } from './settings'
+import { forgetShaken } from './shake'
 import { forgetLocal, syncOnce, type Remote } from './sync'
 import { readMeta, setChangeHook, storesReplaced, SYNCED } from './syncBus'
 import type { StoreKey } from './syncMerge'
@@ -616,6 +617,7 @@ export async function deleteAccount(): Promise<string | null> {
 
 function leave() {
   setChangeHook(undefined)
+  forgetShaken()
   cacheProfile(undefined)
   try {
     localStorage.removeItem(PHOTO_KEY)
