@@ -89,8 +89,12 @@ function useBell(off: NotifyKind[]) {
   return { challenges, asks, badges, joined, likes, answers, news, goesPublic, soon, unread, loaded, failed }
 }
 
-/** What in the bell is unread, by id. */
-export const useUnseen = (off: NotifyKind[]): string[] => [...useBell(off).unread]
+/** What in the bell is unread, by id: nothing until the account has said what you read on another device. */
+export const useUnseen = (off: NotifyKind[]): string[] => {
+  const { status, bellKnown } = useAccount()
+  const { unread } = useBell(off)
+  return status === 'guest' || bellKnown ? [...unread] : []
+}
 
 const face = (name: string, url: string | null) => (
   <span className="user-avatar news-face" aria-hidden>

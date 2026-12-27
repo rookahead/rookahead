@@ -12,7 +12,8 @@ export const STORE_KEYS: Record<StoreKey, string> = {
   bell: 'rookahead.bell.v1',
   added: 'rookahead.added.v1',
 }
-export const SYNCED = Object.keys(STORE_KEYS) as StoreKey[]
+/** In the order they're synced: the bell first, as its number waits for what you've read elsewhere. */
+export const SYNCED = (Object.keys(STORE_KEYS) as StoreKey[]).sort((a, b) => Number(b === 'bell') - Number(a === 'bell'))
 export const SYNC_KEY = 'rookahead.sync.v1'
 
 export interface SyncMeta {

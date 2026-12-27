@@ -94,6 +94,8 @@ export interface AccountState {
   /** Signed in without a username yet: the account page asks for one. */
   needsUsername: boolean
   sync: 'synced' | 'syncing' | 'offline'
+  /** Since Rookahead was opened, what you've read in the bell has come from the account, or couldn't. */
+  bellKnown: boolean
   /** A sign-in that came back with an error, for the account page to show. */
   error: string | null
 }
@@ -133,6 +135,7 @@ let state: AccountState = {
   avatarUrl: remembered?.avatarUrl ?? null,
   needsUsername: false,
   sync: 'synced',
+  bellKnown: false,
   error: null,
 }
 const listeners = new Set<() => void>()
@@ -202,6 +205,9 @@ function accountFrom(session: Session): Account {
   }
 }
 
+/** The bell's number waits this long for the account at most: offline, it's what this device knows. */
+const BELL_WAIT_MS = 6000
+
 function applySession(session: Session | null) {
   if (!session) {
     setChangeHook(undefined)
@@ -210,11 +216,12 @@ function applySession(session: Session | null) {
   }
   const account = accountFrom(session)
   const isNew = state.account?.id !== account.id
-  setState(isNew ? { status: 'signed-in', account, ...cachedProfile(account.id), needsUsername: false, error: null } : { status: 'signed-in', account })
+  setState(isNew ? { status: 'signed-in', account, ...cachedProfile(account.id), needsUsername: false, bellKnown: false, error: null } : { status: 'signed-in', account })
   setChangeHook(() => scheduleSync())
   watchForSync()
   if (isNew) {
     void runSync()
+    setTimeout(() => !state.bellKnown && setState({ bellKnown: true }), BELL_WAIT_MS)
     void loadUsername(account.id)
   }
 }
@@ -471,12 +478,17 @@ async function runSync(): Promise<void> {
   setState({ sync: 'syncing' })
   running = (async () => {
     try {
-      const changed = await syncOnce(supabaseRemote(await client(), account.id), account.id)
+      const changed = await syncOnce(supabaseRemote(await client(), account.id), account.id, undefined, (key, rewritten) => {
+        if (key !== 'bell') return
+        // At once, not with the rest: the bell's number is waiting.
+        if (rewritten) storesReplaced([key])
+        if (!state.bellKnown) setState({ bellKnown: true })
+      })
       lastPass = Date.now()
-      storesReplaced(changed)
+      storesReplaced(changed.filter((key) => key !== 'bell'))
       setState({ sync: 'synced' })
     } catch {
-      setState({ sync: 'offline' })
+      setState({ sync: 'offline', bellKnown: true })
     }
   })()
   await running

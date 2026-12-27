@@ -38,8 +38,9 @@ function parse(raw: string | null): unknown {
 /**
  * Brings every store and its account copy together for `userId`. Returns the stores rewritten on
  * this device. Throws on network errors; anything unpushed stays marked and goes next time.
+ * `onDone` hears of each store as it's done, and whether it was rewritten here.
  */
-export async function syncOnce(remote: Remote, userId: string, storage: Storage = defaultStorage()): Promise<StoreKey[]> {
+export async function syncOnce(remote: Remote, userId: string, storage: Storage = defaultStorage(), onDone?: (key: StoreKey, changed: boolean) => void): Promise<StoreKey[]> {
   // Another account's (or a guest's) data: nothing here has been synced to this account yet.
   if (readMeta(storage).user !== userId) writeMeta({ user: userId, revs: {}, dirty: {} }, storage)
   const changed: StoreKey[] = []
@@ -50,7 +51,9 @@ export async function syncOnce(remote: Remote, userId: string, storage: Storage 
       if (attempt > 0) revs = await remote.revs()
       if (await syncKey(remote, key, revs[key], storage)) break
     }
-    if (storage.getItem(STORE_KEYS[key]) !== before) changed.push(key)
+    const rewritten = storage.getItem(STORE_KEYS[key]) !== before
+    if (rewritten) changed.push(key)
+    onDone?.(key, rewritten)
   }
   return changed
 }

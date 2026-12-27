@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react'
+import { accountNow } from '../lib/account'
 import { keepShaken, lastShaken, shakeIn, type Shaker } from '../lib/shake'
 
 /** Counts still coming in as the app opens are one shake, not several. */
@@ -45,6 +46,8 @@ export function UnreadIcon({ which, ids, count = ids.length, open = false, off =
       const due = shakeIn(unread, lastShaken(which))
       if (due === null) return
       if (due > 0) return wait(due)
+      // Back in the app: what you've read elsewhere since is on its way.
+      if (accountNow().sync === 'syncing') return wait(SETTLE_MS)
       const el = ref.current
       if (!el || !inSight(el)) return wait(LOOK_MS)
       const now = performance.now()

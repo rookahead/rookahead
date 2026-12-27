@@ -49,6 +49,17 @@ const get = (s: Storage, key: StoreKey) => JSON.parse(s.getItem(STORE_KEYS[key])
 const game = (id: string, endedAt: number) => ({ id, endedAt })
 
 describe('syncOnce', () => {
+  it('says what was read elsewhere before it gets to the rest, so the bell never counts it first', async () => {
+    const phone = memoryStorage()
+    const { remote } = fakeRemote({ bell: { data: { marks: { a: 10, b: 20 }, cleared: [] }, rev: 2, updatedAt: 1 }, games: { data: [game('g', 1)], rev: 3, updatedAt: 1 } })
+    put(phone, 'bell', { marks: { a: 10 }, cleared: [] })
+    const done: [StoreKey, boolean, number][] = []
+    await syncOnce(remote, 'u1', phone, (key, changed) => done.push([key, changed, Object.keys(get(phone, 'bell').marks).length]))
+    expect(done[0]).toEqual(['bell', true, 2])
+    expect(done.find(([key]) => key === 'games')).toEqual(['games', true, 2])
+    expect(done.find(([key]) => key === 'settings')?.[1]).toBe(false)
+  })
+
   it('brings what was read on one device to the other, and both when each read something', async () => {
     const [phone, desk] = [memoryStorage(), memoryStorage()]
     const { remote } = fakeRemote()
