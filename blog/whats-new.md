@@ -12,7 +12,7 @@ This page lists every change to the verdict rules, so you can see why a move's v
 
 **Rules:** a piece counts as sacrificed only if this move gave it up. Sometimes a plain capture was called Legendary because of a trade the engine expected a move later. Those captures are now graded like any other move. Thanks to whoever reported it. Saved reviews are graded again with the new rules.
 
-- **Ten more lines for the Scotch Game:** it has 25 now. They cover what people often play against it: swapping the knights, guarding the pawn, or ignoring it and giving a check. What you already know still counts. [Learn it here](/openings/scotch-game).
+- **Many more lines in every opening:** the Jobava London has 32 now, the Giuoco Piano 32, the Caro-Kann 34, the Evans Gambit 33 and the Scotch Game 25. They used to have 15 each. The new ones cover what people often play against you, so you leave the lines you know less often. What you already know still counts. Pick one [here](/openings).
 - **Numbers on Messages, Friends and the bell:** a red number says how many are unread, where there was only a dot. When something new comes in, Messages and the bell give a little shake.
 - **Fixed in the Android app:** the chat page sat too low, with its last button cut off. Pages no longer jump up as you go from one tab to another. The bell counts only what you haven't read on any device.
 
