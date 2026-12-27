@@ -209,6 +209,69 @@
   }
 }
 
+/* Rookahead is getting an app (AppNews.tsx): the sheet with the picture over its words, as tall as they are. */
+.dialog.sheet.bottom:has(.app-news) {
+  height: fit-content;
+  max-height: 92dvh;
+}
+
+.sheet.bottom:has(.app-news) .sheet-inner {
+  height: auto;
+  gap: 0;
+  padding-top: 0;
+  overflow-y: auto;
+}
+
+.sheet.bottom:has(.app-news) .sheet-head {
+  padding: 20px 20px 0;
+}
+
+.sheet.bottom:has(.app-news) .sheet-head h2 {
+  font: 700 24px/29px var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+.app-news-pic {
+  order: -1;
+  flex: none;
+  height: min(204px, 30dvh);
+  background: #0d2a85 url(./assets/help/raise-phone.webp) 100% 100% / cover no-repeat;
+}
+
+.app-news {
+  display: flex;
+  flex-direction: column;
+  padding: 0 20px;
+  outline: none;
+}
+
+.app-news p {
+  margin: 8px 0 0;
+  color: var(--text-2);
+  font: 500 16px/23px var(--font-ui);
+  text-wrap: pretty;
+}
+
+.app-news .btn {
+  justify-content: center;
+  height: 50px;
+  margin: 20px 0 0;
+  font-size: 16px;
+}
+
+.app-news-no {
+  height: 46px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: 600 15px/1 var(--font-ui);
+  cursor: pointer;
+}
+
+.app-news-no:active {
+  opacity: 0.6;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .got .hb-badge {
     animation: none;

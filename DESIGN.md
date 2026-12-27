@@ -453,6 +453,11 @@ badge, then the year's rewind; on a computer the app is last ("Try our Android a
 founder's says "You're a valuable member to us", claims at a tap, says "You're Founder #6" for 3 seconds and goes; it goes out ten
 numbers at a time, then rests for 3 days. Say what they get, never that we need help. While Home is open nothing joins in front.
 
+**Rookahead is getting an app** (AppNews.tsx, lib/appNews.ts): on an Android phone without the app, Home tells it once, 1.2 seconds after your
+games are in and never over another window. The sheet from the screen's foot: the picture edge to edge (204px), the title (display 700,
+24px), two short paragraphs, Get the app (which opens the three steps) and Not now. A guest isn't told their games come along: they
+don't. Never on an iPhone or a computer. The banner stays on Home after it.
+
 **Become a contributor** (/help): on the blog's board, its knight in the room around the cards. Home's columns: on the left six
 jobs, three rows of two, all on one screen (168px cards, 16px apart): Analyst, Tester, Bug hunter, Designer, Crew, Supporter. Never call
 one Coach: that word is for real coaches. A card has

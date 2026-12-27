@@ -74,13 +74,18 @@ function save(change: Partial<Kept>): void {
   }
 }
 
+/** They have the app, are in it, or there's nothing to try any more. */
+export function hasApp(mine: MyBadges | null): boolean {
+  const tester = mine?.tester?.day != null || Boolean(mine?.badges.some((b) => b.kind === 'tester'))
+  return !APP_IN_TESTING || inApp() || tester || loadTesters().steps[2] === 'done'
+}
+
 /** The banners for whoever is here now. */
 export function bannersNow(mine: MyBadges | null): BannerKind[] {
   const kept = loadBanners()
-  const tester = mine?.tester?.day != null || Boolean(mine?.badges.some((b) => b.kind === 'tester'))
   return pickBanners({
     device: onAndroid() ? 'android' : onIphone() ? 'iphone' : 'computer',
-    hasApp: !APP_IN_TESTING || inApp() || tester || loadTesters().steps[2] === 'done',
+    hasApp: hasApp(mine),
     founder: canClaim(mine) && !mine!.resting,
     year: yearCardOn(),
     appClosed: kept.appClosed,

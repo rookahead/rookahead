@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { AppNews } from '../components/AppNews'
 import { DailyCard } from '../components/DailyCard'
 import { HomePanel } from '../components/HomePanel'
 import { HomeWidgets, HomeWidgetsSkeleton, type WidgetData } from '../components/HomeWidgets'
@@ -339,6 +340,7 @@ export function HomePage({ active, settings, updateSettings, onOpenAnalysis }: P
           )}
         </main>
         {loadDialog}
+        {!firstVisit && <AppNews active={active && !waiting} />}
       </div>
     )
   }
