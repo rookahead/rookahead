@@ -122,19 +122,35 @@ export function linesOf(opening: Opening, course: Course): PlayedLine[] {
 /** A position whichever way it was reached: the pieces and whose move it is. */
 export const posKey = (fen: string) => fen.split(' ').slice(0, 2).join(' ')
 
+/** The position (posKey) before each of a line's moves. Kept, since playing a whole course through takes a moment on a phone. */
+const seen = new Map<string, string[]>()
+function positionsOf(all: string[]): string[] {
+  const moves = all.join(' ')
+  let keys = seen.get(moves)
+  if (!keys) {
+    const chess = new Chess()
+    keys = all.map((san) => {
+      const key = posKey(chess.fen())
+      chess.move(san)
+      return key
+    })
+    seen.set(moves, keys)
+  }
+  return keys
+}
+
+/** Whether it's this side's turn before a line's move, counted from 0. */
+const turnOf = (side: Color, ply: number) => ply % 2 === (side === 'white' ? 0 : 1)
+
 /** What the coach says at each position you move in. */
 export function coachWords(opening: Opening, course: Course): Map<string, string> {
   const words = new Map<string, string>()
   const stem = opening.moves.split(' ').length
   for (const line of linesOf(opening, course)) {
-    const chess = new Chess()
-    line.all.forEach((san, ply) => {
-      if (chess.turn() === opening.side[0]) {
-        const said = ply < stem ? course.first[Math.floor(ply / 2)] : course.words[line.all.slice(stem, ply).join(' ')]
-        const key = posKey(chess.fen())
-        if (said && !words.has(key)) words.set(key, said)
-      }
-      chess.move(san)
+    positionsOf(line.all).forEach((key, ply) => {
+      if (!turnOf(opening.side, ply)) return
+      const said = ply < stem ? course.first[Math.floor(ply / 2)] : course.words[line.all.slice(stem, ply).join(' ')]
+      if (said && !words.has(key)) words.set(key, said)
     })
   }
   return words
@@ -172,17 +188,9 @@ export function metMoves(lines: PlayedLine[], line: PlayedLine, side: Color, pla
   const met = new Set<string>()
   for (const other of lines) {
     if (other.id === line.id || !played(other.id)) continue
-    const chess = new Chess()
-    for (const san of other.all) {
-      if (chess.turn() === side[0]) met.add(posKey(chess.fen()))
-      chess.move(san)
-    }
+    for (const key of positionsOf(other.all)) met.add(key)
   }
-  const chess = new Chess()
-  for (const [ply, san] of line.all.entries()) {
-    if (chess.turn() === side[0] && (!met.has(posKey(chess.fen())) || ply + 2 >= line.all.length)) return ply
-    chess.move(san)
-  }
+  for (const [ply, key] of positionsOf(line.all).entries()) if (turnOf(side, ply) && (!met.has(key) || ply + 2 >= line.all.length)) return ply
   return 0
 }
 
