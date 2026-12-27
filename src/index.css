@@ -9275,6 +9275,16 @@ ol.streak-days svg path + path {
   animation: coach-bob 3.2s ease-in-out infinite;
 }
 
+/* Where it has a box of its own, that moves instead: a drawing that moves is drawn again every frame, its glow too, for
+   as long as the page is open. */
+:is(.home-coach-face, .phone-welcome-face, .rv-float):has(> .coach-face.moving) {
+  animation: coach-bob 3.2s ease-in-out infinite;
+}
+
+:is(.home-coach-face, .phone-welcome-face, .rv-float) > .coach-face.moving {
+  animation: none;
+}
+
 @keyframes coach-bob {
   50% {
     translate: 0 -2.5px;
@@ -14301,6 +14311,12 @@ a.gs-brand:focus-visible {
   z-index: 1;
   overflow: hidden;
   pointer-events: none;
+}
+
+/* The app: it was below the status bar, and leaves from there. */
+:root[data-app] .page-leaving {
+  box-sizing: border-box;
+  padding-top: var(--safe-top);
 }
 
 .shell-page:has(.page-arriving) {
@@ -24606,13 +24622,13 @@ a.you-row:active {
   text-align: center;
 }
 
-/* A phone's chat has the screen, down to the keyboard. */
+/* A phone's chat has the screen, down to the keyboard. (In the app the page already starts below the status bar.) */
 .chat-screen {
   box-sizing: border-box;
-  height: var(--screen-h, 100dvh);
+  height: calc(var(--screen-h, 100dvh) - var(--safe-top));
   display: flex;
   flex-direction: column;
-  padding: var(--safe-top, 0px) 0 env(safe-area-inset-bottom, 0px);
+  padding: 0 0 var(--safe-bottom);
   background: var(--bg);
   --behind: var(--bg);
 }

@@ -13,6 +13,7 @@ This page lists every change to the verdict rules, so you can see why a move's v
 **Rules:** a piece counts as sacrificed only if this move gave it up. Sometimes a plain capture was called Legendary because of a trade the engine expected a move later. Those captures are now graded like any other move. Thanks to whoever reported it. Saved reviews are graded again with the new rules.
 
 - **Numbers on Messages, Friends and the bell:** a red number says how many are unread, where there was only a dot. When something new comes in, Messages and the bell give a little shake.
+- **Fixed in the Android app:** the chat page sat too low, with its last button cut off. Pages no longer jump up as you go from one tab to another. The bell counts only what you haven't read on any device.
 
 ## 26 December 2026
 
