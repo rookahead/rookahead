@@ -3,7 +3,7 @@
 import type { DrawShape } from '@lichess-org/chessground/draw'
 import type { Key } from '@lichess-org/chessground/types'
 import { Chess } from 'chess.js'
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Board } from '../../components/Board'
 import { HoldButton } from '../../components/HoldButton'
@@ -354,8 +354,15 @@ const yoursAt = (ply: number, side: Opening['side']) => (ply % 2 === 0) === (sid
 function LineList({ course, lines, now, progress, onPick }: { course: Course; lines: PlayedLine[]; now: PlayedLine; progress: OpeningProgress | undefined; onPick: (id: string) => void }) {
   const [open, setOpen] = useState(now.chapter)
   const state = (l: PlayedLine) => progress?.[lineKey(course.id, l.id)]
+  const list = useRef<HTMLDivElement>(null)
+  // In a short window the list scrolls: the line you're on is always in it.
+  useLayoutEffect(() => {
+    const box = list.current?.getBoundingClientRect()
+    const row = list.current?.querySelector('.ot-line.open')?.getBoundingClientRect()
+    if (box && row && row.bottom > box.bottom) list.current!.scrollTop += row.bottom - box.bottom
+  }, [now.id])
   return (
-    <div className="ot-lines">
+    <div className="ot-lines" ref={list}>
       {course.chapters.map((c, i) => {
         const its = lines.filter((l) => l.chapter === i)
         return [

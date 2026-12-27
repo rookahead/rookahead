@@ -713,7 +713,7 @@
 .ot-lines {
   display: flex;
   flex-direction: column;
-  max-height: 100%;
+  max-height: calc(100% + 6px);
   margin: 0 -10px -6px;
   overflow-y: auto;
   scrollbar-width: none;
