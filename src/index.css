@@ -3524,7 +3524,6 @@ svg {
 @keyframes coach-word {
   from {
     opacity: 0;
-    filter: blur(3px);
   }
 }
 
@@ -4606,13 +4605,12 @@ svg {
   height: calc(var(--h) * 0.065);
   margin-left: calc(var(--h) * -0.28);
   border-radius: 50%;
-  background: rgba(0, 0, 0, 0.55);
-  filter: blur(4px);
+  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.6) 30%, transparent);
   animation: cassie-shadow 3.4s ease-in-out infinite;
 }
 
 :root[data-theme='light'] .cassie-shadow {
-  background: rgba(23, 23, 28, 0.2);
+  background: radial-gradient(closest-side, rgba(23, 23, 28, 0.22) 30%, transparent);
 }
 
 @keyframes cassie-float {
@@ -5106,11 +5104,6 @@ svg {
 .play-seek.on {
   border-radius: 8px;
   overflow: hidden;
-}
-
-/* Blurred only: scaled, the board measures itself bigger and Chessground puts the pieces off their squares. */
-.play-seek.on .board {
-  filter: blur(2.5px);
 }
 
 .play-seek-over {
@@ -25481,8 +25474,7 @@ a.you-row:active {
     inset: 10px 2% -44px;
     z-index: -1;
     border-radius: 50%;
-    background: radial-gradient(closest-side, color-mix(in srgb, var(--brand) 55%, transparent), transparent);
-    filter: blur(20px);
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--brand) 40%, transparent), transparent);
     pointer-events: none;
   }
 
@@ -25549,15 +25541,6 @@ a.you-row:active {
      its way up on it, then all of it clears for the first move. */
   .cassie-board {
     position: relative;
-  }
-
-  /* Blurred only: scaled, the board measures itself bigger and Chessground puts the pieces off their squares. */
-  .cassie-board .board {
-    transition: filter 0.3s ease;
-  }
-
-  .cassie-board.starting .board {
-    filter: blur(2.5px);
   }
 
   .cassie-board.starting {
