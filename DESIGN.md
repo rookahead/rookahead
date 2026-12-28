@@ -712,8 +712,8 @@ cards two across (56px, radius 16px): a solid icon and a name, nothing under it.
 with Back; Load a game is a window over it.
 
 **You on a phone** (YouFace.tsx): your picture as beside a board (38px), your level in a round green chip over the corner
-(20px), a ring of what's behind it between them. It's at the left of Home's bar, the way to your profile, with your streak's flame beside it and no
-box round either.
+(20px), a ring of what's behind it between them. It's at the left of Home's bar, the way to your profile, with your streak's flame beside it:
+two buttons in one see-through ring (48px tall, the round buttons' outline), the chip inside it.
 
 **Play on a phone** (App.tsx, .play-sheet): the one page that moves in from the bar. It comes up from the bottom over the page and the
 bar in 0.24s, its name in the middle (20px) and a ✕ at the right, and goes back down off them (✕ or a back swipe), the

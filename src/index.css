@@ -8505,6 +8505,12 @@ button.bc-seat.invite:hover .bc-face {
   display: block;
 }
 
+.you-face .player-avatar {
+  width: 38px;
+  height: 38px;
+  font-size: 19px;
+}
+
 .you-face .player-avatar svg {
   width: 20px;
   height: 20px;
@@ -8533,11 +8539,35 @@ button.bc-seat.invite:hover .bc-face {
   text-align: center;
 }
 
-/* Home's corner on a phone: you, and your visit streak. */
+/* Home's corner on a phone: you, and your visit streak, two buttons in one ring, drawn as the round buttons' (.line-btn). */
 .home-you {
   display: flex;
+  box-sizing: border-box;
+  height: 48px;
+  border: 1px solid #474747;
+  border-radius: 24px;
+}
+
+:root[data-theme='light'] .home-you {
+  border-width: 1.5px;
+  border-color: #bbbbbb;
+}
+
+.home-you > a {
   align-items: center;
-  gap: 16px;
+  padding: 0 16px 0 15px;
+  text-decoration: none;
+}
+
+.home-you > a:first-child {
+  display: flex;
+  padding: 0 0 0 4px;
+}
+
+/* Inside the ring. */
+.home-you .you-level {
+  right: -6px;
+  bottom: -0.5px;
 }
 
 .you-streak {
@@ -8547,10 +8577,6 @@ button.bc-seat.invite:hover .bc-face {
   color: var(--goal-done);
   font: 700 19px/1 var(--font-ui);
   font-variant-numeric: tabular-nums;
-  text-decoration: none;
-}
-
-.home-you > a {
   text-decoration: none;
 }
 
@@ -18351,6 +18377,7 @@ a.rp-morph {
     display: block;
     width: 38px;
     height: 38px;
+    margin-left: 5px;
     border-radius: 50%;
   }
 
