@@ -132,6 +132,12 @@ const TOUCH_LIVE_THREADS = 3
 /** Threads live analysis uses on "Auto". */
 export const autoLiveThreads = () => (globalThis.matchMedia?.('(pointer: coarse)').matches ? Math.min(TOUCH_LIVE_THREADS, autoThreads()) : autoThreads())
 
+/**
+ * The engine's hash table (MB) when it isn't told a size. An iPhone reloads a page that takes too much memory, so
+ * a phone or tablet gets as much as a review uses, and no more: the engine never gives back what it once took.
+ */
+const autoHashMb = () => (globalThis.matchMedia?.('(pointer: coarse)').matches ? 32 : 128)
+
 export class StockfishEngine {
   ready: Promise<void>
   status: EngineStatus
@@ -167,7 +173,7 @@ export class StockfishEngine {
     const threads = multiThreaded ? Math.max(1, Math.min(opts.threads ?? autoThreads(), 32)) : 1
     this.liveThreads = opts.threads === undefined ? autoLiveThreads() : undefined
     this.strength = strength
-    this.hashMb = opts.hashMb ?? 128
+    this.hashMb = opts.hashMb ?? autoHashMb()
     this.status = { state: 'loading', threads, multiThreaded, progress: 0, restarts: 0 }
     this.ready = this.spawn()
     this.ready.catch(() => {}) // A failure shows in the status.

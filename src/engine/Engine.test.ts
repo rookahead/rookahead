@@ -67,6 +67,16 @@ afterEach(() => {
 })
 
 describe('StockfishEngine', () => {
+  it('keeps a small hash table on phones, where a page that takes too much memory is reloaded', async () => {
+    const touch = (matches: boolean) => vi.stubGlobal('matchMedia', (query: string) => ({ matches: matches && query === '(pointer: coarse)' }))
+    touch(true)
+    await new StockfishEngine('lite').ready
+    expect(FakeWorker.last.received).toContain('setoption name Hash value 32')
+    touch(false)
+    await new StockfishEngine('lite').ready
+    expect(FakeWorker.last.received).toContain('setoption name Hash value 128')
+  })
+
   it('initialises and reports ready with the engine name', async () => {
     const engine = new StockfishEngine('lite')
     await engine.ready
