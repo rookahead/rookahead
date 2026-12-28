@@ -98,6 +98,8 @@
           if (!localStorage.getItem('rookahead.auth')) r.dataset.bootGuest = ''
           // On a phone few pages have the logo over them: a setting, and someone's profile.
           if (/^\/(@|settings\/.)/.test(path)) r.dataset.bootLogo = ''
+          // Play covers a phone's tab bar.
+          if (/^\/play(\/|$)/.test(path)) r.dataset.bootBare = ''
           // Folded beside a board (lib/router.ts, isBoardPage).
           if (/^\/(play\/(online|computer|coach|friend)|puzzles\/(rated|sprint|daily|mistakes|themes\/[A-Za-z0-9]+)|watch\/[A-Za-z0-9]{8})\/?$/.test(path)) r.dataset.bootRail = ''
           // Until the middle of January, the way in to the year's rewind: the front page's button, and one of Home's banners (lib/yearCard.ts).
@@ -153,7 +155,6 @@
               <div class="profile-who">
                 <span class="skel profile-avatar"></span>
                 <div class="profile-name"><span class="skel"></span><span class="skel"></span></div>
-                <span class="skel round"></span>
                 <div class="pf-actions"><span class="skel"></span><span class="skel"></span><span class="skel boot-wide"></span></div>
               </div>
             </div>
@@ -260,7 +261,7 @@
             <div class="home-card accent-card boot-fill boot-first boot-hero"></div>
             <div class="home-card boot-fill boot-first boot-daily-compact"></div>
           </div>
-          <div class="boot-tabs"><div class="boot-play"></div></div>
+          <div class="boot-tabs"></div>
         </div>
       </div>
     </div>

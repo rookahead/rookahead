@@ -47,7 +47,7 @@ export function placeOf(pathname: string): string {
     return tab === 'sprint' ? 'Puzzles · Sprint' : tab === 'daily' ? 'Puzzles · Daily' : 'Puzzles'
   }
   if (route === 'games') return /games\/?$/.test(pathname) ? 'My games' : 'Profile'
-  const named: Partial<Record<string, string>> = { home: 'Home', play: 'Play', analysis: 'Analysis', board: 'Analysis', bootcamp: 'Study', editor: 'Study', friends: 'Friends', players: 'Players', messages: 'Messages', settings: 'Settings', player: 'Profile' }
+  const named: Partial<Record<string, string>> = { home: 'Home', more: 'More', play: 'Play', analysis: 'Analysis', board: 'Analysis', bootcamp: 'Study', editor: 'Study', friends: 'Friends', players: 'Players', messages: 'Messages', settings: 'Settings', player: 'Profile' }
   return named[route] ?? 'Somewhere else'
 }
 
@@ -237,7 +237,7 @@ export async function shotLinks(paths: string[]): Promise<Record<string, string>
   }
 }
 
-// The Send feedback window, opened from anywhere (the Settings menu, the You tab, the Feedback page), and what it opens on.
+// The Send feedback window, opened from anywhere (the Settings menu, a phone's settings, the Feedback page), and what it opens on.
 let open: { kind: FeedbackKind; nth: number } | null = null
 let opened = 0
 const openListeners = new Set<() => void>()

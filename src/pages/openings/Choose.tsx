@@ -4,11 +4,9 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { CoachFace } from '../../components/CoachFace'
 import { Link } from '../../components/Link'
 import { MiniBoard } from '../../components/MiniBoard'
-import { NavIcon } from '../../components/NavIcons'
+import { PageHeader } from '../../components/PageHeader'
 import { FilterRow, FiltersOn, FiltersWindow, SearchBar } from '../../components/SearchBar'
-import { NavItemIcon } from '../../components/Sidebar'
 import { ALL_OPENINGS, courseState, OPENINGS, searchOpenings, type Course, type Opening, type OpeningProgress, type OpeningSearch, type OpeningSort } from '../../lib/courses'
-import { KNIGHT } from '../../lib/nav'
 import type { Settings } from '../../lib/settings'
 import { KnownBar, sideName } from './parts'
 
@@ -108,50 +106,46 @@ export function Choose({ search, onSearch, courses, progress, settings, phone }:
   const [filtering, setFiltering] = useState(false)
   const hello = going.length ? 'Back for more? Pick up where you left off.' : 'Pick an opening. I’ll play the other side.'
   return (
-    <main className={`${phone ? 'phone-home' : 'home'} op-page`}>
-      {phone ? (
-        <div className="phone-welcome">
-          <div className="phone-welcome-text">
-            <h1>{hello}</h1>
-          </div>
-          <span className="phone-welcome-face">
-            <CoachFace happy={false} moodKey={hello} />
-          </span>
-        </div>
-      ) : (
-        <header className="home-top">
-          <div className="home-coach">
-            <span className="home-coach-face">
-              <CoachFace happy={false} moodKey={hello} />
-            </span>
-            <div className="home-welcome">
+    <>
+      <PageHeader phoneOnly back="/more" phoneTitle="Openings" />
+      <main className={`${phone ? 'phone-home' : 'home'} op-page`}>
+        {phone ? (
+          <div className="phone-welcome">
+            <div className="phone-welcome-text">
               <h1>{hello}</h1>
             </div>
+            <span className="phone-welcome-face">
+              <CoachFace happy={false} moodKey={hello} />
+            </span>
           </div>
-        </header>
-      )}
-      <div className="op-find">
-        <SearchBar value={search.find} placeholder="Search openings" filtered={chosen(asked).length > 0} onChange={(find) => onSearch({ ...search, find })} onFilters={() => setFiltering(true)} />
-        <FiltersOn on={chosen(asked)} onRemove={(key) => onSearch({ ...search, [key]: ALL_OPENINGS[key] })} onClear={() => onSearch({ ...ALL_OPENINGS, find: search.find })} />
-      </div>
-      {filtering && <Filters search={asked} begun={going.length > 0} onApply={onSearch} onClose={() => setFiltering(false)} />}
-      {!found.length && <p className="op-none">No openings like that yet.</p>}
-      <div className="op-cards">
-        {found.map((o, i) => (
-          <div key={o.id} className="op-cell">
-            {/* A to Z: a letter over the first of its openings, in the room between the rows. */}
-            {search.sort === 'name' && <h2 className="op-letter">{o.name[0] !== found[i - 1]?.name[0] && o.name[0]}</h2>}
-            <Card opening={o} begun={begun.find((b) => b.opening === o)} settings={settings} />
-          </div>
-        ))}
-      </div>
-      {phone && (
-        <Link to="/board" className="home-card op-board">
-          <NavItemIcon item={KNIGHT} />
-          <strong>Analysis board</strong>
-          <NavIcon name="next" />
-        </Link>
-      )}
-    </main>
+        ) : (
+          <header className="home-top">
+            <div className="home-coach">
+              <span className="home-coach-face">
+                <CoachFace happy={false} moodKey={hello} />
+              </span>
+              <div className="home-welcome">
+                <h1>{hello}</h1>
+              </div>
+            </div>
+          </header>
+        )}
+        <div className="op-find">
+          <SearchBar value={search.find} placeholder="Search openings" filtered={chosen(asked).length > 0} onChange={(find) => onSearch({ ...search, find })} onFilters={() => setFiltering(true)} />
+          <FiltersOn on={chosen(asked)} onRemove={(key) => onSearch({ ...search, [key]: ALL_OPENINGS[key] })} onClear={() => onSearch({ ...ALL_OPENINGS, find: search.find })} />
+        </div>
+        {filtering && <Filters search={asked} begun={going.length > 0} onApply={onSearch} onClose={() => setFiltering(false)} />}
+        {!found.length && <p className="op-none">No openings like that yet.</p>}
+        <div className="op-cards">
+          {found.map((o, i) => (
+            <div key={o.id} className="op-cell">
+              {/* A to Z: a letter over the first of its openings, in the room between the rows. */}
+              {search.sort === 'name' && <h2 className="op-letter">{o.name[0] !== found[i - 1]?.name[0] && o.name[0]}</h2>}
+              <Card opening={o} begun={begun.find((b) => b.opening === o)} settings={settings} />
+            </div>
+          ))}
+        </div>
+      </main>
+    </>
   )
 }

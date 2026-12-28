@@ -9,7 +9,10 @@ import { OpenGameDialog } from '../components/LoadGameDialog'
 import { PageHeader } from '../components/PageHeader'
 import { HomeBanners } from '../components/HomeBanners'
 import { HomeBarButtons } from '../components/HomeBar'
+import { Link } from '../components/Link'
+import { Flame } from '../components/PuzzleIcons'
 import { HomeCounts } from '../components/Xp'
+import { YouFace } from '../components/YouFace'
 import { CoachFace } from '../components/CoachFace'
 import { TypedLine } from '../components/TypedLine'
 import { BatchCard } from '../components/ReviewGamesDialog'
@@ -288,11 +291,26 @@ export function HomePage({ active, settings, updateSettings, onOpenAnalysis }: P
 
   if (phone) {
     // Phones: the desktop page's middle column (the cards a row you swipe), under the greeting and the coach. Play
-    // stays above the tabs. The site's links are in the You tab.
+    // stays above the tabs. The rest of the app is in the More tab.
     return (
       <div className="home-page">
-        {/* Your level and visit streak where the logo was; search and the bell at the right. */}
-        <PageHeader phoneOnly start={!firstVisit && <HomeCounts streak={visitDays} />}>
+        {/* You, your level on your picture, and your visit streak where the logo was; search and the bell at the right. */}
+        <PageHeader
+          phoneOnly
+          start={
+            !firstVisit && (
+              <div className="home-you">
+                <Link to="/profile" aria-label="Your profile">
+                  <YouFace />
+                </Link>
+                <Link to="/streak" className="you-streak" aria-label={`${visitDays}-day streak`}>
+                  <Flame size={27} />
+                  <b>{visitDays}</b>
+                </Link>
+              </div>
+            )
+          }
+        >
           <HomeBarButtons notifyOff={settings.notifyOff} />
         </PageHeader>
         <main className="phone-home">

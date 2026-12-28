@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { OpenGameDialog } from './components/LoadGameDialog'
 import { Sidebar, SidebarTools } from './components/Sidebar'
@@ -26,14 +26,14 @@ import { listenForBack, listenForReturns, setBarIcons } from './lib/nativeApp'
 import { BoardPrefsContext } from './lib/boardPrefs'
 import { regradeStale } from './lib/regrade'
 import { titleFor } from './lib/pageMeta'
-import { slidesByHand, tabSlide } from './lib/nav'
-import { chatName, friendGameId, inviterName, isBoardPage, navigate, playerName, playerView, routeFor, scrollLeftAt, settingsSection, swipeBack, usePathname, useRoute, watchedId, type Route } from './lib/router'
+import { chatName, friendGameId, HeldPath, inviterName, isBoardPage, navigate, playerName, playerView, routeFor, settingsSection, sheetNow, swipeBack, usePathname, useRoute, watchedId, type PlaySheet, type Route } from './lib/router'
 import { recentGame } from './lib/session'
 import { useSettings } from './lib/settings'
 import { useStoreVersion } from './lib/syncBus'
 import { AnalysisPage } from './pages/Analysis'
 import { AuthPage } from './pages/Auth'
 import { BootcampPage } from './pages/Bootcamp'
+import { MorePage } from './pages/More'
 import { NotificationsPage } from './pages/Notifications'
 import { EditorPage } from './pages/Editor'
 import { FeedbackHost } from './components/FeedbackDialog'
@@ -58,8 +58,15 @@ import { StreakPage } from './pages/Streak'
 import { XpPage } from './pages/Xp'
 import { YouPage } from './pages/You'
 
+/**
+ * The openings: loaded when they're opened, or on a phone a moment after the app (loadOpenings), being one of its tabs.
+ * Already here, lazy gets them on the spot rather than from a promise, which would leave the page empty for a frame.
+ */
+type OpeningsModule = { default: typeof import('./pages/Openings').OpeningsPage }
+let openingsHere: OpeningsModule | undefined
+const loadOpenings = () => import('./pages/Openings').then((m) => (openingsHere = { default: m.OpeningsPage }))
+const OpeningsPage = lazy(() => (openingsHere ? ({ then: (done: (m: OpeningsModule) => void) => done(openingsHere!) } as Promise<OpeningsModule>) : loadOpenings()))
 /** Loaded when it's opened: most visits never do. */
-const OpeningsPage = lazy(() => import('./pages/Openings').then((m) => ({ default: m.OpeningsPage })))
 const YearPage = lazy(() => import('./pages/Year').then((m) => ({ default: m.YearPage })))
 
 /** How long the account page takes to fade in, and out (the .auth-layer animations in index.css). */
@@ -67,7 +74,7 @@ const AUTH_FADE_MS = 220
 
 let statusFrame = 0
 
-/** The phone's status bar (and a browser's bar) in the page's colour; the app's draws the page's frosted glass itself. */
+/** The phone's status bar (and a browser's bar) in the page's colour. */
 function paintStatusBar() {
   // Two frames on, so the bar changes with the header drawn under it rather than a moment before.
   cancelAnimationFrame(statusFrame)
@@ -81,8 +88,8 @@ function paintStatusBar() {
 
 /** How long after opening a phone starts drawing the Review tab in the background. */
 const GAMES_EARLY_MS = 1500
-/** A little longer than the pages' slide (index.css, .page-leaving). */
-const SLIDE_MS = 320
+/** A little longer than Play takes to come up or go down (index.css, .play-sheet). */
+const SHEET_MS = 260
 
 /** The app shell: settings, the engine (shared by every page), navigation and the current page. */
 export default function App() {
@@ -143,6 +150,12 @@ export default function App() {
     const t = setTimeout(() => void transitionsDone().then(() => setGamesMounted(true)), GAMES_EARLY_MS)
     return () => clearTimeout(t)
   }, [phone, gamesMounted])
+  // A phone's openings, so its first visit isn't an empty one. (Offline it's asked for again when it's opened.)
+  useEffect(() => {
+    if (!phone) return
+    const t = setTimeout(() => void loadOpenings().catch(() => {}), GAMES_EARLY_MS)
+    return () => clearTimeout(t)
+  }, [phone])
 
   // The account page has the window to itself: no sidebar or tab bar.
   const auth = route === 'auth'
@@ -174,43 +187,47 @@ export default function App() {
     const t = setTimeout(() => setLeaving(false), AUTH_FADE_MS)
     return () => clearTimeout(t)
   }, [leaving])
+  // On a phone Play comes up over the page you're on, which stays until it's covered; going back, the page is there under
+  // it as it goes down. Only for as long as it moves: then Play is a page like the others.
+  /** Load a game, over the page you're on (Game review in the sidebar, or More's). */
+  const [gameReviewLoad, setGameReviewLoad] = useState(false)
+  const [sheetPath, setSheetPath] = useState(pathname)
+  const [sheet, setSheet] = useState<PlaySheet | null>(null)
+  if (pathname !== sheetPath) {
+    setSheetPath(pathname)
+    setSheet(sheetNow())
+    // A window over the page you've left goes with it.
+    setGameReviewLoad(false)
+  }
+  useLayoutEffect(() => {
+    if (!sheet) return
+    const root = document.documentElement
+    root.dataset.sheet = sheet.way
+    const t = setTimeout(() => setSheet(null), SHEET_MS)
+    return () => {
+      clearTimeout(t)
+      delete root.dataset.sheet
+      // Up: it's the page now, from its top.
+      if (sheet.way === 'up') window.scrollTo(0, 0)
+    }
+  }, [sheet])
+  const held = sheet?.way === 'up' ? sheet.path : null
+  /** The path of the page on screen (under Play, while it comes up). */
+  const pagePath = held ?? pathname
   // The app page on screen: none once the account page has fully arrived.
-  const appRoute = auth ? under : route
+  const appRoute = auth ? under : held ? routeFor(held) : route
   // It has the window to itself too.
   const starting = outside && appRoute === 'home'
   const alone = starting || appRoute === 'join' || appRoute === 'game' || appRoute === 'year'
   const systemLight = useMediaQuery('(prefers-color-scheme: light)')
 
-  // Going from one phone tab to another, the page you left stays on screen just long enough to slide away beside
-  // the next one (index.css, .page-leaving). These are the real pages, so nothing else on screen has to wait for them.
-  const path = usePathname()
-  const [slidPath, setSlidPath] = useState(path)
-  const [sliding, setSliding] = useState<{ route: Route; slide: 'forward' | 'back'; y: number } | null>(null)
-  if (path !== slidPath) {
-    setSlidPath(path)
-    const slide = phone && !reducedMotion && slidesByHand(slidPath, path) ? tabSlide(slidPath, path) : null
-    setSliding(slide ? { route: routeFor(slidPath), slide, y: scrollLeftAt() } : null)
-  }
-  useEffect(() => {
-    if (!sliding) return
-    const t = setTimeout(() => setSliding(null), SLIDE_MS)
-    return () => clearTimeout(t)
-  }, [sliding])
   // A window opened on a page goes with it: a page kept mounted would leave its window on screen, over the next page,
   // and out of reach of any tap.
   useEffect(() => {
-    document.querySelectorAll<HTMLDialogElement>(':is(.page-host, .analysis-host):is([hidden], .page-leaving) dialog[open]').forEach((d) => d.close())
+    document.querySelectorAll<HTMLDialogElement>(':is(.page-host, .analysis-host)[hidden] dialog[open]').forEach((d) => d.close())
   }, [appRoute])
-  const slideHost = (page: Route) => {
-    const goes = sliding?.route === page
-    return {
-      hidden: appRoute !== page && !goes,
-      className: `page-host ${goes ? `page-leaving ${sliding.slide}` : sliding && appRoute === page ? `page-arriving ${sliding.slide}` : ''}`,
-      style: goes ? ({ '--left-at': `${-sliding.y}px` } as CSSProperties) : undefined,
-    }
-  }
-  // A phone's Community: one page, whichever of its tabs (or the one sliding away).
-  const community = phone ? [appRoute, sliding?.route].find((r): r is CommunityTab => r === 'feed' || r === 'leaderboard' || r === 'blog') : undefined
+  // A phone's Community: one page, whichever of its tabs.
+  const community: CommunityTab | undefined = phone && (appRoute === 'feed' || appRoute === 'leaderboard' || appRoute === 'blog') ? appRoute : undefined
   const online = useOnline()
   const theme = settings.appearance === 'system' ? (systemLight ? 'light' : 'dark') : settings.appearance
   // Layout effect, so the first paint already has the right colours and widths.
@@ -295,7 +312,6 @@ export default function App() {
   // Game review from the sidebar: the game you were just on (its review running, or worked on in the last half
   // hour) opens as you left it. Otherwise Load a game opens here, over this page, and only a game loaded there goes
   // to the review; dismissed, you stay where you were.
-  const [gameReviewLoad, setGameReviewLoad] = useState(false)
   const onGameReview = () => {
     if (heldBy('review') || recentGame()) return false
     setGameReviewLoad(true)
@@ -309,10 +325,11 @@ export default function App() {
     />
   )
 
-  // Phones' You tab is your profile, its settings behind a gear (plain /settings is the phones' list of them);
-  // /you, its old address, goes to the profile there and to Settings on desktop.
+  // On phones /you, an old address, is your profile, its settings behind a gear (plain /settings is the phones' list of
+  // them); on desktop it goes to Settings. More is a phone's page: a computer's sidebar has all of it.
   useEffect(() => {
     if (route === 'you') navigate(phone ? '/profile' : '/settings', { replace: true })
+    if (route === 'more' && !phone) navigate('/', { replace: true })
     // The blog is its own site on desktop (public/blog, built by scripts/build-blog.mjs).
     if (!phone && route === 'blog' && import.meta.env.PROD) location.reload()
   }, [phone, route])
@@ -336,18 +353,20 @@ export default function App() {
             </p>
           )}
           <ErrorBoundary>
+          <HeldPath.Provider value={held}>
             {starting && <GetStartedPage theme={theme} settings={settings} updateSettings={updateSettings} onEnter={enter} onOpenAnalysis={openAnalysis} />}
             {homeMounted && !outside && (
-              <div {...slideHost('home')}>
+              <div className="page-host" hidden={appRoute !== 'home'}>
                 <HomePage active={appRoute === 'home'} settings={settings} updateSettings={updateSettings} onOpenAnalysis={openAnalysis} />
               </div>
             )}
             {gamesMounted && (
-              <div {...slideHost('games')}>
+              <div className="page-host" hidden={appRoute !== 'games'}>
                 <ProfilePage active={appRoute === 'games'} settings={settings} updateSettings={updateSettings} onOpenAnalysis={openAnalysis} onOpenSettings={() => navigate('/settings/linked')} />
               </div>
             )}
             {appRoute === 'editor' && <EditorPage settings={settings} onOpenAnalysis={openAnalysis} />}
+            {phone && appRoute === 'more' && <MorePage notifyOff={settings.notifyOff} onLoadGame={() => setGameReviewLoad(true)} />}
             {appRoute === 'legendary' && <LegendaryPage settings={settings} onOpenAnalysis={openAnalysis} />}
             {appRoute && !auth && <PublicNote route={appRoute} />}
             {appRoute === 'notifications' && <NotificationsPage notifyOff={settings.notifyOff} />}
@@ -358,8 +377,8 @@ export default function App() {
             {appRoute === 'streak' && <StreakPage />}
             {appRoute === 'feedback' && <FeedbackPage />}
             {appRoute === 'help' && <HelpPage settings={settings} />}
-            {appRoute === 'join' && <JoinPage key={inviterName(pathname)} name={inviterName(pathname) ?? ''} />}
-            {appRoute === 'game' && <GamePage key={friendGameId(pathname)} id={friendGameId(pathname) ?? ''} />}
+            {appRoute === 'join' && <JoinPage key={inviterName(pagePath)} name={inviterName(pagePath) ?? ''} />}
+            {appRoute === 'game' && <GamePage key={friendGameId(pagePath)} id={friendGameId(pagePath) ?? ''} />}
             {appRoute === 'openings' && (
               <Suspense fallback={null}>
                 <OpeningsPage settings={settings} onOpenAnalysis={openAnalysis} />
@@ -372,24 +391,26 @@ export default function App() {
             )}
             <FeedbackHost />
             {ACCOUNTS_ENABLED && <LevelUp home={appRoute === 'home'} />}
-            {appRoute === 'messages' && <MessagesPage name={chatName(pathname)} settings={settings} onOpenAnalysis={openAnalysis} />}
-            {appRoute === 'watch' && <WatchPage id={watchedId(pathname) ?? ''} settings={settings} onOpenAnalysis={openAnalysis} />}
-            {appRoute === 'player' && <PublicProfilePage key={playerName(pathname)} name={playerName(pathname) ?? ''} view={playerView(pathname)} onOpenAnalysis={openAnalysis} />}
-            {(appRoute === 'puzzles' || sliding?.route === 'puzzles') && (
-              <div {...slideHost('puzzles')}>
-                <PuzzlesPage leaving={sliding?.route === 'puzzles'} settings={settings} updateSettings={updateSettings} onOpenAnalysis={openAnalysis} />
+            {appRoute === 'messages' && <MessagesPage name={chatName(pagePath)} settings={settings} onOpenAnalysis={openAnalysis} />}
+            {appRoute === 'watch' && <WatchPage id={watchedId(pagePath) ?? ''} settings={settings} onOpenAnalysis={openAnalysis} />}
+            {appRoute === 'player' && <PublicProfilePage key={playerName(pagePath)} name={playerName(pagePath) ?? ''} view={playerView(pagePath)} onOpenAnalysis={openAnalysis} />}
+            {appRoute === 'puzzles' && (
+              <div className="page-host">
+                <PuzzlesPage settings={settings} updateSettings={updateSettings} onOpenAnalysis={openAnalysis} />
               </div>
             )}
             {appRoute === 'settings' &&
-              (phone && !settingsSection(pathname) ? <YouPage settings={settings} updateSettings={updateSettings} /> : <SettingsPage settings={settings} updateSettings={updateSettings} />)}
+              (phone && !settingsSection(pagePath) ? <YouPage settings={settings} updateSettings={updateSettings} /> : <SettingsPage settings={settings} updateSettings={updateSettings} />)}
             {community && (
-              <div {...slideHost(community)}>
+              <div className="page-host">
                 <CommunityPage tab={community} settings={settings} onOpenAnalysis={openAnalysis} />
               </div>
             )}
             {playMounted && (
-              <div className="page-host" hidden={appRoute !== 'play'}>
+              <div className={`page-host ${sheet ? `play-sheet ${sheet.way}` : ''}`} hidden={appRoute !== 'play' && !sheet}>
+                <HeldPath.Provider value={null}>
                 <PlayPage active={route === 'play'} settings={settings} updateSettings={updateSettings} onOpenAnalysis={openAnalysis} />
+                </HeldPath.Provider>
               </div>
             )}
             {bootcampMounted && (
@@ -411,6 +432,7 @@ export default function App() {
                 />
               </div>
             )}
+          </HeldPath.Provider>
           </ErrorBoundary>
         </div>
         {phone && appRoute && !alone && <TabBar route={appRoute} notifyOff={settings.notifyOff} />}

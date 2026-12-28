@@ -173,35 +173,6 @@
   opacity: 0.6;
 }
 
-/* A phone's way to the Analysis board, which had this tab. */
-.op-board {
-  flex: none;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  height: 64px;
-  padding: 0 18px;
-  color: var(--text);
-  text-decoration: none;
-}
-
-.op-board svg:first-child {
-  width: 28px;
-  height: 28px;
-  fill: currentColor;
-}
-
-.op-board strong {
-  flex: 1;
-  font: 700 16.5px/21px var(--font-display);
-}
-
-.op-board svg:last-child {
-  width: 20px;
-  height: 20px;
-  color: var(--muted);
-}
-
 /* ---- An opening's own page. */
 .og {
   color: var(--text);

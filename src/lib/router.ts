@@ -1,10 +1,10 @@
 // A tiny History-API router: pages switch without a reload, so the engine and the loaded game survive.
-import { useSyncExternalStore } from 'react'
+import { createContext, useContext, useSyncExternalStore } from 'react'
 import { flushSync } from 'react-dom'
 import { startViewTransition } from '../hooks/useSettled'
-import { PHONE_TABS, slidesByHand, tabSlide } from './nav'
+import { changesTab } from './nav'
 
-export type Route = 'home' | 'analysis' | 'board' | 'bootcamp' | 'openings' | 'editor' | 'games' | 'legendary' | 'play' | 'puzzles' | 'settings' | 'you' | 'blog' | 'auth' | 'player' | 'notifications' | 'friends' | 'feed' | 'leaderboard' | 'xp' | 'streak' | 'messages' | 'watch' | 'feedback' | 'help' | 'join' | 'game' | 'year'
+export type Route = 'home' | 'analysis' | 'board' | 'bootcamp' | 'openings' | 'editor' | 'games' | 'legendary' | 'play' | 'puzzles' | 'settings' | 'you' | 'more' | 'blog' | 'auth' | 'player' | 'notifications' | 'friends' | 'feed' | 'leaderboard' | 'xp' | 'streak' | 'messages' | 'watch' | 'feedback' | 'help' | 'join' | 'game' | 'year'
 export type PuzzleTab = 'rated' | 'sprint' | 'daily' | 'mistakes' | 'themes' | 'dashboard' | 'history'
 export type SettingsSection = 'profile' | 'linked' | 'board' | 'appearance' | 'notifications' | 'privacy' | 'account'
 
@@ -38,6 +38,8 @@ export function routeFor(pathname: string): Route {
   if (/^\/openings(\/[a-z0-9-]+){0,2}\/?$/.test(pathname)) return 'openings'
   if (/^\/puzzles(\/(rated|sprint|daily|mistakes|dashboard|history|themes(\/[A-Za-z0-9]+)?))?\/?$/.test(pathname)) return 'puzzles'
   if (/^\/you\/?$/.test(pathname)) return 'you'
+  // A phone's page of everything its tab bar has no room for.
+  if (/^\/more\/?$/.test(pathname)) return 'more'
   // A tab of a phone's Community; on desktop these addresses are the blog itself (App.tsx).
   if (/^\/blog(\/[a-z0-9-]+)?\/?$/.test(pathname)) return 'blog'
   if (new RegExp(`^/settings(/(${SECTIONS}))?/?$`).test(pathname)) return 'settings'
@@ -179,8 +181,16 @@ function playSlide(from: string, to: string): 'forward' | 'back' | null {
   if (a === b || (a === 0 && from !== '/') || (b === 0 && to !== '/')) return null
   return b > a ? 'forward' : 'back'
 }
+/** On a phone, Play's front comes up from the bottom over the page you're on, and goes back down off it. From its own pages it's one of a stack. */
+function playSheet(from: string, to: string, back: boolean): 'up' | 'down' | undefined {
+  const a = playDepth(from)
+  const b = playDepth(to)
+  return !back && a === 0 && b === 1 ? 'up' : back && a === 1 && b === 0 ? 'down' : undefined
+}
 /** On a phone these slide in over where you were, and back out of the way on Back (or to a tab). */
 const SLID = new Set(['friends', 'messages', 'chat', 'watch', 'feedback', 'help'])
+/** So does every page More opens, and your profile from Home's corner. */
+const intoMore = (from: string, to: string) => routeFor(from) === 'more' || routeFor(to) === 'more' || (from === '/' && FRONT.test(to)) || (to === '/' && FRONT.test(from))
 
 let shownPage = typeof location === 'undefined' ? 'home' : pageOf(location.pathname)
 // The path the app shows. It moves on with the redraw, not with the address: a page that re-renders between the
@@ -190,7 +200,8 @@ let shownPath = typeof location === 'undefined' ? '/' : location.pathname
 
 /**
  * Play's and Puzzles' pages fade in by themselves as they appear (a game starting). In a view transition that fade
- * would run inside the page's own, and the board came up out of black: it's over before the picture is taken.
+ * would run inside the page's own, and the board came up out of black: it's over before the picture is taken. Between a
+ * phone's tabs it would do the same.
  */
 function skipFades() {
   document.querySelectorAll('.play-layout').forEach((el) => el.getAnimations().forEach((a) => a.finish()))
@@ -200,9 +211,34 @@ function skipFades() {
 let openingsAt = 0
 const openingCard = (path: string) => document.querySelector<HTMLElement>(`.op-tile[href="${path}"]`)
 
-// How far down the page you left was scrolled: a page sliding away keeps its place.
+// How far down the page you left was scrolled.
 let leftAt = 0
-export const scrollLeftAt = () => leftAt
+
+/** Play coming up from the bottom over the page at `path`, or going back down off it. */
+export interface PlaySheet {
+  way: 'up' | 'down'
+  path: string
+}
+let sheet: PlaySheet | null = null
+/** How Play is moving with this change of address, if it is (App.tsx moves it). */
+export const sheetNow = () => sheet
+/** The page Play came up over, and how far down it was: there as Play goes back down. */
+let underAt = { path: '', y: 0 }
+
+let fixes: boolean | undefined
+/** Whether something fixed is fixed to the window inside a size container (.shell-page). Older browsers fix it to the container, where a sheet would come up in the wrong place. */
+function fixesToWindow(): boolean {
+  if (fixes === undefined) {
+    const box = document.createElement('div')
+    box.style.containerType = 'inline-size'
+    const el = box.appendChild(document.createElement('div'))
+    el.style.position = 'fixed'
+    document.body.append(box)
+    fixes = el.offsetParent === null
+    box.remove()
+  }
+  return fixes
+}
 
 let changes = 0
 
@@ -244,7 +280,7 @@ function markChange(how: { slide?: string | null; swap?: string; swapPieces?: bo
 /**
  * Tells the app the address changed (running `first` just before it redraws). Going to another page plays
  * as one view transition (index.css, ::view-transition-*(page)): the page fades out and the next rises in,
- * or they slide along together between a phone's tabs (`back`: the other way, on Back), the sidebar staying put. The sign-in pages have their own slide, so they and reduced motion just switch.
+ * or on a phone they slide along together (`back`: the other way, on Back), the sidebar staying put; a phone's tabs just change. The sign-in pages have their own slide, so they and reduced motion just switch.
  */
 function notify(first?: () => void, opener?: Element | null, back = false) {
   const from = shownPage
@@ -268,10 +304,23 @@ function notify(first?: () => void, opener?: Element | null, back = false) {
     'startViewTransition' in document &&
     !matchMedia('(prefers-reduced-motion: reduce)').matches
   const phone = typeof matchMedia === 'function' && matchMedia('(max-width: 1140px)').matches
-  if (animate && phone && !opener && slidesByHand(shownPath, location.pathname)) flushSync(update)
-  else if (animate) {
-    // On a phone, going to Analyze slides the two pages along together (index.css, :root[data-slide]), and so
-    // does going into All games or Play and back out, like the tabs.
+  // Play's front comes up over the page, and goes down off it: the real pages (App.tsx), as a view transition would first
+  // stop to take their pictures. The page under it keeps its place.
+  const way = animate && phone && !opener ? playSheet(shownPath, location.pathname, back) : undefined
+  sheet = way && fixesToWindow() ? { way, path: way === 'up' ? shownPath : location.pathname } : null
+  if (sheet?.way === 'up') underAt = { path: shownPath, y: leftAt }
+  if (way) {
+    flushSync(update)
+    skipFades()
+    if (way === 'down' && underAt.path === location.pathname) window.scrollTo(0, underAt.y)
+  }
+  // The phone bar's own pages change at once.
+  else if (animate && phone && !opener && changesTab(shownPath, location.pathname, back)) {
+    flushSync(update)
+    skipFades()
+  } else if (animate) {
+    // On a phone, going into All games or a way to play and back out slides the two pages along together (index.css,
+    // :root[data-slide]).
     const root = document.documentElement
     // On a phone, Play's Coach, Cassie and Play a friend cards grow into their page, and it shrinks back into its card.
     // What you opened it with (a notification) does the same on any screen.
@@ -281,7 +330,7 @@ function notify(first?: () => void, opener?: Element | null, back = false) {
     const shut = !opener && from === 'openings-2' && shownPage === 'openings-1'
     const zoom = opener ? ({ way: 'in', card: 'opener' } as const) : card ? ({ way: 'in', card: 'opening' } as const) : shut ? ({ way: 'out', card: 'opening' } as const) : !phone ? undefined : from === 'play-hub' && ZOOMS.has(shownPage) ? ({ way: 'in', card: shownPage.slice('play-'.length) } as const) : shownPage === 'play-hub' && ZOOMS.has(from) ? ({ way: 'out', card: from.slice('play-'.length) } as const) : undefined
     const slide = zoom ? null : phone
-      ? (tabSlide(shownPath, location.pathname) ?? (shownPage === 'profile-page' || shownPage === 'player-page' ? 'forward' : from === 'profile-page' || from === 'player-page' ? 'back' : (playSlide(shownPath, location.pathname) ?? puzzleSlide(shownPath, location.pathname) ?? (SLID.has(from) || SLID.has(shownPage) ? (back || PHONE_TABS.some((t) => t.path === location.pathname) ? 'back' : 'forward') : null))))
+      ? (shownPage === 'profile-page' || shownPage === 'player-page' ? 'forward' : from === 'profile-page' || from === 'player-page' ? 'back' : (playSlide(shownPath, location.pathname) ?? puzzleSlide(shownPath, location.pathname) ?? (SLID.has(from) || SLID.has(shownPage) || intoMore(shownPath, location.pathname) ? (back ? 'back' : 'forward') : null)))
       : null
     // On a wide screen Play's board stays put, and the card for a way to play grows into its setup's (index.css,
     // :root[data-swap], by the way it's for): the one gone to, or going back to the front, the one left.
@@ -387,7 +436,8 @@ export function navigate(path: string, { replace = false, from, gone }: { replac
   // The page you're leaving is captured where you left it; the next one starts at the top.
   notify(
     () => {
-      window.scrollTo(0, 0)
+      // (Play coming up over a page leaves it where it is.)
+      if (sheet?.way !== 'up') window.scrollTo(0, 0)
       gone?.()
     },
     from?.isConnected ? from : null,
@@ -428,15 +478,20 @@ export function swipeBack(): boolean {
   return true
 }
 
+/** The path of a page that's still on screen once the address has moved on: the one Play is coming up over. */
+export const HeldPath = createContext<string | null>(null)
+
 /** The address's path; re-renders when it changes through `navigate` or Back/Forward. */
 export function usePathname(): string {
-  return useSyncExternalStore(
+  const held = useContext(HeldPath)
+  const live = useSyncExternalStore(
     (l) => {
       listeners.add(l)
       return () => listeners.delete(l)
     },
     () => shownPath,
   )
+  return held ?? live
 }
 
 export const useRoute = (): Route => routeFor(usePathname())

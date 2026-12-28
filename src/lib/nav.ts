@@ -162,61 +162,68 @@ export const NAV_ITEMS: NavItem[] = [
   },
 ]
 
-/** The phone's tab bar. You is your profile, its settings behind a gear. Playing starts from Home's button. */
-export interface PhoneTab extends Pick<NavItem, 'icon' | 'grid' | 'cuts'> {
-  id: 'home' | 'puzzles' | 'study' | 'community' | 'you'
+/** The phone's tab bar. Play sits in its middle (PLAY_AT), a button more than a tab; the pages with no tab are on More. */
+export interface PhoneTab extends Pick<NavItem, 'icon'> {
+  id: 'home' | 'puzzles' | 'feed' | 'more'
   label: string
   path: string
-  /** The pages that light this tab up. */
+  /** What's drawn of the icon (x, y, width, height), so the bar's all come out as tall as each other. */
+  box: string
+  /** The pages that light this tab up (tabFor). */
   routes: Route[]
 }
 
+/** Play's clock, as the tabs' (PhoneTab's box). */
+export const PLAY_BOX = '2.1 5.1 19.8 14.8'
+
 const HOME_ICON = NAV_ITEMS.find((i) => i.id === 'home')!.icon
 const PAWNS = NAV_ITEMS.find((i) => i.id === 'community')!.icon
-// Phosphor's fill set (MIT): a person.
-const PERSON = 'M230.93,220a8,8,0,0,1-6.93,4H32a8,8,0,0,1-6.92-12c15.23-26.33,38.7-45.21,66.09-54.16a72,72,0,1,1,73.66,0c27.39,8.95,50.86,27.83,66.09,54.16A8,8,0,0,1,230.93,220Z'
-
-/** The sidebar's solid icons: Home's rook with a door, the puzzle piece, Study's cap. */
-export const PHONE_TABS: PhoneTab[] = [
-  // Home itself, your XP and your streak, opened from its corner: Play and Analysis are pages you go to from it, and light no tab.
-  { id: 'home', label: 'Home', path: '/', icon: HOME_ICON, routes: ['home', 'xp', 'streak'] },
-  { id: 'puzzles', label: 'Puzzles', path: '/puzzles', icon: PUZZLE_PIECE, grid: 256, routes: ['puzzles'] },
-  // The openings, with the Analysis board under them.
-  { id: 'study', label: 'Study', path: '/openings', icon: CAP, routes: ['openings', 'board'] },
-  // The feed, with the leaderboard and the blog as its other tabs.
-  { id: 'community', label: 'Community', path: '/feed', icon: PAWNS, routes: ['feed', 'leaderboard', 'blog'] },
-  { id: 'you', label: 'You', path: '/profile', icon: PERSON, grid: 256, routes: ['games', 'legendary', 'friends', 'you', 'settings', 'help'] },
-]
-
-/** Review's Load a game, asked for from the tab bar. */
-export const LOAD_GAME_EVENT = 'rookahead:load-game'
-
-/** Each phone tab's main thing to do, as a blue pill over the tabs at the right, with its icon. */
-export const PHONE_ACTIONS: Partial<Record<Route, { label: string; icon: Pick<NavItem, 'icon' | 'grid'>; to?: string; event?: string }>> = {
-  home: { label: 'Play', icon: PLAY, to: '/play' },
-  games: { label: 'Load a game', icon: { icon: 'M10.6 4h2.8v6.6H20v2.8h-6.6V20h-2.8v-6.6H4v-2.8h6.6Z' }, event: LOAD_GAME_EVENT },
+/** Three bars. */
+const BARS = 'M4.4 3H19.6A1.5 1.5 0 0 1 19.6 6H4.4A1.5 1.5 0 0 1 4.4 3ZM4.4 10.5H19.6A1.5 1.5 0 0 1 19.6 13.5H4.4A1.5 1.5 0 0 1 4.4 10.5ZM4.4 18H19.6A1.5 1.5 0 0 1 19.6 21H4.4A1.5 1.5 0 0 1 4.4 18Z'
+/** Phosphor's fill set (MIT): a person. */
+export const PERSON: Pick<NavItem, 'icon' | 'grid'> = {
+  icon: 'M230.93,220a8,8,0,0,1-6.93,4H32a8,8,0,0,1-6.92-12c15.23-26.33,38.7-45.21,66.09-54.16a72,72,0,1,1,73.66,0c27.39,8.95,50.86,27.83,66.09,54.16A8,8,0,0,1,230.93,220Z',
+  grid: 256,
 }
 
-/** The tabs whose pages slide as real elements (App.tsx). Study changes as pages do elsewhere. */
-const HAND_SLID = new Set(['/', '/puzzles', '/feed', '/profile'])
+export const PHONE_TABS: PhoneTab[] = [
+  // Home itself, your XP and your streak, opened from its corner: Play and Analysis are pages you go to from it, and light no tab.
+  { id: 'home', label: 'Home', path: '/', icon: HOME_ICON, box: '4.5 3 15 18', routes: ['home', 'xp', 'streak'] },
+  { id: 'puzzles', label: 'Puzzles', path: '/puzzles', icon: PUZZLE_PIECE, box: '8 16 216 208', routes: ['puzzles'] },
+  // The leaderboard and the blog are tabs of the feed's page.
+  { id: 'feed', label: 'Feed', path: '/feed', icon: PAWNS, box: '0.4 2.6 23.2 19', routes: ['feed', 'leaderboard', 'blog'] },
+  { id: 'more', label: 'More', path: '/more', icon: BARS, box: '2.9 3 18.2 18', routes: ['more', 'openings', 'board', 'legendary', 'games', 'friends', 'messages', 'you', 'settings', 'help', 'feedback'] },
+]
 
-/** Community's three, tabs of one page. */
-const COMMUNITY = /^\/(feed|leaderboard|blog)\/?$/
+/** The tab a page lights up. */
+export const tabFor = (route: Route): PhoneTab['id'] | undefined => PHONE_TABS.find((t) => t.routes.includes(route))?.id
 
-/** The tab an address belongs to: the profile, with a rating opened or not, is the You tab; All games and Friends are pages you go into. */
-const tabPath = (path: string) => (/^\/profile(\/stats)?\/?$/.test(path) ? '/profile' : COMMUNITY.test(path) ? '/feed' : path)
+const shortcut = (path: string) => NAV_ITEMS.flatMap((i) => i.menu ?? []).find((m) => m.path === path)!
+const PLUS = 'M10.6 4h2.8v6.6H20v2.8h-6.6V20h-2.8v-6.6H4v-2.8h6.6Z'
+const GEAR = 'M10.09 3.5Q12 2.4 13.91 3.5L18.41 6.1Q20.31 7.2 20.31 9.4L20.31 14.6Q20.31 16.8 18.41 17.9L13.91 20.5Q12 21.6 10.09 20.5L5.59 17.9Q3.69 16.8 3.69 14.6L3.69 9.4Q3.69 7.2 5.59 6.1ZM15.3 12A3.3 3.3 0 1 0 8.7 12A3.3 3.3 0 1 0 15.3 12Z'
+
+/** A phone's More page: the pages the bar has no tab for (My games is on Home and your profile). `path: null` is Load a game, a window rather than a page. */
+export const MORE: { name: string; items: (Omit<NavShortcut, 'path' | 'solid'> & { path: string | null; solid?: NavShortcut['solid'] })[] }[] = [
+  { name: 'Study', items: [shortcut('/openings'), shortcut('/board'), shortcut('/legendary'), { label: 'Load a game', path: null, solid: { icon: PLUS } }] },
+  // (Friends and Messages have the icons of the pages' own buttons: More.tsx.)
+  { name: 'Community', items: [shortcut('/leaderboard'), { label: 'Friends', path: '/friends' }, { label: 'Messages', path: '/messages' }, { ...shortcut('/blog'), outside: false }] },
+  { name: 'Rookahead', items: [{ label: 'Settings', path: '/settings', solid: { icon: GEAR } }, { ...shortcut('/help'), label: 'Contributor' }, shortcut(DISCORD_URL)] },
+]
+
+/** Play's place in the tab bar: this many tabs before it. */
+export const PLAY_AT = 2
+
+/** The tab whose page an address is: the feed, the leaderboard and the blog are one. Play's isn't one: it comes up over the page. */
+const tabAt = (path: string) => {
+  const at = /^\/(leaderboard|blog)\/?$/.test(path) ? '/feed' : path
+  return PHONE_TABS.find((t) => t.path === at)?.id
+}
 
 /**
- * Whether going from one tab to another slides the real pages rather than a view transition. A view transition
- * stops all drawing until the next page is painted, and with it the tab bar's pill; Review's boards take long
- * enough on a phone for that to show.
+ * Whether this goes to one of the phone bar's pages, by its tab or from another of them. Those change at once, with
+ * nothing sliding or fading: the next page takes a moment to draw on a phone, and anything moving meanwhile stutters.
+ * Back to one from a page it opened isn't that.
  */
-export const slidesByHand = (from: string, to: string) => HAND_SLID.has(tabPath(from)) && HAND_SLID.has(tabPath(to)) && tabPath(from) !== tabPath(to)
-
-/** Which way the pages slide going straight from one tab to another; anything else has no slide. */
-export function tabSlide(from: string, to: string): 'forward' | 'back' | null {
-  const a = PHONE_TABS.findIndex((t) => t.path === tabPath(from))
-  const b = PHONE_TABS.findIndex((t) => t.path === tabPath(to))
-  if (a < 0 || b < 0 || a === b) return null
-  return b > a ? 'forward' : 'back'
+export function changesTab(from: string, to: string, back = false): boolean {
+  return tabAt(from) !== tabAt(to) && !!tabAt(to) && (!back || !!tabAt(from))
 }

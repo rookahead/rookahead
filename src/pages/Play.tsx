@@ -260,8 +260,8 @@ export function PlayPage({ active, settings, updateSettings, onOpenAnalysis }: P
   // Which part of Play is showing: its front (the ways to play) or one way's setup.
   const pathname = usePathname()
   const view = playView(pathname)
-  // Phones play full screen: no tab bar while a game is on the board, the coach is asking which side, or on Play online.
-  useImmersive(active && phone && Boolean(game || online || view === 'coach' || view === 'computer' || view === 'online' || view === 'friend'))
+  // A phone has all of Play full screen, over the tab bar.
+  useImmersive(active && phone)
   const running = Boolean((game && !game.outcome) || (online && !onlineOver))
   useEffect(() => setGameOn(running), [running])
   // The next game from a finished one (its New button or New game tab): the finished game goes, and the search
@@ -1252,6 +1252,16 @@ function SetupView({
             <div className="setup-slide">
               {/* Desktop's front has no title: only Board settings, in its corner. */}
               {!phone && <div className="play-hub-top">{gear}</div>}
+              {phone && view === 'hub' && (
+                <header className="play-sheet-top">
+                  <h1>Play</h1>
+                  <button className="icon-btn" onClick={() => goBack('/')} aria-label="Close">
+                    <svg viewBox="0 0 24 24" aria-hidden>
+                      <path d="M5 5l14 14M19 5L5 19" />
+                    </svg>
+                  </button>
+                </header>
+              )}
               <div ref={bodyRef} className="setup-body">
                 {challengeCard}
                 {body}

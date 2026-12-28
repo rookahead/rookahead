@@ -10,6 +10,7 @@ This page lists every change to the verdict rules, so you can see why a move's v
 
 ## 28 December 2026
 
+- **Phones have a new bar:** Home, Puzzles, Play, Feed and More. More has everything else on one page: openings, the analysis board, friends, messages, settings. You're at the top of Home now, with your level on your picture and your streak beside it. Play comes up from the bottom, and the tabs change at once.
 - **Rookahead is getting an app:** it's for Android phones, and the website stays. Would you help us bring it to Google Play? Open Rookahead on your phone and press Get the app: join our Google group, become a tester, install it. Sign in there, and your games and puzzles are waiting for you.
 
 ## 27 December 2026

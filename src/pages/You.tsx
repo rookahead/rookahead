@@ -22,7 +22,7 @@ const icon = (d: string) => (
 )
 const CHEVRON = icon('M9 6l6 6-6 6')
 
-/** Phones' settings, behind the gear on your profile (the You tab): quick switches first, then the full settings, the app, and the small print. */
+/** Phones' settings, from More or the gear on your profile: quick switches first, then the full settings, the app, and the small print. */
 export function YouPage({ settings, updateSettings }: Props) {
   const { status, account } = useAccount()
   const install = useInstall()
@@ -71,7 +71,7 @@ export function YouPage({ settings, updateSettings }: Props) {
 
   return (
     <div className="home-page">
-      <PageHeader phoneOnly back="/profile" phoneTitle="Settings" />
+      <PageHeader phoneOnly back="/more" phoneTitle="Settings" />
       <main className="you-page">
         {who}
 

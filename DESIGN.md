@@ -406,7 +406,7 @@ mark: a calendar page shaped like a puzzle piece, today's date cut out of it.
 **`game-row`**: a game in a plain list: the result mark, the opponent with their rating in brackets, and under it
 an icon for how fast it was (a bullet, a bolt, a rabbit, a turtle, a paper plane, infinity: the clock in its
 tooltip), when, and your accuracy once reviewed. Hairlines between rows start at the name. Pointed at, a row dims to
-70%: no fill, no movement. The same rows on phones (Home, the You tab, All games), 70px tall, the words a size up.
+70%: no fill, no movement. The same rows on phones (Home, your profile, All games), 70px tall, the words a size up.
 
 **Coach sessions** (the profile, under Recent games; /profile/coach has them all): games with the coach, kept out of My
 games and off your public profile. My games' rows, with a 22px disc of the side you played where the result was (she
@@ -431,7 +431,7 @@ when pointed at. Nobody gets one for signing up: founding member is
 claimed after 3 days here, tester comes after 14 days with the app, bug hunter is given by hand. The bell says when one is
 ready to claim or has come.
 
-**Openings** (/openings, pages/Openings.tsx, openings.css, lib/courses.ts), in Study's menu and a phone's Study tab. No banner and no pictures: boards.
+**Openings** (/openings, pages/Openings.tsx, openings.css, lib/courses.ts), in Study's menu and on a phone's More. No banner and no pictures: boards.
 Choosing one: the coach's line, then outlined cards, two in a row (one on a phone): a 1px line, nothing behind it, brighter when pointed at. In each
 the whole board (168px, 124px on a phone) from your side with the opening's moves on it, the last one lit, playing them once when pointed at; beside it
 its name, one line about it and how many lines. A to Z unless you change the order, a letter (display 750, 24px) over the first card of each; by rating or as we suggest, no letters.
@@ -469,7 +469,7 @@ helping, and They stood beside us first; both lists are hidden while empty. The 
 the jobs are still two across (206px, the badge in the middle), then the rest. Explaining shows one move at a time in a 948px window (a
 sheet on a phone), its whole game on the board with the eval bar: the arrows under it step through, and the button between them goes back
 to the move, which has its own arrow. Beside it, what was said, the engine's lines (each move goes on the board, with an arrow), then what we
-want from you and what it's for, over the answer. The way in is More in the sidebar; on a phone, the You tab.
+want from you and what it's for, over the answer. The way in is More in the sidebar; on a phone, the More tab.
 
 **Bring your friends** (InviteWindow.tsx, pages/Join.tsx): its pictures have the king as a sticker (white, a white cut-out edge, a #12308f
 line, the coach's eyes; Stickers.tsx) beside a dashed place with a ?. The window
@@ -698,13 +698,26 @@ all), each piece gliding on its own (0.26s), so one can start before the last ar
 draws to a scan line, its badges as it reaches them. A beat (0.45s) later it fades into the report. A
 tap skips it, Start review works during it, and it's never on a reload, a game opened at a move, or with reduced motion.
 
-**Tab bar** (phones, TabBar.tsx): the five tabs (Home, Puzzles, Analyze, Community, You) in one pill floating 8px over the
-foot of the page and 16px in from its sides (level with the cards), 58px to 66px tall with the width, the Dock's shadow
-on frosted glass (the grey at 72%, blurred 16px). Each tab is its solid icon over its name; the tab you're on is lit by
-a pill in the colour of the page you're on, which glides to the tab you pick (0.34s). The page's main thing to do is a
-blue pill over it at the right, its icon and word: Play on Home, Load a game on You (Puzzles has none: its page has a
-tile for every mode). No full-width buttons. The tabs' top bar is frosted glass too (the page's colour at 80%), carried
-up behind the status bar in the app.
+**Tab bar** (phones, TabBar.tsx): five tabs fixed across the foot of the screen, 62px tall over the phone's own bar, on the
+page's own colour: Home, Puzzles, Play, Feed and More. Each is its solid icon over its name (12.5px), the icons cut to
+their drawings and all 22px tall; the tab you're on is bright, the rest muted, changing at the touch (0.12s). The page itself
+changes at once, nothing sliding or fading. Play, in the middle, is a tile in the main blue (66px wide, radius 17px), the same on
+every page and never lit. No shadow over the bar and no line: the page ends where it starts. The tabs' top bar and the app's
+status bar are the page's own colour. Nothing on the site is blurred, neither what's under a bar nor a board under a message
+(it goes darker): blur makes phones stutter.
+
+**More** (phones, More.tsx): the pages the bar has no tab for, none of them hidden behind a menu. You first, in a card: your
+picture, your name over the bar to your next level, and your streak. Then Study, Community and Rookahead, each a heading over
+cards two across (56px, radius 16px): a solid icon and a name, nothing under it. It fits one screen. A page opened from it slides in,
+with Back; Load a game is a window over it.
+
+**You on a phone** (YouFace.tsx): your picture as beside a board (38px), your level in a round green chip over the corner
+(20px), a ring of what's behind it between them. It's at the left of Home's bar, the way to your profile, with your streak's flame beside it and no
+box round either.
+
+**Play on a phone** (App.tsx, .play-sheet): the one page that moves in from the bar. It comes up from the bottom over the page and the
+bar in 0.24s, its name in the middle (20px) and a ✕ at the right, and goes back down off them (✕ or a back swipe), the
+page under it where you left it. The real pages move, not pictures of them, so it starts at the tap.
 
 **Cassie's eight levels** (CassieStage.tsx): the same rook and eyes growing up, nothing stuck on. Level 1 is a small
 soft block with bumps for battlements and big shining eyes, white (pale pink in light); she grows taller, the
@@ -753,7 +766,7 @@ hairline your numbers (17px over 12px) in four groups, each behind its own 28px 
 Then the web of your themes beside two tables of three rows, together as tall as it.
 
 **Puzzles front on phones** (puzzles/Start.tsx): the desktop front's parts in one column, with no bar at the top (Play's
-front on phones has none either, and its cards grow to fill the screen down to the tab bar, Play online's controls
+front on phones has none either, and its cards grow to fill the screen (it covers the tab bar), Play online's controls
 kept at its foot; their setups and games keep Back and the name). Tapping Coach, Cassie or Play a friend grows that
 card into its page (0.45s, like an app opening from its icon, the front still behind it); Back shrinks the page into
 the card again (router.ts, :root[data-zoom]). First the coach's line

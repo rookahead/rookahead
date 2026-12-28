@@ -41,8 +41,6 @@ import { analysePuzzle, AnimationsSwitch, LEFT_KEY, type LeftPuzzle, CassieFace,
 import { SprintView } from './puzzles/Sprint'
 
 interface Props {
-  /** Phones: it's the page sliding away. */
-  leaving?: boolean
   settings: Settings
   updateSettings: (patch: Partial<Settings>) => void
   /** A game or position has been put in the session: show it in Analysis. */
@@ -50,10 +48,8 @@ interface Props {
 }
 
 /** Puzzles: rated Lichess puzzles, Puzzle Sprint, today's daily puzzle, and your own mistakes. */
-export function PuzzlesPage({ leaving = false, settings, updateSettings, onOpenAnalysis }: Props) {
-  // Sliding away, it stays the list of modes: the address has already moved on.
-  const live = usePathname()
-  const pathname = leaving ? '/puzzles' : live
+export function PuzzlesPage({ settings, updateSettings, onOpenAnalysis }: Props) {
+  const pathname = usePathname()
   const tab = puzzleTab(pathname)
   // One theme's puzzles (/puzzles/themes/fork); a theme we don't know shows the list.
   const theme = tab === 'themes' ? puzzleTheme(pathname) : null

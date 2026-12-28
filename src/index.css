@@ -1793,17 +1793,6 @@ svg {
   --here-ink: #ffffff;
 }
 
-/* Frosted glass (phones' tab bar and top bar): what scrolls under shows through, blurred, in the bar's own tint. */
-:root {
-  --glass: blur(16px) saturate(1.6);
-  --glass-dock: color-mix(in srgb, var(--surface-3) 72%, transparent);
-  --glass-page: color-mix(in srgb, var(--bg) 80%, transparent);
-}
-
-:root[data-theme='light'] {
-  --glass-dock: color-mix(in srgb, var(--surface-3) 74%, transparent);
-}
-
 :root[data-theme='light'] {
   --here: color-mix(in srgb, var(--brand) 16%, var(--card));
   --here-ink: var(--text);
@@ -1913,84 +1902,55 @@ svg {
   gap: 8px;
 }
 
-/* Phones: the tabs in one pill floating over the foot of the page, as the board pages' dock (the same grey and
-   shadow), the sidebar's solid icons in it. The tab you're on opens out with its name, in the colour of the page you're
-   on; the others are their icons. The page's main thing to do is a blue pill over it at the right. */
+/* Phones: five tabs across the foot of the screen, on the page's own colour, the sidebar's solid icons in them and Play a
+   blue tile in the middle. The tab you're on is bright. */
 .tabbar {
   position: fixed;
   left: 0;
   right: 0;
   bottom: 0;
   z-index: 35;
-  box-sizing: border-box;
-  max-width: 640px;
-  margin-inline: auto;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 10px;
-  padding: 0 16px calc(8px + var(--safe-bottom));
-  pointer-events: none;
+  padding-bottom: var(--safe-bottom);
+  background: var(--bg);
   transition: translate 0.24s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.tabbar > * {
-  pointer-events: auto;
-}
-
 .tabbar-tabs {
-  position: relative;
-  align-self: stretch;
+  max-width: 560px;
   height: var(--tab-dock);
+  margin-inline: auto;
   box-sizing: border-box;
-  padding: 5px;
-  display: flex;
-  border-radius: 999px;
-  background: var(--glass-dock);
-  -webkit-backdrop-filter: var(--glass);
-  backdrop-filter: var(--glass);
+  padding: 4px 6px;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
 }
 
-:is(.tabbar-tabs, .tabbar-play) {
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.32);
-}
-
-:root[data-theme='light'] :is(.tabbar-tabs, .tabbar-play) {
-  box-shadow: 0 6px 18px rgba(20, 30, 60, 0.16);
-}
-
-/* The tab you're on: a pill in the colour of the page you're on, gliding from tab to tab. */
-.tabbar-glide {
-  position: absolute;
-  top: 5px;
-  bottom: 5px;
-  left: 5px;
-  width: calc((100% - 10px) / 5);
-  border-radius: 999px;
-  background: var(--here);
-  translate: calc(var(--at) * 100%) 0;
-  transition: translate 0.34s cubic-bezier(0.3, 0.9, 0.3, 1);
-}
-
-.tab-item {
+:is(.tab-item, .tab-play) {
   position: relative;
-  flex: 1 1 0;
   min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
-  border-radius: 999px;
+  gap: 3px;
   color: var(--muted);
-  font: 600 clamp(11.5px, 2.7vw, 13px) / 1.25 var(--font-ui);
+  font: 600 12.5px/1.2 var(--font-ui);
   text-decoration: none;
   -webkit-tap-highlight-color: transparent;
-  transition: color 0.2s ease;
+  transition: color 0.12s linear;
 }
 
 .tab-item.active {
-  color: var(--here-ink);
+  color: var(--text);
+}
+
+/* Play: a tile rather than a tab, blue on every page. */
+.tab-play {
+  justify-self: center;
+  width: 66px;
+  border-radius: 17px;
+  background: var(--brand);
+  color: var(--brand-ink);
 }
 
 .tab-icon {
@@ -2002,61 +1962,12 @@ svg {
   place-items: center;
 }
 
+/* All as tall as each other, whatever their shape (TabBar.tsx cuts each to its drawing). */
 .tab-icon svg {
-  width: 24px;
-  height: 24px;
+  width: auto;
+  height: 22px;
   fill: currentColor;
 }
-
-.tab-icon svg .icon-solid {
-  fill: currentColor;
-  stroke: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .tabbar-glide {
-    transition: none;
-  }
-}
-
-/* The page's main button: Play, Solve puzzles, Load a game. */
-.tabbar-acts {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 8px;
-}
-
-.tabbar-play {
-  height: var(--tab-act);
-  box-sizing: border-box;
-  padding: 0 24px 0 19px;
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--brand);
-  color: var(--brand-ink);
-  font: 700 16px/1 var(--font-ui);
-  text-decoration: none;
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.tabbar-play svg {
-  flex: none;
-  width: 24px;
-  height: 24px;
-}
-
-.tabbar-play svg .icon-solid {
-  fill: currentColor;
-  stroke: none;
-}
-
 /* Analysis stays mounted while Home shows: laid out but invisible, so the board keeps real
    measurements (a display:none board would draw its arrows at NaN). */
 .analysis-host[hidden],
@@ -5095,8 +5006,7 @@ svg {
   border-radius: 999px;
 }
 
-/* Looking for someone: the board goes soft and darker under the search. (The board itself is blurred: Firefox can
-   leave backdrop-filter undrawn.) */
+/* Looking for someone: the board goes darker under the search. */
 .play-seek {
   position: relative;
 }
@@ -7992,14 +7902,8 @@ button.bc-seat.invite:hover .bc-face {
   :root {
     --pad-x: 16px;
     /* The tab bar's pill and the page's main button over it, and the room they take over the foot of the page. */
-    --tab-dock: clamp(58px, 14vw, 66px);
-    --tab-act: clamp(52px, 12.4vw, 58px);
-    --tabbar-h: calc(var(--tab-dock) + 8px + var(--safe-bottom));
-  }
-
-  /* With the page's main button over it. */
-  :root:has(.tabbar-acts) {
-    --tabbar-h: calc(var(--tab-dock) + var(--tab-act) + 18px + var(--safe-bottom));
+    --tab-dock: 62px;
+    --tabbar-h: calc(var(--tab-dock) + var(--safe-bottom));
   }
 
   .layout,
@@ -8018,36 +7922,9 @@ button.bc-seat.invite:hover .bc-face {
     border-bottom: 1px solid var(--border);
   }
 
-  /* A tab's page: the logo on frosted glass, the page scrolling under it. In the app the glass carries on up behind
-     the status bar (body::before), so the two are one bar; a browser's own bar stays the page's colour. */
+  /* A tab's page: the bar in the page's own colour, as the status bar over it. */
   .page-header:not(.has-back) {
     border-bottom: 0;
-    background: var(--glass-page);
-    -webkit-backdrop-filter: var(--glass);
-    backdrop-filter: var(--glass);
-  }
-
-  :root[data-app] .page-header:not(.has-back)::before {
-    content: none;
-  }
-
-  /* In the app the bar itself goes up behind the status bar, one piece of glass from the top of the screen: two
-     pieces (the bar, and the strip over it) blurred by different amounts. */
-  :root[data-app] .page-header:not(.has-back) {
-    top: 0;
-    height: calc(var(--nav-h) + var(--safe-top));
-    margin-top: calc(-1 * var(--safe-top));
-    padding-top: var(--safe-top);
-  }
-
-  :root[data-app]:has(.page-header:not(.has-back, :is([hidden], .analysis-host[hidden]) *)) body::before {
-    display: none;
-  }
-
-  :root[data-app] body::before {
-    background: var(--glass-page);
-    -webkit-backdrop-filter: var(--glass);
-    backdrop-filter: var(--glass);
   }
 
   /* The logo as the sidebar has it, a size up and growing with the width: the tile, and the name in two lines beside
@@ -8618,6 +8495,165 @@ button.bc-seat.invite:hover .bc-face {
 
 .home-counts .waiting b {
   visibility: hidden;
+}
+
+/* You on a phone (YouFace.tsx): your picture as beside a board, your level in a round chip over the corner, a ring of the
+   page's colour between them. */
+.you-face {
+  position: relative;
+  flex: none;
+  display: block;
+}
+
+.you-face .player-avatar svg {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+
+:root[data-theme='light'] .you-face .player-avatar.white {
+  background: var(--text);
+  color: var(--card);
+}
+
+.you-level {
+  position: absolute;
+  right: -7px;
+  bottom: -6px;
+  box-sizing: border-box;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 4px;
+  border-radius: 10px;
+  background: var(--goal-done);
+  box-shadow: 0 0 0 2.5px var(--you-behind, var(--bg));
+  color: var(--bg);
+  font: 800 13px/20px var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+/* Home's corner on a phone: you, and your visit streak. */
+.home-you {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.you-streak {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--goal-done);
+  font: 700 19px/1 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+}
+
+.home-you > a {
+  text-decoration: none;
+}
+
+:is(.home-you a, .you-streak, .more-tile):active {
+  opacity: 0.6;
+}
+
+/* A phone's More tab (More.tsx): you, then every page the bar has no tab for, two across. */
+.more-page {
+  box-sizing: border-box;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 4px 16px calc(var(--tabbar-h) + 20px);
+}
+
+.more-you {
+  --you-behind: var(--card);
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 14px 16px;
+}
+
+.more-you > :not(.widget-hit, .you-face, .more-you-who) {
+  position: relative;
+  z-index: 2;
+}
+
+.more-you-who {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+}
+
+.more-you-who strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 700 18px/1.25 var(--font-display);
+}
+
+/* A finger's room round a slim bar. */
+.more-you-xp {
+  position: relative;
+  z-index: 2;
+  padding: 7px 0;
+  margin-bottom: -7px;
+}
+
+.more-you-xp .xp-bar {
+  height: 8px;
+}
+
+.more-page h2 {
+  margin: 18px 2px 9px;
+  font: 700 17px/1.2 var(--font-display);
+}
+
+.more-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.more-tile {
+  position: relative;
+  height: 56px;
+  padding: 0 6px 0 clamp(9px, 3.2vw, 13px);
+  display: flex;
+  align-items: center;
+  gap: clamp(7px, 2.4vw, 10px);
+  border: 0;
+  border-radius: 16px;
+  background: var(--card);
+  color: var(--text);
+  /* (The longest name fits a small phone.) */
+  font: 600 clamp(13px, 4vw, 16px)/1.2 var(--font-ui);
+  text-align: left;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.more-tile svg {
+  flex: none;
+  width: clamp(19px, 6vw, 23px);
+  height: clamp(19px, 6vw, 23px);
+  fill: currentColor;
+}
+
+.more-tile .unread-count {
+  position: static;
+  margin: 0 8px 0 auto;
+  min-width: 18px;
+  height: 18px;
+  border-radius: 9px;
+  font-size: 11.5px;
+  line-height: 18px;
+}
+
+.more-page .you-links {
+  margin-top: 14px;
 }
 
 /* Your XP in a puzzle's card (XpStrip): your level, the bar to the next, and how far along it is. */
@@ -13417,10 +13453,56 @@ a.gs-brand:focus-visible {
     margin-top: 22px;
   }
 
-  /* With no bar above, the cards grow to fill the screen down to the tab bar (a short phone scrolls instead). */
+  /* It comes up over the page and its tab bar: its name in the middle and a ✕, then the cards grow to fill the screen
+     (a short phone scrolls instead). */
   .play-layout.play-hub {
     box-sizing: border-box;
     min-height: var(--app-h);
+    padding-top: 0;
+    padding-bottom: calc(16px + var(--safe-bottom));
+  }
+
+  .play-sheet-top {
+    position: sticky;
+    top: var(--safe-top);
+    z-index: 5;
+    background: var(--bg);
+    flex: none;
+    display: grid;
+    place-items: center;
+    height: var(--bar-h);
+  }
+
+  /* (Moving, the sheet itself starts under the status bar.) */
+  .play-sheet .play-sheet-top {
+    top: 0;
+  }
+
+  .play-sheet-top h1 {
+    margin: 0;
+    font: 700 20px/1 var(--font-display);
+  }
+
+  .play-sheet-top .icon-btn {
+    position: absolute;
+    top: calc(50% - 22px);
+    right: -8px;
+    width: 44px;
+    height: 44px;
+    color: var(--text);
+  }
+
+  .play-sheet-top .icon-btn:hover {
+    background: none;
+  }
+
+  .play-sheet-top .icon-btn svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
   }
 
   .play-hub .play-panel {
@@ -14204,15 +14286,8 @@ a.gs-brand:focus-visible {
   view-transition-name: sidebar;
 }
 
-:root.page-change.page-new .tabbar {
+:root.page-change .tabbar {
   view-transition-name: tabbar;
-}
-
-/* Its glass pill is a picture of its own: inside the tab bar's picture its blur had nothing behind it to blur, so the
-   page showed through it sharp until the change ended. Its group does the blurring instead (below). Both are named
-   only in the next page's picture (.page-new, useSettled.ts): the page you leave keeps its real glass to the end. */
-:root.page-change.page-new .tabbar-tabs {
-  view-transition-name: tabbar-tabs;
 }
 
 /* Outside the page and the sidebar there's only the background, and whatever lay over the page you left: a
@@ -14222,16 +14297,8 @@ a.gs-brand:focus-visible {
 ::view-transition-group(page),
 ::view-transition-group(sidebar),
 ::view-transition-group(tabbar),
-::view-transition-group(tabbar-tabs),
 ::view-transition-new(sidebar) {
   animation: none;
-}
-
-/* The pill's picture has its tint; the group under it blurs the pages' pictures behind, so it's glass all the way. */
-::view-transition-group(tabbar-tabs) {
-  border-radius: 999px;
-  -webkit-backdrop-filter: var(--glass);
-  backdrop-filter: var(--glass);
 }
 
 /* The sidebar has no background of its own, so the page you left's picture of it showed through the new one: both
@@ -14241,13 +14308,11 @@ a.gs-brand:focus-visible {
 }
 
 /* The tab bar stays live through a page change, so its pill keeps gliding and it can slide off for a board. */
-::view-transition-old(tabbar),
-::view-transition-old(tabbar-tabs) {
+::view-transition-old(tabbar) {
   display: none;
 }
 
-::view-transition-new(tabbar),
-::view-transition-new(tabbar-tabs) {
+::view-transition-new(tabbar) {
   animation: none;
 }
 
@@ -14300,64 +14365,7 @@ a.gs-brand:focus-visible {
   }
 }
 
-/* One phone tab to another: the two pages slide along together, like a track, towards the tab you chose. These
-   are the real pages (App.tsx), moved by the screen's own compositor, so the tab bar's pill never waits for them. */
-.page-leaving,
-.page-arriving {
-  will-change: transform;
-  animation-duration: 0.28s;
-  animation-timing-function: cubic-bezier(0.25, 0.1, 0.15, 1);
-  animation-fill-mode: both;
-}
-
-.page-leaving {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 100dvh;
-  z-index: 1;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-/* The app: it was below the status bar, and leaves from there. */
-:root[data-app] .page-leaving {
-  box-sizing: border-box;
-  padding-top: var(--safe-top);
-}
-
-.shell-page:has(.page-arriving) {
-  overflow-x: clip;
-}
-
-/* It keeps the place you scrolled to, its bar still at the top. */
-.page-leaving > * {
-  translate: 0 var(--left-at);
-}
-
-.page-leaving .page-header {
-  position: relative;
-  top: calc(var(--left-at) * -1);
-}
-
-.page-leaving.forward {
-  animation-name: slide-to-left;
-}
-
-.page-arriving.forward {
-  animation-name: slide-from-right;
-}
-
-.page-leaving.back {
-  animation-name: slide-to-right;
-}
-
-.page-arriving.back {
-  animation-name: slide-from-left;
-}
-
-/* Going to Analyze: the same slide, as a view transition. */
+/* Into a page and back out of it on a phone: the two slide along together, like a track. */
 :root[data-slide]::view-transition-old(page),
 :root[data-slide]::view-transition-new(page) {
   mix-blend-mode: normal;
@@ -14381,6 +14389,29 @@ a.gs-brand:focus-visible {
 
 :root[data-slide='back']::view-transition-new(page) {
   animation-name: slide-from-left;
+}
+
+/* Play's front on a phone: it comes up from the bottom over the page and its tab bar, and goes back down off them (App.tsx,
+   while it moves). These are the real pages, moved by the screen's own compositor, so nothing waits. */
+.page-host.play-sheet {
+  position: fixed;
+  inset: var(--safe-top) 0 0;
+  z-index: 40;
+  overflow: hidden;
+  background: var(--bg);
+  pointer-events: none;
+  will-change: transform;
+  animation: slide-from-bottom 0.24s cubic-bezier(0.4, 0, 0.3, 1) both;
+}
+
+.page-host.play-sheet.down {
+  animation-name: slide-to-bottom;
+}
+
+/* The bar stays where it is under it, and is simply gone once it's covered. */
+:root[data-sheet] .tabbar,
+:root[data-immersive]:has(.page-host:not([hidden]) .play-hub) .tabbar {
+  transition: none;
 }
 
 /* Play's front to Coach, Cassie or Play a friend on a phone, and back: the card you tap grows into its page, like an
@@ -14464,8 +14495,7 @@ a.gs-brand:focus-visible {
   animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
-:root[data-zoom]::view-transition-group(tabbar),
-:root[data-zoom]::view-transition-group(tabbar-tabs) {
+:root[data-zoom]::view-transition-group(tabbar) {
   z-index: 2;
 }
 
@@ -18064,17 +18094,19 @@ a.rp-morph {
   }
 
   .boot-tabs {
-    /* The tab bar's pill (.tabbar-tabs). */
+    /* The tab bar's place (.tabbar). */
     display: block;
     position: fixed;
-    left: 12px;
-    right: 12px;
-    bottom: calc(12px + var(--safe-bottom));
-    max-width: 616px;
-    height: var(--tab-dock);
-    margin-inline: auto;
-    border-radius: 999px;
-    background: var(--glass-dock);
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: calc(var(--tab-dock) + var(--safe-bottom));
+    background: var(--bg);
+  }
+
+  /* Play covers the bar. */
+  :root[data-boot-bare] .boot-tabs {
+    display: none;
   }
 }
 
@@ -18130,7 +18162,6 @@ a.rp-morph {
   border-radius: 8px;
 }
 
-.boot-you .profile-who > .round,
 .boot-pills {
   display: none;
 }
@@ -18141,9 +18172,10 @@ a.rp-morph {
 }
 
 @media (max-width: 1140px) {
+  /* (Its bar, with Back, is over it.) */
   :root[data-boot='profile'] .boot,
   :root[data-boot='profile'][data-boot-rail] .boot {
-    padding: 0;
+    padding: var(--bar-h) 0 0;
   }
 
   .boot-you .profile-name {
@@ -18153,14 +18185,6 @@ a.rp-morph {
 
   :root[data-boot-guest] .boot-you .profile-name {
     --h: 80px;
-  }
-
-  .boot-you .profile-who > .round {
-    display: block;
-    align-self: start;
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
   }
 
   .boot-you .pf-actions .skel {
@@ -18322,12 +18346,12 @@ a.rp-morph {
   }
 
   /* Home's bar: your streak (the logo on a first visit), the two round buttons at the right. */
+  /* Your picture (.you-face). */
   .boot-streak {
     display: block;
-    width: 40px;
-    height: 26px;
-    margin-left: 2px;
-    border-radius: 8px;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
   }
 
   :root[data-boot-first] .boot-phone-head .brand-logo.boot-first {
@@ -18361,17 +18385,6 @@ a.rp-morph {
   /* My games: its heading and three rows. */
   .boot-phone-games {
     --h: calc(48px + 3 * 70px);
-  }
-
-  /* Home's Play, over the tab bar at the right (.tabbar-play). */
-  .boot-tabs .boot-play {
-    position: absolute;
-    right: 0;
-    bottom: calc(100% + 10px);
-    width: 105.9px;
-    height: var(--tab-act);
-    border-radius: 999px;
-    background: var(--brand);
   }
 
   .boot-first-welcome {
@@ -19665,7 +19678,7 @@ button.chip:hover {
 .tab-icon .unseen-dot {
   top: -3px;
   right: -4px;
-  border-color: var(--surface-3);
+  border-color: var(--bg);
 }
 
 .account-menu-count {
@@ -23052,32 +23065,7 @@ strong.settings-value {
   color: var(--text-2);
 }
 
-/* ═══════════════ Phone app: tab bar, full-screen board pages, the You tab ═══════════════ */
-
-/* Your photo as the You tab's icon: a ring shows it's the tab you're on. */
-.tab-photo {
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  overflow: hidden;
-  display: grid;
-  place-items: center;
-  background: var(--surface-4);
-  color: var(--text);
-  font-size: 12px;
-  font-weight: 700;
-  box-shadow: 0 0 0 2px var(--border-strong);
-}
-
-.tab-photo img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.tab-item.active .tab-photo {
-  box-shadow: 0 0 0 2px var(--brand);
-}
+/* ═══════════════ Phone app: tab bar, full-screen board pages, its settings ═══════════════ */
 
 /* Full-screen pages: Back and the page's name instead of the logo (phones only). */
 .page-header-back,
@@ -23087,13 +23075,12 @@ strong.settings-value {
 
 @media (max-width: 1140px) {
   /* A board page in use: no tab bar, the room goes to the board. */
-  :root[data-immersive] {
+  :root[data-immersive]:not([data-sheet]) {
     --tabbar-h: 0px;
   }
 
-  /* It slides away for a full-screen board, and back. No fade: a see-through bar can't blur (its glass would show
-     clear until the fade ended), and it's off the screen anyway. Hidden once it's gone, for keys and readers. */
-  :root[data-immersive] .tabbar {
+  /* It slides away for a full-screen board, and back. No fade: it's off the screen anyway. Hidden once it's gone, for keys and readers. */
+  :root[data-immersive]:not([data-sheet]) .tabbar {
     translate: 0 calc(100% + 20px);
     visibility: hidden;
     pointer-events: none;
@@ -23179,7 +23166,7 @@ strong.settings-value {
   }
 }
 
-/* ── The You tab ── */
+/* ── A phone's settings (You.tsx) ── */
 .you-page {
   box-sizing: border-box;
   max-width: 640px;
@@ -24990,7 +24977,7 @@ a.you-row:active {
   }
 }
 
-/* My games on Home and the You tab: its icons and names line up with the heading. */
+/* My games on Home and your profile: its icons and names line up with the heading. */
 @media (max-width: 1140px) {
   :is(.phone-home, .profile-main) > .games-card:has(> .home-games),
   .phone-home > .games-card:has(> .skel-group) {

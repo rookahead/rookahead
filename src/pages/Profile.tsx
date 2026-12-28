@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Badges } from '../components/BadgeMark'
 import { CoachSessions, HomeGames, HomeGamesSkeleton } from '../components/HomeGames'
+import { PageHeader } from '../components/PageHeader'
 import { PillTabs } from '../components/PillTabs'
 import { puzzlePoints, PuzzleStats, puzzleStatTabs, puzzleTimes } from '../components/PuzzleStats'
 import { MyFriends } from '../components/FriendCards'
 import { ClassIcon } from '../components/ClassIcon'
 import { Link } from '../components/Link'
-import { OpenGameDialog } from '../components/LoadGameDialog'
 import { NavIcon, PencilIcon } from '../components/NavIcons'
 import { ShareProfileButton } from '../components/ShareProfile'
 import { Skel } from '../components/Skeleton'
@@ -23,7 +23,6 @@ import type { Color } from '../lib/evaluation'
 import { byOpening } from '../lib/gameRecord'
 import { SOURCE_LABEL, SPEED_GAMES, speedGames, speedGamesNow, type MyGame } from '../lib/myGames'
 import { useLichessTotals, useYourRatings } from '../lib/lichessRatings'
-import { LOAD_GAME_EVENT } from '../lib/nav'
 import { PHASES } from '../lib/phases'
 import { perfsFor, perfStats, ratingPoints, withTotals, type Perf, type PerfTotals, type Results } from '../lib/profile'
 import { localDayNumber } from '../lib/puzzles'
@@ -97,13 +96,6 @@ export function ProfilePage({ active, settings, updateSettings, onOpenAnalysis, 
     await openMyGame(game, review)
     onOpenAnalysis()
   }
-  const [loadOpen, setLoadOpen] = useState(false)
-  const loadGame = () => setLoadOpen(true)
-  // Phones: Load a game is the tab bar's button on this page (TabBar.tsx).
-  useEffect(() => {
-    window.addEventListener(LOAD_GAME_EVENT, loadGame)
-    return () => window.removeEventListener(LOAD_GAME_EVENT, loadGame)
-  }, [])
   // On the card you share: never Chess.com's, which your public profile doesn't show either.
   const ratings = tiles.flatMap((t) => (t.rating == null || t.chesscom ? [] : [{ label: t.label, rating: t.rating }]))
   const importError = Object.values(errors).find(Boolean)
@@ -128,8 +120,6 @@ export function ProfilePage({ active, settings, updateSettings, onOpenAnalysis, 
     <RatingStats perfs={all} puzzles={puzzles} selected={selected} onPick={setPicked} user={users.lichess} reviews={reviews} phone={phone} tab={statTab} onTab={setStatTab} onClose={close} />
   )
 
-  const loadDialog = <OpenGameDialog open={loadOpen} onClose={() => setLoadOpen(false)} settings={settings} updateSettings={updateSettings} onOpenAnalysis={onOpenAnalysis} />
-
   // Every game is a page of its own.
   if (view === 'games') return <MyGames games={games} reviews={reviews} busy={!none && !games.length} phone={phone} error={importError} settings={settings} none={bringIn} onOpen={(g, r) => void open(g, r)} />
 
@@ -137,6 +127,11 @@ export function ProfilePage({ active, settings, updateSettings, onOpenAnalysis, 
 
   return (
     <div className="home-page">
+      <PageHeader phoneOnly back="/" phoneTitle="Profile">
+        <Link to="/settings" className="btn line-btn round" aria-label="Settings">
+          <Gear />
+        </Link>
+      </PageHeader>
       <main className="profile games-page">
         <ProfileCard users={users} phone={phone} ratings={ratings} onLinked={onOpenSettings} />
         {stats || (
@@ -189,7 +184,6 @@ export function ProfilePage({ active, settings, updateSettings, onOpenAnalysis, 
           </>
         )}
       </main>
-      {loadDialog}
     </div>
   )
 }
@@ -326,11 +320,6 @@ function ProfileCard({ users, phone, ratings, onLinked }: { users: { chesscom: s
           </p>
         </div>
         <Badges badges={badges} />
-        {phone && (
-          <Link to="/settings" className="btn line-btn round" aria-label="Settings" title="Settings">
-            <Gear />
-          </Link>
-        )}
         {/* Signing in, the same buttons are there, so nothing moves when you are. */}
         <div className="pf-actions">
           {status !== 'guest' ? (

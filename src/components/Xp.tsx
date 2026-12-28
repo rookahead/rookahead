@@ -87,7 +87,8 @@ export function XpStrip() {
   )
 }
 
-const Bar = ({ share, label, into, need }: { share: number; label: string; into: number; need: number }) => (
+/** How far along a level you are. */
+export const Bar = ({ share, label, into, need }: { share: number; label: string; into: number; need: number }) => (
   <span className="xp-bar" role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={need} aria-valuenow={into}>
     <i style={{ width: `${share * 100}%` }} />
   </span>
