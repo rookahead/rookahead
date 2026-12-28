@@ -1902,54 +1902,103 @@ svg {
   gap: 8px;
 }
 
-/* Phones: five tabs across the foot of the screen, on the page's own colour, the sidebar's solid icons in them and Play a
-   blue tile in the middle. The tab you're on is bright. */
+/* Phones: five tabs in one pill floating over the foot of the page, a card's grey with a hairline round it, the sidebar's
+   solid icons in it and Play a blue tile in the middle. The tab you're on is lit in the colour of the page you're on. */
 .tabbar {
   position: fixed;
   left: 0;
   right: 0;
-  /* 2px past the screen's foot: some phones' heights aren't whole pixels, and a line of the page showed under it. */
-  bottom: -2px;
+  bottom: 0;
   z-index: 35;
-  padding-bottom: calc(var(--safe-bottom) + 2px);
-  background: var(--bg);
+  box-sizing: border-box;
+  /* 360px wide at most: on wider phones its five stay close together. */
+  max-width: 392px;
+  margin-inline: auto;
+  padding: 0 16px calc(8px + var(--safe-bottom));
+  pointer-events: none;
   transition: translate 0.24s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* The page darkens into its own colour behind the bar, the whole width of the screen, so the bar stands clear of it. */
+.tabbar::before {
+  content: '';
+  position: absolute;
+  /* 2px past the screen's foot: some phones' heights aren't whole pixels. */
+  bottom: -2px;
+  left: 50%;
+  z-index: -1;
+  width: 100vw;
+  height: calc(var(--tab-dock) + 53px + var(--safe-bottom));
+  margin-left: -50vw;
+  background: linear-gradient(to top, color-mix(in srgb, var(--bg) 75%, transparent) calc(10px + var(--safe-bottom)), transparent);
+}
+
 .tabbar-tabs {
+  position: relative;
+  isolation: isolate;
   height: var(--tab-dock);
   box-sizing: border-box;
-  padding: 8px 6px 6px;
+  padding: 3px;
   display: grid;
-  /* The wider the phone, the further apart, up to 88px. */
-  grid-template-columns: repeat(5, minmax(0, min(18.4vw, 88px)));
-  justify-content: center;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  border-radius: 999px;
+  background: var(--card);
+  outline: 1px solid var(--border-strong);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.32);
+  pointer-events: auto;
+}
+
+:root[data-theme='light'] .tabbar-tabs {
+  box-shadow: 0 6px 18px rgba(20, 30, 60, 0.16);
 }
 
 :is(.tab-item, .tab-play) {
   position: relative;
   min-width: 0;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
+  gap: 1px;
+  /* What's drawn, not the lines' boxes, in the middle of the pill. */
+  padding-top: 2px;
+  border-radius: 999px;
   color: var(--muted);
-  font: 600 13px/1.2 var(--font-ui);
+  font: 600 11.5px/1.2 var(--font-ui);
   text-decoration: none;
   -webkit-tap-highlight-color: transparent;
   transition: color 0.12s linear;
 }
 
 .tab-item.active {
-  color: var(--text);
+  color: var(--here-ink);
+}
+
+/* The tab you're on: a pill in the colour of the page you're on. It comes up where you touch as the last one goes: only
+   its opacity changes, which the screen does by itself while the next page is being drawn. */
+.tab-item::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--here);
+  opacity: 0;
+  transition: opacity 0.12s linear;
+}
+
+.tab-item.active::before {
+  opacity: 1;
 }
 
 /* Play: a tile rather than a tab, blue on every page. */
 .tab-play {
   justify-self: center;
-  gap: 4px;
-  width: 62px;
+  /* Its clock and word on the lines of the others' icons and names. */
+  gap: 5px;
+  padding-top: 1px;
+  width: min(60px, 100%);
   border-radius: 18px;
   /* The main blue, a little deeper behind the clock and lighter towards the foot. */
   background: radial-gradient(
@@ -1972,8 +2021,8 @@ svg {
 .tab-icon {
   position: relative;
   flex: none;
-  width: 27px;
-  height: 27px;
+  width: 24px;
+  height: 24px;
   display: grid;
   place-items: center;
 }
@@ -1981,16 +2030,16 @@ svg {
 /* All as tall as each other, whatever their shape (TabBar.tsx cuts each to its drawing). */
 .tab-icon svg {
   width: auto;
-  height: 26px;
+  height: 23px;
   fill: currentColor;
 }
 
 .tab-play .tab-icon {
-  height: 20px;
+  height: 19px;
 }
 
 .tab-play .tab-icon svg {
-  height: 19px;
+  height: 18.5px;
 }
 /* Analysis stays mounted while Home shows: laid out but invisible, so the board keeps real
    measurements (a display:none board would draw its arrows at NaN). */
@@ -7926,8 +7975,8 @@ button.bc-seat.invite:hover .bc-face {
   :root {
     --pad-x: 16px;
     /* The tab bar's pill and the page's main button over it, and the room they take over the foot of the page. */
-    --tab-dock: 68px;
-    --tabbar-h: calc(var(--tab-dock) + var(--safe-bottom));
+    --tab-dock: 60px;
+    --tabbar-h: calc(var(--tab-dock) + 8px + var(--safe-bottom));
   }
 
   .layout,
@@ -18144,14 +18193,18 @@ a.rp-morph {
   }
 
   .boot-tabs {
-    /* The tab bar's place (.tabbar). */
+    /* The tab bar's pill (.tabbar-tabs). */
     display: block;
     position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: calc(var(--tab-dock) + var(--safe-bottom));
-    background: var(--bg);
+    left: 16px;
+    right: 16px;
+    bottom: calc(8px + var(--safe-bottom));
+    max-width: 360px;
+    height: var(--tab-dock);
+    margin-inline: auto;
+    border-radius: 999px;
+    background: var(--card);
+    outline: 1px solid var(--border-strong);
   }
 
   /* Play covers the bar. */
