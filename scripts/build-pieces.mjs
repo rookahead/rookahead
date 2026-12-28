@@ -12,6 +12,7 @@ const root = path.join(path.dirname(new URL(import.meta.url).pathname), '..')
 const ROLES = ['pawn', 'knight', 'bishop', 'rook', 'queen', 'king']
 
 // Contour: one SVG per piece, drawn on a 64 grid with the piece's foot 10% above the square's bottom edge.
+// Each is a custom property on the page, so that src/lib/pieceColors.ts can put it in another board's colours.
 const dataUrl = (svg) => `url('data:image/svg+xml;base64,${Buffer.from(svg.trim()).toString('base64')}')`
 let own = "/* Contour: Rookahead's pieces and the default, from scripts/pieces/contour (GPL-3.0-or-later, like the rest of the\n   repo). Built by scripts/build-pieces.mjs. */\n"
 // The black pieces' ring: a soft band just outside the outline, the board's light-square colour (--sq-light, set by
@@ -41,14 +42,19 @@ const unshaded = (svg) => {
   return out
 }
 let flat = "/* Flat: the Contour pieces without their shading (GPL-3.0-or-later, like the rest of the repo), when picked in Board\n   settings. Their ring is Contour's (pieces.css). Built by scripts/build-pieces.mjs. */\n"
+const drawings = []
+const flats = []
+let uses = ''
 for (const color of ['white', 'black'])
   for (const role of ROLES) {
     const svg = fs.readFileSync(path.join(root, `scripts/pieces/contour/${color}-${role}.svg`), 'utf8')
-    own += `.cg-wrap piece.${role}.${color},\n.card-piece.${role}.${color} {\n  background-image: ${dataUrl(svg)};\n}\n`
-    flat += `[data-pieces='flat'] .cg-wrap piece.${role}.${color},\n[data-pieces='flat'] .card-piece.${role}.${color} {\n  background-image: ${dataUrl(unshaded(svg))};\n}\n`
+    drawings.push(`  --${color}-${role}: ${dataUrl(svg)};\n`)
+    flats.push(`  --${color}-${role}: ${dataUrl(unshaded(svg))};\n`)
+    uses += `.cg-wrap piece.${role}.${color},\n.card-piece.${role}.${color} {\n  background-image: var(--${color}-${role});\n}\n`
     if (color === 'black') rings += `${CONTOUR} :is(.cg-wrap piece, .card-piece).${role}.black::before {\n  mask-image: ${dataUrl(ring(svg))};\n}\n`
   }
-own += rings
+own += `:root {\n${drawings.join('')}}\n${uses}${rings}`
+flat += `:root[data-pieces='flat'] {\n${flats.join('')}}\n`
 fs.writeFileSync(path.join(root, 'src/pieces.css'), own)
 fs.writeFileSync(path.join(root, 'src/pieces-flat.css'), flat)
 
@@ -65,7 +71,7 @@ fs.writeFileSync(path.join(root, 'src/pieces-classic.css'), css)
 // The Pieces option: each set's white knight, as an image of its own.
 const bare = (url) => url.replace(/^url\('?|'?\)$/g, '')
 const knightIn = (file) => {
-  const url = /\.card-piece\.knight\.white \{\s*background-image: (url\([^)]*\));/.exec(fs.readFileSync(path.join(root, file), 'utf8'))?.[1]
+  const url = /(?:\.card-piece\.knight\.white \{\s*background-image|--white-knight): (url\([^)]*\));/.exec(fs.readFileSync(path.join(root, file), 'utf8'))?.[1]
   if (!url) throw new Error(`no white knight in ${file}`)
   return bare(url)
 }

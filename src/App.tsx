@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { boardColors } from './components/Board'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { OpenGameDialog } from './components/LoadGameDialog'
 import { Sidebar, SidebarTools } from './components/Sidebar'
@@ -26,6 +27,7 @@ import { listenForBack, listenForReturns, setBarIcons } from './lib/nativeApp'
 import { BoardPrefsContext } from './lib/boardPrefs'
 import { regradeStale } from './lib/regrade'
 import { titleFor } from './lib/pageMeta'
+import { paintPieces } from './lib/pieceColors'
 import { chatName, friendGameId, HeldPath, inviterName, isBoardPage, navigate, playerName, playerView, routeFor, settingsSection, sheetNow, swipeBack, usePathname, useRoute, watchedId, type PlaySheet, type Route } from './lib/router'
 import { recentGame } from './lib/session'
 import { useSettings } from './lib/settings'
@@ -245,6 +247,8 @@ export default function App() {
     // (The rewind is dark in both themes.)
     setBarIcons(theme === 'dark' || appRoute === 'year')
   }, [theme, settings.appearance, settings.palette, settings.pieceSet, phone, rail, appRoute, alone])
+  // The pieces go with your board; Get started's is always the app's own.
+  useLayoutEffect(() => paintPieces(starting ? boardColors('theme', 'cobalt') : boardColors(settings.boardTheme, settings.palette)), [starting, settings.boardTheme, settings.palette, settings.pieceSet])
 
   // Any page; the boards hold it longer themselves.
   useAwake(true, PAGE_ALONE_MS)

@@ -55,14 +55,18 @@ const VERDICTS = {
 const hash = (data) => crypto.createHash('sha256').update(data).digest('hex').slice(0, 10)
 const escape = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
+// The pieces' colours on each board, from the app's own code.
+const { DRAWN, pieceColors, recolor } = (await runnerImport(path.join(root, 'src/lib/pieceColors.ts'), { root, configFile: false, logLevel: 'error' })).module
+
 // ── Pieces: the app's own set (src/pieces.css), as one <symbol> per piece ───────────────────────
 
 const PIECE_NAMES = { pawn: 'p', knight: 'n', bishop: 'b', rook: 'r', queen: 'q', king: 'k' }
 const PIECES = (() => {
   const css = fs.readFileSync(path.join(root, 'src/pieces.css'), 'utf8')
   const out = {}
-  for (const [, role, color, b64] of css.matchAll(/piece\.(\w+)\.(white|black)\s*{\s*background-image:\s*url\('data:image\/svg\+xml;base64,([^']+)'\)/g)) {
-    const svg = Buffer.from(b64, 'base64').toString('utf8')
+  for (const [, color, role, b64] of css.matchAll(/--(white|black)-(\w+): url\('data:image\/svg\+xml;base64,([^']+)'\)/g)) {
+    // Each colour can follow the board (themeCss).
+    const svg = recolor(Buffer.from(b64, 'base64').toString('utf8'), (part) => `var(--pc-${part}, ${DRAWN[part]})`)
     const id = (color === 'white' ? 'w' : 'b') + PIECE_NAMES[role]
     // On one page together, the names inside each drawing have to be its own.
     const inside = svg.replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '').replace(/(\bid="|href="#|url\(#)/g, `$1pc-${id}-`)
@@ -818,7 +822,12 @@ function themeCss() {
     if (!found.length) throw new Error(`theme: no boards in ${name} (src/components/Board.tsx)`)
     return found.map(([, id, light, dark, last]) => ({ id, light, dark, last: last ?? 'rgba(255, 255, 51, 0.42)' }))
   }
-  const squares = (b) => `--sq-light: ${b.light};\n  --sq-dark: ${b.dark};\n  --sq-last: ${b.last};`
+  // The drawings are in the app's own board's colours already.
+  const men = (b) => {
+    const colors = pieceColors(b)
+    return colors === DRAWN ? '' : Object.entries(colors).map(([part, hex]) => `\n  --pc-${part}: ${hex};`).join('')
+  }
+  const squares = (b) => `--sq-light: ${b.light};\n  --sq-dark: ${b.dark};\n  --sq-last: ${b.last};${men(b)}`
   const fixed = boards('BOARD_THEMES').map((b) => `:root[data-board='${b.id}'] {\n  ${squares(b)}\n}`)
   // The Theme board, the default: Cobalt's, the one colour theme for now.
   const themed = boards('THEME_BOARDS').map((b) => {

@@ -25,13 +25,14 @@ function loadImage(src: string): Promise<HTMLImageElement> {
 
 const svgUrl = (markup: string) => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(markup)}`
 
-/** The board's own piece set: read from the pieces stylesheet the app already loads, again when another set is picked.
+/** The board's own piece set: read from the pieces stylesheet the app already loads, again when another set or board is picked.
  * A piece with a ring (Contour's and Flat's black ones) also has its ring's shape, drawn in the board's light-square
  * colour. */
 let pieces: Promise<{ images: Record<string, HTMLImageElement>; rings: Record<string, HTMLImageElement> }> | null = null
 let piecesOf: string | undefined
 function loadPieces() {
-  const set = document.documentElement.dataset.pieces
+  const root = document.documentElement
+  const set = `${root.dataset.pieces} ${root.style.getPropertyValue('--white-pawn')}`
   if (set !== piecesOf) pieces = null
   piecesOf = set
   pieces ??= (async () => {

@@ -107,7 +107,7 @@
   --shadow-pop: 0 18px 60px rgba(0, 0, 0, 0.6);
   --shadow-chip: 0 2px 6px rgba(0, 0, 0, 0.4);
   /* Keeps black captured pieces visible against the page. */
-  --dark-piece-glow: drop-shadow(0 0 1px rgba(255, 255, 255, 0.55));
+  --dark-piece-glow: drop-shadow(0 0 1px rgba(255, 255, 255, 0.85));
 
   --font-ui: 'Cabin Variable', Cabin, 'Helvetica Neue', Arial, sans-serif;
   --font-mono: 'DM Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
