@@ -178,8 +178,8 @@ export const PLAY_BOX = '2.1 5.1 19.8 14.8'
 
 const HOME_ICON = NAV_ITEMS.find((i) => i.id === 'home')!.icon
 const PAWNS = NAV_ITEMS.find((i) => i.id === 'community')!.icon
-/** Three bars. */
-const BARS = 'M4.4 3H19.6A1.5 1.5 0 0 1 19.6 6H4.4A1.5 1.5 0 0 1 4.4 3ZM4.4 10.5H19.6A1.5 1.5 0 0 1 19.6 13.5H4.4A1.5 1.5 0 0 1 4.4 10.5ZM4.4 18H19.6A1.5 1.5 0 0 1 19.6 21H4.4A1.5 1.5 0 0 1 4.4 18Z'
+/** Three bars. Solid from edge to edge, they look bigger than the rest: their box leaves room over and under them. */
+const BARS = 'M4.4 4.6H19.6A1.5 1.5 0 0 1 19.6 7.6H4.4A1.5 1.5 0 0 1 4.4 4.6ZM4.4 10.5H19.6A1.5 1.5 0 0 1 19.6 13.5H4.4A1.5 1.5 0 0 1 4.4 10.5ZM4.4 16.4H19.6A1.5 1.5 0 0 1 19.6 19.4H4.4A1.5 1.5 0 0 1 4.4 16.4Z'
 /** Phosphor's fill set (MIT): a person. */
 export const PERSON: Pick<NavItem, 'icon' | 'grid'> = {
   icon: 'M230.93,220a8,8,0,0,1-6.93,4H32a8,8,0,0,1-6.92-12c15.23-26.33,38.7-45.21,66.09-54.16a72,72,0,1,1,73.66,0c27.39,8.95,50.86,27.83,66.09,54.16A8,8,0,0,1,230.93,220Z',
@@ -192,7 +192,7 @@ export const PHONE_TABS: PhoneTab[] = [
   { id: 'puzzles', label: 'Puzzles', path: '/puzzles', icon: PUZZLE_PIECE, box: '8 16 216 208', routes: ['puzzles'] },
   // The leaderboard and the blog are tabs of the feed's page.
   { id: 'feed', label: 'Feed', path: '/feed', icon: PAWNS, box: '0.4 2.6 23.2 19', routes: ['feed', 'leaderboard', 'blog'] },
-  { id: 'more', label: 'More', path: '/more', icon: BARS, box: '2.9 3 18.2 18', routes: ['more', 'openings', 'board', 'legendary', 'games', 'friends', 'messages', 'you', 'settings', 'help', 'feedback'] },
+  { id: 'more', label: 'More', path: '/more', icon: BARS, box: '2.9 2.4 18.2 19.2', routes: ['more', 'openings', 'board', 'legendary', 'games', 'friends', 'messages', 'you', 'settings', 'help', 'feedback'] },
 ]
 
 /** The tab a page lights up. */

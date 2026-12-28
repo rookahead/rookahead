@@ -1908,21 +1908,22 @@ svg {
   position: fixed;
   left: 0;
   right: 0;
-  bottom: 0;
+  /* 2px past the screen's foot: some phones' heights aren't whole pixels, and a line of the page showed under it. */
+  bottom: -2px;
   z-index: 35;
-  padding-bottom: var(--safe-bottom);
+  padding-bottom: calc(var(--safe-bottom) + 2px);
   background: var(--bg);
   transition: translate 0.24s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .tabbar-tabs {
-  max-width: 560px;
   height: var(--tab-dock);
-  margin-inline: auto;
   box-sizing: border-box;
-  padding: 4px 6px;
+  padding: 8px 6px 6px;
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  /* The wider the phone, the further apart, up to 88px. */
+  grid-template-columns: repeat(5, minmax(0, min(18.4vw, 88px)));
+  justify-content: center;
 }
 
 :is(.tab-item, .tab-play) {
@@ -1932,9 +1933,9 @@ svg {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 3px;
+  gap: 2px;
   color: var(--muted);
-  font: 600 12.5px/1.2 var(--font-ui);
+  font: 600 13px/1.2 var(--font-ui);
   text-decoration: none;
   -webkit-tap-highlight-color: transparent;
   transition: color 0.12s linear;
@@ -1947,17 +1948,32 @@ svg {
 /* Play: a tile rather than a tab, blue on every page. */
 .tab-play {
   justify-self: center;
-  width: 66px;
-  border-radius: 17px;
-  background: var(--brand);
+  gap: 4px;
+  width: 62px;
+  border-radius: 18px;
+  /* The main blue, a little deeper behind the clock and lighter towards the foot. */
+  background: radial-gradient(
+    95% 90% at 50% 30%,
+    color-mix(in srgb, var(--brand) 93%, #000) 35%,
+    color-mix(in srgb, var(--brand) 88%, #fff) 78%,
+    color-mix(in srgb, var(--brand) 72%, #fff)
+  );
   color: var(--brand-ink);
+}
+
+/* In the lettering of your initial (.player-avatar). */
+.tab-play .tab-label {
+  margin-right: 2px;
+  font: italic 800 14px/1 var(--font-display);
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
 }
 
 .tab-icon {
   position: relative;
   flex: none;
-  width: 24px;
-  height: 24px;
+  width: 27px;
+  height: 27px;
   display: grid;
   place-items: center;
 }
@@ -1965,8 +1981,16 @@ svg {
 /* All as tall as each other, whatever their shape (TabBar.tsx cuts each to its drawing). */
 .tab-icon svg {
   width: auto;
-  height: 22px;
+  height: 26px;
   fill: currentColor;
+}
+
+.tab-play .tab-icon {
+  height: 20px;
+}
+
+.tab-play .tab-icon svg {
+  height: 19px;
 }
 /* Analysis stays mounted while Home shows: laid out but invisible, so the board keeps real
    measurements (a display:none board would draw its arrows at NaN). */
@@ -7902,7 +7926,7 @@ button.bc-seat.invite:hover .bc-face {
   :root {
     --pad-x: 16px;
     /* The tab bar's pill and the page's main button over it, and the room they take over the foot of the page. */
-    --tab-dock: 62px;
+    --tab-dock: 68px;
     --tabbar-h: calc(var(--tab-dock) + var(--safe-bottom));
   }
 

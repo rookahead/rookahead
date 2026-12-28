@@ -698,13 +698,15 @@ all), each piece gliding on its own (0.26s), so one can start before the last ar
 draws to a scan line, its badges as it reaches them. A beat (0.45s) later it fades into the report. A
 tap skips it, Start review works during it, and it's never on a reload, a game opened at a move, or with reduced motion.
 
-**Tab bar** (phones, TabBar.tsx): five tabs fixed across the foot of the screen, 62px tall over the phone's own bar, on the
-page's own colour: Home, Puzzles, Play, Feed and More. Each is its solid icon over its name (12.5px), the icons cut to
-their drawings and all 22px tall; the tab you're on is bright, the rest muted, changing at the touch (0.12s). The page itself
-changes at once, nothing sliding or fading. Play, in the middle, is a tile in the main blue (66px wide, radius 17px), the same on
-every page and never lit. No shadow over the bar and no line: the page ends where it starts. The tabs' top bar and the app's
-status bar are the page's own colour. Nothing on the site is blurred, neither what's under a bar nor a board under a message
-(it goes darker): blur makes phones stutter.
+**Tab bar** (phones, TabBar.tsx): five tabs fixed across the foot of the screen, 68px tall over the phone's own bar, 8px of
+it over Play, on the page's own colour: Home, Puzzles, Play, Feed and More. They stand 18.4% of the screen apart, 88px at
+most: set in pixels, they bunch up in the middle of a wide phone. Each is its solid icon over its name (13px), the icons cut
+to their drawings and all 26px tall, More's three bars 20px, as they look bigger; the tab you're on is bright, the rest
+muted, changing at the touch (0.12s). The page itself changes at once, nothing sliding or fading. Play, in the middle, is a
+tile in the main blue, lighter towards its foot (62px wide, radius 18px): its clock over PLAY in the initials' slanted
+lettering (14px). It's the same on every page and never lit. No shadow over the bar and no line: the page ends where it
+starts. The tabs' top bar and the app's status bar are the page's own colour. Nothing on the site is blurred, neither what's
+under a bar nor a board under a message (it goes darker): blur makes phones stutter.
 
 **More** (phones, More.tsx): the pages the bar has no tab for, none of them hidden behind a menu. You first, in a card: your
 picture, your name over the bar to your next level, and your streak. Then Study, Community and Rookahead, each a heading over
