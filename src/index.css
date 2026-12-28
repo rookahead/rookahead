@@ -9724,36 +9724,6 @@ ol.streak-days svg path + path {
   height: 100%;
 }
 
-/* Puzzles' four modes: Home's tiles, square, two by two. */
-.start-grid.home-grid .home-tile {
-  height: auto;
-  aspect-ratio: 1;
-}
-
-/* A small phone: the longest name fits, and Fix your mistakes' mark stays clear of the line over it. */
-@media (max-width: 400px) {
-  .start-grid.home-grid .home-tile {
-    padding-inline: 14px;
-  }
-
-  .start-grid.home-grid .home-tile strong:not(.rated-num) {
-    font-size: clamp(12px, calc(6vw - 7.2px), 16.5px);
-  }
-
-  .start-grid .fix-mark {
-    width: min(84px, calc(40vw - 72px));
-    height: min(84px, calc(40vw - 72px));
-  }
-}
-
-/* In a narrow window, wider than a phone, as tall as Home's: square they'd fill the screen. */
-@media (min-width: 641px) and (max-width: 1140px) {
-  .start-grid.home-grid .home-tile {
-    height: 176px;
-    aspect-ratio: auto;
-  }
-}
-
 /* Under the four: the way to the themes page, a slim card the column's width. */
 .themes-entry {
   flex-shrink: 0;
@@ -9909,80 +9879,6 @@ ol.streak-days svg path + path {
   }
 }
 
-/* Rated puzzles in Play online's blues: your rating big at the foot, the bar to the next hundred in the button's blue. */
-.puzzle-hub .start-grid .rated-tile {
-  background: var(--pc-card);
-  color: var(--pc-ink);
-}
-
-.puzzle-hub .start-grid .rated-tile:hover {
-  background: color-mix(in srgb, var(--pc-card) 92%, #fff);
-}
-
-.start-grid.home-grid .rated-tile small {
-  color: var(--pc-soft);
-}
-
-.rated-score {
-  position: absolute;
-  inset: auto 16px 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.start-grid.home-grid .rated-num {
-  overflow: visible;
-  font: 800 34px/1 var(--font-display);
-  letter-spacing: -0.02em;
-  font-variant-numeric: tabular-nums;
-}
-
-/* Under it, taking turns: the last puzzle's change (green up, red down) and the run solved in a row. */
-.rated-lines {
-  display: block;
-  height: 18px;
-  animation: fade-in 0.35s ease-out;
-}
-
-.rated-line {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 13px;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.rated-line i {
-  font-style: normal;
-  font-weight: 400;
-  color: var(--pc-soft);
-}
-
-.rated-line.up {
-  color: var(--goal-done);
-}
-
-.rated-line.down {
-  color: var(--danger);
-}
-
-.rated-line svg {
-  width: 15px;
-  height: 15px;
-  fill: var(--streak);
-}
-
-/* Sprint: a bolt, in the streak's orange: warm and quick, apart from Rated's blue. */
-.tile-bolt svg {
-  width: 96px;
-  height: 96px;
-  fill: var(--streak);
-  rotate: 10deg;
-  translate: 0 -6px;
-}
-
 /* Play's front is a panel with no card round it: its tiles are Home's, in the cards' own colour. */
 .play-hub .home-tile {
   background: var(--card);
@@ -10005,33 +9901,6 @@ ol.streak-days svg path + path {
 
 .tile-rook ellipse {
   fill: var(--mascot-ink);
-}
-
-/* Today's puzzle: Home's daily-puzzle widget mark, large, in the widgets' green. */
-.tile-daily {
-  align-items: center;
-}
-
-.tile-daily .goal-icon {
-  width: 104px;
-  height: 104px;
-}
-
-.tile-daily .goal-icon svg {
-  width: 88px;
-  height: 88px;
-}
-
-.tile-daily .goal-icon .goal-check {
-  right: 6px;
-  bottom: 8px;
-  width: 28px;
-  height: 28px;
-}
-
-.tile-daily .goal-check svg {
-  width: 18px;
-  height: 18px;
 }
 
 /* The one coloured card. */
@@ -10108,6 +9977,17 @@ ol.streak-days svg path + path {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 12px;
+}
+
+/* A phone's five keep their words whole and scroll sideways, to the screen's edges, as Home's cards do. */
+@media (max-width: 1140px) {
+  .puzzle-dash .widget-grid {
+    grid-template-columns: repeat(5, minmax(112px, 1fr));
+    margin-inline: -16px;
+    padding-inline: 16px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
 }
 
 .plan-tile.widget {
@@ -11590,11 +11470,10 @@ ol.streak-days svg path + path {
 }
 
 /* One blue in three steps, all of it saturated: a deep card (21% light), the controls a step lighter (31%), and the
-   button in the palette's bright blue (61%), the one bright thing on it. Home's Play online and welcome cards, Play's
-   online card and Puzzles' rated tile. */
+   button in the palette's bright blue (61%), the one bright thing on it. Home's Play online and welcome cards, and
+   Play's online card. */
 .home-card.play-card,
-.home-hero,
-.rated-tile {
+.home-hero {
   --pc-card: #00206b;
   --pc-control: #002f9e;
   --pc-go: #3874ff;
@@ -11605,7 +11484,7 @@ ol.streak-days svg path + path {
 
 /* Light: the same three steps turned pale (a soft blue card, the controls a step deeper, navy words), and the button
    the one strong blue on it, in white. */
-:root[data-theme='light'] :is(.home-card.play-card, .home-hero, .rated-tile) {
+:root[data-theme='light'] :is(.home-card.play-card, .home-hero) {
   --pc-card: #d9e1ff;
   --pc-control: #c3cfff;
   --pc-go: #1b4ef5;
@@ -12022,14 +11901,15 @@ ol.streak-days svg path + path {
    ringed in the card's colour. It keeps still. */
 .fix-mark {
   position: relative;
-  width: 84px;
-  height: 84px;
-  /* Level with Daily's calendar beside it. */
-  margin-bottom: 22px;
+  display: block;
+  width: 44px;
+  height: 44px;
 }
 
 .fix-mark .class-icon {
   display: block;
+  width: 100%;
+  height: 100%;
 }
 
 /* Flat, as the calendar and the bolt beside it: the review mark without its white frame. */
@@ -12039,24 +11919,24 @@ ol.streak-days svg path + path {
 
 .fix-mark-tick {
   position: absolute;
-  right: -9px;
-  bottom: -9px;
-  width: 34px;
-  height: 34px;
+  right: -6px;
+  bottom: -5px;
+  width: 20px;
+  height: 20px;
   display: flex;
   align-items: center;
   justify-content: center;
   border-radius: 50%;
   background: var(--goal-done);
-  box-shadow: 0 0 0 4px var(--card);
+  box-shadow: 0 0 0 2px var(--card);
 }
 
 .fix-mark-tick svg {
-  width: 20px;
-  height: 20px;
+  width: 13px;
+  height: 13px;
   fill: none;
   stroke: #0b2a16;
-  stroke-width: 3.2;
+  stroke-width: 3;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
@@ -19918,26 +19798,12 @@ button.chip:hover {
   font-weight: 500;
 }
 
-.rating-graph-dates,
-.rating-card-range {
+.rating-graph-dates {
   display: flex;
   justify-content: space-between;
   margin: 8px 0 0 42px;
   color: var(--muted);
   font-size: 12px;
-}
-
-.rating-card-range {
-  justify-content: flex-start;
-  gap: 18px;
-  margin: 12px 0 0;
-  font-size: 13px;
-}
-
-.rating-card-range b {
-  color: var(--text);
-  font-family: var(--font-mono);
-  font-weight: 500;
 }
 
 
@@ -28518,9 +28384,9 @@ a.blog-card:not(.latest) .blog-card-desc {
 
 /* ═══════════════ The Puzzles front (puzzles/Start.tsx, Dashboard.tsx, History.tsx) ═══════════════
    Home's frame: the coach's line, then the tabs across the middle column (Dashboard, Themes, History), then the tab;
-   the four modes as Home's tiles in the right column. The dashboard: Home's widget tiles, the profile's rating card
-   beside your themes as a web, the themes you solve least and most as two tables (each theme opening its puzzles),
-   then the profile's numbers. The history: the Legendary page's small boards, solved in the board's blue and missed
+   the four modes in Home's cards in the right column. The dashboard: Home's widget tiles, the rating card with
+   your counts at its foot, then your themes as a web beside the ones you solve least and most, as two tables (each
+   theme opening its puzzles). The history: the Legendary page's small boards, solved in the board's blue and missed
    in red, two to a row on a phone. */
 .hub-tabs {
   width: 100%;
@@ -28542,22 +28408,132 @@ a.blog-card:not(.latest) .blog-card-desc {
   margin-bottom: calc(-1 * clamp(16px, 4.6vw, 22px));
 }
 
-/* The rating card as tall as the web beside it: its line takes the room. */
-.puzzle-dash .rating-card {
-  display: flex;
-  flex-direction: column;
+/* The rating card, the column's width: the number under its name, the stretch of time at the right, its line, then
+   your counts and bests in a row. With the tiles over it, it ends in the window: the line takes what room there is. */
+.puzzle-dash .rating-card-now {
+  flex-direction: row;
+  align-items: baseline;
+  gap: 10px;
+  font-family: var(--font-ui);
 }
 
-.puzzle-dash .rating-card .rating-graph {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
+.puzzle-dash .rating-card-now b {
+  font: 700 32px/1.1 var(--font-display);
+  letter-spacing: -0.02em;
 }
 
-.puzzle-dash .rating-card .rating-graph-plot {
-  flex: 1;
-  height: auto;
-  min-height: 170px;
+.puzzle-dash .rating-card-now small {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.puzzle-dash .rating-card-now i {
+  font-style: normal;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.puzzle-dash .rating-graph-plot,
+.rating-card-none {
+  height: clamp(120px, calc(100vh - 570px), 240px);
+}
+
+.rating-card-nums {
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 16px 0 0;
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  justify-content: space-between;
+  gap: 16px 12px;
+  border-top: 1px solid var(--border);
+}
+
+.rating-card-nums li {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  white-space: nowrap;
+}
+
+/* Each kind's mark, 28px: the puzzle piece in the board's blue, the bolt, the flame, the Blunder mark without its frame. */
+.rating-card-nums svg {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  margin-right: -5px;
+}
+
+.rating-card-nums .solved svg {
+  fill: #5b86ea;
+}
+
+.rating-card-nums .sprint svg {
+  fill: var(--streak);
+  rotate: 10deg;
+}
+
+.rating-card-nums .days svg {
+  fill: var(--goal-done);
+}
+
+.rating-card-nums .class-icon rect {
+  stroke: none;
+}
+
+.rating-card-nums li > span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.rating-card-nums li > span > span {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+}
+
+.rating-card-nums b {
+  font: 700 17px/21px var(--font-display);
+  font-variant-numeric: lining-nums;
+}
+
+.rating-card-nums b.empty {
+  color: var(--muted);
+}
+
+.rating-card-nums small {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 17px;
+}
+
+/* A small phone has no room for how many you tried once it's in the thousands. */
+@container dash (max-width: 340px) {
+  .rating-card-nums .solved span span small {
+    display: none;
+  }
+}
+
+/* A phone, or a narrow window: the numbers two by two, the web over the tables. */
+@container dash (max-width: 600px) {
+  .rating-card-nums {
+    grid-template-columns: repeat(2, auto);
+  }
+
+  .rating-card-nums li {
+    gap: 12px;
+  }
+
+  .rating-card-nums svg {
+    width: 24px;
+    height: 24px;
+    margin-right: -4px;
+  }
+
+  .profile-stat-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 /* The history's boards straight on the page, no card round them. */
@@ -28612,123 +28588,22 @@ a.blog-card:not(.latest) .blog-card-desc {
   }
 }
 
-/* The rating card, closed, is a button: it opens across the row, over the web. */
-.puzzle-dash .rating-card.opens {
-  cursor: pointer;
-  transition: background 0.18s;
-}
-
-.puzzle-dash .rating-card.opens:hover {
-  background: var(--card-hover);
-}
-
-.dash-top {
-  /* Its width known to the web's insides (below). */
-  container-type: inline-size;
-  /* Written out (not repeat()), so it can slide to the open list. */
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  transition:
-    grid-template-columns 0.34s cubic-bezier(0.2, 0.8, 0.2, 1),
-    column-gap 0.34s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-/* The web's insides keep the width they have closed (half the row, less the gap and the card's padding) as its
-   column closes and opens: clipped, not squeezed, so it stays as tall and the row's height never moves. */
-.dash-top .dash-web > * {
-  flex: none;
-  width: calc((100cqw - 20px) / 2 - 40px);
-}
-
-.dash-top .dash-web {
+/* Beside the web, the two tables, as tall as it together. */
+.dash-tables {
   min-width: 0;
-  overflow: hidden;
-  transition:
-    opacity 0.2s ease,
-    padding 0.34s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-/* Open: the rating's column grows to the row's width as the web's closes, the web fading as it goes. */
-.dash-top.wide {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 0fr);
-  column-gap: 0;
-}
-
-.dash-top.wide .dash-web {
-  padding-inline: 0;
-  opacity: 0;
-}
-
-/* Its stretch of time and Close come in as it opens. */
-.rating-card.open .rating-card-tools {
-  animation: fade-in 0.25s ease-out;
-}
-
-/* One column on a phone: the web just goes. */
-@media (max-width: 1140px) {
-  .dash-top,
-  .dash-top.wide {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .dash-top.wide .dash-web {
-    display: none;
-  }
-
-  .dash-top .dash-web > * {
-    width: auto;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .dash-top,
-  .dash-top .dash-web {
-    transition: none;
-  }
-}
-
-/* Open: the stretch of time and Close, at the right under the rating. */
-.rating-card-tools {
-  margin-top: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 8px;
-}
-
-.rating-card-tools .period-chip {
-  margin-left: 0;
-}
-
-.rating-card-close {
-  width: 34px;
-  height: 34px;
   display: grid;
-  place-items: center;
-  border: 0;
-  border-radius: 999px;
-  background: var(--btn);
-  color: var(--text-2);
-  cursor: pointer;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
 }
 
-.rating-card-close:hover {
-  color: var(--text);
-}
-
-.rating-card-close svg {
-  width: 17px;
-  height: 17px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+/* With no web yet (few themes played), the two side by side. */
+.dash-tables:only-child {
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
 }
 
 .rating-card-none {
-  flex: 1;
-  min-height: 260px;
-  margin: 0;
+  margin: 18px 0 0;
   display: grid;
   place-items: center;
   color: var(--muted);
@@ -28760,13 +28635,62 @@ a.blog-card:not(.latest) .blog-card-desc {
   margin: 0;
 }
 
-/* Practise next, under the four tiles: your weakest theme over a puzzle of it; the card opens its puzzles. */
-.practise-next {
+/* The four modes beside the tabs: Home's cards (.hp-tile), each subject 52px and still. */
+.hp-tile.daily {
+  --own: var(--goal-done);
+  --glow: 7%;
+}
+
+.hp-tile.sprint {
+  --own: var(--streak);
+}
+
+.hp-tile.mistakes {
+  --own: #ca3431;
+}
+
+/* What's drawn is 52px, not its box: the calendar's own air hangs outside, and the mark leaves room for its tick. */
+.hp-tile .goal-icon {
+  width: 100%;
+  height: 100%;
+}
+
+.hp-tile .goal-icon > svg {
+  flex: none;
+  width: 58px;
+  height: 58px;
+}
+
+.hp-tile .fix-mark {
+  width: 46px;
+  height: 46px;
+}
+
+/* A small phone: the longest name keeps inside its card. */
+@media (max-width: 384px) {
+  .puzzle-hub .hp-tile strong {
+    font-size: clamp(12px, calc(6vw - 7.2px), 16px);
+  }
+}
+
+.hp-bolt {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: var(--own);
+  rotate: 10deg;
+}
+
+/* Practise next, under the four tiles: your weakest theme at the left, a puzzle of it small at the right; the card opens
+   its puzzles. */
+.home-card.practise-next {
   flex-shrink: 0;
-  padding: 18px 18px 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+  padding: 16px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 142px;
+  grid-template-rows: auto 1fr;
+  gap: 2px 12px;
+  border-radius: 24px;
   color: var(--text);
   text-decoration: none;
   transition: background 0.18s;
@@ -28777,49 +28701,28 @@ a.blog-card:not(.latest) .blog-card-desc {
 }
 
 .practise-next strong {
-  font: 700 18px/24px var(--font-display);
+  font: 700 16px/21px var(--font-display);
   letter-spacing: -0.01em;
 }
 
 .practise-next small {
   color: var(--muted);
-  font-size: 13px;
+  font: 500 12.5px/17px var(--font-ui);
 }
 
 .practise-next-board {
-  margin-top: 12px;
-  border-radius: 10px;
+  grid-column: 2;
+  grid-row: 1 / 3;
+  border-radius: 8px;
   overflow: hidden;
 }
 
-/* A phone has it in the column over the tabs: its words at the left, the board small at the right, so the tabs stay
-   near. */
-@media (max-width: 1140px) {
-  .practise-next {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 128px;
-    grid-template-rows: auto 1fr;
-    column-gap: 16px;
-    align-content: start;
-  }
-
-  .practise-next-board {
-    grid-column: 2;
-    grid-row: 1 / 3;
-    margin: 0;
-    border-radius: 8px;
-  }
-}
-
 .puzzle-dash {
+  container: dash / inline-size;
   min-width: 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 20px;
-}
-
-.dash-top {
-  align-items: stretch;
 }
 
 .dash-web {
@@ -28836,6 +28739,7 @@ a.blog-card:not(.latest) .blog-card-desc {
 }
 
 .dash-web-plot svg {
+  overflow: visible;
   width: 100%;
   max-width: 440px;
 }

@@ -247,7 +247,7 @@ export function RatingStats({
         phone ? (
           <StatTabs label="Puzzle stats" tabs={puzzleStatTabs(puzzles, theirs)} value={tab} onChange={onTab} />
         ) : (
-          <PuzzleStats progress={puzzles} hideCard theirs={theirs} />
+          <PuzzleStats progress={puzzles} theirs={theirs} />
         )
       ) : shown ? (
         <PerfStatsView key={shown.id} perf={shown} totals={totals} user={user} reviews={reviews} onClose={onClose} phone={phone} tab={tab} onTab={onTab} theirs={theirs} />

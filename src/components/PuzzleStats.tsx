@@ -1,10 +1,14 @@
-// Your puzzle numbers, on the profile's Stats and the puzzle dashboard: the rating with its line, then the counts and bests.
-import { useState, type KeyboardEvent } from 'react'
+// Your puzzle numbers: the puzzle dashboard's rating card, and the counts and bests on the profile's Stats.
+import { useState } from 'react'
+import { ClassIcon } from './ClassIcon'
 import { Link } from './Link'
 import { PeriodMenu } from './PeriodMenu'
+import { FLAME } from './PuzzleIcons'
 import { RatingGraph } from './RatingGraph'
 import type { StatTab } from './StatTabs'
+import { TAB_ICONS } from './Tabs'
 import { sinceFor, type Period } from '../lib/legendary'
+import { PUZZLE_PIECE } from '../lib/nav'
 import type { RatingPoint } from '../lib/profile'
 import { localNoon, SPRINT_MODES, type SprintMode } from '../lib/puzzles'
 import type { PuzzleProgress } from '../lib/puzzleStore'
@@ -39,69 +43,79 @@ const RANGES: [Period, string][] = [
   ['all', 'All time'],
 ]
 
+/** One number of the strip, over what it counts. */
+const Num = ({ n, more, name }: { n?: number; more?: string; name: string }) => (
+  <span>
+    <span>
+      <b className={n == null ? 'empty' : ''}>{n?.toLocaleString('en-US') ?? '–'}</b>
+      {more && <small>{more}</small>}
+    </span>
+    <small>{name}</small>
+  </span>
+)
+
+/** Your counts and bests at the rating card's foot, each kind behind its own mark: solved, Sprint, days in a row, mistakes. */
+function PuzzleNumbers({ progress }: { progress: PuzzleProgress }) {
+  return (
+    <ul className="rating-card-nums">
+      <li className="solved">
+        <svg viewBox="0 0 256 256" aria-hidden>
+          <path d={PUZZLE_PIECE} />
+        </svg>
+        <Num n={progress.solved} more={`of ${progress.played.toLocaleString('en-US')}`} name="Solved" />
+      </li>
+      <li className="sprint" aria-label="Puzzle Sprint bests">
+        <svg viewBox="2.5 3 18 18" aria-hidden>
+          {TAB_ICONS.sprint}
+        </svg>
+        {(Object.keys(SPRINT_MODES) as SprintMode[]).map((m) => (
+          <Num key={m} n={progress.sprintBest[m]} name={SPRINT_MODES[m].label} />
+        ))}
+      </li>
+      <li className="days">
+        <svg viewBox="2.5 2.5 19 19" aria-hidden>
+          <path d={FLAME} />
+        </svg>
+        <Num n={progress.days?.count ?? 0} more={`best ${progress.days?.best ?? 0}`} name="Days in a row" />
+      </li>
+      <li className="fixed">
+        <ClassIcon cls="blunder" size={28} />
+        <Num n={progress.mistakesSolved.length} name="Mistakes fixed" />
+      </li>
+    </ul>
+  )
+}
+
 /**
- * Your puzzle rating: with two rated puzzles or more in the history, its line; before that, the numbers. Given
- * `onOpen` (the puzzle dashboard on desktop), the card is a button while closed: opened, it takes the row's width, with
- * a stretch of time to choose and a button to close it again. `ranged` (a phone's dashboard, where it's the screen's
- * width already): the stretch of time to choose, always there.
+ * Your puzzle rating, the puzzle dashboard's widest card: the number and how far it moved over the stretch of time
+ * chosen, its line (with two rated puzzles or more in the history), and your counts and bests at the foot.
  */
-export function PuzzleCard({ progress, open = false, onOpen, ranged = false }: { progress: PuzzleProgress; open?: boolean; onOpen?: (open: boolean) => void; ranged?: boolean }) {
+export function PuzzleCard({ progress }: { progress: PuzzleProgress }) {
   const [range, setRange] = useState<Period>('all')
   const all = puzzlePoints(progress)
-  // Closed, it's all of it; opened (or always ranged), the stretch chosen.
-  const ranges = open || ranged
-  const since = ranges ? sinceFor(range) : -Infinity
+  const since = sinceFor(range)
   const points = all.filter((p) => p.at >= since)
   const first = points[0]
   const change = first ? Math.round(progress.rating) - first.rating : 0
-  const opens = onOpen && !open && all.length > 1
   return (
-    <section
-      className={`home-card rating-card ${opens ? 'opens' : ''} ${open ? 'open' : ''}`}
-      aria-labelledby="rating-head"
-      {...(opens && { role: 'button', tabIndex: 0, 'aria-expanded': false, onClick: () => onOpen(true), onKeyDown: (e: KeyboardEvent) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onOpen(true)) })}
-    >
+    <section className="home-card rating-card" aria-labelledby="rating-head">
       <header className="rating-card-head">
         <span>
           <h2 id="rating-head">Puzzle rating</h2>
-          <small>
-            {progress.solved} solved of {progress.played} · best run {progress.bestStreak}
-          </small>
+          <span className="rating-card-now">
+            <b>{Math.round(progress.rating).toLocaleString('en-US')}</b>
+            {points.length > 1 && (
+              <small className={change > 0 ? 'up' : change < 0 ? 'down' : ''}>
+                {signed(change)} <i>since {SHORT_DATE.format(first.at)}</i>
+              </small>
+            )}
+          </span>
         </span>
-        <span className="rating-card-now">
-          <b>{Math.round(progress.rating)}</b>
-          {points.length > 1 && (
-            <small className={change > 0 ? 'up' : change < 0 ? 'down' : ''}>
-              {signed(change)} since {SHORT_DATE.format(first.at)}
-            </small>
-          )}
-        </span>
+        {all.length > 1 && <PeriodMenu value={range} options={RANGES} onChange={setRange} />}
       </header>
-      {ranges && all.length > 1 && (
-        <div className="rating-card-tools">
-          <PeriodMenu value={range} options={RANGES} onChange={setRange} />
-          {open && onOpen && (
-            <button className="icon-btn rating-card-close" onClick={() => onOpen(false)} aria-label="Close the rating's line" title="Close">
-              <svg viewBox="0 0 24 24" aria-hidden>
-                <path d="M4 14h6v6M20 10h-6V4M14 10l6-6M4 20l6-6" />
-              </svg>
-            </button>
-          )}
-        </div>
-      )}
       {points.length > 1 ? (
-        <>
-          <RatingGraph points={points} />
-          <p className="rating-card-range">
-            <span>
-              High <b>{Math.max(...points.map((p) => p.rating))}</b>
-            </span>
-            <span>
-              Low <b>{Math.min(...points.map((p) => p.rating))}</b>
-            </span>
-          </p>
-        </>
-      ) : ranges && all.length > 1 ? (
+        <RatingGraph points={points} />
+      ) : all.length > 1 ? (
         <p className="rating-card-none">Not enough rated puzzles in this stretch. Try a longer one.</p>
       ) : (
         <p className="rating-card-empty">
@@ -110,6 +124,7 @@ export function PuzzleCard({ progress, open = false, onOpen, ranged = false }: {
           </Link>
         </p>
       )}
+      <PuzzleNumbers progress={progress} />
     </section>
   )
 }
@@ -170,22 +185,19 @@ function PuzzleHighlights({ progress }: { progress: PuzzleProgress }) {
   )
 }
 
-/** Your puzzle numbers (or someone's), a card each. */
-export function PuzzleStats({ progress, hideCard = false, theirs }: { progress: PuzzleProgress; hideCard?: boolean; theirs?: boolean }) {
+/** Your puzzle numbers (or someone's), a card each, on the profile. */
+export function PuzzleStats({ progress, theirs }: { progress: PuzzleProgress; theirs?: boolean }) {
   return (
-    <>
-      {!hideCard && <PuzzleCard progress={progress} />}
-      <div className="profile-stat-pair">
-        <section className="home-card profile-stat-card" aria-labelledby="puzzle-results-head">
-          <h2 id="puzzle-results-head">Rated puzzles</h2>
-          <PuzzleResults progress={progress} theirs={theirs} />
-        </section>
-        <section className="home-card profile-stat-card" aria-labelledby="puzzle-runs-head">
-          <h2 id="puzzle-runs-head">Highlights</h2>
-          <PuzzleHighlights progress={progress} />
-        </section>
-      </div>
-    </>
+    <div className="profile-stat-pair">
+      <section className="home-card profile-stat-card" aria-labelledby="puzzle-results-head">
+        <h2 id="puzzle-results-head">Rated puzzles</h2>
+        <PuzzleResults progress={progress} theirs={theirs} />
+      </section>
+      <section className="home-card profile-stat-card" aria-labelledby="puzzle-runs-head">
+        <h2 id="puzzle-runs-head">Highlights</h2>
+        <PuzzleHighlights progress={progress} />
+      </section>
+    </div>
   )
 }
 

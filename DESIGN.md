@@ -314,7 +314,7 @@ lean 3 degrees either way over 8 to 10 seconds, each at its own pace, and blink.
 Start either): the players on Lichess now, Powered by Lichess with its knight, the time beside an 80px Rated/Casual block (a trophy or a
 cup and its word; tapping flips it), both #313131 on the card's #222222 (the page's grey in light), Start (#1b4ef5). A time with no increment is said in minutes everywhere, "10 min"; with one it's "10+5" (timeText in lib/clock.ts). The other times slide open under the time, a row a speed, and push Start down.
 Play's front keeps the blue card (an 80px time selector, Rated or Casual, an 80px Start; one saturated blue in three steps: card #00206b,
-controls #002f9e, Start #3874ff with white text, small text #88a2dd), as do Home's first-visit welcome card and Puzzles' rated tile.
+controls #002f9e, Start #3874ff with white text, small text #88a2dd), as does Home's first-visit welcome card.
 The tiles' little boards use the board pieces (see Pieces), shrunk to 82% about the square's centre. Widgets: five to a row, 128px tall,
 sharing the main column's width. Game rows: 72px.
 
@@ -744,14 +744,22 @@ then the review card (from 0.2s) and the two buttons (0.3s and 0.36s) rise 18px 
 when the page opens shows its last frame at once. The foot then has the
 knight and the arrows. On a light page a waiting clock is the text colour 9% into the page, so it shows.
 
+**Puzzles front** (desktop, puzzles/Start.tsx, Dashboard.tsx): no coloured card. Right: the four modes in Home's right
+column's pattern (174px, 24px corners, words at the top left, one 52px subject, the faint glow), their subjects still: Home's
+mate on a corner of your board, the calendar, the bolt, the fixed Blunder mark. Under them Practise next, as tall: its words
+at the top left, its puzzle's board (142px) at the right. Middle: five `widget` tiles, then the
+rating card, the column's width: the rating (32px) under its name, the stretch of time at the right, the line, and under a
+hairline your numbers (17px over 12px) in four groups, each behind its own 28px mark: the piece, the bolt, the flame, the Blunder mark. It ends inside a 696px window: the line gives way, 120 to 240px tall.
+Then the web of your themes beside two tables of three rows, together as tall as it.
+
 **Puzzles front on phones** (puzzles/Start.tsx): the desktop front's parts in one column, with no bar at the top (Play's
 front on phones has none either, and its cards grow to fill the screen down to the tab bar, Play online's controls
 kept at its foot; their setups and games keep Back and the name). Tapping Coach, Cassie or Play a friend grows that
 card into its page (0.45s, like an app opening from its icon, the front still behind it); Back shrinks the page into
 the card again (router.ts, :root[data-zoom]). First the coach's line
 (Elms Sans 700, 17px to 22px with the width, two lines kept so nothing moves) with its face (66px) at the right, as on
-Home; the four mode tiles two by two (12px
-apart); the Puzzle themes card. 16px from the screen's edges, 16px between, 20px above.
+Home; the tabs, Play first: the four mode tiles two by two (12px apart) and Practise next. 16px from the screen's
+edges, 16px between, 20px above. The Dashboard's five tiles are 112px wide and scroll sideways.
 
 **Dock** (phones, Dock.tsx): two groups of buttons over the foot of the page, the same on both. The right is always the
 arrows': back and forward in a pill, each in a circle (--dock-ring, plainly off the pill in both themes). Adding a game's

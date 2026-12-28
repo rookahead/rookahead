@@ -1,10 +1,10 @@
-// The Puzzles front's Dashboard tab: your numbers in Home's widget tiles, your rating's line, your themes as a web, the
-// themes you solve least and most, and the profile's puzzle numbers.
+// The Puzzles front's Dashboard tab: your numbers in Home's widget tiles, your rating's line with your counts under it,
+// then your themes as a web beside the ones you solve least and most.
 import { useState, type ReactNode } from 'react'
 import { GoalRing } from '../../components/HomeWidgets'
 import { useMediaQuery } from '../../hooks/useMediaQuery'
 import { Link } from '../../components/Link'
-import { PuzzleCard, PuzzleStats, puzzlePoints } from '../../components/PuzzleStats'
+import { PuzzleCard, puzzlePoints } from '../../components/PuzzleStats'
 import { PUZZLE_PIECE } from '../../lib/nav'
 import { useMyXp } from '../../lib/myXp'
 import { SPRINT_MODES, themeName, type SprintMode } from '../../lib/puzzles'
@@ -15,8 +15,9 @@ import { PRACTISE } from './Themes'
 /** Played this often before a theme counts as one of yours (as Your themes on the themes page). */
 const MIN_PLAYED = 3
 
-/** Rows in each table. */
-const ROWS = 5
+/** Rows in each table: on a computer the two are as tall together as the web beside them. The Themes tab has every one. */
+const ROWS = 3
+const PHONE_ROWS = 5
 
 /** Corners of the web at most: your most played themes. */
 const AXES = 8
@@ -72,13 +73,13 @@ const ring = (n: number, share: number) => pts(Array.from({ length: n }, (_, i) 
  * Your most played themes as the corners of a web, each as far out as the share you solve: the rim is every one solved.
  * Pointing at a corner (or tapping it) says its numbers; the coach's line under it names your best and worst.
  */
-function ThemeWeb({ themes, say, hidden = false }: { themes: Theme[]; say: string; hidden?: boolean }) {
+function ThemeWeb({ themes, say }: { themes: Theme[]; say: string }) {
   const [shown, setShown] = useState<number | null>(null)
   const n = themes.length
   const points = themes.map(([, t], i) => at(i, n, Math.max(0.04, percent(t) / 100)))
   const focus = shown != null ? themes[shown] : null
   return (
-    <section className="home-card profile-stat-card dash-web" aria-labelledby="dash-web-head" inert={hidden}>
+    <section className="home-card profile-stat-card dash-web" aria-labelledby="dash-web-head">
       <h2 id="dash-web-head">Your themes</h2>
       <figure className="dash-web-plot" onPointerLeave={() => setShown(null)}>
         <svg viewBox={`0 0 ${SIZE} ${SIZE}`} role="img" aria-label={`Share solved: ${themes.map(([k, t]) => `${themeName(k)} ${percent(t)}%`).join(', ')}`}>
@@ -220,19 +221,19 @@ function DashTiles({ progress }: { progress: PuzzleProgress }) {
 }
 
 /**
- * Your puzzles at a glance, the Puzzles front's Dashboard tab: your numbers in tiles; your rating over time and your
- * themes as a web, side by side; the themes you've played enough of, the weaker half to practise and the rest as your
- * strengths, each opening its puzzles; then the profile's puzzle numbers.
+ * Your puzzles at a glance, the Puzzles front's Dashboard tab: your numbers in tiles; your rating over time, the row's
+ * width, with your counts at its foot; then your themes as a web beside the ones you've played enough of, the weaker
+ * half to practise and the rest as your strengths, each opening its puzzles.
  */
 export function PuzzleDashboard({ progress }: { progress: PuzzleProgress }) {
-  const [wide, setWide] = useState(false)
   const phone = useMediaQuery('(max-width: 1140px)')
   const played = yourThemes(progress)
   // Weakest first: the weaker half to practise, the rest, best first, your strengths.
   const order = played
-  const half = Math.min(ROWS, Math.ceil(order.length / 2))
+  const rows = phone ? PHONE_ROWS : ROWS
+  const half = Math.min(rows, Math.ceil(order.length / 2))
   const weakest = order.slice(0, half)
-  const strongest = order.slice(half).reverse().slice(0, ROWS)
+  const strongest = order.slice(half).reverse().slice(0, rows)
   const web = [...played].sort(([, a], [, b]) => b.played - a.played).slice(0, AXES)
   const weak = weakest[0]
   const strong = strongest[0]
@@ -243,20 +244,16 @@ export function PuzzleDashboard({ progress }: { progress: PuzzleProgress }) {
   return (
     <section className="puzzle-dash" aria-label="Your puzzles">
       <DashTiles progress={progress} />
-      {/* The rating card opens across the row, its column growing as the web's shrinks away, with a stretch of time to
-          choose. The web stays, out of reach, so it can come back the same way. */}
-      <div className={`profile-stat-pair dash-top ${wide && !phone ? 'wide' : ''}`}>
-        {/* A phone's card is the screen's width already: no opening, the stretch of time always there. */}
-        <PuzzleCard progress={progress} open={wide && !phone} onOpen={phone ? undefined : setWide} ranged={phone} />
-        {web.length >= 3 && <ThemeWeb themes={web} say={say} hidden={wide && !phone} />}
-      </div>
+      <PuzzleCard progress={progress} />
       {played.length > 0 && (
         <div className="profile-stat-pair">
-          <ThemeTable id="dash-weak" title="Practise these" rows={weakest} />
-          {strongest.length > 0 && <ThemeTable id="dash-strong" title="Your strengths" rows={strongest} />}
+          {web.length >= 3 && <ThemeWeb themes={web} say={say} />}
+          <div className="dash-tables">
+            <ThemeTable id="dash-weak" title="Practise these" rows={weakest} />
+            {strongest.length > 0 && <ThemeTable id="dash-strong" title="Your strengths" rows={strongest} />}
+          </div>
         </div>
       )}
-      <PuzzleStats progress={progress} hideCard />
     </section>
   )
 }

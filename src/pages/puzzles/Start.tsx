@@ -1,16 +1,18 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useRef, type CSSProperties } from 'react'
+import { boardColors } from '../../components/Board'
 import { CoachFace } from '../../components/CoachFace'
 import { useDailyPuzzle } from '../../components/DailyCard'
-import { FixMark } from '../../components/HomeArt'
+import { FixMark, MateBoard } from '../../components/HomeArt'
+import { Words } from '../../components/HomePanel'
 import { DailyIcon } from '../../components/HomeWidgets'
 import { Link } from '../../components/Link'
 import { PillTabs } from '../../components/PillTabs'
-import { Flame } from '../../components/PuzzleIcons'
 import { ScrollHandle } from '../../components/ScrollHandle'
 import { TypedLine } from '../../components/TypedLine'
 import { TAB_ICONS } from '../../components/Tabs'
 import { useMediaQuery } from '../../hooks/useMediaQuery'
 import { useMistakes } from '../../hooks/useMistakes'
+import { useBoardPrefs } from '../../lib/boardPrefs'
 import { formatDay } from '../../lib/home'
 import type { PuzzleProgress } from '../../lib/puzzleStore'
 import { navigate } from '../../lib/router'
@@ -37,78 +39,37 @@ const PHONE_TABS: [HubTab, string][] = [['play', 'Play'], ...DESK_TABS]
 const DESK_PATHS: Record<HubTab, string> = { play: '/puzzles', dashboard: '/puzzles', themes: '/puzzles/themes', history: '/puzzles/history' }
 const PHONE_PATHS: Record<HubTab, string> = { ...DESK_PATHS, dashboard: '/puzzles/dashboard' }
 
-/**
- * The line under the rated tile's rating: how the last rated puzzle moved it; once you've solved three or more in a
- * row, that run first, the two taking turns.
- */
-function RatedLine({ progress }: { progress: PuzzleProgress }) {
-  const { lastChange: change, streak, bestStreak, solved } = progress
-  const changeLine = change ? (
-    <span className={`rated-line ${change > 0 ? 'up' : 'down'}`}>
-      {change > 0 ? '▲' : '▼'} {Math.abs(change)} <i>last puzzle</i>
-    </span>
-  ) : null
-  // A run counts from three: it leads, then the change takes its turn. Below that, only the change.
-  const runLine =
-    streak >= 3 ? (
-      <span className="rated-line">
-        <Flame size={15} />
-        {num(streak)} in a row {bestStreak > streak && <i>· best {num(bestStreak)}</i>}
-      </span>
-    ) : null
-  const lines: ReactNode[] = [runLine, changeLine].filter((l) => l != null)
-  if (!lines.length) lines.push(<span className="rated-line">{solved ? <i>{num(solved)} solved</i> : <i>Picked near your rating</i>}</span>)
-  const [turn, setTurn] = useState(0)
-  useEffect(() => {
-    if (lines.length < 2) return
-    const id = setInterval(() => setTurn((t) => t + 1), 4500)
-    return () => clearInterval(id)
-  }, [lines.length])
-  const at = turn % lines.length
-  // A fade as each takes its turn (keyed, so it starts again).
-  return (
-    <span key={at} className="rated-lines">
-      {lines[at]}
-    </span>
-  )
-}
-
-/** The four modes as Home's tiles, square, two by two: rated puzzles first, in Play online's blues. */
+/** The four modes, two by two, in the pattern of Home's right column: the words at the top left, one still subject at the
+ * bottom right. */
 function ModeTiles({ progress, waiting, fixed, done }: { progress: PuzzleProgress; waiting: number; fixed: boolean; done: ReturnType<typeof useDailyPuzzle>['done'] }) {
   const best = Math.max(0, ...Object.values(progress.sprintBest).map(Number))
+  const { boardTheme, palette } = useBoardPrefs()
+  const squares = boardColors(boardTheme, palette)
   return (
-    <nav className="home-grid start-grid" aria-label="Puzzle modes">
-      <Link to="/puzzles/rated" className="home-card home-tile rated-tile">
-        <strong>Rated puzzles</strong>
-        <small>Your rating</small>
-        {/* Your rating, big, and under it in turn how the last puzzle moved it and your run solved in a row. */}
-        <span className="rated-score">
-          <strong className="rated-num">{num(progress.rating)}</strong>
-          <RatedLine progress={progress} />
-        </span>
+    <nav className="hp-tiles" aria-label="Puzzle modes">
+      <Link to="/puzzles/rated" className="hp-tile puzzles" style={{ '--sq-light': squares.light, '--sq-dark': squares.dark } as CSSProperties}>
+        <Words name="Rated puzzles" line={`Rating ${Math.round(progress.rating)}`}>
+          <MateBoard />
+        </Words>
       </Link>
-      <Link to="/puzzles/daily" className="home-card home-tile">
-        <strong>Daily puzzle</strong>
-        <small>{done === 'solved' ? 'Solved' : done === 'failed' ? 'Missed' : formatDay(Date.now() / 1000)}</small>
-        {/* Home's daily-puzzle widget mark: the calendar page shaped like a piece, ticked once it's done. */}
-        <span className="home-tile-art tile-daily" aria-hidden>
+      {/* Home's daily-puzzle widget mark: the calendar page shaped like a piece, ticked once it's done. */}
+      <Link to="/puzzles/daily" className="hp-tile daily">
+        <Words name="Daily puzzle" line={done === 'solved' ? 'Solved' : done === 'failed' ? 'Missed' : formatDay(Date.now() / 1000)}>
           <DailyIcon done={!!done} />
-        </span>
+        </Words>
       </Link>
-      <Link to="/puzzles/sprint" className="home-card home-tile">
-        <strong>Puzzle Sprint</strong>
-        <small>{best ? `Best ${best}` : 'Against the clock'}</small>
-        <span className="home-tile-art tile-bolt" aria-hidden>
-          <svg viewBox="0 0 24 24">{TAB_ICONS.sprint}</svg>
-        </span>
+      <Link to="/puzzles/sprint" className="hp-tile sprint">
+        <Words name="Puzzle Sprint" line={best ? `Best ${best}` : 'Against the clock'}>
+          <svg className="hp-bolt" viewBox="2.5 3 18 18" aria-hidden>
+            {TAB_ICONS.sprint}
+          </svg>
+        </Words>
       </Link>
-      {/* Its picture keeps still, as every tile's here does: the review's Blunder mark, fixed. */}
-      <Link to="/puzzles/mistakes" className="home-card home-tile mistakes-tile">
-        <strong>Fix your mistakes</strong>
-        <small>{waiting ? `${num(waiting)} waiting` : fixed ? 'All fixed' : 'From your games'}</small>
-        <span className="home-tile-art" aria-hidden>
+      {/* The review's Blunder mark, fixed. */}
+      <Link to="/puzzles/mistakes" className="hp-tile mistakes">
+        <Words name="Fix your mistakes" line={waiting ? `${num(waiting)} waiting` : fixed ? 'All fixed' : 'From your games'}>
           <FixMark />
-        </span>
+        </Words>
       </Link>
     </nav>
   )
@@ -116,8 +77,8 @@ function ModeTiles({ progress, waiting, fixed, done }: { progress: PuzzleProgres
 
 /**
  * Puzzles, in Home's frame: the coach's line over the middle column, then the tabs across it (the dashboard, every
- * theme, your history, each its own address), then the tab. Beside it, as Home's right column, the four modes as
- * Home's tiles, and under them your weakest theme to practise next. Phones have it in one column, the modes a tab of
+ * theme, your history, each its own address), then the tab. Beside it, as Home's right column, the four modes in
+ * Home's cards, and under them your weakest theme to practise next. Phones have it in one column, the modes a tab of
  * their own: the coach's line with its face at the right, then the tabs (Play first, pinned as you scroll), then the
  * tab: Play is the tiles and Practise next.
  */

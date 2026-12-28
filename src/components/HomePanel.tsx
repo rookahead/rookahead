@@ -63,7 +63,8 @@ const FRIEND = (
   </Subject>
 )
 
-const Words = ({ name, line, children }: { name: string; line?: string; children: ReactNode }) => (
+/** What's in a card of this pattern, Home's and the Puzzles page's: its name, one short line, and its subject. */
+export const Words = ({ name, line, children }: { name: string; line?: string; children: ReactNode }) => (
   <>
     <strong>{name}</strong>
     {line && <small>{line}</small>}
