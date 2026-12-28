@@ -95,6 +95,18 @@ export function listenForReturns(onReturn: (path: string) => void) {
   return () => void listener.remove()
 }
 
+/**
+ * In the app: Android's back swipe (or button), which the shell leaves to the page once it's listened for. `back` goes
+ * back a step, or says there's none left: then the app goes away, as any other does from its first screen.
+ */
+export function listenForBack(back: () => boolean) {
+  if (!has('App')) return
+  const listener = bridge()!.addListener('App', 'backButton', () => {
+    if (!back()) void call('App', 'minimizeApp').catch(() => {})
+  })
+  return () => void listener.remove()
+}
+
 /** In the Chrome tab, back from a sign-in that started in the app: the app's address to hand it on to. */
 export function appReturnTarget(): string | null {
   if (typeof location === 'undefined' || inApp()) return null

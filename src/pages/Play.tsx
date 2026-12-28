@@ -68,7 +68,7 @@ import { useLichessOnline } from '../lib/lichessOnline'
 import type { Speed } from '../lib/speed'
 import { loadOnlineSetup, saveOnlineSetup, takeFriendAsk, takeSeekAsk, type OnlineSetup } from '../lib/onlineSetup'
 import { gameKey } from '../lib/reviewCache'
-import { goBack, navigate, onReselect, playView, swapPlay, usePathname, type PlayView } from '../lib/router'
+import { goBack, navigate, onReselect, playView, setGameOn, swapPlay, usePathname, type PlayView } from '../lib/router'
 import { encodeShare, toSharedGame } from '../lib/share'
 import { writeSession } from '../lib/session'
 import { openAccountPage, useAccount } from '../lib/account'
@@ -260,6 +260,8 @@ export function PlayPage({ active, settings, updateSettings, onOpenAnalysis }: P
   const view = playView(pathname)
   // Phones play full screen: no tab bar while a game is on the board, the coach is asking which side, or on Play online.
   useImmersive(active && phone && Boolean(game || online || view === 'coach' || view === 'computer' || view === 'online' || view === 'friend'))
+  const running = Boolean((game && !game.outcome) || (online && !onlineOver))
+  useEffect(() => setGameOn(running), [running])
   // The next game from a finished one (its New button or New game tab): the finished game goes, and the search
   // runs on Play online's board, the opponent's place showing it. From another part of Play it goes there first.
   const [seekNext, setSeekNext] = useState(false)

@@ -22,12 +22,12 @@ import { listenForFriendGames } from './lib/friendGame'
 import { PAGE_ALONE_MS, useAwake } from './lib/awake'
 import { followLichessAccount } from './lib/lichessAccount'
 import { canPlay, finishLichess, isLichessReturn, useLichess } from './lib/lichessAuth'
-import { listenForReturns, setBarIcons } from './lib/nativeApp'
+import { listenForBack, listenForReturns, setBarIcons } from './lib/nativeApp'
 import { BoardPrefsContext } from './lib/boardPrefs'
 import { regradeStale } from './lib/regrade'
 import { titleFor } from './lib/pageMeta'
 import { slidesByHand, tabSlide } from './lib/nav'
-import { chatName, friendGameId, inviterName, isBoardPage, navigate, playerName, playerView, routeFor, scrollLeftAt, settingsSection, usePathname, useRoute, watchedId, type Route } from './lib/router'
+import { chatName, friendGameId, inviterName, isBoardPage, navigate, playerName, playerView, routeFor, scrollLeftAt, settingsSection, swipeBack, usePathname, useRoute, watchedId, type Route } from './lib/router'
 import { recentGame } from './lib/session'
 import { useSettings } from './lib/settings'
 import { useStoreVersion } from './lib/syncBus'
@@ -196,6 +196,11 @@ export default function App() {
     const t = setTimeout(() => setSliding(null), SLIDE_MS)
     return () => clearTimeout(t)
   }, [sliding])
+  // A window opened on a page goes with it: a page kept mounted would leave its window on screen, over the next page,
+  // and out of reach of any tap.
+  useEffect(() => {
+    document.querySelectorAll<HTMLDialogElement>(':is(.page-host, .analysis-host):is([hidden], .page-leaving) dialog[open]').forEach((d) => d.close())
+  }, [appRoute])
   const slideHost = (page: Route) => {
     const goes = sliding?.route === page
     return {
@@ -264,6 +269,8 @@ export default function App() {
       }),
     [],
   )
+
+  useEffect(() => listenForBack(swipeBack), [])
 
   // Saved reviews follow the verdict rules: any graded under older ones (here, or synced in) are graded again.
   const reviewsVersion = useStoreVersion('reviews')

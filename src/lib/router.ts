@@ -383,7 +383,7 @@ export function navigate(path: string, { replace = false, from, gone }: { replac
   if (pageOf(location.pathname) === 'messages' && pageOf(path) === 'messages') replace = true
   // Pages reached inside the app are marked, so a Back button knows there's somewhere to go back to.
   if (replace) history.replaceState(history.state, '', path)
-  else history.pushState({ inApp: true }, '', path)
+  else history.pushState({ inApp: true, from: location.pathname, steps: (inAppState()?.steps ?? 0) + 1 }, '', path)
   // The page you're leaving is captured where you left it; the next one starts at the top.
   notify(
     () => {
@@ -395,10 +395,37 @@ export function navigate(path: string, { replace = false, from, gone }: { replac
   )
 }
 
+/** A page reached inside the app: the page before it, and how many there are behind it. */
+const inAppState = () => history.state as { inApp?: boolean; from?: string; steps?: number } | null
+
+let gameOn = false
+/** Whether a game is running on Play, which then shows it at every address of its own. */
+export function setGameOn(on: boolean): void {
+  gameOn = on
+}
+
 /** Phones' Back button: the page you came from, or `fallback` when this page was opened directly. */
 export function goBack(fallback: string): void {
-  if ((history.state as { inApp?: boolean } | null)?.inApp) history.back()
+  const state = inAppState()
+  // Out of a running game: Play's front, behind it, would only show the game again.
+  if (gameOn && routeFor(location.pathname) === 'play' && state?.from === '/play') {
+    if ((state.steps ?? 0) > 1) history.go(-2)
+    else navigate(fallback, { replace: true })
+  } else if (state?.inApp) history.back()
   else navigate(fallback, { replace: true })
+}
+
+/** Android's back swipe: shuts the window that's open, else goes back a page. False on Home, where there's nothing left to go back to. */
+export function swipeBack(): boolean {
+  const open = [...document.querySelectorAll<HTMLDialogElement>('dialog[open]')].at(-1)
+  if (open) {
+    // As Escape does: some windows have their own way of going.
+    if (open.dispatchEvent(new Event('cancel', { cancelable: true }))) open.close()
+    return true
+  }
+  if (location.pathname === '/') return false
+  goBack('/')
+  return true
 }
 
 /** The address's path; re-renders when it changes through `navigate` or Back/Forward. */
