@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { loadMistakes, type MistakePuzzle } from '../lib/mistakes'
+import { loadMistakes, notCleared, type MistakePuzzle } from '../lib/mistakes'
 import { loadProgress } from '../lib/puzzleStore'
 import { loadReviews } from '../lib/reviewCache'
 import { useStoreVersion } from '../lib/syncBus'
@@ -8,7 +8,7 @@ import { useStoreVersion } from '../lib/syncBus'
 // the reviews or the solved mistakes change. `value` is the finished list, for pages that mount later.
 let cached: { key: string; version: string; list: Promise<MistakePuzzle[]>; value?: MistakePuzzle[] } | null = null
 
-/** Your unsolved mistake puzzles; null while they load, and again while a sync pass brings new reviews,
+/** Your unsolved mistake puzzles, without the types you cleared; null while they load, and again while a sync pass brings new reviews,
  * rather than showing a count from before it. */
 export function useMistakes(): MistakePuzzle[] | null {
   const version = `${useStoreVersion('reviews')}:${useStoreVersion('puzzles')}`
@@ -17,10 +17,10 @@ export function useMistakes(): MistakePuzzle[] | null {
   )
   useEffect(() => {
     const reviews = loadReviews()
-    const solved = loadProgress().mistakesSolved
-    const key = `${Object.keys(reviews).length}:${Math.max(0, ...Object.values(reviews).map((r) => r.at))}:${solved.length}`
+    const { mistakesSolved: solved, mistakesCleared: cleared } = loadProgress()
+    const key = `${Object.keys(reviews).length}:${Math.max(0, ...Object.values(reviews).map((r) => r.at))}:${solved.length}:${Math.max(0, ...Object.values(cleared ?? {}).map((c) => c.at))}`
     if (cached?.key !== key) {
-      const entry: NonNullable<typeof cached> = { key, version, list: loadMistakes(solved).catch(() => []) }
+      const entry: NonNullable<typeof cached> = { key, version, list: loadMistakes(solved).then((all) => all.filter((m) => notCleared(m, cleared))).catch(() => []) }
       void entry.list.then((m) => (entry.value = m))
       cached = entry
     }

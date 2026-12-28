@@ -3,6 +3,7 @@ import { HoldButton } from '../../components/HoldButton'
 import type { Key } from '@lichess-org/chessground/types'
 import { Chess } from 'chess.js'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { Board } from '../../components/Board'
 import { ClassIcon } from '../../components/ClassIcon'
 import { CoachFace } from '../../components/CoachFace'
@@ -25,11 +26,12 @@ import type { RookMood } from '../../lib/coach'
 import type { Color } from '../../lib/evaluation'
 import { formatDay } from '../../lib/home'
 import { cachedPlan, forcing, LINE_MOVES, lineGoal, lineSan, mateFor, MAX_LINE, onlyMove, planMistake, tacticEnd, type LinePlan, type LineSearch } from '../../lib/mistakeLine'
-import { acceptable, loadMistakes, type MistakePuzzle } from '../../lib/mistakes'
+import { acceptable, loadMistakes, notCleared, type MistakePuzzle } from '../../lib/mistakes'
+import { countText, MISTAKE_NAMES, MISTAKE_TYPES } from '../../lib/mistakeTypes'
 import { KNIGHT } from '../../lib/nav'
 import { canPlayOut, playItOut } from '../../lib/practice'
 import { localDayNumber } from '../../lib/puzzles'
-import { recordMistakeSolved, RECENT_RESULTS } from '../../lib/puzzleStore'
+import { clearMistakes, recordMistakeSolved, RECENT_RESULTS, restoreMistakes, type PuzzleProgress } from '../../lib/puzzleStore'
 import { writeSession } from '../../lib/session'
 import type { Settings } from '../../lib/settings'
 import { decodeShare, fromSharedGame } from '../../lib/share'
@@ -37,7 +39,7 @@ import { playSound } from '../../lib/sound'
 import { mainline, mainlineToPgn } from '../../lib/tree'
 import type { Score } from '../../lib/uci'
 import { logUse } from '../../lib/usage'
-import { CassieFace, EmptyBoard, evalText, lastMoveOf, PuzzleLayout, sideName, toMove, useStepKeys, walk, type Tone, type ViewProps } from './shared'
+import { CassieFace, EmptyBoard, evalText, lastMoveOf, PuzzleLayout, SettingsMenu, sideName, toMove, usePresence, useStepKeys, walk, type Tone, type Update, type ViewProps } from './shared'
 
 /** One of this visit's mistakes, once it's over: fixed, or shown. */
 interface Visit {
@@ -46,7 +48,7 @@ interface Visit {
   won: boolean
 }
 
-export function MistakesView({ progress, update, settings, updateSettings, onOpenAnalysis }: ViewProps) {
+export function MistakesView({ progress, update, settings, updateSettings, headerSlot, onOpenAnalysis }: ViewProps) {
   const [queue, setQueue] = useState<MistakePuzzle[] | null>(null)
   // Counts moves through the queue, so a mistake that comes round again starts afresh.
   const [round, setRound] = useState(0)
@@ -57,6 +59,12 @@ export function MistakesView({ progress, update, settings, updateSettings, onOpe
   const { engine, status } = useEngine('lite', { threads: 1, hashMb: 16 })
   const [loadOpen, setLoadOpen] = useState(false)
   const [visit, setVisit] = useState<Visit[]>([])
+  const phone = useMediaQuery('(max-width: 1140px)')
+  const [typesOpen, setTypesOpen] = useState(false)
+  const closeTypes = useCallback(() => setTypesOpen(false), [])
+  const typesShown = usePresence(typesOpen, 140)
+  // What was on the board as the list of types opened: it stays till the list closes, whatever you clear meanwhile.
+  const [held, setHeld] = useState<{ mistake?: MistakePuzzle } | null>(null)
   const day = localDayNumber(new Date())
   const fixedToday = progress.today?.day === day ? progress.today.mistakes : 0
 
@@ -77,9 +85,25 @@ export function MistakesView({ progress, update, settings, updateSettings, onOpe
       />
     )
   }
-  const mistake = queue[0]
+  const waiting = queue.filter((m) => notCleared(m, progress.mistakesCleared))
+  const mistake = typesShown && held ? held.mistake : waiting[0]
+  const number = queue.length > 0 && (
+    <MistakeNumber
+      // One you've just fixed stays in the queue until Next.
+      mistakes={queue.filter((m) => !progress.mistakesSolved.includes(m.id))}
+      progress={progress}
+      update={update}
+      open={typesOpen}
+      shown={typesShown}
+      onToggle={() => {
+        if (!typesOpen) setHeld({ mistake })
+        setTypesOpen(!typesOpen)
+      }}
+      onClose={closeTypes}
+    />
+  )
   if (!mistake) {
-    const caughtUp = progress.mistakesSolved.length > 0
+    const caughtUp = progress.mistakesSolved.length > 0 || queue.length > 0
     return (
       <MistakePage
         board={<EmptyBoard settings={settings} />}
@@ -90,7 +114,7 @@ export function MistakesView({ progress, update, settings, updateSettings, onOpe
         moodKey="mistakes-empty"
         go={
           <div className="rp-go">
-            <Link to="/play" className="rp-morph">
+            <Link to="/play" className="rp-morph wide mk-play">
               <span className="rp-morph-from">Play a game</span>
             </Link>
             <button className="rp-morph next" onClick={() => setLoadOpen(true)}>
@@ -105,14 +129,17 @@ export function MistakesView({ progress, update, settings, updateSettings, onOpe
               <strong className="puzzle-num">{progress.mistakesSolved.length.toLocaleString('en-US')}</strong>
               <span className="mk-count">{progress.mistakesSolved.length === 1 ? 'mistake fixed' : 'mistakes fixed'}</span>
             </div>
-            <div className="mk-foot">
-              <span>Nothing waiting</span>
-              <span>
-                <b>{fixedToday}</b> fixed today
-              </span>
-            </div>
+            {!phone && (
+              <div className="mk-foot">
+                {number || <span>Nothing waiting</span>}
+                <span>
+                  <b>{fixedToday}</b> fixed today
+                </span>
+              </div>
+            )}
           </section>
         }
+        top={phone && number && headerSlot && createPortal(number, headerSlot)}
         pills={visit.length > 0 && <VisitPills visit={visit} waiting={false} />}
       />
     )
@@ -123,8 +150,10 @@ export function MistakesView({ progress, update, settings, updateSettings, onOpe
       key={`${mistake.id}/${round}`}
       turn={`${mistake.id}/${round}`}
       mistake={mistake}
-      upcoming={queue[1]}
-      left={queue.length}
+      upcoming={waiting.find((m) => m.id !== mistake.id)}
+      more={waiting.some((m) => m.id !== mistake.id)}
+      number={number}
+      headerSlot={headerSlot}
       fixedToday={fixedToday}
       visit={visit}
       engine={status?.state === 'ready' ? engine : null}
@@ -133,7 +162,11 @@ export function MistakesView({ progress, update, settings, updateSettings, onOpe
       onDone={(won) => setVisit((v) => [...v, { key: `${mistake.id}/${round}`, san: mistake.playedSan, won }])}
       onNext={(solved) => {
         setRound((r) => r + 1)
-        setQueue((q) => (q ? (solved ? q.slice(1) : [...q.slice(1), q[0]]) : q))
+        setHeld(null)
+        setQueue((q) => {
+          const rest = q?.filter((m) => m.id !== mistake.id)
+          return rest && !solved ? [...rest, mistake] : (rest ?? q)
+        })
       }}
       onOpenGame={async () => {
         const shared = await decodeShare(mistake.token)
@@ -154,8 +187,8 @@ export function MistakesView({ progress, update, settings, updateSettings, onOpe
  * board's foot; this visit's mistakes under the board. Phones: the cards and the pills under the board, the pill row
  * and the arrows at the foot.
  */
-function MistakePage(props: { board: ReactNode; turn: string; tone?: string; line: string; happy?: boolean; moodKey: string; go: ReactNode; card?: ReactNode; note?: ReactNode; pills?: ReactNode; arrows?: ReactNode }) {
-  const { board, turn, tone = '', line, happy = false, moodKey, go, card, note, pills, arrows } = props
+function MistakePage(props: { board: ReactNode; turn: string; tone?: string; line: string; happy?: boolean; moodKey: string; go: ReactNode; card?: ReactNode; note?: ReactNode; pills?: ReactNode; arrows?: ReactNode; top?: ReactNode }) {
+  const { board, turn, tone = '', line, happy = false, moodKey, go, card, note, pills, arrows, top } = props
   const phone = useMediaQuery('(max-width: 1140px)')
   return (
     <PuzzleLayout
@@ -182,6 +215,7 @@ function MistakePage(props: { board: ReactNode; turn: string; tone?: string; lin
     >
       {phone ? (
         <>
+          {top}
           <div className="rp-under-board">
             {card}
             {note}
@@ -207,6 +241,63 @@ function MistakePage(props: { board: ReactNode; turn: string; tone?: string; lin
         </>
       )}
     </PuzzleLayout>
+  )
+}
+
+/**
+ * How many mistakes wait, big, as a button: it opens them by type, each with Clear for the ones you don't want to
+ * practise (Undo brings them back). Games you review later still bring theirs.
+ */
+function MistakeNumber({ mistakes, progress, update, open, shown, onToggle, onClose }: { mistakes: MistakePuzzle[]; progress: PuzzleProgress; update: Update; open: boolean; shown: boolean; onToggle: () => void; onClose: () => void }) {
+  const left = mistakes.filter((m) => notCleared(m, progress.mistakesCleared))
+  const label = `${left.length.toLocaleString('en-US')} ${left.length === 1 ? 'mistake' : 'mistakes'} to go`
+  return (
+    <>
+      <button className="mk-number" onClick={onToggle} aria-expanded={open} aria-haspopup="dialog" aria-label={label}>
+        <b>{countText(left.length)}</b>
+        <span>to go</span>
+        <i>
+          <svg viewBox="0 0 24 24" aria-hidden>
+            <path d="M6 9l6 6 6-6" />
+          </svg>
+        </i>
+      </button>
+      {shown && (
+        <SettingsMenu open={open} onClose={onClose} label={label}>
+          <ul className="mk-types">
+            {MISTAKE_TYPES.map((type) => {
+              const all = mistakes.filter((m) => m.type === type)
+              const count = left.filter((m) => m.type === type).length
+              return (
+                <li key={type} className={count ? '' : 'none'}>
+                  <span>{MISTAKE_NAMES[type]}</span>
+                  <b>{countText(count)}</b>
+                  {all.length > 0 && (
+                    <button
+                      onClick={() =>
+                        update((p) =>
+                          count
+                            ? clearMistakes(
+                                p,
+                                type,
+                                all.map((m) => m.gameKey),
+                                Date.now(),
+                              )
+                            : restoreMistakes(p, type, Date.now()),
+                        )
+                      }
+                      aria-label={`${count ? 'Clear' : 'Undo clearing'} ${MISTAKE_NAMES[type]}`}
+                    >
+                      {count ? 'Clear' : 'Undo'}
+                    </button>
+                  )}
+                </li>
+              )
+            })}
+          </ul>
+        </SettingsMenu>
+      )}
+    </>
   )
 }
 
@@ -250,8 +341,11 @@ interface MistakeSolverProps {
   mistake: MistakePuzzle
   /** The one after it, worked out while you look at this one's answer. */
   upcoming?: MistakePuzzle
-  /** Mistakes in the queue, this one included. */
-  left: number
+  /** There are others waiting. */
+  more: boolean
+  /** How many wait, and their types: in the card, or on a phone in the page bar (`headerSlot`). */
+  number: ReactNode
+  headerSlot?: HTMLElement | null
   /** Mistakes fixed today, this one not yet counted. */
   fixedToday: number
   /** This visit's mistakes so far, each fixed or shown. */
@@ -315,8 +409,9 @@ type Found = 'best' | 'good'
  * One of your mistakes as a puzzle. A missed mate is played out to the mate and a missed tactic to the piece it wins,
  * the board answering each of your moves; anything else is one move that has to be Good or better.
  */
-function MistakeSolver({ turn, mistake, upcoming, left, fixedToday, visit, engine, settings, onSolved, onDone, onNext, onOpenGame }: MistakeSolverProps) {
+function MistakeSolver({ turn, mistake, upcoming, more, number, headerSlot, fixedToday, visit, engine, settings, onSolved, onDone, onNext, onOpenGame }: MistakeSolverProps) {
   useAwake(true, LEFT_ALONE_MS)
+  const phone = useMediaQuery('(max-width: 1140px)')
   const [plan, setPlan] = useState<LinePlan | null>(() => cachedPlan(mistake.id) ?? null)
   const [phase, setPhase] = useState<Phase>(() => (plan ? 'story' : 'planning'))
   // The story first: how many of its moves (yours, then what it allowed) are on the board.
@@ -685,7 +780,7 @@ function MistakeSolver({ turn, mistake, upcoming, left, fixedToday, visit, engin
       </span>
     </button>
   )
-  const nextLabel = left > 1 ? 'Next mistake' : phase === 'solved' ? 'Done' : 'Try again'
+  const nextLabel = more ? 'Next mistake' : phase === 'solved' ? 'Done' : 'Try again'
   // Before you try: Why? at the left (a round Watch again once it's playing out) and Find a better move at the right
   // end. Then one pill, as Rated's Hint: Show the move at the left while you look, sliding to the right end into Next
   // mistake once it's over, with Open the game and Play it out springing in where it was. Skip waits at the right end.
@@ -732,10 +827,10 @@ function MistakeSolver({ turn, mistake, upcoming, left, fixedToday, visit, engin
           </span>
           <span className="rp-morph-to" aria-hidden>
             {nextLabel}
-            {left > 1 && <NavIcon name="next" />}
+            {more && <NavIcon name="next" />}
           </span>
         </button>
-        {!done && left > 1 && (
+        {!done && more && (
           <button className="btn ghost rp-skip" onClick={() => onNext(false)} disabled={phase === 'checking'}>
             Skip
           </button>
@@ -743,7 +838,8 @@ function MistakeSolver({ turn, mistake, upcoming, left, fixedToday, visit, engin
       </div>
     )
 
-  // Where it's from and what it cost; under it how many are left and how many you fixed today.
+  // Where it's from and what it cost; under it how many are left and how many you fixed today (a phone has the first in its
+  // page bar, and no room for the second).
   const card = (
     <section className="rp-score mk-card" aria-label="This mistake">
       <div className="rp-score-top">
@@ -758,14 +854,14 @@ function MistakeSolver({ turn, mistake, upcoming, left, fixedToday, visit, engin
         vs <b>{mistake.opponent}</b> · {formatDay(mistake.at / 1000)}
       </p>
       <XpStrip />
-      <div className="mk-foot">
-        <span>
-          <b>{(left - (phase === 'solved' ? 1 : 0)).toLocaleString('en-US')}</b> to go
-        </span>
-        <span>
-          <b>{fixedToday}</b> fixed today
-        </span>
-      </div>
+      {!phone && (
+        <div className="mk-foot">
+          {number}
+          <span>
+            <b>{fixedToday}</b> fixed today
+          </span>
+        </div>
+      )}
     </section>
   )
 
@@ -853,6 +949,7 @@ function MistakeSolver({ turn, mistake, upcoming, left, fixedToday, visit, engin
       card={card}
       note={note}
       pills={<VisitPills visit={visit} waiting={!done} />}
+      top={phone && headerSlot && createPortal(number, headerSlot)}
       arrows={arrows}
     />
   )

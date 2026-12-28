@@ -1,5 +1,6 @@
 // Puzzle progress on this device: the rating, counts, puzzles seen, today's daily and solved mistakes.
 import type { OpeningProgress } from './courses'
+import type { MistakeType } from './mistakeTypes'
 import { DIFFICULTY, localDayNumber, newRating, parsePuzzleLine, SPRINT_MODES, type Difficulty, type SprintMode } from './puzzles'
 import { XP, xpFromHistory } from './puzzlePath'
 import { THEME_KEYS } from './puzzleThemes'
@@ -47,6 +48,8 @@ export interface PuzzleProgress {
   dailyLog?: Record<number, DailyEntry>
   /** Mistake puzzle ids solved: they leave the queue. */
   mistakesSolved: string[]
+  /** Types of mistake you cleared from Fix your mistakes. */
+  mistakesCleared?: ClearedMistakes
   /** XP from rated puzzles on this device (puzzlePath.ts): a guest's level. An account's is in the database (lib/myXp.ts). */
   xp: number
   /** The last rated puzzles' results, oldest first (Rated's last ten): solved or not, and how far the rating moved. */
@@ -60,6 +63,12 @@ export interface PuzzleProgress {
   /** The opening lines you've played, and the ones you know (lib/courses.ts). Kept here so they sync with the rest. */
   openings?: OpeningProgress
 }
+
+/**
+ * For each type of mistake you cleared: the games it's cleared from (their keys: a game reviewed later still brings its
+ * own, and one graded again under new rules stays cleared) and when (ms). Brought back: no games.
+ */
+export type ClearedMistakes = Partial<Record<MistakeType, { at: number; games: string[] }>>
 
 /** A day's rated puzzles: your rating after the last, how many you tried, and how many you solved. */
 export type PuzzleDay = [rating: number, tried: number, solved: number]
@@ -210,6 +219,12 @@ function parseOpenings(raw: unknown): OpeningProgress | undefined {
   return kept.length ? Object.fromEntries(kept) : undefined
 }
 
+function parseCleared(raw: unknown): PuzzleProgress['mistakesCleared'] {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return undefined
+  const kept = Object.entries(raw as Record<string, { at?: unknown; games?: unknown } | null>).flatMap(([type, c]) => (typeof c?.at === 'number' ? [[type, { at: c.at, games: strings(c.games) }]] : []))
+  return kept.length ? (Object.fromEntries(kept) as ClearedMistakes) : undefined
+}
+
 /** Progress from stored JSON, with anything missing or malformed set to its default. */
 export function parseProgress(parsed: unknown): PuzzleProgress {
   const raw = (parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {}) as Record<string, unknown>
@@ -241,6 +256,7 @@ export function parseProgress(parsed: unknown): PuzzleProgress {
     daily: daily && typeof daily.day === 'number' ? daily : undefined,
     dailyLog: parseDailyLog(raw.dailyLog, daily && typeof daily.day === 'number' ? daily : undefined),
     mistakesSolved: strings(raw.mistakesSolved),
+    mistakesCleared: parseCleared(raw.mistakesCleared),
     today: today && typeof today.day === 'number' ? { day: today.day, mistakes: count(today.mistakes) } : undefined,
     // Progress from before XP starts from what you'd done.
     xp: count(raw.xp, xpFromHistory(count(raw.solved), count(raw.played))),
@@ -330,6 +346,15 @@ export function recordMistakeSolved(progress: PuzzleProgress, id: string, day: n
   const mistakes = (progress.today?.day === day ? progress.today.mistakes : 0) + 1
   return recordDay({ ...progress, mistakesSolved: [...progress.mistakesSolved.filter((x) => x !== id), id], today: { day, mistakes } }, day)
 }
+
+/** A type of mistake is cleared from these games. */
+export const clearMistakes = (progress: PuzzleProgress, type: MistakeType, games: string[], at: number): PuzzleProgress => ({
+  ...progress,
+  mistakesCleared: { ...progress.mistakesCleared, [type]: { at, games: [...new Set(games)] } },
+})
+
+/** A cleared type comes back. */
+export const restoreMistakes = (progress: PuzzleProgress, type: MistakeType, at: number) => clearMistakes(progress, type, [], at)
 
 /** Whether a puzzle was solved on `day`: inside the current run, or among the fortnight's days. */
 export function solvedOn(progress: PuzzleProgress, day: number): boolean {

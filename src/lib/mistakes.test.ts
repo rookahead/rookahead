@@ -1,7 +1,7 @@
 import { Chess } from 'chess.js'
 import { describe, expect, it } from 'vitest'
 import type { MoveClass } from './classify'
-import { acceptable, mistakesFromGame } from './mistakes'
+import { acceptable, mistakesFromGame, notCleared } from './mistakes'
 import type { CachedReview } from './reviewCache'
 import type { SharedGame } from './share'
 import type { Score } from './uci'
@@ -74,5 +74,36 @@ describe('acceptable', () => {
     expect(acceptable(cp(0), cp(60), 'black')).toBe(false)
     expect(acceptable({ type: 'mate', value: 3 }, cp(900), 'white')).toBe(true)
     expect(acceptable({ type: 'mate', value: 3 }, cp(100), 'white')).toBe(false)
+  })
+})
+
+describe('types', () => {
+  it('names each mistake from the lines its review saved', () => {
+    const lines = ['', '', '', '', '', 'g7g6 h5f3 g8f6 b1c3|', 'h5f7|', '|']
+    expect(mistakesFromGame('k', { ...entry, lines }, scholars('black'))[0].type).toBe('intoMate')
+  })
+
+  it('names them on older reviews too, from the best moves alone', () => {
+    const shared = scholars('black')
+    shared.review!.scores[6] = cp(700)
+    // 3... Nf6 lets Qxf7: only a pawn as far as this review knows.
+    expect(mistakesFromGame('k', entry, shared)[0].type).toBe('positional')
+    shared.review!.bestMoves[5] = 'c6d4'
+    shared.review!.bestMoves[6] = 'h5e5'
+    expect(mistakesFromGame('k', entry, shared)[0].type).toBe('positional')
+  })
+})
+
+describe('notCleared', () => {
+  const [m] = mistakesFromGame('k', entry, scholars('black'))
+
+  it('leaves out a cleared type in the games it was cleared from', () => {
+    expect(notCleared(m, undefined)).toBe(true)
+    expect(notCleared(m, { intoMate: { at: 1, games: ['k'] } })).toBe(false)
+  })
+
+  it('keeps other types, and the same type from games reviewed since', () => {
+    expect(notCleared(m, { positional: { at: 1, games: ['k'] } })).toBe(true)
+    expect(notCleared(m, { intoMate: { at: 1, games: ['older'] } })).toBe(true)
   })
 })

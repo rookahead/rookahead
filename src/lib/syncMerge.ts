@@ -84,6 +84,7 @@ export function mergePuzzles(local: PuzzleProgress, remote: PuzzleProgress): Puz
     daily,
     dailyLog: mergeDailyLog(local.dailyLog, remote.dailyLog),
     mistakesSolved: union(remote.mistakesSolved, local.mistakesSolved),
+    mistakesCleared: mergeCleared(local.mistakesCleared, remote.mistakesCleared),
     today: mergeToday(local.today, remote.today),
     // XP only grows: the larger side has the most of it.
     xp: Math.max(local.xp, remote.xp),
@@ -108,6 +109,14 @@ function mergeByDay(local: PuzzleProgress['byDay'], remote: PuzzleProgress['byDa
   if (!local || !remote) return local ?? remote
   const out = { ...remote }
   for (const [day, d] of Object.entries(local) as unknown as [number, PuzzleDay][]) if (!out[day] || d[1] >= out[day][1]) out[day] = d
+  return out
+}
+
+/** Each type of mistake as it was last cleared, or brought back. */
+function mergeCleared(local: PuzzleProgress['mistakesCleared'], remote: PuzzleProgress['mistakesCleared']): PuzzleProgress['mistakesCleared'] {
+  if (!local || !remote) return local ?? remote
+  const out = { ...remote }
+  for (const [type, c] of Object.entries(local) as [keyof typeof out, NonNullable<(typeof out)[keyof typeof out]>][]) if (c.at >= (out[type]?.at ?? 0)) out[type] = c
   return out
 }
 

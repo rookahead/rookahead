@@ -93,6 +93,15 @@ describe('mergePuzzles', () => {
     expect(m.mistakesSolved.sort()).toEqual(['m1', 'm2'])
   })
 
+  it('takes what you last did with each type of mistake', () => {
+    const local = progress({ mistakesCleared: { positional: { at: 5, games: [] }, gavePiece: { at: 1, games: ['a'] } } })
+    const remote = progress({ mistakesCleared: { positional: { at: 3, games: ['a'] }, gavePiece: { at: 2, games: ['a', 'b'] }, missedMate: { at: 1, games: ['c'] } } })
+    const merged = { positional: { at: 5, games: [] }, gavePiece: { at: 2, games: ['a', 'b'] }, missedMate: { at: 1, games: ['c'] } }
+    expect(mergePuzzles(local, remote).mistakesCleared).toEqual(merged)
+    expect(mergePuzzles(remote, local).mistakesCleared).toEqual(merged)
+    expect(mergePuzzles(local, progress({})).mistakesCleared).toEqual(local.mistakesCleared)
+  })
+
   it('keeps the later day streak, and the higher count on the same day', () => {
     expect(mergePuzzles(progress({ days: { last: 10, count: 2, best: 8 } }), progress({ days: { last: 12, count: 1, best: 3 } })).days).toEqual({ last: 12, count: 1, best: 8 })
     expect(mergePuzzles(progress({ days: { last: 12, count: 5, best: 5 } }), progress({ days: { last: 12, count: 2, best: 6 } })).days).toEqual({ last: 12, count: 5, best: 6 })

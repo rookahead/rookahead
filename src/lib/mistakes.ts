@@ -3,6 +3,8 @@
 import { Chess } from 'chess.js'
 import { LOSS_BANDS, type MoveClass } from './classify'
 import { winPercent, type Color } from './evaluation'
+import { mistakeType, type MistakeType } from './mistakeTypes'
+import type { ClearedMistakes } from './puzzleStore'
 import { loadReviews, type CachedReview } from './reviewCache'
 import { decodeSaved, type SharedGame } from './share'
 import type { Score } from './uci'
@@ -25,6 +27,7 @@ export interface MistakePuzzle {
   bestScore: Score
   playedScore: Score
   cls: MoveClass
+  type: MistakeType
   color: Color
   /** Who you were playing. */
   opponent: string
@@ -48,6 +51,10 @@ export function mistakesFromGame(key: string, entry: CachedReview, shared: Share
   const chess = new Chess(shared.startFen)
   const opponent = (shared.orientation === 'white' ? shared.headers.Black : shared.headers.White) || 'Opponent'
   const found: MistakePuzzle[] = []
+  // The engine's line at a position, as far as the review kept it: just its best move on older ones.
+  const kept = entry.lines?.length === shared.moves.length + 1 ? entry.lines : undefined
+  const lineAt = (i: number) => kept?.[i].split('|')[0].split(' ').filter(Boolean) ?? []
+  const engineLine = (i: number) => (lineAt(i).length ? lineAt(i) : review.bestMoves[i] ? [review.bestMoves[i]] : [])
   shared.moves.forEach((uci, i) => {
     const fen = chess.fen()
     const color: Color = chess.turn() === 'w' ? 'white' : 'black'
@@ -69,6 +76,7 @@ export function mistakesFromGame(key: string, entry: CachedReview, shared: Share
       bestScore: review.scores[i],
       playedScore: review.scores[i + 1],
       cls: review.classes[i],
+      type: mistakeType({ fen, played: uci, best: engineLine(i), reply: engineLine(i + 1), bestScore: review.scores[i], playedScore: review.scores[i + 1] }),
       color,
       opponent,
       at: entry.at,
@@ -77,7 +85,10 @@ export function mistakesFromGame(key: string, entry: CachedReview, shared: Share
   return found
 }
 
-/** Every unsolved mistake from the cached reviews: newest game first, each game in move order. */
+/** Whether a mistake still waits: you haven't cleared its type from its game. */
+export const notCleared = (m: MistakePuzzle, cleared: ClearedMistakes | undefined) => !cleared?.[m.type]?.games.includes(m.gameKey)
+
+/** Every unsolved mistake from the cached reviews, the ones you cleared too: newest game first, each game in move order. */
 export async function loadMistakes(solved: string[]): Promise<MistakePuzzle[]> {
   const done = new Set(solved)
   const entries = Object.entries(loadReviews()).sort(([, a], [, b]) => b.at - a.at)

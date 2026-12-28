@@ -17626,22 +17626,140 @@ a.rp-morph {
   color: var(--muted);
 }
 
-.mk-from b,
-.mk-foot b {
+.mk-from b {
   color: var(--text);
   font-weight: 650;
 }
 
+/* How many wait and how many you fixed today, in the daily goal's lettering (.widget-picker). */
 .mk-foot {
+  position: relative;
   display: flex;
+  align-items: baseline;
   justify-content: space-between;
   gap: 12px;
-  font: 500 13px/1.2 var(--font-ui);
-  color: var(--muted);
+  margin-top: 6px;
+  color: var(--text-2);
+  font: italic 700 15px/1 var(--font-display);
 }
 
 .mk-foot b {
+  margin-right: 3px;
+  color: var(--text);
+  font: italic 800 26px/1 var(--font-display);
+  letter-spacing: -0.01em;
   font-variant-numeric: tabular-nums;
+}
+
+/* The number waiting is a button: its arrow, in a round of its own, says it opens. */
+.mk-number {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  /* The slanted number's own edge in line with the rows above. */
+  margin: 0 0 0 -4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.mk-foot .mk-number b {
+  font-size: 40px;
+}
+
+.mk-number i {
+  flex: none;
+  align-self: flex-end;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin: 0 0 -2px 8px;
+  border-radius: 50%;
+  background: var(--surface-4);
+  color: var(--text);
+  transition: background 0.15s, color 0.15s;
+}
+
+.mk-number svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: rotate 0.2s;
+}
+
+.mk-number[aria-expanded='true'] svg {
+  rotate: 180deg;
+}
+
+.mk-number[aria-expanded='true'] i {
+  background: var(--text);
+  color: var(--bg);
+}
+
+@media (hover: hover) {
+  .mk-number:hover i {
+    background: var(--text);
+    color: var(--bg);
+  }
+}
+
+.mk-foot .rp-menu {
+  top: calc(100% + 24px);
+  right: auto;
+  left: -18px;
+  width: 300px;
+  box-sizing: border-box;
+  padding: 6px 18px;
+}
+
+/* Your mistakes by type, each with Clear (or Undo). */
+.mk-types {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mk-types li {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--text);
+  font: 600 15px/1.2 var(--font-ui);
+}
+
+.mk-types b {
+  margin: 0 64px 0 auto;
+  color: var(--text-2);
+  font: 650 15px/1.2 var(--font-ui);
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.mk-types b:not(:last-child) {
+  margin-right: 0;
+}
+
+.mk-types li.none > :is(span, b) {
+  color: var(--muted);
+}
+
+.mk-types button {
+  width: 64px;
+  padding: 14px 0;
+  border: 0;
+  background: none;
+  color: var(--link);
+  font: 650 14px/1 var(--font-ui);
+  text-align: right;
+  cursor: pointer;
 }
 
 /* The coach's note: one idea a step, numbered; a step from the explainer lights while pointed at (it draws on the
@@ -17752,6 +17870,15 @@ a.rp-morph {
     --go-w: min(172px, 100% - 92px);
   }
 
+  /* Play a game beside Load a game: half the row each, the gap between them as the foot's. */
+  .rp-bar-foot .rp-go:has(> .mk-play) {
+    --go-w: calc(50% - 5px);
+  }
+
+  .rp-bar-foot .rp-morph.mk-play {
+    width: var(--go-w);
+  }
+
   .rp-bar-foot .rp-morph.mk-why {
     width: 84px;
   }
@@ -17763,6 +17890,55 @@ a.rp-morph {
 
   .rp-under-board .mk-pills li {
     min-width: 0;
+  }
+
+  /* Closer under the board, as Sprint's results, so the card and the pills fit over the foot. */
+  .puzzle-mistakes .rp-under-board {
+    margin-top: -12px;
+  }
+
+  /* In the page bar, as Rated's settings: a round-ended button as tall as Back. */
+  .cassie-top .mk-number {
+    align-items: center;
+    gap: 9px;
+    height: var(--round);
+    margin: 0;
+    padding: 0 6px 0 14px;
+    border-radius: 999px;
+    box-shadow: inset 0 0 0 1.5px var(--border-strong);
+    color: var(--text);
+  }
+
+  :root[data-theme='light'] .cassie-top .mk-number {
+    box-shadow: inset 0 0 0 1.5px rgba(0, 0, 0, 0.14);
+  }
+
+  .cassie-top .mk-number b {
+    font: italic 800 21px/1 var(--font-display);
+    letter-spacing: -0.01em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cassie-top .mk-number span {
+    display: none;
+  }
+
+  .cassie-top .mk-number i {
+    align-self: center;
+    width: 27px;
+    height: 27px;
+    margin: 0;
+  }
+
+  .cassie-top .mk-number svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .cassie-top .rp-menu:has(.mk-types) {
+    width: 290px;
+    box-sizing: border-box;
+    padding: 6px 18px;
   }
 }
 
