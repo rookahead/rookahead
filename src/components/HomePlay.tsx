@@ -92,7 +92,7 @@ const coachTile = (squares: { light: string; dark: string }) => (
 
 /**
  * Play's front (DESIGN.md): the coach and Cassie, then the blue Play online card (how many are on Lichess now, your time and
- * rated or casual side by side, Start, and Lichess's logo under it), then a friend. Home's column has its own (HomePanel.tsx).
+ * rated or casual side by side, Start, and Lichess's logo under it), then a friend. Home's column and a phone's Play page have their own (HomePanel.tsx).
  */
 export function PlayFront({ active, games }: { active: boolean; games: MyGame[] }) {
   const { busy, online, linked, group, change, playing, go, goLabel, line, live, tileText } = usePlay(active, games)

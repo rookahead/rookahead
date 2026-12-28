@@ -24,6 +24,7 @@ import { ScrollArea } from '../components/ScrollArea'
 import { ScrollHandle } from '../components/ScrollHandle'
 import { SettingsDialog } from '../components/SettingsDialog'
 import { ShareDialog } from '../components/ShareDialog'
+import { HomePanel } from '../components/HomePanel'
 import { PlayFront } from '../components/HomePlay'
 import { LichessLogo } from '../components/LichessLogo'
 import { PieceMorph } from '../components/PieceMorph'
@@ -52,7 +53,6 @@ import {
   challengeFriend,
   loadLiveOnline,
   FRIEND_CLOCKS,
-  ONLINE_CLOCKS,
   saveLiveOnline,
   seek,
   type FriendClock,
@@ -92,6 +92,8 @@ import {
   FocusPlayers,
   MainAction,
   MoveSteps,
+  ONLINE_CLOCK_GROUPS,
+  onlineGroup,
   OnlineTime,
   OverActions,
   QuietAction,
@@ -508,8 +510,6 @@ export function PlayPage({ active, settings, updateSettings, onOpenAnalysis }: P
 
 const COMPUTER_CLOCKS: ClockGroup[] = CLOCK_GROUPS.map((g) => ({ name: g.name, speed: g.name.toLowerCase() as Speed, clocks: g.settings.map((value) => ({ value, label: clockLabel(value) })) }))
 const NO_CLOCK: ClockGroup = { name: 'No clock', speed: 'untimed', clocks: [{ value: 'none', label: 'Untimed' }] }
-const onlineGroup = (g: { group: string; clocks: readonly string[] }): ClockGroup => ({ name: g.group, speed: g.group.toLowerCase() as Speed, clocks: g.clocks.map((value) => ({ value, label: timeText(value) })) })
-const ONLINE_CLOCK_GROUPS = ONLINE_CLOCKS.map(onlineGroup)
 const FRIEND_CLOCK_GROUPS = FRIEND_CLOCKS.map(onlineGroup)
 
 // A setup's title: on a phone's page bar, and on desktop.
@@ -794,9 +794,9 @@ function SetupView({
     : isFriend
       ? 'A game with someone on Lichess is played there, through your own account.'
       : 'Real players, through your Lichess account. Rated games count for your Lichess rating, the one on your profile.'
-  // Play's front, on a phone as on a computer: Home's own cards, no panel round them. Play online at the time you
-  // last picked, one press away, then the coach and Cassie, then a friend.
-  const front = <PlayFront active={active} games={games} />
+  // Play's front: cards straight on the page, no panel round them, Play online at the time you last picked one press
+  // away. A phone's are Home's right column.
+  const front = phone ? <HomePanel active={active} games={games} page /> : <PlayFront active={active} games={games} />
   // While it looks (or waits on a friend) the choices are gone: the panel is the search, what it's for and how long
   // it has run. They come back when it ends.
   const searchFor = [chosen?.group, rated ? 'Rated' : 'Casual', isFriend && online.color !== 'random' ? `You play ${online.color === 'white' ? 'White' : 'Black'}` : null].filter(Boolean).join(' · ')

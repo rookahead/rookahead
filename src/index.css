@@ -11057,7 +11057,7 @@ ol.streak-days svg path + path {
 
 /* The narrowest column (just before the phone's layout) has no room for both. */
 @container page (max-width: 919px) {
-  .hp-line > span + span {
+  .home-panel .hp-line > span + span {
     display: none;
   }
 }
@@ -13143,6 +13143,52 @@ a.gs-brand:focus-visible {
   padding: 18px 16px 20px;
 }
 
+/* With a handle: the whole head pulls the sheet down. */
+.dialog.sheet.bottom:has(.with-handle) {
+  border: 0;
+  border-radius: 24px 24px 0 0;
+}
+
+.sheet.bottom .sheet-head.with-handle {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  height: 72px;
+  padding: 6px 56px 0;
+  box-sizing: border-box;
+  touch-action: none;
+  user-select: none;
+}
+
+.with-handle > i {
+  position: absolute;
+  top: 7px;
+  left: calc(50% - 16px);
+  width: 32px;
+  height: 4px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--text) 24%, transparent);
+}
+
+.with-handle > .icon-btn {
+  position: absolute;
+  top: 17px;
+  right: 9px;
+  width: 44px;
+  height: 44px;
+  color: var(--text);
+}
+
+.with-handle > .icon-btn svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
 /* With a button at its right (a game chat's Report): the title and the line under it beside it. */
 .sheet-head.with-action {
   display: grid;
@@ -13378,8 +13424,7 @@ a.gs-brand:focus-visible {
     margin-top: 22px;
   }
 
-  /* With no bar above, the cards grow to fill the screen down to the tab bar (a short phone scrolls instead): the two
-     tiles, Play online and Play a friend each take a share, their pictures staying at their feet. */
+  /* With no bar above, the cards grow to fill the screen down to the tab bar (a short phone scrolls instead). */
   .play-layout.play-hub {
     box-sizing: border-box;
     min-height: var(--app-h);
@@ -13397,14 +13442,104 @@ a.gs-brand:focus-visible {
     flex: 1 0 auto;
   }
 
-  .play-hub .home-grid.top .home-tile {
-    height: auto;
-    min-height: 198px;
+  /* Home's right column (.hp-tile, .hp-online), its words a size up: four square cards, and Play online fills what's
+     left of the screen. On a short phone its spare room goes first, then the cards get lower (140px at least). */
+  .play-hub .setup-body {
+    --hp-btn: 84px;
+    container-type: inline-size;
+    gap: 12px;
   }
 
-  /* Play online's share goes over its controls, so they keep to the card's foot. */
-  .play-hub .play-card-controls {
-    margin-top: auto;
+  .play-hub .hp-tiles {
+    flex: none;
+    grid-auto-rows: clamp(140px, calc((var(--app-h) - 444px) / 2), calc(50cqw - 6px));
+  }
+
+  .play-hub .hp-tile strong {
+    font-size: 18.5px;
+    line-height: 24px;
+  }
+
+  .play-hub .hp-tile small {
+    font-size: 14px;
+    line-height: 19px;
+  }
+
+  .play-hub .hp-online {
+    min-height: 260px;
+  }
+
+  .play-hub .hp-online h2 {
+    font-size: 25px;
+    line-height: 32px;
+  }
+
+  .play-hub .hp-line {
+    font-size: 14.5px;
+  }
+
+  .play-hub .hp-time strong {
+    font-size: 21px;
+  }
+
+  .play-hub .hp-time > svg:not(.hp-down) {
+    width: 23px;
+    height: 23px;
+  }
+
+  .play-hub .hp-rated {
+    width: 88px;
+    font-size: 14px;
+  }
+
+  .play-hub .hp-rated svg {
+    width: 25px;
+    height: 25px;
+  }
+
+  .play-hub .btn.hp-go {
+    font-size: 19px;
+  }
+}
+
+@media (max-width: 1140px) and (max-height: 800px) {
+  .play-hub .setup-body {
+    --hp-btn: 68px;
+  }
+}
+
+/* Narrow phones: a card's line takes two, and Play online's is a little smaller. */
+@media (max-width: 385px) {
+  .play-hub .hp-tile small {
+    white-space: normal;
+  }
+
+  .play-hub .hp-line {
+    font-size: 13px;
+  }
+}
+
+/* The narrowest phones have no room for both. */
+@media (max-width: 359px) {
+  .play-hub .hp-line > span + span {
+    display: none;
+  }
+
+  .play-hub .hp-tile strong {
+    font-size: 16px;
+  }
+
+  .play-hub .hp-tile small {
+    font-size: 12.5px;
+    line-height: 17px;
+  }
+
+  .play-hub .hp-time strong {
+    font-size: 18px;
+  }
+
+  .play-hub .hp-time .hp-down {
+    right: 12px;
   }
 }
 
@@ -14259,12 +14394,12 @@ a.gs-brand:focus-visible {
    app opening from its icon, over the front, which stays still; Back shrinks the page into its card again
    (router.ts, :root[data-zoom]). The card is named in one picture and the whole page in the other (data-zoom-new). */
 @media (max-width: 1140px) {
-  :root[data-zoom='in']:not([data-zoom-new])[data-zoom-card='coach'] .play-hub .coach-tile,
-  :root[data-zoom='in']:not([data-zoom-new])[data-zoom-card='computer'] .play-hub .computer-tile,
-  :root[data-zoom='in']:not([data-zoom-new])[data-zoom-card='friend'] .play-hub .friend-play,
-  :root[data-zoom='out'][data-zoom-new][data-zoom-card='coach'] .play-hub .coach-tile,
-  :root[data-zoom='out'][data-zoom-new][data-zoom-card='computer'] .play-hub .computer-tile,
-  :root[data-zoom='out'][data-zoom-new][data-zoom-card='friend'] .play-hub .friend-play,
+  :root[data-zoom='in']:not([data-zoom-new])[data-zoom-card='coach'] .play-hub .hp-tile.coach,
+  :root[data-zoom='in']:not([data-zoom-new])[data-zoom-card='computer'] .play-hub .hp-tile.bots,
+  :root[data-zoom='in']:not([data-zoom-new])[data-zoom-card='friend'] .play-hub .hp-tile.friend,
+  :root[data-zoom='out'][data-zoom-new][data-zoom-card='coach'] .play-hub .hp-tile.coach,
+  :root[data-zoom='out'][data-zoom-new][data-zoom-card='computer'] .play-hub .hp-tile.bots,
+  :root[data-zoom='out'][data-zoom-new][data-zoom-card='friend'] .play-hub .hp-tile.friend,
   :root.page-change[data-zoom='in'][data-zoom-new] .shell-page,
   :root.page-change[data-zoom='out']:not([data-zoom-new]) .shell-page {
     view-transition-name: play-zoom;
@@ -25750,7 +25885,48 @@ a.you-row:active {
   }
 
   .time-sheet {
-    padding: 4px 16px calc(16px + var(--safe-bottom));
+    display: grid;
+    gap: 12px;
+    padding: 0 16px 14px;
+    overflow-y: auto;
+  }
+
+  .dialog.sheet:has(.time-sheet) {
+    background: var(--bg);
+  }
+
+  /* A speed: its icon and name over its times, which share the card's width. */
+  .time-card {
+    padding: 14px;
+    border-radius: 16px;
+    background: var(--card);
+  }
+
+  .time-card h3 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 11px;
+    color: var(--muted);
+    font: 500 15px/20px var(--font-ui);
+  }
+
+  .time-card > div {
+    display: grid;
+    gap: 8px;
+  }
+
+  .time-card .play-pick {
+    height: 44px;
+    font: 700 15.5px/1 var(--font-display);
+  }
+
+  .time-card .play-pick:not(.on) {
+    background: color-mix(in srgb, var(--card), #fff 6.8%);
+  }
+
+  :root[data-theme='light'] .time-card .play-pick:not(.on) {
+    background: var(--bg);
   }
 
   /* The times' sheet is as tall as they are (auto would stretch a modal dialog to the screen). */
@@ -25760,6 +25936,8 @@ a.you-row:active {
 
   .sheet.bottom:has(.time-sheet) .sheet-inner {
     height: auto;
+    padding-top: 0;
+    gap: 0;
   }
 
   /* Your opponent's picture in grey: the light accent is yours. */

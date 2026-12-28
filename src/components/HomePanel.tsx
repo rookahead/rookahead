@@ -1,8 +1,9 @@
 import { useState, type CSSProperties, type ReactNode } from 'react'
 import { useBoardPrefs } from '../lib/boardPrefs'
 import { timeText } from '../lib/clock'
-import { ONLINE_CLOCKS } from '../lib/lichessPlay'
+import { ONLINE_CLOCKS, type OnlineClock } from '../lib/lichessPlay'
 import type { MyGame } from '../lib/myGames'
+import { ONLINE_CLOCK_GROUPS, TimeSheet } from '../pages/play/parts'
 import { boardColors } from './Board'
 import { useDailyPuzzle } from './DailyCard'
 import { MateBoard } from './HomeArt'
@@ -74,9 +75,10 @@ export const Words = ({ name, line, children }: { name: string; line?: string; c
 
 /**
  * Desktop Home's right column (DESIGN.md), as tall as the window: four cards of one pattern (the words at the top left, one
- * subject at the bottom right), then Play online. Bots and a friend wait while a game of yours is on.
+ * subject at the bottom right), then Play online. Bots and a friend wait while a game of yours is on. A phone's Play page is
+ * the same (`page`), where a friend is picked on their own page.
  */
-export function HomePanel({ active, games }: { active: boolean; games: MyGame[] }) {
+export function HomePanel({ active, games, page }: { active: boolean; games: MyGame[]; page?: boolean }) {
   const play = usePlay(active, games)
   const { rating } = useDailyPuzzle()
   const { boardTheme, palette } = useBoardPrefs()
@@ -98,20 +100,26 @@ export function HomePanel({ active, games }: { active: boolean; games: MyGame[] 
         <Link to="/play/computer" className="hp-tile bots" inert={play.playing}>
           <Words name="Bots">{BOT}</Words>
         </Link>
-        <button className="hp-tile friend" inert={play.playing} aria-haspopup="dialog" onClick={(e) => setFriends(e.currentTarget.getBoundingClientRect())}>
-          <Words name="Play a friend">{FRIEND}</Words>
-        </button>
+        {page ? (
+          <Link to="/play/friend" className="hp-tile friend" inert={play.playing}>
+            <Words name="Play a friend">{FRIEND}</Words>
+          </Link>
+        ) : (
+          <button className="hp-tile friend" inert={play.playing} aria-haspopup="dialog" onClick={(e) => setFriends(e.currentTarget.getBoundingClientRect())}>
+            <Words name="Play a friend">{FRIEND}</Words>
+          </button>
+        )}
       </nav>
-      <Online active={active} play={play} />
+      <Online active={active} play={play} sheet={page} />
       {friends && <PlayFriendWindow from={friends} onClose={() => setFriends(null)} />}
     </>
   )
 }
 
 /** Play online: how many are on Lichess now, your time and rated or casual, and Start. */
-function Online({ active, play }: { active: boolean; play: ReturnType<typeof usePlay> }) {
+function Online({ active, play, sheet }: { active: boolean; play: ReturnType<typeof usePlay>; /** The other times come in a sheet from the foot (a phone's). */ sheet?: boolean }) {
   const { online, linked, playing, group, busy, change, go, goLabel, line, live } = play
-  // The other times, open in the card under the one picked. Leaving the page closes them, so it's always found shut.
+  // The other times, open in the card under the one picked, or in the sheet. Leaving the page closes them, so it's always found shut.
   const [picking, setPicking] = useState(false)
   if (!active && picking) setPicking(false)
   const speed = (name: string) => (
@@ -120,75 +128,78 @@ function Online({ active, play }: { active: boolean; play: ReturnType<typeof use
     </svg>
   )
   return (
-    <section className="hp-online" aria-labelledby="hp-online">
-      <h2 id="hp-online">{playing ? 'Game in progress' : 'Play online'}</h2>
-      <p className="hp-line">
-        <span>
-          {(live != null || (linked && !playing)) && <i className="tile-live" aria-hidden />}
-          {live != null ? `${live.toLocaleString('en-US')} online` : line}
-        </span>
-        {/* Whose players and clocks these are: every online game here is a Lichess game. A longer line has the row to itself. */}
-        {(live != null || (linked && !playing)) && (
+    <>
+      <section className="hp-online" aria-labelledby="hp-online">
+        <h2 id="hp-online">{playing ? 'Game in progress' : 'Play online'}</h2>
+        <p className="hp-line">
           <span>
-            Powered by Lichess
-            <LichessLogo />
+            {(live != null || (linked && !playing)) && <i className="tile-live" aria-hidden />}
+            {live != null ? `${live.toLocaleString('en-US')} online` : line}
           </span>
-        )}
-      </p>
-      <div className="hp-play">
-        {linked && !playing && (
-          <div className="hp-controls">
-            <button className="hp-time" aria-expanded={picking} aria-controls="hp-times" aria-label={`Time: ${timeText(online.clock)}, ${group.toLowerCase()}. Change`} onClick={() => setPicking(!picking)}>
-              {speed(group)}
-              <strong>{timeText(online.clock)}</strong>
-              <svg className="hp-down" viewBox="0 0 24 24" aria-hidden>
-                <path d="M6 9l6 6 6-6" />
-              </svg>
-            </button>
-            <button
-              className="hp-rated"
-              aria-pressed={online.rated}
-              onClick={() => change({ rated: !online.rated })}
-              title={online.rated ? 'Rated: counts for your Lichess rating. Change' : 'Casual: doesn’t count for your rating. Change'}
-            >
-              <svg viewBox="0 0 24 24" aria-hidden>
-                <path d={online.rated ? TROPHY : CUP} />
-              </svg>
-              {online.rated ? 'Rated' : 'Casual'}
-            </button>
-          </div>
-        )}
-        {linked && !playing && (
-          <div id="hp-times" className={`hp-times ${picking ? 'open' : ''}`} inert={!picking}>
-            <div role="radiogroup" aria-label="Time">
-              {ONLINE_CLOCKS.map((g) => (
-                <div key={g.group}>
-                  <span>
-                    {speed(g.group)}
-                    {g.group}
-                  </span>
-                  {g.clocks.map((clock) => (
-                    <button
-                      key={clock}
-                      role="radio"
-                      aria-checked={clock === online.clock}
-                      onClick={() => {
-                        change({ clock })
-                        setPicking(false)
-                      }}
-                    >
-                      {timeText(clock)}
-                    </button>
-                  ))}
-                </div>
-              ))}
+          {/* Whose players and clocks these are: every online game here is a Lichess game. A longer line has the row to itself. */}
+          {(live != null || (linked && !playing)) && (
+            <span>
+              Powered by Lichess
+              <LichessLogo />
+            </span>
+          )}
+        </p>
+        <div className="hp-play">
+          {linked && !playing && (
+            <div className="hp-controls">
+              <button className="hp-time" aria-expanded={picking} {...(sheet ? { 'aria-haspopup': 'dialog' } : { 'aria-controls': 'hp-times' })} aria-label={`Time: ${timeText(online.clock)}, ${group.toLowerCase()}. Change`} onClick={() => setPicking(!picking)}>
+                {speed(group)}
+                <strong>{timeText(online.clock)}</strong>
+                <svg className="hp-down" viewBox="0 0 24 24" aria-hidden>
+                  <path d="M6 9l6 6 6-6" />
+                </svg>
+              </button>
+              <button
+                className="hp-rated"
+                aria-pressed={online.rated}
+                onClick={() => change({ rated: !online.rated })}
+                title={online.rated ? 'Rated: counts for your Lichess rating. Change' : 'Casual: doesn’t count for your rating. Change'}
+              >
+                <svg viewBox="0 0 24 24" aria-hidden>
+                  <path d={online.rated ? TROPHY : CUP} />
+                </svg>
+                {online.rated ? 'Rated' : 'Casual'}
+              </button>
             </div>
-          </div>
-        )}
-        <button className="btn hp-go" onClick={go} disabled={busy}>
-          {goLabel}
-        </button>
-      </div>
-    </section>
+          )}
+          {!sheet && linked && !playing && (
+            <div id="hp-times" className={`hp-times ${picking ? 'open' : ''}`} inert={!picking}>
+              <div role="radiogroup" aria-label="Time">
+                {ONLINE_CLOCKS.map((g) => (
+                  <div key={g.group}>
+                    <span>
+                      {speed(g.group)}
+                      {g.group}
+                    </span>
+                    {g.clocks.map((clock) => (
+                      <button
+                        key={clock}
+                        role="radio"
+                        aria-checked={clock === online.clock}
+                        onClick={() => {
+                          change({ clock })
+                          setPicking(false)
+                        }}
+                      >
+                        {timeText(clock)}
+                      </button>
+                    ))}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+          <button className="btn hp-go" onClick={go} disabled={busy}>
+            {goLabel}
+          </button>
+        </div>
+      </section>
+      {sheet && picking && <TimeSheet groups={ONLINE_CLOCK_GROUPS} value={online.clock} onPick={(v) => change({ clock: v as OnlineClock })} onClose={() => setPicking(false)} />}
+    </>
   )
 }

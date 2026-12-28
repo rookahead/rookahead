@@ -10,6 +10,8 @@ import { useMediaQuery } from '../../hooks/useMediaQuery'
 import { SPEED_ICON } from '../../components/SpeedIcon'
 import type { Tool } from '../../components/ToolFan'
 import { NavItemIcon } from '../../components/Sidebar'
+import { timeText } from '../../lib/clock'
+import { ONLINE_CLOCKS } from '../../lib/lichessPlay'
 import { KNIGHT } from '../../lib/nav'
 import type { Speed } from '../../lib/speed'
 
@@ -181,6 +183,10 @@ export interface ClockGroup {
   clocks: { value: string; label: string }[]
 }
 
+/** What Lichess has for each speed, online or against a friend. */
+export const onlineGroup = (g: { group: string; clocks: readonly string[] }): ClockGroup => ({ name: g.group, speed: g.group.toLowerCase() as Speed, clocks: g.clocks.map((value) => ({ value, label: timeText(value) })) })
+export const ONLINE_CLOCK_GROUPS = ONLINE_CLOCKS.map(onlineGroup)
+
 function SpeedMark({ speed }: { speed: Speed }) {
   return (
     <svg className={`play-speed ${speed === 'untimed' ? 'line' : ''}`} viewBox="0 0 24 24" aria-hidden>
@@ -220,6 +226,40 @@ export function TimeRows({ groups, value, onPick }: { groups: ClockGroup[]; valu
   )
 }
 
+/** A phone's times, in a sheet from the foot of the screen, a card a speed: picking one shuts it. */
+export function TimeSheet({ groups, value, onPick, onClose }: { groups: ClockGroup[]; value: string; onPick: (value: string) => void; onClose: () => void }) {
+  return (
+    <Sheet bottom handle title="Choose a time control" onClose={onClose}>
+      <div className="time-sheet" role="radiogroup" aria-label="Time">
+        {groups.map((g) => (
+          <section key={g.name} className="time-card">
+            <h3>
+              <SpeedMark speed={g.speed} />
+              {g.name}
+            </h3>
+            <div style={{ gridTemplateColumns: `repeat(${g.clocks.length}, minmax(0, 1fr))` }}>
+              {g.clocks.map((c) => (
+                <button
+                  key={c.value}
+                  role="radio"
+                  aria-checked={c.value === value}
+                  className={`play-pick ${c.value === value ? 'on' : ''}`}
+                  onClick={(e) => {
+                    onPick(c.value)
+                    e.currentTarget.closest('dialog')?.close()
+                  }}
+                >
+                  {c.label}
+                </button>
+              ))}
+            </div>
+          </section>
+        ))}
+      </div>
+    </Sheet>
+  )
+}
+
 /**
  * An online game's time and Rated or Casual, side by side as on the Play online card. The time opens the others under
  * it (in a sheet on a phone), and picking one closes them; the other block says which of the two it is, and pressing
@@ -255,20 +295,7 @@ export function OnlineTime({ groups, value, onPick, rated, onRated }: { groups: 
           </button>
         )}
       </div>
-      {open && phone && (
-        <Sheet bottom title="Time" onClose={() => setOpen(false)}>
-          <div className="time-sheet">
-            <TimeRows
-              groups={groups}
-              value={value}
-              onPick={(v) => {
-                onPick(v)
-                setOpen(false)
-              }}
-            />
-          </div>
-        </Sheet>
-      )}
+      {open && phone && <TimeSheet groups={groups} value={value} onPick={onPick} onClose={() => setOpen(false)} />}
       {open && !phone && (
         <TimeRows
           groups={groups}

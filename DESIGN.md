@@ -313,7 +313,7 @@ colours, a back-rank mate, perfectly still. Coach: Cassie. Bots: a coral rook (#
 lean 3 degrees either way over 8 to 10 seconds, each at its own pace, and blink. Under them Play online, a plain card too (no colour, no glow, not on
 Start either): the players on Lichess now, Powered by Lichess with its knight, the time beside an 80px Rated/Casual block (a trophy or a
 cup and its word; tapping flips it), both #313131 on the card's #222222 (the page's grey in light), Start (#1b4ef5). A time with no increment is said in minutes everywhere, "10 min"; with one it's "10+5" (timeText in lib/clock.ts). The other times slide open under the time, a row a speed, and push Start down.
-Play's front keeps the blue card (an 80px time selector, Rated or Casual, an 80px Start; one saturated blue in three steps: card #00206b,
+A phone's Play page is this column too, its words a size up (18.5px and 14px on the cards, 25px on Play online): square cards, and Play online fills the rest of the screen, its buttons 84px (68px on a short phone); the time opens Choose a time control, a sheet from the foot (as in the online and friend setups): a handle to pull it down by, the title in the middle, a ✕, and a card a speed, its times 44px tall and sharing the width. On a computer Play's front keeps the blue card (an 80px time selector, Rated or Casual, an 80px Start; one saturated blue in three steps: card #00206b,
 controls #002f9e, Start #3874ff with white text, small text #88a2dd), as does Home's first-visit welcome card.
 The tiles' little boards use the board pieces (see Pieces), shrunk to 82% about the square's centre. Widgets: five to a row, 128px tall,
 sharing the main column's width. Game rows: 72px.
