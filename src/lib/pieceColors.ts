@@ -1,6 +1,6 @@
 // The board's pieces take their colours from the board. The drawings (pieces.css) are in the colours of the app's own
-// blue board: navy for black. On any other board, black is a soft black, and White's edge and shade lean to the board's
-// dark squares.
+// blue board: a greyish navy for black. On any other board, black is a soft black, and White's edge and shade lean to
+// the board's dark squares.
 import type { BoardColors } from '../components/Board'
 
 /** A side's colours: its body, its shade and the plate's, its edge, and the black knight's eye. */
@@ -8,11 +8,11 @@ export type PieceColors = Record<'black' | 'blackShade' | 'blackPlate' | 'blackE
 
 /** What the drawings are in (scripts/pieces/contour). */
 export const DRAWN: PieceColors = {
-  black: '#21345c',
-  blackShade: '#17274b',
-  blackPlate: '#1a2b4f',
-  blackEdge: '#081329',
-  blackEye: '#4d5d7e',
+  black: '#313949',
+  blackShade: '#262d3b',
+  blackPlate: '#29303f',
+  blackEdge: '#11161f',
+  blackEye: '#5b626f',
   white: '#f9fbfe',
   whiteShade: '#d7deed',
   whitePlate: '#e2e8f3',
