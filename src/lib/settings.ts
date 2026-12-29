@@ -155,7 +155,7 @@ const THEMES_VERSION = 3
 const OLD_KEY = 'rookahead.settings.v1'
 const REVIEW_DEPTHS = [12, 16, 20]
 
-function load(): Settings {
+export function load(): Settings {
   try {
     const old = localStorage.getItem(OLD_KEY)
     if (old && !localStorage.getItem(KEY)) {
@@ -191,7 +191,8 @@ function load(): Settings {
   } catch {
     // Storage unavailable or corrupt — fall back to defaults.
   }
-  return DEFAULT_SETTINGS
+  // Nothing saved yet: what you pick first isn't an old default.
+  return { ...DEFAULT_SETTINGS, themes: THEMES_VERSION }
 }
 
 /** How the app looks on this device: its theme, colour and board. */

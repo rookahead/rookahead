@@ -11,6 +11,7 @@ This page lists every change to the verdict rules, so you can see why a move's v
 ## 29 December 2026
 
 - **The pieces match the board now:** on our blue board, the black pieces are a dark navy. On every other board they’re a soft black, and White’s edges take a little of the board’s colour. They’re easier to see too. Change your board in Settings and the pieces change with it.
+- **Fixed:** if Graphite was the first thing you ever picked in Settings, the board went back to blue on your next visit. It stays now.
 
 ## 28 December 2026
 
