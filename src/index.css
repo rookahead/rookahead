@@ -16465,7 +16465,7 @@ a.gs-brand:focus-visible {
   padding: 0 13px 0 9px;
   display: inline-flex;
   align-items: center;
-  border-radius: 12px;
+  border-radius: 8px;
   background: var(--surface-3);
 }
 
@@ -16665,7 +16665,7 @@ a.gs-brand:focus-visible {
   min-width: 0;
   padding: 13px 14px 12px;
   border: 1px solid var(--border-strong);
-  border-radius: 12px;
+  border-radius: 8px;
   animation: rise-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
@@ -17909,68 +17909,75 @@ a.gs-brand:focus-visible {
 }
 
 /* ═══════════════ Rated's own look (.rated-page) ═══════════════
-   Buttons as big as their words, filled and with the numbers' 12px corners; the last results in bigger pills over the arrows, so the board takes the height under it. */
+   Buttons as big as their words, filled and with the numbers' 8px corners; the last results in bigger pills over the arrows, so the board takes the height under it. */
 .puzzles-page .rated-page {
-  --go-w: 84px;
+  --go-w: 120px;
   --rp-fill: var(--surface-3);
+  --rp-ink: var(--text);
+  --rp-hover: color-mix(in srgb, var(--text) 8%, var(--rp-fill));
 }
 
+/* On the light page a grey button looks switched off: the main blue, very pale, under words in a deeper one. */
 :root[data-theme='light'] .puzzles-page .rated-page {
-  --rp-fill: var(--surface-4);
+  --rp-fill: color-mix(in srgb, var(--brand) 8%, #ffffff);
+  --rp-ink: color-mix(in srgb, var(--brand) 84%, #000000);
+  --rp-hover: color-mix(in srgb, var(--brand) 14%, #ffffff);
+  --rp-key: color-mix(in srgb, var(--brand) 11%, #ffffff);
+  --rp-key-hover: color-mix(in srgb, var(--brand) 18%, #ffffff);
 }
 
 .rated-page .rp-go {
   --go-w: inherit;
-  height: 48px;
+  height: 44px;
 }
 
 .rated-page .rp-go.resume {
-  --go-w: 108px;
+  --go-w: 92px;
 }
 
 .rp-btn {
   flex: none;
-  height: 48px;
-  padding: 0 16px 0 13px;
+  height: 44px;
+  padding: 0 14px 0 12px;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   border: 0;
-  border-radius: 12px;
+  border-radius: 8px;
   background: var(--rp-fill);
-  color: var(--text);
-  font: 700 17px/1 var(--font-ui);
+  color: var(--rp-ink);
+  font: 700 16px/1 var(--font-ui);
   white-space: nowrap;
 }
 
 .rp-btn:hover {
-  background: color-mix(in srgb, var(--text) 8%, var(--rp-fill));
+  background: var(--rp-hover);
 }
 
 .rp-btn svg {
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
   fill: currentColor;
 }
 
 .rp-btn.rp-analyse svg {
-  width: 23px;
-  height: 23px;
+  width: 21px;
+  height: 21px;
 }
 
 .rp-again {
   position: absolute;
   top: 0;
   right: calc(var(--go-w) + 8px);
-  width: 48px;
+  width: 44px;
   padding: 0;
   justify-content: center;
 }
 
 /* (Its arrowhead puts the drawing up and to the left of its box: moved back to the button's middle.) */
 .rp-btn.rp-again svg {
-  width: 26px;
-  height: 26px;
+  width: 24px;
+  height: 24px;
   fill: none;
   translate: 1.1px 0.9px;
 }
@@ -17987,30 +17994,35 @@ a.gs-brand:focus-visible {
 }
 
 .rp-skip-btn {
-  padding: 0 16px;
+  padding: 0 14px;
 }
 
 .puzzles-page .rated-page .rp-morph {
-  width: 108px;
-  border-radius: 12px;
-  font-size: 17px;
+  width: 88px;
+  border-radius: 8px;
+  font-size: 16px;
 }
 
 /* Alone on the blue it looks smaller than the words beside an icon at the same size. */
 .rated-page .rp-morph-to {
-  font-size: 19px;
-}
-
-.rated-page .resume .rp-morph-to {
   font-size: 17px;
 }
 
 :root .puzzles-page .rated-page .rp-morph:not(.next) {
   background: var(--rp-fill);
+  color: var(--rp-ink);
+}
+
+:root .puzzles-page .rated-page .rp-morph:not(.next):disabled {
+  color: color-mix(in srgb, var(--rp-ink) 55%, var(--rp-fill));
 }
 
 :root .puzzles-page .rated-page .rp-morph:not(.next):hover:not(:disabled) {
-  background: color-mix(in srgb, var(--text) 8%, var(--rp-fill));
+  background: var(--rp-hover);
+}
+
+.rated-page .rp-morph > span {
+  gap: 7px;
 }
 
 .rated-page .rp-morph::before {
@@ -18023,11 +18035,89 @@ a.gs-brand:focus-visible {
 }
 
 .puzzles-page .rated-page .rp-morph.wide {
-  width: 178px;
+  width: 170px;
 }
 
 .puzzles-page .rated-page .rp-morph.next {
   width: var(--go-w);
+  box-shadow: none;
+}
+
+/* Next's glow, behind it: two soft shapes of its blue that drift round it opposite ways, so it leans and wobbles, while the
+   whole swells and fades. Only moved and faded, never redrawn. */
+.rp-glow {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: var(--go-w);
+  height: 100%;
+  pointer-events: none;
+  animation:
+    rp-glow-in 0.5s ease 0.3s backwards,
+    rp-glow-breathe 1s ease-in-out 0.8s infinite alternate;
+}
+
+.rp-glow::before,
+.rp-glow::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  background: var(--go-blue);
+  opacity: 0.42;
+  filter: blur(8px);
+  will-change: transform;
+}
+
+.rp-glow::before {
+  border-radius: 18px 30px 16px 28px / 20px 26px 18px 30px;
+  animation: rp-glow-drift 5s linear infinite;
+}
+
+.rp-glow::after {
+  border-radius: 30px 16px 28px 18px / 28px 18px 30px 16px;
+  animation: rp-glow-drift 5s linear -1.9s infinite reverse;
+}
+
+.rp-glow.still,
+.rp-glow.still::before,
+.rp-glow.still::after {
+  animation: none;
+}
+
+@keyframes rp-glow-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes rp-glow-breathe {
+  to {
+    opacity: 0.72;
+  }
+}
+
+@keyframes rp-glow-drift {
+  0%,
+  100% {
+    transform: translate(5px, 0) rotate(1.5deg);
+  }
+  25% {
+    transform: translate(0, 5px) rotate(-1deg) scale(1.03, 0.97);
+  }
+  50% {
+    transform: translate(-5px, 0) rotate(1deg);
+  }
+  75% {
+    transform: translate(0, -5px) rotate(-1.5deg) scale(0.97, 1.04);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rp-glow,
+  .rp-glow::before,
+  .rp-glow::after {
+    animation: none;
+  }
 }
 
 /* The arrows: 56px high, with an 8px ring and as much between them. */
@@ -18047,13 +18137,8 @@ a.gs-brand:focus-visible {
   background: var(--surface-4);
 }
 
-:root .puzzles-page .rated-page .rp-step:disabled,
-:root[data-theme='light'] .puzzles-page .rated-page .rp-step {
+:root .puzzles-page .rated-page .rp-step:disabled {
   background: var(--surface-3);
-}
-
-:root[data-theme='light'] .puzzles-page .rated-page .rp-step:disabled {
-  background: var(--surface-2);
 }
 
 :root .puzzles-page .rated-page .rp-step:hover:not(:disabled) {
@@ -18083,10 +18168,6 @@ a.gs-brand:focus-visible {
   padding: 0 10px;
   border-radius: 999px;
   background: var(--surface-4);
-}
-
-:root[data-theme='light'] .rp-cassie-key {
-  background: var(--surface-3);
 }
 
 .rp-cassie:hover .rp-cassie-key {
@@ -18169,7 +18250,7 @@ a.gs-brand:focus-visible {
   flex: none;
   width: 46px;
   height: 100%;
-  border-radius: 9px;
+  border-radius: 7px;
 }
 
 .puzzles-page .rated-page .rp-row li > * {
@@ -18310,7 +18391,7 @@ a.gs-brand:focus-visible {
     display: block;
     flex: none;
     width: 52px;
-    border-radius: 10px;
+    border-radius: 7px;
   }
 
   .puzzles-page .rated-page .rp-under-board .rp-row li > * {
@@ -18324,12 +18405,12 @@ a.gs-brand:focus-visible {
   }
 
   .puzzles-page .rated-page .rp-bar-foot .rp-go {
-    --go-w: 92px;
-    height: 48px;
+    --go-w: 120px;
+    height: 44px;
   }
 
   .puzzles-page .rated-page .rp-bar-foot .rp-go.resume {
-    --go-w: 108px;
+    --go-w: 92px;
   }
 
   .rp-btn.rp-again svg {
@@ -18338,7 +18419,7 @@ a.gs-brand:focus-visible {
 
   /* Play it out is only its icon; few use it. */
   .rated-page .rp-bar-foot .rp-go-acts .rp-btn:not(.rp-analyse) {
-    width: 48px;
+    width: 44px;
     padding: 0;
     justify-content: center;
   }
@@ -18427,10 +18508,6 @@ a.gs-brand:focus-visible {
     padding: 7px;
     border-radius: 50%;
     background: var(--surface-4);
-  }
-
-  :root[data-theme='light'] .rp-float-key svg {
-    background: var(--surface-3);
   }
 
   .rp-float-steps,
@@ -18548,20 +18625,15 @@ a.gs-brand:focus-visible {
 /* A narrow phone: smaller buttons, so the foot's row fits, and the numbers without their icons. */
 @media (max-width: 420px) {
   .puzzles-page .rated-page .rp-bar-foot .rp-go:is(.rp-go, .resume) {
-    --go-w: 84px;
+    --go-w: 108px;
   }
 
-  .rated-page .rp-bar-foot .resume .rp-morph-to {
+  .puzzles-page .rated-page .rp-bar-foot .rp-go.resume {
+    --go-w: 88px;
+  }
+
+  .rated-page .rp-bar-foot .rp-morph-to {
     font-size: 16px;
-  }
-
-  .puzzles-page .rated-page .rp-bar-foot .rp-morph:not(.wide, .next) {
-    width: 96px;
-    font-size: 17px;
-  }
-
-  .rated-page .rp-bar-foot :is(.rp-again, .rp-go-acts .rp-btn:not(.rp-analyse)) {
-    width: 44px;
   }
 
   .rp-bar-foot .rp-again {
@@ -18582,8 +18654,25 @@ a.gs-brand:focus-visible {
 
   .rp-bar-foot .rp-skip-btn {
     padding: 0 12px;
-    font-size: 16px;
   }
+}
+
+/* Light: the round keys in the same pale blue, a step stronger, in white pills; one that can't go further is fainter. */
+:root[data-theme='light'] .rated-page :is(.rp-steps, .rp-cassie, .rp-float-pill) {
+  background: #ffffff;
+}
+
+:root[data-theme='light'] .puzzles-page .rated-page :is(.rp-step, .rp-step:disabled, .rp-cassie-key, .rp-float-key svg) {
+  background: var(--rp-key);
+  color: var(--rp-ink);
+}
+
+:root[data-theme='light'] .puzzles-page .rated-page :is(.rp-step:hover:not(:disabled), .rp-cassie:hover .rp-cassie-key) {
+  background: var(--rp-key-hover);
+}
+
+:root[data-theme='light'] .puzzles-page .rated-page .rp-step:disabled {
+  opacity: 0.45;
 }
 
 /* ═══════════════ Fix your mistakes (puzzles/Mistakes.tsx) ═══════════════

@@ -577,18 +577,19 @@ no fades.
 
 **Rated puzzles page** (`.rated-page`, the themes too): Home's coach over the board, its line alone while you solve, then under
 Solved or Missed, with the clock at the row's end, 20px over the board. At the foot of the column beside the board, over the arrows, your last sixteen in two rows of
-eight pills (32px high, 9px corners) that never move (both rows have their room from the first pill): the rating change, white on the board's blue for a solve
+eight pills (32px high, 7px corners) that never move (both rows have their room from the first pill): the rating change, white on the board's blue for a solve
 and red for a miss (a tick or a cross when Rated is off). The puzzle on the board waits as an empty lilac
 pill. A pill opens its puzzle again on the board, played without counting (Jump to next puzzle waits), and is ringed inside its edge while
 it's there; an unfinished puzzle waits, and its lilac pill, or Resume in Next's place, goes back to it. No panel beside the board: the
 settings button level with the coach, as on Play (its menu drops in from under the button and lifts back, fading, as the nut turns:
 Difficulty, Rated, Jump to next puzzle, Coach hint (off: the coach always says "Find the best move.", in Daily and Sprint too)). Level with
-the board's top, buttons as big as their words: 48px high, 12px corners, 17px words (Next, alone on its blue, 19px), filled (--surface-3, --surface-4 in light), no ring.
+the board's top, buttons as big as their words: 44px high, 8px corners (the page's boxes and chips too, the last results 7px), 16px words (Next puzzle, alone on its blue, 17px), filled, no ring: --surface-3 in dark; in light the main blue at 8% in white, under words in the main blue 16% into black, and the round keys at 11% in white pills.
 Hint is at the left, whose move it is at the right end (a 12px square of their colour, with a 1px line only where it's close to the page's:
 black in dark, white in light). Once it's over Hint slides
-to the right end and becomes Next in the main blue (#1b4ef5, in both themes) with its glow, Try it again beside it after a miss (it counts for nothing).
-Analyse (the Analysis board's icon: a chessboard under a magnifying glass, ANALYSE in lib/nav.ts) springs in where Hint was. At the foot, across from the move arrows, Play it out is round like one of them (Cassie's face, .rp-cassie) and opens to "Play with computer" as you point at it; it's only there when there's something to play out. Skip waits there after a miss. A little under the top row, straight on the
-page, Rating over your rating (30px) with its change in a 28px chip (all the page's numbers are Saira 600, --font-score, from a 2 KB cut in src/fonts with only the digits and signs, the last results and the difficulty and time too; words stay Cabin), and at the row's end your XP and the run in the goal green, a filled 44px chip each (12px corners): the shield and your level over a 4px bar
+to the right end and becomes Next puzzle in the main blue (#1b4ef5, in both themes), Try it again beside it after a miss (it counts for nothing).
+Its glow here (.rp-glow) is alive: two blurred shapes of the blue behind it drift round it opposite ways (5s), so it leans and wobbles, while the whole swells and fades (1s each way); still with animations off.
+Analyse (the Analysis board's icon: a chessboard under a magnifying glass, ANALYSE in lib/nav.ts) springs in where Hint was. At the foot, across from the move arrows, Play it out is round like one of them (Cassie's face, .rp-cassie) and opens to "Play against computer" as you point at it; it's only there when there's something to play out. Skip waits there after a miss. A little under the top row, straight on the
+page, Rating over your rating (30px) with its change in a 28px chip (all the page's numbers are Saira 600, --font-score, from a 2 KB cut in src/fonts with only the digits and signs, the last results and the difficulty and time too; words stay Cabin), and at the row's end your XP and the run in the goal green, a filled 44px chip each (8px corners): the shield and your level over a 4px bar
 along the chip's foot, and the flame and its number. When the points land, "+10 XP" slides from beside the chip into the shield, which
 beats as the bar grows, and the run's number rolls like a combination lock's wheels (back down to 0 on a miss); once
 it's over, the theme, difficulty and time in three thin 12px boxes with their icons, 16px under it. The move arrows at the right, their foot at the

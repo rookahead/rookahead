@@ -284,8 +284,8 @@ function RatedView({ progress, update, settings, head, headerSlot, onOpenAnalysi
       rated={{
         recent: <RecentResults recent={progress.recent} playing={waiting} open={replay ? line : null} onOpen={reopen} onBack={replay ? backToWaiting : undefined} />,
         facts: (seconds) => <PuzzleFacts facts={[['theme', 'Theme', theme ? themeName(theme) : mainTheme(puzzle.themes)], ['difficulty', 'Difficulty', num(puzzle.rating)], ...(seconds === null ? [] : [['clock', 'Time', clockFace(seconds)] as Fact])]} />,
-        nextLabel: replay && waiting ? 'Resume' : 'Next',
-        nextTitle: replay && waiting ? 'Back to your puzzle' : 'Next puzzle',
+        nextLabel: replay && waiting ? 'Resume' : 'Next puzzle',
+        nextTitle: replay && waiting ? 'Back to your puzzle' : undefined,
         menu: (
           <>
             <label className="pref-row">
@@ -824,14 +824,14 @@ function Solver({ kind, puzzle, settings, coachHint, animations, head, score, co
           onLeave?.()
           playItOut(s.node.fen, orientation)
         }}
-        aria-label={own ? 'Play with computer' : 'Play it out'}
+        aria-label={own ? 'Play against computer' : 'Play it out'}
         title={below ? undefined : 'Play this position on against the computer'}
       >
         {below ? (
           <span className="rp-cassie-key">
             <CassieFace />
             <span className="rp-cassie-words">
-              <span>Play with computer</span>
+              <span>Play against computer</span>
             </span>
           </span>
         ) : (
@@ -868,6 +868,7 @@ function Solver({ kind, puzzle, settings, coachHint, animations, head, score, co
     )
     const go = (
       <div className={`rp-go ${nextLabel === 'Resume' ? 'resume' : ''}`}>
+        {own && next && <i className={`rp-glow ${settings.animation === 'none' ? 'still' : ''}`} aria-hidden />}
         {acts}
         <button
           className={`rp-morph ${next ? 'next' : ''} ${hintSquare || out ? 'wide' : ''}`}
