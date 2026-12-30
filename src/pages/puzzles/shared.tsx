@@ -459,27 +459,28 @@ export function FloatingArrows({ children }: { children: ReactNode }) {
     d.spot = { x, y }
     setSpot(d.spot)
   }
-  const up = () => {
-    const s = drag.current?.spot
-    if (!s) return
+  const expand = () => {
+    const r = box.current!.getBoundingClientRect()
+    setOpen(r.left + r.width / 2 < document.documentElement.clientWidth / 2 ? 'right' : 'left')
+  }
+  // Lifting the finger opens it, not the click: Chrome sends none for a tap soon after a drag. Only the keyboard's click
+  // (detail 0) does.
+  const up = (e: React.PointerEvent) => {
+    const d = drag.current
+    drag.current = null
+    if (!d) return
+    if (!d.moved && e.type === 'pointerup') expand()
+    if (!d.spot) return
     try {
-      localStorage.setItem(ARROWS_KEY, JSON.stringify(s))
+      localStorage.setItem(ARROWS_KEY, JSON.stringify(d.spot))
     } catch {
       // Not kept for next time, then.
     }
   }
-  const tap = () => {
-    // The click that ends a drag isn't a tap.
-    const moved = drag.current?.moved
-    drag.current = null
-    if (moved) return
-    const r = box.current!.getBoundingClientRect()
-    setOpen(r.left + r.width / 2 < document.documentElement.clientWidth / 2 ? 'right' : 'left')
-  }
   return (
     <span ref={box} className={`rp-float ${spot ? 'placed' : ''}`} style={spot ? ({ '--x': spot.x, '--y': spot.y } as React.CSSProperties) : undefined}>
       <span className={`rp-float-pill ${open ? `open to-${open}` : ''}`}>
-        <button className="rp-float-key" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={() => (up(), (drag.current = null))} onClick={tap} aria-expanded={open !== null} aria-label="Move arrows" inert={open !== null}>
+        <button className="rp-float-key" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onClick={(e) => e.detail === 0 && expand()} aria-expanded={open !== null} aria-label="Move arrows" inert={open !== null}>
           <NavIcon name="steps" />
         </button>
         <span className="rp-float-steps" inert={open === null}>
