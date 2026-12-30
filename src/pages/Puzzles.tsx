@@ -624,7 +624,7 @@ function Solver({ kind, puzzle, settings, coachHint, animations, head, score, co
       if (animations && !autoNext && reported !== puzzle.id && settings.animation !== 'none' && !matchMedia('(prefers-reduced-motion: reduce)').matches) setFlying(true)
       report(true)
       onSolved?.()
-      logUse('puzzle_solved', replayed ? 'again' : kind)
+      logUse('puzzle_solved', replayed || redo ? 'again' : kind)
     }
   }
 
