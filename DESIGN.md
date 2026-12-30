@@ -443,7 +443,7 @@ Studying (those you're part way through, there once you have one), your side, th
 the left the coach's word over a 512px board that keeps playing the moves, at the right its name (display 750, 60px), chips, the ratings as a bar on a
 scale of 400 to 2600, three facts and Start learning; under them a row of the page's parts that sticks to the top. Playing a line is the Rated page's board: an arrow and a word from the coach
 first, then from memory; a tick or a cross on the square (28px), your moves as a bar of green and red, the lines by chapter in the card (a phone: in
-a menu at the top right). A line done, Play with Cassie comes where Hint was, beside what's next (a phone: her face and Play). The knight (a phone: at the top) opens the line on the Analysis board. The coach's words: short, no notation, no promise of what comes next.
+a menu at the top right). A line done, Play with Cassie comes where Hint was, beside what's next (a phone: her face and Play). Analyse (a phone: at the top) opens the line on the Analysis board. The coach's words: short, no notation, no promise of what comes next.
 
 **Home's banners** (HomeBanners.tsx, banners.css, lib/banners.ts): one place under the greeting, 96px, 16px corners, dark blue in both
 themes, with one to three banners side by side in it. One is in view; after 8 seconds the next slides in (never while it's pointed at,
@@ -575,22 +575,34 @@ marks the row under the pointer. The words never change colour; only the highlig
 their own colours (the board's blue, pink). Sign up is the board's light square muted (#8396c6, navy words) in dark and the light page's button blue in light. It switches at once, with
 no fades.
 
-**Rated puzzles page**: Home's coach over the board, with whose move it is (or Solved / Missed) over its comment and
-the clock at the row's end. Under the board, your last twenty in up to two rows of small pills: the rating change,
-white on the board's blue for a solve and red for a miss (a tick or a cross when Rated is off); the puzzle on the board
-waits as an empty lilac pill. A pill opens its puzzle again on the board, played without counting (Jump to next puzzle
-waits), and is ringed while it's there; an unfinished puzzle waits, and its lilac pill, or Back to puzzle in Next
-puzzle's place, goes back to it. No panel beside the board: the settings button level with the coach, ringed
-like the round buttons, as on Play (its menu drops in from under the button and lifts back, fading, as the nut turns: Difficulty, Rated, Jump to next puzzle, Coach hint (off: the coach always says "Find the best move.", in Daily and Sprint too)); Hint as a round pill with a thick ring (8px, --pill-ring, a step darker than its inside; the move arrows' pill has the same round them), level with
-the board's top, which slides to the row's right end and widens into Next puzzle once the puzzle is over, in the main blue (#1b4ef5, in both themes) with a soft glow of it; one card (22px round it, 20px between its rows) with
-Rating over your rating, its change and the run in the goal green, whose move it is at the row's end (a 13px square of their colour; the coach then says only
-what to find), and your XP: the shield and level, a 12px bar, how far along (+10 in its place as it's earned); once it's over, the theme,
-difficulty and time in three plain columns under a line (Daily, Fix mistakes and a finished Sprint have the XP row too); once
-it's over, Analyse (the Analysis board's knight) and Play it out (Cassie's face) as round outlined buttons at the left of
-Next puzzle's row, where Hint was, springing in one after the other as the pill slides off; the move arrows at the right, their foot at the board's foot: two filled round buttons in a pill of the card's colour, the one that can't go further dimmed. No
-flip button anywhere (F flips) and no Try again.
-Phones: settings in the page bar, the card flat under the board with the pills in a grid of ten, and the pill with the
-arrows pinned to the foot.
+**Rated puzzles page** (`.rated-page`, the themes too): Home's coach over the board, its line alone while you solve, then under
+Solved or Missed, with the clock at the row's end, 20px over the board. At the foot of the column beside the board, over the arrows, your last sixteen in two rows of
+eight pills (32px high, 9px corners) that never move (both rows have their room from the first pill): the rating change, white on the board's blue for a solve
+and red for a miss (a tick or a cross when Rated is off). The puzzle on the board waits as an empty lilac
+pill. A pill opens its puzzle again on the board, played without counting (Jump to next puzzle waits), and is ringed inside its edge while
+it's there; an unfinished puzzle waits, and its lilac pill, or Resume in Next's place, goes back to it. No panel beside the board: the
+settings button level with the coach, as on Play (its menu drops in from under the button and lifts back, fading, as the nut turns:
+Difficulty, Rated, Jump to next puzzle, Coach hint (off: the coach always says "Find the best move.", in Daily and Sprint too)). Level with
+the board's top, buttons as big as their words: 48px high, 12px corners, 17px words (Next, alone on its blue, 19px), filled (--surface-3, --surface-4 in light), no ring.
+Hint is at the left, whose move it is at the right end (a 12px square of their colour, with a 1px line only where it's close to the page's:
+black in dark, white in light). Once it's over Hint slides
+to the right end and becomes Next in the main blue (#1b4ef5, in both themes) with its glow, Try it again beside it after a miss (it counts for nothing).
+Analyse (the Analysis board's icon: a chessboard under a magnifying glass, ANALYSE in lib/nav.ts) springs in where Hint was. At the foot, across from the move arrows, Play it out is round like one of them (Cassie's face, .rp-cassie) and opens to "Play with computer" as you point at it; it's only there when there's something to play out. Skip waits there after a miss. A little under the top row, straight on the
+page, Rating over your rating (30px) with its change in a 28px chip (all the page's numbers are Saira 600, --font-score, from a 2 KB cut in src/fonts with only the digits and signs, the last results and the difficulty and time too; words stay Cabin), and at the row's end your XP and the run in the goal green, a filled 44px chip each (12px corners): the shield and your level over a 4px bar
+along the chip's foot, and the flame and its number. When the points land, "+10 XP" slides from beside the chip into the shield, which
+beats as the bar grows, and the run's number rolls like a combination lock's wheels (back down to 0 on a miss); once
+it's over, the theme, difficulty and time in three thin 12px boxes with their icons, 16px under it. The move arrows at the right, their foot at the
+board's: filled 40px rounds in a pill of the card's colour, 56px high, with 8px round them and between them. No flip button anywhere (F flips).
+Daily, Sprint, Fix mistakes and the openings keep the round pill with a thick ring (8px, --pill-ring), the round buttons with no words, the
+arrows as filled rounds in a pill of the card's colour, and the XP as a 12px bar.
+Phones: a bare back arrow and the settings at the top, no logo (.cassie-top.plain); under the board Rating over your rating, with your XP and
+the run at the row's right edge, and whose move it is under it, where the puzzle's numbers come once it's over. The last twenty pills,
+52x36px in one row, are straight under the board, over the rating (the row scrolls sideways, fading where there's more, the newest in view). The foot: Hint
+at the left, sliding to the right end as Next, with Try it again (after a miss) beside it; Analyse with its word and Play it out as a 48px icon at the left; Skip where
+Next will land. The arrows are one 56px round button floating over the page (over Next at first): drag it anywhere and it stays there, also next
+time (rookahead.arrows.v1); a tap opens it into both arrows, towards the middle of the screen, and a press anywhere else shuts it (FloatingArrows). While you solve, every puzzle page's board on a phone stops at the page's 16px margins (8px corners;
+.puzzles-page.solving), other boards go edge to edge. Under 860px high it closes up a little;
+under 720px Rating goes beside its number.
 
 **Daily puzzle page**: the Rated page's layout (no settings button, nothing under the board). Five hearts: a wrong move
 or a Hint costs one and the board goes back. The coach says "Not that one / You have a better move. Try again.", at the
@@ -752,14 +764,14 @@ at most, radius 22) with the result's mark (72px), how it ended, Review game in 
 game and Rematch under it;
 it shows once (when the game has just ended, or when you come back to a finished one): its ✕ (top right), a tap
 off it, or going back through the moves shuts it for good. On the card the blue button has no glow; the outlined ones keep their line. Under it the page is set for what's next: the
-knight (Analyse) at the top beside Board settings; the board higher; Cassie and you in small rows (40px face and 38px
+Analyse at the top beside Board settings; the board higher; Cassie and you in small rows (40px face and 38px
 picture, her last line in quotes under her name, small clocks, no captured pieces: your name alone, centred); the moves; a card to review the game (the result's
 mark, "Review the game", how it ended, a ›; outlined in the main blue, with a wash
 of the blue from the mark's side and a soft light of it behind the card, not round its edge); and at the foot Rematch outlined, New game in the main blue, and the arrows. When the game ends while you're on it the change
 moves: the board, your row and the moves slide up to their places (0.45s, easing out), Cassie's small row fades in,
 then the review card (from 0.2s) and the two buttons (0.3s and 0.36s) rise 18px into place; a game already over
 when the page opens shows its last frame at once. The foot then has the
-knight and the arrows. On a light page a waiting clock is the text colour 9% into the page, so it shows.
+Analyse and the arrows. On a light page a waiting clock is the text colour 9% into the page, so it shows.
 
 **Puzzles front** (desktop, puzzles/Start.tsx, Dashboard.tsx): no coloured card. Right: the four modes in Home's right
 column's pattern (174px, 24px corners, words at the top left, one 52px subject, the faint glow), their subjects still: Home's
@@ -806,8 +818,8 @@ endgame, in the same tiles at 34px. The two scroll together, with a fade where t
 margin; the graph (124px) stays under them. In the bottom right corner of what's in view of the scores, a quiet button (two
 chevrons, up and down, the way it grows) opens the scores and verdicts over all of it, all ten rows in view for a screenshot (not the phases): the sheet is
 uncovered from where it was to the whole column and each row slides to its place (0.38s), lined up by its middle, where its text is; the button or Escape closes it
-back where it was scrolled to, the same way. Stepping: Back and the title, then Analyse (the
-knight), Play it out, Flip and the nut; a card with Cassie, the verdict and room for four lines of her words, then
+back where it was scrolled to, the same way. Stepping: Back and the title, then Analyse,
+Play it out, Flip and the nut; a card with Cassie, the verdict and room for four lines of her words, then
 Explain and the better move (or Share, or Back to game while Explain's moves, its line or the better move are on the board;
 it goes back to the move, with Explain open again if it came from there) as pills, with Next in the main blue always at the right end; the moves over the
 graph (84px), or Explain in their place; Share and the five move buttons level with the player below the board. Its Settings have Load game and
@@ -875,7 +887,7 @@ raised hand) until both have moved, then the four move buttons. A draw offer, a 
 connection is said, and answered, at the foot of whichever page is open, so the moves stay put. Once it's over: Back,
 Share in the place of the way to Lichess, then level with the board's top New and Rematch (outlined) and Review game in the main-blue
 pill (New, after a game called off), a card with the result's mark (40px), how it ended and the new rating with its
-change, and at the foot the knight, which opens the Analysis board. A finished online game stays on Play while you're
+change, and at the foot Analyse, which opens the Analysis board. A finished online game stays on Play while you're
 there, so a rematch still stands; one that starts brings you back. **Focus** (four arrows out, in while it's on):
 no sidebar, the players and clocks in a column beside a taller board, a player's card over the board; the ✕ in the corner or Esc leaves it.
 

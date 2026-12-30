@@ -4,6 +4,8 @@ const PATHS = {
   // Moved towards their tips: their open ends reach further, so centred by their width they look off in a circle.
   prev: <path d="m14 6-6 6 6 6" />,
   next: <path d="m10 6 6 6-6 6" />,
+  /** Both at once: the phone's closed arrows. */
+  steps: <path d="m9 7-5 5 5 5M15 7l5 5-5 5" />,
   last: <path d="M17 6v12M7 6l6 6-6 6" />,
   play: <path className="solid" d="M8.5 6.5v11l8.5-5.5z" />,
   pause: <path d="M9 6v12m6-12v12" />,

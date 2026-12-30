@@ -37,14 +37,16 @@ export function CoachHero({ mode, onMode }: { mode: CoachMode; onMode: (mode: Co
 }
 
 /** A phone's top for a game page: Back (to Play, or `back`), the logo, and what's given (Board settings). */
-export function CoachTop({ children, back = { to: '/play', name: 'Play' } }: { children: ReactNode; back?: { to: string; name: string } }) {
+export function CoachTop({ children, back = { to: '/play', name: 'Play' }, plain }: { children: ReactNode; back?: { to: string; name: string }; plain?: boolean }) {
   return (
-    <div className="cassie-top">
+    <div className={`cassie-top ${plain ? 'plain' : ''}`}>
       <BackButton to={back.name} onClick={() => goBack(back.to)} />
-      <Link to="/" className="page-header-home cassie-logo" aria-label="Rookahead home">
-        <RookLogo />
-        <StackedWordmark />
-      </Link>
+      {!plain && (
+        <Link to="/" className="page-header-home cassie-logo" aria-label="Rookahead home">
+          <RookLogo />
+          <StackedWordmark />
+        </Link>
+      )}
       <span className="an-end" />
       {children}
     </div>

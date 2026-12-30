@@ -59,7 +59,7 @@ import { moveDetail, moveHeadline } from '../lib/commentary'
 import { type Color } from '../lib/evaluation'
 import { materialDiff, materialState } from '../lib/material'
 import { reviewMedals } from '../lib/medals'
-import { KNIGHT } from '../lib/nav'
+import { ANALYSE } from '../lib/nav'
 import { loadOpeningBook, newOpeningAt, openingOf, type OpeningBook } from '../lib/openings'
 import { finishedReview } from '../lib/regrade'
 import { gameKey, saveReview } from '../lib/reviewCache'
@@ -1507,8 +1507,8 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
           <span className="an-end" />
           {stepping ? (
             <>
-              <button className="icon-btn rp-round rp-knight" onClick={() => setTab('analysis')} aria-label="Analyse it yourself">
-                <NavItemIcon item={KNIGHT} />
+              <button className="icon-btn rp-round rp-analyse" onClick={() => setTab('analysis')} aria-label="Analyse it yourself">
+                <NavItemIcon item={ANALYSE} />
               </button>
               {/* No Flip: the board's already from your side. */}
               {playOutButton}
@@ -1710,8 +1710,8 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
           <div className="an-top">
             {backButton}
             <h1 className="rv-title">Game review</h1>
-            <button className="icon-btn rp-round rp-knight an-end" onClick={() => setTab('analysis')} aria-label="Analyse it yourself" title="Analyse it yourself">
-              <NavItemIcon item={KNIGHT} />
+            <button className="icon-btn rp-round rp-analyse an-end" onClick={() => setTab('analysis')} aria-label="Analyse it yourself" title="Analyse it yourself">
+              <NavItemIcon item={ANALYSE} />
             </button>
             {boardButtons}
             {settingsButton}

@@ -53,6 +53,9 @@ const ICONS = {
       <path d="M12 7.500V12l3 2" />
     </>
   ),
+  // A solved puzzle's numbers (Rated): its theme and how hard it was; its time has the clock.
+  theme: <path d="M4.5 4.5h6v6h-6zM13.5 4.5h6v6h-6zM4.5 13.5h6v6h-6zM13.5 13.5h6v6h-6z" />,
+  difficulty: <path d="M5 20v-8M12 20V5M19 20v-6M3 20h18" />,
   // Play it out: a position played on against the computer.
   playout: (
     <>

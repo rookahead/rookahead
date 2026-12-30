@@ -677,7 +677,7 @@ export function CoachGameView({ game, setGame, engine, settings, active, phone, 
           {phone ? (
             <div className="an coach-phone cassie-phone">
               <div className="an-foot">
-                {/* Once it's over, the knight is at the top. */}
+                {/* Once it's over, Analyse is at the top. */}
                 {!game.outcome && gameButton}
                 <div className="cassie-strip">
                   <MoveStrip tree={tried?.tree ?? tree} currentId={shown.id} onSelect={select} />

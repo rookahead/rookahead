@@ -2,7 +2,7 @@
 import { DEFAULT_POSITION } from 'chess.js'
 import { useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { Board } from '../../components/Board'
-import { SolidIcon } from '../../components/NavIcons'
+import { NavIcon, SolidIcon } from '../../components/NavIcons'
 import { Flame } from '../../components/PuzzleIcons'
 import { COACH_EYE_Y, COACH_EYES, COACH_HEAD, RookCoach } from '../../components/RookCoach'
 import { useMoveSounds } from '../../hooks/useMoveSounds'
@@ -401,6 +401,92 @@ export function SettingsMenu({ open, onClose, label = 'Puzzle settings', childre
     <div ref={box} className={`rp-menu ${open ? '' : 'leaving'}`} role="dialog" aria-label={label} inert={!open}>
       {children}
     </div>
+  )
+}
+
+/** Where the phone's arrows were left: how far across the screen and down it, 0 to 1 (so it holds on any screen). */
+const ARROWS_KEY = 'rookahead.arrows.v1'
+type Spot = { x: number; y: number }
+const within = (n: number) => Math.min(1, Math.max(0, n))
+
+function loadSpot(): Spot | null {
+  try {
+    const s = JSON.parse(localStorage.getItem(ARROWS_KEY) ?? 'null') as Spot | null
+    return s && Number.isFinite(s.x) && Number.isFinite(s.y) ? { x: within(s.x), y: within(s.y) } : null
+  } catch {
+    return null
+  }
+}
+
+/**
+ * Rated's arrows on a phone: one round button floating over the page. Drag it anywhere and it stays there, also next
+ * time; a tap opens it into both arrows, towards the middle of the screen, and a press anywhere else shuts it.
+ */
+export function FloatingArrows({ children }: { children: ReactNode }) {
+  const [open, setOpen] = useState<'left' | 'right' | null>(null)
+  const [spot, setSpot] = useState(loadSpot)
+  const box = useRef<HTMLSpanElement>(null)
+  const drag = useRef<{ dx: number; dy: number; x: number; y: number; moved: boolean; spot?: Spot } | null>(null)
+  useEffect(() => {
+    if (!open) return
+    const away = (e: PointerEvent) => !box.current?.contains(e.target as Element) && setOpen(null)
+    const esc = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(null)
+    document.addEventListener('pointerdown', away)
+    document.addEventListener('keydown', esc)
+    return () => {
+      document.removeEventListener('pointerdown', away)
+      document.removeEventListener('keydown', esc)
+    }
+  }, [open])
+  const down = (e: React.PointerEvent) => {
+    if (e.button) return
+    const r = box.current!.getBoundingClientRect()
+    drag.current = { dx: e.clientX - r.left, dy: e.clientY - r.top, x: e.clientX, y: e.clientY, moved: false }
+    e.currentTarget.setPointerCapture(e.pointerId)
+  }
+  const move = (e: React.PointerEvent) => {
+    const d = drag.current
+    if (!d || !e.buttons) return
+    // A finger's tap wobbles a little: that's still a tap.
+    if (!d.moved && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 7) return
+    d.moved = true
+    // The corners it can reach (index.css keeps it off the edges, the status bar and the home bar).
+    const el = box.current!
+    const css = getComputedStyle(el)
+    const [top, right, bottom, left] = ['Top', 'Right', 'Bottom', 'Left'].map((k) => parseFloat(css[`scrollMargin${k}` as 'scrollMarginTop']) || 0)
+    const x = within((e.clientX - d.dx - left) / (document.documentElement.clientWidth - el.offsetWidth - left - right))
+    const y = within((e.clientY - d.dy - top) / (window.innerHeight - el.offsetHeight - top - bottom))
+    d.spot = { x, y }
+    setSpot(d.spot)
+  }
+  const up = () => {
+    const s = drag.current?.spot
+    if (!s) return
+    try {
+      localStorage.setItem(ARROWS_KEY, JSON.stringify(s))
+    } catch {
+      // Not kept for next time, then.
+    }
+  }
+  const tap = () => {
+    // The click that ends a drag isn't a tap.
+    const moved = drag.current?.moved
+    drag.current = null
+    if (moved) return
+    const r = box.current!.getBoundingClientRect()
+    setOpen(r.left + r.width / 2 < document.documentElement.clientWidth / 2 ? 'right' : 'left')
+  }
+  return (
+    <span ref={box} className={`rp-float ${spot ? 'placed' : ''}`} style={spot ? ({ '--x': spot.x, '--y': spot.y } as React.CSSProperties) : undefined}>
+      <span className={`rp-float-pill ${open ? `open to-${open}` : ''}`}>
+        <button className="rp-float-key" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={() => (up(), (drag.current = null))} onClick={tap} aria-expanded={open !== null} aria-label="Move arrows" inert={open !== null}>
+          <NavIcon name="steps" />
+        </button>
+        <span className="rp-float-steps" inert={open === null}>
+          {children}
+        </span>
+      </span>
+    </span>
   )
 }
 

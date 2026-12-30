@@ -12,7 +12,7 @@ import type { Tool } from '../../components/ToolFan'
 import { NavItemIcon } from '../../components/Sidebar'
 import { timeText } from '../../lib/clock'
 import { ONLINE_CLOCKS } from '../../lib/lichessPlay'
-import { KNIGHT } from '../../lib/nav'
+import { ANALYSE } from '../../lib/nav'
 import type { Speed } from '../../lib/speed'
 
 type IconName = Parameters<typeof SolidIcon>[0]['name']
@@ -35,11 +35,11 @@ export function BackButton({ onClick, to = 'Play' }: { onClick: () => void; to?:
   )
 }
 
-/** The knight: the game on the Analysis board. */
+/** Analyse: the game on the Analysis board. */
 export function AnalyseButton({ onClick, disabled }: { onClick: () => void; disabled?: boolean }) {
   return (
-    <button className="icon-btn rp-round rp-knight" onClick={onClick} disabled={disabled} aria-label="Analyse" title="Analyse">
-      <NavItemIcon item={KNIGHT} />
+    <button className="icon-btn rp-round rp-analyse" onClick={onClick} disabled={disabled} aria-label="Analyse" title="Analyse">
+      <NavItemIcon item={ANALYSE} />
     </button>
   )
 }

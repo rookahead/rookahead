@@ -2,6 +2,14 @@
    Every surface is a tone of your colour theme (Android's Material You, worked out from one seed colour:
    the --t-* tones below). Greys and white still do the structural work, tinted; the strong colours on
    screen carry meaning (classifications, the eval, sections). */
+/* The Rated page's numbers: Saira 600, cut down to the digits and signs (2 KB; its licence is beside it). */
+@font-face {
+  font-family: 'Saira Numbers';
+  font-weight: 600;
+  font-display: block;
+  src: url('./fonts/saira-numbers.woff2') format('woff2');
+}
+
 :root {
   color-scheme: dark;
   /* Eight of the smallest CSS lengths that are whole screen pixels (8px at 100%, 32px at 125%), or free
@@ -113,6 +121,8 @@
   --font-mono: 'DM Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   /* Headings, big numbers and the wordmark. */
   --font-display: 'Elms Sans Variable', 'Elms Sans', var(--font-ui);
+  /* Squared digits: the Rated page's numbers. */
+  --font-score: 'Saira Numbers', var(--font-ui);
 
   --nav-h: 56px;
   /* The ring round a filled pill's inside: Hint's, and the move arrows' (.rp-morph, .rp-steps). */
@@ -3982,13 +3992,6 @@ svg {
   font: 700 17px/1.4 var(--font-ui);
   letter-spacing: 0;
   white-space: nowrap;
-}
-
-/* The knight fills less of its square, off to one side: drawn bigger and moved back, it's as big as the rest, and centred. */
-.an .rp-knight svg {
-  width: 21.3px;
-  height: 21.3px;
-  translate: -0.6px -0.7px;
 }
 
 /* The one thing to do, level with the board's top: the puzzle pages' Next puzzle (.rp-morph.next). */
@@ -16381,10 +16384,15 @@ a.gs-brand:focus-visible {
   background: var(--card);
 }
 
-/* Rated's: room round each of its three rows. */
+/* Rated's: straight on the page, a little under the buttons. */
 .rp-score.rated {
-  gap: 20px;
-  padding: 20px 22px 22px;
+  gap: 16px;
+  padding: 24px 0 0;
+  background: none;
+}
+
+.rated .rp-label {
+  color: var(--text-2);
 }
 
 .rated .rp-score-top {
@@ -16406,6 +16414,19 @@ a.gs-brand:focus-visible {
 
 .rp-score .puzzle-num {
   font-size: 32px;
+}
+
+.rp-score.rated .puzzle-num {
+  font: 600 30px/1 var(--font-score);
+}
+
+.rp-score.rated .rp-delta {
+  height: 28px;
+  box-sizing: border-box;
+  padding-block: 0;
+  display: inline-flex;
+  align-items: center;
+  font: 600 15px/1 var(--font-score);
 }
 
 .rp-delta {
@@ -16434,31 +16455,197 @@ a.gs-brand:focus-visible {
   margin-left: auto;
 }
 
-/* Whose move it is, at the row's end while you solve (the run steps up beside the rating); a square of their colour. */
-.rp-score-top .rp-run.near {
-  margin-left: 2px;
+/* Your XP and the run at the row's end, a chip each. (They don't push what's under them down.) */
+.rated :is(.xp-chip, .rp-run.home-streak-count) {
+  position: relative;
+  flex: none;
+  box-sizing: border-box;
+  height: 44px;
+  margin-block: -3px;
+  padding: 0 13px 0 9px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 12px;
+  background: var(--surface-3);
 }
 
+.xp-chip {
+  gap: 4px;
+  margin-left: auto;
+  color: var(--goal-done);
+}
+
+.rated :is(.xp-chip, .rp-run) {
+  font: 600 18px/1 var(--font-score);
+  font-variant-numeric: tabular-nums;
+}
+
+.rated :is(.xp-chip, .rp-run) b {
+  font-weight: inherit;
+}
+
+.rp-score-top .xp-chip + .rp-run {
+  margin-left: 0;
+}
+
+.xp-chip.waiting b {
+  visibility: hidden;
+}
+
+/* Along the chip's foot, its ends cut by the corners. */
+.xp-chip-bar {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  background: linear-gradient(color-mix(in srgb, var(--goal-done) 22%, transparent) 0 0) bottom / 100% 4px no-repeat;
+}
+
+.xp-chip-bar i {
+  height: 4px;
+  background: var(--goal-done);
+  transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* What was earned: shown beside the chip, then into the shield, which beats as it arrives (the bar too). */
+.xp-chip em {
+  position: absolute;
+  right: calc(100% + 8px);
+  z-index: 1;
+  font: normal 700 16px/1 var(--font-ui);
+  white-space: nowrap;
+  opacity: 0;
+  animation: xp-in 0.85s both;
+}
+
+.xp-chip.got .xp-shield {
+  animation: xp-beat 0.6s 0.74s cubic-bezier(0.3, 0, 0.3, 1);
+}
+
+.xp-chip.got .xp-chip-bar i {
+  transition-delay: 0.78s;
+}
+
+@keyframes xp-in {
+  0% {
+    opacity: 0;
+    transform: translateX(-8px);
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  25%,
+  58% {
+    opacity: 1;
+    transform: none;
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.6);
+  }
+
+  90% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateX(calc(50% + 29px)) scale(0.35);
+  }
+}
+
+@keyframes xp-beat {
+  0%,
+  100% {
+    scale: 1;
+  }
+
+  28% {
+    scale: 1.34;
+  }
+
+  52% {
+    scale: 0.96;
+  }
+
+  74% {
+    scale: 1.12;
+  }
+}
+
+/* A number on a lock's wheels (Wheels.tsx): each place is a window on its digits, which fade at its edges. */
+.wheels {
+  --cell: 22px;
+  display: inline-flex;
+  line-height: var(--cell);
+}
+
+.wheels > span {
+  height: var(--cell);
+  overflow: hidden;
+  -webkit-mask: linear-gradient(transparent, #000 16% 84%, transparent);
+  mask: linear-gradient(transparent, #000 16% 84%, transparent);
+}
+
+.wheels i {
+  display: block;
+  font-style: normal;
+  translate: 0 calc(var(--to) * -1 * var(--cell));
+}
+
+.wheels i.rolls {
+  animation: wheel-roll var(--ms) cubic-bezier(0.35, 0, 0.25, 1.22);
+}
+
+.wheels i > span {
+  display: block;
+  height: var(--cell);
+  text-align: center;
+  white-space: pre;
+}
+
+@keyframes wheel-roll {
+  from {
+    translate: 0 calc(var(--from) * -1 * var(--cell));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xp-chip em,
+  .xp-chip.got .xp-shield,
+  .wheels i.rolls {
+    animation: none;
+  }
+
+  .xp-chip-bar i {
+    transition: none;
+  }
+}
+
+/* Whose move it is, level with Hint while you solve; a square of their colour. */
 .rp-mover {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  margin-left: auto;
   color: var(--text-2);
   font: 600 15px/1 var(--font-ui);
   white-space: nowrap;
 }
 
 .rp-mover i {
-  width: 13px;
-  height: 13px;
-  border-radius: 4px;
+  box-sizing: border-box;
+  width: 12px;
+  height: 12px;
+  border-radius: 3.5px;
   background: #fff;
-  box-shadow: 0 0 0 1.5px var(--muted);
 }
 
 .rp-mover.black i {
   background: #1c1c1f;
+}
+
+/* A thin line only round the one that's close to the page's colour. */
+:root:not([data-theme='light']) .rp-mover.black i,
+:root[data-theme='light'] .rp-mover.white i {
+  border: 1px solid color-mix(in srgb, var(--text) 34%, transparent);
 }
 
 /* Focus says it under the card, with how it went. */
@@ -16466,24 +16653,25 @@ a.gs-brand:focus-visible {
   display: none;
 }
 
-/* The puzzle's own numbers under a line, once it's over. */
+/* The puzzle's own numbers once it's over, each in a thin line. */
 .rp-facts {
   display: flex;
-  gap: 20px;
+  gap: 8px;
   margin: 0;
-  padding-top: 18px;
-  border-top: 1px solid var(--border);
 }
 
 .rp-facts div {
   flex: 1;
   min-width: 0;
+  padding: 13px 14px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
   animation: rise-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 /* The theme's name is the long one. */
 .rp-facts div:first-child {
-  flex-grow: 1.65;
+  flex-grow: 1.45;
 }
 
 .rp-facts div:nth-child(2) {
@@ -16495,8 +16683,17 @@ a.gs-brand:focus-visible {
 }
 
 .rp-facts dt {
+  display: flex;
+  align-items: center;
+  gap: 7px;
   color: var(--muted);
   font: 550 14px/1 var(--font-ui);
+}
+
+.rp-facts dt svg {
+  flex: none;
+  width: 17px;
+  height: 17px;
 }
 
 .rp-facts dd {
@@ -16510,14 +16707,13 @@ a.gs-brand:focus-visible {
 }
 
 /* Home's streak (.home-streak-count), in the card's top row; grey until a puzzle is solved. The number a little
-   apart from the flame, its ink on the flame's middle (measured: digit 12-24px, flame 9-26px). */
+   apart from the flame, level with your level's. */
 .rp-run.home-streak-count {
   height: auto;
 }
 
 .rp-run.home-streak-count b {
   margin-left: -0.5px;
-  translate: 0 1px;
 }
 
 .rp-run:not(.lit) {
@@ -17474,7 +17670,7 @@ a.gs-brand:focus-visible {
   }
 
   .rp-under-board .rp-score.rated {
-    gap: 14px;
+    gap: 10px;
   }
 
   /* On the number's own line: the three rows stay clear of the buttons. */
@@ -17485,10 +17681,6 @@ a.gs-brand:focus-visible {
 
   .rp-under-board .rp-label {
     flex-basis: auto;
-  }
-
-  .rp-under-board .rp-facts {
-    padding-top: 12px;
   }
 
   .rp-under-board .rp-recent {
@@ -17563,6 +17755,7 @@ a.gs-brand:focus-visible {
   .rp-delta,
   .rp-recent li.now,
   .rp-go-acts > *,
+  .rp-cassie,
   .rp-menu,
   .rp-menu.leaving,
   .dp-fold,
@@ -17573,7 +17766,10 @@ a.gs-brand:focus-visible {
 
   .rp-morph,
   .rp-morph > span,
-  .rp-gear svg {
+  .rp-gear svg,
+  .rp-cassie-words,
+  .rp-float-pill,
+  .rp-float-pill > * {
     transition: none;
   }
 }
@@ -17660,7 +17856,7 @@ a.gs-brand:focus-visible {
     height: 26px;
   }
 
-  .puzzles-page .rp-under-board .rp-recent:not(.sp-pills) li:nth-last-child(n + 9) {
+  .puzzles-page .rp-under-board .rp-recent:not(.sp-pills, .rp-row) li:nth-last-child(n + 9) {
     display: none;
   }
 
@@ -17709,6 +17905,684 @@ a.gs-brand:focus-visible {
   .rp-bar-foot .rp-step svg {
     width: 26px;
     height: 26px;
+  }
+}
+
+/* ═══════════════ Rated's own look (.rated-page) ═══════════════
+   Buttons as big as their words, filled and with the numbers' 12px corners; the last results in bigger pills over the arrows, so the board takes the height under it. */
+.puzzles-page .rated-page {
+  --go-w: 84px;
+  --rp-fill: var(--surface-3);
+}
+
+:root[data-theme='light'] .puzzles-page .rated-page {
+  --rp-fill: var(--surface-4);
+}
+
+.rated-page .rp-go {
+  --go-w: inherit;
+  height: 48px;
+}
+
+.rated-page .rp-go.resume {
+  --go-w: 108px;
+}
+
+.rp-btn {
+  flex: none;
+  height: 48px;
+  padding: 0 16px 0 13px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--rp-fill);
+  color: var(--text);
+  font: 700 17px/1 var(--font-ui);
+  white-space: nowrap;
+}
+
+.rp-btn:hover {
+  background: color-mix(in srgb, var(--text) 8%, var(--rp-fill));
+}
+
+.rp-btn svg {
+  width: 22px;
+  height: 22px;
+  fill: currentColor;
+}
+
+.rp-btn.rp-analyse svg {
+  width: 23px;
+  height: 23px;
+}
+
+.rp-again {
+  position: absolute;
+  top: 0;
+  right: calc(var(--go-w) + 8px);
+  width: 48px;
+  padding: 0;
+  justify-content: center;
+}
+
+/* (Its arrowhead puts the drawing up and to the left of its box: moved back to the button's middle.) */
+.rp-btn.rp-again svg {
+  width: 26px;
+  height: 26px;
+  fill: none;
+  translate: 1.1px 0.9px;
+}
+
+/* Whose move it is, and Skip after a miss. */
+.rp-go-end {
+  position: absolute;
+  top: 0;
+  right: 0;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.rp-skip-btn {
+  padding: 0 16px;
+}
+
+.puzzles-page .rated-page .rp-morph {
+  width: 108px;
+  border-radius: 12px;
+  font-size: 17px;
+}
+
+/* Alone on the blue it looks smaller than the words beside an icon at the same size. */
+.rated-page .rp-morph-to {
+  font-size: 19px;
+}
+
+.rated-page .resume .rp-morph-to {
+  font-size: 17px;
+}
+
+:root .puzzles-page .rated-page .rp-morph:not(.next) {
+  background: var(--rp-fill);
+}
+
+:root .puzzles-page .rated-page .rp-morph:not(.next):hover:not(:disabled) {
+  background: color-mix(in srgb, var(--text) 8%, var(--rp-fill));
+}
+
+.rated-page .rp-morph::before {
+  display: none;
+}
+
+.rated-page .rp-morph svg {
+  width: 24px;
+  height: 24px;
+}
+
+.puzzles-page .rated-page .rp-morph.wide {
+  width: 178px;
+}
+
+.puzzles-page .rated-page .rp-morph.next {
+  width: var(--go-w);
+}
+
+/* The arrows: 56px high, with an 8px ring and as much between them. */
+.puzzles-page .rated-page {
+  --pill-ring: 8px;
+  --step: 40px;
+}
+
+.puzzles-page .rated-page .rp-steps {
+  gap: var(--pill-ring);
+  background: var(--card);
+}
+
+:root .puzzles-page .rated-page .rp-step {
+  width: var(--step);
+  height: var(--step);
+  background: var(--surface-4);
+}
+
+:root .puzzles-page .rated-page .rp-step:disabled,
+:root[data-theme='light'] .puzzles-page .rated-page .rp-step {
+  background: var(--surface-3);
+}
+
+:root[data-theme='light'] .puzzles-page .rated-page .rp-step:disabled {
+  background: var(--surface-2);
+}
+
+:root .puzzles-page .rated-page .rp-step:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--text) 22%, var(--surface-4));
+}
+
+.puzzles-page .rated-page .rp-step svg {
+  width: 26px;
+  height: 26px;
+}
+
+/* Play it out, across from the arrows and round like one of them. Pointed at, it opens to say what it does. */
+.rp-cassie {
+  flex: none;
+  padding: var(--pill-ring);
+  border: 0;
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--text);
+  animation: rp-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 0.16s both;
+}
+
+.rp-cassie-key {
+  display: flex;
+  align-items: center;
+  height: var(--step);
+  padding: 0 10px;
+  border-radius: 999px;
+  background: var(--surface-4);
+}
+
+:root[data-theme='light'] .rp-cassie-key {
+  background: var(--surface-3);
+}
+
+.rp-cassie:hover .rp-cassie-key {
+  background: color-mix(in srgb, var(--text) 22%, var(--surface-4));
+}
+
+.rp-cassie svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+
+.rp-cassie-words {
+  display: grid;
+  grid-template-columns: 0fr;
+  opacity: 0;
+  font: 700 16px/1.3 var(--font-ui);
+  white-space: nowrap;
+  transition:
+    grid-template-columns 0.24s cubic-bezier(0.2, 0, 0, 1),
+    opacity 0.16s ease;
+}
+
+.rp-cassie-words > span {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.rp-cassie-words > span::before {
+  content: '';
+  display: inline-block;
+  width: 9px;
+}
+
+.rp-cassie-words > span::after {
+  content: '';
+  display: inline-block;
+  width: 5px;
+}
+
+.rp-cassie:is(:hover, :focus-visible) .rp-cassie-words {
+  grid-template-columns: 1fr;
+  opacity: 1;
+}
+
+.rated-page .rp-top .panel-gear {
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+}
+
+/* The last twenty. Faded where there's more that way. */
+.puzzles-page .rated-page .rp-row {
+  --left: 0px;
+  --right: 0px;
+  display: flex;
+  flex-wrap: nowrap;
+  flex: none;
+  gap: 6px;
+  width: 100%;
+  height: 32px;
+  overflow: auto hidden;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  mask-image: linear-gradient(90deg, transparent, #000 var(--left), #000 calc(100% - var(--right)), transparent);
+}
+
+.rp-row::-webkit-scrollbar {
+  display: none;
+}
+
+.puzzles-page .rated-page .rp-row.more-left {
+  --left: 26px;
+}
+
+.puzzles-page .rated-page .rp-row.more-right {
+  --right: 26px;
+}
+
+.puzzles-page .rated-page .rp-row li {
+  flex: none;
+  width: 46px;
+  height: 100%;
+  border-radius: 9px;
+}
+
+.puzzles-page .rated-page .rp-row li > * {
+  padding: 0;
+  font: 600 15px/1 var(--font-score);
+}
+
+/* The difficulty and the time (the theme is a word). */
+.rated-page .rp-facts div + div dd {
+  font-family: var(--font-score);
+  font-weight: 600;
+}
+
+/* The one on the board: its ring sits inside it, as the row would cut it off. */
+.puzzles-page .rated-page .rp-row li.open {
+  box-shadow:
+    inset 0 0 0 2px var(--text),
+    inset 0 0 0 4px var(--bg);
+}
+
+.rp-row button:focus-visible {
+  outline-offset: -3px;
+}
+
+@media (min-width: 1141px) {
+  /* The coach's row and the board, centred in the window. */
+  :root:not([data-focus]) .play-layout.rated-page {
+    --pad-y: 22px;
+    --board-size: round(
+      down,
+      max(280px, min(calc(100vh - 2 * var(--pad-y) - var(--player-h) - 20px), calc(100cqw - var(--panel-w) - var(--gap) - 2 * var(--pad-x)), 880px)),
+      var(--board-step)
+    );
+    --column-h: calc(var(--board-size) + var(--player-h) + 20px);
+    padding-top: max(var(--pad-y), calc((100vh - var(--column-h)) / 2));
+    padding-bottom: 0;
+  }
+
+  .puzzle-layout.puzzle-rated.rated-page .puzzle-below {
+    display: none;
+  }
+
+  /* 20px between that row, with the settings button, and what's under it. */
+  .rated-page .puzzle-above {
+    margin-bottom: 10px;
+  }
+
+  .rated-page .rp-top {
+    margin-bottom: 6px;
+  }
+
+  /* Two rows of eight at the column's foot, a little over the arrows. Both have their room from the first pill, so the first
+     row never moves. */
+  .puzzles-page .rated-page .rp-row {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    grid-template-rows: repeat(2, 32px);
+    height: auto;
+    margin-top: auto;
+    margin-bottom: 14px;
+    overflow: visible;
+    mask-image: none;
+  }
+
+  .puzzles-page .rated-page .rp-row li {
+    width: auto;
+  }
+
+  .puzzles-page .rated-page .rp-row li:nth-last-child(n + 17) {
+    display: none;
+  }
+
+  .rated-page .rp-facts {
+    margin-top: 2px;
+  }
+
+  .rated-page .rp-nav {
+    margin-top: 2px;
+    margin-bottom: 0;
+  }
+
+}
+
+@media (max-width: 1140px) {
+  .puzzles-page .rated-page .rp-under-board {
+    gap: 7px;
+    margin-top: -6px;
+    padding-top: 0;
+  }
+
+  /* Rating over the number, as on a computer; your XP and run level with both. */
+  .rated-page .rp-under-board .rp-score-top {
+    position: relative;
+    min-height: 48px;
+    padding-top: 21px;
+    box-sizing: border-box;
+  }
+
+  .rated-page .rp-under-board .rp-label {
+    position: absolute;
+    top: 0;
+    left: 0;
+  }
+
+  .rated-page .rp-under-board .puzzle-num {
+    font-size: 30px;
+    line-height: 27px;
+  }
+
+  /* (As tall as the number's line, so the row stays put as it comes.) */
+  .rated-page .rp-under-board .rp-delta {
+    margin-block: -1px;
+  }
+
+  .rated-page .rp-under-board .rp-score-top :is(.xp-chip, .rp-run) {
+    margin-block: -21px 0;
+  }
+
+  /* Under your rating while you solve; the puzzle's numbers take its place. */
+  .rp-under-board .rp-mover {
+    align-self: flex-start;
+    margin: 7px 0 0;
+  }
+
+  .rated-page .rp-under-board .rp-facts {
+    margin-top: 5px;
+  }
+
+  /* Straight under the board, the rating and the rest below it. */
+  .puzzles-page .rated-page .rp-under-board .rp-row {
+    box-sizing: border-box;
+    height: 36px;
+    margin: 0 0 8px;
+    padding: 0;
+  }
+
+  .puzzles-page .rated-page .rp-under-board .rp-row li {
+    display: block;
+    flex: none;
+    width: 52px;
+    border-radius: 10px;
+  }
+
+  .puzzles-page .rated-page .rp-under-board .rp-row li > * {
+    font-size: 17px;
+  }
+
+  .puzzles-page .rated-page .rp-bar-foot {
+    gap: 10px;
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .puzzles-page .rated-page .rp-bar-foot .rp-go {
+    --go-w: 92px;
+    height: 48px;
+  }
+
+  .puzzles-page .rated-page .rp-bar-foot .rp-go.resume {
+    --go-w: 108px;
+  }
+
+  .rp-btn.rp-again svg {
+    translate: 0.8px 0.8px;
+  }
+
+  /* Play it out is only its icon; few use it. */
+  .rated-page .rp-bar-foot .rp-go-acts .rp-btn:not(.rp-analyse) {
+    width: 48px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  /* The arrows float over the page as one round button you can drag anywhere (its scroll margins are how near the
+     screen's edges it goes). Until you do, it's over Next. Open, it's both arrows. */
+  .rp-float {
+    --float: calc(var(--step) + 2 * var(--pill-ring));
+    position: fixed;
+    z-index: 5;
+    right: 16px;
+    bottom: calc(78px + var(--safe-bottom));
+    width: var(--float);
+    height: var(--float);
+    scroll-margin: calc(8px + var(--safe-top, 0px)) 8px calc(8px + var(--safe-bottom));
+  }
+
+  .rp-float.placed {
+    right: auto;
+    bottom: auto;
+    left: calc(8px + var(--x) * (100% - var(--float) - 16px));
+    top: calc(8px + var(--safe-top, 0px) + var(--y) * (100% - var(--float) - 16px - var(--safe-top, 0px) - var(--safe-bottom)));
+  }
+
+  .rp-float-pill {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 999px;
+    background: var(--card);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+    overflow: hidden;
+    transition: width 0.22s cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  :root[data-theme='light'] .rp-float-pill {
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.16);
+  }
+
+  .rp-float-pill.to-right {
+    right: auto;
+    left: 0;
+  }
+
+  .rp-float-pill.open {
+    width: calc(2 * var(--step) + 3 * var(--pill-ring));
+  }
+
+  .rp-float-key,
+  .rp-float-steps {
+    position: absolute;
+    top: 0;
+    right: 0;
+    transition: opacity 0.16s ease;
+  }
+
+  .rp-float-pill.to-right > * {
+    right: auto;
+    left: 0;
+  }
+
+  .rp-float-key {
+    width: var(--float);
+    height: var(--float);
+    padding: var(--pill-ring);
+    border: 0;
+    background: none;
+    color: var(--text);
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  .rp-float-key:active {
+    cursor: grabbing;
+  }
+
+  .rp-float-key svg {
+    box-sizing: border-box;
+    display: block;
+    width: var(--step);
+    height: var(--step);
+    padding: 7px;
+    border-radius: 50%;
+    background: var(--surface-4);
+  }
+
+  :root[data-theme='light'] .rp-float-key svg {
+    background: var(--surface-3);
+  }
+
+  .rp-float-steps,
+  .rp-float-pill.open .rp-float-key {
+    opacity: 0;
+  }
+
+  .rp-float-pill.open .rp-float-steps {
+    opacity: 1;
+  }
+
+  .puzzles-page .rated-page .rp-float .rp-steps {
+    margin: 0;
+    background: none;
+  }
+}
+
+/* Solving on a phone, the board stops at the page's margins, in line with what's under it. */
+@media (max-width: 640px) {
+  .puzzles-page.solving .play-layout {
+    --board-size: calc(100vw - 32px);
+  }
+
+  .puzzles-page.solving .play-layout.rated-page {
+    --board-size: min(100vw - 32px, max(480px, var(--app-h) - 440px));
+  }
+
+  .puzzles-page.solving .board-cg {
+    border-radius: 8px;
+  }
+
+  .puzzles-page.solving .play-layout > .play-panel {
+    margin: 0 -4px;
+  }
+
+  .puzzles-page.solving .puzzle-above .rp-coach {
+    padding-inline: 0;
+  }
+}
+
+/* A tablet, or a narrow window: the board leaves room for the puzzle's numbers and your last results. */
+@media (min-width: 641px) and (max-width: 1140px) {
+  .puzzles-page.solving .play-layout.rated-page {
+    --board-size: clamp(264px, var(--app-h) - 436px, 640px);
+  }
+}
+
+/* Narrower, or too short for more than the buttons' height: smaller arrows. */
+@media (max-width: 389px), (max-width: 600px) and (max-height: 719px) {
+  .puzzles-page .rated-page {
+    --pill-ring: 6px;
+    --step: 36px;
+  }
+}
+
+/* A taller phone has room to let it breathe. */
+@media (max-width: 600px) and (min-height: 860px) {
+  .puzzles-page .rated-page .rp-under-board {
+    gap: 10px;
+    margin-top: -10px;
+  }
+}
+
+/* A shorter phone: what's under the board closes up. */
+@media (max-width: 600px) and (max-height: 859px) {
+  .puzzles-page .rated-page .rp-under-board {
+    gap: 6px;
+    margin-top: -12px;
+  }
+
+  .rated-page .rp-under-board .rp-mover {
+    margin-top: 4px;
+  }
+
+  .rated-page .rp-under-board .rp-facts {
+    margin-top: 0;
+  }
+
+  .rated-page .rp-facts div {
+    padding: 8px 10px;
+  }
+
+  .puzzles-page .rated-page .rp-under-board .rp-row {
+    height: 32px;
+  }
+}
+
+/* Shorter still: Rating beside its number, so whose move it is stays over the foot. */
+@media (max-width: 600px) and (max-height: 719px) {
+  .rated-page .rp-under-board .rp-score-top {
+    min-height: 0;
+    padding-top: 0;
+  }
+
+  .rated-page .rp-under-board .rp-label {
+    position: static;
+  }
+
+  .rated-page .rp-under-board .rp-score-top :is(.xp-chip, .rp-run) {
+    height: 38px;
+    margin-block: 0;
+    padding: 0 10px 0 7px;
+  }
+
+  /* No room beside the chip: only the beat. */
+  .xp-chip em {
+    display: none;
+  }
+
+  .rated-page .rp-under-board .rp-mover {
+    margin-top: 0;
+  }
+}
+
+/* A narrow phone: smaller buttons, so the foot's row fits, and the numbers without their icons. */
+@media (max-width: 420px) {
+  .puzzles-page .rated-page .rp-bar-foot .rp-go:is(.rp-go, .resume) {
+    --go-w: 84px;
+  }
+
+  .rated-page .rp-bar-foot .resume .rp-morph-to {
+    font-size: 16px;
+  }
+
+  .puzzles-page .rated-page .rp-bar-foot .rp-morph:not(.wide, .next) {
+    width: 96px;
+    font-size: 17px;
+  }
+
+  .rated-page .rp-bar-foot :is(.rp-again, .rp-go-acts .rp-btn:not(.rp-analyse)) {
+    width: 44px;
+  }
+
+  .rp-bar-foot .rp-again {
+    right: calc(var(--go-w) + 6px);
+  }
+
+  .rated-page .rp-bar-foot .rp-go-acts {
+    gap: 6px;
+  }
+
+  .rp-facts dt svg {
+    display: none;
+  }
+
+  .rp-facts div {
+    padding: 11px 10px 10px;
+  }
+
+  .rp-bar-foot .rp-skip-btn {
+    padding: 0 12px;
+    font-size: 16px;
   }
 }
 
@@ -25297,6 +26171,25 @@ a.you-row:active {
     height: calc(var(--round) * 0.56);
   }
 
+  /* Rated: a bare arrow and the settings, in line with what's under them. */
+  .cassie-top.plain {
+    padding: 0 16px;
+  }
+
+  .cassie-top.plain .an-back {
+    padding: 0;
+    justify-content: flex-start;
+    justify-items: start;
+    background: none;
+    box-shadow: none;
+  }
+
+  .cassie-top.plain .an-back svg {
+    width: 27px;
+    height: 27px;
+    margin-left: -4px;
+  }
+
   /* A small logo in the middle. */
   .cassie-top {
     position: relative;
@@ -25423,13 +26316,8 @@ a.you-row:active {
 
   /* Once it's over: the board higher, Cassie and you in small rows, the moves, a card to review the game, and at the
      foot New game (main blue), Rematch (outlined) and the arrows. The knight is at the top, beside Board settings. */
-  .cassie-top .rp-knight {
+  .cassie-top .rp-analyse {
     margin-right: 8px;
-  }
-
-  .cassie-top .rp-knight svg {
-    width: 22px;
-    height: 22px;
   }
 
   .play-game:has(.cassie-phone.over) .play-board {

@@ -15,7 +15,7 @@ import { TypedLine } from '../../components/TypedLine'
 import { useMoveSounds } from '../../hooks/useMoveSounds'
 import { LEFT_ALONE_MS, useAwake } from '../../lib/awake'
 import { coachWords, lineKey, linesOf, metMoves, nextUnknown, posKey, wrongWords, type Course, type LineState, type Opening, type OpeningProgress, type PlayedLine } from '../../lib/courses'
-import { KNIGHT } from '../../lib/nav'
+import { ANALYSE } from '../../lib/nav'
 import { playItOut } from '../../lib/practice'
 import { navigate } from '../../lib/router'
 import { writeSession } from '../../lib/session'
@@ -248,9 +248,9 @@ export function Learn({ opening, course, lineId, progress, record, settings, pho
     writeSession({ pgn, orientation: opening.side, board: true, currentPly: Math.min(ply, played), evals: {}, engine: true, from: location.pathname })
     onOpenAnalysis()
   }
-  const knight = (
-    <button className="icon-btn rp-round rp-knight" onClick={analyse} aria-label="Analysis board" title="Analysis board">
-      <NavItemIcon item={KNIGHT} />
+  const analyseButton = (
+    <button className="icon-btn rp-round rp-analyse" onClick={analyse} aria-label="Analysis board" title="Analysis board">
+      <NavItemIcon item={ANALYSE} />
     </button>
   )
   const about = `/openings/${opening.id}`
@@ -298,7 +298,7 @@ export function Learn({ opening, course, lineId, progress, record, settings, pho
             {slot &&
               createPortal(
                 <>
-                  {knight}
+                  {analyseButton}
                   <button className="icon-btn rp-round ot-menu-btn" onClick={() => setListOpen(!listOpen)} aria-expanded={listOpen} aria-label="Lines" title="Lines">
                     <svg className="line-icon" viewBox="0 0 24 24" aria-hidden>
                       <path d="M9.5 6.5H20M9.5 12H20M9.5 17.5H20M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01" />
@@ -337,7 +337,7 @@ export function Learn({ opening, course, lineId, progress, record, settings, pho
               {list}
             </section>
             <div className="rp-nav">
-              {knight}
+              {analyseButton}
               <span className="rp-nav-gap" />
               {arrows}
             </div>

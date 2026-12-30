@@ -45,16 +45,16 @@ export function HomeCounts({ streak }: { streak: number }) {
 
 const SHOW_MS = 1800
 
-/** What's just been earned, for a moment: only what comes while this is on the page. */
-function useJustEarned() {
+/** What's just been earned, for a moment (from when it's no longer `held`): only what comes while this is on the page. */
+function useJustEarned(held = false) {
   const gain = useXpGain()
   const [seen, setSeen] = useState(gain?.n)
   const shown = gain && gain.n !== seen ? gain : null
   useEffect(() => {
-    if (!shown) return
+    if (!shown || held) return
     const t = setTimeout(() => setSeen(shown.n), SHOW_MS)
     return () => clearTimeout(t)
-  }, [shown])
+  }, [shown, held])
   return shown
 }
 
@@ -84,6 +84,36 @@ export function XpStrip() {
         <em>{xp === undefined ? '000 / 000' : `${num(now.into)} / ${num(now.need)}`}</em>
       )}
     </div>
+  )
+}
+
+/**
+ * Your XP in a chip (Rated): your level, and a bar along its foot to the next. What a puzzle earns slides in from
+ * beside it, and as it arrives the shield beats and the bar grows. `held`: the puzzle's points are still on their way to
+ * your rating, so it waits as it was. Reaching a level fills the bar first, then the next one starts. A guest has none.
+ */
+export function XpChip({ held = false }: { held?: boolean }) {
+  const xp = useMyXp()
+  const gain = useJustEarned(held)
+  if (xp === null) return null
+  const now = levelAt((xp ?? 0) - (gain && held ? gain.xp : 0))
+  const landed = gain && !held
+  const filled = landed && gain.level < now.level
+  const level = filled ? gain.level : now.level
+  const label = xp === undefined ? 'Your XP' : `Level ${level} · ${num(now.need - now.into)} XP to level ${now.level + 1}`
+  return (
+    <span className={`xp-chip ${xp === undefined ? 'waiting' : ''} ${landed ? 'got' : ''}`} role="img" title={label} aria-label={label}>
+      {landed && (
+        <em key={gain.n} aria-hidden>
+          +{gain.xp} XP
+        </em>
+      )}
+      <Shield />
+      <b>{xp === undefined ? '00' : level}</b>
+      <span className="xp-chip-bar" aria-hidden>
+        <i key={level} style={{ width: `${xp === undefined ? 0 : filled ? 100 : (now.into / now.need) * 100}%` }} />
+      </span>
+    </span>
   )
 }
 

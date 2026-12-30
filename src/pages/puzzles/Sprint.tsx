@@ -15,7 +15,7 @@ import { Gear } from '../../components/UserCard'
 import { XpStrip } from '../../components/Xp'
 import { useMediaQuery } from '../../hooks/useMediaQuery'
 import { levelUpReady } from '../../lib/myXp'
-import { KNIGHT } from '../../lib/nav'
+import { ANALYSE } from '../../lib/nav'
 import { canPlayOut, playItOut } from '../../lib/practice'
 import { nextRatedLine, nextThemeLine } from '../../lib/puzzleData'
 import { parsePuzzleLine, playerColor, puzzleGoal, solvedLine, sprintRating, SPRINT_MODES, SPRINT_START, SPRINT_STRIKES, themeName, type Puzzle, type SprintMode } from '../../lib/puzzles'
@@ -1162,7 +1162,7 @@ function SprintReview(props: { entry: RunEntry; puzzle: Puzzle; settings: Settin
         </button>
       )}
       <button
-        className="icon-btn rp-round rp-knight"
+        className="icon-btn rp-round rp-analyse"
         onClick={() => {
           onLeave()
           analysePuzzle(puzzle, puzzle.moves, onOpenAnalysis)
@@ -1170,7 +1170,7 @@ function SprintReview(props: { entry: RunEntry; puzzle: Puzzle; settings: Settin
         aria-label="Analyse"
         title="Analyse, with the solution"
       >
-        <NavItemIcon item={KNIGHT} />
+        <NavItemIcon item={ANALYSE} />
       </button>
       {canPlayOut(s.node.fen) && (
         <button
