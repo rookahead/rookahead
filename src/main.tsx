@@ -59,6 +59,11 @@ if (!forwardToApp()) {
   )
   // The placeholder page from index.html fades into the app rather than cutting to it.
   const fade = container.querySelector('.boot') && 'startViewTransition' in document && !matchMedia('(prefers-reduced-motion: reduce)').matches
-  if (fade) startViewTransition(() => flushSync(() => root.render(app)))
-  else root.render(app)
+  const show = () => {
+    if (fade) startViewTransition(() => flushSync(() => root.render(app)))
+    else root.render(app)
+  }
+  // A stylesheet that failed is being fetched again (index.html): not before it's in, or the page measures itself bare.
+  if (document.getElementById('styles-missing')) document.addEventListener('styles-in', show, { once: true })
+  else show()
 }
