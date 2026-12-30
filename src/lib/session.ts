@@ -20,6 +20,8 @@ export interface Session {
   classes?: (MoveClass | null)[]
   /** Start a review on arrival (a game picked on the home page). Cleared once read. */
   review?: boolean
+  /** That review was cut off by the page going away: it starts again by itself, but only once. */
+  resumed?: boolean
   /** Open on the engine rather than the review (a position loaded on another page). Cleared once read, but kept for a puzzle. */
   engine?: boolean
   /** A reviewed game just picked from your games: a phone runs through it before the report. Cleared once read. */
@@ -45,6 +47,16 @@ export function writeSession(session: Session): void {
   } catch {
     // Storage full or unavailable — not fatal.
   }
+}
+
+/**
+ * What's saved of a game's review. Only a finished one's evals: half of them would open as a finished review with no
+ * accuracy. One cut off (a reload, or a phone short of memory) starts again on the way back, unless it already has
+ * (`resumed`): a phone that can't get through it would go round and round.
+ */
+export function savedReview(status: 'idle' | 'running' | 'done', evals: Session['evals'], resumed: boolean): Pick<Session, 'evals' | 'review' | 'resumed'> {
+  if (status === 'done') return { evals }
+  return status === 'running' && !resumed ? { evals: {}, review: true, resumed: true } : { evals: {} }
 }
 
 /** How long a game counts as the one you were just on, for Game review from the menu. */

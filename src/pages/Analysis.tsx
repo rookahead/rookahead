@@ -72,7 +72,7 @@ import { sendVerdictReport } from '../lib/reports'
 import { goBack as leavePage, navigate } from '../lib/router'
 import { PUZZLE_EVENT } from '../lib/puzzleAnalysis'
 import { accuracyByPhase } from '../lib/phases'
-import { readSession, writeSession, type Session } from '../lib/session'
+import { readSession, savedReview, writeSession, type Session } from '../lib/session'
 import type { Settings } from '../lib/settings'
 import { ownSide, withUsername } from '../lib/ownSide'
 import { clampPly, decodeShare, encodeShare, fromSharedGame, parseShareHash, toSharedGame, type ShareError } from '../lib/share'
@@ -120,6 +120,7 @@ function restoreSession(): {
   evals: Record<string, PositionEval>
   classes: Record<string, MoveClass> | null
   review: boolean
+  resumed: boolean
   replay: boolean
   engine: boolean
   seenAt: number
@@ -140,7 +141,7 @@ function restoreSession(): {
         if (cls) classes![node.id] = cls
       })
     }
-    return { game: { tree, headers }, orientation: s.orientation, watching: Boolean(s.watching), shared: Boolean(s.shared), board: Boolean(s.board), currentId: current.id, evals: s.evals ?? {}, classes, review: Boolean(s.review), replay: Boolean(s.replay), engine: Boolean(s.engine), seenAt: s.seenAt ?? 0 }
+    return { game: { tree, headers }, orientation: s.orientation, watching: Boolean(s.watching), shared: Boolean(s.shared), board: Boolean(s.board), currentId: current.id, evals: s.evals ?? {}, classes, review: Boolean(s.review), resumed: Boolean(s.resumed), replay: Boolean(s.replay), engine: Boolean(s.engine), seenAt: s.seenAt ?? 0 }
   } catch {
     return null
   }
@@ -244,6 +245,11 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
   })
   const reviewing = review.status === 'running'
   const timeLeft = useTimeLeft(review)
+  // The review running is one the page came back to, until it ends: it isn't started a third time.
+  const resumed = useRef(restored?.resumed ?? false)
+  useEffect(() => {
+    if (reviewing) return () => void (resumed.current = false)
+  }, [reviewing])
   // Analysis stays mounted, so this review can still be running on another page: a batch waits for it.
   useEffect(() => {
     holdBatch('review', reviewing)
@@ -552,7 +558,7 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
       shared: fromLink || undefined,
       board: scratch || undefined,
       currentPly: isMainline(tree, node.id) ? node.ply - line[0].ply : 0,
-      evals: review.evals,
+      ...savedReview(review.status, review.evals, resumed.current),
       classes: sharedClasses ? line.slice(1).map((n) => sharedClasses[n.id] ?? null) : undefined,
       // A puzzle has no game to review: a refresh finds it on the engine again.
       engine: (tab === 'analysis' && headers.Event === PUZZLE_EVENT) || undefined,
@@ -561,7 +567,7 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
     }
     const timer = setTimeout(flushSession, 400)
     return () => clearTimeout(timer)
-  }, [sessionPgn, tree, orientation, watching, fromLink, scratch, node, line, review.evals, sharedClasses, tab, headers, flushSession])
+  }, [sessionPgn, tree, orientation, watching, fromLink, scratch, node, line, review.status, review.evals, sharedClasses, tab, headers, flushSession])
 
   // Remember each finished review, so the home page can show its accuracy and reopen it instantly.
   // Not a game the player only watched: its moves aren't theirs to drill as mistakes.
