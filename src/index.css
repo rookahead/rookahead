@@ -1026,7 +1026,7 @@ svg {
   letter-spacing: -0.02em;
 }
 
-/* The sidebar's head: the logo, a little taller than the name beside it in two lines (Wordmark.tsx,
+/* The sidebar's head: the logo, as tall as the name beside it in two lines (Wordmark.tsx,
    StackedWordmark), on the menu's lines: its middle on the icons' (36px, the rail's centre too, so it stays put when
    the sidebar folds), the name from where the words start (58px). */
 .sidebar .sidebar-brand {
@@ -1034,14 +1034,18 @@ svg {
   gap: 5px;
 }
 
-.sidebar .brand-logo {
+/* No tile here: the rook alone in the text's colour, solid as the icons under it and as tall as the name's two lines (28px). */
+:root .sidebar .brand-logo {
   width: 34px;
   height: 34px;
+  background: none;
+  color: var(--text);
 }
 
 .sidebar .brand-logo svg {
-  width: 25px;
-  height: 25px;
+  width: 37.33px;
+  height: 37.33px;
+  margin: -1.67px;
 }
 
 .wordmark-stack {
@@ -1062,7 +1066,7 @@ svg {
   margin-left: 9px;
 }
 
-/* Black and white, as the tile: ROOK's R and K dimmed, its O's in the text's colour with the coach's eyes in the
+/* Black and white, as the logo: ROOK's R and K dimmed, its O's in the text's colour with the coach's eyes in the
    page's, looking right; AHEAD in the text's colour. */
 .wm-dim {
   fill: #8c8c90;

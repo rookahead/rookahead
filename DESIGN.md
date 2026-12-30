@@ -191,7 +191,7 @@ Shapes are rounded rectangles throughout. Avatars and status dots are the only c
 
 ### Brand & accent
 
-- **Primary** ({colors.primary}): every button that does the main thing: Review, Play, Sign up. (The logo is the board's blue #3c6bd7 rook on a square tile of its light blue #a5b9e8: the tab icon, the app icons and everywhere outside the site. On the site itself (sidebar, header, blog) it's black and white: a black rook on a square white tile, white on black in the light theme.)
+- **Primary** ({colors.primary}): every button that does the main thing: Review, Play, Sign up. (The logo is the board's blue #3c6bd7 rook on a square tile of its light blue #a5b9e8: the tab icon, the app icons and everywhere outside the site. On the site itself (header, blog) it's black and white: a black rook on a square white tile, white on black in the light theme. In the sidebar there's no tile, only the rook in the text's colour.)
 - **Primary hover** ({colors.primary-hover}): the same button, pointed at.
 - **Link** ({colors.link}): words in the accent colour on dark: links, the name in the greeting, the current page in
   the sidebar, outlined row buttons. The primary blue is too dark to read as text on charcoal; this lighter blue is
@@ -263,7 +263,7 @@ ROOKAHEAD in one word, drawn, not typed (src/wordmark.json, from Russo One, OFL)
 - **AHEAD** leans 16° in the link blue, and its A is pushed into the K. The K is cut along the A's edge, leaving a
   thin gap, so AHEAD grows out of ROOK.
 - Beside the logo tile it's 13.5px tall at the capitals, centred on the tile by its capitals.
-- In the sidebar it's stacked, ROOK over AHEAD, 6px from the tile: R and K grey (#8c8c90), the O's in the text colour
+- In the sidebar it's stacked, ROOK over AHEAD, beside the rook: R and K grey (#8c8c90), the O's in the text colour
   each with the coach's oval eye in the page's colour, set towards its right (looking ahead), AHEAD in the text colour.
 - On the sign-in page it fills the blue half, its letters flying in.
 
@@ -549,8 +549,8 @@ name (rating), when · the result, the !! badge; the move; its board. The board 
 
 **Time choices**: segmented rectangles (30px tall, radius 9px), the picked one filled with the card's text colour.
 
-**Sidebar**: at the top the logo (a 34px black-and-white tile, 2px in from the bars' left edge) and beside it the name in two lines: ROOK (R and K
-dimmed, the O's solid eyes with pupils looking ahead) over AHEAD in white, set 9px to the right; 12px capitals, the two lines (28px) a little shorter than the tile. Then Home, Play, Puzzles, Study (our rook in a graduation cap; a menu: Analysis
+**Sidebar**: at the top the logo (the rook alone in the text's colour, no tile, 28px tall, its middle on the icons') and beside it the name in two lines: ROOK (R and K
+dimmed, the O's solid eyes with pupils looking ahead) over AHEAD in white, set 9px to the right; 12px capitals, the two lines (28px) as tall as the rook. Then Home, Play, Puzzles, Study (our rook in a graduation cap; a menu: Analysis
 board, and Bootcamp with its tent), Community (three pawns; a menu: Feed, Leaderboard with three rook towers, and Blog), Game review (the game you were just on, or Load a game; a soft wash of the board's light square, its word and icon
 in that blue, and a pill of it at the row's end counting this week's games not reviewed yet, up to 99+; in light, the
 Play online card's pale blue under navy words, with a navy count). At the foot, Help us get better (an 88px
