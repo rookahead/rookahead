@@ -13,8 +13,6 @@ export interface NavItem {
   grid?: number
   /** Lines (with a width) and shapes taken out of the icon, where even-odd can't: they cross its edge. */
   cuts?: { d: string; width?: number }[]
-  /** Other pages that light it up. A row with no page of its own never is: the page is in its menu. */
-  also?: Route[]
   /** Its own pages, shown beside it when it's pointed at (desktop): Community's feed, leaderboard and blog, Study's two boards. */
   menu?: NavShortcut[]
   /** Its menu opens under its row and pushes the rest down. */
@@ -98,13 +96,11 @@ const SHIELD = 'M12 1.8L20.5 4.8V11.2C20.5 16.6 17 20.6 12 22.4C7 20.6 3.5 16.6 
 const DOTS = 'M5 9.9A2.1 2.1 0 1 1 4.99 9.9ZM12 9.9A2.1 2.1 0 1 1 11.99 9.9ZM19 9.9A2.1 2.1 0 1 1 18.99 9.9Z'
 
 export const NAV_ITEMS: NavItem[] = [
-  // The logo goes Home too, but a row of its own is easier to find. A rook with a door: a rook you live in. Lit up while
-  // you play too: that's where you started it.
+  // The logo goes Home too, but a row of its own is easier to find. A rook with a door: a rook you live in.
   {
     id: 'home',
     label: 'Home',
     path: '/',
-    also: ['play'],
     icon: 'M5 3H8V5H10.5V3H13.5V5H16V3H19V11H15.5C15.5 15 16.5 17 19.5 18V21H4.5V18C7.5 17 8.5 15 8.5 11H5ZM10.4 21V17.9A1.6 1.6 0 0 1 13.6 17.9V21Z',
   },
   {

@@ -248,8 +248,8 @@ export function Sidebar({ route, rail: folded, footer, onGameReview }: Props) {
       <nav className="sidebar-nav" aria-label="Main">
         {NAV_ITEMS.map((item) => {
           const icon = <NavItemIcon item={item} />
-          // A row that only opens a menu is never where you are: the page is one of the menu's.
-          const here = item.path !== null && (route === item.id || Boolean(item.also?.includes(route)))
+          // Lit on its own page only: not on a board opened from it (a game, a puzzle), and never for a row that only opens a menu.
+          const here = item.path !== null && route === item.id && !folded
           return item.path ? (
             <Link
               key={item.id}

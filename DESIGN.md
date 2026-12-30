@@ -320,7 +320,7 @@ sharing the main column's width. Game rows: 72px.
 
 The sidebar, top to bottom: Home, Puzzles, Community, Study, More (rows 34px tall, 42px apart), then Game review on its own, 28px under them
 (its hollow button). More opens in place, unfolding in 0.24s (0.2s to shut): Become a contributor and Discord as 32px rows, 14px words, Game review moving along; At the sidebar's foot Support, Search, the icons and you. No Play: Home's right column has every way
-to play, so Home is lit while you play, and Back from a setup goes there. A row that only opens a menu (Community, Study, More) is never lit: the page is the menu's, not its. No banners in it: they have their place on Home.
+to play, and Back from a setup goes there. A row is lit on its own page only, never beside a board opened from it (a game, a puzzle). A row that only opens a menu (Community, Study, More) is never lit: the page is the menu's, not its. No banners in it: they have their place on Home.
 
 Folded (beside a board and only there: every way to play, every puzzle, a game you watch; there's no button for it), the sidebar
 is 72px: the logo, the pages' icons, Game review and your picture, nothing else, with a dot on the picture when the bell,
