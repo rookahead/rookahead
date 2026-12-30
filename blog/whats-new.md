@@ -10,6 +10,10 @@ This page lists every change to the verdict rules, so you can see why a move's v
 
 ## 30 December 2026
 
+- **A new Rated puzzle page:** once a puzzle is over, you see its theme, how hard it was and how long it took, with your last results close by. Your level and your run are beside your rating. Play with computer (Cassie's face) lets you play the position on. On a phone, the arrows are one round button you can drag anywhere: tap it to go through the moves.
+  ![A solved puzzle, with the new rating, its theme, difficulty and time beside the board](rated-puzzle)
+- **Fixed:** trying a puzzle again no longer gives you XP a second time.
+- Analyse has a new icon everywhere: a board under a magnifying glass.
 - **Fixed:** if the page reloaded while a game was being reviewed, you got an empty summary with dashes for accuracy. The review now starts again by itself.
 
 ## 29 December 2026
