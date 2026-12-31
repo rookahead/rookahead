@@ -1659,6 +1659,277 @@ $$;
 revoke execute on function public.report_post(bigint) from public, anon;
 grant execute on function public.report_post(bigint) to authenticated;
 
+-- The daily puzzle (/puzzles/daily), by its day: days are numbered from 1 January 2026, as in lib/puzzles.ts. Who solved
+-- it, and what people said of it. Read and changed only through the functions below.
+create table if not exists public.daily_solves (
+  day int not null check (day between 0 and 100000),
+  user_id uuid not null references public.profiles (id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (day, user_id)
+);
+create index if not exists daily_solves_user on public.daily_solves (user_id);
+-- An answer has a `parent`, always a comment of its own (an answer to an answer joins it there). One taken down that
+-- others have answered keeps its place, empty (`gone`).
+create table if not exists public.daily_comments (
+  id bigint generated always as identity primary key,
+  day int not null check (day between 0 and 100000),
+  user_id uuid not null references public.profiles (id) on delete cascade,
+  parent bigint references public.daily_comments (id) on delete cascade,
+  say text not null check (length(say) <= 300),
+  gone boolean not null default false,
+  created_at timestamptz not null default now(),
+  check (gone = (say = ''))
+);
+create index if not exists daily_comments_day on public.daily_comments (day, id);
+create index if not exists daily_comments_parent on public.daily_comments (parent);
+create index if not exists daily_comments_user on public.daily_comments (user_id, created_at);
+create table if not exists public.daily_comment_likes (
+  comment_id bigint not null references public.daily_comments (id) on delete cascade,
+  user_id uuid not null references public.profiles (id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (comment_id, user_id)
+);
+create index if not exists daily_comment_likes_user on public.daily_comment_likes (user_id);
+-- As on the feed: gone for whoever reported it, and for everyone but its writer once three have. To look at them:
+-- select * from daily_comments where id in (select comment_id from daily_comment_reports).
+create table if not exists public.daily_comment_reports (
+  comment_id bigint not null references public.daily_comments (id) on delete cascade,
+  user_id uuid not null references public.profiles (id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (comment_id, user_id)
+);
+create index if not exists daily_comment_reports_user on public.daily_comment_reports (user_id);
+
+alter table public.daily_solves enable row level security;
+alter table public.daily_comments enable row level security;
+alter table public.daily_comment_likes enable row level security;
+alter table public.daily_comment_reports enable row level security;
+revoke all on public.daily_solves, public.daily_comments, public.daily_comment_likes, public.daily_comment_reports from anon, authenticated;
+
+-- Today's number, on this clock (UTC).
+create or replace function private.daily_today()
+returns int
+language sql
+stable
+set search_path = ''
+as $$
+  select (now() at time zone 'utc')::date - date '2026-01-01';
+$$;
+revoke execute on function private.daily_today() from public, anon, authenticated;
+
+-- A day's comments as `viewer` may see them: their own, and those of public profiles and friends, neither having blocked
+-- the other, that they haven't reported, nor three others; an answer only where what it answers is there. An empty one
+-- only while somebody's answer to it is.
+create or replace function private.daily_said(for_day int, viewer uuid)
+returns setof public.daily_comments
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  with seen as (
+    select c.* from public.daily_comments c
+    where c.day = for_day and (
+      c.gone
+      or (c.user_id = viewer) is true
+      or (
+        (public.profile_is_public(c.user_id) or public.are_friends(c.user_id, viewer))
+        and not public.is_blocked(c.user_id, viewer)
+        and not exists (select 1 from public.daily_comment_reports r where r.comment_id = c.id and r.user_id = viewer)
+        and (select count(*) from public.daily_comment_reports r where r.comment_id = c.id) < 3
+      )
+    )
+  )
+  select s.* from seen s
+  where (s.parent is null or exists (select 1 from seen p where p.id = s.parent))
+    and (not s.gone or exists (select 1 from seen a where a.parent = s.id));
+$$;
+revoke execute on function private.daily_said(int, uuid) from public, anon, authenticated;
+
+-- A day's puzzle, at a glance: how many accounts solved it, up to four of them (public profiles and friends, the first to
+-- solve it first), whether you're one, how many comments it has, up to three who wrote them, and whether you may (only a
+-- public profile can). What they wrote is daily_talk's, asked for once you've finished.
+create or replace function public.daily(for_day int)
+returns jsonb
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select jsonb_build_object(
+    'solved', (select count(*) from public.daily_solves s where s.day = for_day),
+    'who', (
+      select coalesce(jsonb_agg(jsonb_build_object('username', w.username, 'avatar_url', w.avatar_url) order by w.created_at), '[]') from (
+        select p.username, p.avatar_url, s.created_at
+        from public.daily_solves s join public.profiles p on p.id = s.user_id
+        where s.day = for_day and s.user_id is distinct from auth.uid()
+          and (public.profile_is_public(p.id) or public.are_friends(p.id, auth.uid())) and not public.is_blocked(p.id, auth.uid())
+        order by s.created_at limit 4
+      ) w
+    ),
+    'mine', exists (select 1 from public.daily_solves s where s.day = for_day and s.user_id = auth.uid()),
+    'comments', (select count(*) from private.daily_said(for_day, auth.uid()) c where not c.gone),
+    'talkers', (
+      select coalesce(jsonb_agg(jsonb_build_object('username', t.username, 'avatar_url', t.avatar_url) order by t.first), '[]') from (
+        select p.username, p.avatar_url, min(c.id) as first
+        from private.daily_said(for_day, auth.uid()) c join public.profiles p on p.id = c.user_id
+        where not c.gone group by p.id, p.username, p.avatar_url order by min(c.id) limit 3
+      ) t
+    ),
+    'may', public.profile_is_public(auth.uid())
+  );
+$$;
+revoke execute on function public.daily(int) from public;
+grant execute on function public.daily(int) to anon, authenticated;
+
+-- What people said of a day's puzzle, the oldest first, 500 at most.
+create or replace function public.daily_talk(for_day int)
+returns jsonb
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select coalesce(jsonb_agg(
+    case when c.gone then jsonb_build_object('id', c.id, 'parent', c.parent, 'at', c.created_at, 'gone', true)
+    else jsonb_build_object(
+      'id', c.id, 'parent', c.parent, 'at', c.created_at, 'username', p.username, 'avatar_url', p.avatar_url, 'say', c.say,
+      'mine', (c.user_id = auth.uid()) is true,
+      'likes', (select count(*) from public.daily_comment_likes l where l.comment_id = c.id),
+      'liked', exists (select 1 from public.daily_comment_likes l where l.comment_id = c.id and l.user_id = auth.uid())
+    ) end order by c.id), '[]')
+  from (select * from private.daily_said(for_day, auth.uid()) order by id limit 500) c
+  join public.profiles p on p.id = c.user_id;
+$$;
+revoke execute on function public.daily_talk(int) from public;
+grant execute on function public.daily_talk(int) to anon, authenticated;
+
+-- You solved a day's puzzle: counted once.
+create or replace function public.daily_solve(for_day int)
+returns boolean
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if not exists (select 1 from public.profiles p where p.id = auth.uid()) or for_day is null or for_day < 0 or for_day > private.daily_today() then
+    return false;
+  end if;
+  insert into public.daily_solves (day, user_id) values (for_day, auth.uid()) on conflict do nothing;
+  return true;
+end;
+$$;
+revoke execute on function public.daily_solve(int) from public, anon;
+grant execute on function public.daily_solve(int) to authenticated;
+
+-- Says something of a day's puzzle, or answers someone (`answers`: the comment). Says what happened: its id, or private
+-- (your profile isn't public), busy (10 in an hour), or wrong (empty, too long, a day to come, or answering what isn't there).
+create or replace function public.daily_comment(for_day int, say text, answers bigint default null)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  me uuid := auth.uid();
+  words text := btrim(regexp_replace(coalesce(daily_comment.say, ''), '\s+', ' ', 'g'));
+  above bigint;
+  made bigint;
+begin
+  if me is null or not public.profile_is_public(me) then
+    return jsonb_build_object('said', 'private');
+  end if;
+  if length(words) not between 1 and 300 or for_day is null or for_day < 0 or for_day > private.daily_today() then
+    return jsonb_build_object('said', 'wrong');
+  end if;
+  if answers is not null then
+    select coalesce(c.parent, c.id) into above from private.daily_said(for_day, me) c where c.id = answers;
+    if above is null then
+      return jsonb_build_object('said', 'wrong');
+    end if;
+  end if;
+  -- One at a time for an account, so two at once can't both be the tenth.
+  perform 1 from public.profiles p where p.id = me for update;
+  if (select count(*) from public.daily_comments c where c.user_id = me and c.created_at > now() - interval '1 hour') >= 10 then
+    return jsonb_build_object('said', 'busy');
+  end if;
+  insert into public.daily_comments (day, user_id, parent, say) values (for_day, me, above, words) returning id into made;
+  return jsonb_build_object('said', 'sent', 'id', made);
+end;
+$$;
+revoke execute on function public.daily_comment(int, text, bigint) from public, anon;
+grant execute on function public.daily_comment(int, text, bigint) to authenticated;
+
+-- Likes a comment you can see, or takes your like back. How many it has now; null for one that isn't there for you.
+create or replace function public.like_daily_comment(comment bigint, liked boolean)
+returns integer
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if auth.uid() is null or not exists (
+    select 1 from public.daily_comments c join private.daily_said(c.day, auth.uid()) s on s.id = c.id where c.id = comment and not c.gone
+  ) then
+    return null;
+  end if;
+  if liked then
+    insert into public.daily_comment_likes (comment_id, user_id) values (comment, auth.uid()) on conflict do nothing;
+  else
+    delete from public.daily_comment_likes l where l.comment_id = comment and l.user_id = auth.uid();
+  end if;
+  return (select count(*) from public.daily_comment_likes l where l.comment_id = comment);
+end;
+$$;
+revoke execute on function public.like_daily_comment(bigint, boolean) from public, anon;
+grant execute on function public.like_daily_comment(bigint, boolean) to authenticated;
+
+-- Takes one of your own comments down: its words and likes go, and its place too unless it has been answered.
+create or replace function public.delete_daily_comment(comment bigint)
+returns boolean
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  -- (Held, so an answer can't come in between.)
+  perform 1 from public.daily_comments c where c.id = comment and c.user_id = auth.uid() and not c.gone for update;
+  if not found then
+    return false;
+  end if;
+  if exists (select 1 from public.daily_comments a where a.parent = comment) then
+    delete from public.daily_comment_likes l where l.comment_id = comment;
+    update public.daily_comments c set say = '', gone = true where c.id = comment;
+  else
+    delete from public.daily_comments c where c.id = comment;
+  end if;
+  return true;
+end;
+$$;
+revoke execute on function public.delete_daily_comment(bigint) from public, anon;
+grant execute on function public.delete_daily_comment(bigint) to authenticated;
+
+-- Reports somebody else's.
+create or replace function public.report_daily_comment(comment bigint)
+returns boolean
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if auth.uid() is null or not exists (
+    select 1 from public.daily_comments c join private.daily_said(c.day, auth.uid()) s on s.id = c.id
+    where c.id = comment and not c.gone and c.user_id <> auth.uid()
+  ) then
+    return false;
+  end if;
+  insert into public.daily_comment_reports (comment_id, user_id) values (comment, auth.uid()) on conflict do nothing;
+  return true;
+end;
+$$;
+revoke execute on function public.report_daily_comment(bigint) from public, anon;
+grant execute on function public.report_daily_comment(bigint) to authenticated;
+
 -- Feedback from the app: a bug (what happened, the steps, what was expected) or an idea, with the page it's about, up to
 -- three screenshots, and the browser and screen size. Only an account may send, and it reads its own, with our status
 -- and reply (set in the dashboard: Table Editor → feedback). `answered_at` moves when either changes, and the app's bell
