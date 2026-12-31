@@ -913,8 +913,8 @@ svg {
 }
 
 /* The mark on the site: black and white, a black rook on a square white tile (white on black in the light theme), so
-   it never clashes with the page's colours. (The logo everywhere else, the tab icon and app icons, is the board's two
-   blues.) "ahead" is grey beside it (.wordmark-tail). */
+   it never clashes with the page's colours. (The logo everywhere else, the tab icon and app icons, is dark blue on
+   Clear blue.) "ahead" is grey beside it (.wordmark-tail). */
 .brand-logo {
   flex-shrink: 0;
   width: 30px;
@@ -12389,9 +12389,9 @@ a.see-all {
   object-fit: cover;
 }
 
-/* Rookahead's own: the logo's blue, so no dark edge shows round it. */
+/* Rookahead's own: the logo's light blue, so no dark edge shows round it. */
 .user-avatar.ours {
-  background: #a5b9e8;
+  background: #a8c6ff;
 }
 
 button.user-avatar.guest:hover {
@@ -30920,7 +30920,7 @@ a.blog-card:not(.latest) .blog-card-desc {
   font: 800 18.5px var(--font-display);
 }
 
-/* An invite's picture, in its window and on its page (public/join.png is the same). The logo's blue, on a turned board. */
+/* An invite's picture, in its window and on its page (public/join.png is the same). The board's light blue, turned. */
 .invite-pic {
   position: relative;
   height: 166px;

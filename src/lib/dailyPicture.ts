@@ -24,7 +24,7 @@ const SAY = { solved: ['I solved it.', 'Can you?'], missed: ['It beat me.', 'You
 /** The dark blue (--navy), and the big shapes on it. */
 const NAVY = '#00206b'
 const SHAPE = '#002c88'
-const PALE = '#a5b9e8'
+const PALE = '#a8c6ff'
 const DISPLAY = "'Elms Sans Variable', sans-serif"
 const UI = "'Cabin Variable', sans-serif"
 /** Laid out 360 wide, a phone's story, and drawn this many times as large. */

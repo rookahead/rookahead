@@ -8,7 +8,7 @@
 <html>
   <head>
     <meta charset="utf-8" />
-    <link rel="stylesheet" href="../node_modules/@lichess-org/chessground/assets/chessground.cburnett.css" />
+    <link rel="stylesheet" href="../src/pieces.css" />
     <style>
       @font-face {
         font-family: Cabin;
@@ -16,8 +16,8 @@
         font-weight: 400 700;
       }
       @font-face {
-        font-family: 'Geist Mono';
-        src: url('../node_modules/@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2') format('woff2');
+        font-family: Elms;
+        src: url('../node_modules/@fontsource-variable/elms-sans/files/elms-sans-latin-wght-normal.woff2') format('woff2');
         font-weight: 100 900;
       }
       * {
@@ -28,70 +28,45 @@
         width: 1200px;
         height: 630px;
         overflow: hidden;
-        background: #0b0b0c;
-        color: #ededed;
+        background: #00206b;
+        color: #fff;
         font-family: Cabin, sans-serif;
         position: relative;
       }
       .copy {
         position: absolute;
-        left: 80px;
+        left: 70px;
         top: 0;
         bottom: 0;
-        width: 560px;
+        width: 500px;
         display: flex;
         flex-direction: column;
         justify-content: center;
       }
+      /* The logo and the name in one block, Clear blue on the dark blue, R and K quieter. */
       .brand {
-        display: flex;
-        align-items: center;
-        gap: 20px;
-      }
-      .brand img {
-        width: 76px;
-        height: 76px;
-      }
-      /* The wordmark as the site draws it: ROOK in the text colour, AHEAD grey. */
-      .brand svg {
-        height: 50px;
-        width: auto;
-        fill: #ededed;
-      }
-      .brand .tail {
-        fill: #8c8c90;
+        display: block;
+        width: 422px;
       }
       h1 {
-        margin-top: 44px;
-        font-size: 52px;
-        font-weight: 700;
-        letter-spacing: -0.02em;
-        line-height: 1.1;
+        margin-top: 46px;
+        font: 800 58px/1.14 Elms, sans-serif;
+        text-wrap: balance;
       }
       p {
-        margin-top: 20px;
-        font-size: 26px;
-        color: #a1a1aa;
-        line-height: 1.4;
-      }
-      .url {
-        position: absolute;
-        left: 80px;
-        bottom: 52px;
-        font-family: 'Geist Mono', monospace;
-        font-size: 22px;
-        color: #71717a;
+        margin-top: 40px;
+        font-size: 34px;
+        font-weight: 600;
+        line-height: 1;
+        color: #a8c6ff;
       }
       /* A crop of the board after Morphy's 10. Nxb5!!, bleeding off the right edge, in the board's blues. */
       .board {
         position: absolute;
-        left: 690px;
-        top: 75px;
+        left: 620px;
+        top: 72px;
         display: grid;
         grid-template-columns: repeat(8, 120px);
-        border-radius: 14px;
-        overflow: hidden;
-        box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
       }
       .sq {
         width: 120px;
@@ -123,20 +98,15 @@
         width: 54px;
         height: 54px;
         z-index: 2;
-        filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45));
       }
     </style>
   </head>
   <body>
     <div class="copy">
-      <div class="brand">
-        <img src="../public/favicon.svg" alt="" />
-        <svg viewBox="-10 -10 6552 720" role="img" aria-label="Rookahead"><clipPath id="wm"><path d="M-100 -100L3282.3 -100L2683.5 800L-100 800Z" /></clipPath><path d="M60 0H480Q585 0 632.5 47.5Q680 95 680 200V290Q680 373 652.5 419Q625 465 565 480L690 700H495L380 490H240V700H60ZM500 200Q500 140 440 140H240V350H440Q500 350 500 290ZM1420 565Q1420 700 1285 700H905Q770 700 770 565V135Q770 0 905 0H1285Q1420 0 1420 135ZM1226 204Q1226 172 1194 172H996Q964 172 964 204V496Q964 528 996 528H1194Q1226 528 1226 496ZM2160 565Q2160 700 2025 700H1645Q1510 700 1510 565V135Q1510 0 1645 0H2025Q2160 0 2160 135ZM1966 204Q1966 172 1934 172H1736Q1704 172 1704 204V496Q1704 528 1736 528H1934Q1966 528 1966 496ZM2450 700H2270V0H2450V275H2540L2696 0H2886L2690 345L2885 700H2695L2540 415H2450Z" clip-path="url(#wm)" /><path class="tail" d="M2971 700H2776L3241.7 0H3441.7L3506 700H3311L3301.8 575H3051.8ZM3134.1 445H3294.1L3281.5 210ZM4176 700H3996L4077.7 415H3827.7L3746 700H3566L3766.7 0H3946.7L3867.9 275H4117.9L4196.7 0H4376.7ZM4861 700H4306L4506.7 0H5061.7L5021.6 140H4646.6L4607.9 275H4902.9L4862.7 415H4567.7L4526.1 560H4901.1ZM5076 700H4881L5346.7 0H5546.7L5611 700H5416L5406.8 575H5156.8ZM5239.1 445H5399.1L5386.5 210ZM6261.7 0Q6374.7 0 6416.4 58.5Q6458.2 117 6425.8 230L6357 470Q6324.5 583 6249.3 641.5Q6174 700 6061 700H5671L5871.7 0ZM6245.8 230Q6271.6 140 6181.6 140H6011.6L5891.1 560H6061.1Q6151.1 560 6177 470Z" /></svg>
-      </div>
-      <h1>Free chess game review</h1>
-      <p>Stockfish 19 grades every move, Legendary to Blunder. No sign-up.</p>
+      <svg class="brand" viewBox="520 520 5781 1550" role="img" aria-label="Rookahead"><g fill="#a8c6ff"><path transform="translate(520 520) scale(86.11111111111111) translate(-4.5 -3)" d="M5 3H8V5H10.5V3H13.5V5H16V3H19V11H15.5C15.5 15 16.5 17 19.5 18V21H4.5V18C7.5 17 8.5 15 8.5 11H5ZM10.01 6.5L9.09 9.7H11.19L12.11 6.5ZM14.51 6.5L13.59 9.7H15.69L16.61 6.5Z"/><g transform="translate(2051.666666666667 520)"><path fill="#6180c1" d="M60 0H480Q585 0 632.5 47.5Q680 95 680 200V290Q680 373 652.5 419Q625 465 565 480L690 700H495L380 490H240V700H60ZM500 200Q500 140 440 140H240V350H440Q500 350 500 290Z"/><path fill-rule="evenodd" d="M1420 565Q1420 700 1285 700H905Q770 700 770 565V135Q770 0 905 0H1285Q1420 0 1420 135ZM999 350a156 200.6 0 1 0 312 0a156 200.6 0 1 0-312 0Z"/><path fill-rule="evenodd" d="M2160 565Q2160 700 2025 700H1645Q1510 700 1510 565V135Q1510 0 1645 0H2025Q2160 0 2160 135ZM1739 350a156 200.6 0 1 0 312 0a156 200.6 0 1 0-312 0Z"/><path fill="#6180c1" d="M2450 700H2270V0H2450V275H2540L2696 0H2886L2690 345L2885 700H2695L2540 415H2450Z"/><path transform="translate(-2191 850)" d="M2971 700H2776L3241.7 0H3441.7L3506 700H3311L3301.8 575H3051.8ZM3134.1 445H3294.1L3281.5 210ZM4176 700H3996L4077.7 415H3827.7L3746 700H3566L3766.7 0H3946.7L3867.9 275H4117.9L4196.7 0H4376.7ZM4861 700H4306L4506.7 0H5061.7L5021.6 140H4646.6L4607.9 275H4902.9L4862.7 415H4567.7L4526.1 560H4901.1ZM5076 700H4881L5346.7 0H5546.7L5611 700H5416L5406.8 575H5156.8ZM5239.1 445H5399.1L5386.5 210ZM6261.7 0Q6374.7 0 6416.4 58.5Q6458.2 117 6425.8 230L6357 470Q6324.5 583 6249.3 641.5Q6174 700 6061 700H5671L5871.7 0ZM6245.8 230Q6271.6 140 6181.6 140H6011.6L5891.1 560H6061.1Q6151.1 560 6177 470Z"/></g></g></svg>
+      <h1>Reviews your chess games for free</h1>
+      <p>rookahead.com</p>
     </div>
-    <div class="url">rookahead.com</div>
     <div class="board cg-wrap" id="board"></div>
     <script>
       const fen = 'rn2kb1r/p3qppp/2p2n2/1N2p1B1/2B1P3/1Q6/PPP2PPP/R3K2R'
@@ -163,7 +133,7 @@
         if (name === 'b5') {
           sq.insertAdjacentHTML(
             'beforeend',
-            `<svg class="badge" viewBox="0 0 100 100"><rect x="6" y="6" width="88" height="88" rx="11" fill="#8b5cf6" stroke="#fff" stroke-width="8"/><g transform="translate(50 50) scale(0.86) translate(-50 -50)"><path d="M36 28V54.3M57 28V54.3" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="11"/><circle cx="36" cy="71.1" r="6.3" fill="#fff"/><circle cx="57" cy="71.1" r="6.3" fill="#fff"/><path d="M77 14Q78.6 22.4 87 24Q78.6 25.6 77 34Q75.4 25.6 67 24Q75.4 22.4 77 14Z" fill="#fff"/></g></svg>`,
+            `<svg class="badge" viewBox="0 0 100 100"><rect x="4" y="4" width="92" height="92" rx="17" fill="#8b5cf6" stroke="#fff" stroke-width="6"/><path fill="#fff" d="M35.83 59.6Q36.4 48.61 36.98 39.84Q37.55 31.08 37.88 29.21L37.88 29.21L38.41 26.19L51.27 26.19L50.74 29.21Q50.41 31.08 47.9 39.84Q45.38 48.61 42.08 59.6L42.08 59.6L35.83 59.6ZM41.7 75.62L30.56 75.62L32.37 65.35L43.51 65.35L41.7 75.62ZM54 59.6Q54.58 48.61 55.15 39.84Q55.73 31.08 56.06 29.21L56.06 29.21L56.59 26.19L69.45 26.19L68.92 29.21Q68.59 31.08 66.07 39.84Q63.56 48.61 60.25 59.6L60.25 59.6L54 59.6ZM59.87 75.62L48.74 75.62L50.55 65.35L61.68 65.35L59.87 75.62Z"/></svg>`,
           )
         }
         board.append(sq)
