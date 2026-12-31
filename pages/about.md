@@ -7,7 +7,7 @@ lede: A free chess app to play, review your games and get better.
 
 <ul class="facts">
 <li><strong>Free, no limit</strong><span>Review as many games as you like, with no account to create.</span></li>
-<li><strong>On your device</strong><span>Stockfish 19 runs in your browser. Your games are never uploaded.</span></li>
+<li><strong>On your device</strong><span>Stockfish 19 runs in your browser, not on a server.</span></li>
 <li><strong>Open source</strong><span>GPL-3.0 or later, with the source on GitHub.</span></li>
 </ul>
 
@@ -17,7 +17,7 @@ You can play Cassie, solve puzzles and review as many games as you like without 
 
 ## How it works
 
-Stockfish runs inside your browser, on your own device, using all of its processor cores. Your games are never uploaded to us: the analysis happens on your computer or phone, which is why Rookahead can be free and unlimited.
+Stockfish runs inside your browser, on your own device, using all of its processor cores. The analysis happens on your computer or phone, not on a server, which is why Rookahead can be free and unlimited. Without an account, the games you review stay in your browser. With one, your games and reviews are saved to it, so they're on all your devices.
 
 ## Open source
 
