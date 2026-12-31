@@ -196,6 +196,8 @@ Shapes are rounded rectangles throughout. Avatars and status dots are the only c
 - **Link** ({colors.link}): words in the accent colour on dark: links, the name in the greeting, the current page in
   the sidebar, outlined row buttons. The primary blue is too dark to read as text on charcoal; this lighter blue is
   the same hue.
+- **Dark blue** (--navy, #00206b, the same in both themes): the brand's own ground, under white words and the logo's light blue: the banners, the
+  rewind, the daily puzzle's share image. Big shapes on it are one step lighter (#002c88), never a purple.
 - **Brand card** ({colors.brand-card}): the one deep-blue card (Play online on Play's front). Its buttons are the primary blue, one
   shade brighter in the same hue, so they sit in the card rather than on it.
 - **Paper** ({colors.paper}): the one white card (Game review), with {colors.on-paper} text and a primary-blue button.
@@ -582,7 +584,7 @@ and red for a miss (a tick or a cross when Rated is off). The puzzle on the boar
 pill. A pill opens its puzzle again on the board, played without counting (Jump to next puzzle waits), and is ringed inside its edge while
 it's there; an unfinished puzzle waits, and its lilac pill, or Resume in Next's place, goes back to it. No panel beside the board: the
 settings button level with the coach, as on Play (its menu drops in from under the button and lifts back, fading, as the nut turns:
-Difficulty, Rated, Jump to next puzzle, Coach hint (off: the coach always says "Find the best move.", in Daily and Sprint too)). Level with
+Difficulty, Rated, Jump to next puzzle, Coach hint (off: the coach always says "Find the best move.", in Sprint and Daily's note too)). Level with
 the board's top, buttons as big as their words: 44px high, 8px corners (the page's boxes and chips too, the last results 7px), 16px words (Next puzzle, alone on its blue, 17px), filled, no ring: --surface-3 in dark; in light the main blue at 8% in white, under words in the main blue 16% into black, and the round keys at 11% in white pills.
 Hint is at the left, whose move it is at the right end (a 12px square of their colour, with a 1px line only where it's close to the page's:
 black in dark, white in light). Once it's over Hint slides
@@ -594,7 +596,23 @@ along the chip's foot, and the flame and its number. When the points land, "+10 
 beats as the bar grows, and the run's number rolls like a combination lock's wheels (back down to 0 on a miss); once
 it's over, the theme, difficulty and time in three thin 12px boxes with their icons, 16px under it. The move arrows at the right, their foot at the
 board's: filled 40px rounds in a pill of the card's colour, 56px high, with 8px round them and between them. No flip button anywhere (F flips).
-Daily, Sprint, Fix mistakes and the openings keep the round pill with a thick ring (8px, --pill-ring), the round buttons with no words, the
+**Daily** has no coach, clock, gear or points: a header that never changes (48px round picture, "Presented by", the task in 29px, then its number
+and day, a thin line between them, with a small down arrow, a button to the calendar, then the picture to share and the paper plane), two thin boxes (the time left on today's; who solved it), and one card: a note before it's
+solved, another after, and a Comments button, locked till you finish. Solved, the note is headed by a gold rook cup and "Congrats, you solved it!", and 1.7 s later (the king has
+fallen) a 430px window says "Well done!" and offers Share: the day's page, blue with a white date, drops onto a blue board, its green tick lands, and the
+board breaks up: its squares and some pieces fly up and tumble past the window (none of it with motion turned off). On a phone its card is lighter than the page (#26272b), with a brighter board. Nothing on it is bolder than 600, and the notes are 16px at 400. A wrong move says so in the soft red: beside Hint, or as the note's heading on a phone. Its windows' buttons are the puzzles' own: 44px, 8px
+corners, the main one blue, the rest filled, none outlined. The comments' bubble has two lines cut out of it. The paper plane (and Well done's Share) opens a window with your friends, each with Send, and Copy link under them; in the chat it's a card like a
+sent game's: the board, its number, the task, Solve. The picture is 9:16 on the dark blue: two short lines (23px, white and
+light blue) and the white rook over the board, the task under it, and at the foot the logo in a round, the number and the link, with room round all of
+it. Behind, big and quiet, one of three by the day: our name, chess pieces, the day's page. Its window is as tall as the screen lets it be: the picture (up to 285px wide; six tenths of a phone's width) at the left, its name, the task and the buttons, one over
+the other, at the right. The day's button opens the calendar, a 420px window on every screen: a month as a chessboard, Sunday first, two quiet greys with
+the day small in each square's corner and how it went in its middle: a green flame at the first try (no wrong move, no hint), a blue tick for any
+other you solved, nothing for one you haven't. Today's square is the main blue, the open day has a thin ring. The comments cover the column, as wide as it and as tall as the board; on a
+phone they're a sheet that slides up from under the screen to 62% of it, goes back down the same way (a finger drags it from anywhere on it, its list too once that's at its top), and goes on up to the top as you pull it, read down it or write. A famous game's note ends, once solved,
+with Play through the game, a button with who played, how it ended and an arrow, and the look of a played game's Review (the blue line, the cup), over the comments' grey one: the whole of it in Game review. On a phone the bar has only the page's name over its number and
+day, and three dots for Share, Share image and Puzzle calendar (22px icons, 16px words at 500, a thin line between two); the task is the note's heading until it's over; the board is straight under it, then the two boxes and the comments' count as a button with the same thin line and dark words (the bubble, with a lock on its corner till you finish), then the note in what's left of the screen, with who
+presents it and More (a thin line, no fill) at its foot. More lifts the note out of its place, its foot staying, over the page out of focus, whole (a very long one scrolls between its heading and its buttons), with Play through the game under them, 76px. The foot has only Hint, and Solution once a hint was used; then Analyse and the arrows in their round pills.
+Sprint, Fix mistakes and the openings keep the round pill with a thick ring (8px, --pill-ring), the round buttons with no words, the
 arrows as filled rounds in a pill of the card's colour, and the XP as a 12px bar.
 Phones: a bare back arrow and the settings at the top, no logo (.cassie-top.plain); under the board Rating over your rating, with your XP and
 the run at the row's right edge, and whose move it is under it, where the puzzle's numbers come once it's over. The last twenty pills,
@@ -604,19 +622,6 @@ Next will land. The arrows are one 56px round button floating over the page (ove
 time (rookahead.arrows.v1); a tap opens it into both arrows, towards the middle of the screen, and a press anywhere else shuts it (FloatingArrows). While you solve, every puzzle page's board on a phone stops at the page's 16px margins (8px corners;
 .puzzles-page.solving), other boards go edge to edge. Under 860px high it closes up a little;
 under 720px Rating goes beside its number.
-
-**Daily puzzle page**: the Rated page's layout (no settings button, nothing under the board). Five hearts: a wrong move
-or a Hint costs one and the board goes back. The coach says "Not that one / You have a better move. Try again.", at the
-last heart "Last heart / Look at your queen. It has a better move." with that piece ringed, and with none left "Out of
-hearts / Keep trying, or see the solution." while Hint becomes See the solution. Solving with any hearts left is Solved;
-the result shows only in the coach's line, never as a chip in the card. Once over, the pill widens into Rated puzzles.
-One card: the date as a button with a chevron (it opens the calendar under the hearts; closed by default), the hearts
-in the loss red (spent ones faint), then "The same puzzle for everyone" and "Next in 6h 42m" (UTC midnight), or Back to today on an earlier day.
-The calendar: a month, Sunday first, the date inside each day; a flame on a day solved on its day, a tick on one solved
-later, today ringed in the goal green, days to come faded; any day up to today opens its puzzle. Opening, the card's
-height grows to hold it and row by row each day grows from a dot into its tile; closing, it folds back up, faster. A
-daily already done opens on its solution, saying Solved (or Out of hearts). No daily streak anywhere: the calendar shows the days (Home's visit
-streak is the one streak).
 
 **Puzzle Sprint page**: the Rated page's layout. Before a run the coach says "Puzzle Sprint / Puzzles start easy and
 get harder. Three mistakes end the run.", Start sprint is the main-blue pill at the row's right end, and under it the
@@ -921,7 +926,7 @@ the footer. Get started turns into the username box where it stands. A phone has
 Legendary shows its name; at mate both kings get a badge, in and out together.
 
 **The blog** (scripts/build-blog.mjs, public/blog.css; a phone's is a tab of Community, pages/Blog.tsx): the newest post and the room over it
-fill the window, its words on navy (#0d2a85, in both themes) and its picture coming out of it on the right, under them on a phone; the
+fill the window, its words on the dark blue (--navy) and its picture coming out of it on the right, under them on a phone; the
 rest are two to a row, the picture over the words (beside them in the app). Every post has a picture of its own (blog/covers): a 3D
 scene of our own pieces, logo, badges or screens on the board's blues, saying what the post is about. No stock photos. Behind it all a
 faint board to the window's edges with a white knight (boardKnight.ts, boardKnight.css): it hops (0.3s) by real knight moves to where you
@@ -1028,4 +1033,4 @@ added.
 - The palette is the first of our own; other colour themes come back only after testing.
 - Phones' Play setups aren't redesigned yet.
 - **Watch** (pages/Watch.tsx): a friend's game in the online game's page, its name where the tabs are, the moves to look back through, Flip and the arrows at the foot; once it's over, how it ended and Review game.
-- **Your 2026 rewind** (/2026; pages/Year.tsx, components/YearCards.tsx): has the window to itself, always on its own colours. The start is on the deep blue (#0d2a85) board pattern: Cassie, the name, the two sites, a username and a yellow (#ffcf4d) button. ‹ Home is at the top left, on a phone without its box. Seven 9:16 cards, one flat colour each (#0d2a85, #2458d3, #a5b9e8, #14152b, #0f5a43, #b9281f, #5b2fd0) under faint tilted squares: a few big words in Elms Sans, one picture, Cassie's line, the address and the username. A card with too few games behind it is left out. They move on by themselves and wait while you hold or point at them. A phone's card fills the screen in its colour. Every card is one SVG, so the picture shared is the card on screen; only movement is in year.css. Under a card Copy or Share (blue), Post to feed and Save picture (#262629; on a phone Share is white, the others see-through, Save only its icon). Post to feed is there for your own year alone, opens the feed's window, and then says See it on the feed. The ways in, until 15 January (lib/yearCard.ts): a 96px banner under Home's greeting on the same blue pattern (YearBanner.tsx), three of the cards fanned at its right with a white edge, an ✕ in the corner; it goes before a phone's other banners, one at a time. On the front page, a 44px button in the same blue over the headline, Cassie at its start.
+- **Your 2026 rewind** (/2026; pages/Year.tsx, components/YearCards.tsx): has the window to itself, always on its own colours. The start is on the dark blue (--navy) board pattern: Cassie, the name, the two sites, a username and a yellow (#ffcf4d) button. ‹ Home is at the top left, on a phone without its box. Seven 9:16 cards, one flat colour each (#0d2a85, #2458d3, #a5b9e8, #14152b, #0f5a43, #b9281f, #5b2fd0) under faint tilted squares: a few big words in Elms Sans, one picture, Cassie's line, the address and the username. A card with too few games behind it is left out. They move on by themselves and wait while you hold or point at them. A phone's card fills the screen in its colour. Every card is one SVG, so the picture shared is the card on screen; only movement is in year.css. Under a card Copy or Share (blue), Post to feed and Save picture (#262629; on a phone Share is white, the others see-through, Save only its icon). Post to feed is there for your own year alone, opens the feed's window, and then says See it on the feed. The ways in, until 15 January (lib/yearCard.ts): a 96px banner under Home's greeting on the same blue pattern (YearBanner.tsx), three of the cards fanned at its right with a white edge, an ✕ in the corner; it goes before a phone's other banners, one at a time. On the front page, a 44px button in the same blue over the headline, Cassie at its start.
