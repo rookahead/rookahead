@@ -966,7 +966,7 @@ function Solver({ kind, puzzle, settings, coachHint, animations, head, score, co
     )
     const afterActs = (
       <>
-        <button className="rp-btn rp-analyse" onClick={() => onAnalyse(s.solve.played)}>
+        <button className="rp-btn rp-analyse" onClick={() => onAnalyse(s.solve.played)} aria-label="Analyse">
           <NavItemIcon item={ANALYSE} />
           <span>Analyse</span>
         </button>
@@ -977,7 +977,7 @@ function Solver({ kind, puzzle, settings, coachHint, animations, head, score, co
     const hintLabel = hintSquare ? 'Show the move' : 'Hint'
     // One pill: Hint on the left while you solve; once it's over it slides to the row's right end, widening into
     // Next, and Analyse and Play it out take the left (Rated on a computer: only Analyse, Play it out is across from the
-    // arrows, where Skip waits after a miss). After a miss Try it again is beside Next. Whose move it is, is at the row's
+    // arrows, where Skip waits after a miss). After a miss Try it again is between them and Next. Whose move it is, is at the row's
     // end while you solve; on a phone it goes under your rating, and Skip is where Next will land.
     const mover = !s.over && (
       <span className={`rp-mover ${color}`}>
@@ -985,7 +985,16 @@ function Solver({ kind, puzzle, settings, coachHint, animations, head, score, co
         {toMove}
       </span>
     )
-    const acts = s.over && <span className="rp-go-acts">{afterActs}</span>
+    const acts = s.over && (
+      <span className="rp-go-acts">
+        {afterActs}
+        {!clean && (
+          <button className="rp-btn rp-again" onClick={again} aria-label="Try it again" title="Try it again">
+            <PuzzleIcon name="retry" />
+          </button>
+        )}
+      </span>
+    )
     const skip = !s.over && onNext && s.solve.failed && (
       <button className={below ? 'rp-cassie' : 'rp-btn rp-skip-btn'} onClick={onNext}>
         {below ? <span className="rp-cassie-key rp-skip-key">Skip</span> : 'Skip'}
@@ -993,7 +1002,7 @@ function Solver({ kind, puzzle, settings, coachHint, animations, head, score, co
     )
     const go = (
       <div className={`rp-go ${nextLabel === 'Resume' ? 'resume' : ''}`}>
-        {next && <i className={`rp-beat ${settings.animation === 'none' ? 'still' : ''}`} aria-hidden />}
+        {next && <i className={`rp-glow ${settings.animation === 'none' ? 'still' : ''}`} aria-hidden />}
         {acts}
         <button
           className={`rp-morph ${next ? 'next' : ''} ${hintSquare ? 'wide' : ''}`}
@@ -1010,11 +1019,6 @@ function Solver({ kind, puzzle, settings, coachHint, animations, head, score, co
             {nextLabel}
           </span>
         </button>
-        {s.over && !clean && (
-          <button className="rp-btn rp-again" onClick={again} aria-label="Try it again" title="Try it again">
-            <PuzzleIcon name="retry" />
-          </button>
-        )}
         {!s.over && <span className="rp-go-end">{below ? mover : skip}</span>}
       </div>
     )

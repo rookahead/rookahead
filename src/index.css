@@ -17411,10 +17411,14 @@ a.gs-brand:focus-visible {
   height: 21px;
 }
 
+/* Try it again: in the middle of what's free between the left buttons and Next, clear of Next's glow. */
+.rated-page .rp-go-acts:has(.rp-again) {
+  --acts-gap: 8px;
+  width: calc(100% - var(--go-w) - var(--acts-gap));
+}
+
 .rp-again {
-  position: absolute;
-  top: 0;
-  right: calc(var(--go-w) + 8px);
+  margin: 0 auto;
   width: 44px;
   padding: 0;
   justify-content: center;
@@ -17489,45 +17493,80 @@ a.gs-brand:focus-visible {
   box-shadow: none;
 }
 
-/* Next's beat: the button and its words keep still, and a see-through copy behind them swells a little past its edges and
-   sinks back, 0.9s each way, with a faint glow of its own. The button beside it is drawn over it. */
-.rp-beat {
+/* Next's glow, behind it: two soft shapes of its blue that drift round it opposite ways, so it leans and wobbles, while the
+   whole swells and fades. Only moved and faded, never redrawn. */
+.rp-glow {
   position: absolute;
   top: 0;
   right: 0;
   width: var(--go-w);
   height: 100%;
-  border-radius: 8px;
-  background: var(--go-blue);
-  box-shadow: 0 0 7px color-mix(in srgb, var(--go-blue) 35%, transparent);
-  opacity: 0.3;
   pointer-events: none;
-  will-change: transform, opacity;
   animation:
-    rp-beat-in 0.3s ease 0.5s backwards,
-    rp-beat 0.9s ease-in-out 0.8s infinite alternate;
+    rp-glow-in 0.5s ease 0.3s backwards,
+    rp-glow-breathe 1s ease-in-out 0.8s infinite alternate;
 }
 
-@keyframes rp-beat-in {
+.rp-glow::before,
+.rp-glow::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  background: var(--go-blue);
+  opacity: 0.42;
+  filter: blur(8px);
+  will-change: transform;
+}
+
+.rp-glow::before {
+  border-radius: 18px 30px 16px 28px / 20px 26px 18px 30px;
+  animation: rp-glow-drift 5s linear infinite;
+}
+
+.rp-glow::after {
+  border-radius: 30px 16px 28px 18px / 28px 18px 30px 16px;
+  animation: rp-glow-drift 5s linear -1.9s infinite reverse;
+}
+
+.rp-glow.still,
+.rp-glow.still::before,
+.rp-glow.still::after {
+  animation: none;
+}
+
+@keyframes rp-glow-in {
   from {
     opacity: 0;
   }
 }
 
-@keyframes rp-beat {
+@keyframes rp-glow-breathe {
   to {
-    opacity: 0.75;
-    transform: scale(1.057);
+    opacity: 0.72;
   }
 }
 
-.rp-beat.still {
-  display: none;
+@keyframes rp-glow-drift {
+  0%,
+  100% {
+    transform: translate(5px, 0) rotate(1.5deg);
+  }
+  25% {
+    transform: translate(0, 5px) rotate(-1deg) scale(1.03, 0.97);
+  }
+  50% {
+    transform: translate(-5px, 0) rotate(1deg);
+  }
+  75% {
+    transform: translate(0, -5px) rotate(-1.5deg) scale(0.97, 1.04);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .rp-beat {
-    display: none;
+  .rp-glow,
+  .rp-glow::before,
+  .rp-glow::after {
+    animation: none;
   }
 }
 
@@ -18069,11 +18108,8 @@ a.gs-brand:focus-visible {
     font-size: 16px;
   }
 
-  .rp-bar-foot .rp-again {
-    right: calc(var(--go-w) + 6px);
-  }
-
   .rated-page .rp-bar-foot .rp-go-acts {
+    --acts-gap: 6px;
     gap: 6px;
   }
 
@@ -18087,6 +18123,19 @@ a.gs-brand:focus-visible {
 
   .rp-bar-foot .rp-skip-btn {
     padding: 0 12px;
+  }
+}
+
+/* Narrower still: after a miss Analyse is only its icon, so Try it again keeps clear of Next's glow. */
+@media (max-width: 400px) {
+  .rated-page .rp-bar-foot .rp-go-acts:has(.rp-again) .rp-analyse {
+    width: 44px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .rated-page .rp-bar-foot .rp-go-acts:has(.rp-again) .rp-analyse span {
+    display: none;
   }
 }
 
@@ -18132,7 +18181,7 @@ a.gs-brand:focus-visible {
   height: 44px;
 }
 
-.sp-main .rp-beat {
+.sp-main .rp-glow {
   width: 100%;
 }
 

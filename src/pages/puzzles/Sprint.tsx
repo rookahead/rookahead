@@ -536,14 +536,14 @@ function StepArrows({ step, ply = 0, last = 0 }: { step?: (to: 'prev' | 'next') 
 }
 
 /** Rated's top row: plain buttons at the left, whose move it is or the main button at the right end. */
-function SprintGo({ children, main, onMain, still }: { children?: ReactNode; main?: string; onMain?: () => void; /** No beat behind the main button (animations off). */ still?: boolean }) {
+function SprintGo({ children, main, onMain, still }: { children?: ReactNode; main?: string; onMain?: () => void; /** The glow behind the main button keeps still (animations off). */ still?: boolean }) {
   return (
     <div className="sp-go">
       {children}
       <span className="sp-go-gap" />
       {main && (
         <span className="sp-main">
-          <i className={`rp-beat ${still ? 'still' : ''}`} aria-hidden />
+          <i className={`rp-glow ${still ? 'still' : ''}`} aria-hidden />
           <button onClick={onMain}>{main}</button>
         </span>
       )}
