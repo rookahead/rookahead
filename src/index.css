@@ -18165,6 +18165,12 @@ a.gs-brand:focus-visible {
   background: var(--surface-4);
 }
 
+/* Skip, after a miss: the same pill with its word. */
+.rp-skip-key {
+  padding: 0 16px;
+  font: 700 16px/1 var(--font-ui);
+}
+
 .rp-cassie:hover .rp-cassie-key {
   background: color-mix(in srgb, var(--text) 22%, var(--surface-4));
 }

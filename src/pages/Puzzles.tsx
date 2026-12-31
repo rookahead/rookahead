@@ -862,8 +862,8 @@ function Solver({ kind, puzzle, settings, coachHint, animations, head, score, co
     )
     const acts = s.over && <span className="rp-go-acts">{afterActs}</span>
     const skip = own && !s.over && onNext && s.solve.failed && (
-      <button className="rp-btn rp-skip-btn" onClick={onNext}>
-        Skip
+      <button className={below ? 'rp-cassie' : 'rp-btn rp-skip-btn'} onClick={onNext}>
+        {below ? <span className="rp-cassie-key rp-skip-key">Skip</span> : 'Skip'}
       </button>
     )
     const go = (
