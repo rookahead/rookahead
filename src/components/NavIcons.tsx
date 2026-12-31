@@ -54,6 +54,7 @@ export function LoadIcon() {
 const SOLID = {
   // A paper plane, its fold cut out.
   share: <path d="M20.21 2.27 3.21 8.17a1.2 1.2 0 0 0-.29 2.12l5.62 3.83 5.59-5.59a.95.95 0 0 1 1.34 1.34l-5.59 5.59 3.93 5.72a1.2 1.2 0 0 0 2.13-.29l5.8-17.1a1.2 1.2 0 0 0-1.53-1.52z" />,
+  picture: <path fillRule="evenodd" d="M5.6 3.8h12.8a3.2 3.2 0 0 1 3.2 3.2v10a3.2 3.2 0 0 1-3.2 3.2H5.6a3.2 3.2 0 0 1-3.2-3.2V7a3.2 3.2 0 0 1 3.2-3.2zM8 6.9a1.9 1.9 0 1 0 0 3.8a1.9 1.9 0 0 0 0-3.8zM5.7 17.7h12.6a.7.7 0 0 0 .58-1.09l-3.72-5.56a1 1 0 0 0-1.64-.03l-2.94 4.18-1.68-1.85a1 1 0 0 0-1.48 0l-2.24 3.19a.7.7 0 0 0 .52 1.16z" />,
   newBoard: (
     <>
       <path fillRule="evenodd" d="M5 2.5h10A2.5 2.5 0 0 1 17.5 5v6.5a6.5 6.5 0 0 0-6 6H5A2.5 2.5 0 0 1 2.5 15V5A2.5 2.5 0 0 1 5 2.5zM10.6 4.8v4.6h4.6V4.8zM4.8 10.6v4.6h4.6v-4.6z" />
@@ -105,6 +106,7 @@ const SOLID = {
 // 16, or 18.5px on its longer side if that's smaller. They're centred by their reach, mostly.
 const SOLID_BOX: Record<keyof typeof SOLID, string> = {
   share: '0.8 0.05 23 23',
+  picture: '0.7 0.7 22.6 22.6',
   newBoard: '-1.01 -1.01 26.12 26.12',
   load: '0.04 -0.06 24.13 24.13',
   flip: '0.64 0.64 22.73 22.73',

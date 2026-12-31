@@ -28,7 +28,7 @@ export function useToday(): { today: number; nextIn: string } {
 }
 
 /** The puzzle's header, the same from start to finish. Its day opens the calendar. */
-export function DailyTop({ task, day, onDays, onShare }: { /** Empty while the puzzle loads. */ task: string; day: number; onDays: () => void; /** Null while the puzzle loads. */ onShare: (() => void) | null }) {
+export function DailyTop({ task, day, onDays, onPicture, onSend }: { /** Empty while the puzzle loads. */ task: string; day: number; onDays: () => void; /** Null while the puzzle loads, as is the next. */ onPicture: (() => void) | null; onSend: (() => void) | null }) {
   return (
     <header className="dp-top">
       <img className="dp-us" src="/favicon.svg" alt="" />
@@ -49,7 +49,10 @@ export function DailyTop({ task, day, onDays, onShare }: { /** Empty while the p
             <path d="M6 9.5l6 6 6-6" />
           </svg>
         </button>
-        <button className="dp-key dp-share" onClick={() => onShare?.()} disabled={!onShare} aria-label="Share" title="Share">
+        <button className="dp-key dp-share" onClick={() => onPicture?.()} disabled={!onPicture} aria-label="Share picture" title="Share picture">
+          <SolidIcon name="picture" />
+        </button>
+        <button className="dp-key dp-share" onClick={() => onSend?.()} disabled={!onSend} aria-label="Share" title="Share">
           <SolidIcon name="share" />
         </button>
       </div>

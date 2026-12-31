@@ -36,7 +36,7 @@ import { playSound } from '../lib/sound'
 import { useStoreVersion } from '../lib/syncBus'
 import { logUse } from '../lib/usage'
 import { DailyCongrats } from './puzzles/DailyCongrats'
-import { DailyShare } from './puzzles/DailyShare'
+import { DailyPictureWindow, DailySend } from './puzzles/DailyShare'
 import { DailyDays, DailyFacts, DailyLayout, DailyStory, DailyTop, useToday, type LayoutProps } from './puzzles/Daily'
 import { PuzzleFacts, RatedScore, RecentResults, type Fact } from './puzzles/Rated'
 import { PuzzleHub } from './puzzles/Start'
@@ -449,7 +449,7 @@ function DailyView({ progress, update, settings, onOpenAnalysis }: ViewProps) {
     load()
   }
   const [calendar, setCalendar] = useState(false)
-  const [sharing, setSharing] = useState(false)
+  const [sharing, setSharing] = useState<'picture' | 'send' | null>(null)
   // The day just solved, until its congrats have been seen.
   const [congrats, setCongrats] = useState<number | null>(null)
   const seenCongrats = useCallback(() => setCongrats(null), [])
@@ -476,13 +476,14 @@ function DailyView({ progress, update, settings, onOpenAnalysis }: ViewProps) {
   }
   const parts = {
     phone,
-    top: <DailyTop task={error && !puzzle ? 'Couldn’t load the puzzle.' : puzzle ? dailyTask(puzzle) : ''} day={day} onDays={() => setCalendar(true)} onShare={picture && (() => setSharing(true))} />,
+    top: <DailyTop task={error && !puzzle ? 'Couldn’t load the puzzle.' : puzzle ? dailyTask(puzzle) : ''} day={day} onDays={() => setCalendar(true)} onPicture={picture && (() => setSharing('picture'))} onSend={picture && (() => setSharing('send'))} />,
     facts: <DailyFacts over={over} solved={solved} people={people} nextIn={day === today ? nextIn : null} />,
     card: (
       <>
         <DailyStory key={day} story={puzzle && dailyStory(day, puzzle, progress.prefs.coachHint)} day={day} over={over} solved={solved} people={people} phone={phone} />
-        {congrats === day && <DailyCongrats day={day} onShare={() => setSharing(true)} onClose={seenCongrats} />}
-        {sharing && picture && <DailyShare picture={picture} onClose={() => setSharing(false)} />}
+        {congrats === day && <DailyCongrats day={day} onShare={() => setSharing('send')} onClose={seenCongrats} />}
+        {sharing === 'picture' && picture && <DailyPictureWindow picture={picture} onClose={() => setSharing(null)} />}
+        {sharing === 'send' && <DailySend no={dailyNumber(day)} onClose={() => setSharing(null)} />}
       </>
     ),
   }

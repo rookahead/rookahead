@@ -32315,6 +32315,79 @@ a.blog-card:not(.latest) .blog-card-desc {
   }
 }
 
+/* Sending it to a friend: who, and the link. */
+.dp-to {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 0 20px 20px;
+}
+
+.dp-to-who {
+  height: min(300px, calc(100dvh - 300px));
+  display: flex;
+  flex-direction: column;
+}
+
+.dp-to .people-search {
+  margin: 0 0 8px;
+}
+
+.dp-to .people {
+  flex: 1;
+  min-height: 0;
+  margin: 0 -20px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.dp-to .person-row {
+  padding: 6px 20px;
+}
+
+.dp-to .person-row .link-btn {
+  min-width: 56px;
+  height: 44px;
+  color: var(--link);
+  text-align: right;
+  font: 600 15px/1 var(--font-ui);
+}
+
+.dp-to .person-row .link-btn:disabled {
+  color: var(--muted);
+}
+
+.dp-to .form-error {
+  margin: 0 0 4px;
+}
+
+.dp-to-none {
+  margin: auto;
+  text-align: center;
+}
+
+.dp-to-none p {
+  margin: 0 0 14px;
+  color: var(--text-2);
+  font: 400 16px/1.4 var(--font-ui);
+}
+
+.dp-to .people-guest {
+  margin: auto;
+}
+
+.sheet .dp-to {
+  padding: 0 16px 20px;
+}
+
+.sheet .dp-to .people {
+  margin: 0 -16px;
+}
+
+.sheet .dp-to .person-row {
+  padding: 6px 16px;
+}
+
 /* The picture to send. */
 .window-dialog.dp-send-dialog {
   width: min(400px, calc(100vw - 32px));
@@ -32364,12 +32437,12 @@ a.blog-card:not(.latest) .blog-card-desc {
   padding: 0 16px 20px;
 }
 
-.dialog.sheet.bottom:has(.dp-send) {
+.dialog.sheet.bottom:has(.dp-send, .dp-to) {
   height: fit-content;
   max-height: 92dvh;
 }
 
-.sheet.bottom:has(.dp-send) .sheet-inner {
+.sheet.bottom:has(.dp-send, .dp-to) .sheet-inner {
   height: auto;
   overflow-y: auto;
 }

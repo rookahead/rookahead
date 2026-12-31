@@ -5,6 +5,7 @@
 import { useEffect, useSyncExternalStore } from 'react'
 import { accountNow, client, subscribeAccount, useAccount } from './account'
 import { dayLabel } from './myGames'
+import { SITE } from './pageMeta'
 
 export const MESSAGE_MAX = 1000
 
@@ -285,6 +286,16 @@ export function useThread(name: string): Thread {
 
 /** How many messages and games you haven't seen. */
 export const unseenMessages = (chats: Chat[]): number => chats.reduce((n, c) => n + c.unseen, 0)
+
+// ── A daily puzzle sent ──
+
+/** What's sent: words anyone can read, which a chat shows as the puzzle's card. */
+export const dailyMessage = (no: number) => `Daily puzzle #${no}: ${SITE}/daily/${no}`
+/** The puzzle's number, when a message is one. */
+export function sentDaily(body: string): number | null {
+  const no = Number(/^Daily puzzle #(\d{1,5}): /.exec(body)?.[1])
+  return no > 0 && body === dailyMessage(no) ? no : null
+}
 
 // ── What Rookahead writes ──
 
