@@ -1,16 +1,15 @@
 // The daily puzzle's parts: its header over everything (who presents it, what to do, its number and day, Share), the day's
 // numbers, and its story, with the way to what people said of it.
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { ROOK_CUP } from '../../components/ResultMark'
 import { AvatarFace } from '../../components/UserCard'
 import { NavIcon, SolidIcon } from '../../components/NavIcons'
 import { Sheet } from '../../components/Sheet'
 import { useAccount } from '../../lib/account'
 import { askTalk, type DayPeople } from '../../lib/daily'
-import type { DailyPicture } from '../../lib/dailyPicture'
 import type { Story } from '../../lib/dailyStories'
 import { dayDate, dayNumber } from '../../lib/puzzles'
 import type { PuzzleProgress } from '../../lib/puzzleStore'
-import { DailyShare } from './DailyShare'
 import { Discussion, FaceOf } from './DailyTalk'
 import { PuzzleLayout } from './shared'
 
@@ -27,8 +26,7 @@ export function useToday(): { today: number; nextIn: string } {
 }
 
 /** The puzzle's header, the same from start to finish. Its day opens the calendar. */
-export function DailyTop({ task, day, open, onToggle, picture }: { /** Empty while the puzzle loads. */ task: string; day: number; open: boolean; onToggle: () => void; picture: DailyPicture | null }) {
-  const [sharing, setSharing] = useState(false)
+export function DailyTop({ task, day, open, onToggle, onShare }: { /** Empty while the puzzle loads. */ task: string; day: number; open: boolean; onToggle: () => void; /** Null while the puzzle loads. */ onShare: (() => void) | null }) {
   return (
     <header className="dp-top">
       <img className="dp-us" src="/favicon.svg" alt="" />
@@ -45,11 +43,10 @@ export function DailyTop({ task, day, open, onToggle, picture }: { /** Empty whi
           <span>#{day + 1}</span>
           {dayDate(day).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' })}
         </button>
-        <button className="dp-key dp-share" onClick={() => setSharing(true)} disabled={!picture} aria-label="Share" title="Share">
+        <button className="dp-key dp-share" onClick={() => onShare?.()} disabled={!onShare} aria-label="Share" title="Share">
           <SolidIcon name="share" />
         </button>
       </div>
-      {sharing && picture && <DailyShare picture={picture} onClose={() => setSharing(false)} />}
     </header>
   )
 }
@@ -123,23 +120,19 @@ export function DailyStory({ story, day, over, solved, people, phone }: { story:
     <>
       <section className="dp-card">
         <div className="dp-story">
-          {story && after && (
-            <>
-              <p>
-                <b>{solved ? 'Well done!' : 'That was a tough one.'}</b> {story.after[0]}
-              </p>
-              {story.after.slice(1).map((p) => (
-                <p key={p}>{p}</p>
-              ))}
-            </>
+          {story && over && (
+            <h2>
+              {solved && (
+                <svg viewBox="12 6 96 96" aria-hidden>
+                  <path d={ROOK_CUP} />
+                </svg>
+              )}
+              {solved ? 'Congrats, you solved it!' : 'That was a tough one.'}
+              <button onClick={() => setIntro((v) => !v)}>{intro ? 'See answer' : 'See intro'}</button>
+            </h2>
           )}
-          {story && !after && story.before.map((p) => <p key={p}>{p}</p>)}
-          {story && (
-            <div className="dp-from">
-              <small>{story.from}</small>
-              {over && <button onClick={() => setIntro((v) => !v)}>{intro ? 'See answer' : 'See intro'}</button>}
-            </div>
-          )}
+          {story && (after ? story.after : story.before).map((p) => <p key={p}>{p}</p>)}
+          {story && <small>{story.from}</small>}
         </div>
         <button ref={button} className="dp-open" disabled={!over} onPointerEnter={() => over && void askTalk(day)} onClick={() => setOpen(true)} title={over ? undefined : 'Opens when you finish'}>
           <SolidIcon name="chat" />

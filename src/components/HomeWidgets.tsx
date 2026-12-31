@@ -445,7 +445,7 @@ function CardRing({ count, of, done }: { count: number; of: number; done: boolea
  * The daily puzzle's own mark: a calendar page shaped like a puzzle piece (a knob on its side, a gap at its foot)
  * with today's date cut out of it, ticked once it's done.
  */
-export function DailyIcon({ done }: { done: boolean }) {
+export function DailyIcon({ done, date = new Date().getDate() }: { done: boolean; /** Of the month: today's, unless it's another day's puzzle. */ date?: number }) {
   const mask = useId()
   return (
     <span className={`goal-icon daily ${done ? 'done' : ''}`} aria-hidden>
@@ -456,7 +456,7 @@ export function DailyIcon({ done }: { done: boolean }) {
             <rect x="2" y="8.4" width="18" height="1.3" fill="#000" />
             <circle cx="10.8" cy="21.8" r="2.6" fill="#000" />
             <text className="daily-date" x="10.8" y="17.6" textAnchor="middle" fill="#000">
-              {new Date().getDate()}
+              {date}
             </text>
           </mask>
         </defs>

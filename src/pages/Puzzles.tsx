@@ -35,6 +35,8 @@ import { solveWords } from '../lib/solveWords'
 import { playSound } from '../lib/sound'
 import { useStoreVersion } from '../lib/syncBus'
 import { logUse } from '../lib/usage'
+import { DailyCongrats } from './puzzles/DailyCongrats'
+import { DailyShare } from './puzzles/DailyShare'
 import { DailyDays, DailyFacts, DailyLayout, DailyStory, DailyTop, useToday, type LayoutProps } from './puzzles/Daily'
 import { PuzzleFacts, RatedScore, RecentResults, type Fact } from './puzzles/Rated'
 import { PuzzleHub } from './puzzles/Start'
@@ -447,6 +449,10 @@ function DailyView({ progress, update, settings, onOpenAnalysis }: ViewProps) {
     load()
   }
   const [calendar, setCalendar] = useState(false)
+  const [sharing, setSharing] = useState(false)
+  // The day just solved, until its congrats have been seen.
+  const [congrats, setCongrats] = useState<number | null>(null)
+  const seenCongrats = useCallback(() => setCongrats(null), [])
 
   const line = lines[day]
   const puzzle = line ? parsePuzzleLine(line) : null
@@ -457,6 +463,7 @@ function DailyView({ progress, update, settings, onOpenAnalysis }: ViewProps) {
   const pick = (to: number) => {
     setCalendar(false)
     setError(false)
+    setCongrats(null)
     if (to !== day) navigate(to === came ? '/puzzles/daily' : `/daily/${to + 1}`, { replace: true })
   }
   const picture = puzzle && {
@@ -468,12 +475,14 @@ function DailyView({ progress, update, settings, onOpenAnalysis }: ViewProps) {
   }
   const parts = {
     phone,
-    top: <DailyTop task={error && !puzzle ? 'Couldn’t load the puzzle.' : puzzle ? dailyTask(puzzle) : ''} day={day} open={calendar} onToggle={() => setCalendar((o) => !o)} picture={picture} />,
+    top: <DailyTop task={error && !puzzle ? 'Couldn’t load the puzzle.' : puzzle ? dailyTask(puzzle) : ''} day={day} open={calendar} onToggle={() => setCalendar((o) => !o)} onShare={picture && (() => setSharing(true))} />,
     facts: <DailyFacts over={over} solved={solved} people={people} nextIn={day === today ? nextIn : null} />,
     card: (
       <>
         {(phone || !calendar) && <DailyStory key={day} story={puzzle && dailyStory(day, puzzle, progress.prefs.coachHint)} day={day} over={over} solved={solved} people={people} phone={phone} />}
         {calendar && <DailyDays progress={progress} day={day} today={today} onPick={pick} phone={phone} onClose={() => setCalendar(false)} />}
+        {congrats === day && <DailyCongrats day={day} onShare={() => setSharing(true)} onClose={seenCongrats} />}
+        {sharing && picture && <DailyShare picture={picture} onClose={() => setSharing(false)} />}
       </>
     ),
   }
@@ -502,7 +511,10 @@ function DailyView({ progress, update, settings, onOpenAnalysis }: ViewProps) {
       counted={over}
       finished={result}
       onResult={(won) => update((p) => dailyDone(p, day, won ? 'solved' : 'seen', dayNumber(new Date()), line))}
-      onSolved={() => update((p) => recordDay(p, localDayNumber(new Date())))}
+      onSolved={() => {
+        update((p) => recordDay(p, localDayNumber(new Date())))
+        setCongrats(day)
+      }}
       onAnalyse={(played) => analysePuzzle(puzzle, played, onOpenAnalysis)}
       score={() => null}
       daily={parts}

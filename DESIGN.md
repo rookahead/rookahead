@@ -596,7 +596,8 @@ it's over, the theme, difficulty and time in three thin 12px boxes with their ic
 board's: filled 40px rounds in a pill of the card's colour, 56px high, with 8px round them and between them. No flip button anywhere (F flips).
 **Daily** has no coach, clock, gear or points: a header that never changes (48px round picture, "Presented by", the task in 29px, then its number
 and day as a button to the calendar, and Share), two thin boxes (the time left on today's; who solved it), and one card: a note before it's
-solved, another after, and a Comments button, locked till you finish. The comments cover the column, as wide as it and as tall as the board; on a
+solved, another after, and a Comments button, locked till you finish. Solved, the note is headed by a gold rook cup and "Congrats, you solved it!", and 1.7 s later (the king has
+fallen) a small window says well done and offers Share. The comments cover the column, as wide as it and as tall as the board; on a
 phone they're a sheet. The foot has only Hint, and Solution once a hint was used; then Analyse and the arrows in their round pills.
 Sprint, Fix mistakes and the openings keep the round pill with a thick ring (8px, --pill-ring), the round buttons with no words, the
 arrows as filled rounds in a pill of the card's colour, and the XP as a 12px bar.
