@@ -14,7 +14,7 @@ import { TAB_ICONS } from '../../components/Tabs'
 import { useMediaQuery } from '../../hooks/useMediaQuery'
 import { useMistakes } from '../../hooks/useMistakes'
 import { useBoardPrefs } from '../../lib/boardPrefs'
-import { formatDay } from '../../lib/home'
+import { dailyDate } from '../../lib/puzzles'
 import type { PuzzleProgress } from '../../lib/puzzleStore'
 import { navigate } from '../../lib/router'
 import type { Settings } from '../../lib/settings'
@@ -55,7 +55,7 @@ function ModeTiles({ progress, waiting, fixed, done }: { progress: PuzzleProgres
       </Link>
       {/* Home's daily-puzzle widget mark: the calendar page shaped like a piece, ticked once it's done. */}
       <Link to="/puzzles/daily" className="hp-tile daily">
-        <Words name="Daily puzzle" line={done === 'solved' ? 'Solved' : done === 'failed' ? 'Missed' : formatDay(Date.now() / 1000)}>
+        <Words name="Daily puzzle" line={done === 'solved' ? 'Solved' : done === 'failed' ? 'Missed' : dailyDate()}>
           <DailyIcon done={!!done} />
         </Words>
       </Link>

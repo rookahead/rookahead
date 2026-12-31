@@ -93,6 +93,12 @@ export const dayNumber = (date: Date) => Math.floor((date.getTime() - DAY_ZERO) 
 /** Noon (UTC) of a daily puzzle's day: the date the daily puzzle `day` belongs to. */
 export const dayDate = (day: number) => new Date(DAY_ZERO + (day + 0.5) * 86_400_000)
 
+/** Whole minutes until the next daily puzzle, which comes at midnight UTC. */
+export const minutesToNextDaily = (now: Date) => Math.max(1, Math.ceil((DAY_ZERO + (dayNumber(now) + 1) * 86_400_000 - now.getTime()) / 60_000))
+
+/** The date of the daily puzzle that's on now, "Dec 31". */
+export const dailyDate = (now = new Date()) => now.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })
+
 /** The first day there was a daily puzzle, 18 October 2026: it's #1. */
 export const FIRST_DAILY = 290
 /** The daily puzzles are numbered from it: `day`'s number, and the day of a number. */

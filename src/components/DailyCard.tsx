@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useSettled } from '../hooks/useSettled'
-import { formatDay } from '../lib/home'
 import { dailyLine } from '../lib/puzzleData'
-import { dayNumber, parsePuzzleLine, playerColor, positionAfter, type Puzzle } from '../lib/puzzles'
+import { dailyDate, dayNumber, parsePuzzleLine, playerColor, positionAfter, type Puzzle } from '../lib/puzzles'
 import { loadProgress } from '../lib/puzzleStore'
 import { navigate } from '../lib/router'
 import type { BoardTheme } from '../lib/settings'
@@ -66,7 +65,7 @@ export function DailyCard({ theme, compact = false }: { theme: BoardTheme; compa
           {board}
           <div className="daily-text">
             <h2 id="daily-puzzle">
-              Daily puzzle <span className="muted">{formatDay(Date.now() / 1000)}</span>
+              Daily puzzle <span className="muted">{dailyDate()}</span>
             </h2>
             <strong>{color === 'white' ? 'White' : 'Black'} to play</strong>
             <span className="muted">{status}</span>
@@ -82,7 +81,7 @@ export function DailyCard({ theme, compact = false }: { theme: BoardTheme; compa
       <header className="daily-head">
         <IconTile tone="puzzles" />
         <h2 id="daily-puzzle">
-          Daily puzzle <span className="muted">{formatDay(Date.now() / 1000)}</span>
+          Daily puzzle <span className="muted">{dailyDate()}</span>
         </h2>
       </header>
       {board}

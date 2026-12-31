@@ -3,6 +3,7 @@
 // speed) is saved in the settings as [{ id, target?, speed? }], so it follows you between devices.
 
 import { OPENINGS, type Opening, type OpeningProgress } from './courses'
+import { minutesToNextDaily } from './puzzles'
 import type { Speed } from './speed'
 
 export type WidgetId = 'daily' | 'reviews' | 'mistakes' | 'played' | 'moments' | 'rating' | 'opening' | 'phase'
@@ -120,9 +121,9 @@ export function studying(progress: OpeningProgress | undefined): StudyCard | nul
   return cards.find((c) => c.known > 0 && c.known < c.opening.lines) ?? null
 }
 
-/** How long is left of today: "15h left", "40m left". */
-export function leftToday(now = new Date()): string {
-  const minutes = Math.max(1, Math.ceil((new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).getTime() - now.getTime()) / 60_000))
+/** How long today's daily puzzle has left: "15h left", "40m left". */
+export function dailyLeft(now = new Date()): string {
+  const minutes = minutesToNextDaily(now)
   return minutes >= 60 ? `${Math.floor(minutes / 60)}h left` : `${minutes}m left`
 }
 

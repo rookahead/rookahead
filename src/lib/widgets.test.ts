@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { OPENINGS } from './courses'
 import { tally, tallyToday } from './dailyTally'
-import { changeWidget, cleanWidgets, keepOrder, leftToday, rowOf, studying, targetOf, type RowFacts, type WidgetId } from './widgets'
+import { changeWidget, cleanWidgets, dailyLeft, keepOrder, rowOf, studying, targetOf, type RowFacts, type WidgetId } from './widgets'
 
 const base: RowFacts = {
   dailyDone: false,
@@ -91,10 +91,12 @@ describe('studying', () => {
   })
 })
 
-describe('leftToday', () => {
-  it('says the hours left, then the minutes', () => {
-    expect(leftToday(new Date(2026, 11, 26, 8, 30))).toBe('15h left')
-    expect(leftToday(new Date(2026, 11, 26, 23, 20))).toBe('40m left')
+describe('dailyLeft', () => {
+  it('counts to midnight UTC, when the puzzle changes, wherever you are', () => {
+    expect(dailyLeft(new Date('2026-12-26T08:30Z'))).toBe('15h left')
+    expect(dailyLeft(new Date('2026-12-26T23:20Z'))).toBe('40m left')
+    // 3:39 in the morning of 1 January in India: still 31 December's puzzle.
+    expect(dailyLeft(new Date('2027-01-01T03:39+05:30'))).toBe('1h left')
   })
 })
 

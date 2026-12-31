@@ -12,7 +12,7 @@ import { closeWindow, WindowDialog } from '../../components/WindowDialog'
 import { useAccount } from '../../lib/account'
 import { askTalk, type DayPeople } from '../../lib/daily'
 import type { Story } from '../../lib/dailyStories'
-import { dailyNumber, dayDate, dayNumber, FIRST_DAILY } from '../../lib/puzzles'
+import { dailyNumber, dayDate, dayNumber, FIRST_DAILY, minutesToNextDaily } from '../../lib/puzzles'
 import type { PuzzleProgress } from '../../lib/puzzleStore'
 import { Discussion, FaceOf } from './DailyTalk'
 import { PuzzleLayout } from './shared'
@@ -25,7 +25,7 @@ export function useToday(): { today: number; nextIn: string } {
     return () => clearInterval(t)
   }, [])
   const today = dayNumber(new Date(now))
-  const minutes = Math.max(0, Math.ceil((dayDate(today + 1).getTime() - 43_200_000 - now) / 60_000))
+  const minutes = minutesToNextDaily(new Date(now))
   return { today, nextIn: `${Math.floor(minutes / 60)}h ${String(minutes % 60).padStart(2, '0')}m` }
 }
 
