@@ -2,8 +2,9 @@ import { depthOfReview, type PositionEval } from '../hooks/useAnalysis'
 import { SEARCH_VERSION } from './backup'
 import { classifyGame, RULES_VERSION, type GameReport } from './classify'
 import { backToBackBySide } from './medals'
+import { MISTAKES } from './mistakes'
 import { loadOpeningBook } from './openings'
-import { loadReviews, saveReviews, type CachedReview } from './reviewCache'
+import { decodeScore, loadReviews, saveReviews, type CachedReview } from './reviewCache'
 import type { Color } from './evaluation'
 import { decodeShare, encodeShare, fromSharedGame, toSharedGame } from './share'
 import { mainline, type MoveNode, type PgnHeaders } from './tree'
@@ -19,22 +20,20 @@ export type ReviewLines = string[]
 
 /** How much of each line the verdicts read (classify.ts walks the engine's line four plies). */
 const PV_PLIES = 4
+/** Kept where you or they went wrong: enough for a tactic of five moves (lib/mistakeLine.ts). */
+const MISSED_PLIES = 12
 
 function encodeScore(score: Score | undefined): string {
   if (!score) return ''
   return score.type === 'mate' ? `#${score.value}` : String(score.value)
 }
 
-function decodeScore(text: string): Score | undefined {
-  if (!text) return undefined
-  return text.startsWith('#') ? { type: 'mate', value: Number(text.slice(1)) } : { type: 'cp', value: Number(text) }
-}
-
 /** The lines to save with a finished review, one per position of `line`. */
-export function reviewLines(line: MoveNode[], evals: Record<string, PositionEval>): ReviewLines {
-  return line.map((n) => {
+export function reviewLines(line: MoveNode[], evals: Record<string, PositionEval>, report?: GameReport): ReviewLines {
+  return line.map((n, i) => {
+    const next = line[i + 1] && report?.moves[line[i + 1].id]?.cls
     const e = evals[n.fen]
-    return e ? `${e.pv.slice(0, PV_PLIES).join(' ')}|${encodeScore(e.second)}` : ''
+    return e ? `${e.pv.slice(0, next && MISTAKES.has(next) ? MISSED_PLIES : PV_PLIES).join(' ')}|${encodeScore(e.second)}` : ''
   })
 }
 
@@ -51,7 +50,7 @@ export async function finishedReview(line: MoveNode[], headers: PgnHeaders, orie
     at: Date.now(),
     rules: RULES_VERSION,
     search: SEARCH_VERSION,
-    lines: reviewLines(line, evals),
+    lines: reviewLines(line, evals, report),
   }
 }
 

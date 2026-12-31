@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { loadMistakes, notCleared, type MistakePuzzle } from '../lib/mistakes'
+import { turnedDown } from '../lib/mistakeLine'
 import { loadProgress } from '../lib/puzzleStore'
 import { loadReviews } from '../lib/reviewCache'
 import { useStoreVersion } from '../lib/syncBus'
@@ -18,7 +19,7 @@ export function useMistakes(): MistakePuzzle[] | null {
   useEffect(() => {
     const reviews = loadReviews()
     const { mistakesSolved: solved, mistakesCleared: cleared } = loadProgress()
-    const key = `${Object.keys(reviews).length}:${Math.max(0, ...Object.values(reviews).map((r) => r.at))}:${solved.length}:${Math.max(0, ...Object.values(cleared ?? {}).map((c) => c.at))}`
+    const key = `${Object.keys(reviews).length}:${Math.max(0, ...Object.values(reviews).map((r) => r.at))}:${solved.length}:${Math.max(0, ...Object.values(cleared ?? {}).map((c) => c?.at ?? 0))}:${turnedDown().size}`
     if (cached?.key !== key) {
       const entry: NonNullable<typeof cached> = { key, version, list: loadMistakes(solved).then((all) => all.filter((m) => notCleared(m, cleared))).catch(() => []) }
       void entry.list.then((m) => (entry.value = m))

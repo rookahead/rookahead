@@ -84,6 +84,8 @@ export function mergePuzzles(local: PuzzleProgress, remote: PuzzleProgress): Puz
     daily,
     dailyLog: mergeDailyLog(local.dailyLog, remote.dailyLog),
     mistakesSolved: union(remote.mistakesSolved, local.mistakesSolved),
+    // (The account's numbers stay; what only this device has comes after them.)
+    mistakeIds: local.mistakeIds || remote.mistakeIds ? union(remote.mistakeIds ?? [], local.mistakeIds ?? []) : undefined,
     mistakesCleared: mergeCleared(local.mistakesCleared, remote.mistakesCleared),
     today: mergeToday(local.today, remote.today),
     // XP only grows: the larger side has the most of it.

@@ -94,6 +94,7 @@ describe('mergePuzzles', () => {
   })
 
   it('takes what you last did with each type of mistake', () => {
+    expect(mergePuzzles(progress({ mistakeIds: ['a', 'c'] }), progress({ mistakeIds: ['a', 'b'] })).mistakeIds).toEqual(['a', 'b', 'c'])
     const local = progress({ mistakesCleared: { positional: { at: 5, games: [] }, gavePiece: { at: 1, games: ['a'] } } })
     const remote = progress({ mistakesCleared: { positional: { at: 3, games: ['a'] }, gavePiece: { at: 2, games: ['a', 'b'] }, missedMate: { at: 1, games: ['c'] } } })
     const merged = { positional: { at: 5, games: [] }, gavePiece: { at: 2, games: ['a', 'b'] }, missedMate: { at: 1, games: ['c'] } }

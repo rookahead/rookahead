@@ -1,39 +1,44 @@
-// Your mistakes as puzzles of more than one move: a missed mate is played out to the mate, a missed tactic to the
-// piece it wins, and anything else over LINE_MOVES of your moves, each one good enough. The replies are the engine's best.
+// Your mistakes as puzzles: a missed mate is played out to the mate, a missed tactic to the piece it wins, an endgame for as
+// long as one move alone keeps it. The replies are the engine's best.
 import { Chess, type PieceSymbol } from 'chess.js'
-import { winPercent, type Color } from './evaluation'
-import { nullMoveFen } from './explain'
+import { allowedWords, endgameGoal, whatItAllowed, whyItKeeps, type EndgameGoal } from './endgame'
+import type { Color } from './evaluation'
+import { tacticTheme } from './mistakeTheme'
+import { tellLine, tellsPin } from './mistakeTold'
 import type { Score } from './uci'
 
-/** 'line': a few good moves in a row, any good move counting; 'single': one move (only when the engine had nothing). */
-export type LineKind = 'mate' | 'tactic' | 'line' | 'single'
+/** 'none': played out by the engine it wins nothing plain after all, so it's no puzzle. */
+export type LineKind = 'mate' | 'tactic' | 'endgame' | 'none'
 
 export interface LinePlan {
   kind: LineKind
-  /** From the mistake's position: your moves and the replies (the engine's line). One move for 'single'. */
+  /** From the mistake's position: your moves and the replies (the engine's line). */
   moves: string[]
   /** 'mate': your moves to the mate. */
   mateIn?: number
   /** 'tactic': what the line wins, said as the goal ("the queen", "a knight", "material"). */
   wins?: string
+  /** 'tactic': how much, in pawns, once they've had their say. */
+  gain?: number
+  /** 'tactic': what the engine sees after the last move, up to three more. */
+  rest?: string[]
+  /** 'endgame': what there was to keep, what your move allowed, and what the right one does. */
+  goal?: EndgameGoal
+  allowed?: string
+  why?: string
+  /** What it's called, said once it's over: "Mate in 2", "Fork"; empty for a tactic without a name. */
+  theme: string
   /** The best line's score, White POV. */
   score: Score
-  /** For saying why it was a mistake (Explain): the best line after the move you played, and what the other side was threatening. */
-  why?: { best: string[]; reply: { pv: string[]; score: Score }; threat: { pv: string[]; score: Score } | null }
 }
 
-/** The longest missed mate played out (your moves). */
-export const MAX_MATE = 8
+/** A missed mate up to this many moves always makes a puzzle; a longer one only when it's clear. */
+const MAX_MATE = 5
+const MAX_CLEAR_MATE = 25
 /** A tactic is played out over at most this many of your moves, to the piece it wins. */
-export const MAX_TACTIC = 3
-/**
- * A 'line' puzzle runs at least LINE_MOVES of your moves, then on while your next move is the only good one (as
- * Lichess makes its puzzles), up to MAX_LINE.
- */
-export const LINE_MOVES = 2
-export const MAX_LINE = 8
-/** The best move is the only good one when the next best is this far behind, in your win chance (0–100). */
-const ONLY_GAP = 10
+export const MAX_TACTIC = 5
+/** An endgame goes on for at most this many of your moves. */
+export const MAX_ENDGAME = 5
 /** What a tactic must win, in pawns, and keep. */
 const MIN_GAIN = 2
 
@@ -48,13 +53,35 @@ export function mateFor(score: Score, color: Color): number | null {
   return score.value > 0 === (color === 'white') ? Math.abs(score.value) : null
 }
 
+/**
+ * The mate you missed, in moves, if it makes a puzzle. A long one has to be clear: they've only a king and pawns left, or
+ * every move of yours is a check.
+ */
+export function clearMate(fen: string, score: Score, color: Color, pv: string[]): number | null {
+  const mate = mateFor(score, color)
+  if (!mate || mate <= MAX_MATE) return mate
+  if (mate > MAX_CLEAR_MATE) return null
+  const [board] = fen.split(' ')
+  if (!(color === 'white' ? /[nbrq]/ : /[NBRQ]/).test(board)) return mate
+  if (pv.length < 2 * mate - 1) return null
+  const chess = new Chess(fen)
+  return pv.every((uci, i) => {
+    chess.move(toMove(uci))
+    return i % 2 === 1 || chess.inCheck()
+  })
+    ? mate
+    : null
+}
+
 /** Your material lead over the start after each ply of a line (index 0 = after the first move); stops at an illegal move. */
-function balances(fen: string, color: Color, pv: string[]): { balance: number[]; taken: PieceSymbol[][] } {
+function balances(fen: string, color: Color, pv: string[]): { balance: number[]; taken: PieceSymbol[][]; lost: PieceSymbol[][] } {
   const chess = new Chess(fen)
   const balance: number[] = []
   const taken: PieceSymbol[][] = []
+  const lost: PieceSymbol[][] = []
   let lead = 0
   let mine: PieceSymbol[] = []
+  let theirs: PieceSymbol[] = []
   for (const uci of pv) {
     let move
     try {
@@ -66,16 +93,35 @@ function balances(fen: string, color: Color, pv: string[]): { balance: number[];
     const worth = (move.captured ? VALUES[move.captured] : 0) + (move.promotion ? VALUES[move.promotion] - 1 : 0)
     lead += yours ? worth : -worth
     if (yours && move.captured) mine = [...mine, move.captured]
+    if (!yours && move.captured) theirs = [...theirs, move.captured]
     balance.push(lead)
     taken.push(mine)
+    lost.push(theirs)
   }
-  return { balance, taken }
+  return { balance, taken, lost }
 }
 
-/** "the queen", "a rook", or "material" when no one piece is won outright. */
-function winsWords(taken: PieceSymbol[], gain: number): string {
-  const top = [...taken].sort((a, b) => VALUES[b] - VALUES[a])[0]
-  if (!top || gain < VALUES[top]) return gain >= 2 && taken.includes('r') ? 'the exchange' : 'material'
+/** What's left on either side once like has gone for like (a bishop and a knight count as alike). */
+export function cancel(a: PieceSymbol[], b: PieceSymbol[]): [PieceSymbol[], PieceSymbol[]] {
+  const [mine, theirs] = [[...a], [...b]]
+  const alike = [(x: PieceSymbol, y: PieceSymbol) => x === y, (x: PieceSymbol, y: PieceSymbol) => 'bn'.includes(x) && 'bn'.includes(y)]
+  for (const same of alike)
+    for (const x of [...mine]) {
+      const k = theirs.findIndex((y) => same(x, y))
+      if (k < 0) continue
+      theirs.splice(k, 1)
+      mine.splice(mine.indexOf(x), 1)
+    }
+  return [mine, theirs]
+}
+
+/** "the queen", "a rook", "two pawns": what's won once like has gone for like, or "material" when it has no name. */
+function winsWords(taken: PieceSymbol[], lost: PieceSymbol[]): string {
+  const [got, gave] = cancel(taken, lost)
+  const top = [...got].sort((a, b) => VALUES[b] - VALUES[a])[0]
+  if (!top) return 'material'
+  if (top === 'p') return gave.length || got.length < 2 ? 'material' : got.length === 2 ? 'two pawns' : got.length === 3 ? 'three pawns' : 'material'
+  if (top === 'r' && gave.some((p) => 'bn'.includes(p))) return 'the exchange'
   return top === 'q' ? 'the queen' : `a ${NAMES[top]}`
 }
 
@@ -83,57 +129,41 @@ function winsWords(taken: PieceSymbol[], gain: number): string {
  * Where a tactic ends: the first of your moves (an even index of `pv`) after which you're `MIN_GAIN` up on the start
  * and stay so for the next three plies of the line. -1 when there's none within `MAX_TACTIC` of your moves.
  */
-export function tacticEnd(fen: string, color: Color, pv: string[]): { end: number; gain: number; taken: PieceSymbol[] } {
-  const { balance, taken } = balances(fen, color, pv)
+export function tacticEnd(fen: string, color: Color, pv: string[]): { end: number; gain: number; taken: PieceSymbol[]; lost: PieceSymbol[] } {
+  const { balance, taken, lost } = balances(fen, color, pv)
   for (let i = 0; i < Math.min(balance.length, MAX_TACTIC * 2); i += 2) {
     const after = balance.slice(i, i + 4)
     const gain = Math.min(...after)
-    if (gain >= MIN_GAIN) return { end: i, gain, taken: taken[Math.min(i + 3, taken.length - 1)] }
+    if (gain >= MIN_GAIN) return { end: i, gain, taken: taken[Math.min(i + 3, taken.length - 1)], lost: lost[Math.min(i + 3, lost.length - 1)] }
   }
-  return { end: -1, gain: 0, taken: [] }
+  return { end: -1, gain: 0, taken: [], lost: [] }
 }
 
-/**
- * The puzzle a mistake makes, from the engine's best line at its position (`best`: White-POV score and PV;
- * `fallback`: the review's best move when the engine has nothing).
- */
-export function planFrom(fen: string, color: Color, best: { score: Score; pv: string[] } | null, fallback: string, fallbackScore: Score): LinePlan {
-  if (!best?.pv.length) return { kind: 'single', moves: [fallback], score: fallbackScore }
-  const mate = mateFor(best.score, color)
-  if (mate && mate <= MAX_MATE) return { kind: 'mate', moves: best.pv.slice(0, 2 * mate - 1), mateIn: mate, score: best.score }
-  const { end, gain, taken } = tacticEnd(fen, color, best.pv)
-  // Won on the first move: that's no line to play out, so it's a few good moves like any other.
-  if (end > 0) return { kind: 'tactic', moves: best.pv.slice(0, end + 1), wins: winsWords(taken, gain), score: best.score }
-  return { kind: 'line', moves: best.pv, score: best.score }
+/** The puzzle a mistake makes, from the engine's best line at its position (White-POV score and PV). */
+export function planFrom(fen: string, color: Color, { score, pv }: { score: Score; pv: string[] }): LinePlan {
+  const mate = clearMate(fen, score, color, pv)
+  if (mate) return { kind: 'mate', moves: pv.slice(0, 2 * mate - 1), mateIn: mate, theme: `Mate in ${mate}`, score }
+  const { end, gain, taken, lost } = tacticEnd(fen, color, pv)
+  if (end < 0) return { kind: 'none', moves: [], theme: '', score }
+  const moves = pv.slice(0, end + 1)
+  const theme = tacticTheme(fen, moves)
+  // A pin is only called one when the telling shows it.
+  return { kind: 'tactic', moves, wins: winsWords(taken, lost), gain, rest: pv.slice(end + 1, end + 4), theme: theme === 'Pin' && !tellsPin(tellLine(fen, moves)) ? '' : theme, score }
 }
 
-/** Whether the side to move has one good move only (or one legal move): the puzzle goes on. */
-export function onlyMove(best: Score, second: Score | undefined, color: Color): boolean {
-  if (!second) return true
-  const win = (s: Score) => (color === 'white' ? winPercent(s) : 100 - winPercent(s))
-  return win(best) - win(second) >= ONLY_GAP
+/** The endgame puzzle a mistake makes: `second` is the next best move, `after` the engine's line once yours is played. */
+export function endgamePlan(fen: string, color: Color, best: { score: Score; pv: string[]; second?: Score }, played: string, after: { score: Score; pv: string[] }): LinePlan {
+  const goal = endgameGoal(fen, color, best.score, best.second, after.score)
+  if (!goal) return { kind: 'none', moves: [], theme: '', score: best.score }
+  const allowed = whatItAllowed(goal, fen, played, after.pv, after.score)
+  return { kind: 'endgame', moves: best.pv.slice(0, 1), goal, allowed: allowedWords(goal, allowed), why: whyItKeeps(goal, fen, best.pv, allowed, best.score), theme: goal === 'win' ? 'Keep the win' : 'Hold the draw', score: best.score }
 }
 
-/**
- * A forcing move keeps a line going even when it isn't the only good one: a check, a capture, a promotion, or a pawn
- * pushing to its sixth or seventh rank. Those are the moves that carry a win through to where it's plain.
- */
-export function forcing(fen: string, uci: string): boolean {
-  try {
-    const move = new Chess(fen).move(toMove(uci))
-    if (move.captured || move.promotion || /[+#]/.test(move.san)) return true
-    const rank = Number(move.to[1])
-    return move.piece === 'p' && (move.color === 'w' ? rank >= 6 : rank <= 3)
-  } catch {
-    return false
-  }
-}
-
-/** The goal, said before you move. */
-export function lineGoal(plan: LinePlan, playedSan: string): string {
-  if (plan.kind === 'mate') return plan.mateIn === 1 ? 'You missed a mate in one. Find it.' : `You missed a mate in ${plan.mateIn}. Find it.`
-  if (plan.kind === 'tactic') return `You missed a way to win ${plan.wins}. Find it.`
-  return `Find a better move than ${playedSan}.`
+/** The goal, in a few words. */
+export function lineGoal(plan: LinePlan): string {
+  if (plan.kind === 'mate') return `Mate in ${plan.mateIn}`
+  if (plan.kind === 'endgame') return plan.goal === 'win' ? 'Keep the win' : 'Hold the draw'
+  return `Win ${plan.wins}`
 }
 
 /** "1. Qxf7+ Kxf7 2. Ng5+": a line in numbered SAN from a position. */
@@ -155,7 +185,7 @@ export function lineSan(fen: string, moves: string[]): string {
   return parts.join(' ')
 }
 
-const CACHE_KEY = 'rookahead.mistakeLines.v4'
+const CACHE_KEY = 'rookahead.mistakeLines.v7'
 const CACHE_SIZE = 300
 
 /** Plans already worked out, by mistake id (on this device only: the engine can always make them again). */
@@ -169,6 +199,9 @@ function readCache(): Record<string, LinePlan> {
 }
 
 export const cachedPlan = (id: string): LinePlan | undefined => readCache()[id]
+
+/** The ones the engine turned down, by mistake id. */
+export const turnedDown = () => new Set(Object.entries(readCache()).flatMap(([id, plan]) => (plan.kind === 'none' ? [id] : [])))
 
 function savePlan(id: string, plan: LinePlan) {
   try {
@@ -190,28 +223,23 @@ export type LineSearch = (
 /** Deep enough to trust a plan with (and keep it); a search stopped sooner is used once, not saved. */
 const TRUSTED_DEPTH = 14
 
-/** The puzzle for a mistake: from the cache, or from a search of its position. */
-export async function planMistake(
-  m: { id: string; fen: string; color: Color; played: string; best: string; bestScore: Score; playedScore: Score },
-  search: LineSearch,
-  signal?: AbortSignal,
-): Promise<LinePlan | null> {
+/** The puzzle for a mistake: from the cache, or from a search of its position. Null when the search was dropped. */
+export async function planMistake(m: { id: string; fen: string; color: Color; type: string; played: string }, search: LineSearch, signal?: AbortSignal): Promise<LinePlan | null> {
   const saved = cachedPlan(m.id)
   if (saved) return saved
-  const found = await search(m.fen, { depth: 22, movetime: 2500, signal })
-  if (signal?.aborted) return null
-  // Why it was a mistake: what the move let the other side do, and what they were threatening before it.
-  const after = new Chess(m.fen)
-  after.move(toMove(m.played))
-  const reply = after.isGameOver() ? null : await search(after.fen(), { depth: 18, fresh: true, signal })
-  if (signal?.aborted) return null
-  const nullFen = nullMoveFen(m.fen)
-  const threat = nullFen ? await search(nullFen, { depth: 16, fresh: true, signal }) : null
-  if (signal?.aborted) return null
-  const plan: LinePlan = {
-    ...planFrom(m.fen, m.color, found, m.best, m.bestScore),
-    why: { best: found?.pv ?? [m.best], reply: { pv: reply?.pv ?? [], score: reply?.score ?? m.playedScore }, threat: threat ? { pv: threat.pv, score: threat.score } : null },
+  const endgame = m.type === 'endgame'
+  const found = await search(m.fen, { depth: 22, movetime: 2500, multiPv: endgame ? 2 : 1, signal })
+  if (!found || signal?.aborted) return null
+  let plan = planFrom(m.fen, m.color, found)
+  // A long line in an endgame can win pawns on the way and still be a draw: what there was to keep comes first.
+  if (endgame && plan.kind !== 'mate') {
+    const chess = new Chess(m.fen)
+    chess.move(toMove(m.played))
+    const after = chess.isDraw() ? { score: { type: 'cp', value: 0 } as Score, pv: [] } : await search(chess.fen(), { depth: 20, movetime: 1500, signal })
+    if (!after || signal?.aborted) return null
+    const kept = endgamePlan(m.fen, m.color, found, m.played, after)
+    if (kept.kind !== 'none') plan = kept
   }
-  if (found && found.depth >= TRUSTED_DEPTH) savePlan(m.id, plan)
+  if (found.depth >= TRUSTED_DEPTH) savePlan(m.id, plan)
   return plan
 }
