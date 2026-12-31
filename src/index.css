@@ -18888,7 +18888,7 @@ a.gs-brand:focus-visible {
   padding: 0 14px 0 12px;
   border-radius: 8px;
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-content: center;
   row-gap: 4px;
   color: var(--rp-ink);
@@ -18903,6 +18903,7 @@ a.gs-brand:focus-visible {
 /* The two who played, one half behind the other, beside both lines. */
 .mk-faces {
   grid-row: 1 / 3;
+  align-self: center;
   margin-right: 12px;
   display: flex;
 }
@@ -18932,7 +18933,7 @@ a.gs-brand:focus-visible {
 
 .mk-name,
 .mk-game {
-  grid-column: -2;
+  grid-column: 2;
   display: flex;
   align-items: center;
   min-width: 0;
@@ -18948,10 +18949,13 @@ a.gs-brand:focus-visible {
   font: inherit;
 }
 
-.mk-name svg {
+/* Level with the chip's middle, beside both lines. */
+.mk-down {
+  grid-area: 1 / 3 / 3;
+  align-self: center;
   width: 20px;
   height: 20px;
-  margin-left: auto;
+  margin-left: 6px;
   fill: none;
   stroke: currentColor;
   stroke-width: 2.5;
@@ -18964,11 +18968,15 @@ a.gs-brand:focus-visible {
   font: 700 17px/22px var(--font-ui);
 }
 
-.mk-game > * {
+.mk-game > span {
+  display: contents;
+}
+
+.mk-game :is(small, em) {
   flex: none;
 }
 
-.mk-game > b {
+.mk-game b {
   flex: 0 1 auto;
   min-width: 0;
   overflow: hidden;
@@ -19249,13 +19257,25 @@ a.gs-brand:focus-visible {
       height: 36px;
     }
 
+    .mk-key {
+      padding: 0 10px;
+    }
+
+    .mk-faces {
+      margin-right: 10px;
+    }
+
+    .mk-name {
+      font-size: 18px;
+    }
+
     .mk-game {
-      gap: 5px;
-      font-size: 15.5px;
+      gap: 4px;
+      font-size: 14.5px;
     }
 
     .mk-game :is(small, em) {
-      font-size: 14.5px;
+      font-size: 13.5px;
     }
 
     .puzzle-mistakes .mk-box {
@@ -19309,50 +19329,65 @@ a.gs-brand:focus-visible {
     padding: 0 0 10px;
   }
 
-  .mk-key {
-    position: relative;
-    padding: 0 12px 0 14px;
-    row-gap: 2px;
-  }
-
-  /* Up in the header, by your XP and as tall as it: the names need the whole row. */
-  .mk-time {
-    order: -1;
-    height: 30px;
+  /* The name up in the header, beside Back; your XP at its far end. */
+  .puzzles-page .cassie-top .page-header-slot:has(.mk-name) {
+    flex: 1;
     min-width: 0;
-    margin: 0 8px 0 0;
-    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
   }
 
-  .mk-time .speed-icon {
-    width: 17px;
-    height: 17px;
+  .page-header-slot .mk-name {
+    order: -1;
   }
 
-  /* On the first line, where there's room: the names need all of theirs. */
+  .mk-key {
+    padding: 0 8px 0 10px;
+  }
+
+  .mk-down {
+    margin-left: 2px;
+  }
+
   .mk-faces {
-    position: absolute;
-    top: 8px;
-    right: 37px;
-    margin: 0;
+    margin-right: 8px;
   }
 
   .mk-faces > span {
-    width: 20px;
-    height: 20px;
+    width: 36px;
+    height: 36px;
   }
 
   .mk-faces > span + span {
-    margin-left: -9px;
+    margin-left: -18px;
   }
 
+  .mk-time {
+    min-width: 58px;
+    padding: 0 8px;
+  }
+
+  /* A line each for the two who played, "vs" ending the first. */
   .mk-game {
+    grid-row: 1 / 3;
+    display: grid;
+    grid-template-columns: minmax(0, auto) 1fr;
+    gap: 2px 6px;
+    font: 700 16px/21px var(--font-ui);
+  }
+
+  .mk-game > span {
+    display: flex;
     gap: 6px;
-    font-size: 16px;
+    min-width: 0;
+  }
+
+  .mk-game > em + span {
+    grid-column: 1 / 3;
   }
 
   .mk-game :is(small, em) {
-    font-size: 15px;
+    font: 600 15px/21px var(--font-ui);
   }
 
   /* The smallest phones: both names still whole. */
@@ -19361,13 +19396,19 @@ a.gs-brand:focus-visible {
       font-size: 17px;
     }
 
-    .mk-game {
-      gap: 5px;
+    .mk-game,
+    .mk-game :is(small, em) {
       font-size: 14px;
     }
 
-    .mk-game :is(small, em) {
-      font-size: 13px;
+    .mk-game,
+    .mk-game > span {
+      column-gap: 5px;
+    }
+
+    .mk-faces > span {
+      width: 32px;
+      height: 32px;
     }
   }
 

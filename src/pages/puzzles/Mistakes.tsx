@@ -283,43 +283,51 @@ function MistakeKey({ left, at, ids, headerSlot, open, onOpen, onClose }: { head
   const code = usePuzzleCode(at?.game[at.color] ?? '')
   const phone = useMediaQuery('(max-width: 1140px)')
   const time = at?.game.time && formatTimeControl(at.game.time)
-  // Its own pill beside it; on phones up in the header, by your XP.
-  const clock = time && (
-    <span className="mk-time">
-      <SpeedIcon speed={speedOf(time, isLichessUrl(at.gameKey) ? 'lichess' : 'chesscom')} time={time} />
-      {time}
+  const name = (
+    <span className="mk-name">
+      <strong>{MISTAKES_NAME}</strong>
+      {at && code && (
+        <>
+          ·
+          <b>
+            #{code}
+            {puzzleNumber(ids, at.id)}
+          </b>
+        </>
+      )}
     </span>
   )
+  // Phones: the name goes up in the header, so the two who played get a line each beside their pictures.
+  const up = phone && headerSlot && at
   return (
     <>
+      {up && createPortal(name, headerSlot)}
       <button className="mk-key" onClick={onOpen} aria-haspopup="dialog" title="Your puzzles">
         {at && <Faces at={at} />}
-        <span className="mk-name">
-          <strong>{MISTAKES_NAME}</strong>
-          {at && code && (
-            <>
-              ·
-              <b>
-                #{code}
-                {puzzleNumber(ids, at.id)}
-              </b>
-            </>
-          )}
-          <svg viewBox="0 0 24 24" aria-hidden>
-            <path d="M6 9.5l6 6 6-6" />
-          </svg>
-        </span>
+        {!up && name}
         {at && (
           <span className="mk-game">
-            <b>{at.game.white}</b>
-            {at.game.whiteElo && <small>{at.game.whiteElo}</small>}
+            <span>
+              <b>{at.game.white}</b>
+              {at.game.whiteElo && <small>{at.game.whiteElo}</small>}
+            </span>
             <em>vs</em>
-            <b>{at.game.black}</b>
-            {at.game.blackElo && <small>{at.game.blackElo}</small>}
+            <span>
+              <b>{at.game.black}</b>
+              {at.game.blackElo && <small>{at.game.blackElo}</small>}
+            </span>
           </span>
         )}
+        <svg className="mk-down" viewBox="0 0 24 24" aria-hidden>
+          <path d="M6 9.5l6 6 6-6" />
+        </svg>
       </button>
-      {phone && headerSlot ? createPortal(clock, headerSlot) : clock}
+      {time && (
+        <span className="mk-time">
+          <SpeedIcon speed={speedOf(time, isLichessUrl(at.gameKey) ? 'lichess' : 'chesscom')} time={time} />
+          {time}
+        </span>
+      )}
       {open && (
         <WindowDialog title="Your puzzles" className="mk-dialog" onClose={onClose}>
           <ul className="mk-types">
@@ -403,6 +411,8 @@ function MistakeSolver({ turn, mistake, back, upcoming, more, number, headerSlot
   const [answered, setAnswered] = useState<string | undefined>()
   // A move was shown rather than found: the mistake comes round again.
   const [shown, setShown] = useState(false)
+  // You've had a go: a hint taken or a try that didn't do. Only then can you skip it, as Rated.
+  const [stuck, setStuck] = useState(false)
   // Hint's piece is marked: at which move of the line.
   const [hint, setHint] = useState<number | null>(null)
   const [viewPly, setViewPly] = useState<number | null>(null)
@@ -443,6 +453,7 @@ function MistakeSolver({ turn, mistake, back, upcoming, more, number, headerSlot
   // A move that didn't do goes back after a moment.
   useEffect(() => {
     if (phase !== 'wrong' && phase !== 'slower') return
+    setStuck(true)
     const t = setTimeout(() => {
       setTried(null)
       setPhase('playing')
@@ -609,7 +620,11 @@ function MistakeSolver({ turn, mistake, back, upcoming, more, number, headerSlot
 
   const hinted = phase === 'playing' && viewPly === null && hint === line.length
   /** Hint: the piece to move, then the move itself. */
-  const onHint = () => (hinted || !plan?.moves[line.length] ? void show() : setHint(line.length))
+  const onHint = () => {
+    setStuck(true)
+    if (hinted || !plan?.moves[line.length]) void show()
+    else setHint(line.length)
+  }
 
   /** The next move, played for you: the mistake comes round again. */
   const show = async () => {
@@ -712,7 +727,7 @@ function MistakeSolver({ turn, mistake, back, upcoming, more, number, headerSlot
       )}
     </button>
   )
-  const skip = !done && more && phase !== 'planning' && (
+  const skip = !done && more && stuck && (
     <button className={phone ? 'rp-btn rp-skip-btn' : 'rp-cassie'} onClick={() => onNext(false)} disabled={phase === 'checking'}>
       {phone ? 'Skip' : <span className="rp-cassie-key rp-skip-key">Skip</span>}
     </button>
