@@ -579,7 +579,7 @@ their own colours (the board's blue, pink). Sign up is the board's light square 
 no fades.
 
 **Rated puzzles page** (`.rated-page`, the themes too): Home's coach over the board, its line alone while you solve, then under
-Solved or Missed, with the clock at the row's end, 20px over the board. On a computer the board is about as big as Analysis's, with the arrows' row under its foot (12px), never beside it; Daily's and Sprint's are the same size in the same place. Beside the board, their foot level with its foot, your last sixteen in two rows of
+Solved or Missed, with the clock at the row's end, 20px over the board. On a computer the board is about as big as Analysis's; Daily's and Sprint's are the same size in the same place. At the foot of the column beside it, over the arrows, your last sixteen in two rows of
 eight pills (32px high, 7px corners) that never move (both rows have their room from the first pill): the rating change, white on the board's blue for a solve
 and red for a miss (a tick or a cross when Rated is off). The puzzle on the board waits as an empty lilac
 pill. A pill opens its puzzle again on the board, played without counting (Jump to next puzzle waits), and is ringed inside its edge while
@@ -590,13 +590,13 @@ the board's top, buttons as big as their words: 44px high, 8px corners (the page
 Hint is at the left, whose move it is at the right end (a 12px square of their colour, with a 1px line only where it's close to the page's:
 black in dark, white in light). Once it's over Hint slides
 to the right end and becomes Next puzzle in the main blue (#1b4ef5, in both themes), Try it again beside it after a miss (it counts for nothing).
-Its glow here (.rp-glow) is alive: two blurred shapes of the blue behind it drift round it opposite ways (5s), so it leans and wobbles, while the whole swells and fades (1s each way); still with animations off.
+Its glow here (.rp-glow) is alive: two blurred shapes of the blue behind it drift round it opposite ways (5s), so it leans and wobbles (it stops short of Try it again, so the gap between them stays dark), while the whole swells and fades (1s each way); still with animations off.
 Analyse (the Analysis board's icon: a chessboard under a magnifying glass, ANALYSE in lib/nav.ts) springs in where Hint was. At the foot, across from the move arrows, Play it out is round like one of them (Cassie's face, .rp-cassie) and opens to "Play against computer" as you point at it; it's only there when there's something to play out. Skip waits there after a miss. A little under the top row, straight on the
 page, Rating over your rating (30px) with its change in a 28px chip (all the page's numbers are Saira 600, --font-score, from a 2 KB cut in src/fonts with only the digits and signs, the last results and the difficulty and time too; words stay Cabin), and at the row's end your XP and the run in the goal green, a filled 44px chip each (8px corners): the shield and your level over a 4px bar
 along the chip's foot, and the flame and its number. When the points land, "+10 XP" slides from beside the chip into the shield, which
 beats as the bar grows, and the run's number rolls like a combination lock's wheels (back down to 0 on a miss); once
-it's over, the theme, difficulty and time in three thin 12px boxes with their icons, 16px under it. The move arrows at the right, under the
-board's foot (beside it only in Focus): filled 40px rounds in a pill of the card's colour, 56px high, with 8px round them and between them. No flip button anywhere (F flips).
+it's over, the theme, difficulty and time in three thin 12px boxes with their icons, 16px under it. The move arrows at the right, their foot at the
+board's (Daily's are 12px under it): filled 40px rounds in a pill of the card's colour, 56px high, with 8px round them and between them. No flip button anywhere (F flips).
 **Daily** has no coach, clock, gear or points: a header that never changes (48px round picture, "Presented by", the task in 29px, then its number
 and day, a thin line between them, with a small down arrow, a button to the calendar, then the picture to share and the paper plane), two thin boxes (the time left on today's; who solved it), and one card: a note before it's
 solved, another after, and a Comments button, locked till you finish. Solved, the note is headed by a gold rook cup and "Congrats, you solved it!", and 1.7 s later (the king has
@@ -637,7 +637,7 @@ Each puzzle of the run is a pill as on Rated. Two rows of eight show beside the 
 A pill opens its puzzle on the board during the run too: it counts for nothing, the clock runs on, the boxes say how it went, and Resume in
 the main blue (or the lilac pill) goes back to the puzzle you were on, from its first move. No links to other sites.
 The settings button opens a window, not a menu: Puzzle types (a second page, with Back), Each run (only with two or
-more types picked) and Start at, every choice a button as Play's times. No settings button during a run: on a computer Focus is a button of the row, after End run (or Analyse), with its icon and word ("Leave focus" while it's on).
+more types picked) and Start at, every choice a button as Play's times. No settings button during a run: on a computer Focus is across from the arrows, round like them, and opens to its word ("Leave focus" while it's on) as you point at it; Play against computer comes in beside it on a finished run's puzzle.
 Every number is Saira (--font-score), the settings window's too; the modes, the move text and New best are Saira's bold italic (--font-lean, a 9 KB cut
 in src/fonts); other words, window titles too, are Cabin. A new best has a tag in the main blue (28px, slanted 12°, white words) beside the score, and your XP is a chip as tall as it.
 In a run a box is never narrower than its text ("Discovered attack"); phones under 820px tall have no room for the boxes, so with types picked the type is beside the score instead.

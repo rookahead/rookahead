@@ -509,6 +509,7 @@ function SprintPage(props: { headerSlot?: HTMLElement | null; board: ReactNode; 
           {focused && <FocusClose />}
           {arrows && (
             <div className="rp-nav">
+              {!gearButton && <FocusButton focused={focused} />}
               {playOut}
               <span className="rp-nav-gap" />
               {arrows}
@@ -534,13 +535,11 @@ function StepArrows({ step, ply = 0, last = 0 }: { step?: (to: 'prev' | 'next') 
   )
 }
 
-/** Rated's top row: plain buttons at the left, Focus after them on a computer, the main button at the right end. */
+/** Rated's top row: plain buttons at the left, whose move it is or the main button at the right end. */
 function SprintGo({ children, main, onMain }: { children?: ReactNode; main?: string; onMain?: () => void }) {
-  const phone = useMediaQuery('(max-width: 1140px)')
   return (
     <div className="sp-go">
       {children}
-      {children && !phone && <FocusButton />}
       <span className="sp-go-gap" />
       {main && (
         <span className="sp-main">

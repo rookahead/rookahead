@@ -78,18 +78,15 @@ export function togglePuzzleFocus() {
   focusListeners.forEach((l) => l())
 }
 
-const useFocusOn = () =>
-  useSyncExternalStore(
+/** Whether this puzzle page is in focus (never on a phone); Escape leaves it, once any menu open is closed. */
+export function usePuzzleFocus(phone: boolean): boolean {
+  const on = useSyncExternalStore(
     (l) => {
       focusListeners.add(l)
       return () => focusListeners.delete(l)
     },
     () => focusOn,
   )
-
-/** Whether this puzzle page is in focus (never on a phone); Escape leaves it, once any menu open is closed. */
-export function usePuzzleFocus(phone: boolean): boolean {
-  const on = useFocusOn()
   const focused = on && !phone
   useEffect(() => {
     if (!focused) return
@@ -119,13 +116,17 @@ export function GearFan({ focused, children }: { focused: boolean; children: Rea
   )
 }
 
-/** Focus where there's no settings button to keep it behind (a Sprint run): one of the row's own buttons, with its word. Computers only. */
-export function FocusButton() {
-  const focused = useFocusOn()
+/** Focus where there's no settings button to keep it behind (a Sprint run): across from the arrows and round like them, as Play it out is; pointed at, it opens to its word. */
+export function FocusButton({ focused }: { focused: boolean }) {
+  const label = focused ? 'Leave focus' : 'Focus'
   return (
-    <button className="rp-btn rp-focus-btn" onClick={togglePuzzleFocus} title={focused ? 'Leave focus (Esc)' : 'A bigger board, nothing else around it'}>
-      <SolidIcon name={focused ? 'unfocus' : 'focus'} />
-      {focused ? 'Leave focus' : 'Focus'}
+    <button className="rp-cassie rp-focus-btn" onClick={togglePuzzleFocus} aria-pressed={focused} aria-label={label} title={focused ? 'Esc leaves it too' : 'A bigger board, nothing else around it'}>
+      <span className="rp-cassie-key">
+        <SolidIcon name={focused ? 'unfocus' : 'focus'} />
+        <span className="rp-cassie-words">
+          <span>{label}</span>
+        </span>
+      </span>
     </button>
   )
 }

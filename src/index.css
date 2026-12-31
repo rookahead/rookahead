@@ -17514,6 +17514,12 @@ a.gs-brand:focus-visible {
   will-change: transform;
 }
 
+/* With Try it again beside Next, it stops short on that side: the gap between them stays dark. */
+.rp-go:has(.rp-again) .rp-glow::before,
+.rp-go:has(.rp-again) .rp-glow::after {
+  left: 18px;
+}
+
 .rp-glow::before {
   border-radius: 18px 30px 16px 28px / 20px 26px 18px 30px;
   animation: rp-glow-drift 5s linear infinite;
@@ -17614,6 +17620,11 @@ a.gs-brand:focus-visible {
   padding: 0 10px;
   border-radius: 999px;
   background: var(--surface-4);
+}
+
+/* Focus in a Sprint run, the same round pill. It's always there, so it doesn't spring in. */
+.rp-cassie.rp-focus-btn {
+  animation: none;
 }
 
 /* Skip, after a miss: the same pill with its word. */
@@ -17728,8 +17739,8 @@ a.gs-brand:focus-visible {
 }
 
 @media (min-width: 1141px) {
-  /* A row over the board (the coach) and one under it (the arrows, beside it), so the board is as big as Analysis's and
-     sits where it does; all of it centred in the window. */
+  /* A row over the board (the coach) and as much room under it as Analysis has, so the board is as big as Analysis's and
+     sits where it does. Only Daily has something in the row under it (its buttons). */
   :root:not([data-focus]) .play-layout.rated-page {
     --nav-gap: 12px;
     --rows-h: calc(var(--player-h) + 20px + var(--nav-gap) + var(--step) + 2 * var(--pill-ring));
@@ -17756,7 +17767,7 @@ a.gs-brand:focus-visible {
     margin-bottom: 6px;
   }
 
-  /* Two rows of eight, their foot level with the board's, the arrows under them. Both have their room from the first pill, so the first
+  /* Two rows of eight at the column's foot, a little over the arrows. Both have their room from the first pill, so the first
      row never moves. */
   .puzzles-page .rated-page .rp-row {
     display: grid;
@@ -17786,12 +17797,13 @@ a.gs-brand:focus-visible {
     margin-bottom: 0;
   }
 
-  /* (The column's own gap is 14px.) */
-  :root:not([data-focus]) .puzzles-page .rated-page .rp-row {
-    margin-bottom: 0;
+  /* The column ends level with the board: the arrows' foot is at the board's. */
+  :root:not([data-focus]) .rated-page:not(.daily-page) .play-panel {
+    height: calc(var(--column-h) - var(--nav-gap) - var(--step) - 2 * var(--pill-ring));
   }
 
-  :root:not([data-focus]) .rated-page :is(.rp-nav, .dp-foot) {
+  /* (The column's own gap is 14px.) */
+  .daily-page .dp-foot {
     margin-top: calc(var(--nav-gap) - 14px);
   }
 }
