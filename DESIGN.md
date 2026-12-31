@@ -196,6 +196,8 @@ Shapes are rounded rectangles throughout. Avatars and status dots are the only c
 - **Link** ({colors.link}): words in the accent colour on dark: links, the name in the greeting, the current page in
   the sidebar, outlined row buttons. The primary blue is too dark to read as text on charcoal; this lighter blue is
   the same hue.
+- **Dark blue** (--navy, #0d2a85, the same in both themes): the brand's own ground, under white words and the logo's light blue: the banners, the
+  rewind, the daily puzzle's share picture. Big shapes on it are one step lighter (#143597), never a purple.
 - **Brand card** ({colors.brand-card}): the one deep-blue card (Play online on Play's front). Its buttons are the primary blue, one
   shade brighter in the same hue, so they sit in the card rather than on it.
 - **Paper** ({colors.paper}): the one white card (Game review), with {colors.on-paper} text and a primary-blue button.
@@ -598,7 +600,9 @@ board's: filled 40px rounds in a pill of the card's colour, 56px high, with 8px 
 and day, a thin line between them, with a small down arrow, a button to the calendar, and Share), two thin boxes (the time left on today's; who solved it), and one card: a note before it's
 solved, another after, and a Comments button, locked till you finish. Solved, the note is headed by a gold rook cup and "Congrats, you solved it!", and 1.7 s later (the king has
 fallen) a 430px window says "Well done!" and offers Share: the day's page, blue with a white date, drops onto a blue board, its green tick lands, and the
-board breaks up: its squares and some pieces fly up and tumble past the window (none of it with motion turned off). The day's button opens the calendar, a 440px window
+board breaks up: its squares and some pieces fly up and tumble past the window (none of it with motion turned off). The picture it sends is 9:16 on the dark blue: two short lines (23px, white and
+light blue) and the white rook over the board, the task under it, and at the foot the logo in a round, the number and the link, with room round all of
+it. Behind, big and quiet, one of three by the day: our name, chess pieces, the day's page. The day's button opens the calendar, a 440px window
 on every screen: a month, Sunday first, and under each day a mark in a 24px round chip: a white flame on green for one solved at the first try
 (no wrong move, no hint), a white tick on blue for any other you solved, a grey puzzle piece on a pale grey for one you haven't; nothing on days to come. The numbers are small (14px). The open day is ringed, today's number is blue. The comments cover the column, as wide as it and as tall as the board; on a
 phone they're a sheet. The foot has only Hint, and Solution once a hint was used; then Analyse and the arrows in their round pills.
