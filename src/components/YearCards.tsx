@@ -384,8 +384,8 @@ const CUT: Record<CardId, [top: number, size: number]> = { games: [15, 500], rat
 
 const Logo = ({ pale, size }: { pale: boolean; size: number }) => (
   <svg width={size} height={size} viewBox="0 0 32 32">
-    <rect width="32" height="32" rx="8" fill={pale ? '#fff' : '#a8c6ff'} />
-    <path transform="translate(4 4)" fill="#00206b" d="M5 3H8V5H10.5V3H13.5V5H16V3H19V11H15.5C15.5 15 16.5 17 19.5 18V21H4.5V18C7.5 17 8.5 15 8.5 11H5ZM10.01 6.5L9.09 9.7H11.19L12.11 6.5ZM14.51 6.5L13.59 9.7H15.69L16.61 6.5Z" />
+    <rect width="32" height="32" rx="8" fill={pale ? '#fff' : '#dbe5ff'} />
+    <path transform="translate(4 4)" fill="#1b4ef5" d="M5 3H8V5H10.5V3H13.5V5H16V3H19V11H15.5C15.5 15 16.5 17 19.5 18V21H4.5V18C7.5 17 8.5 15 8.5 11H5ZM10.01 6.5L9.09 9.7H11.19L12.11 6.5ZM14.51 6.5L13.59 9.7H15.69L16.61 6.5Z" />
   </svg>
 )
 

@@ -923,7 +923,7 @@ svg {
 }
 
 /* The mark inside the app: black and white, a black rook on a square white tile (white on black in the light theme), so
-   it never clashes with the page's colours. (The tab icon and app icons are dark blue on Clear blue.) In the sidebar, on
+   it never clashes with the page's colours. (The tab icon and app icons are the main blue on a pale one.) In the sidebar, on
    the pages before the app and on the blog it has no tile. "ahead" is grey beside it (.wordmark-tail). */
 .brand-logo {
   flex-shrink: 0;
@@ -12396,9 +12396,9 @@ a.see-all {
   object-fit: cover;
 }
 
-/* Rookahead's own: the logo's light blue, so no dark edge shows round it. */
+/* Rookahead's own: the logo's pale blue, so no dark edge shows round it. */
 .user-avatar.ours {
-  background: #a8c6ff;
+  background: #dbe5ff;
 }
 
 button.user-avatar.guest:hover {
