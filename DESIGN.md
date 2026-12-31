@@ -582,7 +582,7 @@ and red for a miss (a tick or a cross when Rated is off). The puzzle on the boar
 pill. A pill opens its puzzle again on the board, played without counting (Jump to next puzzle waits), and is ringed inside its edge while
 it's there; an unfinished puzzle waits, and its lilac pill, or Resume in Next's place, goes back to it. No panel beside the board: the
 settings button level with the coach, as on Play (its menu drops in from under the button and lifts back, fading, as the nut turns:
-Difficulty, Rated, Jump to next puzzle, Coach hint (off: the coach always says "Find the best move.", in Daily and Sprint too)). Level with
+Difficulty, Rated, Jump to next puzzle, Coach hint (off: the coach always says "Find the best move.", in Sprint and Daily's note too)). Level with
 the board's top, buttons as big as their words: 44px high, 8px corners (the page's boxes and chips too, the last results 7px), 16px words (Next puzzle, alone on its blue, 17px), filled, no ring: --surface-3 in dark; in light the main blue at 8% in white, under words in the main blue 16% into black, and the round keys at 11% in white pills.
 Hint is at the left, whose move it is at the right end (a 12px square of their colour, with a 1px line only where it's close to the page's:
 black in dark, white in light). Once it's over Hint slides
@@ -594,7 +594,11 @@ along the chip's foot, and the flame and its number. When the points land, "+10 
 beats as the bar grows, and the run's number rolls like a combination lock's wheels (back down to 0 on a miss); once
 it's over, the theme, difficulty and time in three thin 12px boxes with their icons, 16px under it. The move arrows at the right, their foot at the
 board's: filled 40px rounds in a pill of the card's colour, 56px high, with 8px round them and between them. No flip button anywhere (F flips).
-Daily, Sprint, Fix mistakes and the openings keep the round pill with a thick ring (8px, --pill-ring), the round buttons with no words, the
+**Daily** has no coach, clock, gear or points: a header that never changes (48px round picture, "Presented by", the task in 29px, then its number
+and day as a button to the calendar, and Share), two thin boxes (the time left on today's; who solved it), and one card: a note before it's
+solved, another after, and a Comments button, locked till you finish. The comments cover the column, as wide as it and as tall as the board; on a
+phone they're a sheet. The foot has only Hint, and Solution once a hint was used; then Analyse and the arrows in their round pills.
+Sprint, Fix mistakes and the openings keep the round pill with a thick ring (8px, --pill-ring), the round buttons with no words, the
 arrows as filled rounds in a pill of the card's colour, and the XP as a 12px bar.
 Phones: a bare back arrow and the settings at the top, no logo (.cassie-top.plain); under the board Rating over your rating, with your XP and
 the run at the row's right edge, and whose move it is under it, where the puzzle's numbers come once it's over. The last twenty pills,
