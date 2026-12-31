@@ -20,7 +20,7 @@ Reviews, puzzles, the analysis board and playing all work without signing up, an
 - if you connect Lichess while signed in, that connection, encrypted ([more below](#connecting-your-lichess-account));
 - a usage log: when you open Rookahead, start or finish a review, solve a puzzle, open Explain, finish a game against the computer or online, or see and use Home’s banners or [Become a contributor](/help), with the kind of device (app, phone or computer). It never holds your moves, your games or anything you type. We use it only to see whether people come back and which parts of Rookahead they use, and to count your days towards a badge, which only you see (if a friend's link brought you here, they see your first 3: [more below](#bring-your-friends)), and to work out your XP, which others see when your profile is public ([more below](#your-profile-is-public-unless-you-make-it-private)); the log itself is never shared or sold, and it is deleted with your account.
 
-If you sign up with email, you also choose a password; it is stored only as a secure hash, never as the password itself. Accounts are stored by Supabase, our database provider, and account emails (confirming your address, resetting your password) are sent through Resend. Signing in keeps a login token in your browser's storage; it isn't a tracking cookie. You can delete your account, and everything in it, at any time under Settings → Delete account.
+If you sign up with email, you also choose a password; it is stored only as a secure hash, never as the password itself. Accounts are stored by Supabase, our database provider (with [daily backups](#delete-your-account)), and account emails (confirming your address, resetting your password) are sent through Resend. Signing in keeps a login token in your browser's storage; it isn't a tracking cookie. You can delete your account, and everything in it, at any time under Settings → Delete account.
 
 ## Delete your account
 
@@ -33,6 +33,8 @@ You can delete your Rookahead account yourself, in the Android app or on rookahe
 **Deleted straight away:** your email, username and photo, your profile, your games and reviews, your puzzle progress, your settings, your Lichess connection, your friends, the messages and games you and your friends sent each other, the games you played with friends here, any message from us, what you shared on the feed, your comments on daily puzzles, your likes, and your usage log.
 
 **Kept, but no longer linked to you:** feedback and reports you sent, with any screenshots, so we can still fix what they're about.
+
+**Backups:** once a day we make a locked copy of our database, in case something breaks. Copies are stored privately on GitHub and deleted after 30 days, so what you delete is gone from them within 30 days too. We only open one to test it or to bring back lost data.
 
 ## Your profile is public unless you make it private
 
