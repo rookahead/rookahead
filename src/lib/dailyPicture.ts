@@ -1,77 +1,161 @@
-// The picture a daily puzzle is sent with: the position to solve, Cassie, and where it is. Loaded when it's asked for.
+// The picture a daily puzzle is sent with: the position to solve, on our dark blue. Loaded when it's asked for.
+import { FACE_PIECES } from '../components/DefaultFace'
+import { ROOK } from '../components/RookLogo'
+import WORDMARK from '../wordmark.json'
 import { canvasToPng, drawBoard, prepareAssets } from './render'
 import type { Color } from './evaluation'
 import type { FrameSpec } from './frame'
 
 export interface DailyPicture {
   no: number
+  /** Of the month, for the page behind the board. */
+  date: number
   fen: string
-  /** Whose move it is, at the foot of the board. */
+  /** Whose side the board's seen from. */
   turn: Color
+  /** "White to mate in 3", under the board. */
+  task: string
   /** The puzzle's done, and how, or it isn't. */
   how: 'open' | 'solved' | 'missed'
   theme: FrameSpec['theme']
 }
 
 const SAY = { solved: ['I solved it.', 'Can you?'], missed: ['It beat me.', 'Your turn.'], open: ['Can you', 'solve it?'] }
-const PAPER = '#e9b8fb'
-const INK = '#1c1424'
+/** The dark blue (--navy), and the big shapes on it. */
+const NAVY = '#0d2a85'
+const SHAPE = '#143597'
+const PALE = '#a5b9e8'
 const DISPLAY = "'Elms Sans Variable', sans-serif"
 const UI = "'Cabin Variable', sans-serif"
-/** Laid out 292 wide, and drawn this many times as large. */
-const SCALE = 1080 / 292
-const PAD = 20
-const SQUARE = 252 / 8
-const CASSIE = 'M4 4H22V15H39V4H61V15H78V4H96V100H4Z'
+/** Laid out 360 wide, a phone's story, and drawn this many times as large. */
+const WIDTH = 360
+const HEIGHT = 640
+const SCALE = 3
+const PAD = 35
 
 /** Its first line, which goes with the link too. */
 export const dailyWords = (how: DailyPicture['how']) => SAY[how].join(' ')
 
-export async function dailyPicture({ no, fen, turn, how, theme }: DailyPicture): Promise<File> {
-  const [{ pieces }] = await Promise.all([prepareAssets(), ...[`800 27px ${DISPLAY}`, `700 15px ${UI}`, `500 13px ${UI}`].map((f) => document.fonts.load(f).catch(() => null))])
+type Ctx = CanvasRenderingContext2D
+/** A drawing's own units, its middle (cx, cy) at x, y. */
+function placed(ctx: Ctx, x: number, y: number, scale: number, turn: number, [cx, cy]: [number, number], draw: () => void) {
+  ctx.save()
+  ctx.translate(x, y)
+  ctx.rotate((turn * Math.PI) / 180)
+  ctx.scale(scale, scale)
+  ctx.translate(-cx, -cy)
+  draw()
+  ctx.restore()
+}
+
+/** Our name, over and over, each line starting somewhere else. */
+function names(ctx: Ctx) {
+  const [r, o1, o2, k] = WORDMARK.letters.map((l) => l.d)
+  const clip = new Path2D(WORDMARK.clip)
+  const outline = (d: string) => new Path2D(d.slice(0, d.indexOf('M', 1)))
+  ;[-330, -96, -390, -250, -40, -420].forEach((x, i) => {
+    for (const at of [x, x + 1089])
+      placed(ctx, at, -52 + i * 138, 0.166, 0, [0, 0], () => {
+        ctx.save()
+        ctx.clip(clip)
+        for (const p of [new Path2D(r), outline(o1), outline(o2), new Path2D(k)]) ctx.fill(p)
+        ctx.restore()
+        ctx.fill(new Path2D(WORDMARK.ahead))
+        ctx.fillStyle = NAVY
+        for (const eye of [1155, 1895]) {
+          ctx.beginPath()
+          ctx.ellipse(eye, 350, 156, 200.6, 0, 0, Math.PI * 2)
+          ctx.fill()
+        }
+      })
+  })
+}
+
+function pieces(ctx: Ctx) {
+  const set: [keyof typeof FACE_PIECES, number, number, number, number][] = [
+    ['queen', 62, 96, 250, -14],
+    ['knight', 292, 74, 230, 12],
+    ['rook', 318, 300, 240, -8],
+    ['bishop', 34, 336, 250, 14],
+    ['king', 288, 540, 260, 10],
+    ['pawn', 78, 566, 230, -12],
+  ]
+  for (const [piece, x, y, size, turn] of set) placed(ctx, x, y, size / 24, turn, [12, 12], () => ctx.fill(new Path2D(FACE_PIECES[piece]), 'evenodd'))
+}
+
+/** The daily puzzle's own mark (DailyIcon): a calendar page that's a puzzle piece, with the day on it. */
+function days(ctx: Ctx, date: number) {
+  // (Where no date is under the words.)
+  const pages = [
+    [78, 2, 9.4, -10],
+    [300, 104, 8.6, 9],
+    [14, 316, 8.8, 8],
+    [346, 336, 9.2, -8],
+    [92, 494, 9, 10],
+    [300, 578, 9.6, -9],
+  ]
+  for (const [x, y, scale, turn] of pages)
+    placed(ctx, x, y, scale, turn, [12, 12], () => {
+      ctx.fillStyle = SHAPE
+      ctx.beginPath()
+      ctx.roundRect(2, 4.5, 17.6, 17, 3.2)
+      ctx.fill()
+      ctx.fillStyle = NAVY
+      ctx.fillRect(1.9, 8.4, 17.8, 1.3)
+      ctx.beginPath()
+      ctx.arc(10.8, 21.8, 2.6, 0, Math.PI * 2)
+      ctx.fill()
+      ctx.font = `800 7.6px ${DISPLAY}`
+      ctx.textAlign = 'center'
+      ctx.fillText(String(date), 10.8, 17.6)
+      ctx.fillStyle = SHAPE
+      ctx.beginPath()
+      ctx.arc(20.6, 14.6, 2.7, 0, Math.PI * 2)
+      ctx.roundRect(6.4, 2.4, 2.3, 4.6, 1.15)
+      ctx.roundRect(13.9, 2.4, 2.3, 4.6, 1.15)
+      ctx.fill()
+    })
+}
+
+export async function dailyPicture({ no, date, fen, turn, task, how, theme }: DailyPicture): Promise<File> {
+  const [assets] = await Promise.all([prepareAssets(), ...[`800 23px ${DISPLAY}`, `600 16px ${UI}`, `700 15px ${UI}`, `500 13px ${UI}`].map((f) => document.fonts.load(f).catch(() => null))])
   const canvas = document.createElement('canvas')
-  canvas.width = 1080
-  canvas.height = 1536
+  canvas.width = WIDTH * SCALE
+  canvas.height = HEIGHT * SCALE
   const ctx = canvas.getContext('2d')!
-  const px = (n: number) => Math.round(n * SCALE)
-  ctx.fillStyle = PAPER
-  ctx.fillRect(0, 0, canvas.width, canvas.height)
-  ctx.fillStyle = INK
-  ctx.textBaseline = 'alphabetic'
-  const write = (text: string, y: number, font: string, size: number) => {
-    ctx.font = `${font.split(' ')[0]} ${px(size)}px ${font.slice(font.indexOf(' ') + 1)}`
-    ctx.fillText(text, px(PAD), px(y))
-  }
-  write(SAY[how][0], 44, `800 ${DISPLAY}`, 27)
-  write(SAY[how][1], 74, `800 ${DISPLAY}`, 27)
+  ctx.scale(SCALE, SCALE)
+  ctx.fillStyle = NAVY
+  ctx.fillRect(0, 0, WIDTH, HEIGHT)
+  ctx.fillStyle = SHAPE
+  // One a day, in turn: the same for everyone.
+  ;[names, pieces, days][(no - 1) % 3](ctx, date)
 
-  // Cassie, at the right.
-  ctx.save()
-  ctx.translate(px(292 - PAD - 50), px(26))
-  ctx.scale(px(50) / 100, px(50) / 100)
+  const write = (text: string, x: number, y: number, font: string, color: string) => {
+    ctx.font = font
+    ctx.fillStyle = color
+    ctx.fillText(text, x, y)
+  }
+  write(SAY[how][0], PAD, 84, `800 23px ${DISPLAY}`, '#fff')
+  write(SAY[how][1], PAD, 111, `800 23px ${DISPLAY}`, PALE)
   ctx.fillStyle = '#fff'
-  ctx.fill(new Path2D(CASSIE))
-  ctx.fillStyle = ctx.strokeStyle = INK
-  if (how === 'open') ctx.fill(new Path2D('M29.5 42a7.5 11 0 1 0 15 0a7.5 11 0 1 0-15 0zM63.5 42a7.5 11 0 1 0 15 0a7.5 11 0 1 0-15 0z'))
-  else {
-    ctx.lineWidth = 6.5
-    ctx.lineCap = 'round'
-    ctx.stroke(new Path2D(how === 'solved' ? 'M28 46q9-13 18 0M62 46q9-13 18 0' : 'M28 42h18M62 42h18'))
-  }
-  ctx.restore()
+  // Its right edge on the board's.
+  placed(ctx, WIDTH - PAD, 66, 2.25, 0, [19.5, 3], () => ctx.fill(new Path2D(ROOK)))
 
-  const top = px(90)
-  const square = px(SQUARE)
+  // Whole pixels, so its squares meet cleanly.
   ctx.save()
-  ctx.beginPath()
-  ctx.roundRect(px(PAD), top, square * 8, square * 8, px(6))
-  ctx.clip()
-  drawBoard(ctx, { fen, orientation: turn, theme }, px(PAD), top, square, pieces)
+  ctx.setTransform(1, 0, 0, 1, 0, 0)
+  const square = Math.round(((WIDTH - PAD * 2) * SCALE) / 8)
+  drawBoard(ctx, { fen, orientation: turn, theme }, (canvas.width - square * 8) / 2, 154 * SCALE, square, assets.pieces)
   ctx.restore()
+  write(task, PAD, 477, `600 16px ${UI}`, '#fff')
 
-  write(`${turn === 'white' ? 'White' : 'Black'} to move`, 365, `700 ${UI}`, 15)
-  write(`Daily puzzle #${no}`, 394, `500 ${UI}`, 13)
-  ctx.textAlign = 'right'
-  ctx.fillText(`rookahead.com/daily/${no}`, px(292 - PAD), px(394))
+  ctx.fillStyle = PALE
+  ctx.beginPath()
+  ctx.arc(PAD + 18, 575, 18, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.fillStyle = NAVY
+  placed(ctx, PAD + 18, 575, 0.98, 0, [12, 12], () => ctx.fill(new Path2D(ROOK)))
+  write(`Daily puzzle #${no}`, PAD + 46, 572, `700 15px ${UI}`, '#fff')
+  write(`rookahead.com/daily/${no}`, PAD + 46, 590, `500 13px ${UI}`, '#c3cfff')
   return new File([await canvasToPng(canvas)], `rookahead-daily-${no}.png`, { type: 'image/png' })
 }

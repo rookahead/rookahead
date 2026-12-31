@@ -467,8 +467,10 @@ function DailyView({ progress, update, settings, onOpenAnalysis }: ViewProps) {
   }
   const picture = puzzle && {
     no: dailyNumber(day),
+    date: dayDate(day).getUTCDate(),
     fen: positionAfter(puzzle, puzzle.moves.slice(0, 1)).fen(),
     turn: playerColor(puzzle),
+    task: dailyTask(puzzle).replace(/\.$/, ''),
     how: !over ? ('open' as const) : solved ? ('solved' as const) : ('missed' as const),
     theme: { lastMove: '', ...boardColors(settings.boardTheme, settings.palette) },
   }

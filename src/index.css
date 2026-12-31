@@ -32329,9 +32329,8 @@ a.blog-card:not(.latest) .blog-card-desc {
 }
 
 .dp-pic {
-  width: 292px;
-  aspect-ratio: 1080 / 1536;
-  max-height: 60vh;
+  height: min(520px, calc(100dvh - 210px));
+  aspect-ratio: 9 / 16;
   display: grid;
   place-items: center;
 }
