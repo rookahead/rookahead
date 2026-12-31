@@ -1943,6 +1943,22 @@ $$;
 revoke execute on function public.help_people() from public;
 grant execute on function public.help_people() to anon, authenticated;
 
+-- Everyone with a supporter's badge, the latest first, for the donate page: the first five always, the others when their
+-- profile is theirs to see.
+create or replace function public.supporters()
+returns jsonb
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select coalesce(jsonb_agg(jsonb_build_object('username', p.username, 'no', b.no, 'day', (b.given_at at time zone 'utc')::date) order by b.given_at desc, b.no desc), '[]')
+  from public.badges b join public.profiles p on p.id = b.user_id
+  where b.kind = 'first' or (b.kind = 'supporter' and public.profile_is_public(p.id));
+$$;
+revoke execute on function public.supporters() from public;
+grant execute on function public.supporters() to anon, authenticated;
+
 -- The jobs someone has joined on /help. A supporter's isn't one: donating is all there is to it.
 create table if not exists public.contributors (
   user_id uuid not null references public.profiles (id) on delete cascade,

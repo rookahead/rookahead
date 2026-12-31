@@ -691,7 +691,7 @@ const bannerWords = () => {
  * pages/donate.md: a banner, the newest supporters beside its text and a card with the ways to give (UPI for India, with a
  * QR code per amount; the front block's `github` and `bmc` (Buy Me a Coffee) links for everyone else), the first five
  * supporters, what the money goes on and its questions, as cards. The supporters come from the badges we've given
- * (help_people, as on the app's Contributor page: scripts/donate-people.js); `given` in the front block has the days, "name YYYY-MM-DD | …".
+ * (scripts/donate-people.js), each with the day of the badge, or of the donation if `given` in the front block has it ("name YYYY-MM-DD | …").
  * Until the front block has a `upi` ID the page says it's a preview, and a build of main stops.
  */
 async function donatePage(pg, posts) {
@@ -716,7 +716,7 @@ async function donatePage(pg, posts) {
     ['github', 'GitHub Sponsors', 'Monthly or one-time, by card'],
     ['bmc', 'Buy Me a Coffee', 'One-time or monthly, by card'],
   ].filter(([key]) => pg[key] || (!ready && key === 'github'))
-  const data = JSON.stringify({ url: `${env.VITE_SUPABASE_URL}/rest/v1/rpc/help_people`, key: env.VITE_SUPABASE_KEY, given, marks }).replace(/</g, '\\u003c')
+  const data = JSON.stringify({ url: `${env.VITE_SUPABASE_URL}/rest/v1/rpc/supporters`, key: env.VITE_SUPABASE_KEY, given, marks }).replace(/</g, '\\u003c')
   const body = `    <main class="donate">
       ${ready ? '' : '<p class="preview-note">Preview: the UPI ID and the links below aren’t set yet, so nothing here takes a payment.</p>'}
       <section class="ban">

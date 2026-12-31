@@ -23,8 +23,9 @@
   }
   /** "Today", "Yesterday", "29 Dec". */
   function day(p) {
-    if (!data.given[p.username]) return ''
-    var d = new Date(data.given[p.username] + 'T00:00:00')
+    var on = data.given[p.username] || p.day
+    if (!on) return ''
+    var d = new Date(on + 'T00:00:00')
     var ago = Math.round((new Date().setHours(0, 0, 0, 0) - d) / 864e5)
     return ago === 0 ? 'Today' : ago === 1 ? 'Yesterday' : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
   }
@@ -67,13 +68,14 @@
     fit()
   }
 
-  /** What help_people says, or what it said last time. */
+  /** What `supporters` says, the latest first, or what it said last time. */
   function read(raw) {
-    var named = function (p) { return p && typeof p.username === 'string' }
-    first = (raw.first || []).filter(function (p) { return named(p) && p.no >= 1 && p.no <= 5 }).map(function (p) { return { username: p.username, no: p.no } })
-    later = (raw.people || [])
-      .filter(function (p) { return named(p) && (p.badges || []).some(function (b) { return b.kind === 'supporter' }) })
-      .map(function (p) { return { username: p.username } })
+    var people = (Array.isArray(raw) ? raw : [])
+      .filter(function (p) { return p && typeof p.username === 'string' })
+      .map(function (p) { return { username: p.username, no: p.no >= 1 && p.no <= 5 ? p.no : null, day: /^\d{4}-\d\d-\d\d$/.test(p.day) ? p.day : null } })
+    first = people.filter(function (p) { return p.no }).sort(function (a, b) { return a.no - b.no })
+    later = people.filter(function (p) { return !p.no })
+    return JSON.stringify(people)
   }
 
   var kept = null
@@ -81,16 +83,15 @@
     kept = JSON.parse(localStorage.getItem(KEY))
   } catch {}
   // The names with a day on this page, until the live list is here.
-  read(kept || { first: Object.keys(data.given).slice(0, 5).map(function (n, i) { return { username: n, no: i + 1 } }) })
+  var shown = read(kept || Object.keys(data.given).slice(0, 5).map(function (n, i) { return { username: n, no: i + 1 } }))
   show()
   fetch(data.url, { method: 'POST', headers: { apikey: data.key, 'content-type': 'application/json' }, body: '{}' })
     .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status) })
     .then(function (raw) {
-      var before = JSON.stringify([first, later])
-      read(raw)
-      if (JSON.stringify([first, later]) !== before) show()
+      var now = read(raw)
+      if (now !== shown) show()
       try {
-        localStorage.setItem(KEY, JSON.stringify({ first: first, people: later.map(function (p) { return { username: p.username, badges: [{ kind: 'supporter' }] } }) }))
+        localStorage.setItem(KEY, now)
       } catch {}
     })
     .catch(function () {})
