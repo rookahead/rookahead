@@ -48,6 +48,13 @@ function Words({ text, from, quick }: { text: string; from: number; quick: boole
 const wordCount = (node: ReactNode) => (typeof node === 'string' ? node.split(/\s+/).filter(Boolean).length : 1)
 
 /** The review's verdict for the current move (or the game): headline, eval and actions. */
+/** The coach's lines are new and still learning: said on the coach's own face. */
+export const CoachBeta = () => (
+  <span className="coach-beta" title="The coach is new: tell us when a line sounds wrong">
+    Beta
+  </span>
+)
+
 export function CoachCard({ icon, kicker, title, detail, score, children, onReport, reported, stepping, textKey, avatar }: Props) {
   // Tapping quickly through the moves: the words just appear, since a blurred animation on each of them,
   // started again with every tap, is what makes fast stepping stutter.
@@ -96,8 +103,7 @@ export function CoachCard({ icon, kicker, title, detail, score, children, onRepo
         <div className="coach-speech">
           <div className="coach-avatar">
             {avatar}
-            {/* The coach's lines are new and still learning: say so, on the coach himself. */}
-            <span className="coach-beta" title="The coach is new: tell us when a line sounds wrong">Beta</span>
+            <CoachBeta />
           </div>
           <div className="coach-bubble">{words}</div>
         </div>

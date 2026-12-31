@@ -1,6 +1,5 @@
 // Puzzle progress on this device: the rating, counts, puzzles seen, today's daily and solved mistakes.
 import type { OpeningProgress } from './courses'
-import type { MistakeType } from './mistakeTypes'
 import { DIFFICULTY, localDayNumber, newRating, parsePuzzleLine, SPRINT_MODES, type Difficulty, type SprintMode } from './puzzles'
 import { XP, xpFromHistory } from './puzzlePath'
 import { THEME_KEYS } from './puzzleThemes'
@@ -48,7 +47,9 @@ export interface PuzzleProgress {
   dailyLog?: Record<number, DailyEntry>
   /** Mistake puzzle ids solved: they leave the queue. */
   mistakesSolved: string[]
-  /** Types of mistake you cleared from Fix your mistakes. */
+  /** Mistake puzzles in the order they first came on the board: a puzzle's number is its place here (lib/puzzleId.ts). */
+  mistakeIds?: string[]
+  /** Types of mistake you cleared, before December 2026: those games' puzzles stay away. */
   mistakesCleared?: ClearedMistakes
   /** XP from rated puzzles on this device (puzzlePath.ts): a guest's level. An account's is in the database (lib/myXp.ts). */
   xp: number
@@ -68,7 +69,7 @@ export interface PuzzleProgress {
  * For each type of mistake you cleared: the games it's cleared from (their keys: a game reviewed later still brings its
  * own, and one graded again under new rules stays cleared) and when (ms). Brought back: no games.
  */
-export type ClearedMistakes = Partial<Record<MistakeType, { at: number; games: string[] }>>
+export type ClearedMistakes = Partial<Record<string, { at: number; games: string[] }>>
 
 /** A day's rated puzzles: your rating after the last, how many you tried, and how many you solved. */
 export type PuzzleDay = [rating: number, tried: number, solved: number]
@@ -253,6 +254,7 @@ export function parseProgress(parsed: unknown): PuzzleProgress {
     daily: daily && typeof daily.day === 'number' ? daily : undefined,
     dailyLog: parseDailyLog(raw.dailyLog, daily && typeof daily.day === 'number' ? daily : undefined),
     mistakesSolved: strings(raw.mistakesSolved),
+    mistakeIds: Array.isArray(raw.mistakeIds) ? strings(raw.mistakeIds) : undefined,
     mistakesCleared: parseCleared(raw.mistakesCleared),
     today: today && typeof today.day === 'number' ? { day: today.day, mistakes: count(today.mistakes) } : undefined,
     // Progress from before XP starts from what you'd done.
@@ -344,14 +346,8 @@ export function recordMistakeSolved(progress: PuzzleProgress, id: string, day: n
   return recordDay({ ...progress, mistakesSolved: [...progress.mistakesSolved.filter((x) => x !== id), id], today: { day, mistakes } }, day)
 }
 
-/** A type of mistake is cleared from these games. */
-export const clearMistakes = (progress: PuzzleProgress, type: MistakeType, games: string[], at: number): PuzzleProgress => ({
-  ...progress,
-  mistakesCleared: { ...progress.mistakesCleared, [type]: { at, games: [...new Set(games)] } },
-})
-
-/** A cleared type comes back. */
-export const restoreMistakes = (progress: PuzzleProgress, type: MistakeType, at: number) => clearMistakes(progress, type, [], at)
+/** A mistake puzzle came on the board: it gets the next number, once. */
+export const numberMistake = (progress: PuzzleProgress, id: string): PuzzleProgress => (progress.mistakeIds?.includes(id) ? progress : { ...progress, mistakeIds: [...(progress.mistakeIds ?? []), id] })
 
 /** Whether a puzzle was solved on `day`: inside the current run, or among the fortnight's days. */
 export function solvedOn(progress: PuzzleProgress, day: number): boolean {

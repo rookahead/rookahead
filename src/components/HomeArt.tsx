@@ -100,7 +100,7 @@ const DEMO_PIECES: TilePiece[] = [
   { piece: 'R', at: [3, 0] },
 ]
 
-/** Fix your mistakes on the Puzzles page, where every tile's picture keeps still: the review's Blunder mark, flat and fixed. */
+/** Second chance on the Puzzles page, where every tile's picture keeps still: the review's Blunder mark, flat and fixed. */
 export function FixMark() {
   return (
     <span className="fix-mark" aria-hidden>

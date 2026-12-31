@@ -6,6 +6,7 @@ import { isLichessUrl, lichessGameUrl } from './lichess'
 import type { ReviewLines } from './regrade'
 import { markChanged, STORE_KEYS } from './syncBus'
 import type { MoveNode, PgnHeaders } from './tree'
+import type { Score } from './uci'
 
 export interface CachedReview {
   /** Share-link token: the game and its review. */
@@ -91,4 +92,10 @@ export function moveReviews(moves: [from: string, to: string][], storage = defau
   } catch {
     // Storage unavailable: they're moved next time.
   }
+}
+
+/** A score as a review's lines keep it: "31", "#-3". */
+export function decodeScore(text: string): Score | undefined {
+  if (!text) return undefined
+  return text.startsWith('#') ? { type: 'mate', value: Number(text.slice(1)) } : { type: 'cp', value: Number(text) }
 }

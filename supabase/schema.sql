@@ -3047,3 +3047,53 @@ select
 from private.friend_games
 group by 1
 order by 1 desc;
+
+-- Second chance: the five letters an account's puzzle IDs start with (#MLORD12), its own for good. Made the first time they're
+-- asked for, out of the username (its first letter and its last four, as lib/puzzleId.ts); taken already, the end is drawn anew.
+create table if not exists public.puzzle_codes (
+  user_id uuid primary key references public.profiles (id) on delete cascade,
+  code text not null unique check (code ~ '^[A-Z]{5}$')
+);
+alter table public.puzzle_codes enable row level security;
+revoke all on public.puzzle_codes from anon, authenticated;
+
+create or replace function public.my_puzzle_code()
+returns text
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  me uuid := auth.uid();
+  name text;
+  want text;
+  mine text;
+begin
+  select code into mine from public.puzzle_codes where user_id = me;
+  if found then
+    return mine;
+  end if;
+  select upper(regexp_replace(username, '[^A-Za-z]', '', 'g')) into name from public.profiles where id = me;
+  if not found then
+    return null;
+  end if;
+  if length(name) > 5 then
+    name := left(name, 1) || right(name, 4);
+  end if;
+  for tries in 0..40 loop
+    want := left(name, greatest(0, 5 - (tries + 3) / 4));
+    while length(want) < 5 loop
+      want := want || substr('BCDFGHJKLMNPQRSTVWXZ', 1 + floor(random() * 20)::integer, 1);
+    end loop;
+    insert into public.puzzle_codes (user_id, code) values (me, want) on conflict do nothing;
+    select code into mine from public.puzzle_codes where user_id = me;
+    if found then
+      return mine;
+    end if;
+  end loop;
+  return null;
+end;
+$$;
+revoke execute on function public.my_puzzle_code() from public, anon;
+grant execute on function public.my_puzzle_code() to authenticated;

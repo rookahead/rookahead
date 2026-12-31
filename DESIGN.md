@@ -648,17 +648,19 @@ and drawn 48 at a time, each with its rating as a pill and your time. One opens 
 (solution included) and Results; Play against computer comes once it's solved. Coming back finds the results as they were.
 Phones: the puzzles come after the boxes, three across.
 
-**Fix your mistakes page**: the Rated page's layout (no settings button). Your move plays first with its verdict on
-the board; Why? (outlined) sits at the row's left and Find a better move in the main blue at its right end. Why? plays
-what it let them do, Why? turns into a round Watch it again, and a note card under the mistake's card says why in short
-numbered steps (a step from the explainer draws on the board while pointed at and plays when clicked), with the line and
-Play under them. While you look, Show the move is the outlined pill at the left (Hint's place) and Skip waits at the
-right end; once it's over the pill slides right into Next mistake, with Open the game (the knight) and Play it out
-(Cassie) springing in at the left, and the note says why the better move works. One card: the verdict mark, the move
-big, what it cost from your side ("+4.2 → −0.2") as a red chip, the move number, then "vs <opponent> · <day>", then how
-many are left and how many you fixed today. Under the board, this visit's mistakes as pills with the move you'd played:
-the board's blue once fixed, red once shown, the one on the board waiting in lilac. With none left: All caught up, the
-card counts the mistakes fixed, and the row offers Play a game and Load a game.
+**Second chance page** (/puzzles/mistakes): puzzles from your own games: the mates and tactics you missed and the endgames
+you let slip, nothing positional. The coach and what it explains matter most, so the board is small (68vh, 640px at most).
+Over it, exactly as wide and as square, a chip in two lines: the name and the puzzle's own ID in bold italic (#MLORD12: five
+letters that are the player's, then their count from 1), under it who played whom and their ratings, with both
+players' pictures at the left (phones: small, on the first line). The time control is a pill of its own beside it, the speed's
+mark over the time (phones: in the header, by your XP). The coach's face has Game review's Beta tag. It opens Your puzzles,
+how many wait by type. Beside the board: your XP alone at the top right, the coach's face, and its box, dark in both
+themes (navy while you look, green when you find it, red for a wrong try) with a bold italic headline, a short explanation,
+a step per move, and once it's over what you got out of it, in bold italics. What the coach says is read from the position
+(lib/mistakeWords.ts), so two puzzles rarely sound alike. Hint is at the box's foot: the piece first, then Show the move, sliding right into Next puzzle. Under the box
+Skip, then once it's over Analyse (always in words) and Play against computer (words on hover), and the arrows at the right.
+Back from either lands on the puzzle as you left it. Phones: the same in one column, the buttons at the foot, the arrows
+floating.
 
 **Puzzle themes page**: no title bar: the coach's face and one typed line at the top ("Pick a kind of puzzle. I'll find
 ones near your rating."), as on the Puzzles front; on phones the face stays on the left and the line wraps. Then Your

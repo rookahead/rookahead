@@ -9,6 +9,7 @@ import { Link } from '../../components/Link'
 import { PillTabs } from '../../components/PillTabs'
 import { ScrollHandle } from '../../components/ScrollHandle'
 import { TypedLine } from '../../components/TypedLine'
+import { MISTAKES_NAME } from '../../lib/mistakeTypes'
 import { TAB_ICONS } from '../../components/Tabs'
 import { useMediaQuery } from '../../hooks/useMediaQuery'
 import { useMistakes } from '../../hooks/useMistakes'
@@ -67,7 +68,7 @@ function ModeTiles({ progress, waiting, fixed, done }: { progress: PuzzleProgres
       </Link>
       {/* The review's Blunder mark, fixed. */}
       <Link to="/puzzles/mistakes" className="hp-tile mistakes">
-        <Words name="Fix your mistakes" line={waiting ? `${num(waiting)} waiting` : fixed ? 'All fixed' : 'From your games'}>
+        <Words name={MISTAKES_NAME} line={waiting ? `${num(waiting)} waiting` : fixed ? 'All fixed' : 'From your games'}>
           <FixMark />
         </Words>
       </Link>

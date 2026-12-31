@@ -93,6 +93,12 @@ function toGame(g: ApiGame): ChesscomGame | null {
   }
 }
 
+/** A player's photo, or null when they have none. */
+export async function playerPhoto(username: string): Promise<string | null> {
+  const { avatar } = await getJson<{ avatar?: string }>(`${API}/player/${encodeURIComponent(username.toLowerCase())}`)
+  return avatar ?? null
+}
+
 /** A month's games, newest first. */
 async function monthGames(url: string, signal?: AbortSignal): Promise<ChesscomGame[]> {
   const { games } = await getJson<{ games: ApiGame[] }>(url, signal)

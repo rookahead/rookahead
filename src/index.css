@@ -5659,7 +5659,7 @@ svg {
   padding: 1px 6px;
   border-radius: 999px;
   background: var(--tone-sky);
-  color: var(--bg);
+  color: #fff;
   font-size: 10px;
   font-weight: 700;
   line-height: 14px;
@@ -12041,7 +12041,7 @@ ol.streak-days svg path + path {
   mask-image: linear-gradient(#000 calc(100% - 36px), transparent);
 }
 
-/* Fix your mistakes on the Puzzles page (HomeArt.tsx, FixMark): the review's Blunder mark, a green tick on its corner
+/* Second chance on the Puzzles page (HomeArt.tsx, FixMark): the review's Blunder mark, a green tick on its corner
    ringed in the card's colour. It keeps still. */
 .fix-mark {
   position: relative;
@@ -18776,156 +18776,315 @@ a.gs-brand:focus-visible {
   }
 }
 
-/* ═══════════════ Fix your mistakes (puzzles/Mistakes.tsx) ═══════════════
-   Rated's page: the mistake's card (its mark, the move, what it cost, where it's from, how many are left), then the
-   coach's note in short numbered steps, and this visit's mistakes under the board. Before you try, Why? at the row's
-   left and Find a better move in the main blue at its right end. */
-.rp-go.mk-go-wide {
-  --go-w: 200px;
+/* ═══════════════ Second chance (puzzles/Mistakes.tsx) ═══════════════
+   Rated's page and parts, for the coach: the game it's from and which puzzle this is over a smaller board, and beside it the
+   coach with a box that tells every puzzle in a few short sentences. */
+.rated-page .rp-go:is(.mk-go-next, .mk-go-games) {
+  --go-w: 128px;
 }
 
-.rp-morph.mk-why {
-  width: 112px;
-}
-
-a.rp-morph {
+.rp-go a.rp-btn {
+  padding: 0 14px;
   text-decoration: none;
 }
 
-.mk-again svg {
-  width: 22px;
-  height: 22px;
+.mk-short {
+  display: none;
 }
 
-.mk-card {
-  gap: 12px;
+.mk-xp .xp-chip.xp-chip {
+  height: 30px;
+  padding: 0 9px 2px;
+  border-radius: 6px;
+  font-size: 16px;
 }
 
-.mk-card .class-icon {
-  flex-shrink: 0;
+.mk-xp .xp-chip .xp-shield {
+  width: 15px;
+  height: 15px;
 }
 
-.mk-card .rp-delta {
-  animation: none;
+.mk-xp .xp-chip-bar {
+  background-size: 100% 3px;
 }
 
-.mk-move,
-.mk-count {
-  font: 500 14px/1 var(--font-ui);
-  color: var(--muted);
-  white-space: nowrap;
+.mk-xp .xp-chip-bar i {
+  height: 3px;
 }
 
-.mk-move {
-  margin-left: auto;
-  font-size: 13px;
+.rp-btn:disabled {
+  color: color-mix(in srgb, var(--rp-ink) 55%, var(--rp-fill));
 }
 
-.mk-from {
-  margin: -2px 0 0;
+.rp-btn > svg[viewBox='0 0 24 24'] {
+  flex: none;
+}
+
+/* Says which puzzle it is and opens more: Daily's day in a pill, and the game a puzzle of yours is from, square as the board under it. */
+.dp-key,
+.mk-key {
+  border: 1px solid var(--surface-4);
+  border-radius: 999px;
+  background: var(--card);
+}
+
+.dp-key:hover,
+.mk-key:hover {
+  background: var(--card-hover);
+}
+
+:root[data-theme='light'] :is(.dp-key, .mk-key, .mk-time) {
+  border-color: color-mix(in srgb, var(--brand) 20%, #ffffff);
+  background: var(--rp-fill);
+}
+
+:root[data-theme='light'] :is(.dp-key, .mk-key):hover {
+  background: var(--rp-hover);
+}
+
+/* Over the board, as wide as it: the puzzle's name and ID, then the game it's from. Long names end in an ellipsis. */
+.mk-key {
+  width: 100%;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font: 500 14px/1.3 var(--font-ui);
-  color: var(--muted);
-}
-
-.mk-from b {
-  color: var(--text);
-  font-weight: 650;
-}
-
-/* How many wait and how many you fixed today, in the daily goal's lettering (.widget-picker). */
-.mk-foot {
-  position: relative;
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  margin-top: 6px;
-  color: var(--text-2);
-  font: italic 700 15px/1 var(--font-display);
-}
-
-.mk-foot b {
-  margin-right: 3px;
-  color: var(--text);
-  font: italic 800 26px/1 var(--font-display);
-  letter-spacing: -0.01em;
-  font-variant-numeric: tabular-nums;
-}
-
-/* The number waiting is a button: its arrow, in a round of its own, says it opens. */
-.mk-number {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 4px;
-  /* The slanted number's own edge in line with the rows above. */
-  margin: 0 0 0 -4px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
+  padding: 0 14px 0 12px;
+  border-radius: 8px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: center;
+  row-gap: 4px;
+  color: var(--rp-ink);
+  text-align: left;
   cursor: pointer;
 }
 
-.mk-foot .mk-number b {
-  font-size: 40px;
+.mk-key:active {
+  opacity: 0.7;
 }
 
-.mk-number i {
-  flex: none;
-  align-self: flex-end;
+/* The two who played, one half behind the other, beside both lines. */
+.mk-faces {
+  grid-row: 1 / 3;
+  margin-right: 12px;
+  display: flex;
+}
+
+.mk-faces > span {
+  box-sizing: content-box;
+  width: 40px;
+  height: 40px;
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
-  margin: 0 0 -2px 8px;
+  overflow: hidden;
+  border: 2px solid var(--card);
   border-radius: 50%;
   background: var(--surface-4);
   color: var(--text);
-  transition: background 0.15s, color 0.15s;
 }
 
-.mk-number svg {
+.mk-faces > span + span {
+  margin-left: -16px;
+}
+
+.mk-faces :is(img, svg) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.mk-name,
+.mk-game {
+  grid-column: -2;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.mk-name {
+  gap: 8px;
+  font: italic 700 19px/24px var(--font-lean);
+}
+
+.mk-name :is(strong, b) {
+  font: inherit;
+}
+
+.mk-name svg {
   width: 20px;
   height: 20px;
+  margin-left: auto;
   fill: none;
   stroke: currentColor;
-  stroke-width: 2.8;
+  stroke-width: 2.5;
   stroke-linecap: round;
   stroke-linejoin: round;
-  transition: rotate 0.2s;
 }
 
-.mk-number[aria-expanded='true'] svg {
-  rotate: 180deg;
+.mk-game {
+  gap: 7px;
+  font: 700 17px/22px var(--font-ui);
 }
 
-.mk-number[aria-expanded='true'] i {
-  background: var(--text);
-  color: var(--bg);
+.mk-game > * {
+  flex: none;
 }
 
-@media (hover: hover) {
-  .mk-number:hover i {
-    background: var(--text);
-    color: var(--bg);
-  }
+.mk-game > b {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: inherit;
+  text-overflow: ellipsis;
 }
 
-.mk-foot .rp-menu {
-  top: calc(100% + 24px);
-  right: auto;
-  left: -18px;
-  width: 300px;
+.mk-game :is(small, em) {
+  font: 600 16px/22px var(--font-ui);
+  opacity: 0.72;
+}
+
+/* How fast the game was, a pill of its own beside it: the speed's mark over the time. */
+.mk-time {
   box-sizing: border-box;
-  padding: 6px 18px;
+  flex: none;
+  min-width: 66px;
+  margin-left: 8px;
+  padding: 0 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border: 1px solid var(--surface-4);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--rp-ink);
+  font: 650 15px/20px var(--font-ui);
+  white-space: nowrap;
 }
 
-/* Your mistakes by type, each with Clear (or Undo). */
+.mk-time .speed-icon {
+  width: 20px;
+  height: 20px;
+}
+
+/* The coach over its box. The box is a wash of the main blue that fades out below, green once it's solved and red after a
+   miss. Its colours are the dark page's in both themes, so it's as strong on the light one. */
+.home-top.mk-coach {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 13px;
+  width: 100%;
+}
+
+.mk-box {
+  --wash: #1b4ef5;
+  --ground: #111111;
+  --text: #ededee;
+  --text-2: #bdbdc0;
+  --goal-done: #2ee87a;
+  --danger: #ef6b5f;
+  --top: color-mix(in srgb, var(--wash) 20%, var(--ground));
+  position: relative;
+  box-sizing: border-box;
+  padding: 18px 22px;
+  border-radius: 16px;
+  background: linear-gradient(var(--top), color-mix(in srgb, var(--wash) 5%, var(--ground)) 70%, var(--ground));
+}
+
+.mk-coach.good .mk-box {
+  --wash: #2ee87a;
+}
+
+.mk-coach.bad .mk-box {
+  --wash: #ef6b5f;
+}
+
+/* (Its point, up to the coach.) */
+.mk-box::before {
+  content: '';
+  position: absolute;
+  left: 16px;
+  bottom: 100%;
+  width: 20px;
+  height: 9px;
+  background: var(--top);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+.home-top .mk-box h1 {
+  margin: 0 0 10px;
+  color: var(--text);
+  font: italic 700 28px/32px var(--font-lean);
+  letter-spacing: 0;
+  white-space: normal;
+}
+
+.home-top.good .mk-box h1 {
+  color: var(--goal-done);
+}
+
+.home-top.bad .mk-box h1 {
+  color: var(--danger);
+}
+
+.mk-box :is(p, li) {
+  margin: 0;
+  color: var(--text);
+  font: 550 18px/26px var(--font-ui);
+  text-wrap: pretty;
+}
+
+.mk-box p + :is(p, ol) {
+  margin-top: 10px;
+}
+
+.mk-box ol {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.mk-box ol.many li {
+  position: relative;
+  padding-left: 26px;
+  counter-increment: step;
+}
+
+.mk-box ol.many li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  color: var(--text-2);
+  font: italic 700 20px/26px var(--font-lean);
+}
+
+/* What you got out of it, the last word. */
+.mk-box .mk-told .mk-won {
+  margin-top: 14px;
+  font: italic 700 19px/25px var(--font-lean);
+  text-wrap: balance;
+}
+
+/* How many wait, by type, in a window. */
+.window-dialog.mk-dialog {
+  width: min(380px, calc(100vw - 24px));
+}
+
+.mk-dialog .dialog-header {
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border-strong);
+}
+
+.mk-dialog .window-body {
+  padding-block: 4px 10px;
+}
+
 .mk-types {
   margin: 0;
   padding: 0;
@@ -18934,222 +19093,330 @@ a.rp-morph {
 
 .mk-types li {
   display: flex;
-  align-items: center;
-  min-height: 44px;
+  align-items: baseline;
+  padding: 15px 0;
   color: var(--text);
-  font: 600 15px/1.2 var(--font-ui);
+  font: italic 700 21px/26px var(--font-lean);
+}
+
+.mk-types li + li {
+  border-top: 1px solid var(--border);
 }
 
 .mk-types b {
-  margin: 0 64px 0 auto;
-  color: var(--text-2);
-  font: 650 15px/1.2 var(--font-ui);
-  letter-spacing: 0;
-  font-variant-numeric: tabular-nums;
-}
-
-.mk-types b:not(:last-child) {
-  margin-right: 0;
-}
-
-.mk-types li.none > :is(span, b) {
-  color: var(--muted);
-}
-
-.mk-types button {
-  width: 64px;
-  padding: 14px 0;
-  border: 0;
-  background: none;
-  color: var(--link);
-  font: 650 14px/1 var(--font-ui);
-  text-align: right;
-  cursor: pointer;
-}
-
-/* The coach's note: one idea a step, numbered; a step from the explainer lights while pointed at (it draws on the
-   board) and plays when clicked; the line to play under them. */
-.mk-note {
-  flex-shrink: 1;
-  min-height: 0;
-  overflow-y: auto;
-  scrollbar-width: none;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 16px 18px;
-  border-radius: 10px;
-  background: var(--card);
-  animation: rise-in 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.mk-note h2 {
-  margin: 0;
-  font: 700 15px/1.25 var(--font-ui);
-  color: var(--text);
-}
-
-.mk-note ol {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  counter-reset: mk-step;
-}
-
-.mk-note li {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  counter-increment: mk-step;
-}
-
-.mk-note li::before {
-  content: counter(mk-step);
-  flex-shrink: 0;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: color-mix(in srgb, var(--text) 9%, transparent);
-  color: var(--muted);
-  font: 700 12px/1 var(--font-ui);
-}
-
-.mk-note li > * {
-  padding: 1px 0 0;
-  border: 0;
-  background: none;
-  color: var(--text);
-  font: 500 14.5px/1.4 var(--font-ui);
-  text-align: left;
-}
-
-.mk-note li > button {
-  margin: -3px -6px;
-  padding: 4px 6px;
-  border-radius: 6px;
-  cursor: pointer;
-}
-
-.mk-note li > button:hover,
-.mk-note li.on > button {
-  background: var(--card-hover);
-}
-
-.mk-line {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding-top: 12px;
-  border-top: 1px solid var(--border);
-  font: 500 13.5px/1.35 var(--font-ui);
-  color: var(--muted);
-}
-
-.mk-line b {
-  color: var(--text);
-  font-weight: 650;
-}
-
-.mk-line button {
   margin-left: auto;
-  flex-shrink: 0;
-  padding: 4px 2px;
-  border: 0;
-  background: none;
-  color: var(--link);
-  font: 650 13.5px/1 var(--font-ui);
-  cursor: pointer;
+  font: inherit;
+  font-size: 26px;
 }
 
-.mk-pills li {
-  min-width: 44px;
+.mk-types small {
+  width: 50px;
+  margin-left: 7px;
+  color: var(--text-2);
+  font: 600 15px/1 var(--font-ui);
+}
+
+.mk-types li.none {
+  opacity: 0.45;
+}
+
+@media (min-width: 1141px) {
+  /* A small board, about two thirds of the window's height, and the coach as tall beside it. */
+  :root:not([data-focus]) .play-layout.rated-page.puzzle-mistakes {
+    --over-h: 68px;
+    --panel-w: 440px;
+    --board-size: round(down, clamp(280px, 68vh, min(calc(100cqw - var(--panel-w) - var(--gap) - 2 * var(--pad-x)), 640px)), var(--board-step));
+    /* (10px under the row and the board column's own 10px.) */
+    --over-gap: 20px;
+    --column-h: calc(var(--board-size) + var(--over-h) + var(--over-gap));
+  }
+
+  .puzzle-mistakes .puzzle-above {
+    display: flex;
+    flex: none;
+    height: var(--over-h);
+    margin-bottom: 10px;
+  }
+
+  .puzzle-mistakes .play-panel {
+    height: var(--board-size);
+    margin-top: calc(var(--over-h) + var(--over-gap));
+  }
+
+  /* The box takes what the buttons leave, so they never move. */
+  .puzzle-mistakes .home-top.mk-coach {
+    flex: 1;
+    min-height: 0;
+    margin: 0;
+  }
+
+  .puzzle-mistakes .mk-box {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .mk-told {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  /* Four steps: the last word goes beside Next puzzle, where the box still has room. */
+  .mk-box.long .mk-told {
+    margin-bottom: -56px;
+  }
+
+  .mk-box.long .mk-told .mk-won {
+    margin-top: 9px;
+    padding-right: 145px;
+    font-size: 17px;
+    line-height: 22px;
+  }
+
+  .mk-box.long .rp-go {
+    pointer-events: none;
+  }
+
+  .mk-box.long .rp-go > * {
+    pointer-events: auto;
+  }
+
+  /* The buttons on the box: a light tint of it, not the page's grey. */
+  .puzzles-page .rated-page .mk-box .rp-go {
+    --rp-fill: color-mix(in srgb, #ffffff 11%, transparent);
+    --rp-ink: #ededee;
+    --rp-hover: color-mix(in srgb, #ffffff 18%, transparent);
+    flex: none;
+  }
+
+  .puzzles-page .rated-page .mk-box .rp-morph:not(.next):disabled {
+    color: #ededee;
+    opacity: 0.45;
+  }
+
+  .puzzle-mistakes .mk-coach .home-coach-face {
+    width: 52px;
+    height: 52px;
+  }
+
+  /* A short window: four steps still fit without scrolling. */
+  @media (max-height: 800px) {
+    /* (And a small board: both names still whole.) */
+    .mk-faces > span {
+      width: 36px;
+      height: 36px;
+    }
+
+    .mk-game {
+      gap: 5px;
+      font-size: 15.5px;
+    }
+
+    .mk-game :is(small, em) {
+      font-size: 14.5px;
+    }
+
+    .puzzle-mistakes .mk-box {
+      padding: 13px 20px 16px;
+    }
+
+    .home-top .mk-box h1 {
+      margin-bottom: 7px;
+      font-size: 26px;
+      line-height: 30px;
+    }
+
+    .mk-box :is(p, li),
+    .mk-box ol.many li::before {
+      line-height: 24px;
+    }
+
+    .mk-box :is(p, li) {
+      font-size: 17px;
+    }
+
+    .mk-box ol {
+      gap: 7px;
+    }
+  }
+
+  /* Analyse says its name; it makes room while Play against computer beside it opens to say its own. */
+  .mk-analyse .rp-cassie-words {
+    grid-template-columns: 1fr;
+    opacity: 1;
+  }
+
+  .mk-analyse:not(:hover):has(+ .rp-cassie:is(:hover, :focus-visible)) .rp-cassie-words {
+    grid-template-columns: 0fr;
+    opacity: 0;
+  }
+
+  /* Alone at the top right, level with the chip's middle. */
+  .mk-xp {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + var(--over-gap) + (var(--over-h) - 30px) / 2);
+  }
 }
 
 @media (max-width: 1140px) {
-  .rp-bar-foot .rp-go.mk-go-wide {
-    --go-w: min(172px, 100% - 92px);
-  }
-
-  /* Play a game beside Load a game: half the row each, the gap between them as the foot's. */
-  .rp-bar-foot .rp-go:has(> .mk-play) {
-    --go-w: calc(50% - 5px);
-  }
-
-  .rp-bar-foot .rp-morph.mk-play {
-    width: var(--go-w);
-  }
-
-  .rp-bar-foot .rp-morph.mk-why {
-    width: 84px;
-  }
-
-  .rp-under-board .mk-note {
-    flex-shrink: 0;
-    overflow: visible;
-  }
-
-  .rp-under-board .mk-pills li {
-    min-width: 0;
-  }
-
-  /* Closer under the board, as Sprint's results, so the card and the pills fit over the foot. */
-  .puzzle-mistakes .rp-under-board {
-    margin-top: -12px;
-  }
-
-  /* In the page bar, as Rated's settings: a round-ended button as tall as Back. */
-  .cassie-top .mk-number {
-    align-items: center;
-    gap: 9px;
-    height: var(--round);
-    margin: 0;
-    padding: 0 6px 0 14px;
-    border-radius: 999px;
-    box-shadow: inset 0 0 0 1.5px var(--border-strong);
-    color: var(--text);
-  }
-
-  :root[data-theme='light'] .cassie-top .mk-number {
-    box-shadow: inset 0 0 0 1.5px rgba(0, 0, 0, 0.14);
-  }
-
-  .cassie-top .mk-number b {
-    font: italic 800 21px/1 var(--font-display);
-    letter-spacing: -0.01em;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .cassie-top .mk-number span {
-    display: none;
-  }
-
-  .cassie-top .mk-number i {
-    align-self: center;
-    width: 27px;
-    height: 27px;
-    margin: 0;
-  }
-
-  .cassie-top .mk-number svg {
-    width: 18px;
-    height: 18px;
-  }
-
-  .cassie-top .rp-menu:has(.mk-types) {
-    width: 290px;
+  .puzzle-mistakes .puzzle-above {
     box-sizing: border-box;
-    padding: 6px 18px;
+    display: flex;
+    height: 72px;
+    padding: 0 0 10px;
+  }
+
+  .mk-key {
+    position: relative;
+    padding: 0 12px 0 14px;
+    row-gap: 2px;
+  }
+
+  /* Up in the header, by your XP and as tall as it: the names need the whole row. */
+  .mk-time {
+    order: -1;
+    height: 30px;
+    min-width: 0;
+    margin: 0 8px 0 0;
+    flex-direction: row;
+  }
+
+  .mk-time .speed-icon {
+    width: 17px;
+    height: 17px;
+  }
+
+  /* On the first line, where there's room: the names need all of theirs. */
+  .mk-faces {
+    position: absolute;
+    top: 8px;
+    right: 37px;
+    margin: 0;
+  }
+
+  .mk-faces > span {
+    width: 20px;
+    height: 20px;
+  }
+
+  .mk-faces > span + span {
+    margin-left: -9px;
+  }
+
+  .mk-game {
+    gap: 6px;
+    font-size: 16px;
+  }
+
+  .mk-game :is(small, em) {
+    font-size: 15px;
+  }
+
+  /* The smallest phones: both names still whole. */
+  @media (max-width: 380px) {
+    .mk-name {
+      font-size: 17px;
+    }
+
+    .mk-game {
+      gap: 5px;
+      font-size: 14px;
+    }
+
+    .mk-game :is(small, em) {
+      font-size: 13px;
+    }
+  }
+
+  /* The arrows between the foot's buttons, as Sprint's, so they're off the coach's box. */
+  .puzzle-mistakes .rp-float:not(.placed) {
+    right: var(--mk-arrows, 192px);
+    bottom: calc(10px + var(--safe-bottom));
+  }
+
+  /* The coach beside its box, under the board. */
+  .home-top.mk-coach {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 14px;
+    margin-top: 12px;
+  }
+
+  .mk-box {
+    flex: 1;
+    min-width: 0;
+    padding: 12px 16px 14px;
+  }
+
+  .mk-box::before {
+    left: auto;
+    right: 100%;
+    bottom: auto;
+    top: 16px;
+    width: 8px;
+    height: 18px;
+    clip-path: polygon(0 50%, 100% 0, 100% 100%);
+  }
+
+  .home-top .mk-box h1 {
+    margin-bottom: 4px;
+    font-size: 23px;
+    line-height: 27px;
+  }
+
+  .mk-box :is(p, li) {
+    font-size: 16px;
+    line-height: 22px;
+  }
+
+  .mk-box p + :is(p, ol) {
+    margin-top: 6px;
+  }
+
+  .mk-box ol {
+    gap: 6px;
+  }
+
+  .mk-box ol.many li {
+    padding-left: 22px;
+  }
+
+  .mk-box ol.many li::before {
+    font-size: 17px;
+    line-height: 22px;
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .mk-note {
-    animation: none;
+/* A narrow phone: fewer words, so the arrows fit between the buttons. */
+@media (max-width: 439px) {
+  .mk-long {
+    display: none;
+  }
+
+  .mk-short {
+    display: inline;
+  }
+
+  .puzzle-mistakes {
+    --mk-arrows: 152px;
+  }
+
+  .puzzles-page .puzzle-mistakes .rp-morph.wide {
+    width: 96px;
+  }
+}
+
+@media (max-width: 389px) {
+  .puzzle-mistakes {
+    --mk-arrows: 131px;
+  }
+
+  .puzzles-page .rated-page .rp-bar-foot .rp-go:is(.mk-go-next, .mk-go-games) {
+    --go-w: 112px;
   }
 }
 
@@ -32110,21 +32377,14 @@ a.blog-card:not(.latest) .blog-card-desc {
 
 .dp-key {
   height: 36px;
-  padding: 0 14px 0 10px;
+  padding: 0 15px 0 14px;
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  border: 0;
-  border-radius: 8px;
-  background: var(--rp-fill);
+  gap: 6px;
   color: var(--rp-ink);
-  font: 600 15px/1 var(--font-ui);
+  font: 650 16px/1 var(--font-ui);
   white-space: nowrap;
   cursor: pointer;
-}
-
-.dp-key:hover {
-  background: var(--rp-hover);
 }
 
 .dp-key:active,
@@ -32142,20 +32402,15 @@ a.blog-card:not(.latest) .blog-card-desc {
   stroke-linejoin: round;
 }
 
-/* Between its number and its date. */
 .dp-key i {
-  width: 1.5px;
-  height: 16px;
-  margin: 0 2px;
-  background: currentColor;
-  opacity: 0.25;
+  font-style: normal;
 }
 
 /* It opens a calendar. */
 .dp-key .dp-down {
   width: 16px;
   height: 16px;
-  margin: 0 -4px 0 -2px;
+  margin: 0 -2px 0 2px;
   stroke-width: 2.5;
 }
 
