@@ -4,7 +4,7 @@
   overflow: hidden;
   height: 96px;
   border-radius: 16px;
-  background: #0d2a85;
+  background: var(--navy);
 }
 
 .hb-track {
@@ -69,9 +69,9 @@
 /* The app: pawns pushing a phone up (the Help page's picture). */
 .hb-app {
   background:
-    linear-gradient(90deg, #0d2a85 38%, transparent 66%),
+    linear-gradient(90deg, var(--navy) 38%, transparent 66%),
     url(./assets/help/raise.webp) right bottom / auto 100% no-repeat,
-    #0d2a85;
+    var(--navy);
 }
 
 /* The founder badge, in its own gold light. */
@@ -184,9 +184,9 @@
 
 .phone-home .hb-app {
   background:
-    linear-gradient(90deg, #0d2a85 42%, transparent 66%),
+    linear-gradient(90deg, var(--navy) 42%, transparent 66%),
     url(./assets/help/raise-phone.webp) right bottom / auto 103px no-repeat,
-    #0d2a85;
+    var(--navy);
 }
 
 .phone-home .hb-founder {
@@ -235,7 +235,7 @@
   order: -1;
   flex: none;
   height: min(204px, 30dvh);
-  background: #0d2a85 url(./assets/help/raise-phone.webp) 100% 100% / cover no-repeat;
+  background: var(--navy) url(./assets/help/raise-phone.webp) 100% 100% / cover no-repeat;
 }
 
 .app-news {

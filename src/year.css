@@ -53,7 +53,7 @@
 
 .year-start {
   --text: #ffffff;
-  background: #0d2a85;
+  background: var(--navy);
 }
 
 /* The way out, in its corner beside the logo. */
