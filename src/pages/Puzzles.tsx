@@ -27,8 +27,8 @@ import { canPlayOut, playItOut } from '../lib/practice'
 import { dailyLine, nextRatedLine, nextThemeLine } from '../lib/puzzleData'
 import { levelUpNow } from '../lib/myXp'
 import { THEME_KEYS } from '../lib/puzzleThemes'
-import { dayDate, dayNumber, DIFFICULTY, localDayNumber, mainTheme, parsePuzzleLine, playerColor, positionAfter, puzzleGoal, solvedLine, themeLabels, themeName, type Difficulty, type Puzzle } from '../lib/puzzles'
-import { dailyDone, loadProgress, recordDay, recordRated, saveProgress, startRated, type PuzzleProgress } from '../lib/puzzleStore'
+import { dailyNumber, dayDate, dayNumber, DIFFICULTY, localDayNumber, mainTheme, numberedDay, parsePuzzleLine, playerColor, positionAfter, puzzleGoal, solvedLine, themeLabels, themeName, type Difficulty, type Puzzle } from '../lib/puzzles'
+import { dailyDone, dailySlip, loadProgress, recordDay, recordRated, saveProgress, startRated, type PuzzleProgress } from '../lib/puzzleStore'
 import { dailyNo, isPuzzleHub, navigate, puzzleTab, puzzleTheme, usePathname, type PuzzleTab } from '../lib/router'
 import type { Settings } from '../lib/settings'
 import { solveWords } from '../lib/solveWords'
@@ -429,10 +429,10 @@ const num = (n: number) => n.toLocaleString('en-US')
 function DailyView({ progress, update, settings, onOpenAnalysis }: ViewProps) {
   const phone = useMediaQuery('(max-width: 1140px)')
   const { today, nextIn } = useToday()
-  // The one you came to stays on the board when the next day's comes. An address with a number (/daily/365) is that day's.
+  // The one you came to stays on the board when the next day's comes. An address with a number (/daily/75) is that day's.
   const [came] = useState(today)
   const no = dailyNo(usePathname())
-  const day = no === null ? came : Math.min(no - 1, today)
+  const day = no === null ? came : Math.min(numberedDay(no), today)
   const [lines, setLines] = useState<Record<number, string>>({})
   const [error, setError] = useState(false)
   const load = useCallback(
@@ -464,10 +464,10 @@ function DailyView({ progress, update, settings, onOpenAnalysis }: ViewProps) {
     setCalendar(false)
     setError(false)
     setCongrats(null)
-    if (to !== day) navigate(to === came ? '/puzzles/daily' : `/daily/${to + 1}`, { replace: true })
+    if (to !== day) navigate(to === came ? '/puzzles/daily' : `/daily/${dailyNumber(to)}`, { replace: true })
   }
   const picture = puzzle && {
-    no: day + 1,
+    no: dailyNumber(day),
     fen: positionAfter(puzzle, puzzle.moves.slice(0, 1)).fen(),
     turn: playerColor(puzzle),
     how: !over ? ('open' as const) : solved ? ('solved' as const) : ('missed' as const),
@@ -510,6 +510,7 @@ function DailyView({ progress, update, settings, onOpenAnalysis }: ViewProps) {
       head={null}
       counted={over}
       finished={result}
+      onSlip={() => update((p) => dailySlip(p, day))}
       onResult={(won) => update((p) => dailyDone(p, day, won ? 'solved' : 'seen', dayNumber(new Date()), line))}
       onSolved={() => {
         update((p) => recordDay(p, localDayNumber(new Date())))
@@ -540,6 +541,8 @@ interface SolverProps {
   replayed?: boolean
   /** The first outcome: a wrong move or a hint (false), or solved cleanly (true). */
   onResult: (won: boolean) => void
+  /** The daily's: a wrong move, or a hint. It costs nothing, but it wasn't in one go. */
+  onSlip?: () => void
   /** Solved by you, cleanly or not (for the day streak). */
   onSolved?: () => void
   /** Another puzzle (rated); none for the daily. */
@@ -590,7 +593,7 @@ const PIECES = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 
  * move went; the numbers, the clock and one clear next step follow. On a phone the rook's line sits over the
  * board and the rest under it, in the same order.
  */
-function Solver({ kind, puzzle, settings, coachHint, animations, head, score, counted, replayed, onResult, onSolved, onNext, autoNext, onAnalyse, points, solveWords: wordsFor, missNote, prefs, rated, daily, finished, onLeave }: SolverProps) {
+function Solver({ kind, puzzle, settings, coachHint, animations, head, score, counted, replayed, onSlip, onResult, onSolved, onNext, autoNext, onAnalyse, points, solveWords: wordsFor, missNote, prefs, rated, daily, finished, onLeave }: SolverProps) {
   const phone = useMediaQuery('(max-width: 1140px)')
   // Focus is for pages with a settings button to keep it behind (Rated, the themes; not Daily).
   const focused = usePuzzleFocus(phone) && Boolean(rated?.menu)
@@ -651,7 +654,8 @@ function Solver({ kind, puzzle, settings, coachHint, animations, head, score, co
     setHint(null)
     if (result === 'wrong') {
       playSound('fail', settings.soundVolume)
-      if (!daily) report(false)
+      if (daily) onSlip?.()
+      else report(false)
     } else if (result === 'solved') {
       playSound('success', settings.soundVolume)
       // Only a solve that counts now: not one played again, or solved after a miss.
@@ -837,6 +841,7 @@ function Solver({ kind, puzzle, settings, coachHint, animations, head, score, co
           disabled={!s.yourTurn || Boolean(hintSquare)}
           title="Shows the piece to move."
           onClick={() => {
+            onSlip?.()
             setHelped(true)
             setHint(s.solve.played.length)
           }}

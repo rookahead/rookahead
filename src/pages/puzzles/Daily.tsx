@@ -8,7 +8,7 @@ import { Sheet } from '../../components/Sheet'
 import { useAccount } from '../../lib/account'
 import { askTalk, type DayPeople } from '../../lib/daily'
 import type { Story } from '../../lib/dailyStories'
-import { dayDate, dayNumber } from '../../lib/puzzles'
+import { dailyNumber, dayDate, dayNumber, FIRST_DAILY } from '../../lib/puzzles'
 import type { PuzzleProgress } from '../../lib/puzzleStore'
 import { Discussion, FaceOf } from './DailyTalk'
 import { PuzzleLayout } from './shared'
@@ -40,7 +40,7 @@ export function DailyTop({ task, day, open, onToggle, onShare }: { /** Empty whi
             <rect x="4" y="5.5" width="16" height="14.5" rx="3" />
             <path d="M4 10.5h16M8.5 3.5v4M15.5 3.5v4" />
           </svg>
-          <span>#{day + 1}</span>
+          <span>#{dailyNumber(day)}</span>
           {dayDate(day).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' })}
         </button>
         <button className="dp-key dp-share" onClick={() => onShare?.()} disabled={!onShare} aria-label="Share" title="Share">
@@ -210,7 +210,7 @@ function DailyCalendar({ progress, day, today, onPick }: CalendarProps) {
   return (
     <div className="dp-calendar">
       <div className="dp-month">
-        <button className="icon-btn" onClick={() => turn(-1)} disabled={first <= 0} aria-label="Previous month">
+        <button className="icon-btn" onClick={() => turn(-1)} disabled={first <= FIRST_DAILY} aria-label="Previous month">
           <NavIcon name="prev" />
         </button>
         <span>{name}</span>
@@ -235,7 +235,7 @@ function DailyCalendar({ progress, day, today, onPick }: CalendarProps) {
               <button
                 className={`${cls} ${n === day ? 'open' : ''}`}
                 onClick={() => onPick(n)}
-                disabled={n > today || n < 0}
+                disabled={n > today || n < FIRST_DAILY}
                 aria-current={n === day ? 'date' : undefined}
                 aria-label={`${dayLabel(n, today)}: ${state}`}
                 title={dayLabel(n, today)}

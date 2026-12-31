@@ -61,9 +61,9 @@ describe('routeFor', () => {
     expect(puzzleTab('/puzzles')).toBe('rated')
     expect(puzzleTab('/puzzles/daily')).toBe('daily')
     // By its number, as it's shared.
-    for (const [path, no] of [['/daily/365', 365], ['/daily/365/', 365], ['/daily', null], ['/puzzles/daily', null], ['/daily/0', null], ['/daily/x', null]] as const) expect(dailyNo(path)).toBe(no)
-    expect([routeFor('/daily/365'), puzzleTab('/daily/365'), routeFor('/daily'), routeFor('/daily/x')]).toEqual(['puzzles', 'daily', 'puzzles', 'home'])
-    expect(isBoardPage('/daily/365')).toBe(true)
+    for (const [path, no] of [['/daily/75', 75], ['/daily/75/', 75], ['/daily', null], ['/puzzles/daily', null], ['/daily/0', null], ['/daily/x', null]] as const) expect(dailyNo(path)).toBe(no)
+    expect([routeFor('/daily/75'), puzzleTab('/daily/75'), routeFor('/daily'), routeFor('/daily/x')]).toEqual(['puzzles', 'daily', 'puzzles', 'home'])
+    expect(isBoardPage('/daily/75')).toBe(true)
     expect(puzzleTab('/puzzles/sprint')).toBe('sprint')
     expect(routeFor('/puzzles/sprint')).toBe('puzzles')
     expect(puzzleTab('/puzzles/mistakes/')).toBe('mistakes')

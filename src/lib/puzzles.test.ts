@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { mainTheme, dailyIndex, dayDate, dayNumber, DIFFICULTY, localDayNumber, newRating, parsePuzzleLine, pickBand, playerColor, puzzleGoal, revealSolution, solvedLine, sprintRating, startSolve, themeLabels, tryMove, type Puzzle } from './puzzles'
+import { mainTheme, dailyIndex, dailyNumber, numberedDay, dayDate, dayNumber, DIFFICULTY, localDayNumber, newRating, parsePuzzleLine, pickBand, playerColor, puzzleGoal, revealSolution, solvedLine, sprintRating, startSolve, themeLabels, tryMove, type Puzzle } from './puzzles'
 
 const MATE_IN_2 = 'XPBtt r3r1k1/pp3p1R/2nb1p2/8/4B1N1/4P3/PP3P2/2K5_b_-_-_0_25 d6e5,g4h6,g8f8,h7f7 1559 mate,mateIn2,middlegame,short'
 const puzzle = (line: string) => parsePuzzleLine(line) as Puzzle
@@ -71,6 +71,13 @@ describe('solving', () => {
     expect(shown.played).toEqual(p.moves)
     expect(shown.revealed).toBe(true)
     expect(shown.solved).toBe(false)
+  })
+})
+
+describe('dailyNumber', () => {
+  it('counts from the first one, 18 October 2026', () => {
+    expect([dailyNumber(dayNumber(new Date('2026-10-18T09:00Z'))), dailyNumber(dayNumber(new Date('2026-12-31T09:00Z')))]).toEqual([1, 75])
+    expect(numberedDay(dailyNumber(364))).toBe(364)
   })
 })
 

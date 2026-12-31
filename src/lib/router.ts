@@ -8,7 +8,7 @@ export type Route = 'home' | 'analysis' | 'board' | 'bootcamp' | 'openings' | 'e
 export type PuzzleTab = 'rated' | 'sprint' | 'daily' | 'mistakes' | 'themes' | 'dashboard' | 'history'
 export type SettingsSection = 'profile' | 'linked' | 'board' | 'appearance' | 'notifications' | 'privacy' | 'account'
 
-/** The daily puzzle by its number (/daily/365, the address it's shared with); plain /daily is today's. */
+/** The daily puzzle by its number (/daily/75, the address it's shared with); plain /daily is today's. */
 const DAILY = /^\/daily(?:\/([1-9]\d{0,5}))?\/?$/
 
 /** The number in it, or null. */
