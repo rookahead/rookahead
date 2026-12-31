@@ -2,7 +2,7 @@ import type { DrawShape } from '@lichess-org/chessground/draw'
 import { HoldButton } from '../../components/HoldButton'
 import type { Key } from '@lichess-org/chessground/types'
 import { Chess } from 'chess.js'
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { Board } from '../../components/Board'
 import { Face } from '../../components/DefaultFace'
@@ -77,6 +77,7 @@ export function MistakesView({ progress, update, settings, updateSettings, heade
         board={<EmptyBoard settings={settings} bare />}
         told={{ head: MISTAKES_NAME, notes: ['Finding puzzles in your games.'] }}
         moodKey="mistakes-loading"
+        headerSlot={headerSlot}
         go={
           <div className="rp-go">
             <button className="rp-morph" disabled>
@@ -233,6 +234,7 @@ function MistakePage(props: { board: ReactNode; told: Told; happy?: boolean; moo
     >
       {phone ? (
         <>
+          {!number && <PhoneBar slot={headerSlot} id={'\u00a0'} />}
           {headerSlot && createPortal(xp, headerSlot)}
           <div className="rp-under-board">{coach}</div>
           <div className="rp-bar-foot">{go}</div>
@@ -261,72 +263,118 @@ const Words = ({ long, short }: { long: string; short: string }) => (
   </>
 )
 
-/** The two who played, White's face first, as their names. */
-function Faces({ at }: { at: MistakePuzzle }) {
+const SIDES = ['white', 'black'] as const
+
+/** The pictures of the two who played. */
+function useFaces(at?: MistakePuzzle) {
   const { account, username } = useAccount()
-  const from = isLichessUrl(at.gameKey) ? 'lichess' : at.gameKey.includes('chess.com') ? 'chesscom' : 'here'
-  const photos = usePlayerPhotos(from === 'chesscom' ? [at.game.white, at.game.black] : [])
-  return (
-    <span className="mk-faces" aria-hidden>
-      {(['white', 'black'] as const).map((c) => (
-        <span key={c}>{c === at.color && username ? <AvatarFace account={account} /> : <Face url={photos[at.game[c].toLowerCase()]} name={at.game[c]} />}</span>
-      ))}
-    </span>
+  const chesscom = at && !isLichessUrl(at.gameKey) && at.gameKey.includes('chess.com')
+  const photos = usePlayerPhotos(chesscom ? [at.game.white, at.game.black] : [])
+  return (c: Color) => at && <span className="mk-face">{c === at.color && username ? <AvatarFace account={account} /> : <Face url={photos[at.game[c].toLowerCase()]} name={at.game[c]} />}</span>
+}
+
+/** A phone's header, as Daily's: the page's name over the puzzle's ID, between Back and your XP. It opens how many wait, by type. */
+function PhoneBar({ slot, id, onOpen }: { slot?: HTMLElement | null; id?: ReactNode; onOpen?: () => void }) {
+  if (!slot) return null
+  return createPortal(
+    <button className="dp-bar mk-bar" onClick={onOpen} disabled={!onOpen} aria-haspopup="dialog">
+      <strong>{MISTAKES_NAME}</strong>
+      {id && (
+        <small>
+          {id}
+          {onOpen && (
+            <svg viewBox="0 0 24 24" aria-hidden>
+              <path d="M6 9.5l6 6 6-6" />
+            </svg>
+          )}
+        </small>
+      )}
+    </button>,
+    slot,
   )
 }
 
 /**
  * Over the board, as wide as it: the puzzle's own ID, then the game it's from (who played whom, their ratings, how fast). It
- * opens how many wait, by type. How fast it was is a pill beside it.
+ * opens how many wait, by type. How fast it was is a pill beside it. Phones: the ID is in the header, and the two who played share
+ * one of Daily's thin boxes, and the time has its own.
  */
 function MistakeKey({ left, at, ids, headerSlot, open, onOpen, onClose }: { headerSlot?: HTMLElement | null; left: MistakePuzzle[]; at?: MistakePuzzle; ids?: string[]; open: boolean; onOpen: () => void; onClose: () => void }) {
   const code = usePuzzleCode(at?.game[at.color] ?? '')
   const phone = useMediaQuery('(max-width: 1140px)')
   const time = at?.game.time && formatTimeControl(at.game.time)
-  const name = (
-    <span className="mk-name">
-      <strong>{MISTAKES_NAME}</strong>
-      {at && code && (
-        <>
-          ·
-          <b>
-            #{code}
-            {puzzleNumber(ids, at.id)}
-          </b>
-        </>
-      )}
-    </span>
-  )
-  // Phones: the name goes up in the header, so the two who played get a line each beside their pictures.
-  const up = phone && headerSlot && at
+  const id = at && code && `#${code}${puzzleNumber(ids, at.id)}`
+  const face = useFaces(at)
+  const speed = time && <SpeedIcon speed={speedOf(time, isLichessUrl(at.gameKey) ? 'lichess' : 'chesscom')} time={time} />
+  const elo = { white: at?.game.whiteElo, black: at?.game.blackElo }
   return (
     <>
-      {up && createPortal(name, headerSlot)}
-      <button className="mk-key" onClick={onOpen} aria-haspopup="dialog" title="Your puzzles">
-        {at && <Faces at={at} />}
-        {!up && name}
-        {at && (
-          <span className="mk-game">
-            <span>
-              <b>{at.game.white}</b>
-              {at.game.whiteElo && <small>{at.game.whiteElo}</small>}
+      {phone ? (
+        <>
+          <PhoneBar slot={headerSlot} id={id || (at ? '\u00a0' : 'Your puzzles')} onOpen={onOpen} />
+          {at && (
+            <div className="mk-facts">
+              <div className="mk-pair">
+                {SIDES.map((c) => (
+                  <Fragment key={c}>
+                    {c === 'black' && <em>vs</em>}
+                    <div className="mk-who">
+                      <span>
+                        {face(c)}
+                        {elo[c] && <small>{elo[c]}</small>}
+                      </span>
+                      <b>{at.game[c]}</b>
+                    </div>
+                  </Fragment>
+                ))}
+              </div>
+              {time && (
+                <div className="mk-fast">
+                  <span>{speed}</span>
+                  <b>{time}</b>
+                </div>
+              )}
+            </div>
+          )}
+        </>
+      ) : (
+        <>
+          <button className="mk-key" onClick={onOpen} aria-haspopup="dialog" title="Your puzzles">
+            {at && (
+              <span className="mk-faces" aria-hidden>
+                {SIDES.map((c) => (
+                  <Fragment key={c}>{face(c)}</Fragment>
+                ))}
+              </span>
+            )}
+            <span className="mk-name">
+              <strong>{MISTAKES_NAME}</strong>
+              {id && (
+                <>
+                  ·<b>{id}</b>
+                </>
+              )}
             </span>
-            <em>vs</em>
-            <span>
-              <b>{at.game.black}</b>
-              {at.game.blackElo && <small>{at.game.blackElo}</small>}
+            {at && (
+              <span className="mk-game">
+                <b>{at.game.white}</b>
+                {elo.white && <small>{elo.white}</small>}
+                <em>vs</em>
+                <b>{at.game.black}</b>
+                {elo.black && <small>{elo.black}</small>}
+              </span>
+            )}
+            <svg className="mk-down" viewBox="0 0 24 24" aria-hidden>
+              <path d="M6 9.5l6 6 6-6" />
+            </svg>
+          </button>
+          {time && (
+            <span className="mk-time">
+              {speed}
+              {time}
             </span>
-          </span>
-        )}
-        <svg className="mk-down" viewBox="0 0 24 24" aria-hidden>
-          <path d="M6 9.5l6 6 6-6" />
-        </svg>
-      </button>
-      {time && (
-        <span className="mk-time">
-          <SpeedIcon speed={speedOf(time, isLichessUrl(at.gameKey) ? 'lichess' : 'chesscom')} time={time} />
-          {time}
-        </span>
+          )}
+        </>
       )}
       {open && (
         <WindowDialog title="Your puzzles" className="mk-dialog" onClose={onClose}>

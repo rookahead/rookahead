@@ -18908,7 +18908,8 @@ a.gs-brand:focus-visible {
   display: flex;
 }
 
-.mk-faces > span {
+.mk-face {
+  flex: none;
   box-sizing: content-box;
   width: 40px;
   height: 40px;
@@ -18921,11 +18922,11 @@ a.gs-brand:focus-visible {
   color: var(--text);
 }
 
-.mk-faces > span + span {
+.mk-faces > .mk-face + .mk-face {
   margin-left: -16px;
 }
 
-.mk-faces :is(img, svg) {
+.mk-face :is(img, svg) {
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -18966,10 +18967,6 @@ a.gs-brand:focus-visible {
 .mk-game {
   gap: 7px;
   font: 700 17px/22px var(--font-ui);
-}
-
-.mk-game > span {
-  display: contents;
 }
 
 .mk-game :is(small, em) {
@@ -19252,7 +19249,7 @@ a.gs-brand:focus-visible {
   /* A short window: four steps still fit without scrolling. */
   @media (max-height: 800px) {
     /* (And a small board: both names still whole.) */
-    .mk-faces > span {
+    .mk-face {
       width: 36px;
       height: 36px;
     }
@@ -19329,86 +19326,140 @@ a.gs-brand:focus-visible {
     padding: 0 0 10px;
   }
 
-  /* The name up in the header, beside Back; your XP at its far end. */
-  .puzzles-page .cassie-top .page-header-slot:has(.mk-name) {
+  /* In the middle of the header, as Daily's; your XP at its end. */
+  .puzzles-page .cassie-top .page-header-slot:has(.mk-bar) {
+    position: static;
+  }
+
+  .mk-bar {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    padding: 0 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    background: none;
+    transform: translateX(-50%);
+  }
+
+  .mk-bar:active:not(:disabled) {
+    opacity: 0.7;
+  }
+
+  .mk-bar small {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+  }
+
+  .mk-bar svg {
+    width: 15px;
+    height: 15px;
+    margin-right: -4px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* Daily's thin boxes: one for the two who played, "vs" between them, and one for the time. (4px at the top:
+     a name's line has room under it, so it all looked high.) */
+  .mk-facts {
     flex: 1;
     min-width: 0;
-    align-items: center;
-    justify-content: space-between;
-  }
-
-  .page-header-slot .mk-name {
-    order: -1;
-  }
-
-  .mk-key {
-    padding: 0 8px 0 10px;
-  }
-
-  .mk-down {
-    margin-left: 2px;
-  }
-
-  .mk-faces {
-    margin-right: 8px;
-  }
-
-  .mk-faces > span {
-    width: 36px;
-    height: 36px;
-  }
-
-  .mk-faces > span + span {
-    margin-left: -18px;
-  }
-
-  .mk-time {
-    min-width: 58px;
-    padding: 0 8px;
-  }
-
-  /* A line each for the two who played, "vs" ending the first. */
-  .mk-game {
-    grid-row: 1 / 3;
-    display: grid;
-    grid-template-columns: minmax(0, auto) 1fr;
-    gap: 2px 6px;
-    font: 700 16px/21px var(--font-ui);
-  }
-
-  .mk-game > span {
     display: flex;
-    gap: 6px;
+    gap: 8px;
+  }
+
+  .mk-facts > div {
     min-width: 0;
+    padding: 4px 10px 0;
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
   }
 
-  .mk-game > em + span {
-    grid-column: 1 / 3;
+  .mk-pair {
+    flex: 1;
+    display: flex;
   }
 
-  .mk-game :is(small, em) {
-    font: 600 15px/21px var(--font-ui);
+  .mk-who,
+  .mk-fast {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+  }
+
+  :is(.mk-who, .mk-fast) > span {
+    height: 28px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .mk-who {
+    flex: 1 1 0;
+  }
+
+  .mk-fast {
+    flex: none;
+  }
+
+  .mk-pair > em {
+    flex: none;
+    width: 32px;
+    align-self: center;
+    color: var(--muted);
+    font: 600 14px/1 var(--font-ui);
+    text-align: center;
+  }
+
+  .mk-facts b {
+    max-width: 100%;
+    overflow: hidden;
+    color: var(--text);
+    font: 700 15px/19px var(--font-ui);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .mk-facts small {
+    color: var(--muted);
+    font: 550 15px/1 var(--font-ui);
+  }
+
+  .mk-facts .mk-face {
+    width: 28px;
+    height: 28px;
+    border: 0;
+  }
+
+  .mk-facts .speed-icon {
+    width: 22px;
+    height: 22px;
   }
 
   /* The smallest phones: both names still whole. */
   @media (max-width: 380px) {
-    .mk-name {
-      font-size: 17px;
+    .mk-facts > div {
+      padding-inline: 8px;
     }
 
-    .mk-game,
-    .mk-game :is(small, em) {
+    .mk-pair > em {
+      width: 26px;
+      font-size: 13px;
+    }
+
+    .mk-facts b {
       font-size: 14px;
-    }
-
-    .mk-game,
-    .mk-game > span {
-      column-gap: 5px;
-    }
-
-    .mk-faces > span {
-      width: 32px;
-      height: 32px;
     }
   }
 
@@ -33784,7 +33835,7 @@ a.blog-card:not(.latest) .blog-card-desc {
     text-align: center;
   }
 
-  .dp-bar h1 {
+  .dp-bar :is(h1, strong) {
     margin: 0;
     overflow: hidden;
     color: var(--text);
@@ -33798,7 +33849,7 @@ a.blog-card:not(.latest) .blog-card-desc {
     font-weight: 600;
   }
 
-  .dp-bar p {
+  .dp-bar :is(p, small) {
     margin: 1px 0 0;
     color: var(--muted);
     font: 500 13.5px/17px var(--font-ui);

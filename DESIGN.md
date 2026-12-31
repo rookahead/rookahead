@@ -652,9 +652,11 @@ Phones: the puzzles come after the boxes, three across.
 you let slip, nothing positional. The coach and what it explains matter most, so the board is small (68vh, 640px at most).
 Over it, exactly as wide and as square, a chip in two lines: the name and the puzzle's own ID in bold italic (#MLORD12: five
 letters that are the player's, then their count from 1), under it who played whom and their ratings, with both
-players' pictures at the left and the arrow at the right, both level with the chip's middle (phones: the name and ID go up in
-the header, and each player gets a line). The time control is a pill of its own beside it, the speed's mark over the time. The coach's face has Game review's Beta tag. It opens Your puzzles,
-how many wait by type. Beside the board: your XP alone at the top right, the coach's face, and its box, dark in both
+players' pictures at the left and the arrow at the right, both level with the chip's middle. It opens Your puzzles, how many
+wait by type. The time control is a pill of its own beside it, the speed's mark over the time. Phones: the name over the ID in
+the middle of the header, as Daily's (it opens Your puzzles), and over the board Daily's thin boxes, one for both players
+(picture and rating over the name, "vs" between them) and one for the time. The coach's face has Game review's Beta tag.
+Beside the board: your XP alone at the top right, the coach's face, and its box, dark in both
 themes (navy while you look, green when you find it, red for a wrong try) with a bold italic headline, a short explanation,
 a step per move, and once it's over what you got out of it, in bold italics. What the coach says is read from the position
 (lib/mistakeWords.ts), so two puzzles rarely sound alike. Hint is at the box's foot: the piece first, then Show the move, sliding right into Next puzzle. Under the box
