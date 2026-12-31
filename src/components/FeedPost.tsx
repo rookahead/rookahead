@@ -285,10 +285,10 @@ function openReview({ game }: GamePost) {
 }
 
 /** The dots at its corner: taking down your own, or reporting somebody else's. */
-function PostMenu({ post }: { post: Post }) {
+export function OwnMenu({ thing, mine, says, onDrop }: { thing: string; mine: boolean; says: string; onDrop: () => Promise<boolean> }) {
   const button = useRef<HTMLButtonElement>(null)
   const menu = useRef<HTMLDivElement>(null)
-  const [at, setAt] = useState<{ top: number; right: number } | null>(null)
+  const [at, setAt] = useState<{ top: number; right: number; in: Element } | null>(null)
   const [asking, setAsking] = useState(false)
   const [error, setError] = useState(false)
   useEffect(() => {
@@ -314,9 +314,10 @@ function PostMenu({ post }: { post: Post }) {
   }, [at])
   const toggle = () => {
     const r = button.current!.getBoundingClientRect()
-    setAt(at ? null : { top: Math.round(r.bottom + 4), right: Math.round(window.innerWidth - r.right) })
+    // (In a dialog, over it.)
+    setAt(at ? null : { top: Math.round(r.bottom + 4), right: Math.round(window.innerWidth - r.right), in: button.current!.closest('dialog') ?? document.body })
   }
-  const word = post.mine ? 'Delete' : 'Report'
+  const word = mine ? 'Delete' : 'Report'
   return (
     <>
       <button ref={button} className="fd-more" onClick={toggle} aria-haspopup="menu" aria-expanded={!!at} aria-label="More">
@@ -328,7 +329,7 @@ function PostMenu({ post }: { post: Post }) {
       </button>
       {at &&
         createPortal(
-          <div ref={menu} className="gear-menu fd-menu" style={at} role="menu" aria-label="More">
+          <div ref={menu} className="gear-menu fd-menu" style={{ top: at.top, right: at.right }} role="menu" aria-label="More">
             <button
               className="gear-menu-row"
               role="menuitem"
@@ -341,11 +342,11 @@ function PostMenu({ post }: { post: Post }) {
               {word}
             </button>
           </div>,
-          document.body,
+          at.in,
         )}
       {asking && (
-        <ConfirmDialog title={`${word} this post?`} confirm={word} danger onConfirm={() => void dropPost(post).then((done) => setError(!done))} onClose={() => setAsking(false)}>
-          <p>{post.mine ? 'It leaves the feed, with its likes.' : 'We’ll look at it, and you won’t see it again.'}</p>
+        <ConfirmDialog title={`${word} this ${thing}?`} confirm={word} danger onConfirm={() => void onDrop().then((done) => setError(!done))} onClose={() => setAsking(false)}>
+          <p>{mine ? says : 'We’ll look at it, and you won’t see it again.'}</p>
         </ConfirmDialog>
       )}
       {error && (
@@ -515,7 +516,7 @@ function Card({ post, arrived, board, fact, says, act, hides }: PostProps & Part
             <small>{agoText(post.at)}</small>
           </span>
         </Link>
-        {!guest && <PostMenu post={post} />}
+        {!guest && <OwnMenu thing="post" mine={post.mine} says="It leaves the feed, with its likes." onDrop={() => dropPost(post)} />}
       </header>
       <div className="fd-words">
         <h2>

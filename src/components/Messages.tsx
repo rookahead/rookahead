@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useAccount } from '../lib/account'
-import { chatTime, isRookahead, noteStart, readChat, unseenMessages, useChats, type Chat } from '../lib/chat'
+import { chatTime, isRookahead, noteStart, readChat, sentDaily, unseenMessages, useChats, type Chat } from '../lib/chat'
 import { presenceOf, useOnLichess, type Presence } from '../lib/playingNow'
 import { navigate } from '../lib/router'
 import type { NotifyKind } from '../lib/settings'
@@ -21,7 +21,12 @@ export const useUnseenMessages = (off: NotifyKind[]): { unseen: number; ids: str
   return { unseen: unseenMessages(chats), ids: chats.filter((c) => c.unseen > 0).map((c) => `${c.username} ${c.at}`) }
 }
 
-const preview = (c: Chat) => (isRookahead(c.username) ? noteStart(c.text) : c.game ? (c.mine ? 'You sent a game' : 'Sent you a game') : `${c.mine ? 'You: ' : ''}${c.text}`)
+const preview = (c: Chat) => {
+  if (isRookahead(c.username)) return noteStart(c.text)
+  if (c.game) return c.mine ? 'You sent a game' : 'Sent you a game'
+  if (sentDaily(c.text)) return c.mine ? 'You sent a daily puzzle' : 'Sent you a daily puzzle'
+  return `${c.mine ? 'You: ' : ''}${c.text}`
+}
 
 export function ChatRow({ chat: c, presence, on = false, onGo }: { chat: Chat; presence: Presence; /** The one open beside the list. */ on?: boolean; onGo?: () => void }) {
   return (

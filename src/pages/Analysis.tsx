@@ -503,7 +503,7 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
     if (wasActive.current && !active) setCameFrom(null)
     wasActive.current = active
   }, [active])
-  const toPlay = !backTo && /^\/(play|puzzles|openings)/.test(cameFrom ?? '') ? cameFrom : null
+  const toPlay = !backTo && /^\/(play|puzzles|daily|openings)/.test(cameFrom ?? '') ? cameFrom : null
   // Stepping through the review: the board shows the review's own arrows, not the live engine's lines.
   const reviewArrows = tab === 'review' && reviewed
 

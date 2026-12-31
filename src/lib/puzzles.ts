@@ -93,6 +93,12 @@ export const dayNumber = (date: Date) => Math.floor((date.getTime() - DAY_ZERO) 
 /** Noon (UTC) of a daily puzzle's day: the date the daily puzzle `day` belongs to. */
 export const dayDate = (day: number) => new Date(DAY_ZERO + (day + 0.5) * 86_400_000)
 
+/** The first day there was a daily puzzle, 18 October 2026: it's #1. */
+export const FIRST_DAILY = 290
+/** The daily puzzles are numbered from it: `day`'s number, and the day of a number. */
+export const dailyNumber = (day: number) => day - FIRST_DAILY + 1
+export const numberedDay = (no: number) => no + FIRST_DAILY - 1
+
 /** Whole days since 2026-01-01 on your own calendar, turning over at your midnight: the puzzle streak's days. */
 export const localDayNumber = (date: Date) => Math.floor((Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) - DAY_ZERO) / 86_400_000)
 

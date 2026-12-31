@@ -10,7 +10,7 @@ import { BLOCK, CROSS, DOTS, MESSAGES_ICON, PERSON, Ringed, SEND, TICK } from '.
 import { Skel } from '../components/Skeleton'
 import { useMediaQuery } from '../hooks/useMediaQuery'
 import { useAccount } from '../lib/account'
-import { clockTime, groupMessages, isRookahead, loadThread, MESSAGE_MAX, readChat, readNote, ROOKAHEAD, sendMessage, useChats, useThread, type Message, type SentGame } from '../lib/chat'
+import { clockTime, groupMessages, isRookahead, loadThread, MESSAGE_MAX, readChat, readNote, ROOKAHEAD, sendMessage, sentDaily, useChats, useThread, type Message, type SentGame } from '../lib/chat'
 import type { MoveClass } from '../lib/classify'
 import { keepDraft, suggestDraft, useDraft } from '../lib/drafts'
 import { sendFeedback, useMyFeedback } from '../lib/feedback'
@@ -18,6 +18,7 @@ import { useImmersive } from '../lib/immersive'
 import { exportPgn } from '../lib/pgn'
 import { presenceOf, useOnLichess } from '../lib/playingNow'
 import { profilePath } from '../lib/publicProfile'
+import { dayDate, dayNumber, numberedDay, parsePuzzleLine, playerColor, positionAfter } from '../lib/puzzles'
 import { goBack, navigate } from '../lib/router'
 import { writeSession } from '../lib/session'
 import type { BoardTheme, Settings } from '../lib/settings'
@@ -282,6 +283,8 @@ function Lines({ name, thread, theme, onAgain, onOpenAnalysis }: { name: string;
                   <GameCard key={m.key} game={m.game} theme={theme} onOpenAnalysis={onOpenAnalysis} />
                 ) : isRookahead(name) ? (
                   <Note key={m.key} body={m.text} />
+                ) : dailyCame(m.text) && m.state !== 'failed' ? (
+                  <DailyCard key={m.key} no={dailyCame(m.text)!} mine={m.mine} theme={theme} />
                 ) : (
                   <p key={m.key} className={m.state ?? ''}>
                     {m.text}
@@ -461,6 +464,40 @@ async function openSent(g: SentGame): Promise<Opened | string> {
     line: ply && node.san ? moveLabel(ply, node.san) : result,
     open: () => writeSession({ pgn: exportPgn(moves, headers, { clocks: false }), orientation, currentPly: ply ?? 0, evals, classes: shared.review?.classes }),
   }
+}
+
+/** The daily puzzle a message sends, once its day has come. */
+const dailyCame = (body: string) => {
+  const no = sentDaily(body)
+  return no && numberedDay(no) <= dayNumber(new Date()) ? no : null
+}
+
+/** A daily puzzle a friend sent (or you did): its position, what to do, and the way to it. */
+function DailyCard({ no, mine, theme }: { no: number; mine: boolean; theme: BoardTheme }) {
+  const [it, setIt] = useState<{ fen: string; orientation: 'white' | 'black'; task: string } | null>(null)
+  useEffect(() => {
+    let live = true
+    void Promise.all([import('../lib/puzzleData'), import('../lib/dailyStories')])
+      .then(async ([{ dailyLine }, { dailyTask }]) => {
+        const p = parsePuzzleLine(await dailyLine(dayDate(numberedDay(no))))
+        if (live && p) setIt({ fen: positionAfter(p, p.moves.slice(0, 1)).fen(), orientation: playerColor(p), task: dailyTask(p).replace(/\.$/, '') })
+      })
+      // Offline: the way to it is still there.
+      .catch(() => {})
+    return () => {
+      live = false
+    }
+  }, [no])
+  return (
+    <div className="chat-game">
+      <div className="chat-game-board">{it && <MiniBoard fen={it.fen} orientation={it.orientation} theme={theme} label={`Daily puzzle #${no}`} />}</div>
+      <strong>Daily puzzle #{no}</strong>
+      <small>{it?.task ?? '\u00a0'}</small>
+      <Link className="btn" to={`/daily/${no}`}>
+        {mine ? 'Open' : 'Solve'}
+      </Link>
+    </div>
+  )
 }
 
 function GameCard({ game, theme, onOpenAnalysis }: { game: SentGame; theme: BoardTheme; onOpenAnalysis: () => void }) {

@@ -4,7 +4,7 @@ import type { Key } from '@lichess-org/chessground/types'
 import { Chess, type Square } from 'chess.js'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { Board } from '../components/Board'
+import { Board, boardColors } from '../components/Board'
 import { CoachFace } from '../components/CoachFace'
 import { NavIcon, SolidIcon } from '../components/NavIcons'
 import { PageHeader } from '../components/PageHeader'
@@ -17,23 +17,28 @@ import { TypedLine } from '../components/TypedLine'
 import { Gear } from '../components/UserCard'
 import { useMediaQuery } from '../hooks/useMediaQuery'
 import type { RookMood } from '../lib/coach'
+import { useDayPeople } from '../lib/daily'
+import { dailyStory, dailyTask, storyPgn } from '../lib/dailyStories'
 import type { Color } from '../lib/evaluation'
 import { flyPoints } from '../lib/flyPoints'
 import { useImmersive } from '../lib/immersive'
 import { ANALYSE } from '../lib/nav'
 import { canPlayOut, playItOut } from '../lib/practice'
+import { writeSession } from '../lib/session'
 import { dailyLine, nextRatedLine, nextThemeLine } from '../lib/puzzleData'
 import { levelUpNow } from '../lib/myXp'
 import { THEME_KEYS } from '../lib/puzzleThemes'
-import { dayDate, dayNumber, DIFFICULTY, localDayNumber, mainTheme, parsePuzzleLine, playerColor, puzzleGoal, solvedLine, themeLabels, themeName, type Difficulty, type Puzzle } from '../lib/puzzles'
-import { DAILY_HEARTS, dailyDone, dailyMiss, loadProgress, recordDay, recordRated, saveProgress, startRated, type PuzzleProgress } from '../lib/puzzleStore'
-import { isPuzzleHub, navigate, puzzleTab, puzzleTheme, usePathname, type PuzzleTab } from '../lib/router'
+import { dailyNumber, dayDate, dayNumber, DIFFICULTY, localDayNumber, mainTheme, numberedDay, parsePuzzleLine, playerColor, positionAfter, puzzleGoal, solvedLine, themeLabels, themeName, type Difficulty, type Puzzle } from '../lib/puzzles'
+import { dailyDone, dailySlip, loadProgress, recordDay, recordRated, saveProgress, startRated, type PuzzleProgress } from '../lib/puzzleStore'
+import { dailyNo, isPuzzleHub, navigate, puzzleTab, puzzleTheme, usePathname, type PuzzleTab } from '../lib/router'
 import type { Settings } from '../lib/settings'
 import { solveWords } from '../lib/solveWords'
 import { playSound } from '../lib/sound'
 import { useStoreVersion } from '../lib/syncBus'
 import { logUse } from '../lib/usage'
-import { DailyScore } from './puzzles/Daily'
+import { DailyCongrats } from './puzzles/DailyCongrats'
+import { DailyPictureWindow, DailySend } from './puzzles/DailyShare'
+import { DailyBar, DailyDays, DailyFacts, DailyLayout, DailyNote, DailyStory, DailyTalkKey, DailyTop, useToday, WrongMove, type LayoutProps } from './puzzles/Daily'
 import { PuzzleFacts, RatedScore, RecentResults, type Fact } from './puzzles/Rated'
 import { PuzzleHub } from './puzzles/Start'
 import { MistakesView } from './puzzles/Mistakes'
@@ -87,7 +92,7 @@ export function PuzzlesPage({ settings, updateSettings, onOpenAnalysis }: Props)
       {/* Phones: a mode's bar has Back; the start page has no bar. */}
       {/* A mode on a phone has the game pages' top (Back, the logo, its settings; Rated only a bare arrow and its settings); the list of themes, a page bar. */}
       {!hub && phone ? (
-        <CoachTop back={known ? { to: '/puzzles/themes', name: 'Puzzle themes' } : { to: '/puzzles', name: 'Puzzles' }} plain={tab === 'rated' || Boolean(known)}>
+        <CoachTop back={known ? { to: '/puzzles/themes', name: 'Puzzle themes' } : { to: '/puzzles', name: 'Puzzles' }} plain={tab === 'rated' || tab === 'daily' || Boolean(known)}>
           <span ref={setHeaderSlot} className="page-header-slot" />
         </CoachTop>
       ) : (
@@ -231,7 +236,6 @@ function RatedView({ progress, update, settings, head, headerSlot, onOpenAnalysi
         label="Rated puzzle"
         score={<RatedScore progress={progress} />}
         recent={<RecentResults recent={progress.recent} playing={Boolean(progress.current && !progress.current.result)} />}
-        gear
       />
     )
   const current = progress.current?.line === line ? progress.current : undefined
@@ -323,14 +327,14 @@ function RatedView({ progress, update, settings, head, headerSlot, onOpenAnalysi
 }
 
 /**
- * Rated or Daily while its puzzle loads (or can't): the page as it will be, so nothing moves when the puzzle comes.
+ * Rated while its puzzle loads (or can't): the page as it will be, so nothing moves when the puzzle comes.
  * The numbers beside the board (`score`) and the last results (`recent`) are there from the first frame; the board is
  * bare, Hint and the arrows wait, and the coach says what's happening (with Retry in Hint's place if the puzzle can't
- * load). `gear`: the settings button's place (Rated).
+ * load).
  */
-function PuzzleLoading({ settings, head, error, onRetry, label, score, recent, gear }: { settings: Settings; head: ReactNode; error: boolean; onRetry: () => void; label: string; score: ReactNode; recent?: ReactNode; gear?: boolean }) {
+function PuzzleLoading({ settings, head, error, onRetry, label, score, recent }: { settings: Settings; head: ReactNode; error: boolean; onRetry: () => void; label: string; score: ReactNode; recent?: ReactNode }) {
   const phone = useMediaQuery('(max-width: 1140px)')
-  const focused = usePuzzleFocus(phone) && Boolean(gear)
+  const focused = usePuzzleFocus(phone)
   const say = error ? 'Couldn’t load puzzles. Check your connection.' : 'Loading a puzzle…'
   const go = (
     <div className="rp-go">
@@ -360,7 +364,7 @@ function PuzzleLoading({ settings, head, error, onRetry, label, score, recent, g
   )
   return (
     <PuzzleLayout
-      className={`puzzle-rated ${gear ? 'rated-page' : ''}`}
+      className="puzzle-rated rated-page"
       head={null}
       bare
       above={
@@ -371,7 +375,6 @@ function PuzzleLoading({ settings, head, error, onRetry, label, score, recent, g
                 <CoachFace happy={false} moodKey="loading" />
               </span>
               <div className="home-welcome">
-                {!gear && <p className="rp-turn">{label}</p>}
                 <h1>{say}</h1>
               </div>
             </div>
@@ -383,27 +386,21 @@ function PuzzleLoading({ settings, head, error, onRetry, label, score, recent, g
       {phone ? (
         <>
           <div className="rp-under-board">
-            {gear && recent}
+            {recent}
             {score}
-            {!gear && recent}
           </div>
-          <div className="rp-bar-foot">
-            {go}
-            {!gear && arrows}
-          </div>
-          {gear && <FloatingArrows>{arrows}</FloatingArrows>}
+          <div className="rp-bar-foot">{go}</div>
+          <FloatingArrows>{arrows}</FloatingArrows>
         </>
       ) : (
         <>
           <div className="rp-top">
             {!focused && head}
-            {gear && (
-              <GearFan focused={focused}>
-                <button className="icon-btn panel-gear rp-gear" disabled aria-label="Puzzle settings">
-                  <Gear />
-                </button>
-              </GearFan>
-            )}
+            <GearFan focused={focused}>
+              <button className="icon-btn panel-gear rp-gear" disabled aria-label="Puzzle settings">
+                <Gear />
+              </button>
+            </GearFan>
           </div>
           {go}
           {score}
@@ -427,12 +424,16 @@ function PuzzleLoading({ settings, head, error, onRetry, label, score, recent, g
 const num = (n: number) => n.toLocaleString('en-US')
 
 /**
- * The daily puzzle: the same one for everyone each (UTC) day, with five hearts. Today's opens first; the calendar on
- * its card opens any earlier day's, which counts for the calendar but not for the streak.
+ * The daily puzzle: the same one for everyone each (UTC) day, tried as often as you like. Today's opens first; the calendar
+ * opens any earlier day's, which counts for the calendar but not as the day's own.
  */
 function DailyView({ progress, update, settings, headerSlot, onOpenAnalysis }: ViewProps) {
-  const [today] = useState(() => dayNumber(new Date()))
-  const [day, setDay] = useState(today)
+  const phone = useMediaQuery('(max-width: 1140px)')
+  const { today, nextIn } = useToday()
+  // The one you came to stays on the board when the next day's comes. An address with a number (/daily/75) is that day's.
+  const [came] = useState(today)
+  const no = dailyNo(usePathname())
+  const day = no === null ? came : Math.min(numberedDay(no), today)
   const [lines, setLines] = useState<Record<number, string>>({})
   const [error, setError] = useState(false)
   const load = useCallback(
@@ -448,31 +449,113 @@ function DailyView({ progress, update, settings, headerSlot, onOpenAnalysis }: V
     setError(false)
     load()
   }
+  const [calendar, setCalendar] = useState(false)
+  const [sharing, setSharing] = useState<'picture' | 'send' | null>(null)
+  // The day just solved, until its congrats have been seen.
+  const [congrats, setCongrats] = useState<number | null>(null)
+  const seenCongrats = useCallback(() => setCongrats(null), [])
 
   const line = lines[day]
   const puzzle = line ? parsePuzzleLine(line) : null
-  const score = <DailyScore progress={progress} day={day} today={today} onPick={setDay} />
-  if (!puzzle) return <PuzzleLoading settings={settings} head={null} error={error} onRetry={retry} label="Daily puzzle" score={score} />
-  const entry = progress.dailyLog?.[day]
+  const result = progress.dailyLog?.[day]?.result
+  const over = Boolean(result)
+  const solved = result === 'solved'
+  const people = useDayPeople(day, solved)
+  const pick = (to: number) => {
+    setError(false)
+    setCongrats(null)
+    if (to !== day) navigate(to === came ? '/puzzles/daily' : `/daily/${dailyNumber(to)}`, { replace: true })
+  }
+  const picture = puzzle && {
+    no: dailyNumber(day),
+    date: dayDate(day).getUTCDate(),
+    fen: positionAfter(puzzle, puzzle.moves.slice(0, 1)).fen(),
+    turn: playerColor(puzzle),
+    task: dailyTask(puzzle).replace(/\.$/, ''),
+    how: !over ? ('open' as const) : solved ? ('solved' as const) : ('missed' as const),
+    theme: { lastMove: '', ...boardColors(settings.boardTheme, settings.palette) },
+  }
+  const top = {
+    task: error && !puzzle ? 'Couldn’t load the puzzle.' : puzzle ? dailyTask(puzzle) : '',
+    day,
+    onDays: () => setCalendar(true),
+    onPicture: picture && (() => setSharing('picture')),
+    onSend: picture && (() => setSharing('send')),
+  }
+  const story = puzzle && dailyStory(day, puzzle, progress.prefs.coachHint)
+  // The whole game it's from, in Game review: only once it's over, as it gives the answer away.
+  const game = over && story ? storyPgn(story) : null
+  const said = {
+    story,
+    over,
+    solved,
+    onGame: game
+      ? () => {
+          writeSession({ pgn: game, orientation: playerColor(puzzle!), currentPly: 0, evals: {}, watching: true, review: true, from: location.pathname })
+          onOpenAnalysis()
+        }
+      : undefined,
+  }
+  const parts = {
+    phone,
+    top: phone ? <DailyBar {...top} slot={headerSlot} /> : <DailyTop {...top} />,
+    facts: (
+      <DailyFacts over={over} solved={solved} people={people} nextIn={day === today ? nextIn : null}>
+        {phone && <DailyTalkKey key={day} day={day} over={over} people={people} />}
+      </DailyFacts>
+    ),
+    card: (wrong: boolean) => (
+      <>
+        {phone ? <DailyNote key={day} {...said} task={top.task} wrong={wrong} /> : <DailyStory key={day} {...said} day={day} people={people} />}
+        {congrats === day && <DailyCongrats day={day} onShare={() => setSharing('send')} onClose={seenCongrats} />}
+        {sharing === 'picture' && picture && <DailyPictureWindow picture={picture} onClose={() => setSharing(null)} />}
+        {sharing === 'send' && <DailySend no={dailyNumber(day)} onClose={() => setSharing(null)} />}
+      </>
+    ),
+  }
+  // (Out here, so it goes as windows do while the day you picked comes in under it.)
+  const days = calendar && <DailyDays progress={progress} day={day} today={today} onPick={pick} onClose={() => setCalendar(false)} />
+  if (!puzzle)
+    return (
+      <>
+        {days}
+        <DailyLayout
+          {...parts}
+          card={parts.card(false)}
+          board={<EmptyBoard settings={settings} bare />}
+          foot={
+            <button className="rp-btn" onClick={retry} disabled={!error}>
+              {!error && <PuzzleIcon name="hint" />}
+              {error ? 'Try again' : 'Hint'}
+            </button>
+          }
+        />
+      </>
+    )
   return (
-    <Solver
-      kind="daily"
-      coachHint={progress.prefs.coachHint}
-      animations={progress.prefs.animations}
-      key={`${day}:${puzzle.id}`}
-      puzzle={puzzle}
-      settings={settings}
-      head={null}
-      counted={Boolean(entry?.result)}
-      finished={entry?.result}
-      onResult={(won) => update((p) => dailyDone(p, day, won ? 'solved' : 'seen', dayNumber(new Date()), line))}
-      onSolved={() => update((p) => recordDay(p, localDayNumber(new Date())))}
-      onNext={() => navigate('/puzzles/rated')}
-      onAnalyse={(played) => analysePuzzle(puzzle, played, onOpenAnalysis)}
-      score={() => score}
-      hearts={{ misses: entry?.misses ?? 0, onMiss: () => update((p) => dailyMiss(p, day)) }}
-      rated={{ headerSlot, nextLabel: 'Rated puzzles' }}
-    />
+    <>
+      {days}
+      <Solver
+        kind="daily"
+        coachHint={progress.prefs.coachHint}
+        animations={progress.prefs.animations}
+        key={`${day}:${puzzle.id}`}
+        puzzle={puzzle}
+        settings={settings}
+        head={null}
+        counted={over}
+        finished={result}
+        onSlip={() => update((p) => dailySlip(p, day))}
+        onResult={(won) => update((p) => dailyDone(p, day, won ? 'solved' : 'seen', dayNumber(new Date()), line))}
+        onSolved={() => {
+          update((p) => recordDay(p, localDayNumber(new Date())))
+          setCongrats(day)
+        }}
+        onAnalyse={(played) => analysePuzzle(puzzle, played, onOpenAnalysis)}
+        score={() => null}
+        daily={parts}
+      />
+    </>
   )
 }
 
@@ -494,6 +577,8 @@ interface SolverProps {
   replayed?: boolean
   /** The first outcome: a wrong move or a hint (false), or solved cleanly (true). */
   onResult: (won: boolean) => void
+  /** The daily's: a wrong move, or a hint. It costs nothing, but it wasn't in one go. */
+  onSlip?: () => void
   /** Solved by you, cleanly or not (for the day streak). */
   onSolved?: () => void
   /** Another puzzle (rated); none for the daily. */
@@ -510,18 +595,14 @@ interface SolverProps {
   /** Options, opened from the foot of the panel. */
   prefs?: ReactNode
   /**
-   * The page Rated and Daily share: the coach over the board with whose move it is and the clock; beside the board, no
-   * panel: Hint (`nextLabel` once it's over; `nextTitle` says it in full), `score`, and the move arrows at the board's
-   * foot, with `recent` over them; under `score`, the puzzle's `facts` once it's over (`seconds`: how long it took; null for one
-   * opened again after, whose time isn't known). A settings button (at the top right, or in the phone's page bar, `headerSlot`) opens
-   * `menu`, where there is one.
+   * Rated's page: the coach over the board with the clock; beside the board, no panel: Hint (`nextLabel` once it's over;
+   * `nextTitle` says it in full), `score`, and the move arrows at the board's foot, with `recent` over them; under
+   * `score`, the puzzle's `facts` once it's over (`seconds`: how long it took; null for one opened again after, whose time
+   * isn't known). A settings button (at the top right, or in the phone's page bar, `headerSlot`) opens `menu`.
    */
   rated?: { recent?: ReactNode; facts?: (seconds: number | null) => ReactNode; menu?: ReactNode; headerSlot?: HTMLElement | null; nextLabel: string; nextTitle?: string }
-  /**
-   * The daily puzzle's hearts: a wrong move or a hint costs one (`onMiss`). The coach names the piece to move as the
-   * last one goes; with none left you can keep trying, or see the solution (the result then counts as not solved).
-   */
-  hearts?: { misses: number; onMiss: () => void }
+  /** The daily's page (DailyLayout), all but the board and the foot. No try counts against you: only solving it does, or seeing the solution. */
+  daily?: Omit<LayoutProps, 'board' | 'card' | 'foot'> & { card: (wrong: boolean) => ReactNode }
   /** Done before, and how: it opens on its solution and says so. */
   finished?: 'solved' | 'seen'
   /** Off to Play it out (Analyse has `onAnalyse`): Rated keeps the puzzle to come back to. */
@@ -548,7 +629,7 @@ const PIECES = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 
  * move went; the numbers, the clock and one clear next step follow. On a phone the rook's line sits over the
  * board and the rest under it, in the same order.
  */
-function Solver({ kind, puzzle, settings, coachHint, animations, head, score, counted, replayed, onResult, onSolved, onNext, autoNext, onAnalyse, points, solveWords: wordsFor, missNote, prefs, rated, hearts, finished, onLeave }: SolverProps) {
+function Solver({ kind, puzzle, settings, coachHint, animations, head, score, counted, replayed, onSlip, onResult, onSolved, onNext, autoNext, onAnalyse, points, solveWords: wordsFor, missNote, prefs, rated, daily, finished, onLeave }: SolverProps) {
   const phone = useMediaQuery('(max-width: 1140px)')
   // Focus is for pages with a settings button to keep it behind (Rated, the themes; not Daily).
   const focused = usePuzzleFocus(phone) && Boolean(rated?.menu)
@@ -556,6 +637,8 @@ function Solver({ kind, puzzle, settings, coachHint, animations, head, score, co
   const s = usePuzzleSolve(puzzle, settings.soundVolume, undefined, Boolean(finished))
   const [flipped, setFlipped] = useState(false)
   const [hint, setHint] = useState<number | null>(null)
+  // Daily: a hint was used, so the solution is offered.
+  const [helped, setHelped] = useState(false)
   const [options, setOptions] = useState(false)
   const closeOptions = useCallback(() => setOptions(false), [setOptions])
   const menuShown = usePresence(options, 140)
@@ -592,15 +675,6 @@ function Solver({ kind, puzzle, settings, coachHint, animations, head, score, co
   }
   const flip = useCallback(() => setFlipped((f) => !f), [])
   useStepKeys(s.step, flip)
-  // Hearts count until the puzzle has counted (played again, it's just practice).
-  const lives = hearts && reported !== puzzle.id ? hearts : undefined
-  const out = Boolean(lives && lives.misses >= DAILY_HEARTS && !s.over)
-  // A heart goes; as the last one is reached, the coach points at the piece to move.
-  const miss = () => {
-    if (!lives || lives.misses >= DAILY_HEARTS) return
-    lives.onMiss()
-    if (lives.misses + 1 === DAILY_HEARTS - 1) setHint(s.solve.played.length)
-  }
 
   // After a solve, the next puzzle comes by itself when that's switched on.
   useEffect(() => {
@@ -616,8 +690,8 @@ function Solver({ kind, puzzle, settings, coachHint, animations, head, score, co
     setHint(null)
     if (result === 'wrong') {
       playSound('fail', settings.soundVolume)
-      if (lives) miss()
-      else if (!hearts) report(false)
+      if (daily) onSlip?.()
+      else report(false)
     } else if (result === 'solved') {
       playSound('success', settings.soundVolume)
       // Only a solve that counts now: not one played again, or solved after a miss.
@@ -631,14 +705,7 @@ function Solver({ kind, puzzle, settings, coachHint, animations, head, score, co
   const hintSquare = hint !== null && hint === s.solve.played.length && s.yourTurn ? puzzle.moves[hint].slice(0, 2) : null
   // Hint, twice: first the piece to move, then the move itself (one move, and you carry on from there).
   const onHint = () => {
-    // Out of hearts: the whole solution, and the puzzle counts as not solved.
-    if (out) {
-      setHint(null)
-      s.reveal()
-      return report(false)
-    }
-    if (lives) miss()
-    else if (!hearts) report(false)
+    report(false)
     if (!hintSquare) return setHint(s.solve.played.length)
     setHint(null)
     s.show()
@@ -659,16 +726,10 @@ function Solver({ kind, puzzle, settings, coachHint, animations, head, score, co
   const solved = s.solve.solved || (finished === 'solved' && s.solve.revealed)
   const say: { tone: Tone; label: string; line: string; mood: RookMood } = solved
     ? { tone: 'good', label: 'Solved', line: solvedLine(puzzle), mood: s.solve.failed ? 'pleased' : 'proud' }
-    : hearts && s.solve.revealed
-      ? { tone: 'bad', label: 'Out of hearts', line: 'Here’s the solution. Step through it with the arrows.', mood: 'ouch' }
-    : out
-      ? { tone: 'bad', label: 'Out of hearts', line: 'Keep trying, or see the solution.', mood: 'ouch' }
-    : lives && hintSquare && s.lastResult === 'wrong'
-      ? { tone: 'bad', label: 'Last heart', line: `Look at your ${pieceName}. It has a better move.`, mood: 'thinking' }
     : hintSquare
       ? { tone: 'turn', label: toMove, line: `This ${pieceName} has the move.`, mood: 'thinking' }
       : s.wrong || s.lastResult === 'wrong'
-        ? { tone: 'bad', label: 'Not that one', line: hearts ? 'You have a better move. Try again.' : missNote && !redo ? `Try again. ${missNote}` : 'Try again.', mood: 'ouch' }
+        ? { tone: 'bad', label: 'Not that one', line: missNote && !redo ? `Try again. ${missNote}` : 'Try again.', mood: 'ouch' }
         : s.lastResult === 'correct' && !s.viewing
           ? { tone: 'good', label: 'Best move', line: 'Keep going.', mood: 'pleased' }
           : { tone: 'turn', label: toMove, line: puzzleGoal(puzzle, coachHint), mood: 'neutral' }
@@ -790,17 +851,83 @@ function Solver({ kind, puzzle, settings, coachHint, animations, head, score, co
     />
   )
 
+  const arrows = (
+    <span className="rp-steps">
+      <HoldButton className="icon-btn rp-step" onStep={() => s.step('prev')} disabled={s.ply === 0} aria-label="Previous move" title="Previous move (←)">
+        <NavIcon name="prev" />
+      </HoldButton>
+      <HoldButton className="icon-btn rp-step" onStep={() => s.step('next')} disabled={s.ply >= s.lastPly} aria-label="Next move" title="Next move (→)">
+        <NavIcon name="next" />
+      </HoldButton>
+    </span>
+  )
+
+  if (daily) {
+    const analyse = (
+      <span className="rp-steps">
+        <button className="icon-btn rp-step dp-analyse" onClick={() => onAnalyse(s.solve.played)} aria-label="Analyse" title="Analyse">
+          <NavItemIcon item={ANALYSE} />
+        </button>
+      </span>
+    )
+    const wrong = !s.over && !hintSquare && (Boolean(s.wrong) || s.lastResult === 'wrong')
+    const help = (
+      <>
+        <button
+          className="rp-btn"
+          disabled={!s.yourTurn || Boolean(hintSquare)}
+          title="Shows the piece to move."
+          onClick={() => {
+            onSlip?.()
+            setHelped(true)
+            setHint(s.solve.played.length)
+          }}
+        >
+          <PuzzleIcon name="hint" />
+          Hint
+        </button>
+        {helped && (
+          <button
+            className="rp-btn"
+            title="Shows the rest of the moves. The puzzle counts as not solved."
+            onClick={() => {
+              setHint(null)
+              s.reveal()
+              report(false)
+            }}
+          >
+            <PuzzleIcon name="solution" />
+            Solution
+          </button>
+        )}
+        {wrong && !phone && <WrongMove />}
+      </>
+    )
+    return (
+      <DailyLayout
+        {...daily}
+        card={daily.card(wrong)}
+        board={board}
+        foot={
+          s.over ? (
+            <>
+              {analyse}
+              {arrows}
+            </>
+          ) : (
+            help
+          )
+        }
+      />
+    )
+  }
+
   if (rated) {
-    // With hearts, solving at all is a solve; otherwise only a clean one. Opened again once done: how it counted.
-    const clean = hearts || finished ? solved : s.solve.solved && !s.solve.failed
+    // Only a clean solve is a solve. Opened again once done: how it counted.
+    const clean = finished ? solved : s.solve.solved && !s.solve.failed
     const next = s.over && onNext
-    // Whose move it is over the coach's line, or how it went: Rated says Solved or Missed once it's over; Daily also
-    // says how each try went.
-    const turn = hearts
-      ? s.over
-        ? { label: solved ? 'Solved' : 'Out of hearts', tone: solved ? 'good' : 'bad' }
-        : { label: say.tone === 'bad' ? say.label : toMove, tone: say.tone === 'bad' ? 'bad' : '' }
-      : { label: s.over ? (clean ? 'Solved' : 'Missed') : toMove, tone: s.over ? (clean ? 'good' : 'bad') : '' }
+    // Whose move it is over the coach's line, or how it went once it's over.
+    const turn = { label: s.over ? (clean ? 'Solved' : 'Missed') : toMove, tone: s.over ? (clean ? 'good' : 'bad') : '' }
     const gear = (
       <button className={`icon-btn panel-gear rp-gear ${options ? 'active' : ''}`} onClick={() => setOptions((o) => !o)} aria-expanded={options} aria-label="Puzzle settings" title="Puzzle settings">
         <Gear />
@@ -812,19 +939,18 @@ function Solver({ kind, puzzle, settings, coachHint, animations, head, score, co
       </SettingsMenu>
     )
     const facts = took !== undefined && rated.facts?.(took)
-    // Rated has its own look: buttons with their words, and its results at the foot of the column beside the board.
-    const own = kind === 'rated'
-    const below = own && !phone
+    // On a computer the results are at the foot of the column beside the board.
+    const below = !phone
     // Once it's over: Analyse (the Analysis board's icon) and Play it out (Cassie, the computer you play on against).
     // On a computer Rated's Play it out is round, like the arrows across from it, and says what it does as you point at it.
     const playOut = canPlayOut(s.node.fen) && (
       <button
-        className={below ? 'rp-cassie' : own ? 'rp-btn' : 'icon-btn rp-round'}
+        className={below ? 'rp-cassie' : 'rp-btn'}
         onClick={() => {
           onLeave?.()
           playItOut(s.node.fen, orientation)
         }}
-        aria-label={own ? 'Play against computer' : 'Play it out'}
+        aria-label="Play against computer"
         title={below ? undefined : 'Play this position on against the computer'}
       >
         {below ? (
@@ -841,41 +967,41 @@ function Solver({ kind, puzzle, settings, coachHint, animations, head, score, co
     )
     const afterActs = (
       <>
-        <button className={own ? 'rp-btn rp-analyse' : 'icon-btn rp-round rp-analyse'} onClick={() => onAnalyse(s.solve.played)} aria-label="Analyse" title={own ? undefined : 'Analyse'}>
+        <button className="rp-btn rp-analyse" onClick={() => onAnalyse(s.solve.played)}>
           <NavItemIcon item={ANALYSE} />
-          {own && <span>Analyse</span>}
+          <span>Analyse</span>
         </button>
         {!below && playOut}
       </>
     )
     const { nextLabel, nextTitle } = rated
-    const hintLabel = out ? 'See the solution' : hintSquare ? 'Show the move' : 'Hint'
+    const hintLabel = hintSquare ? 'Show the move' : 'Hint'
     // One pill: Hint on the left while you solve; once it's over it slides to the row's right end, widening into
     // Next, and Analyse and Play it out take the left (Rated on a computer: only Analyse, Play it out is across from the
     // arrows, where Skip waits after a miss). After a miss Try it again is beside Next. Whose move it is, is at the row's
     // end while you solve; on a phone it goes under your rating, and Skip is where Next will land.
-    const mover = own && !s.over && (
+    const mover = !s.over && (
       <span className={`rp-mover ${color}`}>
         <i aria-hidden />
         {toMove}
       </span>
     )
     const acts = s.over && <span className="rp-go-acts">{afterActs}</span>
-    const skip = own && !s.over && onNext && s.solve.failed && (
+    const skip = !s.over && onNext && s.solve.failed && (
       <button className={below ? 'rp-cassie' : 'rp-btn rp-skip-btn'} onClick={onNext}>
         {below ? <span className="rp-cassie-key rp-skip-key">Skip</span> : 'Skip'}
       </button>
     )
     const go = (
       <div className={`rp-go ${nextLabel === 'Resume' ? 'resume' : ''}`}>
-        {own && next && <i className={`rp-glow ${settings.animation === 'none' ? 'still' : ''}`} aria-hidden />}
+        {next && <i className={`rp-glow ${settings.animation === 'none' ? 'still' : ''}`} aria-hidden />}
         {acts}
         <button
-          className={`rp-morph ${next ? 'next' : ''} ${hintSquare || out ? 'wide' : ''}`}
+          className={`rp-morph ${next ? 'next' : ''} ${hintSquare ? 'wide' : ''}`}
           onClick={next ? onNext : onHint}
-          disabled={!next && (s.over || (!s.yourTurn && !out))}
+          disabled={!next && (s.over || !s.yourTurn)}
           aria-label={next ? (nextTitle ?? nextLabel) : hintLabel}
-          title={next ? nextTitle : out ? 'Shows the rest of the moves. The puzzle counts as not solved.' : hintSquare ? 'Plays this one move for you.' : hearts ? 'Shows the piece to move. It costs a heart.' : missNote && !redo ? 'Shows the piece to move. The puzzle counts as a miss.' : 'Shows the piece to move.'}
+          title={next ? nextTitle : hintSquare ? 'Plays this one move for you.' : missNote && !redo ? 'Shows the piece to move. The puzzle counts as a miss.' : 'Shows the piece to move.'}
         >
           <span className="rp-morph-from" aria-hidden>
             <PuzzleIcon name="hint" />
@@ -883,36 +1009,23 @@ function Solver({ kind, puzzle, settings, coachHint, animations, head, score, co
           </span>
           <span className="rp-morph-to" aria-hidden>
             {nextLabel}
-            {!own && <NavIcon name="next" />}
           </span>
         </button>
-        {own && s.over && !clean && (
+        {s.over && !clean && (
           <button className="rp-btn rp-again" onClick={again} aria-label="Try it again" title="Try it again">
             <PuzzleIcon name="retry" />
           </button>
         )}
-        {own && !s.over && (
-          <span className="rp-go-end">{below ? mover : skip}</span>
-        )}
+        {!s.over && <span className="rp-go-end">{below ? mover : skip}</span>}
       </div>
-    )
-    const arrows = (
-      <span className="rp-steps">
-        <HoldButton className="icon-btn rp-step" onStep={() => s.step('prev')} disabled={s.ply === 0} aria-label="Previous move" title="Previous move (←)">
-          <NavIcon name="prev" />
-        </HoldButton>
-        <HoldButton className="icon-btn rp-step" onStep={() => s.step('next')} disabled={s.ply >= s.lastPly} aria-label="Next move" title="Next move (→)">
-          <NavIcon name="next" />
-        </HoldButton>
-      </span>
     )
     return (
       <PuzzleLayout
-        className={`puzzle-rated ${own ? 'rated-page' : ''}`}
+        className="puzzle-rated rated-page"
         head={null}
         bare
         // The coach over the board, as Home greets you: its face (glad at a clean solve), what it has to say under how
-        // it went (Daily: whose move it is, too; Rated's card says that), and the clock at the row's end.
+        // it went (its card says whose move it is), and the clock at the row's end.
         above={
           !focused && (
             <header className="home-top start-coach rp-coach" role="status">
@@ -921,12 +1034,12 @@ function Solver({ kind, puzzle, settings, coachHint, animations, head, score, co
                   <CoachFace happy={clean} moodKey={`${puzzle.id}:${say.line}`} />
                 </span>
                 <div className="home-welcome">
-                  {(hearts || s.over) && <p className={`rp-turn ${turn.tone}`}>{turn.label}</p>}
+                  {s.over && <p className={`rp-turn ${turn.tone}`}>{turn.label}</p>}
                   <h1 aria-label={say.line}>
                     <TypedLine text={say.line} />
                   </h1>
                 </div>
-                {(hearts ? !finished : !s.over) && clock}
+                {!s.over && clock}
               </div>
             </header>
           )
@@ -945,17 +1058,13 @@ function Solver({ kind, puzzle, settings, coachHint, animations, head, score, co
                 rated.headerSlot,
               )}
             <div className="rp-under-board">
-              {own && rated.recent}
+              {rated.recent}
               {score(null, held)}
               {mover}
               {facts}
-              {!own && rated.recent}
             </div>
-            <div className="rp-bar-foot">
-              {go}
-              {!own && arrows}
-            </div>
-            {own && <FloatingArrows>{arrows}</FloatingArrows>}
+            <div className="rp-bar-foot">{go}</div>
+            <FloatingArrows>{arrows}</FloatingArrows>
           </>
         ) : (
           <>
@@ -971,7 +1080,7 @@ function Solver({ kind, puzzle, settings, coachHint, animations, head, score, co
             {focused && (
               <div className="rp-focus-row" role="status">
                 <p className={`rp-turn rp-focus-turn ${turn.tone}`}>{turn.label}</p>
-                {(hearts ? !finished : !s.over) && clock}
+                {!s.over && clock}
               </div>
             )}
             {facts}

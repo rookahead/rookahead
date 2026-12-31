@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { chatTime, groupMessages, noteStart, readMessages, readNote, unseenMessages, type Chat, type Message } from './chat'
+import { chatTime, groupMessages, noteStart, readMessages, readNote, unseenMessages, type Chat, type Message, dailyMessage, sentDaily } from './chat'
 
 const now = new Date(2026, 11, 14, 13, 0)
 const at = (d: number, h: number, m = 0) => new Date(2026, 11, d, h, m).getTime()
@@ -60,5 +60,15 @@ describe('from Rookahead', () => {
     expect(noteStart(body)).toBe('Hi! See the feed. Thanks. Join the group Then this.')
     expect(noteStart(body.slice(0, body.indexOf('groups.')))).toBe('Hi! See the feed. Thanks. Join the group')
     expect(noteStart('# Only a heading')).toBe('Only a heading')
+  })
+})
+
+describe('a daily puzzle sent', () => {
+  it('is known by its own words', () => {
+    expect(dailyMessage(75)).toBe('Daily puzzle #75: https://rookahead.com/daily/75')
+    expect(sentDaily(dailyMessage(75))).toBe(75)
+  })
+  it('and by nothing else', () => {
+    for (const no of ['Daily puzzle #75', `${dailyMessage(75)} try it`, 'Daily puzzle #75: https://rookahead.com/daily/76', 'Daily puzzle #0: https://rookahead.com/daily/0', 'Daily puzzle #75: https://example.com/daily/75']) expect(sentDaily(no)).toBeNull()
   })
 })

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { puzzlePoints, puzzleTimes } from '../components/PuzzleStats'
 import { localDayNumber } from './puzzles'
-import { clearMistakes, addVisits, dailyDone, dailyMiss, dayStreak, loadProgress, noteVisit, parseProgress, recordDay, recordMistakeSolved, recordRated, recordSprint, recordVisit, saveProgress, solvedOn, startRated, SEEN_LIMIT, tallyThemes, visitedDays, visitStreak, restoreMistakes } from './puzzleStore'
+import { clearMistakes, addVisits, dailyDone, dailySlip, dayStreak, loadProgress, noteVisit, parseProgress, recordDay, recordMistakeSolved, recordRated, recordSprint, recordVisit, saveProgress, solvedOn, startRated, SEEN_LIMIT, tallyThemes, visitedDays, visitStreak, restoreMistakes } from './puzzleStore'
 
 function memoryStorage(): Storage {
   const data = new Map<string, string>()
@@ -271,26 +271,24 @@ describe('streaks', () => {
     expect(loadProgress(s).prefs).toEqual({ autoNext: true, difficulty: 'normal', rated: true, coachHint: false, animations: true })
   })
 
-  it('counts the daily puzzle\'s hearts and keeps its result once', () => {
-    let p = parseProgress({})
-    for (let i = 0; i < 7; i++) p = dailyMiss(p, 10)
-    expect(p.dailyLog).toEqual({ 10: { misses: 5 } })
-    p = dailyDone(p, 10, 'solved', 10)
-    expect(p.dailyLog?.[10]).toEqual({ misses: 5, result: 'solved', onDay: true })
+  it('keeps the daily puzzle\'s result once', () => {
+    const p = dailyDone(parseProgress({}), 10, 'solved', 10)
+    expect(p.dailyLog).toEqual({ 10: { misses: 0, result: 'solved', onDay: true } })
     expect(p.daily).toEqual({ day: 10, result: 'solved' })
-    // Over: no more hearts go, and it doesn't count again.
-    expect(dailyMiss(p, 10)).toBe(p)
+    // Over: it doesn't count again.
     expect(dailyDone(p, 10, 'seen', 10)).toBe(p)
     // An earlier day, done today: in the log, not today's goal.
-    const late = dailyDone(p, 7, 'seen', 10)
-    expect(late.dailyLog?.[7]).toEqual({ misses: 0, result: 'seen', onDay: false })
+    const late = dailyDone(dailySlip(dailySlip(p, 7), 7), 7, 'seen', 10)
+    expect(late.dailyLog?.[7]).toEqual({ misses: 2, result: 'seen', onDay: false })
+    // Nor does a slip once it's over.
+    expect(dailySlip(late, 7)).toBe(late)
     expect(late.daily).toEqual({ day: 10, result: 'solved' })
   })
 
   it('reads the daily log, and today\'s daily from before it', () => {
-    expect(parseProgress({ dailyLog: { 3: { misses: 9, result: 'solved', onDay: true }, x: { misses: 1 }, 4: null } }).dailyLog).toEqual({ 3: { misses: 5, result: 'solved', onDay: true } })
+    expect(parseProgress({ dailyLog: { 3: { misses: 9, result: 'solved', onDay: true }, x: { misses: 1 }, 4: null } }).dailyLog).toEqual({ 3: { misses: 9, result: 'solved', onDay: true } })
     expect(parseProgress({ daily: { day: 5, result: 'solved' } }).dailyLog).toEqual({ 5: { misses: 0, result: 'solved', onDay: true } })
-    expect(parseProgress({ daily: { day: 5, result: 'failed' } }).dailyLog).toEqual({ 5: { misses: 1 } })
+    expect(parseProgress({ daily: { day: 5, result: 'failed' } }).dailyLog).toBeUndefined()
     expect(parseProgress({}).dailyLog).toBeUndefined()
   })
 
