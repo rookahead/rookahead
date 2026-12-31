@@ -11,7 +11,7 @@ This page lists every change to the verdict rules, so you can see why a move's v
 ## 31 December 2026
 
 - **The daily puzzle has its own page now:** it's numbered, it tells you how long it's still today's, and you see who else solved it. There's a short story before you solve it and another after. For the first two weeks they're famous finishes, from Morphy to Carlsen. Try as often as you like: no hearts any more. When you're done, read what others said and [say something yourself](/puzzles/daily).
-  ![Daily puzzle 365, White to mate in 3, with the time left, who solved it and its story beside the board](daily-puzzle)
+  ![Daily puzzle 75, White to mate in 3, with the time left, who solved it and its story beside the board](daily-puzzle)
 - **Send a daily puzzle to a friend:** the paper plane gives you a picture of it and its own link, for any day you like.
 - Every profile picture is round now, and Share has a new icon everywhere: a paper plane.
 
