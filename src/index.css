@@ -32122,13 +32122,24 @@ a.blog-card:not(.latest) .blog-card-desc {
 }
 
 /* The picture to send. */
-/* Well done, once it's solved: the day's page, ticked, and the way to send it on. */
+/* Well done, once it's solved: the day's page drops onto a board, its tick lands, and squares and pieces burst out of it. */
 .window-dialog.dp-congrats {
-  width: min(340px, calc(100vw - 32px));
+  --gold: #ffc64a;
+  --bit: #fff;
+  width: min(430px, calc(100vw - 32px));
+  border-radius: 20px;
+  /* (What bursts out goes past its edges.) */
+  overflow: visible;
+}
+
+[data-theme='light'] .window-dialog.dp-congrats {
+  --gold: #e2a417;
+  --bit: #1b4ef5;
 }
 
 .dp-congrats .dialog-header {
   position: absolute;
+  z-index: 1;
   inset: 0 0 auto auto;
   padding: 10px;
 }
@@ -32137,53 +32148,188 @@ a.blog-card:not(.latest) .blog-card-desc {
   display: none;
 }
 
+.dp-congrats .window-body {
+  padding: 0;
+  overflow: visible;
+}
+
 .dp-congrats .window-body > div {
   outline: none;
-  padding: 36px 20px 20px;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
 }
 
-.dp-congrats .goal-icon,
-.dp-congrats .goal-icon > svg {
-  width: 104px;
-  height: 104px;
+.dp-congrats-art {
+  position: relative;
+  width: 100%;
+  height: 208px;
+  display: grid;
+  place-items: center;
 }
 
+.dp-congrats-board {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 19px 19px 0 0;
+  fill: var(--goal-done);
+  opacity: 0.17;
+  mask: linear-gradient(#000 20%, transparent);
+}
+
+.dp-congrats .goal-icon,
+.dp-congrats .goal-icon > svg {
+  width: 148px;
+  height: 148px;
+}
+
+.dp-congrats .goal-icon {
+  margin-top: 26px;
+  animation: dp-page-in 0.62s 0.08s both;
+}
+
+/* On its corner, clear of the date. */
 .dp-congrats .goal-icon .goal-check {
-  right: 4px;
-  bottom: 6px;
-  width: 36px;
-  height: 36px;
-  box-shadow: 0 0 0 4px var(--surface);
+  top: 12px;
+  right: 6px;
+  bottom: auto;
+  width: 44px;
+  height: 44px;
+  background: var(--gold);
+  box-shadow: 0 0 0 5px var(--surface);
+  animation: dp-tick-in 0.36s 0.42s cubic-bezier(0.2, 1.6, 0.4, 1) both;
 }
 
 .dp-congrats .goal-check svg {
-  width: 22px;
-  height: 22px;
+  width: 27px;
+  height: 27px;
+  stroke: #2b1d00;
+}
+
+.dp-bit {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--size);
+  height: var(--size);
+  margin: calc(var(--size) / -2);
+  border-radius: 2px;
+  pointer-events: none;
+  opacity: 0;
+  animation: dp-bit-out both;
+}
+
+i.dp-bit {
+  background: var(--tint);
+}
+
+svg.dp-bit {
+  fill: var(--tint);
+}
+
+@keyframes dp-page-in {
+  0% {
+    opacity: 0;
+    transform: translateY(-46px) rotate(-10deg) scale(0.7);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.6);
+  }
+
+  45% {
+    opacity: 1;
+    transform: translateY(6px) rotate(3deg) scale(1.06, 0.95);
+    animation-timing-function: ease-out;
+  }
+
+  72% {
+    transform: translateY(-5px) rotate(-1deg) scale(0.99, 1.02);
+  }
+
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes dp-tick-in {
+  from {
+    opacity: 0;
+    transform: scale(0.2) rotate(-40deg);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Out and up, slowing, then down as things fall. */
+@keyframes dp-bit-out {
+  0% {
+    opacity: 1;
+    transform: scale(0.3);
+    animation-timing-function: cubic-bezier(0.1, 0.7, 0.4, 1);
+  }
+
+  30% {
+    opacity: 1;
+    transform: translate(calc(var(--x) * 0.72), var(--up)) rotate(calc(var(--turn) * 0.45));
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.7);
+  }
+
+  78% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(var(--x), var(--down)) rotate(var(--turn));
+  }
 }
 
 .dp-congrats h3 {
-  margin: 18px 0 0;
-  font: 700 26px/32px var(--font-ui);
+  margin: 4px 0 0;
+  font: 800 34px/40px var(--font-ui);
 }
 
 .dp-congrats p {
-  margin: 4px 0 22px;
+  margin: 4px 0 24px;
   color: var(--text-2);
-  font: 500 17px/24px var(--font-ui);
+  font: 500 18px/26px var(--font-ui);
 }
 
-.dp-congrats .btn {
+.dp-congrats-acts {
   width: 100%;
-  height: 46px;
-  margin: 0;
+  padding: 0 20px 20px;
+  display: grid;
+  grid-template-columns: 1fr 1.7fr;
+  gap: 10px;
 }
 
-.dp-congrats .btn + .btn {
-  margin-top: 8px;
+.dp-congrats-acts .btn {
+  height: 52px;
+  margin: 0;
+  gap: 9px;
+  border-radius: 12px;
+  font-size: 17px;
+}
+
+.dp-congrats-acts .btn svg {
+  width: 21px;
+  height: 21px;
+  fill: currentColor;
+  stroke: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dp-congrats :is(.goal-icon, .goal-check) {
+    animation: none;
+  }
+
+  .dp-bit {
+    display: none;
+  }
 }
 
 .window-dialog.dp-send-dialog {
