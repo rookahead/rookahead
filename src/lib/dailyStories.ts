@@ -12,7 +12,7 @@ export interface Story {
   after: string[]
   /** The game: who played it, and where and when. */
   from: string
-  /** The whole game and how it ended; a study has none. */
+  /** The whole game and how it ended. A study or a problem has none, nor a game we only have the end of. */
   game?: string
 }
 
@@ -144,6 +144,101 @@ export const STORIES: Record<number, Story> = {
     ],
     from: 'Wilhelm Steinitz vs Curt von Bardeleben • Hastings, 1895',
     game: 'e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d4 exd4 cxd4 Bb4+ Nc3 d5 exd5 Nxd5 O-O Be6 Bg5 Be7 Bxd5 Bxd5 Nxd5 Qxd5 Bxe7 Nxe7 Re1 f6 Qe2 Qd7 Rac1 c6 d5 cxd5 Nd4 Kf7 Ne6 Rhc8 Qg4 g6 Ng5+ Ke8 Rxe7+ Kf8 Rf7+ Kg8 Rg7+ Kh8 Rxh7+ 1-0',
+  },
+  378: {
+    line: 'laskered1912 rn1q1rk1/pbpp2pp/1p2pb2/4N2Q/3PN3/3B4/PPP2PPP/R3K2R_b_KQ_-_5_10 d8e7,h5h7,g8h7,e4f6,h7h6,e5g4 0 crushing',
+    before: ['London, 1912. Edward Lasker is in England for the first time, and he sits down for a quick game at a chess club.', 'His opponent’s king looks safe behind two pawns. He’s about to go for a very long walk.'],
+    after: ['The queen goes first, then the knights drive the king up the board, one check after another.', 'He was mated on the far side, by one quiet step of White’s own king. Castling would have been mate too.'],
+    from: 'Edward Lasker vs George Thomas • London, 1912',
+    game: 'd4 e6 Nf3 f5 Nc3 Nf6 Bg5 Be7 Bxf6 Bxf6 e4 fxe4 Nxe4 b6 Ne5 O-O Bd3 Bb7 Qh5 Qe7 Qxh7+ Kxh7 Nxf6+ Kh6 Neg4+ Kg5 h4+ Kf4 g3+ Kf3 Be2+ Kg2 Rh2+ Kg1 Kd2# 1-0',
+  },
+  379: {
+    line: 'fischer1963 r3qr1k/pp3pbp/2pn4/4p2Q/3BP3/2NB3P/PPP3P1/R4RK1_b_-_-_0_18 e5d4,f1f6 0 crushing',
+    before: ['New York, 1963. Bobby Fischer is 20, and he’s about to win the US Championship with eleven wins out of eleven.', 'He wants to push his pawn and mate with the queen. But Black has a pawn move ready that would block her. Can you stop it?'],
+    after: ['The rook parks right in front of that pawn, so it can’t move. Black can take the rook, but then the way to his king is open.', 'Benko tried two more moves and gave up.'],
+    from: 'Bobby Fischer vs Pal Benko • New York, 1963',
+    game: 'e4 g6 d4 Bg7 Nc3 d6 f4 Nf6 Nf3 O-O Bd3 Bg4 h3 Bxf3 Qxf3 Nc6 Be3 e5 dxe5 dxe5 f5 gxf5 Qxf5 Nd4 Qf2 Ne8 O-O Nd6 Qg3 Kh8 Qg4 c6 Qh5 Qe8 Bxd4 exd4 Rf6 Kg8 e5 h6 Ne2 1-0',
+  },
+  380: {
+    line: 'morphy1856 k1K5/pp6/1P1b4/8/8/8/8/R7_b_-_-_0_1 d6b8,a1a6,b7a6,b6b7 0 mateIn2',
+    before: ['Paul Morphy was the best player of his time, and this is the only chess problem known to be his. The story goes that he made it as a boy.', 'Black’s king is stuck in the corner. Bring the mate without letting him breathe.'],
+    after: ['The rook offers itself, and Black would love to skip his turn. If the pawn takes, your pawn steps up and mates.', 'If the bishop moves instead, the rook takes the other pawn, and that’s mate too.'],
+    from: 'A problem by Paul Morphy • 1856',
+  },
+  381: {
+    line: 'polugaevsky1958 r5k1/ppp2r1p/3p3b/3Pn3/1n2PPp1/1P2K1P1/PBB1N2q/R2Q1R2_w_-_-_1_24 f1h1,f7f4,h1h2,f4f3 0 crushing',
+    before: ['Sochi, 1958. White’s king has been pulled out into the middle, and his rook has just attacked Black’s queen.', 'Everyone would move her. Rashid Nezhmetdinov looks at the king instead.'],
+    after: ['He let the queen go for a pawn. The rook’s check pushes the king up the board, where the other pieces are waiting.', 'White gave up nine moves later. Nezhmetdinov called it the most beautiful game he ever played.'],
+    from: 'Lev Polugaevsky vs Rashid Nezhmetdinov • Sochi, 1958',
+    game: 'd4 Nf6 c4 d6 Nc3 e5 e4 exd4 Qxd4 Nc6 Qd2 g6 b3 Bg7 Bb2 O-O Bd3 Ng4 Nge2 Qh4 Ng3 Nge5 O-O f5 f3 Bh6 Qd1 f4 Nge2 g5 Nd5 g4 g3 fxg3 hxg3 Qh3 f4 Be6 Bc2 Rf7 Kf2 Qh2+ Ke3 Bxd5 cxd5 Nb4 Rh1 Rxf4 Rxh2 Rf3+ Kd4 Bg7 a4 c5+ dxc6 bxc6 Bd3 Nexd3+ Kc4 d5+ exd5 cxd5+ Kb5 Rb8+ Ka5 Nc6+ 0-1',
+  },
+  382: {
+    line: 'bernstein1914 3r2k1/p4ppp/1q6/8/8/2r1P3/P3QPPP/2R3K1_w_-_-_0_29 c1c3,b6b2,e2e1,b2c3,e1c3,d8d1 0 crushing',
+    before: ['Moscow, 1914. White has just won a pawn, and he thinks he’s got away with it.', 'Black is José Raúl Capablanca, a future World Champion. Have a look at White’s back row.'],
+    after: ['The queen attacks two pieces at once, and nobody can take her: White’s queen has to stay home and guard the back row.', 'Bernstein resigned on the spot.'],
+    from: 'Ossip Bernstein vs José Raúl Capablanca • Moscow, 1914',
+    game: 'd4 d5 c4 e6 Nc3 Nf6 Nf3 Be7 Bg5 O-O e3 Nbd7 Rc1 b6 cxd5 exd5 Qa4 Bb7 Ba6 Bxa6 Qxa6 c5 Bxf6 Nxf6 dxc5 bxc5 O-O Qb6 Qe2 c4 Rfd1 Rfd8 Nd4 Bb4 b3 Rac8 bxc4 dxc4 Rc2 Bxc3 Rxc3 Nd5 Rc2 c3 Rdc1 Rc5 Nb3 Rc6 Nd4 Rc7 Nb5 Rc5 Nxc3 Nxc3 Rxc3 Rxc3 Rxc3 Qb2 0-1',
+  },
+  383: {
+    line: 'teed1896 rnbqkbnr/ppppp3/8/6pp/3P1p2/3BP1B1/PPP2PPP/RN1QK1NR_b_KQkq_-_1_6 h8h6,d1h5,h6h5,d3g6 0 mateIn2',
+    before: ['New York, 1896. Black has spent the whole opening chasing a bishop with his pawns, and he’s about to trap it.', 'Meanwhile nobody is looking after his king.'],
+    after: ['The queen drags the rook away, and the other bishop mates on the square it was guarding.', 'It was over in eight moves. The bishop Black was chasing never got taken.'],
+    from: 'Frank Teed vs Eugene Delmar • New York, 1896',
+    game: 'd4 f5 Bg5 h6 Bh4 g5 Bg3 f4 e3 h5 Bd3 Rh6 Qxh5+ Rxh5 Bg6# 1-0',
+  },
+  384: {
+    line: 'kasparov1999 3r3r/1R3p1p/6p1/1p6/2q5/5PPB/1Q1k3P/1K6_b_-_-_3_35 d2d1,h3f1,d8d2,b7d7,d2d7,f1c4 0 crushing',
+    before: ['Wijk aan Zee, 1999. Garry Kasparov has chased the black king all the way across the board, to White’s own back row.', 'He’s given up a lot to get him there. Now he has to finish it, and only one move does.'],
+    after: ['The quiet bishop move attacks the queen, and she can’t take it without getting mated. Then the rook offers itself, and Black’s queen falls.', 'Many people call it the best game Kasparov ever played.'],
+    from: 'Garry Kasparov vs Veselin Topalov • Wijk aan Zee, 1999',
+    game: 'e4 d6 d4 Nf6 Nc3 g6 Be3 Bg7 Qd2 c6 f3 b5 Nge2 Nbd7 Bh6 Bxh6 Qxh6 Bb7 a3 e5 O-O-O Qe7 Kb1 a6 Nc1 O-O-O Nb3 exd4 Rxd4 c5 Rd1 Nb6 g3 Kb8 Na5 Ba8 Bh3 d5 Qf4+ Ka7 Rhe1 d4 Nd5 Nbxd5 exd5 Qd6 Rxd4 cxd4 Re7+ Kb6 Qxd4+ Kxa5 b4+ Ka4 Qc3 Qxd5 Ra7 Bb7 Rxb7 Qc4 Qxf6 Kxa3 Qxa6+ Kxb4 c3+ Kxc3 Qa1+ Kd2 Qb2+ Kd1 Bf1 Rd2 Rd7 Rxd7 Bxc4 bxc4 Qxh8 Rd3 Qa8 c3 Qa4+ Ke1 f4 f5 Kc1 Rd2 Qa7 1-0',
+  },
+  385: {
+    line: 'petrosian1966 6k1/r4B1p/p2N4/nppP2q1/2P5/1P2N3/PQ5P/7K_b_-_-_0_29 a7f7,b2h8,g8h8,d6f7,h8g7,f7g5 0 crushing',
+    before: ['Moscow, 1966. A World Championship game, and the champion, Tigran Petrosian, is known for never taking risks.', 'Today he has already given up two rooks for lighter pieces. There’s one more thing to give.'],
+    after: ['The queen, right in the corner. The king has to take her, and then the knight checks him and hits Black’s queen at the same time.', 'Spassky resigned as soon as he saw it. Petrosian kept his title.'],
+    from: 'Tigran Petrosian vs Boris Spassky • Moscow, 1966',
+    game: 'Nf3 Nf6 g3 g6 c4 Bg7 Bg2 O-O O-O Nc6 Nc3 d6 d4 a6 d5 Na5 Nd2 c5 Qc2 e5 b3 Ng4 e4 f5 exf5 gxf5 Nd1 b5 f3 e4 Bb2 exf3 Bxf3 Bxb2 Qxb2 Ne5 Be2 f4 gxf4 Bh3 Ne3 Bxf1 Rxf1 Ng6 Bg4 Nxf4 Rxf4 Rxf4 Be6+ Rf7 Ne4 Qh4 Nxd6 Qg5+ Kh1 Ra7 Bxf7+ Rxf7 Qh8+ 1-0',
+  },
+  386: {
+    line: 'excelsior1861 n1rb4/1p3p1p/1p6/1R5K/8/p3p1PN/1PP1R3/N5k1_b_-_-_0_1 g1h1,b2b4,c8c5,b4c5,a3a2,c5c6,d8c7,c6b7,c7g3,b7a8q 0 mateIn5',
+    before: ['Sam Loyd made this one to win a bet. A friend had to point at one white piece that would not give the mate, and dinner was at stake.', 'The friend chose a little pawn on the left, still on its first square. It has never moved. How could it?'],
+    after: ['That pawn walked the whole board in five moves and mated the king. You can guess who paid for dinner.', 'Black could only watch: each step carried a threat he couldn’t stop in time.'],
+    from: 'A problem by Sam Loyd • 1861',
+  },
+  387: {
+    line: 'najdorf1930 r4rk1/pp4pp/2p3n1/3p2N1/2P2Pb1/3B1KP1/PP5q/R1BQ1RN1_w_-_-_1_21 f3g4,g6e5,f4e5,h7h5 0 mateIn2',
+    before: ['Warsaw, around 1930. Black is Miguel Najdorf, about 20 years old and at the start of a long career.', 'He’s given away both his bishops and a knight, and White’s king is standing in the middle of nowhere. He has one knight left.'],
+    after: ['The last knight goes too. All four of his bishops and knights are gone, and a little pawn gives the mate.', 'They call it the Polish Immortal.'],
+    from: 'Glücksberg vs Miguel Najdorf • Warsaw, around 1930',
+    game: 'd4 f5 c4 Nf6 Nc3 e6 Nf3 d5 e3 c6 Bd3 Bd6 O-O O-O Ne2 Nbd7 Ng5 Bxh2+ Kh1 Ng4 f4 Qe8 g3 Qh5 Kg2 Bg1 Nxg1 Qh2+ Kf3 e5 dxe5 Ndxe5+ fxe5 Nxe5+ Kf4 Ng6+ Kf3 f4 exf4 Bg4+ Kxg4 Ne5+ fxe5 h5# 0-1',
+  },
+  388: {
+    line: 'morphy1857 4r1k1/p1pb1ppp/1bp1r3/8/QP6/2Pq1B2/R2P1PPP/2B2RK1_w_-_-_3_17 a4a6,d3f3,g2f3,e6g6,g1h1,d7h3 0 crushing',
+    before: ['New York, 1857. Paul Morphy is 20, and he’s playing the final of the first big American tournament.', 'White wants to swap queens and breathe again. His rook and bishop on the far side haven’t joined the game.'],
+    after: ['Morphy gave his queen for a bishop, and it tore open the pawns in front of the king. The rook and the bishop moved in at once.', 'White’s extra queen was too far away to help.'],
+    from: 'Louis Paulsen vs Paul Morphy • New York, 1857',
+    game: 'e4 e5 Nf3 Nc6 Nc3 Nf6 Bb5 Bc5 O-O O-O Nxe5 Re8 Nxc6 dxc6 Bc4 b5 Be2 Nxe4 Nxe4 Rxe4 Bf3 Re6 c3 Qd3 b4 Bb6 a4 bxa4 Qxa4 Bd7 Ra2 Rae8 Qa6 Qxf3 gxf3 Rg6+ Kh1 Bh3 Rd1 Bg2+ Kg1 Bxf3+ Kf1 Bg2+ Kg1 Bh3+ Kh1 Bxf2 Qf1 Bxf1 Rxf1 Re2 Ra1 Rh6 d4 Be3 0-1',
+  },
+  389: {
+    line: 'shirov1998 8/8/4kpp1/3p1b2/p6P/2B5/6P1/5K2_w_-_-_0_47 f1g1,f5h3,g2h3,e6f5,g1f2,f5e4 0 crushing,endgame',
+    before: ['Linares, 1998. Black is two pawns up, but the bishops stand on different colours, and that usually ends in a draw.', 'He needs his king in the middle, and he needs him there fast.'],
+    after: ['He gave the bishop away for nothing but time. While White took it, the black king walked in, and one bishop can’t stop pawns on both sides.', 'Many call it the greatest endgame move ever played.'],
+    from: 'Veselin Topalov vs Alexei Shirov • Linares, 1998',
+  },
+  390: {
+    line: 'weiyi2015 3qr1k1/1b1rbp2/p2p1np1/1p1Np3/4P3/P2BB2Q/1PP3PP/4RR1K_b_-_-_1_21 f6d5,f1f7,g8f7,h3h7 0 crushing',
+    before: ['Danzhou, 2015. Wei Yi is 16 years old, and Black has just taken his knight.', 'He could take it back. He has something much better in mind.'],
+    after: ['The rook gives itself up to pull the king out, and the queen makes sure he can’t go home.', 'He was chased up the board to White’s side, with quiet moves in between the checks. Bruzón resigned on move 36.'],
+    from: 'Wei Yi vs Lázaro Bruzón • Danzhou, 2015',
+    game: 'e4 c5 Nf3 e6 Nc3 a6 Be2 Nc6 d4 cxd4 Nxd4 Qc7 O-O Nf6 Be3 Be7 f4 d6 Kh1 O-O Qe1 Nxd4 Bxd4 b5 Qg3 Bb7 a3 Rad8 Rae1 Rd7 Bd3 Qd8 Qh3 g6 f5 e5 Be3 Re8 fxg6 hxg6 Nd5 Nxd5 Rxf7 Kxf7 Qh7+ Ke6 exd5+ Kxd5 Be4+ Kxe4 Qf7 Bf6 Bd2+ Kd4 Be3+ Ke4 Qb3 Kf5 Rf1+ Kg4 Qd3 Bxg2+ Kxg2 Qa8+ Kg1 Bg5 Qe2+ Kh4 Bf2+ Kh3 Be1 1-0',
+  },
+  391: {
+    line: 'botvinnik1938 8/p3q1kp/1p2Pnp1/3pQ3/2pP4/BnP3N1/6PP/6K1_b_-_-_6_30 e7a3,g3h5,g6h5,e5g5,g7f8,g5f6 0 crushing',
+    before: ['The Netherlands, 1938. Mikhail Botvinnik has just given a bishop away, only to pull Capablanca’s queen to the edge of the board.', 'His pawn is two steps from becoming a queen. One black knight is holding everything together.'],
+    after: ['The knight clears the road for the queen, and she takes the knight that mattered. Now nobody can stop the pawn.', 'Capablanca gave check after check until he ran out. Ten years later Botvinnik was World Champion.'],
+    from: 'Mikhail Botvinnik vs José Raúl Capablanca • the Netherlands, 1938',
+    game: 'd4 Nf6 c4 e6 Nc3 Bb4 e3 d5 a3 Bxc3+ bxc3 c5 cxd5 exd5 Bd3 O-O Ne2 b6 O-O Ba6 Bxa6 Nxa6 Bb2 Qd7 a4 Rfe8 Qd3 c4 Qc2 Nb8 Rae1 Nc6 Ng3 Na5 f3 Nb3 e4 Qxa4 e5 Nd7 Qf2 g6 f4 f5 exf6 Nxf6 f5 Rxe1 Rxe1 Re8 Re6 Rxe6 fxe6 Kg7 Qf4 Qe8 Qe5 Qe7 Ba3 Qxa3 Nh5+ gxh5 Qg5+ Kf8 Qxf6+ Kg8 e7 Qc1+ Kf2 Qc2+ Kg3 Qd3+ Kh4 Qe4+ Kxh5 Qe2+ Kh4 Qe4+ g4 Qe1+ Kh5 1-0',
   },
 }
 
