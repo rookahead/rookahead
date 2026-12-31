@@ -11,7 +11,7 @@ interface Props {
   bottom?: boolean
   /** A button at the head's right, beside the title (Report, on a game's chat). */
   action?: ReactNode
-  /** With a handle at its top, to pull it down by, its title in the middle and a ✕. */
+  /** With a handle at its top, its title in the middle and a ✕. A finger pulls it down from anywhere on it, a mouse by its head. */
   handle?: boolean
   /** (With a handle.) It opens part of the way, and goes on up to the top as you pull it, read down it or write in it. */
   grows?: boolean
@@ -42,23 +42,21 @@ export function Sheet({ title, sub, onClose, children, bottom, action, handle, g
     setTimeout(() => el.close(), 260)
   }
 
-  const onPull = (e: PointerEvent<HTMLElement>) => {
-    const el = dialog.current
-    if (!el || (e.target as Element).closest('button')) return
-    pull.current = { y: e.clientY, by: 0, at: e.timeStamp, h: el.offsetHeight }
-    e.currentTarget.setPointerCapture(e.pointerId)
+  const take = (y: number, at: number) => {
+    const el = dialog.current!
+    pull.current = { y, by: 0, at, h: el.offsetHeight }
     el.style.transition = 'none'
   }
-  const onMove = (e: PointerEvent) => {
+  const move = (y: number) => {
     const p = pull.current
     if (!p) return
     const el = dialog.current!
     const up = grows && !('tall' in el.dataset)
-    p.by = up ? e.clientY - p.y : Math.max(0, e.clientY - p.y)
-    el.style.height = p.by < 0 ? `${p.h - p.by}px` : ''
+    p.by = up ? y - p.y : Math.max(0, y - p.y)
+    el.style.height = p.by < 0 ? `${Math.min(p.h - p.by, innerHeight - 10)}px` : ''
     el.style.transform = `translateY(${Math.max(0, p.by)}px)`
   }
-  const onLetGo = (e: PointerEvent) => {
+  const letGo = (at: number, cancelled: boolean) => {
     const p = pull.current
     const el = dialog.current
     pull.current = null
@@ -68,16 +66,66 @@ export function Sheet({ title, sub, onClose, children, bottom, action, handle, g
     if (p.by < -RAISED) {
       raise()
       el.style.transform = ''
-    } else if (e.type === 'pointerup' && (p.by > PULLED || (p.by > 10 && p.by / (e.timeStamp - p.at) > FLICKED))) {
+    } else if (!cancelled && (p.by > PULLED || (p.by > 10 && p.by / (at - p.at) > FLICKED))) {
       // It goes on down from where it was let go.
       el.style.transform = slides ? '' : `translateY(${p.by + 60}px)`
       shut()
     } else el.style.transform = ''
   }
 
+  const onPull = (e: PointerEvent<HTMLElement>) => {
+    if (e.pointerType === 'touch' || (e.target as Element).closest('button')) return
+    e.currentTarget.setPointerCapture(e.pointerId)
+    take(e.clientY, e.timeStamp)
+  }
+
   useEffect(() => {
     dialog.current?.showModal()
   }, [])
+
+  // A finger has all of it to pull by, its buttons and its list too: the list scrolls only once the sheet is up, and
+  // at its top it's the sheet that comes down.
+  const touch = useRef({ take, move, letGo })
+  touch.current = { take, move, letGo }
+  useEffect(() => {
+    const el = dialog.current
+    if (!el || !handle) return
+    let from: { x: number; y: number; on: Element } | null = null
+    const start = (e: TouchEvent) => {
+      const on = e.target as Element
+      const { clientX: x, clientY: y } = e.touches[0]
+      from = e.touches.length > 1 || on === el || on.closest('input, textarea') ? null : { x, y, on }
+    }
+    const moved = (e: TouchEvent) => {
+      const { clientX: x, clientY: y } = e.touches[0]
+      if (from && !pull.current) {
+        const by = y - from.y
+        if (Math.hypot(x - from.x, by) < 4) return
+        let top = true
+        for (let on: Element | null = from.on; on && on !== el; on = on.parentElement) if (on.scrollTop > 0) top = false
+        const ours = Math.abs(by) > Math.abs(x - from.x) && (by > 0 ? top : grows && !('tall' in el.dataset))
+        if (!ours || !e.cancelable) return void (from = null)
+        touch.current.take(from.y, e.timeStamp)
+      }
+      if (!from) return
+      e.preventDefault()
+      touch.current.move(y)
+    }
+    const end = (e: TouchEvent) => {
+      if (from) touch.current.letGo(e.timeStamp, e.type === 'touchcancel')
+      from = null
+    }
+    el.addEventListener('touchstart', start, { passive: true })
+    el.addEventListener('touchmove', moved, { passive: false })
+    el.addEventListener('touchend', end)
+    el.addEventListener('touchcancel', end)
+    return () => {
+      el.removeEventListener('touchstart', start)
+      el.removeEventListener('touchmove', moved)
+      el.removeEventListener('touchend', end)
+      el.removeEventListener('touchcancel', end)
+    }
+  }, [handle, grows])
 
   return (
     <dialog
@@ -103,7 +151,7 @@ export function Sheet({ title, sub, onClose, children, bottom, action, handle, g
     >
       <div className="sheet-inner">
         {handle ? (
-          <header className="sheet-head with-handle" onPointerDown={onPull} onPointerMove={onMove} onPointerUp={onLetGo} onPointerCancel={onLetGo}>
+          <header className="sheet-head with-handle" onPointerDown={onPull} onPointerMove={(e) => e.pointerType !== 'touch' && move(e.clientY)} onPointerUp={(e) => e.pointerType !== 'touch' && letGo(e.timeStamp, false)} onPointerCancel={(e) => e.pointerType !== 'touch' && letGo(e.timeStamp, true)}>
             <i aria-hidden />
             <h2>{title}</h2>
             {action && <span className="sheet-action">{action}</span>}

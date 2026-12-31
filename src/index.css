@@ -13296,11 +13296,11 @@ a.gs-brand:focus-visible {
 .with-handle > i {
   position: absolute;
   top: 7px;
-  left: calc(50% - 16px);
-  width: 32px;
-  height: 4px;
-  border-radius: 2px;
-  background: color-mix(in srgb, var(--text) 24%, transparent);
+  left: calc(50% - 22px);
+  width: 44px;
+  height: 5px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--text) 34%, transparent);
 }
 
 .with-handle > .icon-btn {
@@ -33183,9 +33183,9 @@ a.blog-card:not(.latest) .blog-card-desc {
     align-items: center;
     justify-content: center;
     gap: 8px;
-    border: 0;
+    border: 1px solid var(--border-strong);
     border-radius: 8px;
-    background: var(--rp-fill);
+    background: none;
     color: var(--rp-ink);
     font: 600 18px/1 var(--font-score);
   }
@@ -33246,7 +33246,7 @@ a.blog-card:not(.latest) .blog-card-desc {
   .dp-note > footer {
     flex: none;
     height: 52px;
-    padding: 0 8px 0 14px;
+    padding: 0 14px;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -33274,9 +33274,9 @@ a.blog-card:not(.latest) .blog-card-desc {
   .dp-more {
     height: 36px;
     padding: 0 14px;
-    border: 0;
+    border: 1px solid color-mix(in srgb, var(--text) 24%, transparent);
     border-radius: 8px;
-    background: var(--rp-fill);
+    background: none;
     color: var(--rp-ink);
     font: 600 15px/1 var(--font-ui);
   }
@@ -33328,13 +33328,14 @@ a.blog-card:not(.latest) .blog-card-desc {
   }
 
   .dp-note-acts {
-    padding: 14px 14px 6px;
+    padding: 6px 14px 14px;
     display: grid;
     gap: 8px;
     grid-template-columns: minmax(0, 1fr);
   }
 
   .dp-note-acts .dp-game {
+    min-height: 72px;
     margin: 0;
     background: #1b4ef5;
     color: #ffffff;
@@ -33349,6 +33350,8 @@ a.blog-card:not(.latest) .blog-card-desc {
     margin: 0;
     justify-content: center;
     border-radius: 8px;
+    border: 1px solid color-mix(in srgb, var(--text) 24%, transparent);
+    background: none;
     font: 600 16px/1 var(--font-ui);
   }
 

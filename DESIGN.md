@@ -608,10 +608,10 @@ it. Behind, big and quiet, one of three by the day: our name, chess pieces, the 
 the other, at the right. The day's button opens the calendar, a 420px window on every screen: a month as a chessboard, Sunday first, two quiet greys with
 the day small in each square's corner and how it went in its middle: a green flame at the first try (no wrong move, no hint), a blue tick for any
 other you solved, nothing for one you haven't. Today's square is the main blue, the open day has a thin ring. The comments cover the column, as wide as it and as tall as the board; on a
-phone they're a sheet that slides up from under the screen to 62% of it, goes back down the same way, and goes on up to the top as you pull it, read down it or write. A famous game's note ends, once solved,
+phone they're a sheet that slides up from under the screen to 62% of it, goes back down the same way (a finger drags it from anywhere on it, its list too once that's at its top), and goes on up to the top as you pull it, read down it or write. A famous game's note ends, once solved,
 with Play through the game, a button with who played, how it ended and an arrow: the whole of it in Game review. On a phone the bar has only the page's name over its number and
-day, and three dots for Share, Share image and Calendar (22px icons, 16px words at 500, a thin line between two); the task is the note's heading until it's over; the board is straight under it, then the two boxes and the comments' count as a button, then the note in what's left of the screen, with who
-presents it and More at its foot. More lifts the note out of its place, its foot staying, over the page out of focus, whole (a very long one scrolls between its heading and its buttons), with Play through the game and Play
+day, and three dots for Share, Share image and Puzzle calendar (22px icons, 16px words at 500, a thin line between two); the task is the note's heading until it's over; the board is straight under it, then the two boxes and the comments' count as a button with the same thin line, then the note in what's left of the screen, with who
+presents it and More (a thin line, no fill) at its foot. More lifts the note out of its place, its foot staying, over the page out of focus, whole (a very long one scrolls between its heading and its buttons), with Play through the game and Play
 against computer (where the game isn't over). The foot has only Hint, and Solution once a hint was used; then Analyse and the arrows in their round pills.
 Sprint, Fix mistakes and the openings keep the round pill with a thick ring (8px, --pill-ring), the round buttons with no words, the
 arrows as filled rounds in a pill of the card's colour, and the XP as a 12px bar.

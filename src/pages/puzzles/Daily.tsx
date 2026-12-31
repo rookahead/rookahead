@@ -53,7 +53,7 @@ export function DailyBar({ day, onDays, onPicture, onSend, slot }: Omit<TopProps
   const rows = [
     { label: 'Share', icon: <SolidIcon name="share" />, onClick: () => onSend?.(), disabled: !onSend },
     { label: 'Share image', icon: <SolidIcon name="picture" />, onClick: () => onPicture?.(), disabled: !onPicture },
-    { label: 'Calendar', icon: <span className="dp-line">{CALENDAR}</span>, onClick: onDays },
+    { label: 'Puzzle calendar', icon: <span className="dp-line">{CALENDAR}</span>, onClick: onDays },
   ]
   return (
     <header className="dp-bar">
@@ -366,23 +366,23 @@ function NoteWindow({ from, head, story, over, solved, onGame, onPlay, onClose }
         <div className="dp-story">
           <Words story={story} over={over} solved={solved} head={head} from={!onGame} />
         </div>
-        {(onGame || onPlay) && (
-          <div className="dp-note-acts">
-            {story && onGame && <GameButton story={story} onClick={onGame} />}
-            {onPlay && (
-              <button className="rp-btn" onClick={onPlay}>
-                <CassieFace />
-                Play against computer
-              </button>
-            )}
-          </div>
-        )}
         <footer>
           <By />
           <button className="dp-more" onClick={shut}>
             Close
           </button>
         </footer>
+        {(onGame || onPlay) && (
+          <div className="dp-note-acts">
+            {onPlay && (
+              <button className="rp-btn" onClick={onPlay}>
+                <CassieFace />
+                Play against computer
+              </button>
+            )}
+            {story && onGame && <GameButton story={story} onClick={onGame} />}
+          </div>
+        )}
       </div>
     </dialog>
   )
@@ -429,7 +429,7 @@ export function DailyDays({ progress, day, today, onPick, onClose }: { progress:
   const name = dayDate(first).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' })
   const marks = Array.from({ length }, (_, i) => dayMark(progress, first + i, today))
   return (
-    <WindowDialog title="Daily puzzles" className="dp-calendar" onClose={onClose}>
+    <WindowDialog title="Puzzle calendar" className="dp-calendar" onClose={onClose}>
       <div className="dp-month">
         <button className="icon-btn" onClick={() => turn(-1)} disabled={first <= FIRST_DAILY} aria-label="Previous month">
           <NavIcon name="prev" />
