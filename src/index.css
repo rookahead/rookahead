@@ -17411,14 +17411,14 @@ a.gs-brand:focus-visible {
   height: 21px;
 }
 
-/* Try it again: in the middle of what's free between the left buttons and Next, clear of Next's glow. */
+/* Try again on a phone: near Next, but clear of its glow. */
 .rated-page .rp-go-acts:has(.rp-again) {
   --acts-gap: 8px;
   width: calc(100% - var(--go-w) - var(--acts-gap));
 }
 
 .rp-again {
-  margin: 0 auto;
+  margin: 0 16px 0 auto;
   width: 44px;
   padding: 0;
   justify-content: center;
@@ -17623,6 +17623,22 @@ a.gs-brand:focus-visible {
 /* Focus in a Sprint run, the same round pill. It's always there, so it doesn't spring in. */
 .rp-cassie.rp-focus-btn {
   animation: none;
+}
+
+/* Try again, after a miss: the same round pill beside it. */
+.rp-redo .rp-cassie-key {
+  padding: 0 8px;
+}
+
+.rp-cassie.rp-redo svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+}
+
+/* The gap in the row's middle doesn't count twice, so both pills fit open at the narrowest. */
+.rated-page .rp-nav-gap {
+  margin-left: -8px;
 }
 
 /* Skip, after a miss: the same pill with its word. */
@@ -18126,8 +18142,8 @@ a.gs-brand:focus-visible {
   }
 }
 
-/* Narrower still: after a miss Analyse is only its icon, so Try it again keeps clear of Next's glow. */
-@media (max-width: 400px) {
+/* Narrower still: after a miss Analyse is only its icon, so Try again keeps clear of Next's glow. */
+@media (max-width: 380px) {
   .rated-page .rp-bar-foot .rp-go-acts:has(.rp-again) .rp-analyse {
     width: 44px;
     padding: 0;

@@ -589,7 +589,7 @@ Difficulty, Rated, Jump to next puzzle, Coach hint (off: the coach always says "
 the board's top, buttons as big as their words: 44px high, 8px corners (the page's boxes and chips too, the last results 7px), 16px words (Next puzzle, alone on its blue, 17px), filled, no ring: --surface-3 in dark; in light the main blue at 8% in white, under words in the main blue 16% into black, and the round keys at 11% in white pills.
 Hint is at the left, whose move it is at the right end (a 12px square of their colour, with a 1px line only where it's close to the page's:
 black in dark, white in light). Once it's over Hint slides
-to the right end and becomes Next puzzle in the main blue (#1b4ef5, in both themes), Try it again in the middle of the free space to its left after a miss (it counts for nothing).
+to the right end and becomes Next puzzle in the main blue (#1b4ef5, in both themes), Try again (it counts for nothing) comes after a miss: on a computer at the foot, beside Play it out and round like it.
 Its glow here (.rp-glow) is alive: two blurred shapes of the blue behind it drift round it opposite ways (5s), so it leans and wobbles, while the whole swells and fades (1s each way); still with animations off. No button sits beside it, as the glow would tint the gap between them.
 Analyse (the Analysis board's icon: a chessboard under a magnifying glass, ANALYSE in lib/nav.ts) springs in where Hint was. At the foot, across from the move arrows, Play it out is round like one of them (Cassie's face, .rp-cassie) and opens to "Play against computer" as you point at it; it's only there when there's something to play out. Skip waits there after a miss. A little under the top row, straight on the
 page, Rating over your rating (30px) with its change in a 28px chip (all the page's numbers are Saira 600, --font-score, from a 2 KB cut in src/fonts with only the digits and signs, the last results and the difficulty and time too; words stay Cabin), and at the row's end your XP and the run in the goal green, a filled 44px chip each (8px corners): the shield and your level over a 4px bar
@@ -618,7 +618,7 @@ arrows as filled rounds in a pill of the card's colour, and the XP as a 12px bar
 Phones: a bare back arrow and the settings at the top, no logo (.cassie-top.plain); under the board Rating over your rating, with your XP and
 the run at the row's right edge, and whose move it is under it, where the puzzle's numbers come once it's over. The last twenty pills,
 52x36px in one row, are straight under the board, over the rating (the row scrolls sideways, fading where there's more, the newest in view). The foot: Hint
-at the left, sliding to the right end as Next, with Try it again (after a miss) in the middle between it and the left buttons; Analyse with its word and Play it out as a 48px icon at the left; Skip where
+at the left, sliding to the right end as Next, with Try again (after a miss) 24px to its left, clear of the glow; Analyse with its word and Play it out as a 48px icon at the left; Skip where
 Next will land. The arrows are one 56px round button floating over the page (over Next at first): drag it anywhere and it stays there, also next
 time (rookahead.arrows.v1); a tap opens it into both arrows, towards the middle of the screen, and a press anywhere else shuts it (FloatingArrows). While you solve, every puzzle page's board on a phone stops at the page's 16px margins (8px corners;
 .puzzles-page.solving), other boards go edge to edge. Under 860px high it closes up a little;
