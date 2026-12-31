@@ -33127,7 +33127,8 @@ a.blog-card:not(.latest) .blog-card-desc {
   /* What to do and which one it is, in the bar beside Back and the dots. */
   .puzzles-page.solving .daily-page .puzzle-above {
     height: var(--bar-h);
-    margin: calc(-1 * var(--bar-h)) 0 0;
+    /* (Up past the page's own 6px too, which stay under it, over the board.) */
+    margin: calc(-6px - var(--bar-h)) 0 6px;
     display: grid;
     align-content: center;
     pointer-events: none;
