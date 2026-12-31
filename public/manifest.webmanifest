@@ -2,7 +2,7 @@
   "id": "/",
   "name": "Rookahead",
   "short_name": "Rookahead",
-  "description": "Free chess game reviews, puzzles and play against the computer.",
+  "description": "Play chess, solve puzzles and review your games for free.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

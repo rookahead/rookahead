@@ -492,7 +492,7 @@ function page({ title, description, canonical, type = 'website', head = '', body
     </div>
 ${body}
     <footer class="foot">
-      <span>Rookahead reviews your chess games for free</span>
+      <span>Play. Review. Get better.</span>
       <nav aria-label="More"><a href="/blog">Blog</a><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/donate">Donate</a></nav>
     </footer>
     <dialog class="search" aria-label="Search the blog">

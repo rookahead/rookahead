@@ -117,7 +117,9 @@ export function GetStartedPage({ theme, settings, updateSettings, onEnter, onOpe
                   </svg>
                 </Link>
               )}
-              <h1>Find the move you missed.</h1>
+              <h1>
+                Play. Review. <span>Get better.</span>
+              </h1>
               {back && !asking ? (
                 <>
                   <Waiting settings={settings} />
@@ -131,9 +133,9 @@ export function GetStartedPage({ theme, settings, updateSettings, onEnter, onOpe
               ) : (
                 <>
                   <p>
-                    Rookahead reviews your chess games for free.
+                    Games, puzzles and reviews, all free.
                     <br />
-                    No account needed.
+                    No account needed to start.
                   </p>
                   {asking ? (
                     username

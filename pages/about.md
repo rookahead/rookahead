@@ -1,8 +1,8 @@
 ---
 title: About Rookahead
 tab: About
-description: Rookahead is a free, open-source app that reviews your chess games with Stockfish 19 in your browser. No sign-up.
-lede: A free app that reviews your chess games on your own device.
+description: Rookahead is a free, open-source chess app: play, solve puzzles and review your games with Stockfish 19 in your browser.
+lede: A free chess app to play, review your games and get better.
 ---
 
 <ul class="facts">
@@ -11,9 +11,9 @@ lede: A free app that reviews your chess games on your own device.
 <li><strong>Open source</strong><span>GPL-3.0 or later, with the source on GitHub.</span></li>
 </ul>
 
-Rookahead reviews your chess games for free. Paste a game, and Stockfish 19 marks the moves that matter, from Legendary to Blunder, and works out each side's accuracy. You can step through the game, explore other moves with the live engine, and share a game or a single move as a link, an image, a GIF or an embedded board.
+Play a friend or Cassie, our chess computer. Solve puzzles, learn openings and review your games. In a review, Stockfish 19 marks the moves that matter, from Legendary to Blunder, and works out each side's accuracy. You can step through the game, explore other moves with the live engine, and share a game or a single move as a link, an image, a GIF or an embedded board.
 
-There's no account to create and no limit on how many games you review.
+You can play Cassie, solve puzzles and review as many games as you like without an account.
 
 ## How it works
 

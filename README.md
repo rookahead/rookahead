@@ -8,8 +8,8 @@
 </p>
 
 <p align="center">
-  <b>Free, unlimited chess game review in your browser.</b><br>
-  Stockfish 19 marks the moves that matter, from Legendary to Blunder. No sign-up, no limit, no paywall.
+  <b>Play. Review. Get better.</b><br>
+  A free chess app in your browser: play, solve puzzles and review your games with Stockfish 19. No limit, no paywall.
 </p>
 
 <p align="center">
