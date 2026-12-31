@@ -31776,6 +31776,15 @@ a.blog-card:not(.latest) .blog-card-desc {
   stroke-linejoin: round;
 }
 
+/* Between its number and its date. */
+.dp-key i {
+  width: 1.5px;
+  height: 16px;
+  margin: 0 2px;
+  background: currentColor;
+  opacity: 0.25;
+}
+
 /* It opens a calendar. */
 .dp-key .dp-down {
   width: 16px;
@@ -32082,8 +32091,8 @@ a.blog-card:not(.latest) .blog-card-desc {
 
 .dp-mark {
   flex: none;
-  width: 28px;
-  height: 28px;
+  width: 24px;
+  height: 24px;
   display: grid;
   place-items: center;
   border-radius: 50%;
@@ -32102,8 +32111,8 @@ a.blog-card:not(.latest) .blog-card-desc {
 }
 
 .dp-mark.solved svg {
-  width: 18px;
-  height: 18px;
+  width: 16px;
+  height: 16px;
   fill: none;
   stroke: #ffffff;
   stroke-width: 3.2;
@@ -32117,54 +32126,9 @@ a.blog-card:not(.latest) .blog-card-desc {
 }
 
 .dp-mark.open svg {
-  width: 16px;
-  height: 16px;
+  width: 14px;
+  height: 14px;
   fill: var(--text-2);
-}
-
-.dp-marks {
-  margin: 12px 0 0;
-  padding-top: 14px;
-  display: flex;
-  justify-content: center;
-  gap: 22px;
-  border-top: 1px solid var(--line);
-  color: var(--text-2);
-  font: 500 15px/20px var(--font-ui);
-  white-space: nowrap;
-}
-
-.dp-marks span {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-/* (On a narrow phone the three are close.) */
-@media (max-width: 420px) {
-  .dp-marks {
-    justify-content: space-between;
-    gap: 0;
-    font-size: 13.5px;
-  }
-
-  .dp-marks span {
-    gap: 4px;
-  }
-
-  .dp-marks .dp-mark {
-    width: 20px;
-    height: 20px;
-  }
-
-  .dp-marks .dp-mark svg {
-    scale: 0.72;
-  }
-}
-
-.dp-marks b {
-  color: var(--text);
-  font: 600 15px/20px var(--font-score);
 }
 
 /* Well done, once it's solved: the day's page drops onto a board, its tick lands, and the board breaks up. */

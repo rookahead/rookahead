@@ -595,12 +595,12 @@ beats as the bar grows, and the run's number rolls like a combination lock's whe
 it's over, the theme, difficulty and time in three thin 12px boxes with their icons, 16px under it. The move arrows at the right, their foot at the
 board's: filled 40px rounds in a pill of the card's colour, 56px high, with 8px round them and between them. No flip button anywhere (F flips).
 **Daily** has no coach, clock, gear or points: a header that never changes (48px round picture, "Presented by", the task in 29px, then its number
-and day with a small down arrow, a button to the calendar, and Share), two thin boxes (the time left on today's; who solved it), and one card: a note before it's
+and day, a thin line between them, with a small down arrow, a button to the calendar, and Share), two thin boxes (the time left on today's; who solved it), and one card: a note before it's
 solved, another after, and a Comments button, locked till you finish. Solved, the note is headed by a gold rook cup and "Congrats, you solved it!", and 1.7 s later (the king has
 fallen) a 430px window says "Well done!" and offers Share: the day's page, blue with a white date, drops onto a blue board, its green tick lands, and the
 board breaks up: its squares and some pieces fly up and tumble past the window (none of it with motion turned off). The day's button opens the calendar, a 440px window
-on every screen: a month, Sunday first, and under each day a mark in a 28px round chip: a white flame on green for one solved at the first try
-(no wrong move, no hint), a white tick on blue for any other you solved, a grey puzzle piece on a pale grey for one you haven't; nothing on days to come. The numbers are small (14px). The open day is ringed, today's number is blue, and the month's three counts are at the foot. The comments cover the column, as wide as it and as tall as the board; on a
+on every screen: a month, Sunday first, and under each day a mark in a 24px round chip: a white flame on green for one solved at the first try
+(no wrong move, no hint), a white tick on blue for any other you solved, a grey puzzle piece on a pale grey for one you haven't; nothing on days to come. The numbers are small (14px). The open day is ringed, today's number is blue. The comments cover the column, as wide as it and as tall as the board; on a
 phone they're a sheet. The foot has only Hint, and Solution once a hint was used; then Analyse and the arrows in their round pills.
 Sprint, Fix mistakes and the openings keep the round pill with a thick ring (8px, --pill-ring), the round buttons with no words, the
 arrows as filled rounds in a pill of the card's colour, and the XP as a 12px bar.

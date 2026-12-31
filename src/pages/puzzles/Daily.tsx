@@ -43,6 +43,7 @@ export function DailyTop({ task, day, onDays, onShare }: { /** Empty while the p
             <path d="M4 10.5h16M8.5 3.5v4M15.5 3.5v4" />
           </svg>
           <span>#{dailyNumber(day)}</span>
+          <i />
           {dayDate(day).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' })}
           <svg className="dp-down" viewBox="0 0 24 24" aria-hidden>
             <path d="M6 9.5l6 6 6-6" />
@@ -169,11 +170,7 @@ function dayLabel(day: number, today: number): string {
 
 /** How a day went: solved at the first try (no wrong move, no hint), solved, or not yet. */
 type DayMark = 'first' | 'solved' | 'open'
-const MARKS: [DayMark, string][] = [
-  ['first', 'First try'],
-  ['solved', 'Solved'],
-  ['open', 'Unsolved'],
-]
+const MARKS: Record<DayMark, string> = { first: 'first try', solved: 'solved', open: 'unsolved' }
 
 /** None on days still to come, or from before the first daily puzzle. */
 function dayMark(progress: PuzzleProgress, n: number, today: number): DayMark | null {
@@ -185,7 +182,7 @@ function dayMark(progress: PuzzleProgress, n: number, today: number): DayMark | 
 const Mark = ({ of }: { of: DayMark }) => (
   <i className={`dp-mark ${of}`}>
     {of === 'first' ? (
-      <Flame size={22} />
+      <Flame size={19} />
     ) : of === 'solved' ? (
       <svg viewBox="0 0 24 24" aria-hidden>
         <path d="M5 12.5l4.5 4.5L19 7.5" />
@@ -212,7 +209,6 @@ export function DailyDays({ progress, day, today, onPick, onClose }: { progress:
   const turn = (by: number) => setMonth(({ y, m }) => ({ y: y + Math.floor((m + by) / 12), m: (((m + by) % 12) + 12) % 12 }))
   const name = dayDate(first).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' })
   const marks = Array.from({ length }, (_, i) => dayMark(progress, first + i, today))
-  const count = (of: DayMark) => marks.filter((m) => m === of).length
   return (
     <WindowDialog title="Daily puzzles" className="dp-calendar" onClose={onClose}>
       <div className="dp-month">
@@ -246,7 +242,7 @@ export function DailyDays({ progress, day, today, onPick, onClose }: { progress:
                 }}
                 disabled={n > today || n < FIRST_DAILY}
                 aria-current={n === day ? 'date' : undefined}
-                aria-label={`${dayLabel(n, today)}${mark ? `: ${MARKS.find(([m]) => m === mark)![1].toLowerCase()}` : ''}`}
+                aria-label={`${dayLabel(n, today)}${mark ? `: ${MARKS[mark]}` : ''}`}
               >
                 {i + 1}
                 {mark && <Mark of={mark} />}
@@ -255,14 +251,6 @@ export function DailyDays({ progress, day, today, onPick, onClose }: { progress:
           )
         })}
       </ol>
-      <p className="dp-marks">
-        {MARKS.map(([of, name]) => (
-          <span key={of}>
-            <Mark of={of} />
-            {name} <b>{count(of)}</b>
-          </span>
-        ))}
-      </p>
     </WindowDialog>
   )
 }
