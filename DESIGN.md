@@ -584,7 +584,7 @@ and red for a miss (a tick or a cross when Rated is off). The puzzle on the boar
 pill. A pill opens its puzzle again on the board, played without counting (Jump to next puzzle waits), and is ringed inside its edge while
 it's there; an unfinished puzzle waits, and its lilac pill, or Resume in Next's place, goes back to it. No panel beside the board: the
 settings button level with the coach, as on Play (its menu drops in from under the button and lifts back, fading, as the nut turns:
-Difficulty, Rated, Jump to next puzzle, Coach hint (off: the coach always says "Find the best move.", in Sprint and Daily's note too)). Level with
+Difficulty, Rated, Jump to next puzzle, Coach hint (off: the coach always says "Find the best move.", in Daily's note too)). Level with
 the board's top, buttons as big as their words: 44px high, 8px corners (the page's boxes and chips too, the last results 7px), 16px words (Next puzzle, alone on its blue, 17px), filled, no ring: --surface-3 in dark; in light the main blue at 8% in white, under words in the main blue 16% into black, and the round keys at 11% in white pills.
 Hint is at the left, whose move it is at the right end (a 12px square of their colour, with a 1px line only where it's close to the page's:
 black in dark, white in light). Once it's over Hint slides
@@ -612,7 +612,7 @@ phone they're a sheet that slides up from under the screen to 62% of it, goes ba
 with Play through the game, a button with who played, how it ended and an arrow, and the look of a played game's Review (the blue line, the cup), over the comments' grey one: the whole of it in Game review. On a phone the bar has only the page's name over its number and
 day, and three dots for Share, Share image and Puzzle calendar (22px icons, 16px words at 500, a thin line between two); the task is the note's heading until it's over; the board is straight under it, then the two boxes and the comments' count as a button with the same thin line and dark words (the bubble, with a lock on its corner till you finish), then the note in what's left of the screen, with who
 presents it and More (a thin line, no fill) at its foot. More lifts the note out of its place, its foot staying, over the page out of focus, whole (a very long one scrolls between its heading and its buttons), with Play through the game under them, 76px. The foot has only Hint, and Solution once a hint was used; then Analyse and the arrows in their round pills.
-Sprint, Fix mistakes and the openings keep the round pill with a thick ring (8px, --pill-ring), the round buttons with no words, the
+Fix mistakes and the openings keep the round pill with a thick ring (8px, --pill-ring), the round buttons with no words, the
 arrows as filled rounds in a pill of the card's colour, and the XP as a 12px bar.
 Phones: a bare back arrow and the settings at the top, no logo (.cassie-top.plain); under the board Rating over your rating, with your XP and
 the run at the row's right edge, and whose move it is under it, where the puzzle's numbers come once it's over. The last twenty pills,
@@ -623,24 +623,25 @@ time (rookahead.arrows.v1); a tap opens it into both arrows, towards the middle 
 .puzzles-page.solving), other boards go edge to edge. Under 860px high it closes up a little;
 under 720px Rating goes beside its number.
 
-**Puzzle Sprint page**: the Rated page's layout. Before a run the coach says "Puzzle Sprint / Puzzles start easy and
-get harder. Three mistakes end the run.", Start sprint is the main-blue pill at the row's right end, and under it the
-three modes, each a card of its own (52px, radius 10px): the minutes big in the display font's italic with "min"
-beside it (Survival in words), and "Best 10" in italic at the right (plain "No score" without one). The picked one is
-ringed and tinted in the words' blue (light main blue in dark, the main blue in light); no round pick. Puzzle
-types, Each run (only with two or more types picked; All types is always every kind in one run) and Coach hint are in the settings button's menu. During a run: End run where Hint sits, no settings button, and the
-card shows puzzles solved with the clock big at its right (none in Survival), Daily's hearts (three; a miss costs one,
-"Last heart" at the end), the time as a bar in the main blue (red under 20 seconds), and the puzzle's number and rating
-with your best. Under the board each puzzle of the run is a pill with its rating, white on the main blue for a solve and
-red for a miss, and opens its puzzle on Lichess in a new tab, during the run too; the one on the board waits as the lilac pill. On desktop two rows show and a longer run scrolls in them, kept at the newest (or the open one). Once it's over: "New best" or "Run over" from the coach,
-Play again (or Next: a type) in the pill, the card with puzzles solved (a New best chip), the mode and types, your best
-and, under a line, six numbers (played, solved %, best in a row, time, per puzzle, hardest solved), then the mode cards
-again. The run's puzzles take the big board's place: "Puzzles played" with All / Missed at the right, then small boards four
-across, scrolling in the board's height, each with its rating as a pill (main blue or red) and your time; pointed at, a
-board is ringed inside. One opens on the big board to try again (it doesn't count), with the pills under it (the open one
-ringed), Results in the pill with Analyse (solution included) and Play it out at its left, and a card with its rating,
-how it went, your time and its Lichess link. Coming back from Analyse or Play it out finds the results as they were.
-Phones: no big board over the results; the puzzles come after the card, two across, then the modes.
+**Puzzle Sprint page**: the Rated page's layout, buttons and boxes, without the coach and without hints. Over the board is
+one row on every screen: whose move it is (a 15px square of their colour, 18px words), or how it went in its place ("Best move", "Solved",
+"Not that one"), and the clock's chip at the board's right edge (none in Survival; its bar in the light main blue, red under 20 seconds). Before a run
+the row says "Puzzle Sprint / Three mistakes end the run.", and after one "Run over" (or "New best") with your score. The board never moves between them.
+The three modes stand side by side (104px, radius 14px): the minutes big in the display font's italic with "min" beside
+them (Survival in words), "Best 14" or "No score" under them; the picked one is ringed and tinted in the words' blue.
+During a run: End run, then Solved with the hearts as a chip at the right (three; a miss costs one), then the puzzle's number,
+its difficulty and your best in boxes (not on phones under 820px high).
+Each puzzle of the run is a pill as on Rated. Two rows of eight show beside the board; in a longer run the first pill is a count
+("+676") that opens This run, a window with every one (All / Missed). On a phone they're one row that scrolls through the whole run.
+A pill opens its puzzle on the board during the run too: it counts for nothing, the clock runs on, the boxes say how it went, and Resume in
+the main blue (or the lilac pill) goes back to the puzzle you were on, from its first move. No links to other sites.
+The settings button opens a window, not a menu: Puzzle types (a second page, with Back), Each run (only with two or
+more types picked) and Start at, every choice a button as Play's times; during a run only Premoves.
+Once it's over: Play again (or Next: a type), six boxes (played, accuracy, best in a row, time, per puzzle, hardest solved) and the modes. The run's puzzles take
+the big board's place: "Puzzles played" with All / Missed at the right, then small boards four across, scrolling in the board's height
+and drawn 48 at a time, each with its rating as a pill and your time. One opens on the big board to try again, with Analyse
+(solution included) and Results; Play against computer comes once it's solved. Coming back finds the results as they were.
+Phones: the puzzles come after the modes, three across.
 
 **Fix your mistakes page**: the Rated page's layout (no settings button). Your move plays first with its verdict on
 the board; Why? (outlined) sits at the row's left and Find a better move in the main blue at its right end. Why? plays

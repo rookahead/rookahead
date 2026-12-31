@@ -15,6 +15,7 @@ This page lists every change to the verdict rules, so you can see why a move's v
 - **A calendar for the daily puzzle:** see which days you solved, with a flame for the ones you got at the first try, no wrong moves and no hints.
 - **Play through the famous games:** once you’ve solved one, open the whole game it came from in Game review.
 - **Send a daily puzzle to a friend:** the paper plane sends it to their chat, where it's a small board with a Solve button, or copies its link. Share image makes a picture for your story.
+- **Puzzle Sprint has a cleaner page:** the board, whose move it is, the clock and your run. No more hints on what to find. Press any puzzle you've already played, even in the middle of a run, to see it on the board again, then Resume. The clock keeps running. Its settings are a window now.
 - Every profile picture is round now, and Share has a new icon everywhere: a paper plane.
 
 ## 30 December 2026
