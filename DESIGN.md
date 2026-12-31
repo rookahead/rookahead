@@ -590,7 +590,7 @@ the board's top, buttons as big as their words: 44px high, 8px corners (the page
 Hint is at the left, whose move it is at the right end (a 12px square of their colour, with a 1px line only where it's close to the page's:
 black in dark, white in light). Once it's over Hint slides
 to the right end and becomes Next puzzle in the main blue (#1b4ef5, in both themes), Try it again beside it after a miss (it counts for nothing).
-Its glow here (.rp-glow) is alive: two blurred shapes of the blue behind it drift round it opposite ways (5s), so it leans and wobbles (it stops short of Try it again, so the gap between them stays dark), while the whole swells and fades (1s each way); still with animations off.
+No glow on it here: with another button right beside it, one would spill over.
 Analyse (the Analysis board's icon: a chessboard under a magnifying glass, ANALYSE in lib/nav.ts) springs in where Hint was. At the foot, across from the move arrows, Play it out is round like one of them (Cassie's face, .rp-cassie) and opens to "Play against computer" as you point at it; it's only there when there's something to play out. Skip waits there after a miss. A little under the top row, straight on the
 page, Rating over your rating (30px) with its change in a 28px chip (all the page's numbers are Saira 600, --font-score, from a 2 KB cut in src/fonts with only the digits and signs, the last results and the difficulty and time too; words stay Cabin), and at the row's end your XP and the run in the goal green, a filled 44px chip each (8px corners): the shield and your level over a 4px bar
 along the chip's foot, and the flame and its number. When the points land, "+10 XP" slides from beside the chip into the shield, which

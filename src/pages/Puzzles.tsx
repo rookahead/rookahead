@@ -993,7 +993,6 @@ function Solver({ kind, puzzle, settings, coachHint, animations, head, score, co
     )
     const go = (
       <div className={`rp-go ${nextLabel === 'Resume' ? 'resume' : ''}`}>
-        {next && <i className={`rp-glow ${settings.animation === 'none' ? 'still' : ''}`} aria-hidden />}
         {acts}
         <button
           className={`rp-morph ${next ? 'next' : ''} ${hintSquare ? 'wide' : ''}`}

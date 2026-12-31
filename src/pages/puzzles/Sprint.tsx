@@ -543,7 +543,6 @@ function SprintGo({ children, main, onMain }: { children?: ReactNode; main?: str
       <span className="sp-go-gap" />
       {main && (
         <span className="sp-main">
-          <i className="rp-glow" aria-hidden />
           <button onClick={onMain}>{main}</button>
         </span>
       )}

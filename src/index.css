@@ -17489,89 +17489,6 @@ a.gs-brand:focus-visible {
   box-shadow: none;
 }
 
-/* Next's glow, behind it: two soft shapes of its blue that drift round it opposite ways, so it leans and wobbles, while the
-   whole swells and fades. Only moved and faded, never redrawn. */
-.rp-glow {
-  position: absolute;
-  top: 0;
-  right: 0;
-  width: var(--go-w);
-  height: 100%;
-  pointer-events: none;
-  animation:
-    rp-glow-in 0.5s ease 0.3s backwards,
-    rp-glow-breathe 1s ease-in-out 0.8s infinite alternate;
-}
-
-.rp-glow::before,
-.rp-glow::after {
-  content: '';
-  position: absolute;
-  inset: -3px;
-  background: var(--go-blue);
-  opacity: 0.42;
-  filter: blur(8px);
-  will-change: transform;
-}
-
-/* With Try it again beside Next, it stops short on that side: the gap between them stays dark. */
-.rp-go:has(.rp-again) .rp-glow::before,
-.rp-go:has(.rp-again) .rp-glow::after {
-  left: 18px;
-}
-
-.rp-glow::before {
-  border-radius: 18px 30px 16px 28px / 20px 26px 18px 30px;
-  animation: rp-glow-drift 5s linear infinite;
-}
-
-.rp-glow::after {
-  border-radius: 30px 16px 28px 18px / 28px 18px 30px 16px;
-  animation: rp-glow-drift 5s linear -1.9s infinite reverse;
-}
-
-.rp-glow.still,
-.rp-glow.still::before,
-.rp-glow.still::after {
-  animation: none;
-}
-
-@keyframes rp-glow-in {
-  from {
-    opacity: 0;
-  }
-}
-
-@keyframes rp-glow-breathe {
-  to {
-    opacity: 0.72;
-  }
-}
-
-@keyframes rp-glow-drift {
-  0%,
-  100% {
-    transform: translate(5px, 0) rotate(1.5deg);
-  }
-  25% {
-    transform: translate(0, 5px) rotate(-1deg) scale(1.03, 0.97);
-  }
-  50% {
-    transform: translate(-5px, 0) rotate(1deg);
-  }
-  75% {
-    transform: translate(0, -5px) rotate(-1.5deg) scale(0.97, 1.04);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .rp-glow,
-  .rp-glow::before,
-  .rp-glow::after {
-    animation: none;
-  }
-}
-
 /* The arrows: 56px high, with an 8px ring and as much between them. */
 .puzzles-page .rated-page {
   --pill-ring: 8px;
@@ -18166,15 +18083,11 @@ a.gs-brand:focus-visible {
   padding: 0 16px;
 }
 
-/* Start sprint, Play again, Resume and Results: Next puzzle's button, with its glow. */
+/* Start sprint, Play again, Resume and Results: Next puzzle's button. */
 .sp-main {
   position: relative;
   flex: none;
   height: 44px;
-}
-
-.sp-main .rp-glow {
-  width: 100%;
 }
 
 .sp-main button {
