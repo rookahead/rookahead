@@ -564,10 +564,7 @@ function SprintScore({ score, newBest, chips }: { score: number; newBest?: boole
           {score}
         </strong>
         {newBest && (
-          <span className="sp-best">
-            <PuzzleIcon name="best" />
-            <b>New best</b>
-          </span>
+          <span className="sp-best">New best</span>
         )}
         <span className="sp-chips">{chips}</span>
       </div>

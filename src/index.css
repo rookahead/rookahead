@@ -18374,7 +18374,7 @@ a.gs-brand:focus-visible {
   }
 }
 
-/* A new best, beside the score: a gold tag, slanted as its words are. */
+/* A new best, beside the score: a blue tag, slanted as its words are. */
 .sp-score {
   isolation: isolate;
 }
@@ -18386,8 +18386,7 @@ a.gs-brand:focus-visible {
   padding: 0 14px;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  color: #2b1c00;
+  color: #fff;
   font: italic 700 17px/1 var(--font-lean);
   white-space: nowrap;
   animation: sp-best 0.45s cubic-bezier(0.22, 1.4, 0.36, 1) backwards 0.15s;
@@ -18399,17 +18398,8 @@ a.gs-brand:focus-visible {
   inset: 0;
   z-index: -1;
   border-radius: 5px;
-  background: #ffc53d;
+  background: var(--brand);
   transform: skewX(-12deg);
-}
-
-.sp-best b {
-  font: inherit;
-}
-
-.sp-best svg {
-  width: 17px;
-  height: 17px;
 }
 
 @keyframes sp-best {
