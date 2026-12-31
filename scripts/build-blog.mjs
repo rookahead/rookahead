@@ -641,11 +641,10 @@ ${html}
 // ── Donate ──────────────────────────────────────────────────────────────────────────────────────
 
 /** The amounts offered for UPI, in rupees; "Other" leaves it to the payer's app. */
-const UPI_AMOUNTS = [100, 250, 500, 1000]
+const AMOUNTS = [100, 250, 500, 1000]
 
 /** A UPI payment link (the NPCI deep link every UPI app opens), for an amount or none. */
-const upiLink = (pg, amount) =>
-  `upi://pay?pa=${pg.upi || 'upi-id-not-set'}&pn=${encodeURIComponent(pg.upiName || 'Rookahead')}&cu=INR&tn=${encodeURIComponent('Rookahead')}${amount ? `&am=${amount}` : ''}`
+const upiLink = (pg, amount) => `upi://pay?pa=${pg.upi}&pn=Rookahead&cu=INR&tn=Rookahead${amount ? `&am=${amount}` : ''}`
 
 const qr = (text) => QRCode.toString(text, { type: 'svg', margin: 1, errorCorrectionLevel: 'M' })
 
@@ -688,15 +687,13 @@ const bannerWords = () => {
 }
 
 /**
- * pages/donate.md: a banner, the newest supporters beside its text and a card with the ways to give (UPI for India, with a
- * QR code per amount; the front block's `github` and `bmc` (Buy Me a Coffee) links for everyone else), the first five
- * supporters, what the money goes on and its questions, as cards. The supporters come from the badges we've given
- * (scripts/donate-people.js), each with the day of the badge, or of the donation if `given` in the front block has it ("name YYYY-MM-DD | …").
- * Until the front block has a `upi` ID the page says it's a preview, and a build of main stops.
+ * pages/donate.md: a banner, the newest supporters beside its text and a card with the ways to give (UPI, with a QR code
+ * per amount for the front block's `upi` ID; its `github` and `bmc` (Buy Me a Coffee) links for a card and the rest), the
+ * first five supporters, what the money goes on and its questions, as cards. The supporters come from the badges we've
+ * given (scripts/donate-people.js), each with the day of the badge, or of the donation if `given` in the front block has it
+ * ("name YYYY-MM-DD | …"). What comes after paying, and the owner's log, is scripts/donate-pay.js.
  */
 async function donatePage(pg, posts) {
-  const ready = Boolean(pg.upi)
-  if (!ready && process.env.CF_PAGES_BRANCH === 'main') throw new Error('donate: no UPI ID in pages/donate.md')
   const [intro, ...parts] = pg.body.split(/^## /m)
   const introHtml = renderPost(intro, new Set()).html
   /** A section's parts, each a heading and its text. */
@@ -710,18 +707,21 @@ async function donatePage(pg, posts) {
   const given = Object.fromEntries((pg.given ?? '').split('|').filter((s) => s.trim()).map((s) => s.trim().split(/\s+/)))
   const env = Object.fromEntries([...fs.readFileSync(path.join(root, '.env'), 'utf8').matchAll(/^(VITE_SUPABASE_\w+)=(.+)$/gm)].map((m) => [m[1], m[2].trim()]))
   const marks = await badgeMarks()
-  const chips = [...UPI_AMOUNTS.map((a) => [a, `₹${a.toLocaleString('en-IN')}`]), [0, 'Other']]
+  const chips = [...AMOUNTS.map((a) => [a, `₹${a.toLocaleString('en-IN')}`]), [0, 'Other']]
   const codes = await Promise.all(chips.map(([a]) => qr(upiLink(pg, a))))
   const intl = [
-    ['github', 'GitHub Sponsors', 'Monthly or one-time, by card'],
-    ['bmc', 'Buy Me a Coffee', 'One-time or monthly, by card'],
-  ].filter(([key]) => pg[key] || (!ready && key === 'github'))
+    ['github', 'GitHub Sponsors', 'Monthly or one-time'],
+    ['bmc', 'Buy Me a Coffee', 'One-time or monthly'],
+  ].filter(([key]) => pg[key])
   const data = JSON.stringify({ url: `${env.VITE_SUPABASE_URL}/rest/v1/rpc/supporters`, key: env.VITE_SUPABASE_KEY, given, marks }).replace(/</g, '\\u003c')
+  const rook = fs.readFileSync(path.join(PAGES, 'donate-rook.svg'), 'utf8').trim()
+  const words = bannerWords()
+  const pay = JSON.stringify({ base: env.VITE_SUPABASE_URL, key: env.VITE_SUPABASE_KEY, marks: { supporter: marks.supporter, first: marks.first }, rook, words: words.slice(words.indexOf('<span class="ban-words"')) }).replace(/</g, '\\u003c')
+  const script = (file, name, json) => fs.readFileSync(path.join(root, 'scripts', file), 'utf8').replace(name, () => json).trim().replace(/\n/g, '\n    ')
   const body = `    <main class="donate">
-      ${ready ? '' : '<p class="preview-note">Preview: the UPI ID and the links below aren’t set yet, so nothing here takes a payment.</p>'}
       <section class="ban">
-        ${bannerWords()}
-        ${fs.readFileSync(path.join(PAGES, 'donate-rook.svg'), 'utf8').trim()}
+        ${words}
+        ${rook}
         <div class="ban-text">
           <h1>${escape(smarten(pg.heading ?? pg.title))}</h1>
           ${pg.subheading ? `<p>${escape(smarten(pg.subheading))}</p>` : ''}
@@ -734,29 +734,42 @@ ${introHtml}
           <div class="give-badge">${marks.supporter}<div><strong>The Supporter badge</strong><span>For any amount</span></div></div>
         </div>
         <div class="give-card">
+          <div class="give-ways">
           <div class="give-tabs" role="tablist">
-            <button type="button" role="tab" aria-selected="true" data-tab="upi">India · UPI</button>
-            <button type="button" role="tab" aria-selected="false" data-tab="intl">Other countries</button>
+            <button type="button" role="tab" aria-selected="true" data-tab="upi">UPI</button>
+            <button type="button" role="tab" aria-selected="false" data-tab="card">Card &amp; others</button>
           </div>
           <div class="give-panel" data-panel="upi">
             <div class="amounts" role="group" aria-label="Amount">${chips
-              .map(([a, label]) => `<button type="button" data-amount="${a}" data-link="${escape(upiLink(pg, a))}"${a === 250 ? ' aria-pressed="true"' : ' aria-pressed="false"'}>${label}</button>`)
+              .map(([a, label]) => `<button type="button" data-amount="${a}" data-link="${escape(upiLink(pg, a))}" aria-pressed="${a === 250}">${label}</button>`)
               .join('')}</div>
             <div class="upi">
               <div class="qr">${codes.map((svg, i) => `<div data-qr="${chips[i][0]}"${chips[i][0] === 250 ? '' : ' hidden'}>${svg}</div>`).join('')}</div>
               <div class="upi-text">
                 <strong>Scan with any UPI app</strong>
                 <span>Google Pay, PhonePe, Paytm or your bank’s app.</span>
-                <button type="button" class="upi-id" data-copy-text="${escape(pg.upi || 'upi-id-not-set')}"><span>${escape(pg.upi || 'upi-id-not-set')}</span><em>Copy</em></button>
+                <button type="button" class="upi-id"><span>${escape(pg.upi)}</span><em>Copy</em></button>
               </div>
             </div>
-            <a class="pay-btn" data-pay href="${escape(upiLink(pg, 250))}">Donate ₹250</a>
+            <a class="pay-btn pay-app" href="${escape(upiLink(pg, 250))}">Open your UPI app</a>
+            <button type="button" class="pay-btn pay-paid">Get your receipt</button>
           </div>
-          <div class="give-panel" data-panel="intl" hidden>
+          <div class="give-panel" data-panel="card" hidden>
             <ul class="intl">${intl
               .map(([key, name, how]) => `<li><a href="${escape(pg[key] || '#')}" rel="noopener"><strong>${name}</strong><span>${how}</span></a></li>`)
               .join('')}</ul>
           </div>
+          </div>
+          <form class="pay-form" novalidate hidden>
+            <div class="pay-top"><button type="button" class="pay-back" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Your donation</h2></div>
+            <label>Amount<span class="field">₹<input name="sum" type="text" inputmode="numeric" autocomplete="off" /></span></label>
+            <label>Transaction ID or UTR<span class="field"><input name="tid" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="48" /></span></label>
+            <div class="pay-or">or</div>
+            <label class="pay-shot"><input type="file" accept="image/*" /><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4.5 3.5 3 3-2.5 4.5 4"/></svg><span>Add a screenshot</span></label>
+            <label>Email for your receipt<span class="field"><input name="mail" type="email" autocomplete="email" placeholder="Optional" /></span></label>
+            <button type="submit" class="pay-btn">Send</button>
+            <p class="pay-note" role="alert" hidden></p>
+          </form>
         </div>
         <section class="give-first" aria-labelledby="give-first"><h2 id="give-first">They stood beside us first</h2><ul></ul></section>
         <section class="give-funds" aria-labelledby="give-funds"><h2 id="give-funds">Where the money goes</h2><ul>${funds}</ul></section>
@@ -764,36 +777,10 @@ ${introHtml}
       </div>
       <section class="give-all" aria-labelledby="give-all" hidden><h2 id="give-all">The supporters who keep Rookahead free</h2><ul></ul></section>
     </main>
+    <main class="donate got" hidden></main>
     <script>
-    ${fs.readFileSync(path.join(root, 'scripts/donate-people.js'), 'utf8').replace('DONATE_DATA', () => data).trim().replace(/\n/g, '\n    ')}
-    ;(function () {
-      var tabs = document.querySelectorAll('.give-tabs [data-tab]')
-      tabs.forEach(function (t) {
-        t.addEventListener('click', function () {
-          tabs.forEach(function (o) { o.setAttribute('aria-selected', String(o === t)) })
-          document.querySelectorAll('[data-panel]').forEach(function (p) { p.hidden = p.dataset.panel !== t.dataset.tab })
-          dispatchEvent(new Event('resize'))
-        })
-      })
-      // An amount picks its QR code and the phone button's link.
-      var chips = document.querySelectorAll('.amounts button')
-      var pay = document.querySelector('[data-pay]')
-      chips.forEach(function (c) {
-        c.addEventListener('click', function () {
-          chips.forEach(function (o) { o.setAttribute('aria-pressed', String(o === c)) })
-          document.querySelectorAll('[data-qr]').forEach(function (q) { q.hidden = q.dataset.qr !== c.dataset.amount })
-          pay.href = c.dataset.link
-          pay.textContent = c.dataset.amount === '0' ? 'Donate' : 'Donate ' + c.textContent
-        })
-      })
-      var id = document.querySelector('[data-copy-text]')
-      id.addEventListener('click', function () {
-        navigator.clipboard.writeText(id.dataset.copyText).then(function () {
-          id.querySelector('em').textContent = 'Copied'
-          setTimeout(function () { id.querySelector('em').textContent = 'Copy' }, 1600)
-        })
-      })
-    })()
+    ${script('donate-people.js', 'DONATE_DATA', data)}
+    ${script('donate-pay.js', 'PAY_DATA', pay)}
     </script>`
   return page({
     title: `${pg.tab ?? pg.title} · Rookahead`,

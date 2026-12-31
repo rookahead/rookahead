@@ -6,7 +6,6 @@ layout: donate
 heading: Free game review for everyone.
 subheading: No limit, no paywall, no pop-ups.
 upi: bijoyv9@ybl
-upiName:
 github: https://github.com/sponsors/rookahead
 bmc: https://buymeacoffee.com/bijoyv9i
 given: HeavyChair 2026-12-29
@@ -38,7 +37,11 @@ Better verdicts, Explain and what comes next
 
 ### Do supporters get anything extra?
 
-A badge on your profile, as a thank-you. [Tell us your username](/feedback) once you've donated and we'll add it. Every feature stays free for everyone: that's the point of Rookahead.
+A badge on your profile, as a thank-you. By UPI, it comes with your receipt. By GitHub or Buy Me a Coffee, [tell us your username](/feedback) and we'll add it. Every feature stays free for everyone: that's the point of Rookahead.
+
+### Do I get a receipt?
+
+By UPI, yes: press "Get your receipt", send the transaction ID or a screenshot, and your receipt comes once we've found your payment. We check each one by hand, so it can take a day or two. GitHub and Buy Me a Coffee send their own.
 
 ### Is Rookahead a non-profit?
 
