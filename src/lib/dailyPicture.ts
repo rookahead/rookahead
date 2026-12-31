@@ -1,4 +1,4 @@
-// The picture a daily puzzle is sent with: the position to solve, on our dark blue. Loaded when it's asked for.
+// The picture a daily puzzle is sent with: the position to solve, on the logo's near-black navy. Loaded when it's asked for.
 import { FACE_PIECES } from '../components/DefaultFace'
 import { ROOK } from '../components/RookLogo'
 import WORDMARK from '../wordmark.json'
@@ -21,10 +21,12 @@ export interface DailyPicture {
 }
 
 const SAY = { solved: ['I solved it.', 'Can you?'], missed: ['It beat me.', 'Your turn.'], open: ['Can you', 'solve it?'] }
-/** The dark blue (--navy), and the big shapes on it. */
-const NAVY = '#00206b'
-const SHAPE = '#002c88'
-const PALE = '#a8c6ff'
+/** The logo's navy, the big shapes on it, and its bright blue; and the tab icon's two blues. */
+const NAVY = '#000d33'
+const SHAPE = '#03195a'
+const BRIGHT = '#2f66ff'
+const TILE = '#dbe5ff'
+const BLUE = '#1b4ef5'
 const DISPLAY = "'Elms Sans Variable', sans-serif"
 const UI = "'Cabin Variable', sans-serif"
 /** Laid out 360 wide, a phone's story, and drawn this many times as large. */
@@ -136,8 +138,8 @@ export async function dailyPicture({ no, date, fen, turn, task, how, theme }: Da
     ctx.fillText(text, x, y)
   }
   write(SAY[how][0], PAD, 84, `800 23px ${DISPLAY}`, '#fff')
-  write(SAY[how][1], PAD, 111, `800 23px ${DISPLAY}`, PALE)
-  ctx.fillStyle = '#fff'
+  write(SAY[how][1], PAD, 111, `800 23px ${DISPLAY}`, BRIGHT)
+  ctx.fillStyle = BRIGHT
   // Its right edge on the board's.
   placed(ctx, WIDTH - PAD, 66, 2.25, 0, [19.5, 3], () => ctx.fill(new Path2D(ROOK)))
 
@@ -149,11 +151,11 @@ export async function dailyPicture({ no, date, fen, turn, task, how, theme }: Da
   ctx.restore()
   write(task, PAD, 477, `600 16px ${UI}`, '#fff')
 
-  ctx.fillStyle = PALE
+  ctx.fillStyle = TILE
   ctx.beginPath()
   ctx.arc(PAD + 18, 575, 18, 0, Math.PI * 2)
   ctx.fill()
-  ctx.fillStyle = NAVY
+  ctx.fillStyle = BLUE
   placed(ctx, PAD + 18, 575, 0.98, 0, [12, 12], () => ctx.fill(new Path2D(ROOK)))
   write(`Daily puzzle #${no}`, PAD + 46, 572, `700 15px ${UI}`, '#fff')
   write(`rookahead.com/daily/${no}`, PAD + 46, 590, `500 13px ${UI}`, '#c3cfff')

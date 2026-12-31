@@ -196,8 +196,8 @@ Shapes are rounded rectangles throughout. Avatars and status dots are the only c
 - **Link** ({colors.link}): words in the accent colour on dark: links, the name in the greeting, the current page in
   the sidebar, outlined row buttons. The primary blue is too dark to read as text on charcoal; this lighter blue is
   the same hue.
-- **Dark blue** (--navy, #00206b, the same in both themes): the brand's own ground, under white words and the logo's light blue, #a8c6ff (never the board's greyer #a5b9e8): the banners, the
-  rewind, the daily puzzle's share image. Big shapes on it are one step lighter (#002c88), never a purple.
+- **Dark blue** (--navy, #00206b, the same in both themes): the ground of the site's banners and the rewind, under white words and a light blue, #a8c6ff (never the board's greyer #a5b9e8). Big shapes on it are one step lighter (#002c88), never a purple.
+  Pictures that leave the site (link preview, daily puzzle, channels, the app's opening) are on the logo's near-black navy instead, #000d33, shapes #03195a, with #2f66ff; an invite's is on the pale blue.
 - **Brand card** ({colors.brand-card}): the one deep-blue card (Play online on Play's front). Its buttons are the primary blue, one
   shade brighter in the same hue, so they sit in the card rather than on it.
 - **Paper** ({colors.paper}): the one white card (Game review), with {colors.on-paper} text and a primary-blue button.
@@ -477,7 +477,7 @@ want from you and what it's for, over the answer. The way in is More in the side
 
 **Bring your friends** (InviteWindow.tsx, pages/Join.tsx): its pictures have the king as a sticker (white, a white cut-out edge, a dark blue
 line, the coach's eyes; Stickers.tsx) beside a dashed place with a ?. The window
-is 800px, a sheet on a phone: on the left the link as a chat shows it (the picture on the logo's #a8c6ff over a turned board, the words on
+is 800px, a sheet on a phone: on the left the link as a chat shows it (the picture on the logo's pale #dbe5ff over a turned board, the words on
 the main blue) and the ways to send it; on the right the badge, when a friend counts, and your friends, three dots each for their days. The invite's
 own page has the window to itself: the Get started page's bar, and a 520px card with the same picture on the blog's board; once you're friends the ? is a
 knight. The picture in chats is public/join.png. A game's own link (/game/<code>, pages/Game.tsx) opens the same card: who wants to play, the time

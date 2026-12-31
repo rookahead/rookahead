@@ -31196,8 +31196,8 @@ a.blog-card:not(.latest) .blog-card-desc {
   height: 166px;
   overflow: hidden;
   isolation: isolate;
-  background: #a8c6ff;
-  color: var(--navy);
+  background: #dbe5ff;
+  color: #1b4ef5;
 }
 
 .invite-pic::before {
@@ -31205,7 +31205,7 @@ a.blog-card:not(.latest) .blog-card-desc {
   position: absolute;
   inset: -40%;
   z-index: -1;
-  background: repeating-conic-gradient(rgba(255, 255, 255, 0.22) 0 25%, transparent 0 50%) 50% / 84px 84px;
+  background: repeating-conic-gradient(rgba(255, 255, 255, 0.45) 0 25%, transparent 0 50%) 50% / 84px 84px;
   transform: rotate(-12deg);
 }
 
@@ -31231,8 +31231,12 @@ a.blog-card:not(.latest) .blog-card-desc {
   rotate: 5deg;
 }
 
+.invite-pic .sticker .body {
+  stroke: currentColor;
+}
+
 .invite-pic .sticker.gap {
-  --gap: var(--navy);
+  --gap: currentColor;
 }
 
 /* Bring your friends (InviteWindow.tsx): your link on the left; the badge, the rules and your friends on the right. */
