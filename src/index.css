@@ -32081,28 +32081,45 @@ a.blog-card:not(.latest) .blog-card-desc {
 }
 
 .dp-mark {
-  --of: var(--link);
   flex: none;
   width: 28px;
   height: 28px;
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: color-mix(in srgb, var(--of) 15%, transparent);
 }
 
 .dp-mark.first {
-  --of: var(--goal-done);
+  background: #12a84f;
+}
+
+.dp-mark.first .flame {
+  fill: #ffffff;
+}
+
+.dp-mark.solved {
+  background: #1b4ef5;
 }
 
 .dp-mark.solved svg {
   width: 18px;
   height: 18px;
   fill: none;
-  stroke: var(--of);
+  stroke: #ffffff;
   stroke-width: 3.2;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+/* Quiet, so the solved ones stand out. */
+.dp-mark.open {
+  background: color-mix(in srgb, var(--text) 13%, transparent);
+}
+
+.dp-mark.open svg {
+  width: 16px;
+  height: 16px;
+  fill: var(--text-2);
 }
 
 .dp-marks {
@@ -32110,16 +32127,39 @@ a.blog-card:not(.latest) .blog-card-desc {
   padding-top: 14px;
   display: flex;
   justify-content: center;
-  gap: 26px;
+  gap: 22px;
   border-top: 1px solid var(--line);
   color: var(--text-2);
   font: 500 15px/20px var(--font-ui);
+  white-space: nowrap;
 }
 
 .dp-marks span {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
+}
+
+/* (On a narrow phone the three are close.) */
+@media (max-width: 420px) {
+  .dp-marks {
+    justify-content: space-between;
+    gap: 0;
+    font-size: 13.5px;
+  }
+
+  .dp-marks span {
+    gap: 4px;
+  }
+
+  .dp-marks .dp-mark {
+    width: 20px;
+    height: 20px;
+  }
+
+  .dp-marks .dp-mark svg {
+    scale: 0.72;
+  }
 }
 
 .dp-marks b {

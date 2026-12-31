@@ -10,6 +10,7 @@ import { useAccount } from '../../lib/account'
 import { askTalk, type DayPeople } from '../../lib/daily'
 import type { Story } from '../../lib/dailyStories'
 import { dailyNumber, dayDate, dayNumber, FIRST_DAILY } from '../../lib/puzzles'
+import { PUZZLE_PIECE } from '../../lib/nav'
 import type { PuzzleProgress } from '../../lib/puzzleStore'
 import { Discussion, FaceOf } from './DailyTalk'
 import { PuzzleLayout } from './shared'
@@ -166,19 +167,32 @@ function dayLabel(day: number, today: number): string {
   return dayDate(day).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC', ...(sameYear ? {} : { year: 'numeric' }) })
 }
 
-/** How a day went: solved at the first try (no wrong move, no hint), or solved. */
-function dayMark(progress: PuzzleProgress, n: number): 'first' | 'solved' | null {
+/** How a day went: solved at the first try (no wrong move, no hint), solved, or not yet. */
+type DayMark = 'first' | 'solved' | 'open'
+const MARKS: [DayMark, string][] = [
+  ['first', 'First try'],
+  ['solved', 'Solved'],
+  ['open', 'Unsolved'],
+]
+
+/** None on days still to come, or from before the first daily puzzle. */
+function dayMark(progress: PuzzleProgress, n: number, today: number): DayMark | null {
+  if (n < FIRST_DAILY || n > today) return null
   const e = progress.dailyLog?.[n]
-  return e?.result !== 'solved' ? null : e.misses ? 'solved' : 'first'
+  return e?.result !== 'solved' ? 'open' : e.misses ? 'solved' : 'first'
 }
 
-const Mark = ({ of }: { of: 'first' | 'solved' }) => (
+const Mark = ({ of }: { of: DayMark }) => (
   <i className={`dp-mark ${of}`}>
     {of === 'first' ? (
-      <Flame size={23} />
-    ) : (
+      <Flame size={22} />
+    ) : of === 'solved' ? (
       <svg viewBox="0 0 24 24" aria-hidden>
         <path d="M5 12.5l4.5 4.5L19 7.5" />
+      </svg>
+    ) : (
+      <svg viewBox="8 16 216 208" aria-hidden>
+        <path d={PUZZLE_PIECE} />
       </svg>
     )}
   </i>
@@ -197,8 +211,8 @@ export function DailyDays({ progress, day, today, onPick, onClose }: { progress:
   const latest = month.y > last.getUTCFullYear() || (month.y === last.getUTCFullYear() && month.m >= last.getUTCMonth())
   const turn = (by: number) => setMonth(({ y, m }) => ({ y: y + Math.floor((m + by) / 12), m: (((m + by) % 12) + 12) % 12 }))
   const name = dayDate(first).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' })
-  const marks = Array.from({ length }, (_, i) => dayMark(progress, first + i))
-  const count = (of: 'first' | 'solved') => marks.filter((m) => m === of).length
+  const marks = Array.from({ length }, (_, i) => dayMark(progress, first + i, today))
+  const count = (of: DayMark) => marks.filter((m) => m === of).length
   return (
     <WindowDialog title="Daily puzzles" className="dp-calendar" onClose={onClose}>
       <div className="dp-month">
@@ -232,7 +246,7 @@ export function DailyDays({ progress, day, today, onPick, onClose }: { progress:
                 }}
                 disabled={n > today || n < FIRST_DAILY}
                 aria-current={n === day ? 'date' : undefined}
-                aria-label={`${dayLabel(n, today)}${mark === 'first' ? ': first try' : mark ? ': solved' : ''}`}
+                aria-label={`${dayLabel(n, today)}${mark ? `: ${MARKS.find(([m]) => m === mark)![1].toLowerCase()}` : ''}`}
               >
                 {i + 1}
                 {mark && <Mark of={mark} />}
@@ -242,14 +256,12 @@ export function DailyDays({ progress, day, today, onPick, onClose }: { progress:
         })}
       </ol>
       <p className="dp-marks">
-        <span>
-          <Mark of="first" />
-          First try <b>{count('first')}</b>
-        </span>
-        <span>
-          <Mark of="solved" />
-          Solved <b>{count('solved')}</b>
-        </span>
+        {MARKS.map(([of, name]) => (
+          <span key={of}>
+            <Mark of={of} />
+            {name} <b>{count(of)}</b>
+          </span>
+        ))}
       </p>
     </WindowDialog>
   )
