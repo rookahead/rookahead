@@ -36,7 +36,7 @@ import { useYourRatings } from '../lib/lichessRatings'
 import { loadOnlineSetup } from '../lib/onlineSetup'
 import { speedOf } from '../lib/speed'
 import { gameStats, type MyGame } from '../lib/myGames'
-import { localDayNumber } from '../lib/puzzles'
+import { dayNumber, localDayNumber } from '../lib/puzzles'
 import { navigate } from '../lib/router'
 import { setReviewBadge } from '../lib/reviewBadge'
 import { dayStreak, loadProgress, visitStreak } from '../lib/puzzleStore'
@@ -83,6 +83,8 @@ export function HomePage({ active, settings, updateSettings, onOpenAnalysis }: P
   // Read again on coming back: puzzles solved meanwhile are in it.
   const progress = useMemo(() => loadProgress(), [puzzlesVersion, active])
   const today = localDayNumber(new Date())
+  // The daily puzzle changes at midnight UTC, not yours.
+  const daily = progress.daily?.day === dayNumber(new Date()) ? progress.daily.result : undefined
   const hour = new Date().getHours()
   const phone = useMediaQuery('(max-width: 1140px)')
 
@@ -147,7 +149,7 @@ export function HomePage({ active, settings, updateSettings, onOpenAnalysis }: P
           mistakes: mistakes?.length ?? 0,
           streak,
           solvedToday: progress.days?.last === today,
-          dailyDone: progress.daily?.day === today,
+          dailyDone: !!daily,
           legendary: stats.legendary,
           rating: rating?.over === 'week' ? { change: rating.change, speed: rating.speed } : null,
           trend: stats.trend,
@@ -266,7 +268,7 @@ export function HomePage({ active, settings, updateSettings, onOpenAnalysis }: P
     playSpeed,
     mistakesFixed: progress.today?.day === today ? progress.today.mistakes : 0,
     mistakesWaiting: mistakes ? mistakes.length : null,
-    daily: progress.daily?.day === today ? progress.daily.result : undefined,
+    daily,
     ratingFor: (speed) => (speed ? perfLine(ratings, speed) : rating),
     speeds: perfSpeeds(ratings),
     weakest,

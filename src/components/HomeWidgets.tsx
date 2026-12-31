@@ -8,7 +8,7 @@ import type { Thing } from '../lib/feedThings'
 import { navigate } from '../lib/router'
 import type { BoardTheme } from '../lib/settings'
 import { SPEED_LABEL, type Speed } from '../lib/speed'
-import { changeWidget, GOALS, isGoal, keepOrder, keepRow, lastRow, leftToday, rowOf, targetOf, type GoalId, type HomeWidget, type RowFacts, type StudyCard, type WidgetId } from '../lib/widgets'
+import { changeWidget, dailyLeft, GOALS, isGoal, keepOrder, keepRow, lastRow, rowOf, targetOf, type GoalId, type HomeWidget, type RowFacts, type StudyCard, type WidgetId } from '../lib/widgets'
 import { MomentIcon } from './FeedPost'
 import { MiniBoard } from './MiniBoard'
 import { RowHandle } from './RowHandle'
@@ -164,7 +164,7 @@ export function HomeWidgets({ active, saved, onChange, data, theme, onReview, on
         return {
           picture: <DailyIcon done={done} />,
           name: 'Daily puzzle',
-          line: data.daily === 'solved' ? 'Solved' : data.daily === 'failed' ? 'Tried today' : leftToday(),
+          line: data.daily === 'solved' ? 'Solved' : data.daily === 'failed' ? 'Tried today' : dailyLeft(),
           go: () => navigate('/puzzles/daily'),
           label: `Daily puzzle: ${data.daily ?? 'not done yet'}`,
         }
@@ -445,7 +445,7 @@ function CardRing({ count, of, done }: { count: number; of: number; done: boolea
  * The daily puzzle's own mark: a calendar page shaped like a puzzle piece (a knob on its side, a gap at its foot)
  * with today's date cut out of it, ticked once it's done.
  */
-export function DailyIcon({ done, date = new Date().getDate() }: { done: boolean; /** Of the month: today's, unless it's another day's puzzle. */ date?: number }) {
+export function DailyIcon({ done, date = new Date().getUTCDate() }: { done: boolean; /** Of the month: today's puzzle's, unless it's another day's puzzle. */ date?: number }) {
   const mask = useId()
   return (
     <span className={`goal-icon daily ${done ? 'done' : ''}`} aria-hidden>
