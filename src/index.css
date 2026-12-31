@@ -16702,11 +16702,6 @@ a.gs-brand:focus-visible {
   background: color-mix(in srgb, var(--text) 13%, var(--bg));
 }
 
-.rp-top .rp-focus-btn svg {
-  width: 20px;
-  height: 20px;
-}
-
 /* The gap between them counts as them, so crossing it doesn't close them. */
 .rp-fan:hover::before {
   content: '';
@@ -17733,15 +17728,17 @@ a.gs-brand:focus-visible {
 }
 
 @media (min-width: 1141px) {
-  /* The coach's row and the board, centred in the window. */
+  /* A row over the board (the coach) and one under it (the arrows, beside it), so the board is as big as Analysis's and
+     sits where it does; all of it centred in the window. */
   :root:not([data-focus]) .play-layout.rated-page {
-    --pad-y: 22px;
+    --nav-gap: 12px;
+    --rows-h: calc(var(--player-h) + 20px + var(--nav-gap) + var(--step) + 2 * var(--pill-ring));
     --board-size: round(
       down,
-      max(280px, min(calc(100vh - 2 * var(--pad-y) - var(--player-h) - 20px), calc(100cqw - var(--panel-w) - var(--gap) - 2 * var(--pad-x)), 880px)),
+      max(280px, min(calc(100vh - 2 * var(--pad-y) - var(--rows-h)), calc(100cqw - var(--panel-w) - var(--gap) - 2 * var(--pad-x)), 880px)),
       var(--board-step)
     );
-    --column-h: calc(var(--board-size) + var(--player-h) + 20px);
+    --column-h: calc(var(--board-size) + var(--rows-h));
     padding-top: max(var(--pad-y), calc((100vh - var(--column-h)) / 2));
     padding-bottom: 0;
   }
@@ -17759,7 +17756,7 @@ a.gs-brand:focus-visible {
     margin-bottom: 6px;
   }
 
-  /* Two rows of eight at the column's foot, a little over the arrows. Both have their room from the first pill, so the first
+  /* Two rows of eight, their foot level with the board's, the arrows under them. Both have their room from the first pill, so the first
      row never moves. */
   .puzzles-page .rated-page .rp-row {
     display: grid;
@@ -17787,6 +17784,15 @@ a.gs-brand:focus-visible {
   .rated-page .rp-nav {
     margin-top: 2px;
     margin-bottom: 0;
+  }
+
+  /* (The column's own gap is 14px.) */
+  :root:not([data-focus]) .puzzles-page .rated-page .rp-row {
+    margin-bottom: 0;
+  }
+
+  :root:not([data-focus]) .rated-page :is(.rp-nav, .dp-foot) {
+    margin-top: calc(var(--nav-gap) - 14px);
   }
 }
 
@@ -18630,10 +18636,6 @@ a.gs-brand:focus-visible {
     margin-top: 10px;
   }
 
-  .puzzles-page .puzzle-sprint .rp-under-board .rp-row {
-    margin-bottom: 0;
-  }
-
   .rated-page.puzzle-sprint .rp-under-board .rp-facts {
     margin-top: 0;
   }
@@ -18682,10 +18684,6 @@ a.gs-brand:focus-visible {
   .puzzles-page .puzzle-sprint .rp-under-board {
     gap: 5px;
   }
-
-  .puzzles-page .puzzle-sprint .rp-under-board .rp-row {
-    margin-bottom: 0;
-  }
 }
 
 /* "Solved" is beside its number there, so the hearts are level with it, and the arrows wait in the foot, across from End run. */
@@ -18733,7 +18731,7 @@ a.gs-brand:focus-visible {
 /* A tablet, or a narrow window: whose move it is has a row of its own, and the arrows wait between the buttons. */
 @media (min-width: 641px) and (max-width: 1140px) {
   .puzzles-page.solving .play-layout.puzzle-sprint {
-    --board-size: clamp(264px, var(--app-h) - 470px, 640px);
+    --board-size: clamp(264px, var(--app-h) - 478px, 640px);
   }
 
   .puzzle-sprint .rp-float:not(.placed) {
@@ -33359,10 +33357,11 @@ a.blog-card:not(.latest) .blog-card-desc {
 }
 
 @media (min-width: 1141px) {
-  /* No coach over the board, which takes its height. */
-  :root:not([data-focus]) .play-layout.daily-page {
-    --board-size: round(down, max(280px, min(100vh - 2 * var(--pad-y), 100cqw - var(--panel-w) - var(--gap) - 2 * var(--pad-x), 880px)), var(--board-step));
-    --column-h: var(--board-size);
+  /* No coach over the board, which stays where it is on Rated: its row is empty. */
+  .daily-page .play-board::before {
+    content: '';
+    flex: none;
+    height: calc(var(--player-h) + 10px);
   }
 
   .daily-page .play-panel {

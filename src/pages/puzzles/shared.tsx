@@ -78,15 +78,18 @@ export function togglePuzzleFocus() {
   focusListeners.forEach((l) => l())
 }
 
-/** Whether this puzzle page is in focus (never on a phone); Escape leaves it, once any menu open is closed. */
-export function usePuzzleFocus(phone: boolean): boolean {
-  const on = useSyncExternalStore(
+const useFocusOn = () =>
+  useSyncExternalStore(
     (l) => {
       focusListeners.add(l)
       return () => focusListeners.delete(l)
     },
     () => focusOn,
   )
+
+/** Whether this puzzle page is in focus (never on a phone); Escape leaves it, once any menu open is closed. */
+export function usePuzzleFocus(phone: boolean): boolean {
+  const on = useFocusOn()
   const focused = on && !phone
   useEffect(() => {
     if (!focused) return
@@ -116,11 +119,13 @@ export function GearFan({ focused, children }: { focused: boolean; children: Rea
   )
 }
 
-/** Focus on its own, in the settings button's place where there are no settings (a Sprint run). */
-export function FocusButton({ focused }: { focused: boolean }) {
+/** Focus where there's no settings button to keep it behind (a Sprint run): one of the row's own buttons, with its word. Computers only. */
+export function FocusButton() {
+  const focused = useFocusOn()
   return (
-    <button className="icon-btn panel-gear rp-focus-btn" onClick={togglePuzzleFocus} aria-pressed={focused} aria-label={focused ? 'Leave focus' : 'Focus'} title={focused ? 'Leave focus (Esc)' : 'Focus: a bigger board, nothing else around it'}>
+    <button className="rp-btn rp-focus-btn" onClick={togglePuzzleFocus} title={focused ? 'Leave focus (Esc)' : 'A bigger board, nothing else around it'}>
       <SolidIcon name={focused ? 'unfocus' : 'focus'} />
+      {focused ? 'Leave focus' : 'Focus'}
     </button>
   )
 }

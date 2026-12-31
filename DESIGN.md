@@ -579,7 +579,7 @@ their own colours (the board's blue, pink). Sign up is the board's light square 
 no fades.
 
 **Rated puzzles page** (`.rated-page`, the themes too): Home's coach over the board, its line alone while you solve, then under
-Solved or Missed, with the clock at the row's end, 20px over the board. At the foot of the column beside the board, over the arrows, your last sixteen in two rows of
+Solved or Missed, with the clock at the row's end, 20px over the board. On a computer the board is about as big as Analysis's, with the arrows' row under its foot (12px), never beside it; Daily's and Sprint's are the same size in the same place. Beside the board, their foot level with its foot, your last sixteen in two rows of
 eight pills (32px high, 7px corners) that never move (both rows have their room from the first pill): the rating change, white on the board's blue for a solve
 and red for a miss (a tick or a cross when Rated is off). The puzzle on the board waits as an empty lilac
 pill. A pill opens its puzzle again on the board, played without counting (Jump to next puzzle waits), and is ringed inside its edge while
@@ -595,8 +595,8 @@ Analyse (the Analysis board's icon: a chessboard under a magnifying glass, ANALY
 page, Rating over your rating (30px) with its change in a 28px chip (all the page's numbers are Saira 600, --font-score, from a 2 KB cut in src/fonts with only the digits and signs, the last results and the difficulty and time too; words stay Cabin), and at the row's end your XP and the run in the goal green, a filled 44px chip each (8px corners): the shield and your level over a 4px bar
 along the chip's foot, and the flame and its number. When the points land, "+10 XP" slides from beside the chip into the shield, which
 beats as the bar grows, and the run's number rolls like a combination lock's wheels (back down to 0 on a miss); once
-it's over, the theme, difficulty and time in three thin 12px boxes with their icons, 16px under it. The move arrows at the right, their foot at the
-board's: filled 40px rounds in a pill of the card's colour, 56px high, with 8px round them and between them. No flip button anywhere (F flips).
+it's over, the theme, difficulty and time in three thin 12px boxes with their icons, 16px under it. The move arrows at the right, under the
+board's foot (beside it only in Focus): filled 40px rounds in a pill of the card's colour, 56px high, with 8px round them and between them. No flip button anywhere (F flips).
 **Daily** has no coach, clock, gear or points: a header that never changes (48px round picture, "Presented by", the task in 29px, then its number
 and day, a thin line between them, with a small down arrow, a button to the calendar, then the picture to share and the paper plane), two thin boxes (the time left on today's; who solved it), and one card: a note before it's
 solved, another after, and a Comments button, locked till you finish. Solved, the note is headed by a gold rook cup and "Congrats, you solved it!", and 1.7 s later (the king has
@@ -608,7 +608,7 @@ light blue) and the white rook over the board, the task under it, and at the foo
 it. Behind, big and quiet, one of three by the day: our name, chess pieces, the day's page. Its window is as tall as the screen lets it be: the picture (up to 285px wide; six tenths of a phone's width) at the left, its name, the task and the buttons, one over
 the other, at the right. The day's button opens the calendar, a 420px window on every screen: a month as a chessboard, Sunday first, two quiet greys with
 the day small in each square's corner and how it went in its middle: a green flame at the first try (no wrong move, no hint), a blue tick for any
-other you solved, nothing for one you haven't. Today's square is the main blue, the open day has a thin ring. The comments cover the column, as wide as it and as tall as the board; on a
+other you solved, nothing for one you haven't. Today's square is the main blue, the open day has a thin ring. The comments cover the whole column; on a
 phone they're a sheet that slides up from under the screen to 62% of it, goes back down the same way (a finger drags it from anywhere on it, its list too once that's at its top), and goes on up to the top as you pull it, read down it or write. A famous game's note ends, once solved,
 with Play through the game, a button with who played, how it ended and an arrow, and the look of a played game's Review (the blue line, the cup), over the comments' grey one: the whole of it in Game review. On a phone the bar has only the page's name over its number and
 day, and three dots for Share, Share image and Puzzle calendar (22px icons, 16px words at 500, a thin line between two); the task is the note's heading until it's over; the board is straight under it, then the two boxes and the comments' count as a button with the same thin line and dark words (the bubble, with a lock on its corner till you finish), then the note in what's left of the screen, with who
@@ -637,7 +637,7 @@ Each puzzle of the run is a pill as on Rated. Two rows of eight show beside the 
 A pill opens its puzzle on the board during the run too: it counts for nothing, the clock runs on, the boxes say how it went, and Resume in
 the main blue (or the lilac pill) goes back to the puzzle you were on, from its first move. No links to other sites.
 The settings button opens a window, not a menu: Puzzle types (a second page, with Back), Each run (only with two or
-more types picked) and Start at, every choice a button as Play's times. No settings button during a run: on a computer Focus is in its place, a round button of its own.
+more types picked) and Start at, every choice a button as Play's times. No settings button during a run: on a computer Focus is a button of the row, after End run (or Analyse), with its icon and word ("Leave focus" while it's on).
 Every number is Saira (--font-score), the settings window's too; the modes, the move text and New best are Saira's bold italic (--font-lean, a 9 KB cut
 in src/fonts); other words, window titles too, are Cabin. A new best has a tag in the main blue (28px, slanted 12°, white words) beside the score, and your XP is a chip as tall as it.
 In a run a box is never narrower than its text ("Discovered attack"); phones under 820px tall have no room for the boxes, so with types picked the type is beside the score instead.
