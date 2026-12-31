@@ -116,11 +116,17 @@ export function GearFan({ focused, children }: { focused: boolean; children: Rea
   )
 }
 
-/** Focus on its own, in the settings button's place where there are no settings (a Sprint run). */
+/** Focus where there's no settings button to keep it behind (a Sprint run): across from the arrows and round like them, as Play it out is; pointed at, it opens to its word. */
 export function FocusButton({ focused }: { focused: boolean }) {
+  const label = focused ? 'Leave focus' : 'Focus'
   return (
-    <button className="icon-btn panel-gear rp-focus-btn" onClick={togglePuzzleFocus} aria-pressed={focused} aria-label={focused ? 'Leave focus' : 'Focus'} title={focused ? 'Leave focus (Esc)' : 'Focus: a bigger board, nothing else around it'}>
-      <SolidIcon name={focused ? 'unfocus' : 'focus'} />
+    <button className="rp-cassie rp-focus-btn" onClick={togglePuzzleFocus} aria-pressed={focused} aria-label={label} title={focused ? 'Esc leaves it too' : 'A bigger board, nothing else around it'}>
+      <span className="rp-cassie-key">
+        <SolidIcon name={focused ? 'unfocus' : 'focus'} />
+        <span className="rp-cassie-words">
+          <span>{label}</span>
+        </span>
+      </span>
     </button>
   )
 }
