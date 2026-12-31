@@ -4,7 +4,6 @@ import { ROOK } from '../components/RookLogo'
 import WORDMARK from '../wordmark.json'
 import { canvasToPng, drawBoard, prepareAssets } from './render'
 import type { Color } from './evaluation'
-import type { FrameSpec } from './frame'
 
 export interface DailyPicture {
   no: number
@@ -17,7 +16,6 @@ export interface DailyPicture {
   task: string
   /** The puzzle's done, and how, or it isn't. */
   how: 'open' | 'solved' | 'missed'
-  theme: FrameSpec['theme']
 }
 
 const SAY = { solved: ['I solved it.', 'Can you?'], missed: ['It beat me.', 'Your turn.'], open: ['Can you', 'solve it?'] }
@@ -27,6 +25,8 @@ const SHAPE = '#03195a'
 const BRIGHT = '#2f66ff'
 const TILE = '#dbe5ff'
 const BLUE = '#1b4ef5'
+/** Its board, the same for everyone whatever they play on: our blue, brighter for the dark behind it. */
+const BOARD = { light: '#a8c6ff', dark: '#3a6cf5', lastMove: '' }
 /** How large the shapes behind are drawn: our name, a piece, a calendar page. */
 const NAME = 0.1
 const PIECE = 122
@@ -118,7 +118,7 @@ function days(ctx: Ctx, date: number) {
   )
 }
 
-export async function dailyPicture({ no, date, fen, turn, task, how, theme }: DailyPicture): Promise<File> {
+export async function dailyPicture({ no, date, fen, turn, task, how }: DailyPicture): Promise<File> {
   const [assets] = await Promise.all([prepareAssets(), ...[`800 23px ${DISPLAY}`, `600 16px ${UI}`, `700 15px ${UI}`, `500 13px ${UI}`].map((f) => document.fonts.load(f).catch(() => null))])
   const canvas = document.createElement('canvas')
   canvas.width = WIDTH * SCALE
@@ -146,7 +146,7 @@ export async function dailyPicture({ no, date, fen, turn, task, how, theme }: Da
   ctx.save()
   ctx.setTransform(1, 0, 0, 1, 0, 0)
   const square = Math.round(((WIDTH - PAD * 2) * SCALE) / 8)
-  drawBoard(ctx, { fen, orientation: turn, theme }, (canvas.width - square * 8) / 2, 154 * SCALE, square, assets.pieces)
+  drawBoard(ctx, { fen, orientation: turn, theme: BOARD }, (canvas.width - square * 8) / 2, 154 * SCALE, square, assets.pieces)
   ctx.restore()
   write(task, PAD, 477, `600 16px ${UI}`, '#fff')
 

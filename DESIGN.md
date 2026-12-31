@@ -197,7 +197,7 @@ Shapes are rounded rectangles throughout. Avatars and status dots are the only c
   the sidebar, outlined row buttons. The primary blue is too dark to read as text on charcoal; this lighter blue is
   the same hue.
 - **Dark blue** (--navy, #00206b, the same in both themes): the ground of the site's banners and the rewind, under white words and a light blue, #a8c6ff (never the board's greyer #a5b9e8). Big shapes on it are one step lighter (#002c88), never a purple.
-  Pictures that leave the site (link preview, daily puzzle, channels, the app's opening) are on the logo's near-black navy instead, #000d33, shapes #03195a, with #2f66ff; an invite's is on the pale blue.
+  Pictures that leave the site (link preview, daily puzzle, channels, the app's opening) are on the logo's near-black navy instead, #000d33, shapes #03195a, with #2f66ff (the daily puzzle's board there is #a8c6ff and #3a6cf5 for everyone); an invite's is on the pale blue.
 - **Brand card** ({colors.brand-card}): the one deep-blue card (Play online on Play's front). Its buttons are the primary blue, one
   shade brighter in the same hue, so they sit in the card rather than on it.
 - **Paper** ({colors.paper}): the one white card (Game review), with {colors.on-paper} text and a primary-blue button.

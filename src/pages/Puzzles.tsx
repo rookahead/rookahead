@@ -4,7 +4,7 @@ import type { Key } from '@lichess-org/chessground/types'
 import { Chess, type Square } from 'chess.js'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { Board, boardColors } from '../components/Board'
+import { Board } from '../components/Board'
 import { CoachFace } from '../components/CoachFace'
 import { NavIcon, SolidIcon } from '../components/NavIcons'
 import { PageHeader } from '../components/PageHeader'
@@ -473,7 +473,6 @@ function DailyView({ progress, update, settings, headerSlot, onOpenAnalysis }: V
     turn: playerColor(puzzle),
     task: dailyTask(puzzle).replace(/\.$/, ''),
     how: !over ? ('open' as const) : solved ? ('solved' as const) : ('missed' as const),
-    theme: { lastMove: '', ...boardColors(settings.boardTheme, settings.palette) },
   }
   const top = {
     task: error && !puzzle ? 'Couldn’t load the puzzle.' : puzzle ? dailyTask(puzzle) : '',
