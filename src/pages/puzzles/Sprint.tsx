@@ -548,7 +548,8 @@ function SprintGo({ children, main, onMain }: { children?: ReactNode; main?: str
 }
 
 /** Rated's rating row with the run's own numbers: how many you've solved, and its hearts and clock at the end. */
-function SprintScore({ score, newBest, chips }: { score: number; newBest?: boolean; chips?: ReactNode }) {
+/** `type`: the kind of puzzle, for phones too short for the run's boxes (index.css, .sp-type). */
+function SprintScore({ score, newBest, type, chips }: { score: number; newBest?: boolean; type?: [what: string, name: string]; chips?: ReactNode }) {
   return (
     <section className="rp-score rated sp-score" aria-label="Your run">
       <div className="rp-score-top">
@@ -556,8 +557,12 @@ function SprintScore({ score, newBest, chips }: { score: number; newBest?: boole
         <strong key={score} className="puzzle-num">
           {score}
         </strong>
-        {newBest && (
-          <span className="sp-best">New best</span>
+        {newBest && <span className="sp-best">New best</span>}
+        {type && (
+          <span className="sp-type">
+            {type[0]}
+            <b>{type[1]}</b>
+          </span>
         )}
         <span className="sp-chips">{chips}</span>
       </div>
@@ -846,9 +851,10 @@ function SprintRun(props: { mode: SprintMode; themes: string[]; from: number; re
   const type = shown ? themes.find((t) => shown.themes.includes(t)) : undefined
   // Over the board, at its right edge.
   const clock = left !== null && limit ? <RunClock left={left} /> : undefined
-  const top = <SprintScore score={score} chips={<Hearts strikes={strikes} />} />
+  const named: [string, string] | undefined = type ? [last ? 'Last' : 'Type', themeName(type)] : undefined
+  const top = <SprintScore score={score} type={named} chips={<Hearts strikes={strikes} />} />
   const facts: Fact[] = [
-    type ? ['theme', last ? 'Last' : 'Type', themeName(type)] : ['theme', 'Puzzle', String(history.length + 1)],
+    named ? ['theme', ...named] : ['theme', 'Puzzle', String(history.length + 1)],
     ['difficulty', 'Difficulty', puzzle ? num(puzzle.rating) : '–'],
     ['best', 'Best', best ? String(best) : '–'],
   ]

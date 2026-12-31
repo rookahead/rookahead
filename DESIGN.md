@@ -640,6 +640,7 @@ The settings button opens a window, not a menu: Puzzle types (a second page, wit
 more types picked) and Start at, every choice a button as Play's times. No settings button during a run.
 Every number is Saira (--font-score), the settings window's too; the modes, the move text and New best are Saira's bold italic (--font-lean, a 9 KB cut
 in src/fonts); other words, window titles too, are Cabin. A new best has a tag in the main blue (28px, slanted 12°, white words) beside the score, and your XP is a chip as tall as it.
+In a run a box is never narrower than its text ("Discovered attack"); phones under 820px tall have no room for the boxes, so with types picked the type is beside the score instead.
 Once it's over the page is only how the run went, with no modes and no settings: Play again, which goes to the start page with the same mode picked (as from page to page: turnPage, router.ts), and six boxes
 (played, accuracy, best in a row, time, per puzzle, hardest solved). The run's puzzles take
 the big board's place: "Puzzles played" with All / Missed at the right, then small boards four across, scrolling in the board's height
