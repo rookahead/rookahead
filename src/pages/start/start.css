@@ -205,7 +205,7 @@
   margin: 0 0 22px;
   padding: 0 14px 0 12px;
   border-radius: 14px;
-  background: #0d2a85;
+  background: var(--navy);
   color: #ffffff;
   font: 600 17px/1 var(--font-ui);
   text-decoration: none;
