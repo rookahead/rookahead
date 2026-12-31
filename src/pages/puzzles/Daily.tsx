@@ -4,7 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNo
 import { createPortal } from 'react-dom'
 import { MenuButton } from '../../components/GearMenu'
 import { DOTS } from '../../components/PeopleIcons'
-import { ROOK_CUP } from '../../components/ResultMark'
+import { ResultMark, ROOK_CUP } from '../../components/ResultMark'
 import { AvatarFace } from '../../components/UserCard'
 import { NavIcon, SolidIcon } from '../../components/NavIcons'
 import { FLAME } from '../../components/PuzzleIcons'
@@ -195,10 +195,11 @@ function Words({ story, over, solved, head, from = true }: StoryProps & { head?:
   )
 }
 
-/** The whole game it's from, in Game review: who played, and how it ended. */
-function GameButton({ story, onClick }: { story: Pick<Story, 'from' | 'game'>; onClick: () => void }) {
+/** The whole game it's from, in Game review: who played, and how it ended. `cup`: a phone's, like the way to review a game you've played. */
+function GameButton({ story, cup, onClick }: { story: Pick<Story, 'from' | 'game'>; cup?: boolean; onClick: () => void }) {
   return (
     <button className="dp-game" onClick={onClick}>
+      {cup && <ResultMark result="win" />}
       <span>
         <b>Play through the game</b>
         <small>
@@ -228,7 +229,10 @@ export function DailyTalkKey({ day, over, people }: { day: number; over: boolean
   return (
     <>
       <button className="dp-talk" {...props} aria-label={people && people.comments ? `Comments: ${people.comments}` : 'Comments'}>
-        {over ? <SolidIcon name="comments" /> : <Lock />}
+        <span className={over ? '' : 'shut'}>
+          <SolidIcon name="comments" />
+          {!over && <Lock />}
+        </span>
         {people ? people.comments : ''}
       </button>
       {open && <Discussion day={day} may={people ? people.may : true} phone from={button} onClose={shut} />}
@@ -380,7 +384,7 @@ function NoteWindow({ from, head, story, over, solved, onGame, onPlay, onClose }
                 Play against computer
               </button>
             )}
-            {story && onGame && <GameButton story={story} onClick={onGame} />}
+            {story && onGame && <GameButton cup story={story} onClick={onGame} />}
           </div>
         )}
       </div>
