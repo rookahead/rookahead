@@ -178,7 +178,7 @@ components:
 
 ## Overview
 
-Rookahead reviews your chess games for free. The look should feel calm, sure of itself and a little playful, like a
+Rookahead is where people play chess, review their games and get better, for free. The look should feel calm, sure of itself and a little playful, like a
 good coach: not a casino, not a dashboard. Most of the screen is neutral black and charcoal, so the few things in
 colour are the ones that matter. On every page, at most **one white card** (the thing to do next, like Game review)
 and **one deep-blue card** (the other big way in, like Play online) lead the eye. Everything else is a flat charcoal
@@ -267,7 +267,8 @@ ROOKAHEAD in one word, drawn, not typed (src/wordmark.json, from Russo One, OFL)
 - Beside the logo tile it's 13.5px tall at the capitals, centred on the tile by its capitals.
 - In the sidebar it's stacked, ROOK over AHEAD, beside the rook: R and K grey (#8c8c90), the O's in the text colour
   each with the coach's oval eye in the page's colour, set towards its right (looking ahead), AHEAD in the text colour.
-- On the sign-in page it fills the blue half, its letters flying in.
+- On the pages before the app (Get started, the account page, invites, the rewind) and the blog it's the sidebar's
+  logo again, larger: black and white, no tile, the rook as tall as the two lines.
 
 ### Hierarchy
 

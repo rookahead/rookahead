@@ -912,9 +912,9 @@ svg {
   }
 }
 
-/* The mark on the site: black and white, a black rook on a square white tile (white on black in the light theme), so
-   it never clashes with the page's colours. (The logo everywhere else, the tab icon and app icons, is dark blue on
-   Clear blue.) "ahead" is grey beside it (.wordmark-tail). */
+/* The mark inside the app: black and white, a black rook on a square white tile (white on black in the light theme), so
+   it never clashes with the page's colours. (The tab icon and app icons are dark blue on Clear blue.) In the sidebar, on
+   the pages before the app and on the blog it has no tile. "ahead" is grey beside it (.wordmark-tail). */
 .brand-logo {
   flex-shrink: 0;
   width: 30px;

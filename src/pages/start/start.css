@@ -111,25 +111,53 @@
 .gs-brand {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: calc(var(--logo) * 0.37);
+}
+
+/* The sidebar's logo, larger: black and white, no tile, the rook as tall (--logo) as the name's two lines and as far
+   from it. */
+.gs {
+  --logo: 42px;
+  --logo-ink: var(--text);
+}
+
+:root[data-theme='light'] .gs {
+  --logo-ink: #111113;
+}
+
+/* The rewind's page is the dark blue in both themes. */
+:root .year-start .gs {
+  --logo-ink: #ffffff;
 }
 
 .gs-head .gs-brand {
   margin-right: auto;
 }
 
-.gs .brand-logo {
-  width: 52px;
-  height: 52px;
+:root .gs .brand-logo {
+  width: calc(var(--logo) * 15 / 18);
+  height: var(--logo);
+  background: none;
+  color: var(--logo-ink);
 }
 
+/* Its drawing has room around it, taken off here. */
 .gs .brand-logo svg {
-  width: 38px;
-  height: 38px;
+  width: calc(var(--logo) * 24 / 18);
+  height: calc(var(--logo) * 24 / 18);
+  margin: calc(var(--logo) * -3 / 18) calc(var(--logo) * -4.5 / 18);
 }
 
-:root[data-theme='light'] .gs .brand-logo {
-  background: #333338;
+.gs :is(.wm-eye, .wm-ahead) {
+  fill: var(--logo-ink);
+}
+
+.year-start .gs .wm-pupil {
+  fill: var(--navy);
+}
+
+:root .year-start .gs .wm-dim {
+  fill: #8c8c90;
 }
 
 .gs .wordmark-stack {
@@ -176,6 +204,16 @@
 .gs-section {
   min-height: min(100vh, 820px);
   padding: 64px 0;
+}
+
+/* The end of our line, in the brand's blue. */
+.gs-words h1 span {
+  display: block;
+  color: #a8c6ff;
+}
+
+:root[data-theme='light'] .gs-words h1 span {
+  color: var(--navy);
 }
 
 .gs-words p {
@@ -1144,14 +1182,8 @@ a.gs-tile:hover {
   font-size: 17px;
 }
 
-.gs-foot .brand-logo {
-  width: 46px;
-  height: 46px;
-}
-
-.gs-foot .brand-logo svg {
-  width: 33px;
-  height: 33px;
+.gs-foot .gs-brand {
+  --logo: 37px;
 }
 
 .gs-foot .wordmark-stack {
@@ -1271,18 +1303,8 @@ a.gs-tile:hover {
     gap: 8px;
   }
 
-  .gs-head .brand-logo {
-    width: 40px;
-    height: 40px;
-  }
-
-  .gs-head .brand-logo svg {
-    width: 29px;
-    height: 29px;
-  }
-
   .gs-head .gs-brand {
-    gap: 7px;
+    --logo: 33px;
   }
 
   .gs-head .wordmark-stack {

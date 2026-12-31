@@ -215,17 +215,19 @@ h3 {
 .brand {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: calc(var(--logo) * 0.37);
   text-decoration: none;
+  --logo: 28px;
 }
 
-/* The mark, as in the app's sidebar: black and white, a square tile in the text's colour with the rook in the page's. */
+/* The mark, as in the app's sidebar: black and white, no tile, as tall as the name's two lines. (Its drawing has room
+   around it, taken off here.) */
 .brand > svg {
-  width: 34px;
-  height: 34px;
-  padding: 6px;
-  background: var(--text);
-  fill: var(--bg);
+  flex: none;
+  width: calc(var(--logo) * 24 / 18);
+  height: calc(var(--logo) * 24 / 18);
+  margin: calc(var(--logo) * -3 / 18) calc(var(--logo) * -4.5 / 18);
+  fill: var(--text);
 }
 
 /* The name in two lines, as in the app: ROOK's R and K dimmed, its O's the coach's eyes looking right, AHEAD under it. */
@@ -2909,10 +2911,8 @@ kbd {
     display: none;
   }
 
-  .brand > svg {
-    width: 30px;
-    height: 30px;
-    padding: 5px;
+  .brand {
+    --logo: 26px;
   }
 
   .wordmark-stack svg {
