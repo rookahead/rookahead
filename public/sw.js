@@ -24,8 +24,8 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url)
   if (url.origin !== location.origin) return
 
-  // The plain pages (About, Privacy, the blog, the embed viewer) aren't the app: leave them to the network.
-  if (/^\/(about|privacy|blog|embed)/.test(url.pathname)) return
+  // The plain pages (About, Privacy, Donate, the blog, the embed viewer) aren't the app: leave them to the network.
+  if (/^\/(about|privacy|donate|blog|embed)/.test(url.pathname)) return
 
   if (request.mode === 'navigate') {
     // The app is one page: any address opens it, and the router takes over.
