@@ -32,6 +32,13 @@
   --brand-card-text: var(--t-opc);
   --btn: rgba(255, 255, 255, 0.085);
   --btn-hover: rgba(255, 255, 255, 0.14);
+  /* The app's buttons: the main one's strong blue, and the rest filled (pale blue on the light page). */
+  --main: var(--t-vivid);
+  --main-ink: var(--t-on-vivid);
+  --main-hover: color-mix(in srgb, var(--main) 88%, #ffffff);
+  --fill: var(--btn);
+  --fill-hover: var(--btn-hover);
+  --fill-ink: var(--text);
   /* Donate's heart: GitHub Sponsors' pink, apart from every colour theme (as in the app). */
   --heart: #db61a2;
   --font-display: 'Elms Sans', 'DM Sans', sans-serif;
@@ -63,6 +70,12 @@
   --brand-card-text: var(--t-opc);
   --btn: rgba(0, 0, 0, 0.06);
   --btn-hover: rgba(0, 0, 0, 0.1);
+  --main: var(--t-primary);
+  --main-ink: var(--t-on-primary);
+  --main-hover: color-mix(in srgb, var(--main) 90%, #000000);
+  --fill: color-mix(in srgb, var(--main) 8%, #ffffff);
+  --fill-hover: color-mix(in srgb, var(--main) 14%, #ffffff);
+  --fill-ink: color-mix(in srgb, var(--main) 84%, #000000);
   --heart: #bf3989;
 }
 
@@ -456,7 +469,7 @@ h3 {
   margin-right: 6px;
   padding: 0 6px 0 12px;
   border: 0;
-  border-radius: 999px;
+  border-radius: 8px;
   background: var(--btn);
   color: var(--text-2);
   font: 500 14.5px var(--font-ui);
@@ -490,7 +503,7 @@ h3 {
 kbd {
   min-width: 24px;
   padding: 2px 6px;
-  border-radius: 7px;
+  border-radius: 5px;
   background: var(--btn);
   box-shadow: inset 0 0 0 1px var(--line);
   color: var(--muted);
@@ -510,9 +523,9 @@ kbd {
   display: inline-block;
   margin-left: 8px;
   padding: 9px 18px;
-  border-radius: 999px;
-  background: var(--brand);
-  color: var(--brand-ink);
+  border-radius: 8px;
+  background: var(--main);
+  color: var(--main-ink);
   font-family: var(--font-display);
   font-size: 15px;
   font-weight: 700;
@@ -521,7 +534,7 @@ kbd {
 }
 
 .app-btn:hover {
-  filter: brightness(1.08);
+  background: var(--main-hover);
 }
 
 /* ── Blog index ──────────────────────────────────────────── */
