@@ -17569,10 +17569,10 @@ a.gs-brand:focus-visible {
   }
 }
 
-/* On a phone, in Rated and Sprint, a small soft glow and a slow pulse: a copy of the button behind it swells a little past
+/* On a phone, a small soft glow and a slow pulse: a copy of the button behind it swells a little past
    its edges as it brightens, and sinks back out of sight. It fades out inside the 12px between the row's buttons. */
 @media (max-width: 1140px) {
-  .rated-page:not(.puzzle-mistakes) .rp-bar-foot .rp-go-acts {
+  .rated-page .rp-bar-foot .rp-go-acts {
     gap: 12px;
   }
 
@@ -17580,7 +17580,7 @@ a.gs-brand:focus-visible {
     gap: 12px;
   }
 
-  .rated-page:not(.puzzle-mistakes) .rp-glow {
+  .rated-page .rp-glow {
     border-radius: 8px;
     background: var(--go-blue);
     box-shadow: 0 0 6px color-mix(in srgb, var(--go-blue) 50%, transparent);
@@ -17591,12 +17591,12 @@ a.gs-brand:focus-visible {
       rp-pulse 1.3s cubic-bezier(0.37, 0, 0.63, 1) 1s infinite alternate;
   }
 
-  .rated-page:not(.puzzle-mistakes) .rp-glow::before,
-  .rated-page:not(.puzzle-mistakes) .rp-glow::after {
+  .rated-page .rp-glow::before,
+  .rated-page .rp-glow::after {
     display: none;
   }
 
-  .rated-page:not(.puzzle-mistakes) .rp-glow.still {
+  .rated-page .rp-glow.still {
     animation: none;
   }
 }
@@ -17609,7 +17609,7 @@ a.gs-brand:focus-visible {
 }
 
 @media (max-width: 1140px) and (prefers-reduced-motion: reduce) {
-  .rated-page:not(.puzzle-mistakes) .rp-glow {
+  .rated-page .rp-glow {
     animation: none;
   }
 }
@@ -18166,10 +18166,6 @@ a.gs-brand:focus-visible {
 
   .rated-page .rp-bar-foot .rp-morph-to {
     font-size: 16px;
-  }
-
-  .puzzle-mistakes .rp-bar-foot .rp-go-acts {
-    gap: 6px;
   }
 
   .rp-facts dt svg {
