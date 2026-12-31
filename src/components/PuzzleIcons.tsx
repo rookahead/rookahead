@@ -57,6 +57,14 @@ const ICONS = {
   // A solved puzzle's numbers (Rated): its theme and how hard it was; its time has the clock.
   theme: <path d="M4.5 4.5h6v6h-6zM13.5 4.5h6v6h-6zM4.5 13.5h6v6h-6zM13.5 13.5h6v6h-6z" />,
   difficulty: <path d="M5 20v-8M12 20V5M19 20v-6M3 20h18" />,
+  // Sprint's: your best run, and how a past puzzle went.
+  best: <path d="M7.5 4h9v5.500a4.500 4.500 0 0 1-9 0zM7.500 5.500H4.500v1.500a3 3 0 0 0 3 3M16.500 5.500h3v1.500a3 3 0 0 1-3 3M12 14v3.500M8.500 20h7" />,
+  result: (
+    <>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M8.500 12.300l2.400 2.400 4.600-5" />
+    </>
+  ),
   // Play it out: a position played on against the computer.
   playout: (
     <>

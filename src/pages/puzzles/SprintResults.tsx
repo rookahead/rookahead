@@ -18,6 +18,9 @@ export interface RunEntry {
   ms?: number
 }
 
+/** How many boards are drawn at first, and more each time you near the last: a run can be hundreds long. */
+const BOARDS = 48
+
 /** Which of the run's puzzles show. */
 export type Shown = 'all' | 'missed'
 
@@ -31,14 +34,14 @@ export function RunStats({ history }: { history: RunEntry[] }) {
   const s = sprintStats(history)
   const rows: [string, string][] = [
     ['Played', String(s.played)],
-    ['Solved', `${s.percent}%`],
+    ['Accuracy', `${s.percent}%`],
     ['Best in a row', String(s.inARow)],
     ['Time', s.ms === null ? '–' : clockFace(Math.round(s.ms / 1000))],
     ['Per puzzle', s.perPuzzle === null ? '–' : `${(s.perPuzzle / 1000).toFixed(1)}s`],
     ['Hardest solved', s.hardest === null ? '–' : num(s.hardest)],
   ]
   return (
-    <dl className="sr-stats">
+    <dl className="rp-facts sr-facts">
       {rows.map(([label, value]) => (
         <div key={label}>
           <dt>{label}</dt>
@@ -85,6 +88,16 @@ export function RunPuzzles({ history, shown, onShown, from, settings, onOpen }: 
   useEffect(() => {
     if (first !== null) grid.current?.querySelector(`[data-at="${first}"]`)?.scrollIntoView({ block: 'center' })
   }, [first])
+  const [drawn, setDrawn] = useState(BOARDS + (from ?? 0))
+  const end = useRef<HTMLDivElement>(null)
+  const listed = history.map((e, i) => [e, i] as const).filter(([e]) => e.line && (shown === 'all' || !e.solved))
+  const more = listed.length > drawn
+  useEffect(() => {
+    if (!more || !end.current) return
+    const near = new IntersectionObserver(([e]) => e.isIntersecting && setDrawn((n) => n + BOARDS), { root: phone ? null : grid.current, rootMargin: '600px' })
+    near.observe(end.current)
+    return () => near.disconnect()
+  }, [more, drawn, phone])
   const missed = history.filter((e) => !e.solved).length
   const none = shown === 'missed' && !missed
   return (
@@ -103,15 +116,12 @@ export function RunPuzzles({ history, shown, onShown, from, settings, onOpen }: 
       </header>
       {none && <p className="sr-none">You didn’t miss any.</p>}
       <div className="sr-grid" ref={grid}>
-        {history.map(
-          (e, i) =>
-            e.line &&
-            (shown === 'all' || !e.solved) && (
-              <div key={i} data-at={i}>
-                <PuzzleTile entry={e} line={e.line} settings={settings} onOpen={() => onOpen(i)} />
-              </div>
-            ),
-        )}
+        {listed.slice(0, drawn).map(([e, i]) => (
+          <div key={i} data-at={i}>
+            <PuzzleTile entry={e} line={e.line!} settings={settings} onOpen={() => onOpen(i)} />
+          </div>
+        ))}
+        {more && <div ref={end} aria-hidden />}
       </div>
       {!phone && <ScrollHandle target={grid} />}
     </section>

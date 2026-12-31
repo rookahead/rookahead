@@ -504,3 +504,21 @@ export function usePathname(): string {
 }
 
 export const useRoute = (): Route => routeFor(usePathname())
+
+/** A change of the whole page that isn't a change of address (Sprint's results to its start), shown as one, from its top. */
+export function turnPage(update: () => void): void {
+  if (!('startViewTransition' in document) || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    flushSync(update)
+    return window.scrollTo(0, 0)
+  }
+  const root = document.documentElement
+  const wasAt = window.scrollY
+  void startViewTransition(() => {
+    flushSync(update)
+    skipFades()
+    window.scrollTo(0, 0)
+    root.style.setProperty('--page-was-at', `${-wasAt}px`)
+  }, 'page-change')
+    .finished.catch(() => {})
+    .finally(() => root.style.removeProperty('--page-was-at'))
+}
