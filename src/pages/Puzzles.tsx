@@ -92,7 +92,7 @@ export function PuzzlesPage({ settings, updateSettings, onOpenAnalysis }: Props)
       {/* Phones: a mode's bar has Back; the start page has no bar. */}
       {/* A mode on a phone has the game pages' top (Back, the logo, its settings; Rated only a bare arrow and its settings); the list of themes, a page bar. */}
       {!hub && phone ? (
-        <CoachTop back={known ? { to: '/puzzles/themes', name: 'Puzzle themes' } : { to: '/puzzles', name: 'Puzzles' }} plain={tab === 'rated' || tab === 'daily' || Boolean(known)}>
+        <CoachTop back={known ? { to: '/puzzles/themes', name: 'Puzzle themes' } : { to: '/puzzles', name: 'Puzzles' }} plain={tab !== 'mistakes'}>
           <span ref={setHeaderSlot} className="page-header-slot" />
         </CoachTop>
       ) : (

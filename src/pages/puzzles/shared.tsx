@@ -386,7 +386,7 @@ export function SettingsMenu({ open, onClose, label = 'Puzzle settings', childre
     const away = (e: PointerEvent) => {
       const t = e.target as Element
       // Sprint's Puzzle types list opens over the page, outside the menu: a click in it isn't a click away.
-      if (!box.current?.contains(t) && !t.closest(`[aria-label="${label}"], .sprint-menu`)) onClose()
+      if (!box.current?.contains(t) && !t.closest(`[aria-label="${label}"]`)) onClose()
     }
     const esc = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
     document.addEventListener('pointerdown', away)
@@ -491,7 +491,7 @@ export function FloatingArrows({ children }: { children: ReactNode }) {
   )
 }
 
-/** Coach hint: whether the coach says what there is to win ("Find the move that wins a rook."). One setting for Rated, Daily and Sprint. */
+/** Coach hint: whether the coach says what there is to win ("Find the move that wins a rook."). One setting for Rated and Daily. */
 export function CoachHintSwitch({ progress, update }: { progress: PuzzleProgress; update: Update }) {
   return (
     <label className="pref-row">

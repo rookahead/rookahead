@@ -1,5 +1,5 @@
 // Rated puzzles' parts beside and under the board: your rating and run, and your last twenty as rating changes.
-import { useEffect, useLayoutEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
 import { Flame, PuzzleIcon } from '../../components/PuzzleIcons'
 import { Wheels } from '../../components/Wheels'
 import { XpChip } from '../../components/Xp'
@@ -18,7 +18,7 @@ const Mark = ({ d }: { d: string }) => (
 )
 
 /** A number of the puzzle's own: its icon, its name and what it was. */
-export type Fact = ['theme' | 'difficulty' | 'clock', string, string]
+export type Fact = ['theme' | 'difficulty' | 'clock' | 'best' | 'result', string, string]
 
 const COUNT_MS = 500
 
@@ -87,22 +87,30 @@ export const PuzzleFacts = ({ facts }: { facts: Fact[] }) => (
           <PuzzleIcon name={icon} />
           {what}
         </dt>
-        <dd title={value}>{value}</dd>
+        <dd title={value} className={value === 'Solved' ? 'good' : value === 'Missed' ? 'bad' : undefined}>
+          {value}
+        </dd>
       </div>
     ))}
   </dl>
 )
 
+export interface Pill {
+  key: string
+  won: boolean
+  what: ReactNode
+  title: string
+  open?: boolean
+  onClick?: () => void
+}
+
 /**
- * Your last twenty rated puzzles, oldest first: how far each moved your rating, in the board's blue for a solve and
- * red for a miss (a tick or a cross when Rated was off). The one on the board waits at the end as an empty pill. A
- * pill opens its puzzle again on the board (`onOpen`), to play without counting; `open` is the one on the board.
- * Meanwhile the puzzle you hadn't finished waits, and its empty pill goes back to it (`onBack`). Beside the board it's two
- * rows, the last sixteen. On a phone it's one row, which scrolls sideways (a wheel does it too) and fades where there's
- * more; the one on the board is kept in view.
+ * Results in pills, oldest first, in the board's blue for a solve and red for a miss; the one on the board waits at the
+ * end as an empty pill (`playing`), and with a past one open it goes back to it (`onBack`). Beside the board it's two rows, the last sixteen.
+ * On a phone it's one row, which scrolls sideways (a wheel does it too) and fades where there's more; the one on the
+ * board is kept in view.
  */
-export function RecentResults({ recent, playing, open, onOpen, onBack }: { recent: PuzzleProgress['recent']; playing: boolean; open?: string | null; onOpen?: (line: string) => void; onBack?: () => void }) {
-  const shown = recent.slice(-(playing ? RECENT_RESULTS - 1 : RECENT_RESULTS))
+export function ResultRow({ pills, playing, label, more, onMore, onBack, back = 'Back to your puzzle' }: { pills: Pill[]; playing: boolean; label: string; /** How many more there are than show; pressing it opens them all. */ more?: number; onMore?: () => void; onBack?: () => void; back?: string }) {
   const row = useRef<HTMLOListElement>(null)
   useEffect(() => {
     const el = row.current
@@ -128,12 +136,12 @@ export function RecentResults({ recent, playing, open, onOpen, onBack }: { recen
     }
   }, [])
   // At the newest, or at the past one on the board where it's out of view.
-  const newest = shown.at(-1)
-  const newestKey = `${shown.length}:${newest?.id}:${playing}`
+  const open = pills.findIndex((p) => p.open)
+  const newestKey = `${pills.length}:${pills.at(-1)?.key}:${playing}`
   useLayoutEffect(() => {
     const el = row.current
     if (!el) return
-    const at = open ? el.querySelector<HTMLElement>('li.open') : null
+    const at = open >= 0 ? el.querySelector<HTMLElement>('li.open') : null
     if (!at) el.scrollLeft = el.scrollWidth
     else {
       const box = el.getBoundingClientRect()
@@ -142,28 +150,51 @@ export function RecentResults({ recent, playing, open, onOpen, onBack }: { recen
     }
   }, [newestKey, open])
   return (
-    <ol ref={row} className="rp-recent rp-row" aria-label="Your last puzzles">
-      {shown.map((r, i) => {
-        const what = r.delta != null ? signed(r.delta) : <Mark d={r.won ? TICK : CROSS} />
-        const title = `${r.won ? 'Solved' : 'Missed'}${r.delta != null ? ` · ${signed(r.delta)}` : ''}`
-        const line = r.line
-        return (
-          <li key={`${r.id}-${i}`} className={`${r.won ? 'won' : 'lost'} ${line && line === open ? 'open' : ''}`}>
-            {line && onOpen ? (
-              <button onClick={() => onOpen(line)} title={`${title} · Play it again`} aria-current={line === open || undefined}>
-                {what}
-              </button>
-            ) : (
-              <span title={title}>{what}</span>
-            )}
-          </li>
-        )
-      })}
+    <ol ref={row} className={`rp-recent rp-row ${more ? 'has-more' : ''}`} aria-label={label}>
+      {more ? (
+        <li className="more">
+          <button onClick={onMore} aria-label={`${more} more. See them all`} title="See them all">
+            +{num(more)}
+          </button>
+        </li>
+      ) : null}
+      {pills.map((p) => (
+        <li key={p.key} className={`${p.won ? 'won' : 'lost'} ${p.open ? 'open' : ''}`}>
+          {p.onClick ? (
+            <button onClick={p.onClick} title={p.title} aria-current={p.open || undefined}>
+              {p.what}
+            </button>
+          ) : (
+            <span title={p.title}>{p.what}</span>
+          )}
+        </li>
+      ))}
       {playing && (
         <li className="now" aria-label={onBack ? undefined : 'This puzzle'}>
-          {onBack && <button onClick={onBack} aria-label="Back to your puzzle" title="Back to your puzzle" />}
+          {onBack && <button onClick={onBack} aria-label={back} title={back} />}
         </li>
       )}
     </ol>
   )
+}
+
+/**
+ * Your last twenty rated puzzles: how far each moved your rating (a tick or a cross when Rated was off). A pill opens its
+ * puzzle again on the board (`onOpen`), to play without counting; `open` is the one on the board. Meanwhile the puzzle
+ * you hadn't finished waits (`onBack`).
+ */
+export function RecentResults({ recent, playing, open, onOpen, onBack }: { recent: PuzzleProgress['recent']; playing: boolean; open?: string | null; onOpen?: (line: string) => void; onBack?: () => void }) {
+  const pills = recent.slice(-(playing ? RECENT_RESULTS - 1 : RECENT_RESULTS)).map((r, i): Pill => {
+    const line = r.line
+    const title = `${r.won ? 'Solved' : 'Missed'}${r.delta != null ? ` · ${signed(r.delta)}` : ''}`
+    return {
+      key: `${r.id}-${i}`,
+      won: r.won,
+      what: r.delta != null ? signed(r.delta) : <Mark d={r.won ? TICK : CROSS} />,
+      title: line && onOpen ? `${title} · Play it again` : title,
+      open: Boolean(line && line === open),
+      onClick: line && onOpen ? () => onOpen(line) : undefined,
+    }
+  })
+  return <ResultRow pills={pills} playing={playing} label="Your last puzzles" onBack={onBack} />
 }
