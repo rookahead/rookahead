@@ -144,7 +144,7 @@ export function DailyStory({ story, day, over, solved, people, phone }: { story:
           {story && <small>{story.from}</small>}
         </div>
         <button ref={button} className="dp-open" disabled={!over} onPointerEnter={() => over && void askTalk(day)} onClick={() => setOpen(true)} title={over ? undefined : 'Opens when you finish'}>
-          <SolidIcon name="chat" />
+          <SolidIcon name="comments" />
           Comments {count > 0 && <span>{count}</span>}
           <i>
             {over && people && (

@@ -31729,13 +31729,13 @@ a.blog-card:not(.latest) .blog-card-desc {
 
 .dp-by b {
   color: var(--text);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .dp-top h1 {
   margin: 5px 0 13px;
   color: var(--text);
-  font: 700 29px/36px var(--font-ui);
+  font: 600 29px/36px var(--font-ui);
   letter-spacing: 0;
 }
 
@@ -31754,7 +31754,7 @@ a.blog-card:not(.latest) .blog-card-desc {
   border-radius: 8px;
   background: var(--rp-fill);
   color: var(--rp-ink);
-  font: 700 15px/1 var(--font-ui);
+  font: 600 15px/1 var(--font-ui);
   white-space: nowrap;
   cursor: pointer;
 }
@@ -31828,7 +31828,7 @@ a.blog-card:not(.latest) .blog-card-desc {
 }
 
 .dp-facts .dp-words {
-  font: 700 16px/1 var(--font-ui);
+  font: 600 16px/1 var(--font-ui);
 }
 
 .dp-faces {
@@ -31862,7 +31862,7 @@ a.blog-card:not(.latest) .blog-card-desc {
 .dp-story p {
   margin: 0 0 12px;
   color: var(--text);
-  font: 500 18px/26px var(--font-ui);
+  font: 400 18px/26px var(--font-ui);
 }
 
 /* How it went, over the note. */
@@ -31872,7 +31872,7 @@ a.blog-card:not(.latest) .blog-card-desc {
   align-items: center;
   gap: 9px;
   color: var(--text);
-  font: 700 18px/26px var(--font-ui);
+  font: 600 18px/26px var(--font-ui);
 }
 
 .dp-story h2 svg {
@@ -31906,7 +31906,7 @@ a.blog-card:not(.latest) .blog-card-desc {
 .dp-story small {
   display: block;
   color: var(--text-2);
-  font: 500 15px/21px var(--font-ui);
+  font: 400 15px/21px var(--font-ui);
 }
 
 .dp-story h2 button {
@@ -31916,7 +31916,7 @@ a.blog-card:not(.latest) .blog-card-desc {
   border: 0;
   background: none;
   color: var(--muted);
-  font: 600 15px/21px var(--font-ui);
+  font: 500 15px/21px var(--font-ui);
   cursor: pointer;
 }
 
@@ -31936,7 +31936,7 @@ a.blog-card:not(.latest) .blog-card-desc {
   border-radius: 8px;
   background: var(--rp-fill);
   color: var(--rp-ink);
-  font: 700 16px/1 var(--font-ui);
+  font: 600 16px/1 var(--font-ui);
   cursor: pointer;
 }
 
@@ -31995,6 +31995,7 @@ a.blog-card:not(.latest) .blog-card-desc {
 }
 
 .dp-foot .rp-btn {
+  font-weight: 600;
   cursor: pointer;
 }
 
@@ -32035,7 +32036,7 @@ a.blog-card:not(.latest) .blog-card-desc {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font: 700 17px/1 var(--font-ui);
+  font: 600 17px/1 var(--font-ui);
 }
 
 .dp-month .icon-btn:disabled {
@@ -32276,13 +32277,13 @@ a.blog-card:not(.latest) .blog-card-desc {
 
 .dp-congrats h3 {
   margin: 4px 0 0;
-  font: 800 34px/40px var(--font-ui);
+  font: 600 34px/40px var(--font-ui);
 }
 
 .dp-congrats p {
   margin: 4px 0 24px;
   color: var(--text-2);
-  font: 500 18px/26px var(--font-ui);
+  font: 400 18px/26px var(--font-ui);
 }
 
 .dp-congrats-acts {
@@ -32293,19 +32294,9 @@ a.blog-card:not(.latest) .blog-card-desc {
   gap: 10px;
 }
 
-.dp-congrats-acts .btn {
-  height: 52px;
-  margin: 0;
-  gap: 9px;
-  border-radius: 12px;
-  font-size: 17px;
-}
-
-.dp-congrats-acts .btn svg {
+.dp-congrats-acts svg {
   width: 21px;
   height: 21px;
-  fill: currentColor;
-  stroke: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -32321,6 +32312,7 @@ a.blog-card:not(.latest) .blog-card-desc {
   flex-direction: column;
   gap: 12px;
   padding: 0 20px 20px;
+  outline: none;
 }
 
 .dp-to-who {
@@ -32425,12 +32417,22 @@ a.blog-card:not(.latest) .blog-card-desc {
   gap: 8px;
 }
 
-.dp-send-acts .btn {
-  flex: 1;
+/* The windows' buttons, as the puzzles': filled, less round. */
+:is(.dp-send-acts, .dp-congrats-acts, .dp-to) :is(.btn, .rp-btn) {
   height: 44px;
   margin: 0;
-  padding: 0 8px;
-  white-space: nowrap;
+  padding: 0 14px;
+  justify-content: center;
+  border-radius: 8px;
+  font: 600 16px/1 var(--font-ui);
+}
+
+.dp-send-acts > button {
+  flex: 1;
+}
+
+:is(.dp-send-acts, .dp-congrats-acts, .dp-to) .rp-btn:disabled {
+  opacity: 0.5;
 }
 
 .sheet .dp-send {
@@ -32479,7 +32481,7 @@ a.blog-card:not(.latest) .blog-card-desc {
 .dt h2 {
   margin: 0;
   color: var(--text);
-  font: 700 20px/28px var(--font-ui);
+  font: 600 20px/28px var(--font-ui);
 }
 
 .dt h2 span {
@@ -32511,7 +32513,7 @@ a.blog-card:not(.latest) .blog-card-desc {
   border: 0;
   background: none;
   color: var(--muted);
-  font: 700 15px/28px var(--font-ui);
+  font: 600 15px/28px var(--font-ui);
   cursor: pointer;
 }
 
@@ -32586,7 +32588,7 @@ a.blog-card:not(.latest) .blog-card-desc {
   min-width: 0;
   overflow: hidden;
   color: inherit;
-  font-weight: 700;
+  font-weight: 600;
   text-decoration: none;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -32742,7 +32744,7 @@ a.blog-card:not(.latest) .blog-card-desc {
 
 .dt-private a {
   color: var(--link);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .dialog.sheet.bottom:has(.dt) {

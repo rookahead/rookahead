@@ -117,7 +117,7 @@ export function DailyCongrats({ day, onShare, onClose }: { day: number; onShare:
         <h3>Well done!</h3>
         <p>Think your friends can solve it too?</p>
         <div className="dp-congrats-acts">
-          <button className="btn line-btn" onClick={close}>
+          <button className="rp-btn" onClick={close}>
             Close
           </button>
           <button

@@ -51,6 +51,9 @@ function Frame({ title, onClose, children }: { title: string; onClose: () => voi
 export function DailySend({ no, onClose }: { no: number; onClose: () => void }) {
   const { link, copied, copy } = useLink(no)
   const guest = useAccount().status === 'guest'
+  // Not on the search, where a sheet puts it: a phone's keyboard would cover your friends.
+  const box = useRef<HTMLDivElement>(null)
+  useEffect(() => box.current?.focus({ preventScroll: true }), [])
   const more = async () => {
     try {
       await shareLink({ title: `Daily puzzle #${no}`, url: link })
@@ -60,14 +63,14 @@ export function DailySend({ no, onClose }: { no: number; onClose: () => void }) 
   }
   return (
     <Frame title="Share" onClose={onClose}>
-      <div className="dp-to">
+      <div ref={box} className="dp-to" tabIndex={-1}>
         <div className="dp-to-who">{guest ? <PeopleGuest title="Send it to a friend">Sign up to add your friends.</PeopleGuest> : <ToFriends no={no} onClose={onClose} />}</div>
         <div className="dp-send-acts">
           <button className="btn accent-btn" onClick={() => void copy()}>
             {copied ? 'Copied' : 'Copy link'}
           </button>
           {canShare() && (
-            <button className="btn line-btn" onClick={() => void more()}>
+            <button className="rp-btn" onClick={() => void more()}>
               Other apps
             </button>
           )}
@@ -95,7 +98,7 @@ function ToFriends({ no, onClose }: { no: number; onClose: () => void }) {
     return (
       <div className="dp-to-none">
         <p>You can send it to your friends. Add one first.</p>
-        <button className="btn line-btn" onClick={(e) => leaveFor('/friends', e.currentTarget, onClose)}>
+        <button className="rp-btn" onClick={(e) => leaveFor('/friends', e.currentTarget, onClose)}>
           Add a friend
         </button>
       </div>
@@ -169,12 +172,12 @@ export function DailyPictureWindow({ picture, onClose }: { picture: DailyPicture
       <div className="dp-send">
         <div className="dp-pic">{drawn ? <img src={drawn.url} alt={`Daily puzzle #${spec.no}. ${drawn.words}`} /> : failed && <p>Couldn’t draw the picture. The link still works.</p>}</div>
         <div className="dp-send-acts">
-          <button className={sends ? 'btn line-btn' : 'btn accent-btn'} onClick={() => void copy()}>
+          <button className={sends ? 'rp-btn' : 'btn accent-btn'} onClick={() => void copy()}>
             {copied ? 'Copied' : 'Copy link'}
           </button>
           {/* The Android app can't save files. */}
           {!inApp() && (
-            <button className="btn line-btn" disabled={!drawn} onClick={() => drawn && download(drawn.file, drawn.file.name)}>
+            <button className="rp-btn" disabled={!drawn} onClick={() => drawn && download(drawn.file, drawn.file.name)}>
               Save picture
             </button>
           )}
