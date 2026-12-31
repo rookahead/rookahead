@@ -12,7 +12,7 @@ This page lists every change to the verdict rules, so you can see why a move's v
 
 - **The daily puzzle has its own page now:** it's numbered, it tells you how long it's still today's, and you see who else solved it. There's a short story before you solve it and another after. For the first four weeks they're famous finishes, from Morphy to Carlsen. Try as often as you like: no hearts any more. When you're done, read what others said and [say something yourself](/puzzles/daily).
   ![Daily puzzle 75, White to mate in 3, with the time left, who solved it and its story beside the board](daily-puzzle)
-- **Fix your mistakes is now Second chance:** the puzzles from your own games are only the ones worth another try: mates you missed, tactics that win something, and endgames where one move holds the draw or keeps the win. The coach explains each one, move by move. Every puzzle has its own ID, and shows who played, their ratings and the time control.
+- **Fix your mistakes is now Second chance:** the puzzles from your own games are only the ones worth another try: mates you missed, tactics that win something, and endgames where one move holds the draw or keeps the win. The coach explains each one, move by move, and ends with what you won. Every puzzle has its own ID, and shows who played, with their pictures, ratings and the time control.
 - **Try other lines after a Second chance puzzle:** press Analyse to open it on the analysis board with the engine. Back brings you to the same puzzle.
 - **A calendar for the daily puzzle:** see which days you solved, with a flame for the ones you got at the first try, no wrong moves and no hints.
 - **Play through the famous games:** once you’ve solved one, open the whole game it came from in Game review.

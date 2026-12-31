@@ -4,6 +4,7 @@ import { Chess, type PieceSymbol } from 'chess.js'
 import { allowedWords, endgameGoal, whatItAllowed, whyItKeeps, type EndgameGoal } from './endgame'
 import type { Color } from './evaluation'
 import { tacticTheme } from './mistakeTheme'
+import { tellLine, tellsPin } from './mistakeTold'
 import type { Score } from './uci'
 
 /** 'none': played out by the engine it wins nothing plain after all, so it's no puzzle. */
@@ -17,6 +18,10 @@ export interface LinePlan {
   mateIn?: number
   /** 'tactic': what the line wins, said as the goal ("the queen", "a knight", "material"). */
   wins?: string
+  /** 'tactic': how much, in pawns, once they've had their say. */
+  gain?: number
+  /** 'tactic': what the engine sees after the last move, up to three more. */
+  rest?: string[]
   /** 'endgame': what there was to keep, what your move allowed, and what the right one does. */
   goal?: EndgameGoal
   allowed?: string
@@ -69,12 +74,14 @@ export function clearMate(fen: string, score: Score, color: Color, pv: string[])
 }
 
 /** Your material lead over the start after each ply of a line (index 0 = after the first move); stops at an illegal move. */
-function balances(fen: string, color: Color, pv: string[]): { balance: number[]; taken: PieceSymbol[][] } {
+function balances(fen: string, color: Color, pv: string[]): { balance: number[]; taken: PieceSymbol[][]; lost: PieceSymbol[][] } {
   const chess = new Chess(fen)
   const balance: number[] = []
   const taken: PieceSymbol[][] = []
+  const lost: PieceSymbol[][] = []
   let lead = 0
   let mine: PieceSymbol[] = []
+  let theirs: PieceSymbol[] = []
   for (const uci of pv) {
     let move
     try {
@@ -86,16 +93,35 @@ function balances(fen: string, color: Color, pv: string[]): { balance: number[];
     const worth = (move.captured ? VALUES[move.captured] : 0) + (move.promotion ? VALUES[move.promotion] - 1 : 0)
     lead += yours ? worth : -worth
     if (yours && move.captured) mine = [...mine, move.captured]
+    if (!yours && move.captured) theirs = [...theirs, move.captured]
     balance.push(lead)
     taken.push(mine)
+    lost.push(theirs)
   }
-  return { balance, taken }
+  return { balance, taken, lost }
 }
 
-/** "the queen", "a rook", or "material" when no one piece is won outright. */
-function winsWords(taken: PieceSymbol[], gain: number): string {
-  const top = [...taken].sort((a, b) => VALUES[b] - VALUES[a])[0]
-  if (!top || gain < VALUES[top]) return gain >= 2 && taken.includes('r') ? 'the exchange' : 'material'
+/** What's left on either side once like has gone for like (a bishop and a knight count as alike). */
+export function cancel(a: PieceSymbol[], b: PieceSymbol[]): [PieceSymbol[], PieceSymbol[]] {
+  const [mine, theirs] = [[...a], [...b]]
+  const alike = [(x: PieceSymbol, y: PieceSymbol) => x === y, (x: PieceSymbol, y: PieceSymbol) => 'bn'.includes(x) && 'bn'.includes(y)]
+  for (const same of alike)
+    for (const x of [...mine]) {
+      const k = theirs.findIndex((y) => same(x, y))
+      if (k < 0) continue
+      theirs.splice(k, 1)
+      mine.splice(mine.indexOf(x), 1)
+    }
+  return [mine, theirs]
+}
+
+/** "the queen", "a rook", "two pawns": what's won once like has gone for like, or "material" when it has no name. */
+function winsWords(taken: PieceSymbol[], lost: PieceSymbol[]): string {
+  const [got, gave] = cancel(taken, lost)
+  const top = [...got].sort((a, b) => VALUES[b] - VALUES[a])[0]
+  if (!top) return 'material'
+  if (top === 'p') return gave.length || got.length < 2 ? 'material' : got.length === 2 ? 'two pawns' : got.length === 3 ? 'three pawns' : 'material'
+  if (top === 'r' && gave.some((p) => 'bn'.includes(p))) return 'the exchange'
   return top === 'q' ? 'the queen' : `a ${NAMES[top]}`
 }
 
@@ -103,23 +129,26 @@ function winsWords(taken: PieceSymbol[], gain: number): string {
  * Where a tactic ends: the first of your moves (an even index of `pv`) after which you're `MIN_GAIN` up on the start
  * and stay so for the next three plies of the line. -1 when there's none within `MAX_TACTIC` of your moves.
  */
-export function tacticEnd(fen: string, color: Color, pv: string[]): { end: number; gain: number; taken: PieceSymbol[] } {
-  const { balance, taken } = balances(fen, color, pv)
+export function tacticEnd(fen: string, color: Color, pv: string[]): { end: number; gain: number; taken: PieceSymbol[]; lost: PieceSymbol[] } {
+  const { balance, taken, lost } = balances(fen, color, pv)
   for (let i = 0; i < Math.min(balance.length, MAX_TACTIC * 2); i += 2) {
     const after = balance.slice(i, i + 4)
     const gain = Math.min(...after)
-    if (gain >= MIN_GAIN) return { end: i, gain, taken: taken[Math.min(i + 3, taken.length - 1)] }
+    if (gain >= MIN_GAIN) return { end: i, gain, taken: taken[Math.min(i + 3, taken.length - 1)], lost: lost[Math.min(i + 3, lost.length - 1)] }
   }
-  return { end: -1, gain: 0, taken: [] }
+  return { end: -1, gain: 0, taken: [], lost: [] }
 }
 
 /** The puzzle a mistake makes, from the engine's best line at its position (White-POV score and PV). */
 export function planFrom(fen: string, color: Color, { score, pv }: { score: Score; pv: string[] }): LinePlan {
   const mate = clearMate(fen, score, color, pv)
   if (mate) return { kind: 'mate', moves: pv.slice(0, 2 * mate - 1), mateIn: mate, theme: `Mate in ${mate}`, score }
-  const { end, gain, taken } = tacticEnd(fen, color, pv)
+  const { end, gain, taken, lost } = tacticEnd(fen, color, pv)
   if (end < 0) return { kind: 'none', moves: [], theme: '', score }
-  return { kind: 'tactic', moves: pv.slice(0, end + 1), wins: winsWords(taken, gain), theme: tacticTheme(fen, pv.slice(0, end + 1)), score }
+  const moves = pv.slice(0, end + 1)
+  const theme = tacticTheme(fen, moves)
+  // A pin is only called one when the telling shows it.
+  return { kind: 'tactic', moves, wins: winsWords(taken, lost), gain, rest: pv.slice(end + 1, end + 4), theme: theme === 'Pin' && !tellsPin(tellLine(fen, moves)) ? '' : theme, score }
 }
 
 /** The endgame puzzle a mistake makes: `second` is the next best move, `after` the engine's line once yours is played. */
@@ -156,7 +185,7 @@ export function lineSan(fen: string, moves: string[]): string {
   return parts.join(' ')
 }
 
-const CACHE_KEY = 'rookahead.mistakeLines.v6'
+const CACHE_KEY = 'rookahead.mistakeLines.v7'
 const CACHE_SIZE = 300
 
 /** Plans already worked out, by mistake id (on this device only: the engine can always make them again). */

@@ -1,7 +1,7 @@
 // A missed mate or tactic told in a few short sentences: what each of your moves does, what they have to answer, and why it
 // ends the way it does. In words, never in notation, and only what the board shows.
 import { Chess, type Move, type Square } from 'chess.js'
-import { attackersOf, attacksFrom, boardOf, other, VALUES, type Board, type Side } from './ideas'
+import { attackersOf, attacksFrom, boardOf, other, pins, VALUES, type Board, type Side } from './ideas'
 
 const NAMES = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' }
 const squares = (b: Board) => (Object.keys(b) as Square[]).filter((s) => b[s])
@@ -70,6 +70,26 @@ function yours(m: Move, back: boolean, aim: Square | null, reply?: Move, next?: 
   return said
 }
 
+/** A pin that makes the move work: nobody free to take you there, or what you take next can't run. */
+function pinned(m: Move, reply?: Move, next?: Move): string {
+  const b = boardOf(m.after)
+  const [me, them] = [m.color as Side, other(m.color as Side)]
+  if (reply?.to === m.to) return ''
+  const held = pins(b).filter((p) => b[p.pinner]!.color === me)
+  const guards = attackersOf(b, m.to as Square, them)
+  const taken = new Chess(m.after).moves({ verbose: true }).some((x) => x.to === m.to)
+  if (guards.length && !taken && guards.every((g) => b[g]!.type !== 'k' && held.some((p) => p.pinned === g && b[p.behind]!.type === 'k'))) {
+    const names = [...new Set(guards.map((g) => NAMES[b[g]!.type]))]
+    return `Their ${list(names)} ${guards.length > 1 ? 'are' : 'is'} pinned and can't take it.`
+  }
+  const stuck = next && reply?.from !== next.to && reply?.to !== next.to && held.find((p) => p.pinned === next.to && b[p.pinned]!.type !== 'p' && (b[p.behind]!.type === 'k' || VALUES[b[p.behind]!.type] > VALUES[b[p.pinned]!.type]))
+  if (!stuck) return ''
+  return b[stuck.behind]!.type === 'k' ? `Their ${NAMES[b[stuck.pinned]!.type]} is pinned and can't run.` : `If their ${NAMES[b[stuck.pinned]!.type]} moves, the ${NAMES[b[stuck.behind]!.type]} falls.`
+}
+
+/** Whether a line's telling has a pin in it (the words above). */
+export const tellsPin = (steps: string[]) => /pinned| falls\./.test(steps.join(' '))
+
 /** Their answer, or nothing when it's no more than a move. */
 function theirs(r: Move, to: Square, even: boolean): string {
   const chess = new Chess(r.before)
@@ -85,10 +105,10 @@ function theirs(r: Move, to: Square, even: boolean): string {
 }
 
 /**
- * The solution in up to four short sentences or pairs of them, one step each. `moves`: yours and their answers, yours last. `wins`: what they
- * come to, said when the last move only takes back.
+ * The solution in up to four short sentences or pairs of them, one step each. `moves`: yours and
+ * their answers, yours last. (What it comes to is lib/mistakeWords.ts, closingLine.)
  */
-export function tellLine(fen: string, moves: string[], wins?: string): string[] {
+export function tellLine(fen: string, moves: string[]): string[] {
   const chess = new Chess(fen)
   const line: Move[] = []
   for (const uci of moves) {
@@ -117,12 +137,12 @@ export function tellLine(fen: string, moves: string[], wins?: string): string[] 
         out.push([how, shutIn(boardOf(m.after), m)].filter(Boolean).join(' '))
       } else if (m.captured) {
         const guards = attackersOf(boardOf(m.before), m.to as Square, other(m.color as Side)).length
-        out.push(`${then} ${NAMES[m.piece]} ${back ? 'takes back' : `takes their ${NAMES[m.captured]}`}${guards || back ? '' : ', and nothing guards it'}.${back && wins ? ` That wins ${wins}.` : ''}`)
+        out.push(`${then} ${NAMES[m.piece]} ${back ? 'takes back' : `takes their ${NAMES[m.captured]}`}${guards || back ? '' : ', and nothing guards it'}.`)
       } else out.push(`${yours(m, back, null)}.`)
       continue
     }
     const said = `${yours(m, back, next?.captured && next.from === m.to ? (next.to as Square) : null, r, next)}.`
-    out.push([said, r ? theirs(r, m.to as Square, Boolean(m.captured && VALUES[m.captured] >= VALUES[m.piece])) : ''].filter(Boolean).join(' '))
+    out.push([said, pinned(m, r, next), r ? theirs(r, m.to as Square, Boolean(m.captured && VALUES[m.captured] >= VALUES[m.piece])) : ''].filter(Boolean).join(' '))
   }
   return out
 }

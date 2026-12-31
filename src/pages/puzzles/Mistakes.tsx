@@ -1,10 +1,12 @@
 import type { DrawShape } from '@lichess-org/chessground/draw'
 import { HoldButton } from '../../components/HoldButton'
 import type { Key } from '@lichess-org/chessground/types'
-import { Chess, type Square } from 'chess.js'
+import { Chess } from 'chess.js'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { Board } from '../../components/Board'
+import { Face } from '../../components/DefaultFace'
+import { AvatarFace } from '../../components/UserCard'
 import { CoachFace } from '../../components/CoachFace'
 import { Link } from '../../components/Link'
 import { OpenGameDialog } from '../../components/LoadGameDialog'
@@ -17,14 +19,17 @@ import { XpChip } from '../../components/Xp'
 import { useEngine } from '../../hooks/useEngine'
 import { useMediaQuery } from '../../hooks/useMediaQuery'
 import { useMoveSounds } from '../../hooks/useMoveSounds'
+import { usePlayerPhotos } from '../../hooks/usePlayerPhotos'
 import { usePuzzleCode } from '../../hooks/usePuzzleCode'
+import { useAccount } from '../../lib/account'
 import { LEFT_ALONE_MS, useAwake } from '../../lib/awake'
 import type { Color } from '../../lib/evaluation'
 import { formatTimeControl } from '../../lib/chesscom'
-import { allowedWords, keeps, whatItAllowed } from '../../lib/endgame'
+import { keeps } from '../../lib/endgame'
 import { isLichessUrl } from '../../lib/lichess'
 import { cachedPlan, lineGoal, mateFor, MAX_ENDGAME, planMistake, tacticEnd, type LinePlan, type LineSearch } from '../../lib/mistakeLine'
 import { acceptable, loadMistakes, notCleared, type MistakePuzzle } from '../../lib/mistakes'
+import { closingLine, hintLine, othersLine, storyLine, tipLine, wrongLine } from '../../lib/mistakeWords'
 import { tellLine } from '../../lib/mistakeTold'
 import { countText, MISTAKE_NAMES, MISTAKE_TYPES, MISTAKES_NAME } from '../../lib/mistakeTypes'
 import { canPlayOut, playItOut } from '../../lib/practice'
@@ -169,16 +174,18 @@ interface Told {
   notes?: string[]
   /** Your moves told, one step each. */
   steps?: string[]
+  /** Once it's over: what you got out of it. */
+  won?: string
 }
 
 /** The coach over its box. Every step stays: the box fills as you find the moves. */
-function MistakeCoach({ told: { head, tone = '', notes = [], steps = [] }, happy, moodKey, go }: { told: Told; happy: boolean; moodKey: string; go: ReactNode }) {
+function MistakeCoach({ told: { head, tone = '', notes = [], steps = [], won }, happy, moodKey, go }: { told: Told; happy: boolean; moodKey: string; go: ReactNode }) {
   return (
     <section className={`home-top mk-coach ${tone}`} role="status">
       <span className="home-coach-face">
         <CoachFace happy={happy} moodKey={`${moodKey}:${head}`} />
       </span>
-      <div className="mk-box">
+      <div className={`mk-box ${won && steps.length > 3 ? 'long' : ''}`}>
         <div className="mk-told">
           <h1>{head}</h1>
           {notes.map((s) => (
@@ -191,6 +198,7 @@ function MistakeCoach({ told: { head, tone = '', notes = [], steps = [] }, happy
               ))}
             </ol>
           )}
+          {won && <p className="mk-won">{won}</p>}
         </div>
         {go}
       </div>
@@ -250,6 +258,20 @@ const Words = ({ long, short }: { long: string; short: string }) => (
   </>
 )
 
+/** The two who played, White's face first, as their names. */
+function Faces({ at }: { at: MistakePuzzle }) {
+  const { account, username } = useAccount()
+  const from = isLichessUrl(at.gameKey) ? 'lichess' : at.gameKey.includes('chess.com') ? 'chesscom' : 'here'
+  const photos = usePlayerPhotos(from === 'chesscom' ? [at.game.white, at.game.black] : [])
+  return (
+    <span className="mk-faces" aria-hidden>
+      {(['white', 'black'] as const).map((c) => (
+        <span key={c}>{c === at.color && username ? <AvatarFace account={account} /> : <Face url={photos[at.game[c].toLowerCase()]} name={at.game[c]} />}</span>
+      ))}
+    </span>
+  )
+}
+
 /**
  * Over the board, as wide as it: the puzzle's own ID, then the game it's from (who played whom, their ratings, how fast). It
  * opens how many wait, by type.
@@ -260,6 +282,7 @@ function MistakeKey({ left, at, ids, open, onOpen, onClose }: { left: MistakePuz
   return (
     <>
       <button className="mk-key" onClick={onOpen} aria-haspopup="dialog" title="Your puzzles">
+        {at && <Faces at={at} />}
         <span className="mk-name">
           <strong>{MISTAKES_NAME}</strong>
           {at && code && (
@@ -350,26 +373,6 @@ interface MistakeSolverProps {
 /** From here up a mate is technique: found in your own time, not to the move. */
 const LONG_MATE = 5
 
-const PIECES = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' }
-
-/** What you played and what came of it, before you look for better. */
-function lineStart(plan: LinePlan, m: MistakePuzzle): string {
-  const piece = new Chess(m.fen).move(toMove(m.played)).piece
-  const move = /^O-O/.test(m.playedSan) ? 'Castling' : `Your ${PIECES[piece]} move`
-  if (plan.allowed) return plan.allowed.replace(/^It/, move)
-  const allowed = whatItAllowed('draw', m.fen, m.played, m.reply, m.playedScore)
-  if (allowed.kind === 'material') return `${move} loses material instead.`
-  return allowed.kind === 'plain' || allowed.kind === 'pawn' ? `${move} gave them time, and the chance was gone.` : allowedWords('draw', allowed).replace(/^It/, move)
-}
-
-/** Where to look, without the answer. */
-function lineTip(plan: LinePlan, fen: string): string {
-  if (plan.kind === 'endgame') return plan.goal === 'win' ? 'Only one move keeps it. Slow down here.' : 'You can’t win this one, and pushing loses it. One move holds.'
-  const first = new Chess(fen).move(toMove(plan.moves[0]))
-  if (plan.kind === 'mate') return first.san.includes('+') || first.san.includes('#') ? 'Look at every check first, even one that gives a piece away.' : 'It doesn’t start with a check. Where can the king run? Shut that first.'
-  return /[+x]/.test(first.san) ? 'Look at your checks and captures.' : 'It isn’t a check or a capture. What can you attack?'
-}
-
 /** The puzzle in a word or two, once it's over. */
 const doneHead = (plan: LinePlan | null) => (plan?.kind === 'mate' ? 'Checkmate' : plan?.kind === 'endgame' ? (plan.goal === 'win' ? 'Still winning' : 'Draw held') : plan?.theme || `You win ${plan?.wins ?? 'material'}`)
 
@@ -390,6 +393,8 @@ function MistakeSolver({ turn, mistake, back, upcoming, more, number, headerSlot
   const [line, setLine] = useState<string[]>(back?.line ?? [])
   // A move that didn't do, on the board for a moment.
   const [tried, setTried] = useState<string | null>(null)
+  // What they'd answer it with.
+  const [answered, setAnswered] = useState<string | undefined>()
   // A move was shown rather than found: the mistake comes round again.
   const [shown, setShown] = useState(false)
   // Hint's piece is marked: at which move of the line.
@@ -541,6 +546,7 @@ function MistakeSolver({ turn, mistake, back, upcoming, more, number, headerSlot
     let r: Awaited<ReturnType<LineSearch>> | undefined = after.isDraw() ? { score: { type: 'cp', value: 0 }, pv: [], depth: 0 } : null
     if (!r) r = await searchHere(after.fen())
     if (r === undefined) return
+    setAnswered(r?.pv[0])
     // The bar for this move: the best you had where you stand. The first is the plan's (searched deeper); later on,
     // the position has moved on, so it's searched the same way as your move.
     let bar = plan.score
@@ -584,13 +590,13 @@ function MistakeSolver({ turn, mistake, back, upcoming, more, number, headerSlot
     }
     if (!acceptable(bar, r.score, mistake.color)) return bad()
     // Another way in counts if it wins material too; a good move that wins nothing goes back.
-    const { end } = tacticEnd(mistake.fen, mistake.color, [...moves, ...r.pv])
+    const { end, gain } = tacticEnd(mistake.fen, mistake.color, [...moves, ...r.pv])
     if (end < at) {
       playSound('fail', settings.soundVolume)
       return setPhase('slower')
     }
     setTried(null)
-    const next: LinePlan = { ...plan, moves: [...moves, ...r.pv].slice(0, end + 1) }
+    const next: LinePlan = { ...plan, gain, rest: [...moves, ...r.pv].slice(end + 1, end + 4), moves: [...moves, ...r.pv].slice(0, end + 1) }
     setPlan(next)
     void carryOn(next, moves, shown)
   }
@@ -637,25 +643,25 @@ function MistakeSolver({ turn, mistake, back, upcoming, more, number, headerSlot
   const solution = useMemo(() => {
     if (!plan || plan.kind === 'endgame' || plan.kind === 'none') return []
     const moves = done ? line : [...line, ...plan.moves.slice(line.length)]
-    const steps = tellLine(mistake.fen, moves, plan.wins)
+    const steps = tellLine(mistake.fen, moves)
     return done ? steps : moves.length < 9 ? steps.slice(0, yourMoves) : []
   }, [plan, done, line, mistake.fen, yourMoves])
   const head = plan ? lineGoal(plan) : engine ? 'Looking at your move' : 'Starting the engine'
-  const opening = plan ? [lineStart(plan, mistake), lineTip(plan, mistake.fen)] : []
+  const opening = plan ? [storyLine(plan, mistake), tipLine(plan, mistake.id, mistake.fen)] : []
   // Once it's over: the moves told, or for an endgame why the move holds.
-  const over = plan?.kind === 'endgame' ? { notes: [plan.why!, plan.goal === 'win' ? 'Any other move lets it go.' : 'Any other move loses. Sometimes you just take the draw.'] } : { steps: solution }
+  const over = plan?.kind === 'endgame' ? { notes: [plan.why!, othersLine(plan.goal, mistake.id)] } : { steps: solution }
   const left = plan?.kind === 'mate' ? plan.mateIn! - yourMoves : 0
   const told: Told =
     phase === 'solved' || phase === 'shown'
-      ? { head: doneHead(plan), tone: phase === 'solved' ? 'good' : '', ...over }
+      ? { head: doneHead(plan), tone: phase === 'solved' ? 'good' : '', ...over, won: plan ? closingLine(plan, mistake.id, mistake.fen, line, solution.length > 3) : '' }
       : phase === 'wrong'
-        ? { head: 'Not that one', tone: 'bad', notes: [plan?.kind !== 'endgame' ? 'There’s better. Look again.' : plan.goal === 'win' ? 'That lets the win go. Look again.' : 'That loses. Look again.'], steps: solution }
+        ? { head: 'Not that one', tone: 'bad', notes: plan && tried ? [wrongLine(plan, mistake.id, fens[lastPly - 1], tried, answered)] : [], steps: solution }
         : phase === 'slower'
           ? { head: plan?.kind === 'mate' ? 'A slower mate' : 'Good, but not it', tone: 'bad', notes: [plan?.kind === 'mate' ? 'That mates too. There’s a quicker one.' : `It’s a fine move, but you can win ${plan?.wins}.`], steps: solution }
           : {
               head: yourMoves > 0 && left > 0 ? `Mate in ${left}` : head,
               // What you played first; where to look once it's your turn. Your moves take their place as you find them.
-              notes: hinted ? [`Your ${PIECES[new Chess(fens[lastPly]).get(plan!.moves[line.length].slice(0, 2) as Square)!.type]} has the move.`] : phase === 'planning' || solution.length ? [] : phase === 'story' ? opening.slice(0, storyPlayed ? 1 : 0) : opening,
+              notes: hinted ? [hintLine(plan!, fens[lastPly], plan!.moves[line.length], line.length === 0)] : phase === 'planning' || solution.length ? [] : phase === 'story' ? opening.slice(0, storyPlayed ? 1 : 0) : opening,
               steps: solution,
             }
   const wrong = phase !== 'story' && phase !== 'checking' && Boolean(tried)

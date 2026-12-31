@@ -11,8 +11,8 @@ describe('tellLine', () => {
     expect(tellLine('r3k3/8/8/1N6/8/8/8/4K3 w - - 0 1', ['b5c7', 'e8d7', 'c7a8'])).toEqual(['Your knight gives check and hits their rook too. The king has to move.', 'Then your knight takes their rook, and nothing guards it.'])
   })
   it('says what a trade came to when the last move only takes back', () => {
-    expect(tellLine('4k3/8/2p5/3n4/8/8/8/3RK3 w - - 0 1', ['d1d5', 'c6d5'], 'a knight')).toHaveLength(1)
-    expect(tellLine('4k3/8/3b4/4n3/3P4/6B1/8/4K3 w - - 0 1', ['g3e5', 'd6e5', 'd4e5'], 'a knight').at(-1)).toBe('Your pawn takes back. That wins a knight.')
+    expect(tellLine('4k3/8/2p5/3n4/8/8/8/3RK3 w - - 0 1', ['d1d5', 'c6d5'])).toHaveLength(1)
+    expect(tellLine('4k3/8/3b4/4n3/3P4/6B1/8/4K3 w - - 0 1', ['g3e5', 'd6e5', 'd4e5']).at(-1)).toBe('Your pawn takes back.')
   })
   it('stops at a move that cannot be played, and never says a square', () => {
     const steps = tellLine('r3k3/8/8/1N6/8/8/8/4K3 w - - 0 1', ['b5c7', 'a1a1'])

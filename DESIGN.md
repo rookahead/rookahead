@@ -651,10 +651,12 @@ Phones: the puzzles come after the boxes, three across.
 **Second chance page** (/puzzles/mistakes): puzzles from your own games: the mates and tactics you missed and the endgames
 you let slip, nothing positional. The coach and what it explains matter most, so the board is small (68vh, 640px at most).
 Over it, exactly as wide and as square, a chip in two lines: the name and the puzzle's own ID in bold italic (#MLORD12: five
-letters that are the player's, then their count from 1), under it who played whom, their ratings and the time. It opens Your
-puzzles, how many wait by type. Beside the board: your XP alone at the top right, the coach's face, and its box, dark in both
-themes (navy while you look, green when you find it, red for a wrong try) with a bold italic headline and a short explanation,
-a step per move. Hint is at the box's foot: the piece first, then Show the move, sliding right into Next puzzle. Under the box
+letters that are the player's, then their count from 1), under it who played whom and their ratings, with both
+players' pictures at the left and the time on the first line (phones: small pictures on the first line). It opens Your puzzles,
+how many wait by type. Beside the board: your XP alone at the top right, the coach's face, and its box, dark in both
+themes (navy while you look, green when you find it, red for a wrong try) with a bold italic headline, a short explanation,
+a step per move, and once it's over what you got out of it, in bold italics. What the coach says is read from the position
+(lib/mistakeWords.ts), so two puzzles rarely sound alike. Hint is at the box's foot: the piece first, then Show the move, sliding right into Next puzzle. Under the box
 Skip, then once it's over Analyse (always in words) and Play against computer (words on hover), and the arrows at the right.
 Back from either lands on the puzzle as you left it. Phones: the same in one column, the buttons at the foot, the arrows
 floating.
