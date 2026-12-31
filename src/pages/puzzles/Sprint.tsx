@@ -22,7 +22,7 @@ import { turnPage } from '../../lib/router'
 import type { Settings } from '../../lib/settings'
 import { playSound } from '../../lib/sound'
 import { logUse } from '../../lib/usage'
-import { analysePuzzle, CassieFace, EmptyBoard, FloatingArrows, FocusClose, GearFan, lastMoveOf, PuzzleLayout, sideName, usePuzzleFocus, usePuzzleSolve, useStepKeys, type SolveTiming, type ViewProps } from './shared'
+import { analysePuzzle, CassieFace, EmptyBoard, FloatingArrows, FocusButton, FocusClose, GearFan, lastMoveOf, PuzzleLayout, sideName, usePuzzleFocus, usePuzzleSolve, useStepKeys, type SolveTiming, type ViewProps } from './shared'
 import { PuzzleFacts, ResultRow, type Fact } from './Rated'
 import { RunPuzzles, RunStats, secondsText, type RunEntry, type Shown } from './SprintResults'
 
@@ -488,7 +488,7 @@ function SprintPage(props: { headerSlot?: HTMLElement | null; board: ReactNode; 
       ) : (
         <>
           <div className="rp-top">
-            {gearButton && <GearFan focused={focused}>{gearButton}</GearFan>}
+            {gearButton ? <GearFan focused={focused}>{gearButton}</GearFan> : !puzzles && <FocusButton focused={focused} />}
             {menuShown}
           </div>
           {buttons}

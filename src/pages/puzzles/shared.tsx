@@ -116,6 +116,15 @@ export function GearFan({ focused, children }: { focused: boolean; children: Rea
   )
 }
 
+/** Focus on its own, in the settings button's place where there are no settings (a Sprint run). */
+export function FocusButton({ focused }: { focused: boolean }) {
+  return (
+    <button className="icon-btn panel-gear rp-focus-btn" onClick={togglePuzzleFocus} aria-pressed={focused} aria-label={focused ? 'Leave focus' : 'Focus'} title={focused ? 'Leave focus (Esc)' : 'Focus: a bigger board, nothing else around it'}>
+      <SolidIcon name={focused ? 'unfocus' : 'focus'} />
+    </button>
+  )
+}
+
 /** Focus's way out, in the window's corner (as on Play). */
 export function FocusClose() {
   return (

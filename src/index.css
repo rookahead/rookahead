@@ -16702,6 +16702,11 @@ a.gs-brand:focus-visible {
   background: color-mix(in srgb, var(--text) 13%, var(--bg));
 }
 
+.rp-top .rp-focus-btn svg {
+  width: 20px;
+  height: 20px;
+}
+
 /* The gap between them counts as them, so crossing it doesn't close them. */
 .rp-fan:hover::before {
   content: '';

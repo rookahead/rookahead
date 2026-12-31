@@ -637,7 +637,7 @@ Each puzzle of the run is a pill as on Rated. Two rows of eight show beside the 
 A pill opens its puzzle on the board during the run too: it counts for nothing, the clock runs on, the boxes say how it went, and Resume in
 the main blue (or the lilac pill) goes back to the puzzle you were on, from its first move. No links to other sites.
 The settings button opens a window, not a menu: Puzzle types (a second page, with Back), Each run (only with two or
-more types picked) and Start at, every choice a button as Play's times. No settings button during a run.
+more types picked) and Start at, every choice a button as Play's times. No settings button during a run: on a computer Focus is in its place, a round button of its own.
 Every number is Saira (--font-score), the settings window's too; the modes, the move text and New best are Saira's bold italic (--font-lean, a 9 KB cut
 in src/fonts); other words, window titles too, are Cabin. A new best has a tag in the main blue (28px, slanted 12°, white words) beside the score, and your XP is a chip as tall as it.
 In a run a box is never narrower than its text ("Discovered attack"); phones under 820px tall have no room for the boxes, so with types picked the type is beside the score instead.
