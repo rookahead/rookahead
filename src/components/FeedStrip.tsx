@@ -49,7 +49,7 @@ export function FeedStrip({ active, theme }: { active: boolean; theme: BoardThem
               <li key={i}>
                 <span className="lstrip-card">
                   <span className="lstrip-top">
-                    <Skel w="36px" h="36px" className="lstrip-face" />
+                    <Skel w="36px" h="36px" className="lstrip-face skel-round" />
                     <span className="lstrip-who">
                       <Skel w="70%" h="13px" />
                       <Skel w="45%" h="11px" />

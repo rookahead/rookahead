@@ -547,7 +547,7 @@ export const FeedSkeleton = () => (
           <SkelBoard />
         </div>
         <div className="fd-who">
-          <Skel w="40px" h="40px" className="fd-face" />
+          <Skel w="40px" h="40px" className="skel-round" />
           <span className="person-text">
             <Skel w="110px" h="14px" />
             <Skel w="80px" h="11px" />
