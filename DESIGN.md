@@ -600,7 +600,8 @@ board's: filled 40px rounds in a pill of the card's colour, 56px high, with 8px 
 and day, a thin line between them, with a small down arrow, a button to the calendar, then the picture to share and the paper plane), two thin boxes (the time left on today's; who solved it), and one card: a note before it's
 solved, another after, and a Comments button, locked till you finish. Solved, the note is headed by a gold rook cup and "Congrats, you solved it!", and 1.7 s later (the king has
 fallen) a 430px window says "Well done!" and offers Share: the day's page, blue with a white date, drops onto a blue board, its green tick lands, and the
-board breaks up: its squares and some pieces fly up and tumble past the window (none of it with motion turned off). The paper plane (and Well done's Share) opens a window with your friends, each with Send, and Copy link under them; in the chat it's a card like a
+board breaks up: its squares and some pieces fly up and tumble past the window (none of it with motion turned off). Nothing on it is bolder than 600, and the notes are 400. Its windows' buttons are the puzzles' own: 44px, 8px
+corners, the main one blue, the rest filled, none outlined. The comments' bubble has two lines cut out of it. The paper plane (and Well done's Share) opens a window with your friends, each with Send, and Copy link under them; in the chat it's a card like a
 sent game's: the board, its number, the task, Solve. The picture is 9:16 on the dark blue: two short lines (23px, white and
 light blue) and the white rook over the board, the task under it, and at the foot the logo in a round, the number and the link, with room round all of
 it. Behind, big and quiet, one of three by the day: our name, chess pieces, the day's page. The day's button opens the calendar, a 440px window
