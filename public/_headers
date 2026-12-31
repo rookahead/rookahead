@@ -5,6 +5,11 @@
   Cross-Origin-Opener-Policy: same-origin
   Cross-Origin-Embedder-Policy: require-corp
 
+# Razorpay's checkout and a bank's own window only open without them; there's no engine here.
+/donate
+  ! Cross-Origin-Opener-Policy
+  ! Cross-Origin-Embedder-Policy
+
 # Hashed bundles never change; engine files change only with a new Stockfish version.
 /assets/*
   Cache-Control: public, max-age=31536000, immutable

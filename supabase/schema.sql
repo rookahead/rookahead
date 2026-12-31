@@ -1959,6 +1959,175 @@ $$;
 revoke execute on function public.supporters() from public;
 grant execute on function public.supporters() to anon, authenticated;
 
+-- Donations through Razorpay (supabase/functions/donate), each with a key of its own: whoever has the key can read its
+-- receipt, and nobody can list them. A test one (a test key's) never gets a number, a badge or a message.
+create table if not exists private.donations (
+  id bigint generated always as identity primary key,
+  key uuid not null unique default gen_random_uuid(),
+  -- Null: a guest's, or their account is gone.
+  user_id uuid references public.profiles (id) on delete set null,
+  paise integer not null check (paise between 1000 and 5000000),
+  test boolean not null,
+  order_id text unique,
+  payment_id text unique,
+  method text,
+  -- The receipt's number, given when it's paid.
+  no integer unique,
+  created_at timestamptz not null default now(),
+  paid_at timestamptz,
+  check (no is null or not test)
+);
+create index if not exists donations_user on private.donations (user_id);
+create index if not exists donations_created on private.donations (created_at);
+alter table private.donations enable row level security;
+revoke all on private.donations from public, anon, authenticated;
+
+-- Who is told of a donation, set by hand: insert into private.owner (user_id) select id from public.profiles where username = 'name'
+create table if not exists private.owner (
+  one boolean primary key default true check (one),
+  user_id uuid not null references public.profiles (id) on delete cascade
+);
+alter table private.owner enable row level security;
+revoke all on private.owner from public, anon, authenticated;
+
+-- The next four are the function's alone: not callable through the API without the secret key.
+-- A new one, not paid yet: its key, or null when too many are open.
+create or replace function public.donation_new(who uuid, paise integer, test boolean)
+returns uuid
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  k uuid;
+begin
+  if (select count(*) from private.donations d where d.created_at > now() - interval '1 hour' and d.paid_at is null) >= 200
+    or (who is not null and (select count(*) from private.donations d where d.user_id = who and d.created_at > now() - interval '1 hour' and d.paid_at is null) >= 20) then
+    return null;
+  end if;
+  insert into private.donations (user_id, paise, test) values (who, donation_new.paise, donation_new.test) returning key into k;
+  return k;
+end;
+$$;
+
+create or replace function public.donation_order(k uuid, oid text)
+returns void
+language sql
+security definer
+set search_path = ''
+as $$
+  update private.donations set order_id = oid where key = k and order_id is null;
+$$;
+
+create or replace function public.donation_find(k uuid default null, oid text default null)
+returns jsonb
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select jsonb_build_object('key', d.key, 'order_id', d.order_id, 'paise', d.paise, 'test', d.test, 'paid', d.paid_at is not null)
+  from private.donations d where (k is not null and d.key = k) or (k is null and oid is not null and d.order_id = oid);
+$$;
+
+-- Its payment is in, for the amount it was for: the receipt gets its number, and whoever gave it their badge and a
+-- message. Asked again, it changes nothing.
+create or replace function public.donation_paid(oid text, pid text, how text, got integer)
+returns boolean
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  d private.donations;
+  who text;
+  boss uuid;
+  sum text;
+  link text;
+begin
+  select * into d from private.donations where order_id = oid for update;
+  if d.id is null or d.paise <> got then
+    return false;
+  end if;
+  if d.paid_at is not null then
+    return true;
+  end if;
+  if d.test then
+    update private.donations set payment_id = pid, method = how, paid_at = now() where id = d.id;
+    return true;
+  end if;
+  perform pg_advisory_xact_lock(7320102);
+  update private.donations set payment_id = pid, method = how, paid_at = now(), no = (select coalesce(max(x.no), 0) + 1 from private.donations x) where id = d.id;
+  sum := '₹' || trim(to_char(d.paise / 100, 'FM99,99,999'));
+  link := '/donate#receipt=' || d.key;
+  if d.user_id is not null then
+    select username into who from public.profiles where id = d.user_id;
+    perform private.give_badge(who, 'supporter');
+    insert into public.messages (sender, recipient, body) values (null, d.user_id,
+      E'# Thank you!\n\nYour ' || sum || E' arrived. You’re helping keep Rookahead free for everyone, and your supporter badge is on your profile.\n\n[See your receipt](' || link || ')');
+  end if;
+  select user_id into boss from private.owner;
+  if boss is not null and boss is distinct from d.user_id then
+    insert into public.messages (sender, recipient, body) values (null, boss,
+      E'# New donation\n\n' || coalesce(who, 'A guest') || ' donated ' || sum || E'.\n\n[See the receipt](' || link || ')');
+  end if;
+  return true;
+end;
+$$;
+
+revoke execute on function public.donation_new(uuid, integer, boolean) from public, anon, authenticated;
+revoke execute on function public.donation_order(uuid, text) from public, anon, authenticated;
+revoke execute on function public.donation_find(uuid, text) from public, anon, authenticated;
+revoke execute on function public.donation_paid(text, text, text, integer) from public, anon, authenticated;
+grant execute on function public.donation_new(uuid, integer, boolean) to service_role;
+grant execute on function public.donation_order(uuid, text) to service_role;
+grant execute on function public.donation_find(uuid, text) to service_role;
+grant execute on function public.donation_paid(text, text, text, integer) to service_role;
+
+-- A receipt, to whoever has its key.
+create or replace function public.donation(k uuid)
+returns jsonb
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select jsonb_build_object(
+    'username', p.username, 'paise', d.paise, 'method', d.method, 'test', d.test, 'paid', d.paid_at is not null,
+    'day', (d.paid_at at time zone 'Asia/Kolkata')::date, 'no', d.no, 'mine', coalesce(d.user_id = auth.uid(), false),
+    'badge', (select jsonb_build_object('kind', b.kind, 'no', b.no) from public.badges b where b.user_id = d.user_id and b.kind in ('first', 'supporter') order by b.kind limit 1)
+  )
+  from private.donations d left join public.profiles p on p.id = d.user_id
+  where d.key = k;
+$$;
+revoke execute on function public.donation(uuid) from public;
+grant execute on function public.donation(uuid) to anon, authenticated;
+
+-- A guest's donation, made yours after logging in: its badge is given then.
+create or replace function public.claim_donation(k uuid)
+returns boolean
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  who text;
+begin
+  select username into who from public.profiles where id = auth.uid();
+  if who is null then
+    return false;
+  end if;
+  update private.donations set user_id = auth.uid() where key = k and user_id is null and paid_at is not null and not test;
+  if not found then
+    return false;
+  end if;
+  perform private.give_badge(who, 'supporter');
+  return true;
+end;
+$$;
+revoke execute on function public.claim_donation(uuid) from public, anon;
+grant execute on function public.claim_donation(uuid) to authenticated;
+
 -- The jobs someone has joined on /help. A supporter's isn't one: donating is all there is to it.
 create table if not exists public.contributors (
   user_id uuid not null references public.profiles (id) on delete cascade,

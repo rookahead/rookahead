@@ -428,6 +428,8 @@ export function navigate(path: string, { replace = false, from, gone }: { replac
     reselectListeners.forEach((l) => l(path))
     return
   }
+  // The donate page isn't the app's: a receipt's link, or logging in from there, opens it for real.
+  if (/^\/donate(?![^/?#])/.test(path)) return void (replace ? location.replace(path) : location.assign(path))
   // Messages on a wide screen is one page whichever chat is open: changing it adds no step, so its ✕ (and Back) leaves.
   if (pageOf(location.pathname) === 'messages' && pageOf(path) === 'messages') replace = true
   // Pages reached inside the app are marked, so a Back button knows there's somewhere to go back to.

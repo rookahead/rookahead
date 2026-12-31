@@ -1,7 +1,7 @@
 ---
 title: Privacy
 description: What Rookahead does and doesn't collect: optional accounts, games analysed on your device, cookieless analytics.
-updated: 2026-12-26
+updated: 2026-12-31
 ---
 
 <div class="note">
@@ -97,6 +97,12 @@ A share link carries the game and its review inside the link itself, after the "
 Rookahead is hosted by Cloudflare. To count visits we use Cloudflare Web Analytics, which uses no cookies and no personal identifiers. It reports totals such as pages viewed, countries, browsers and which sites people came from. Like any web host, Cloudflare processes technical data such as IP addresses to deliver the site and protect it from abuse.
 
 [Your 2026 rewind](/2026) also keeps four totals a day: how many times it was started, watched to the end, shared and saved as a picture. They are only counts, for everyone together: the rewind never sends us the username you type, your games or what's on your cards, unless you post a card on [the feed](/feed), and then only that card.
+
+## Donations
+
+In India, donations are taken by Razorpay, a payment company. Its checkout loads only when you press Donate, and your payment details, and any phone number or email it asks you for, go to Razorpay, not to us: [its privacy policy](https://razorpay.com/privacy/) covers them. We keep the amount, the day, how you paid (UPI, card and so on), Razorpay's numbers for the payment and, if you were logged in, that it was you. Anyone with your receipt's link can see its amount, day and username. If you delete your account, the donation stays in our records without your name.
+
+GitHub Sponsors and Buy Me a Coffee are their own sites, with their own policies.
 
 ## Ads
 

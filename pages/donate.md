@@ -5,8 +5,6 @@ description: Rookahead is free, with no limit and no paywall. If it helps your c
 layout: donate
 heading: Free game review for everyone.
 subheading: No limit, no paywall, no pop-ups.
-upi: bijoyv9@ybl
-upiName:
 github: https://github.com/sponsors/rookahead
 bmc: https://buymeacoffee.com/bijoyv9i
 given: HeavyChair 2026-12-29
@@ -38,7 +36,11 @@ Better verdicts, Explain and what comes next
 
 ### Do supporters get anything extra?
 
-A badge on your profile, as a thank-you. [Tell us your username](/feedback) once you've donated and we'll add it. Every feature stays free for everyone: that's the point of Rookahead.
+A badge on your profile, as a thank-you. Donating by UPI or card in India, log in first and it's yours as soon as the payment arrives. From another country, [tell us your username](/feedback) and we'll add it. Every feature stays free for everyone: that's the point of Rookahead.
+
+### Do I get a receipt?
+
+Yes, in India: a thank-you receipt, as soon as your payment arrives. Keep its link or save it as a picture. From another country, GitHub or Buy Me a Coffee sends you theirs.
 
 ### Is Rookahead a non-profit?
 
