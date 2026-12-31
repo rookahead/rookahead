@@ -978,7 +978,7 @@ function Solver({ kind, puzzle, settings, coachHint, animations, head, score, co
     const hintLabel = hintSquare ? 'Show the move' : 'Hint'
     // One pill: Hint on the left while you solve; once it's over it slides to the row's right end, widening into
     // Next, and Analyse and Play it out take the left (Rated on a computer: only Analyse, Play it out is across from the
-    // arrows, where Skip waits after a miss). After a miss Try again is beside Play it out (on a phone, near Next). Whose move it is, is at the row's
+    // arrows, where Skip waits after a miss). After a miss Try again is beside Play it out (on a phone, beside Next). Whose move it is, is at the row's
     // end while you solve; on a phone it goes under your rating, and Skip is where Next will land.
     const mover = !s.over && (
       <span className={`rp-mover ${color}`}>
