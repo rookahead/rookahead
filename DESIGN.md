@@ -604,10 +604,15 @@ board breaks up: its squares and some pieces fly up and tumble past the window (
 corners, the main one blue, the rest filled, none outlined. The comments' bubble has two lines cut out of it. The paper plane (and Well done's Share) opens a window with your friends, each with Send, and Copy link under them; in the chat it's a card like a
 sent game's: the board, its number, the task, Solve. The picture is 9:16 on the dark blue: two short lines (23px, white and
 light blue) and the white rook over the board, the task under it, and at the foot the logo in a round, the number and the link, with room round all of
-it. Behind, big and quiet, one of three by the day: our name, chess pieces, the day's page. The day's button opens the calendar, a 440px window
-on every screen: a month, Sunday first, and under each day a mark in a 24px round chip: a white flame on green for one solved at the first try
-(no wrong move, no hint), a white tick on blue for any other you solved, a grey puzzle piece on a pale grey for one you haven't; nothing on days to come. The numbers are small (14px). The open day is ringed, today's number is blue. The comments cover the column, as wide as it and as tall as the board; on a
-phone they're a sheet. The foot has only Hint, and Solution once a hint was used; then Analyse and the arrows in their round pills.
+it. Behind, big and quiet, one of three by the day: our name, chess pieces, the day's page. Its window is 404px: the picture (184px) at the left, its name, the task and the buttons, one over
+the other, at the right. The day's button opens the calendar, a 420px window on every screen: a month as a chessboard, Sunday first, two quiet greys with
+the day small in each square's corner and how it went in its middle: a green flame at the first try (no wrong move, no hint), a blue tick for any
+other you solved, nothing for one you haven't. Today's square is the main blue, the open day has a thin ring. The comments cover the column, as wide as it and as tall as the board; on a
+phone they're a sheet that opens at 62% of the screen and goes on up to the top as you pull it, read down it or write. A famous game's note ends, once solved,
+with Play through the game: the whole of it in Game review. On a phone the bar has the task (19px) over its number and day, and three dots for Share, Share picture
+and Calendar; the board is straight under it, then the two boxes and the comments' count as a button, then the note in what's left of the screen, with who
+presents it and More at its foot. More lifts the note out of its place, its foot staying, over the page out of focus, whole, with Play through the game and Play
+against computer (where the game isn't over). The foot has only Hint, and Solution once a hint was used; then Analyse and the arrows in their round pills.
 Sprint, Fix mistakes and the openings keep the round pill with a thick ring (8px, --pill-ring), the round buttons with no words, the
 arrows as filled rounds in a pill of the card's colour, and the XP as a 12px bar.
 Phones: a bare back arrow and the settings at the top, no logo (.cassie-top.plain); under the board Rating over your rating, with your XP and
