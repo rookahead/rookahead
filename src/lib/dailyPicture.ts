@@ -27,6 +27,10 @@ const SHAPE = '#03195a'
 const BRIGHT = '#2f66ff'
 const TILE = '#dbe5ff'
 const BLUE = '#1b4ef5'
+/** How large the shapes behind are drawn: our name, a piece, a calendar page. */
+const NAME = 0.1
+const PIECE = 122
+const PAGE = 5.2
 const DISPLAY = "'Elms Sans Variable', sans-serif"
 const UI = "'Cabin Variable', sans-serif"
 /** Laid out 360 wide, a phone's story, and drawn this many times as large. */
@@ -50,19 +54,30 @@ function placed(ctx: Ctx, x: number, y: number, scale: number, turn: number, [cx
   ctx.restore()
 }
 
+/** Shapes all over, every other row half a step along, each turned its own way. */
+const TURNS = [-12, 9, -6, 13, -9, 6, 11]
+function scatter(stepX: number, stepY: number, draw: (x: number, y: number, turn: number, n: number) => void) {
+  for (let row = 0; (row - 0.5) * stepY < HEIGHT; row++)
+    // Two on in each row, so the same one is never next to itself.
+    for (let x = row % 2 ? 0 : stepX / 2, n = row * 2; x < WIDTH + stepX / 2; x += stepX, n++) draw(x, row * stepY, TURNS[n % TURNS.length], n)
+}
+
 /** Our name, over and over, each line starting somewhere else. */
 function names(ctx: Ctx) {
   const [r, o1, o2, k] = WORDMARK.letters.map((l) => l.d)
   const clip = new Path2D(WORDMARK.clip)
   const outline = (d: string) => new Path2D(d.slice(0, d.indexOf('M', 1)))
-  ;[-330, -96, -390, -250, -40, -420].forEach((x, i) => {
-    for (const at of [x, x + 1089])
-      placed(ctx, at, -52 + i * 138, 0.166, 0, [0, 0], () => {
+  const rook = [new Path2D(r), outline(o1), outline(o2), new Path2D(k)]
+  const ahead = new Path2D(WORDMARK.ahead)
+  const starts = [-1990, -580, -2350, -1510, -240, -2530]
+  for (let row = 0; (row * 840 - 300) * NAME < HEIGHT; row++)
+    for (let x = starts[row % 6] * NAME; x < WIDTH; x += 6560 * NAME)
+      placed(ctx, x, (row * 840 - 300) * NAME, NAME, 0, [0, 0], () => {
         ctx.save()
         ctx.clip(clip)
-        for (const p of [new Path2D(r), outline(o1), outline(o2), new Path2D(k)]) ctx.fill(p)
+        for (const p of rook) ctx.fill(p)
         ctx.restore()
-        ctx.fill(new Path2D(WORDMARK.ahead))
+        ctx.fill(ahead)
         ctx.fillStyle = NAVY
         for (const eye of [1155, 1895]) {
           ctx.beginPath()
@@ -70,34 +85,17 @@ function names(ctx: Ctx) {
           ctx.fill()
         }
       })
-  })
 }
 
 function pieces(ctx: Ctx) {
-  const set: [keyof typeof FACE_PIECES, number, number, number, number][] = [
-    ['queen', 62, 96, 250, -14],
-    ['knight', 292, 74, 230, 12],
-    ['rook', 318, 300, 240, -8],
-    ['bishop', 34, 336, 250, 14],
-    ['king', 288, 540, 260, 10],
-    ['pawn', 78, 566, 230, -12],
-  ]
-  for (const [piece, x, y, size, turn] of set) placed(ctx, x, y, size / 24, turn, [12, 12], () => ctx.fill(new Path2D(FACE_PIECES[piece]), 'evenodd'))
+  const set = (['queen', 'knight', 'rook', 'bishop', 'king', 'pawn'] as const).map((p) => new Path2D(FACE_PIECES[p]))
+  scatter(PIECE * 0.86, PIECE * 0.98, (x, y, turn, n) => placed(ctx, x, y, PIECE / 24, turn, [12, 12], () => ctx.fill(set[n % 6], 'evenodd')))
 }
 
 /** The daily puzzle's own mark (DailyIcon): a calendar page that's a puzzle piece, with the day on it. */
 function days(ctx: Ctx, date: number) {
-  // (Where no date is under the words.)
-  const pages = [
-    [78, 2, 9.4, -10],
-    [300, 104, 8.6, 9],
-    [14, 316, 8.8, 8],
-    [346, 336, 9.2, -8],
-    [92, 494, 9, 10],
-    [300, 578, 9.6, -9],
-  ]
-  for (const [x, y, scale, turn] of pages)
-    placed(ctx, x, y, scale, turn, [12, 12], () => {
+  scatter(PAGE * 25, PAGE * 23.5, (x, y, turn) =>
+    placed(ctx, x, y, PAGE, turn, [12, 12], () => {
       ctx.fillStyle = SHAPE
       ctx.beginPath()
       ctx.roundRect(2, 4.5, 17.6, 17, 3.2)
@@ -116,7 +114,8 @@ function days(ctx: Ctx, date: number) {
       ctx.roundRect(6.4, 2.4, 2.3, 4.6, 1.15)
       ctx.roundRect(13.9, 2.4, 2.3, 4.6, 1.15)
       ctx.fill()
-    })
+    }),
+  )
 }
 
 export async function dailyPicture({ no, date, fen, turn, task, how, theme }: DailyPicture): Promise<File> {
