@@ -639,11 +639,12 @@ The settings button opens a window, not a menu: Puzzle types (a second page, wit
 more types picked) and Start at, every choice a button as Play's times. No settings button during a run.
 Every number is Saira (--font-score), the settings window's too; the modes, the move text and New best are Saira's bold italic (--font-lean, a 9 KB cut
 in src/fonts); other words, window titles too, are Cabin. A new best has a tag in the main blue (28px, slanted 12°, white words) beside the score, and your XP is a chip as tall as it.
-Once it's over: Play again (or Next: a type), six boxes (played, accuracy, best in a row, time, per puzzle, hardest solved) and the modes. The run's puzzles take
+Once it's over the page is only how the run went, with no modes and no settings: Play again, which goes to the start page with the same mode picked, and six boxes
+(played, accuracy, best in a row, time, per puzzle, hardest solved). The run's puzzles take
 the big board's place: "Puzzles played" with All / Missed at the right, then small boards four across, scrolling in the board's height
 and drawn 48 at a time, each with its rating as a pill and your time. One opens on the big board to try again, with Analyse
 (solution included) and Results; Play against computer comes once it's solved. Coming back finds the results as they were.
-Phones: the puzzles come after the modes, three across.
+Phones: the puzzles come after the boxes, three across.
 
 **Fix your mistakes page**: the Rated page's layout (no settings button). Your move plays first with its verdict on
 the board; Why? (outlined) sits at the row's left and Find a better move in the main blue at its right end. Why? plays

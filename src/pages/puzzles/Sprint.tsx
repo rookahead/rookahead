@@ -33,8 +33,6 @@ interface Finished {
   themes: string[]
   history: RunEntry[]
   newBest: boolean
-  /** What Play again plays: the same types, or the next one. */
-  next: string[]
 }
 
 /** The settings window's pages: what's on the one that's open, and `go` to turn to the other. */
@@ -293,9 +291,9 @@ export function SprintView({ progress, update, settings, headerSlot, onOpenAnaly
       setOpen(null)
       setLastOpen(null)
       setShown('all')
-      setFinished({ mode: m, themes: t, history, newBest, next: sprintRunTypes(types, each, last.current) })
+      setFinished({ mode: m, themes: t, history, newBest })
     },
-    [update, settings.soundVolume, types, each],
+    [update, settings.soundVolume],
   )
 
   if (running)
@@ -314,16 +312,13 @@ export function SprintView({ progress, update, settings, headerSlot, onOpenAnaly
       />
     )
 
-  // Types and each run changed after a run: Play again plays the new choice.
   const pickTypes = (t: string[]) => {
     setTypes(t)
     saveTypes(t)
-    if (finished) setFinished({ ...finished, next: sprintRunTypes(t, each, last.current) })
   }
   const pickEach = (e: SprintEach) => {
     setEach(e)
     saveEach(e)
-    if (finished) setFinished({ ...finished, next: sprintRunTypes(types, e, last.current) })
   }
   const pickStart = (n: number) => {
     setFrom(n)
@@ -345,7 +340,6 @@ export function SprintView({ progress, update, settings, headerSlot, onOpenAnaly
         <Picks label="Start at" value={from} options={STARTS.map((n) => [n, num(n)] as const)} onPick={pickStart} />
       </>
     )
-  const modes = <ModeRows mode={mode} best={progress.sprintBest} onPick={setMode} />
 
   if (finished) {
     const entry = open === null ? undefined : finished.history[open]
@@ -371,7 +365,6 @@ export function SprintView({ progress, update, settings, headerSlot, onOpenAnaly
           puzzle={puzzle}
           settings={settings}
           headerSlot={headerSlot}
-          menu={menu}
           score={<SprintScore score={finished.history.filter((e) => e.solved).length} />}
           back="Results"
           onPlayOut
@@ -386,18 +379,20 @@ export function SprintView({ progress, update, settings, headerSlot, onOpenAnaly
     const puzzles = finished.history.some((e) => e.line) && (
       <RunPuzzles history={finished.history} shown={shown} onShown={setShown} from={lastOpen} settings={settings} onOpen={openPuzzle} />
     )
-    const again = finished.next.length === 1 && finished.next[0] !== finished.themes[0] ? `Next: ${themeName(finished.next[0])}` : 'Play again'
+    // How the run went and nothing else; Play again goes to the start page, with this run's mode picked.
+    const again = () => {
+      setFinished(null)
+      window.scrollTo(0, 0)
+    }
     return (
       <SprintPage
         headerSlot={headerSlot}
         board={<EmptyBoard settings={settings} />}
         puzzles={puzzles}
-        go={<SprintGo main={again} onMain={() => start(mode, finished.next)} />}
+        go={<SprintGo main="Play again" onMain={again} />}
         score={<SprintScore score={score} newBest={finished.newBest} chips={<XpChip />} />}
         card={<RunStats history={finished.history} />}
-        modes={modes}
         pills={!puzzles && <SprintPills history={finished.history} />}
-        menu={menu}
       />
     )
   }
@@ -407,7 +402,7 @@ export function SprintView({ progress, update, settings, headerSlot, onOpenAnaly
       headerSlot={headerSlot}
       board={<EmptyBoard settings={settings} />}
       go={<SprintGo main="Start sprint" onMain={() => start(mode, sprintRunTypes(types, each, last.current))} />}
-      modes={modes}
+      modes={<ModeRows mode={mode} best={progress.sprintBest} onPick={setMode} />}
       menu={menu}
     />
   )
@@ -416,9 +411,9 @@ export function SprintView({ progress, update, settings, headerSlot, onOpenAnaly
 const num = (n: number) => n.toLocaleString('en-US')
 
 /**
- * Sprint's page, as Rated's but without the coach: over the board one row, with only whose move it is (or how it went)
+ * Sprint's page, as Rated's but without the coach: over the board one row, with only whose move it is
  * and the `clock` at the right edge; with no clock the words are there. Beside the board no panel: the settings button
- * (`menu`, not during a run), the buttons' row level with the board's top, the run's card and the modes; `pills` at the
+ * (`menu`, only before a run), the buttons' row level with the board's top, the run's card or the modes; `pills` at the
  * column's foot. Phones: the settings button in the page bar, the rest under the board, the buttons at the foot.
  * `puzzles` (the results) takes the big board's place; on phones it comes after the run's card.
  */
@@ -502,7 +497,7 @@ function SprintPage(props: { headerSlot?: HTMLElement | null; board: ReactNode; 
           {score}
           {card}
           {modes}
-          {/* In focus, whose move it is (or how it went) and the clock come under the card, then the pills. */}
+          {/* In focus, whose move it is and the clock come under the card, then the pills. */}
           {focused && (
             <div className="rp-focus-row">
               {say}
