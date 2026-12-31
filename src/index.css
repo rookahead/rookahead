@@ -31713,21 +31713,10 @@ a.blog-card:not(.latest) .blog-card-desc {
   text-align: center;
 }
 
-.dp-us,
-.dp-us svg {
+.dp-us {
   width: 48px;
   height: 48px;
-}
-
-.dp-us {
   border-radius: 50%;
-  background: #a5b9e8;
-  overflow: hidden;
-}
-
-.dp-us svg {
-  display: block;
-  fill: #3c6bd7;
 }
 
 .dp-by {
@@ -32170,7 +32159,8 @@ a.blog-card:not(.latest) .blog-card-desc {
   flex-direction: column;
 }
 
-.dt.over {
+.dt-over {
+  display: flex;
   position: absolute;
   inset: 0;
   z-index: 3;
@@ -32178,7 +32168,7 @@ a.blog-card:not(.latest) .blog-card-desc {
   background: var(--card);
 }
 
-.dt:focus {
+:is(.dt, .dt-over):focus {
   outline: none;
 }
 
@@ -32511,7 +32501,7 @@ a.blog-card:not(.latest) .blog-card-desc {
   }
 
   /* (Kept from the keyboard too while the comments are over them.) */
-  .play-panel:has(> .dt.over) > :not(.dt) {
+  .play-panel:has(> [data-covers]) > :not([data-covers]) {
     visibility: hidden;
   }
 }
@@ -32529,8 +32519,7 @@ a.blog-card:not(.latest) .blog-card-desc {
     pointer-events: auto;
   }
 
-  .dp-us,
-  .dp-us svg {
+  .dp-us {
     width: 42px;
     height: 42px;
   }

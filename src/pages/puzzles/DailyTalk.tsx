@@ -1,5 +1,5 @@
 // What people said of a daily puzzle: comments with their answers under them, and a box to write one.
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type FormEvent, type RefObject } from 'react'
 import { Face } from '../../components/DefaultFace'
 import { HEART, OwnMenu } from '../../components/FeedPost'
 import { Link } from '../../components/Link'
@@ -122,24 +122,87 @@ function Write({ day, first, to, onTo }: { day: number; first: boolean; to: Said
   )
 }
 
-/** Everything people said, over the column beside the board; on a phone, in a sheet. */
-export function Discussion({ day, may, phone, onClose }: { day: number; may: boolean; phone: boolean; onClose: () => void }) {
+/**
+ * The comments grow out of the button that opened them until they cover the column, and shrink back into it. What's under
+ * them stays in sight until it's covered (data-covers, index.css). Gives the way to shut them.
+ */
+function useGrowth(box: RefObject<HTMLElement | null>, from: RefObject<HTMLElement | null>, phone: boolean, onClose: () => void): () => void {
+  const shutting = useRef(false)
+  const opening = useRef<Animation | null>(null)
+  const move = useCallback(
+    (way: 'open' | 'shut') => {
+      const el = box.current
+      const button = from.current
+      if (!el || !button || matchMedia('(prefers-reduced-motion: reduce)').matches) return null
+      const a = el.getBoundingClientRect()
+      const b = button.getBoundingClientRect()
+      const small = { clipPath: `inset(${b.top - a.top}px ${a.right - b.right}px ${a.bottom - b.bottom}px ${b.left - a.left}px round 8px)`, backgroundColor: getComputedStyle(button).backgroundColor }
+      const full = { clipPath: 'inset(0px 0px 0px 0px round 12px)', backgroundColor: getComputedStyle(el).backgroundColor }
+      const open = way === 'open'
+      const timing = { duration: open ? 360 : 240, easing: 'cubic-bezier(0.32, 0.72, 0, 1)', fill: 'both' as const }
+      // The words come once there's room for them, and go before there isn't.
+      el.firstElementChild!.animate({ opacity: open ? [0, 0, 1] : [1, 0, 0], offset: open ? [0, 0.25, 1] : [0, 0.6, 1] }, { duration: timing.duration, fill: 'both' })
+      // (The button's own words fade under it, not blink.)
+      el.animate({ opacity: open ? [0, 1, 1] : [1, 1, 0], offset: open ? [0, 0.2, 1] : [0, 0.75, 1] }, { duration: timing.duration, fill: 'both' })
+      return el.animate(open ? [small, full] : [full, small], timing)
+    },
+    [box, from],
+  )
+  useLayoutEffect(() => {
+    if (phone) return
+    const el = box.current!
+    const covers = () => {
+      el.dataset.covers = ''
+    }
+    const growing = move('open')
+    if (!growing) return covers()
+    opening.current = growing
+    growing.onfinish = () => {
+      opening.current = null
+      // Its own size again, should the window's change.
+      el.getAnimations({ subtree: true }).forEach((a) => a.cancel())
+      covers()
+    }
+    return () => {
+      growing.onfinish = null
+      el.getAnimations({ subtree: true }).forEach((a) => a.cancel())
+    }
+  }, [box, move, phone])
+  return useCallback(() => {
+    if (shutting.current) return
+    shutting.current = true
+    // Shut while still opening: back the way it came, from where it is.
+    if (opening.current) {
+      opening.current.onfinish = onClose
+      box.current?.getAnimations({ subtree: true }).forEach((a) => a.reverse())
+      return
+    }
+    delete box.current?.dataset.covers
+    const shrinking = move('shut')
+    if (shrinking) shrinking.onfinish = onClose
+    else onClose()
+  }, [box, move, onClose])
+}
+
+/** Everything people said, over the column beside the board; on a phone, in a sheet. `from`: the button that opened it. */
+export function Discussion({ day, may, phone, from, onClose }: { day: number; may: boolean; phone: boolean; from: RefObject<HTMLElement | null>; onClose: () => void }) {
   const guest = useAccount().status !== 'signed-in'
   const { talk, fresh } = useTalk(day)
   const [sort, setSort] = useState<Sort>('top')
   const [to, setTo] = useState<Said | null>(null)
   const list = useRef<HTMLUListElement>(null)
   const box = useRef<HTMLDivElement>(null)
+  const shut = useGrowth(box, from, phone, onClose)
   useEffect(() => {
     // (Not the box to write in, which would bring a phone's keyboard up.)
     box.current?.focus({ preventScroll: true })
     if (phone) return
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !e.defaultPrevented && !document.querySelector('dialog[open], .fd-menu')) onClose()
+      if (e.key === 'Escape' && !e.defaultPrevented && !document.querySelector('dialog[open], .fd-menu')) shut()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [phone, onClose])
+  }, [phone, shut])
   // What you've just said is in view: a new comment at the top, an answer under its comment.
   const newest = Math.max(0, ...fresh)
   useEffect(() => {
@@ -199,15 +262,17 @@ export function Discussion({ day, may, phone, onClose }: { day: number; may: boo
       </Sheet>
     )
   return (
-    <section ref={box} className="dt over" aria-label="Comments" tabIndex={-1}>
-      <header>
-        <h2>Comments {count > 0 && <span>{count}</span>}</h2>
-        {order}
-        <button className="icon-btn" onClick={onClose} aria-label="Close" title="Close">
-          {CROSS}
-        </button>
-      </header>
-      {body}
+    <section ref={box} className="dt-over" aria-label="Comments" tabIndex={-1}>
+      <div className="dt">
+        <header>
+          <h2>Comments {count > 0 && <span>{count}</span>}</h2>
+          {order}
+          <button className="icon-btn" onClick={shut} aria-label="Close" title="Close">
+            {CROSS}
+          </button>
+        </header>
+        {body}
+      </div>
     </section>
   )
 }

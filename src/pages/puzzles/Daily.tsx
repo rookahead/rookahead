@@ -2,11 +2,10 @@
 // numbers, and its story, with the way to what people said of it.
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { AvatarFace } from '../../components/UserCard'
-import { FACE_PIECES } from '../../components/DefaultFace'
 import { NavIcon, SolidIcon } from '../../components/NavIcons'
 import { Sheet } from '../../components/Sheet'
 import { useAccount } from '../../lib/account'
-import type { DayPeople } from '../../lib/daily'
+import { askTalk, type DayPeople } from '../../lib/daily'
 import type { DailyPicture } from '../../lib/dailyPicture'
 import type { Story } from '../../lib/dailyStories'
 import { dayDate, dayNumber } from '../../lib/puzzles'
@@ -32,11 +31,7 @@ export function DailyTop({ task, day, open, onToggle, picture }: { /** Empty whi
   const [sharing, setSharing] = useState(false)
   return (
     <header className="dp-top">
-      <span className="dp-us">
-        <svg viewBox="0 0 24 24" aria-hidden>
-          <path d={FACE_PIECES.rook} transform="translate(12 12) scale(.72) translate(-12 -12)" />
-        </svg>
-      </span>
+      <img className="dp-us" src="/favicon.svg" alt="" />
       <p className="dp-by">
         Presented by <b>Rookahead</b>
       </p>
@@ -65,6 +60,8 @@ export function DailyFacts({ over, solved, people, nextIn }: { over: boolean; so
   const me = solved && status === 'signed-in'
   // You're counted from the moment you solve it.
   const count = people ? people.solved + (solved && !people.mine ? 1 : 0) : null
+  // (None for a guest who's the only one, or when they're all private.)
+  const faces = people ? people.who.slice(0, me ? 3 : 4) : []
   return (
     <dl className="rp-facts dp-facts">
       {nextIn && (
@@ -78,16 +75,18 @@ export function DailyFacts({ over, solved, people, nextIn }: { over: boolean; so
         <dd>
           {people && count ? (
             <>
-              <span className="dp-faces">
-                {me && (
-                  <span className="user-avatar" aria-hidden>
-                    <AvatarFace account={account} />
-                  </span>
-                )}
-                {people.who.slice(0, me ? 3 : 4).map((p) => (
-                  <FaceOf key={p.username} who={p} />
-                ))}
-              </span>
+              {(me || faces.length > 0) && (
+                <span className="dp-faces">
+                  {me && (
+                    <span className="user-avatar" aria-hidden>
+                      <AvatarFace account={account} />
+                    </span>
+                  )}
+                  {faces.map((p) => (
+                    <FaceOf key={p.username} who={p} />
+                  ))}
+                </span>
+              )}
               {solved && count === 1 ? <span className="dp-words">{nextIn ? 'You, first today' : 'You'}</span> : count.toLocaleString('en-US')}
             </>
           ) : (
@@ -142,7 +141,7 @@ export function DailyStory({ story, day, over, solved, people, phone }: { story:
             </div>
           )}
         </div>
-        <button ref={button} className="dp-open" disabled={!over} onClick={() => setOpen(true)} title={over ? undefined : 'Opens when you finish'}>
+        <button ref={button} className="dp-open" disabled={!over} onPointerEnter={() => over && void askTalk(day)} onClick={() => setOpen(true)} title={over ? undefined : 'Opens when you finish'}>
           <SolidIcon name="chat" />
           Comments {count > 0 && <span>{count}</span>}
           <i>
@@ -157,7 +156,7 @@ export function DailyStory({ story, day, over, solved, people, phone }: { story:
           </i>
         </button>
       </section>
-      {open && <Discussion day={day} may={people ? people.may : true} phone={phone} onClose={shut} />}
+      {open && <Discussion day={day} may={people ? people.may : true} phone={phone} from={button} onClose={shut} />}
     </>
   )
 }

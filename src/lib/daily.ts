@@ -113,7 +113,8 @@ async function askDay(day: number) {
   const got = readDay(await call('daily', { for_day: day }))
   if (state.who === who && (got || !state.days[day])) set({ days: { ...state.days, [day]: got ?? false } })
 }
-async function askTalk(day: number) {
+/** (Also as the button to it is pointed at, so it's there as it opens.) */
+export async function askTalk(day: number) {
   const who = me()
   const got = readTalk(await call('daily_talk', { for_day: day }))
   if (state.who === who && (got || !state.talk[day])) set({ talk: { ...state.talk, [day]: got ?? false } })
