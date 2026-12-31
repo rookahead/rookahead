@@ -1,9 +1,9 @@
 // What the coach says around a puzzle from your own game: what your move did, where to look, and what you got out of it. Read
-// from the position, and picked by the puzzle's id where there's more than one way to say it, so two puzzles rarely sound alike
+// from the position (before it's solved never what kind of move it takes: no checks, captures or loose pieces pointed out), and picked by the puzzle's id where there's more than one way to say it, so two puzzles rarely sound alike
 // and one always sounds the same.
 import { Chess, type Move, type PieceSymbol, type Square } from 'chess.js'
 import { allowedWords, whatItAllowed, type EndgameGoal } from './endgame'
-import { attackersOf, attacksFrom, boardOf, NAMES, other, VALUES, type Board, type Side } from './ideas'
+import { attackersOf, boardOf, NAMES, other, VALUES, type Board, type Side } from './ideas'
 import { cancel, type LinePlan } from './mistakeLine'
 import type { Score } from './uci'
 
@@ -41,20 +41,19 @@ export function storyLine(plan: LinePlan, m: Mistake): string {
   const it = castled ? 'Castling' : `Your ${piece} move`
   if (plan.allowed) return plan.allowed.replace(/^It(?='s| )/, it)
   const allowed = whatItAllowed('draw', m.fen, m.played, m.reply, m.playedScore)
-  if (allowed.kind === 'material') return pick(m.id, [`${it} loses material instead.`, plan.kind === 'mate' ? `${it} loses material, with mate on the board.` : `${it} gives material away. You could have been the one taking.`, `${castled ? it : `That ${piece} move`} costs you material.`])
+  if (allowed.kind === 'material') return pick(m.id, [`${it} loses material instead.`, plan.kind === 'mate' ? `${it} loses material, with mate on the board.` : `${it} gives material away. It could have gone the other way.`, `${castled ? it : `That ${piece} move`} costs you material.`])
   if (allowed.kind !== 'plain' && allowed.kind !== 'pawn') return allowedWords('draw', allowed).replace(/^It(?='s| )/, it)
   const mate = plan.kind === 'mate'
   if (castled) return pick(m.id, ['You castled. Safe, but it was their king in trouble.', 'You castled. Your king could wait, this couldn’t.'].slice(mate ? 0 : 1))
   if (move.captured) {
     const x = NAMES[move.captured]
-    return pick(m.id, mate ? [`You took the ${x}. The king was there too.`, `The ${x} was tempting. Mate was better.`, `You went for the ${x} and missed the king.`] : [`You took the ${x}. There was more to take.`, `The ${x} was tempting, but there was something bigger.`, `You went for the ${x} and missed the better prize.`])
+    return pick(m.id, mate ? [`You took the ${x}. The king was there too.`, `The ${x} was tempting. Mate was better.`, `You went for the ${x} and missed the king.`] : [`You took the ${x}. There was something better.`, `The ${x} was tempting, but there was something bigger.`, `You went for the ${x} and missed the better prize.`])
   }
   if (move.san.includes('+')) {
-    const best = plan.moves[0] && play(new Chess(m.fen), plan.moves[0])
-    return best && best.san.includes('+') ? pick(m.id, ['Right idea, wrong check.', 'You gave a check, just not the one that hurts.']) : pick(m.id, ['The check felt good, but it led nowhere.', 'You gave a check, and they simply got out of it.'])
+    return pick(m.id, ['The check felt good, but it led nowhere.', 'You gave a check, and they simply got out of it.'])
   }
   const b = boardOf(m.fen)
-  if (move.piece !== 'p' && move.piece !== 'k' && attackersOf(b, move.from as Square, other(move.color as Side)).length) return pick(m.id, [`Your ${piece} was attacked, so you moved it. There was something better first.`, `You saved the ${piece}. You could have hit back instead.`])
+  if (move.piece !== 'p' && move.piece !== 'k' && attackersOf(b, move.from as Square, other(move.color as Side)).length) return pick(m.id, [`Your ${piece} was attacked, so you moved it. There was something better first.`, `You saved the ${piece}. It could have waited a move.`])
   return pick(m.id, [
     `Your ${piece} move gave them time, and the chance was gone.`,
     `Nothing wrong with the ${piece} move, except it let them off the hook.`,
@@ -64,56 +63,20 @@ export function storyLine(plan: LinePlan, m: Mistake): string {
   ])
 }
 
-/** The squares a king could step to if it were its move, the other side's pieces standing as they are. */
-function wayOut(b: Board, side: Side): number {
-  const king = (Object.keys(b) as Square[]).find((s) => b[s]?.type === 'k' && b[s]!.color === side)!
-  const without = { ...b, [king]: undefined } as Board
-  return attacksFrom(b, king).filter((s) => b[s]?.color !== side && !attackersOf(without, s, other(side)).length).length
-}
-
-/** Where to look, without giving it away: counted on the board, so it's about this position. */
+/** Before you look: how you stand, which gives nothing away. */
 export function tipLine(plan: LinePlan, id: string, fen: string): string {
   if (plan.kind === 'endgame')
     return plan.goal === 'win'
       ? pick(id, ['Only one move keeps it. Slow down here.', 'You’re winning, but only one move still does it.', 'It looks easy, and that’s the trap. One move keeps the win.'])
       : pick(id, ['You can’t win this one, and pushing loses it. One move holds.', 'A draw is the most there is here. One move gets it.', 'Don’t play for a win. One move holds, the rest lose.', 'It hangs by a thread. Find the one move that holds.'])
-  const chess = new Chess(fen)
-  const me = chess.turn() as Side
-  const first = play(new Chess(fen), plan.moves[0])
-  if (!first) return ''
-  const all = chess.moves({ verbose: true })
-  const checks = all.filter((m) => /[+#]/.test(m.san)).length
-  const takes = all.filter((m) => m.captured && !m.san.includes('=')).length
-  const checking = /[+#]/.test(first.san)
-  const gives = VALUES[first.piece] > (first.captured ? VALUES[first.captured] : 0) && attackersOf(boardOf(first.after), first.to as Square, other(me)).length > 0
-  if (plan.kind === 'mate') {
-    const out = wayOut(boardOf(fen), other(me))
-    const king = out ? `Their king has ${number(out)} ${out === 1 ? 'square' : 'squares'} to run to.` : 'Their king has nowhere to go.'
-    if (!checking) return `${king} ${pick(id, ['It doesn’t start with a check.', 'Don’t rush the check. Something comes before it.'])}`
-    if (checks === 1) return `${king} You have only one check, so see where it goes.`
-    if (gives) return `${king} ${pick(id, ['Look at every check, even one that gives a piece away.', 'Don’t be afraid to give something up.'])}`
-    return `${king} ${pick(id, [`You have ${number(checks)} checks. Try them all in your head.`, `Which of your ${number(checks)} checks leaves it stuck?`])}`
-  }
-  const b = boardOf(fen)
-  const loose = [...new Set((Object.keys(b) as Square[]).filter((s) => b[s]?.color === other(me) && !/[pk]/.test(b[s]!.type) && !attackersOf(b, s, other(me)).length).map((s) => NAMES[b[s]!.type]))].slice(0, 2)
-  const hanging = loose.length ? `Their ${list(loose)} ${loose.length > 1 ? 'have' : 'has'} no guard.` : ''
-  if (checking) return [hanging, checks === 1 ? 'You have one check. Where does it lead?' : pick(id, [`You have ${number(checks)} checks here. One starts it.`, `Go through your ${number(checks)} checks first.`])].filter(Boolean).join(' ')
-  if (first.captured) return [hanging, takes === 1 ? 'There’s only one thing to take. What comes after it?' : pick(id, [`You have ${number(takes)} captures here. One of them works.`, `Go through your ${number(takes)} captures. What can they take back with?`])].filter(Boolean).join(' ')
-  return [hanging, pick(id, ['It’s not a check and not a capture.', 'The first move is a quiet one. What can you attack?', 'No need to take anything yet. Make a threat they can’t meet.'])].filter(Boolean).join(' ')
+  const { by, plain } = lead(boardOf(fen), fen.split(' ')[1] as Side)
+  if (by < 0) return pick(id, plain ? [`You’re ${plain} down here, but it’s your move.`, `You’re ${plain} down. That’s not the whole story.`, `Down ${plain}, and still very much in it.`, `They’re ${plain} up. You have the move.`] : ['You’re behind here, but it’s your move.', 'You’re behind on pieces. That’s not the whole story.', 'Behind, and still very much in it.', 'They have more pieces. You have the move.', 'You’re losing on pieces, not on the board.', 'It looks worse than it is.'])
+  if (by === 0) return pick(id, ['It’s level here, and it’s your move.', 'Level on pieces. Not for long.', 'Even on pieces, but not on chances.', 'Nobody’s ahead yet.'])
+  return pick(id, [plain ? `You’re ${plain} up already. Don’t stop there.` : 'You’re ahead already. Don’t stop there.', plan.kind === 'mate' ? 'You’re ahead. Now finish it.' : 'You’re ahead, and it can get better.', 'You’re doing well here. There’s more.'])
 }
 
-const IDEAS: Record<string, string> = {
-  Fork: 'It can hit two things at once.',
-  'Discovered attack': 'It’s standing in another piece’s way.',
-  Pin: 'One of theirs is stuck to its place.',
-  Skewer: 'Two of theirs stand on one line.',
-}
-
-/** Hint: which piece to move, and at the first move what the idea is. */
-export function hintLine(plan: LinePlan, fen: string, uci: string, first: boolean): string {
-  const piece = NAMES[new Chess(fen).get(uci.slice(0, 2) as Square)!.type]
-  return `Your ${piece} has the move.${first && IDEAS[plan.theme] && plan.moves.length > 1 ? ` ${IDEAS[plan.theme]}` : ''}`
-}
+/** Hint: which piece to move. */
+export const hintLine = (fen: string, uci: string) => `Your ${NAMES[new Chess(fen).get(uci.slice(0, 2) as Square)!.type]} has the move.`
 
 /** A try that doesn't do: what they answer, when it's plain to see. */
 export function wrongLine(plan: LinePlan, id: string, fen: string, tried: string, answer: string | undefined): string {

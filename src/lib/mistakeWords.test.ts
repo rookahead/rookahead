@@ -39,15 +39,15 @@ describe('the lines before it', () => {
     expect(storyLine(plan, m('g#1'))).toBe(storyLine(plan, m('g#1')))
     expect(new Set(ids.map((id) => storyLine(plan, m(id)))).size).toBeGreaterThan(2)
   })
-  it('counts on the board', () => {
-    const tip = tipLine(tactic(['d1d5'], 'a knight', 3), 'g#1', '4k3/pp6/8/3n4/8/8/P7/3RK3 w - - 0 1')
-    expect(tip).toBe('Their knight has no guard. There’s only one thing to take. What comes after it?')
-  })
-  it('gives the idea with the first hint', () => {
-    const plan = tactic(['c3d5', 'a7a6', 'd5c7'], 'a rook', 5, 'Fork')
-    const fen = 'r3k3/p7/8/8/8/2N5/8/4K3 w - - 0 1'
-    expect(hintLine(plan, fen, 'c3d5', true)).toBe('Your knight has the move. It can hit two things at once.')
-    expect(hintLine(plan, fen, 'c3d5', false)).toBe('Your knight has the move.')
+  it('gives nothing away before you solve it', () => {
+    const fens = ['4k3/pp6/8/3n4/8/8/P7/3RK3 w - - 0 1', '4k3/8/8/3q4/8/8/8/3RK3 w - - 0 1', '3rk3/8/8/8/8/8/8/3RK3 w - - 0 1', '4k3/8/8/8/8/8/8/3RK3 w - - 0 1']
+    for (const fen of fens)
+      for (const id of ids)
+        for (const plan of [tactic(['d1d5'], 'a knight', 3, 'Fork'), { kind: 'mate', moves: ['d1d8'], mateIn: 1, theme: 'Mate in 1', score } as LinePlan]) {
+          const said = `${storyLine(plan, { id, fen, played: 'e1f1', reply: [], playedScore: score })} ${tipLine(plan, id, fen)}`
+          expect(said).not.toMatch(/check|captur|guard|give|sacrific|quiet one|two things/i)
+        }
+    expect(hintLine(fens[0], 'd1d5')).toBe('Your rook has the move.')
   })
   it('says what a wrong try runs into', () => {
     expect(wrongLine(tactic(['a1a2'], 'a rook', 5), 'g#1', '4k3/8/2p5/8/8/8/8/3RK3 w - - 0 1', 'd1d5', 'c6d5')).toBe('They just take your rook. Look again.')

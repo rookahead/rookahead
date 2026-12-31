@@ -661,7 +661,7 @@ function MistakeSolver({ turn, mistake, back, upcoming, more, number, headerSlot
           : {
               head: yourMoves > 0 && left > 0 ? `Mate in ${left}` : head,
               // What you played first; where to look once it's your turn. Your moves take their place as you find them.
-              notes: hinted ? [hintLine(plan!, fens[lastPly], plan!.moves[line.length], line.length === 0)] : phase === 'planning' || solution.length ? [] : phase === 'story' ? opening.slice(0, storyPlayed ? 1 : 0) : opening,
+              notes: hinted ? [hintLine(fens[lastPly], plan!.moves[line.length])] : phase === 'planning' || solution.length ? [] : phase === 'story' ? opening.slice(0, storyPlayed ? 1 : 0) : opening,
               steps: solution,
             }
   const wrong = phase !== 'story' && phase !== 'checking' && Boolean(tried)
