@@ -13,8 +13,8 @@ interface Rewriter {
 }
 declare const HTMLRewriter: new () => Rewriter
 
-/** `says`: null for an address that isn't an invite's, which gets the page as it is. */
-export async function invitePage({ request, env }: Context<unknown>, says: { title: string; description: string; path: string } | null): Promise<Response> {
+/** `says`: null for an address that isn't an invite's, which gets the page as it is. `image`: its picture, when it isn't an invite's. */
+export async function invitePage({ request, env }: Context<unknown>, says: { title: string; description: string; path: string; image?: string } | null): Promise<Response> {
   const { origin } = new URL(request.url)
   const page = await env.ASSETS.fetch(new URL('/', origin))
   const headers = new Headers(page.headers)
@@ -34,6 +34,6 @@ export async function invitePage({ request, env }: Context<unknown>, says: { tit
     .on('meta[property="og:title"]', content(says.title))
     .on('meta[property="og:description"]', content(says.description))
     .on('meta[property="og:url"]', content(origin + says.path))
-    .on('meta[property="og:image"]', content(`${origin}/join.png`))
+    .on('meta[property="og:image"]', content(origin + (says.image ?? '/join.png')))
     .transform(sent)
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { afterSignIn, bootcampCode, navigate, onReselect, playView, puzzleTab, puzzleTheme, routeFor, settingsSection, openingAt } from './router'
+import { afterSignIn, bootcampCode, dailyNo, isBoardPage, navigate, onReselect, playView, puzzleTab, puzzleTheme, routeFor, settingsSection, openingAt } from './router'
 
 describe('bootcampCode', () => {
   it('is the code in an invite, when it’s a whole one', () => {
@@ -60,6 +60,10 @@ describe('routeFor', () => {
   it('reads the puzzle tab', () => {
     expect(puzzleTab('/puzzles')).toBe('rated')
     expect(puzzleTab('/puzzles/daily')).toBe('daily')
+    // By its number, as it's shared.
+    for (const [path, no] of [['/daily/365', 365], ['/daily/365/', 365], ['/daily', null], ['/puzzles/daily', null], ['/daily/0', null], ['/daily/x', null]] as const) expect(dailyNo(path)).toBe(no)
+    expect([routeFor('/daily/365'), puzzleTab('/daily/365'), routeFor('/daily'), routeFor('/daily/x')]).toEqual(['puzzles', 'daily', 'puzzles', 'home'])
+    expect(isBoardPage('/daily/365')).toBe(true)
     expect(puzzleTab('/puzzles/sprint')).toBe('sprint')
     expect(routeFor('/puzzles/sprint')).toBe('puzzles')
     expect(puzzleTab('/puzzles/mistakes/')).toBe('mistakes')
