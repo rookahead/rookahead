@@ -27,14 +27,31 @@
 
 ## What it does
 
-- **Game review.** Bring in your games by Chess.com or Lichess username, or paste a PGN. Every move gets a verdict, from Legendary and Clutch down to Mistake, Miss and Blunder, plus each side's accuracy and an eval graph with the ones that matter most on it.
-- **Explain.** Ask why a move was good or bad: the threat, what the move does, how it loses, and the better line, played out on the board.
-- **On your own device.** Stockfish 19 runs in your browser, multi-threaded, with the full NNUE network. Your games are never uploaded, which is why it can be free and unlimited.
+### Play
+
+- **Online.** Rapid and classical games against real people, through your Lichess account.
+- **With a friend.** Send a link and play. They don't need an account.
+- **Against the computer.** Eight levels, from 400 to 2600, with or without a clock.
+- **With a coach.** Cassie stops you when a move goes wrong, says why and lets you take it back.
+
+### Review
+
+- **Game review.** Bring in your games by Chess.com or Lichess username, or paste a PGN. Every move gets a verdict, from Legendary to Blunder, and each side gets an accuracy.
+- **Explain.** See why a move was good or bad, with the better line played out on the board.
+- **Analysis board.** Any position, PGN or FEN, with up to five engine lines.
+- **Share.** Send a game or a single move as a link, an image, a GIF or an embedded board.
+
+### Get better
+
 - **Puzzles.** Rated puzzles, Puzzle Sprint, a daily puzzle, and puzzles made from the mistakes in your own games.
-- **Play the computer** at eight levels, from 400 to 2600, with any time control.
-- **Analysis board** for any position, PGN or FEN, with up to five engine lines.
-- **Share** a game or a single move as a link, an image, a GIF or an embedded board.
-- **Accounts are optional.** Sign up only if you want your games and progress on every device.
+- **Openings.** Learn the Evans Gambit, Giuoco Piano, Scotch Game, Jobava London and Caro-Kann, line by line.
+- **Bootcamp.** One live board for up to eight people, for a coach and students or a group of friends. Needs a computer.
+- **Feed and leaderboard.** Post your best moves and see how everyone else is doing.
+
+### Free, with no limit
+
+- **It runs on your own device.** Stockfish 19 works in your browser, not on a server, which is why reviews can be free and unlimited.
+- **Accounts are optional.** Reviews, puzzles, openings and the computer all work without one. A free account keeps your progress on every device and adds friends, messages and the feed.
 
 <p align="center">
   <img src="docs/images/home.png" alt="Rookahead's home page" width="900">
