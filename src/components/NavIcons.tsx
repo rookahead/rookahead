@@ -30,18 +30,6 @@ export function SoundIcon({ muted }: { muted: boolean }) {
   )
 }
 
-/** Share: three joined dots, the sign everyone knows (not an arrow, which reads like Load's). */
-export function ShareIcon() {
-  return (
-    <svg className="line-icon" viewBox="0 0 24 24" aria-hidden>
-      <circle cx="18" cy="5.5" r="2.5" />
-      <circle cx="6" cy="12" r="2.5" />
-      <circle cx="18" cy="18.5" r="2.5" />
-      <path d="M8.2 10.8 15.8 6.7M8.2 13.2l7.6 4.1" />
-    </svg>
-  )
-}
-
 /** New board: a board with a plus. */
 export function NewBoardIcon() {
   return (
@@ -64,7 +52,8 @@ export function LoadIcon() {
 
 // The same signs, solid (index.css, .solid-icon): the round buttons on Analysis, Game review and Play. A part marked .thick is a heavy line.
 const SOLID = {
-  share: <path d="M13.5 4.2v4C7 8.8 3.6 12.6 2.8 19c2.6-3.3 5.9-4.8 10.7-4.8v4.1l7.8-7.05z" />,
+  // A paper plane, its fold cut out.
+  share: <path d="M20.21 2.27 3.21 8.17a1.2 1.2 0 0 0-.29 2.12l5.62 3.83 5.59-5.59a.95.95 0 0 1 1.34 1.34l-5.59 5.59 3.93 5.72a1.2 1.2 0 0 0 2.13-.29l5.8-17.1a1.2 1.2 0 0 0-1.53-1.52z" />,
   newBoard: (
     <>
       <path fillRule="evenodd" d="M5 2.5h10A2.5 2.5 0 0 1 17.5 5v6.5a6.5 6.5 0 0 0-6 6H5A2.5 2.5 0 0 1 2.5 15V5A2.5 2.5 0 0 1 5 2.5zM10.6 4.8v4.6h4.6V4.8zM4.8 10.6v4.6h4.6v-4.6z" />
@@ -115,7 +104,7 @@ const SOLID = {
 // one looks is a disc's width for its shape (0.45), its reach (0.4) and its ink (0.15), multiplied together; each comes to
 // 16, or 18.5px on its longer side if that's smaller. They're centred by their reach, mostly.
 const SOLID_BOX: Record<keyof typeof SOLID, string> = {
-  share: '2.1 1.65 19.9 19.9',
+  share: '0.8 0.05 23 23',
   newBoard: '-1.01 -1.01 26.12 26.12',
   load: '0.04 -0.06 24.13 24.13',
   flip: '0.64 0.64 22.73 22.73',
