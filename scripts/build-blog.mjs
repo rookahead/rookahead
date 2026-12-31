@@ -28,6 +28,8 @@ import { fileURLToPath } from 'node:url'
 import { Chess } from 'chess.js'
 import { Marked } from 'marked'
 import QRCode from 'qrcode'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
 import { runnerImport, transformWithOxc } from 'vite'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -431,7 +433,7 @@ const announceBar = (post) =>
     </div>`
     : ''
 
-function page({ title, description, canonical, type = 'website', head = '', body, defs = '', current = '', announce = null, front = false }) {
+function page({ title, description, canonical, type = 'website', head = '', body, defs = '', current = '', announce = null, kind = '' }) {
   // Posts opens the newest post with every post listed beside it, as What's new has its own tab.
   const firstPost = posts.find((p) => p.slug !== 'whats-new') ?? posts[0]
   const nav = [
@@ -464,7 +466,7 @@ function page({ title, description, canonical, type = 'website', head = '', body
     <meta property="og:image" content="${SITE}/og.png" />
     <meta name="twitter:card" content="summary_large_image" />${head}
   </head>
-  <body${front ? ' class="front"' : ''}>
+  <body${kind ? ` class="${kind}"` : ''}>
     ${defs}
     <div class="head">
     ${announceBar(announce)}
@@ -545,7 +547,7 @@ ${cards}
     canonical: `${SITE}/blog`,
     body: `${body}\n    <script type="module" src="${ASSETS.knight}"></script>`,
     defs: pieceDefs(new Set(['wn', 'bp'])),
-    front: true,
+    kind: 'front',
   })
 }
 
@@ -647,40 +649,89 @@ const upiLink = (pg, amount) =>
 
 const qr = (text) => QRCode.toString(text, { type: 'svg', margin: 1, errorCorrectionLevel: 'M' })
 
+/** The app's own badges (src/components/BadgeMark.tsx), drawn once here for the donate page. */
+async function badgeMarks() {
+  const { BadgeMark } = (await runnerImport(path.join(root, 'src/components/BadgeMark.tsx'), { root, configFile: false, logLevel: 'error' })).module
+  const draw = (id, badge, small) => renderToStaticMarkup(createElement(BadgeMark, { badge, small }), { identifierPrefix: id })
+  return {
+    supporter: draw('s', { kind: 'supporter', no: null }, false),
+    supporterSmall: draw('t', { kind: 'supporter', no: null }, true),
+    first: [1, 2, 3, 4, 5].map((no) => draw(`f${no}`, { kind: 'first', no }, false)),
+    firstSmall: [1, 2, 3, 4, 5].map((no) => draw(`g${no}`, { kind: 'first', no }, true)),
+  }
+}
+
+/** Their colours, cut from src/index.css. */
+function badgeCss() {
+  const css = fs.readFileSync(path.join(root, 'src/index.css'), 'utf8')
+  const start = css.indexOf('/* Player badges (BadgeMark.tsx)')
+  const beat = css.indexOf('@keyframes heart-beat', start)
+  const end = css.indexOf('\n}\n', beat) + 3
+  if (start < 0 || beat < 0 || end - start > 8000) throw new Error('donate: the badges are missing from src/index.css')
+  return css.slice(start, end)
+}
+
+/** What the money goes on, in the order pages/donate.md has them. */
+const FUNDS = [
+  '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+  '<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>',
+  '<rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.5"/>',
+  '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
+]
+
+/** The banner's background: our name over and over, a shade lighter than the blue. */
+const bannerWords = () => {
+  const [r, o1, o2, k] = WM.letters
+  const word = `<path id="ban-rook-word" fill-rule="evenodd" d="${[r, o1, o2, k].map((l) => l.d).join('')}"/><path id="ban-ahead-word" d="${WM.ahead}"/>`
+  const pair = '<svg class="ban-r" viewBox="60 0 2826 700"><use href="#ban-rook-word"/></svg><svg class="ban-a" viewBox="2776 0 3664 700"><use href="#ban-ahead-word"/></svg>'
+  return `<svg width="0" height="0" class="ban-defs" aria-hidden="true"><defs>${word}</defs></svg><span class="ban-words" aria-hidden="true">${`<span>${pair.repeat(4)}</span>`.repeat(4)}</span>`
+}
+
 /**
- * pages/donate.md: a banner, a card with the ways to give (UPI for India, with a QR code per amount; the
- * front block's `github` and `bmc` (Buy Me a Coffee) links for everyone else), its text, and its questions as cards.
+ * pages/donate.md: a banner, the newest supporters beside its text and a card with the ways to give (UPI for India, with a
+ * QR code per amount; the front block's `github` and `bmc` (Buy Me a Coffee) links for everyone else), the first five
+ * supporters, what the money goes on and its questions, as cards. The supporters come from the badges we've given
+ * (help_people, as on the app's Contributor page: scripts/donate-people.js); `given` in the front block has the days, "name YYYY-MM-DD | …".
  * Until the front block has a `upi` ID the page says it's a preview, and a build of main stops.
  */
 async function donatePage(pg, posts) {
   const ready = Boolean(pg.upi)
   if (!ready && process.env.CF_PAGES_BRANCH === 'main') throw new Error('donate: no UPI ID in pages/donate.md')
-  const [intro, questions = ''] = pg.body.split(/^## Questions\s*$/m)
+  const [intro, ...parts] = pg.body.split(/^## /m)
   const introHtml = renderPost(intro, new Set()).html
-  const faq = renderPost(questions, new Set())
-    .html.split(/(?=<h3>)/)
-    .filter((part) => part.startsWith('<h3>'))
-    .map((part) => `<div class="faq-item">${part}</div>`)
-    .join('')
+  /** A section's parts, each a heading and its text. */
+  const under = (heading) => {
+    const part = parts.find((p) => p.startsWith(`${heading}\n`))
+    if (!part) throw new Error(`donate: no "## ${heading}" in pages/donate.md`)
+    return renderPost(part.slice(heading.length), new Set()).html.split(/(?=<h3>)/).filter((p) => p.startsWith('<h3>'))
+  }
+  const funds = under('Where the money goes').map((part, i) => `<li><svg viewBox="0 0 24 24" aria-hidden="true">${FUNDS[i]}</svg>${part}</li>`).join('')
+  const faq = under('Questions').map((part) => `<div class="faq-item">${part}</div>`).join('')
+  const given = Object.fromEntries((pg.given ?? '').split('|').filter((s) => s.trim()).map((s) => s.trim().split(/\s+/)))
+  const env = Object.fromEntries([...fs.readFileSync(path.join(root, '.env'), 'utf8').matchAll(/^(VITE_SUPABASE_\w+)=(.+)$/gm)].map((m) => [m[1], m[2].trim()]))
+  const marks = await badgeMarks()
   const chips = [...UPI_AMOUNTS.map((a) => [a, `₹${a.toLocaleString('en-IN')}`]), [0, 'Other']]
   const codes = await Promise.all(chips.map(([a]) => qr(upiLink(pg, a))))
   const intl = [
     ['github', 'GitHub Sponsors', 'Monthly or one-time, by card'],
     ['bmc', 'Buy Me a Coffee', 'One-time or monthly, by card'],
   ].filter(([key]) => pg[key] || (!ready && key === 'github'))
+  const data = JSON.stringify({ url: `${env.VITE_SUPABASE_URL}/rest/v1/rpc/help_people`, key: env.VITE_SUPABASE_KEY, given, marks }).replace(/</g, '\\u003c')
   const body = `    <main class="donate">
       ${ready ? '' : '<p class="preview-note">Preview: the UPI ID and the links below aren’t set yet, so nothing here takes a payment.</p>'}
-      <section class="give-hero">
-        <span class="give-mark">${ROOK}</span>
-        <div>
+      <section class="ban">
+        ${bannerWords()}
+        ${fs.readFileSync(path.join(PAGES, 'donate-rook.svg'), 'utf8').trim()}
+        <div class="ban-text">
           <h1>${escape(smarten(pg.heading ?? pg.title))}</h1>
           ${pg.subheading ? `<p>${escape(smarten(pg.subheading))}</p>` : ''}
         </div>
-        <span class="give-mark">${ROOK}</span>
       </section>
       <div class="give">
-        <div class="give-why prose">
+        <section class="give-new" aria-labelledby="give-new"><h2 id="give-new">New supporters</h2><ul></ul></section>
+        <div class="give-why">
 ${introHtml}
+          <div class="give-badge">${marks.supporter}<div><strong>The Supporter badge</strong><span>For any amount</span></div></div>
         </div>
         <div class="give-card">
           <div class="give-tabs" role="tablist">
@@ -699,25 +750,29 @@ ${introHtml}
                 <button type="button" class="upi-id" data-copy-text="${escape(pg.upi || 'upi-id-not-set')}"><span>${escape(pg.upi || 'upi-id-not-set')}</span><em>Copy</em></button>
               </div>
             </div>
-            <a class="pay-btn" data-pay href="${escape(upiLink(pg, 250))}">Pay ₹250 with a UPI app</a>
+            <a class="pay-btn" data-pay href="${escape(upiLink(pg, 250))}">Donate ₹250</a>
           </div>
           <div class="give-panel" data-panel="intl" hidden>
-            <p class="give-note">From outside India, by card:</p>
             <ul class="intl">${intl
               .map(([key, name, how]) => `<li><a href="${escape(pg[key] || '#')}" rel="noopener"><strong>${name}</strong><span>${how}</span></a></li>`)
               .join('')}</ul>
           </div>
         </div>
+        <section class="give-first" aria-labelledby="give-first"><h2 id="give-first">They stood beside us first</h2><ul></ul></section>
+        <section class="give-funds" aria-labelledby="give-funds"><h2 id="give-funds">Where the money goes</h2><ul>${funds}</ul></section>
+        <section class="faq"><h2>Questions</h2><div class="faq-grid">${faq}</div></section>
       </div>
-      ${faq ? `<section class="faq"><h2>Questions</h2><div class="faq-grid">${faq}</div></section>` : ''}
+      <section class="give-all" aria-labelledby="give-all" hidden><h2 id="give-all">The supporters who keep Rookahead free</h2><ul></ul></section>
     </main>
     <script>
-    (function () {
+    ${fs.readFileSync(path.join(root, 'scripts/donate-people.js'), 'utf8').replace('DONATE_DATA', () => data).trim().replace(/\n/g, '\n    ')}
+    ;(function () {
       var tabs = document.querySelectorAll('.give-tabs [data-tab]')
       tabs.forEach(function (t) {
         t.addEventListener('click', function () {
           tabs.forEach(function (o) { o.setAttribute('aria-selected', String(o === t)) })
           document.querySelectorAll('[data-panel]').forEach(function (p) { p.hidden = p.dataset.panel !== t.dataset.tab })
+          dispatchEvent(new Event('resize'))
         })
       })
       // An amount picks its QR code and the phone button's link.
@@ -728,7 +783,7 @@ ${introHtml}
           chips.forEach(function (o) { o.setAttribute('aria-pressed', String(o === c)) })
           document.querySelectorAll('[data-qr]').forEach(function (q) { q.hidden = q.dataset.qr !== c.dataset.amount })
           pay.href = c.dataset.link
-          pay.textContent = c.dataset.amount === '0' ? 'Pay with a UPI app' : 'Pay ' + c.textContent + ' with a UPI app'
+          pay.textContent = c.dataset.amount === '0' ? 'Donate' : 'Donate ' + c.textContent
         })
       })
       var id = document.querySelector('[data-copy-text]')
@@ -745,8 +800,10 @@ ${introHtml}
     description: pg.description,
     canonical: SITE + pg.href,
     current: pg.slug,
+    head: `\n    <style>${badgeCss()}</style>`,
     body,
     announce: posts[0],
+    kind: 'wide',
   })
 }
 

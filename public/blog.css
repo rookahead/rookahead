@@ -1248,82 +1248,266 @@ kbd {
 }
 
 /* ── Donate ────────────────────────────────────────────── */
+.wide :is(.top-in, .foot) {
+  max-width: 1440px;
+  padding-left: 32px;
+  padding-right: 32px;
+}
+
 .donate {
-  max-width: 1120px;
+  max-width: 1440px;
   margin: 0 auto;
-  padding: 32px 24px 80px;
+  padding: 20px 32px 80px;
+}
+
+.donate h2 {
+  margin: 0;
+  font-size: 27px;
+  letter-spacing: -0.025em;
+  line-height: 1.25;
+}
+
+.donate ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.donate [hidden] {
+  display: none;
 }
 
 .preview-note {
   margin: 0 0 16px;
   padding: 10px 16px;
-  border-radius: 12px;
+  border-radius: 8px;
   background: color-mix(in srgb, #c99a16 18%, transparent);
   color: var(--text);
   font-size: 14.5px;
 }
 
-/* The banner: the line, with the rook on either side as Lichess has its wings. */
-.give-hero {
-  display: grid;
-  grid-template-columns: 120px minmax(0, 1fr) 120px;
-  align-items: center;
-  gap: 24px;
-  padding: 56px 48px;
-  border-radius: 28px;
-  background: var(--brand-card);
-  color: var(--brand-card-text);
-  text-align: center;
+/* The banner, in the blues of the app's Play online card, in both themes: our name behind, the rook with a heart. */
+.ban {
+  position: relative;
+  height: 196px;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #00206b;
+  color: #fff;
 }
 
-.give-hero h1 {
+.ban-defs {
+  position: absolute;
+}
+
+.ban-words {
+  position: absolute;
+  top: 50%;
+  left: -60px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  transform: translateY(-50%) rotate(-6deg);
+  fill: #002c88;
+}
+
+.ban-words > span {
+  display: flex;
+  gap: 44px;
+}
+
+.ban-words > span:nth-child(even) {
+  margin-left: -330px;
+}
+
+.ban-words svg {
+  flex: none;
+  width: auto;
+  height: 92px;
+}
+
+.ban-words .ban-r {
+  aspect-ratio: 2826 / 700;
+}
+
+.ban-words .ban-a {
+  aspect-ratio: 3664 / 700;
+}
+
+.ban-rook {
+  position: absolute;
+  top: 0;
+  right: 36px;
+  width: 280px;
+  height: 196px;
+}
+
+.ban-text {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 100%;
+  padding: 0 48px;
+}
+
+.ban h1 {
   margin: 0;
   font-size: 46px;
   font-weight: 800;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.045em;
   line-height: 1.05;
 }
 
-.give-hero p {
-  margin: 14px 0 0;
-  font-size: 19px;
-  opacity: 0.85;
+.ban p {
+  margin: 10px 0 0;
+  color: #a5b9e8;
+  font-size: 18px;
+  line-height: 1.4;
 }
 
-.give-mark svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  fill: currentColor;
-  opacity: 0.22;
-}
-
-.give-mark:last-child svg {
-  transform: scaleX(-1);
-}
-
+/* The newest supporters down the left, beside as many of the sections as they need (scripts/donate-people.js sets
+   data-beside); the sections under them take the whole width. */
 .give {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 460px);
+  grid-template-columns: 280px minmax(0, 1fr) 452px;
   align-items: start;
-  gap: 48px;
-  margin-top: 40px;
+  gap: 40px 24px;
+  margin-top: 24px;
+}
+
+.give > :is(.give-first, .give-funds, .faq) {
+  grid-column: 1 / -1;
+}
+
+.give[data-beside='2'] .give-new {
+  grid-row: 1 / span 2;
+}
+
+.give[data-beside='3'] .give-new {
+  grid-row: 1 / span 3;
+}
+
+.give[data-beside='4'] .give-new {
+  grid-row: 1 / span 4;
+}
+
+.give:not([data-beside='1']) .give-new {
+  align-self: stretch;
+}
+
+.give:not([data-beside='1']) > .give-first,
+.give:is([data-beside='3'], [data-beside='4']) > .give-funds,
+.give[data-beside='4'] > .faq {
+  grid-column: 2 / -1;
+}
+
+.give.alone {
+  grid-template-columns: minmax(0, 1fr) 452px;
+}
+
+.give-new,
+.give-card,
+.give-badge,
+.give-first li,
+.give-funds li,
+.give-all ul,
+.faq-item {
+  border-radius: 16px;
+  background: var(--card);
+  box-shadow: var(--card-edge);
+}
+
+.give-new {
+  padding: 22px 24px;
+}
+
+.donate .give-new h2 {
+  font-size: 21px;
+}
+
+.donate .give-new ul {
+  margin-top: 10px;
+}
+
+.give-new li,
+.give-all li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 42px;
+  min-width: 0;
+  font-size: 15.5px;
+}
+
+.donate li > a {
+  overflow: hidden;
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.donate li > a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+
+.donate li > small {
+  color: var(--muted);
+  font-size: 13.5px;
+  white-space: nowrap;
+}
+
+.give-new li > small {
+  margin-left: auto;
 }
 
 .give-why {
-  padding-top: 0;
+  padding: 6px 12px 0;
+}
+
+.give-why p {
+  margin: 0 0 16px;
+  color: var(--text-2);
   font-size: 18px;
+  line-height: 1.6;
 }
 
 .give-why p:first-child {
-  margin-top: 0;
+  color: var(--text);
+  font: 700 25px/1.3 var(--font-display);
+  letter-spacing: -0.025em;
+}
+
+.give-badge {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-top: 22px;
+  padding: 18px 22px;
+}
+
+.give-badge .badge-mark {
+  width: 78px;
+  height: 78px;
+}
+
+.give-badge strong {
+  display: block;
+  font: 700 19px/1.3 var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+.give-badge span {
+  color: var(--text-2);
+  font-size: 15px;
 }
 
 .give-card {
   padding: 8px;
-  border-radius: 24px;
-  background: var(--card);
-  box-shadow: var(--card-edge);
 }
 
 .give-tabs {
@@ -1331,22 +1515,19 @@ kbd {
   grid-template-columns: 1fr 1fr;
   gap: 4px;
   padding: 4px;
-  border-radius: 16px;
+  border-radius: 10px;
   background: var(--btn);
-}
-
-.give-tabs button,
-.amounts button {
-  border: 0;
-  background: none;
-  color: var(--text-2);
-  font: 600 15px var(--font-ui);
-  cursor: pointer;
 }
 
 .give-tabs button {
   height: 40px;
-  border-radius: 12px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: var(--text-2);
+  font: 600 15px var(--font-ui);
+  cursor: pointer;
 }
 
 .give-tabs button[aria-selected='true'] {
@@ -1367,21 +1548,23 @@ kbd {
 
 .amounts button {
   flex: 1 0 auto;
-  height: 42px;
+  height: 44px;
   padding: 0 14px;
-  border-radius: 12px;
-  box-shadow: inset 0 0 0 1px var(--line);
+  border: 0;
+  border-radius: 8px;
+  background: var(--fill);
+  color: var(--fill-ink);
+  font: 600 15px var(--font-ui);
+  cursor: pointer;
 }
 
 .amounts button:hover {
-  background: var(--btn);
-  color: var(--text);
+  background: var(--fill-hover);
 }
 
 .amounts button[aria-pressed='true'] {
-  background: var(--brand);
-  box-shadow: none;
-  color: var(--brand-ink);
+  background: var(--main);
+  color: var(--main-ink);
 }
 
 .upi {
@@ -1393,9 +1576,9 @@ kbd {
 
 .qr {
   flex: none;
-  width: 150px;
+  width: 168px;
   padding: 8px;
-  border-radius: 14px;
+  border-radius: 12px;
   background: #fff;
 }
 
@@ -1407,6 +1590,7 @@ kbd {
 
 .upi-text {
   display: flex;
+  flex: 1;
   flex-direction: column;
   gap: 4px;
   min-width: 0;
@@ -1424,12 +1608,13 @@ kbd {
 .upi-id {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 10px;
   max-width: 100%;
   margin-top: 10px;
-  padding: 8px 12px;
+  padding: 10px 12px;
   border: 0;
-  border-radius: 10px;
+  border-radius: 8px;
   background: var(--btn);
   color: var(--text);
   font: 500 14.5px var(--font-ui);
@@ -1455,15 +1640,18 @@ kbd {
 /* On a phone the QR code can't be scanned from its own screen: a button opens the UPI app instead. */
 .pay-btn {
   display: none;
-  margin-top: 16px;
-  padding: 13px;
-  border-radius: 14px;
-  background: var(--brand);
-  color: var(--brand-ink);
-  font-family: var(--font-display);
-  font-weight: 700;
+  margin-top: 12px;
+  height: 48px;
+  border-radius: 8px;
+  background: var(--main);
+  color: var(--main-ink);
+  font: 700 16.5px/48px var(--font-display);
   text-align: center;
   text-decoration: none;
+}
+
+.pay-btn:hover {
+  background: var(--main-hover);
 }
 
 @media (pointer: coarse) {
@@ -1472,65 +1660,133 @@ kbd {
   }
 }
 
-.give-note {
-  margin: 0 0 12px;
-  color: var(--text-2);
-  font-size: 14.5px;
+@media (pointer: coarse) and (max-width: 860px) {
+  .qr,
+  .upi-text :is(strong, strong + span) {
+    display: none;
+  }
+
+  .upi {
+    margin-top: 0;
+  }
 }
 
 .intl {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 
-.intl a {
+.donate .intl a {
   display: flex;
   flex-direction: column;
   gap: 2px;
   padding: 14px 16px;
-  border-radius: 14px;
-  box-shadow: inset 0 0 0 1px var(--line);
+  border-radius: 8px;
+  background: var(--fill);
   color: var(--text-2);
   font-size: 14.5px;
+  font-weight: 400;
   text-decoration: none;
 }
 
-.intl a:hover {
-  background: var(--btn);
+.donate .intl a:hover {
+  background: var(--fill-hover);
 }
 
 .intl strong {
-  color: var(--text);
+  color: var(--fill-ink);
   font-family: var(--font-display);
   font-size: 17px;
 }
 
-.faq {
-  margin-top: 64px;
-  padding-top: 40px;
-  border-top: 1px solid var(--line);
+.donate :is(.give-first, .give-funds, .faq, .give-all) h2 {
+  margin-bottom: 18px;
 }
 
-.faq h2 {
-  margin: 0 0 22px;
-  font-size: 27px;
+.give-first ul {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.give-first li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  padding: 26px 12px 20px;
+}
+
+.give-first .badge-mark {
+  width: 104px;
+  height: 104px;
+}
+
+.give-first li > :is(a, span) {
+  max-width: 100%;
+  margin-top: 12px;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.give-first li.open {
+  padding: 24px 10px 18px;
+  border: 2px dashed var(--line);
+  background: none;
+  box-shadow: none;
+  color: var(--muted);
+}
+
+.give-first li.open .badge-mark {
+  filter: grayscale(1);
+  opacity: 0.28;
+}
+
+.give-funds ul {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.give-funds li {
+  padding: 22px 24px;
+}
+
+.give-funds svg {
+  display: block;
+  width: 30px;
+  height: 30px;
+  margin-bottom: 14px;
+  fill: none;
+  stroke: var(--brand);
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.give-funds h3 {
+  margin: 0;
+  font-size: 18px;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+}
+
+.give-funds p {
+  margin: 0;
+  color: var(--text-2);
+  font-size: 15px;
+  line-height: 1.6;
 }
 
 .faq-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
 }
 
 .faq-item {
   padding: 22px 24px;
-  border-radius: 20px;
-  background: var(--card);
-  box-shadow: var(--card-edge);
 }
 
 .faq-item h3 {
@@ -1550,6 +1806,236 @@ kbd {
   text-decoration-color: var(--brand);
   text-decoration-thickness: 2px;
   text-underline-offset: 3px;
+}
+
+/* Everyone, once they don't all fit beside the page. */
+.give-all {
+  margin-top: 44px;
+}
+
+.donate .give-all ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 2px 20px;
+  padding: 14px 24px;
+}
+
+/* Beside the list there's less room for the rest. */
+.give:not([data-beside='1']) .give-first ul,
+.give[data-beside='4'] :is(.give-funds ul, .faq-grid) {
+  gap: 12px;
+}
+
+.give:not([data-beside='1']) .give-first li:not(.open) {
+  padding: 22px 8px 16px;
+}
+
+.give:not([data-beside='1']) .give-first .badge-mark {
+  width: 92px;
+  height: 92px;
+}
+
+.give[data-beside='4'] :is(.give-funds li, .faq-item) {
+  padding: 20px;
+}
+
+@media (max-width: 1240px) {
+  .give {
+    grid-template-columns: 240px minmax(0, 1fr) 400px;
+  }
+
+  .give.alone {
+    grid-template-columns: minmax(0, 1fr) 400px;
+  }
+
+  .amounts {
+    gap: 6px;
+  }
+
+  .amounts button {
+    padding: 0 9px;
+  }
+
+  .give-funds ul,
+  .faq-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* The three columns, tighter. */
+@media (max-width: 1080px) and (min-width: 861px) {
+  .give .give-why {
+    padding: 0;
+  }
+
+  .give-why p:first-child {
+    font-size: 21px;
+  }
+
+  .give-why p {
+    font-size: 16.5px;
+  }
+
+  .give-badge {
+    gap: 14px;
+    padding: 16px;
+  }
+
+  .give-new li > small {
+    display: none;
+  }
+
+  .give {
+    grid-template-columns: 210px minmax(0, 1fr) 372px;
+    gap: 32px 18px;
+  }
+}
+
+/* One column: the card first, then the words, the first five, the list and the rest. */
+@media (max-width: 860px) {
+  .wide :is(.top-in, .foot) {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .donate {
+    padding: 12px 16px 64px;
+  }
+
+  .ban {
+    height: 150px;
+  }
+
+  .ban-words {
+    gap: 16px;
+  }
+
+  .ban-words > span {
+    gap: 32px;
+  }
+
+  .ban-words svg {
+    height: 66px;
+  }
+
+  .ban-rook {
+    top: 22px;
+    right: 2px;
+    width: 150px;
+    height: 105px;
+  }
+
+  .ban-text {
+    padding: 0 22px;
+  }
+
+  .ban h1 {
+    max-width: 270px;
+    font-size: 31px;
+  }
+
+  .ban p {
+    margin-top: 8px;
+    font-size: 15px;
+  }
+
+  .give,
+  .give.alone {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 28px;
+    margin-top: 16px;
+  }
+
+  .give-card {
+    order: -1;
+    margin-bottom: -8px;
+  }
+
+  .give .give-new {
+    order: 1;
+  }
+
+  .give-funds,
+  .faq {
+    order: 2;
+  }
+
+  .give-why {
+    padding: 6px 4px 0;
+  }
+
+  .give-first ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .give-first li:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .give-funds ul {
+    gap: 12px;
+  }
+
+  .give-funds li {
+    padding: 18px;
+  }
+
+  .faq-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .donate .give-all ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 12px 18px;
+  }
+}
+
+@media (max-width: 420px) {
+  .ban-rook {
+    top: 38px;
+    width: 106px;
+    height: 74px;
+  }
+
+  .ban-text {
+    padding: 0 18px;
+  }
+
+  .ban h1 {
+    max-width: 235px;
+    font-size: 27px;
+  }
+
+  .ban p {
+    font-size: 14px;
+  }
+
+  .amounts button {
+    padding: 0 7px;
+    font-size: 14px;
+  }
+
+  .upi {
+    gap: 14px;
+  }
+
+  .qr {
+    width: 132px;
+  }
+}
+
+@media (max-width: 370px) {
+  .amounts {
+    gap: 4px;
+  }
+
+  .amounts button {
+    padding: 0 4px;
+    font-size: 13.5px;
+  }
 }
 
 /* ── Search ────────────────────────────────────────────── */
@@ -1717,20 +2203,6 @@ kbd {
 }
 
 @media (max-width: 900px) {
-  .give {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 28px;
-  }
-
-  .give-hero {
-    grid-template-columns: minmax(0, 1fr);
-    padding: 40px 28px;
-  }
-
-  .give-mark {
-    display: none;
-  }
-
   .post-layout {
     grid-template-columns: minmax(0, 720px);
     padding-top: 8px;
@@ -1877,45 +2349,8 @@ kbd {
   }
 
   .facts,
-  .contact,
-  .faq-grid {
+  .contact {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .donate {
-    padding: 20px 16px 64px;
-  }
-
-  .give-hero {
-    padding: 32px 22px;
-    border-radius: 22px;
-  }
-
-  .give-hero h1 {
-    font-size: 32px;
-  }
-
-  .give-hero p {
-    font-size: 17px;
-  }
-
-  .give-why {
-    font-size: 16.5px;
-  }
-
-  .upi {
-    flex-direction: column;
-    align-items: stretch;
-    text-align: center;
-  }
-
-  .qr {
-    width: 180px;
-    margin: 0 auto;
-  }
-
-  .upi-text {
-    align-items: center;
   }
 
   .hero {

@@ -4,22 +4,37 @@ tab: Donate
 description: Rookahead is free, with no limit and no paywall. If it helps your chess, you can help keep it that way.
 layout: donate
 heading: Free game review for everyone.
-subheading: No limit, no paywall, no pop-ups. Just Stockfish, on your own device.
+subheading: No limit, no paywall, no pop-ups.
 upi: bijoyv9@ybl
 upiName:
 github: https://github.com/sponsors/rookahead
 bmc: https://buymeacoffee.com/bijoyv9i
+given: HeavyChair 2026-12-29
 ---
 
 Everything in Rookahead is free for everyone: every review, every puzzle, every feature.
 
 If Rookahead helps your chess, a small donation keeps it growing. There's no obligation, and the app stays the same whether you give or not.
 
+## Where the money goes
+
+### The website
+
+rookahead.com, every year
+
+### The Android app
+
+The Play Store account
+
+### The videos
+
+Voice and tools
+
+### Time to build
+
+Better verdicts, Explain and what comes next
+
 ## Questions
-
-### Where does the money go?
-
-The domain, the Play Store account, the voice and tools for our videos, and most of all time to keep building: better verdicts, Explain, the phone app and what comes next.
 
 ### Do supporters get anything extra?
 
