@@ -30897,7 +30897,7 @@ a.blog-card:not(.latest) .blog-card-desc {
 
 .sticker .body {
   fill: #ffffff;
-  stroke: #12308f;
+  stroke: var(--navy);
   stroke-width: 2.1;
   stroke-linejoin: round;
 }
@@ -30920,14 +30920,14 @@ a.blog-card:not(.latest) .blog-card-desc {
   font: 800 18.5px var(--font-display);
 }
 
-/* An invite's picture, in its window and on its page (public/join.png is the same). The board's light blue, turned. */
+/* An invite's picture, in its window and on its page (public/join.png is the same). The logo's two blues, on a turned board. */
 .invite-pic {
   position: relative;
   height: 166px;
   overflow: hidden;
   isolation: isolate;
-  background: #a5b9e8;
-  color: #12308f;
+  background: #a8c6ff;
+  color: var(--navy);
 }
 
 .invite-pic::before {
@@ -30962,7 +30962,7 @@ a.blog-card:not(.latest) .blog-card-desc {
 }
 
 .invite-pic .sticker.gap {
-  --gap: #12308f;
+  --gap: var(--navy);
 }
 
 /* Bring your friends (InviteWindow.tsx): your link on the left; the badge, the rules and your friends on the right. */

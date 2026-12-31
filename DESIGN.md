@@ -474,9 +474,9 @@ sheet on a phone), its whole game on the board with the eval bar: the arrows und
 to the move, which has its own arrow. Beside it, what was said, the engine's lines (each move goes on the board, with an arrow), then what we
 want from you and what it's for, over the answer. The way in is More in the sidebar; on a phone, the More tab.
 
-**Bring your friends** (InviteWindow.tsx, pages/Join.tsx): its pictures have the king as a sticker (white, a white cut-out edge, a #12308f
+**Bring your friends** (InviteWindow.tsx, pages/Join.tsx): its pictures have the king as a sticker (white, a white cut-out edge, a dark blue
 line, the coach's eyes; Stickers.tsx) beside a dashed place with a ?. The window
-is 800px, a sheet on a phone: on the left the link as a chat shows it (the picture on the board's #a5b9e8 over a turned board, the words on
+is 800px, a sheet on a phone: on the left the link as a chat shows it (the picture on the logo's #a8c6ff over a turned board, the words on
 the main blue) and the ways to send it; on the right the badge, when a friend counts, and your friends, three dots each for their days. The invite's
 own page has the window to itself: the Get started page's bar, and a 520px card with the same picture on the blog's board; once you're friends the ? is a
 knight. The picture in chats is public/join.png. A game's own link (/game/<code>, pages/Game.tsx) opens the same card: who wants to play, the time
