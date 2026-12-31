@@ -118,7 +118,7 @@ function TopThree() {
             ))
           : [0, 1, 2].map((i) => (
               <li key={i}>
-                <Skel w="38px" h="38px" />
+                <Skel w="38px" h="38px" className="skel-round" />
                 <Skel w="110px" h="14px" />
               </li>
             ))}

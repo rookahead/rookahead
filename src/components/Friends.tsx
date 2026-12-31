@@ -115,7 +115,7 @@ export const PeopleSkeleton = ({ rows = 3 }: { rows?: number }) => (
     {Array.from({ length: rows }, (_, i) => (
       <li key={i} className="person-row">
         <span className="person-face">
-          <Skel w="var(--face)" h="var(--face)" />
+          <Skel w="var(--face)" h="var(--face)" className="skel-round" />
         </span>
         <span className="person-text">
           <Skel w="110px" h="14px" />

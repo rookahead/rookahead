@@ -122,7 +122,7 @@ function Tower({ player: p, place, points, here, own, asking }: { player: Listed
       <li className={`tower at-${place} empty`}>
         <span>
           <span className="person-face" aria-hidden>
-            {asking ? <Skel w="var(--face)" h="var(--face)" /> : <span className="user-avatar">?</span>}
+            {asking ? <Skel w="var(--face)" h="var(--face)" className="skel-round" /> : <span className="user-avatar">?</span>}
           </span>
           <strong>{asking ? <Skel w="84px" h="14px" /> : 'Nobody yet'}</strong>
           <small>{asking && <Skel w="48px" h="11px" />}</small>
@@ -183,7 +183,7 @@ export function Ranking({ list, span }: { list: List; span: XpSpan }) {
                   <span className="player-place" />
                   <span className="player-link">
                     <span className="person-face">
-                      <Skel w="var(--face)" h="var(--face)" />
+                      <Skel w="var(--face)" h="var(--face)" className="skel-round" />
                     </span>
                     <span className="person-text">
                       <Skel w="130px" h="14px" />

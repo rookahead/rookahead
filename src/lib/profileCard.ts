@@ -86,7 +86,7 @@ function drawCode(ctx: CanvasRenderingContext2D, card: ProfileCard, photo: HTMLI
 
   const size = 7.8
   const at = n / 2 - size / 2
-  box(ctx, at, at, size, 2)
+  box(ctx, at, at, size, size / 2)
   ctx.clip()
   if (photo) {
     // Filling its square, as a photo does everywhere else.

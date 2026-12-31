@@ -1485,7 +1485,7 @@ svg {
   flex: none;
   width: 28px;
   height: 28px;
-  border-radius: 8px;
+  border-radius: 50%;
   overflow: hidden;
   display: grid;
   place-items: center;
@@ -12328,7 +12328,7 @@ a.see-all {
   width: 38px;
   height: 38px;
   border: 0;
-  border-radius: 11px;
+  border-radius: 50%;
   background: var(--text);
   color: var(--bg);
   display: grid;
@@ -12520,11 +12520,6 @@ button.user-avatar.guest:hover {
 
 .user-card.stacked > .user-card-who strong {
   font-size: 15px;
-}
-
-/* The sidebar's picture is round. */
-.user-card .user-avatar {
-  border-radius: 50%;
 }
 
 .user-card.stacked > .user-card-who .user-avatar {
@@ -20269,7 +20264,6 @@ button.chip:hover {
 .profile-avatar {
   width: 76px;
   height: 76px;
-  border-radius: 20px;
   font-size: 32px;
 }
 
@@ -21223,7 +21217,6 @@ button.chip:hover {
   .profile-avatar {
     width: 60px;
     height: 60px;
-    border-radius: 16px;
     font-size: 26px;
   }
 
@@ -21270,7 +21263,6 @@ button.chip:hover {
 .pf-card .profile-avatar {
   width: 104px;
   height: 104px;
-  border-radius: 26px;
 }
 
 .pf-card .profile-name h1 {
@@ -22093,7 +22085,6 @@ a.line-btn:not(.round) svg {
 .friend-card .user-avatar {
   width: 68px;
   height: 68px;
-  border-radius: 18px;
 }
 
 .friend-card strong {
@@ -22232,7 +22223,7 @@ a.line-btn:not(.round) svg {
 
 .friend-card-skel {
   margin-bottom: 14px;
-  border-radius: 18px;
+  border-radius: 50%;
 }
 
 .friend-card.mine:has(.skel) {
@@ -22375,7 +22366,6 @@ a.line-btn:not(.round) svg {
   .pf-card .profile-avatar {
     width: 68px;
     height: 68px;
-    border-radius: 18px;
   }
 
   .pf-card .profile-name h1 {
@@ -22415,7 +22405,6 @@ a.line-btn:not(.round) svg {
   .player-head .profile-avatar {
     width: 84px;
     height: 84px;
-    border-radius: 22px;
     grid-column: 2;
   }
 
@@ -24845,7 +24834,6 @@ a.you-row:active {
   flex: none;
   width: 32px;
   height: 32px;
-  border-radius: 9px;
   font-size: 13px;
 }
 
@@ -25112,15 +25100,14 @@ a.you-row:active {
   display: grid;
   width: var(--face);
   height: var(--face);
-  border-radius: calc(var(--face) * 0.28);
 }
 
-/* Around now: a green dot on the photo's corner, cut out of what's behind it. */
+/* Around now: a green dot on the photo's edge, cut out of what's behind it. */
 .person-face.here::after {
   content: '';
   position: absolute;
-  right: -3px;
-  bottom: -3px;
+  right: calc(var(--face) * 0.146 - 5px);
+  bottom: calc(var(--face) * 0.146 - 5px);
   width: 10px;
   height: 10px;
   border-radius: 50%;
@@ -27701,7 +27688,6 @@ a.blog-card:not(.latest) .blog-card-desc {
   aspect-ratio: 1;
   padding: 0;
   border: 0;
-  border-radius: 26%;
   cursor: pointer;
 }
 
@@ -27886,7 +27872,6 @@ a.blog-card:not(.latest) .blog-card-desc {
   flex: none;
   width: 36px;
   height: 36px;
-  border-radius: 10px;
 }
 
 .lstrip-who {
@@ -31299,7 +31284,6 @@ a.blog-card:not(.latest) .blog-card-desc {
 .invite-friends .user-avatar {
   width: 34px;
   height: 34px;
-  border-radius: 10px;
 }
 
 .invite-friends strong {
