@@ -387,7 +387,7 @@ export function SprintView({ progress, update, settings, headerSlot, onOpenAnaly
         headerSlot={headerSlot}
         board={<EmptyBoard settings={settings} />}
         puzzles={puzzles}
-        go={<SprintGo main="Play again" onMain={again} />}
+        go={<SprintGo main="Play again" onMain={again} still={settings.animation === 'none'} />}
         score={<SprintScore score={score} newBest={finished.newBest} chips={<XpChip />} />}
         card={<RunStats history={finished.history} />}
         pills={!puzzles && <SprintPills history={finished.history} />}
@@ -399,7 +399,7 @@ export function SprintView({ progress, update, settings, headerSlot, onOpenAnaly
     <SprintPage
       headerSlot={headerSlot}
       board={<EmptyBoard settings={settings} />}
-      go={<SprintGo main="Start sprint" onMain={() => start(mode, sprintRunTypes(types, each, last.current))} />}
+      go={<SprintGo main="Start sprint" onMain={() => start(mode, sprintRunTypes(types, each, last.current))} still={settings.animation === 'none'} />}
       modes={<ModeRows mode={mode} best={progress.sprintBest} onPick={setMode} />}
       menu={menu}
     />
@@ -536,13 +536,14 @@ function StepArrows({ step, ply = 0, last = 0 }: { step?: (to: 'prev' | 'next') 
 }
 
 /** Rated's top row: plain buttons at the left, whose move it is or the main button at the right end. */
-function SprintGo({ children, main, onMain }: { children?: ReactNode; main?: string; onMain?: () => void }) {
+function SprintGo({ children, main, onMain, still }: { children?: ReactNode; main?: string; onMain?: () => void; /** No beat behind the main button (animations off). */ still?: boolean }) {
   return (
     <div className="sp-go">
       {children}
       <span className="sp-go-gap" />
       {main && (
         <span className="sp-main">
+          <i className={`rp-beat ${still ? 'still' : ''}`} aria-hidden />
           <button onClick={onMain}>{main}</button>
         </span>
       )}
@@ -1069,7 +1070,7 @@ function SprintReview(props: { entry: RunEntry; puzzle: Puzzle; settings: Settin
       clock={clock}
       playOut={!phone && playOut}
       go={
-        <SprintGo main={back} onMain={onBack}>
+        <SprintGo main={back} onMain={onBack} still={settings.animation === 'none'}>
           {acts}
         </SprintGo>
       }

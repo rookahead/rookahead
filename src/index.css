@@ -17489,6 +17489,48 @@ a.gs-brand:focus-visible {
   box-shadow: none;
 }
 
+/* Next's beat: the button and its words keep still, and a see-through copy behind them swells a little past its edges and
+   sinks back, 0.9s each way, with a faint glow of its own. The button beside it is drawn over it. */
+.rp-beat {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: var(--go-w);
+  height: 100%;
+  border-radius: 8px;
+  background: var(--go-blue);
+  box-shadow: 0 0 7px color-mix(in srgb, var(--go-blue) 35%, transparent);
+  opacity: 0.3;
+  pointer-events: none;
+  will-change: transform, opacity;
+  animation:
+    rp-beat-in 0.3s ease 0.5s backwards,
+    rp-beat 0.9s ease-in-out 0.8s infinite alternate;
+}
+
+@keyframes rp-beat-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes rp-beat {
+  to {
+    opacity: 0.75;
+    transform: scale(1.057);
+  }
+}
+
+.rp-beat.still {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rp-beat {
+    display: none;
+  }
+}
+
 /* The arrows: 56px high, with an 8px ring and as much between them. */
 .puzzles-page .rated-page {
   --pill-ring: 8px;
@@ -18088,6 +18130,10 @@ a.gs-brand:focus-visible {
   position: relative;
   flex: none;
   height: 44px;
+}
+
+.sp-main .rp-beat {
+  width: 100%;
 }
 
 .sp-main button {
