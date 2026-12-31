@@ -461,7 +461,6 @@ function DailyView({ progress, update, settings, onOpenAnalysis }: ViewProps) {
   const solved = result === 'solved'
   const people = useDayPeople(day, solved)
   const pick = (to: number) => {
-    setCalendar(false)
     setError(false)
     setCongrats(null)
     if (to !== day) navigate(to === came ? '/puzzles/daily' : `/daily/${dailyNumber(to)}`, { replace: true })
@@ -475,51 +474,58 @@ function DailyView({ progress, update, settings, onOpenAnalysis }: ViewProps) {
   }
   const parts = {
     phone,
-    top: <DailyTop task={error && !puzzle ? 'Couldn’t load the puzzle.' : puzzle ? dailyTask(puzzle) : ''} day={day} open={calendar} onToggle={() => setCalendar((o) => !o)} onShare={picture && (() => setSharing(true))} />,
+    top: <DailyTop task={error && !puzzle ? 'Couldn’t load the puzzle.' : puzzle ? dailyTask(puzzle) : ''} day={day} onDays={() => setCalendar(true)} onShare={picture && (() => setSharing(true))} />,
     facts: <DailyFacts over={over} solved={solved} people={people} nextIn={day === today ? nextIn : null} />,
     card: (
       <>
-        {(phone || !calendar) && <DailyStory key={day} story={puzzle && dailyStory(day, puzzle, progress.prefs.coachHint)} day={day} over={over} solved={solved} people={people} phone={phone} />}
-        {calendar && <DailyDays progress={progress} day={day} today={today} onPick={pick} phone={phone} onClose={() => setCalendar(false)} />}
+        <DailyStory key={day} story={puzzle && dailyStory(day, puzzle, progress.prefs.coachHint)} day={day} over={over} solved={solved} people={people} phone={phone} />
         {congrats === day && <DailyCongrats day={day} onShare={() => setSharing(true)} onClose={seenCongrats} />}
         {sharing && picture && <DailyShare picture={picture} onClose={() => setSharing(false)} />}
       </>
     ),
   }
+  // (Out here, so it goes as windows do while the day you picked comes in under it.)
+  const days = calendar && <DailyDays progress={progress} day={day} today={today} onPick={pick} onClose={() => setCalendar(false)} />
   if (!puzzle)
     return (
-      <DailyLayout
-        {...parts}
-        board={<EmptyBoard settings={settings} bare />}
-        foot={
-          <button className="rp-btn" onClick={retry} disabled={!error}>
-            {!error && <PuzzleIcon name="hint" />}
-            {error ? 'Try again' : 'Hint'}
-          </button>
-        }
-      />
+      <>
+        {days}
+        <DailyLayout
+          {...parts}
+          board={<EmptyBoard settings={settings} bare />}
+          foot={
+            <button className="rp-btn" onClick={retry} disabled={!error}>
+              {!error && <PuzzleIcon name="hint" />}
+              {error ? 'Try again' : 'Hint'}
+            </button>
+          }
+        />
+      </>
     )
   return (
-    <Solver
-      kind="daily"
-      coachHint={progress.prefs.coachHint}
-      animations={progress.prefs.animations}
-      key={`${day}:${puzzle.id}`}
-      puzzle={puzzle}
-      settings={settings}
-      head={null}
-      counted={over}
-      finished={result}
-      onSlip={() => update((p) => dailySlip(p, day))}
-      onResult={(won) => update((p) => dailyDone(p, day, won ? 'solved' : 'seen', dayNumber(new Date()), line))}
-      onSolved={() => {
-        update((p) => recordDay(p, localDayNumber(new Date())))
-        setCongrats(day)
-      }}
-      onAnalyse={(played) => analysePuzzle(puzzle, played, onOpenAnalysis)}
-      score={() => null}
-      daily={parts}
-    />
+    <>
+      {days}
+      <Solver
+        kind="daily"
+        coachHint={progress.prefs.coachHint}
+        animations={progress.prefs.animations}
+        key={`${day}:${puzzle.id}`}
+        puzzle={puzzle}
+        settings={settings}
+        head={null}
+        counted={over}
+        finished={result}
+        onSlip={() => update((p) => dailySlip(p, day))}
+        onResult={(won) => update((p) => dailyDone(p, day, won ? 'solved' : 'seen', dayNumber(new Date()), line))}
+        onSolved={() => {
+          update((p) => recordDay(p, localDayNumber(new Date())))
+          setCongrats(day)
+        }}
+        onAnalyse={(played) => analysePuzzle(puzzle, played, onOpenAnalysis)}
+        score={() => null}
+        daily={parts}
+      />
+    </>
   )
 }
 

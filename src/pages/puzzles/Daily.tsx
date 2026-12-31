@@ -4,7 +4,8 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { ROOK_CUP } from '../../components/ResultMark'
 import { AvatarFace } from '../../components/UserCard'
 import { NavIcon, SolidIcon } from '../../components/NavIcons'
-import { Sheet } from '../../components/Sheet'
+import { Flame } from '../../components/PuzzleIcons'
+import { closeWindow, WindowDialog } from '../../components/WindowDialog'
 import { useAccount } from '../../lib/account'
 import { askTalk, type DayPeople } from '../../lib/daily'
 import type { Story } from '../../lib/dailyStories'
@@ -26,7 +27,7 @@ export function useToday(): { today: number; nextIn: string } {
 }
 
 /** The puzzle's header, the same from start to finish. Its day opens the calendar. */
-export function DailyTop({ task, day, open, onToggle, onShare }: { /** Empty while the puzzle loads. */ task: string; day: number; open: boolean; onToggle: () => void; /** Null while the puzzle loads. */ onShare: (() => void) | null }) {
+export function DailyTop({ task, day, onDays, onShare }: { /** Empty while the puzzle loads. */ task: string; day: number; onDays: () => void; /** Null while the puzzle loads. */ onShare: (() => void) | null }) {
   return (
     <header className="dp-top">
       <img className="dp-us" src="/favicon.svg" alt="" />
@@ -35,7 +36,7 @@ export function DailyTop({ task, day, open, onToggle, onShare }: { /** Empty whi
       </p>
       <h1>{task || '\u00a0'}</h1>
       <div className="dp-row">
-        <button className="dp-key" onClick={onToggle} aria-expanded={open} title={open ? 'Close the calendar' : 'Other days'}>
+        <button className="dp-key" onClick={onDays} aria-haspopup="dialog" title="Other days">
           <svg viewBox="0 0 24 24" aria-hidden>
             <rect x="4" y="5.5" width="16" height="14.5" rx="3" />
             <path d="M4 10.5h16M8.5 3.5v4M15.5 3.5v4" />
@@ -103,7 +104,7 @@ const Lock = () => (
 
 /**
  * The puzzle's story: a note before you solve it, another after, which you can turn between; and under it the way to the
- * comments, shut until you've finished. On a computer the calendar takes its place, and the comments the whole column's.
+ * comments, shut until you've finished. On a computer they take the whole column's place.
  */
 export function DailyStory({ story, day, over, solved, people, phone }: { story: Omit<Story, 'line'> | null; day: number; over: boolean; solved: boolean; people: DayPeople | false | undefined; phone: boolean }) {
   const [open, setOpen] = useState(false)
@@ -162,40 +163,23 @@ function dayLabel(day: number, today: number): string {
   return dayDate(day).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC', ...(sameYear ? {} : { year: 'numeric' }) })
 }
 
-/** How a day went, as the last results' colours: blue solved (only ringed when later), red the solution seen. */
-function dayState(progress: PuzzleProgress, n: number, today: number): [string, string] {
+/** How a day went: solved at the first try (no wrong move, no hint), or solved. */
+function dayMark(progress: PuzzleProgress, n: number): 'first' | 'solved' | null {
   const e = progress.dailyLog?.[n]
-  if (e?.result === 'solved') return e.onDay ? ['won', 'solved on the day'] : ['late', 'solved later']
-  if (e?.result === 'seen') return ['lost', 'solution seen']
-  return n > today ? ['', 'still to come'] : n === today ? ['now', 'today'] : ['', 'not solved']
+  return e?.result !== 'solved' ? null : e.misses ? 'solved' : 'first'
 }
 
-interface CalendarProps {
-  progress: PuzzleProgress
-  day: number
-  today: number
-  onPick: (day: number) => void
-}
-
-/** The calendar in the story's place; on a phone, in a sheet. */
-export function DailyDays({ phone, onClose, ...days }: CalendarProps & { phone: boolean; onClose: () => void }) {
-  if (!phone)
-    return (
-      <div className="dp-card dp-cal">
-        <DailyCalendar {...days} />
-      </div>
-    )
-  return (
-    <Sheet title="Daily puzzles" bottom onClose={onClose}>
-      <div className="dp-sheet">
-        <DailyCalendar {...days} />
-      </div>
-    </Sheet>
+const Mark = ({ of }: { of: 'first' | 'solved' }) =>
+  of === 'first' ? (
+    <Flame size={17} />
+  ) : (
+    <svg className="dp-tick" viewBox="0 0 24 24" aria-hidden>
+      <path d="M5 12.5l4.5 4.5L19 7.5" />
+    </svg>
   )
-}
 
-/** A month of daily puzzles, Sunday first. Any day up to today opens its puzzle. */
-function DailyCalendar({ progress, day, today, onPick }: CalendarProps) {
+/** The calendar: a month of daily puzzles, Sunday first, in a window. Any day up to today opens its puzzle. */
+export function DailyDays({ progress, day, today, onPick, onClose }: { progress: PuzzleProgress; day: number; today: number; onPick: (day: number) => void; onClose: () => void }) {
   const [month, setMonth] = useState(() => {
     const d = dayDate(day)
     return { y: d.getUTCFullYear(), m: d.getUTCMonth() }
@@ -207,8 +191,10 @@ function DailyCalendar({ progress, day, today, onPick }: CalendarProps) {
   const latest = month.y > last.getUTCFullYear() || (month.y === last.getUTCFullYear() && month.m >= last.getUTCMonth())
   const turn = (by: number) => setMonth(({ y, m }) => ({ y: y + Math.floor((m + by) / 12), m: (((m + by) % 12) + 12) % 12 }))
   const name = dayDate(first).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' })
+  const marks = Array.from({ length }, (_, i) => dayMark(progress, first + i))
+  const count = (of: 'first' | 'solved') => marks.filter((m) => m === of).length
   return (
-    <div className="dp-calendar">
+    <WindowDialog title="Daily puzzles" className="dp-calendar" onClose={onClose}>
       <div className="dp-month">
         <button className="icon-btn" onClick={() => turn(-1)} disabled={first <= FIRST_DAILY} aria-label="Previous month">
           <NavIcon name="prev" />
@@ -229,24 +215,37 @@ function DailyCalendar({ progress, day, today, onPick }: CalendarProps) {
         ))}
         {Array.from({ length }, (_, i) => {
           const n = first + i
-          const [cls, state] = dayState(progress, n, today)
+          const mark = marks[i]
           return (
             <li key={n}>
               <button
-                className={`${cls} ${n === day ? 'open' : ''}`}
-                onClick={() => onPick(n)}
+                className={`${n === day ? 'open' : ''} ${n === today ? 'now' : ''}`}
+                onClick={(e) => {
+                  closeWindow(e.currentTarget.closest('dialog'))
+                  onPick(n)
+                }}
                 disabled={n > today || n < FIRST_DAILY}
                 aria-current={n === day ? 'date' : undefined}
-                aria-label={`${dayLabel(n, today)}: ${state}`}
-                title={dayLabel(n, today)}
+                aria-label={`${dayLabel(n, today)}${mark === 'first' ? ': first try' : mark ? ': solved' : ''}`}
               >
                 {i + 1}
+                {mark && <Mark of={mark} />}
               </button>
             </li>
           )
         })}
       </ol>
-    </div>
+      <p className="dp-marks">
+        <span>
+          <Mark of="first" />
+          First try <b>{count('first')}</b>
+        </span>
+        <span>
+          <Mark of="solved" />
+          Solved <b>{count('solved')}</b>
+        </span>
+      </p>
+    </WindowDialog>
   )
 }
 
@@ -255,7 +254,7 @@ export interface LayoutProps {
   top: ReactNode
   board: ReactNode
   facts: ReactNode
-  /** The story, or the calendar in its place. */
+  /** The story. */
   card: ReactNode
   foot: ReactNode
 }

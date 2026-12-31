@@ -32002,29 +32002,21 @@ a.blog-card:not(.latest) .blog-card-desc {
   height: 22px;
 }
 
-/* The calendar, a day in its result's colour. */
-.dp-cal {
-  justify-content: center;
-  padding: 13px 16px;
+/* The calendar: how each day went under it, small. */
+.window-dialog.dp-calendar {
+  width: min(440px, calc(100vw - 24px));
 }
 
-.dp-calendar {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+.dp-calendar .window-body {
+  padding-bottom: 16px;
 }
 
 .dp-month {
+  margin-bottom: 10px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  color: var(--text);
-  font: 700 16px/1 var(--font-ui);
-}
-
-.dp-month .icon-btn {
-  width: 28px;
-  height: 28px;
+  font: 700 17px/1 var(--font-ui);
 }
 
 .dp-month .icon-btn:disabled {
@@ -32037,94 +32029,84 @@ a.blog-card:not(.latest) .blog-card-desc {
   list-style: none;
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 5px 6px;
-  justify-items: center;
+  gap: 2px;
 }
 
 .dp-weekday {
-  padding-bottom: 2px;
+  padding-bottom: 6px;
   color: var(--muted);
-  font: 600 12px/1 var(--font-ui);
-}
-
-.dp-days li:not(.dp-weekday) {
-  width: 100%;
-  height: 28px;
+  font: 600 13px/1 var(--font-ui);
+  text-align: center;
 }
 
 .dp-days button {
   width: 100%;
-  height: 100%;
-  padding: 0;
-  display: grid;
-  place-items: center;
+  height: 50px;
+  padding: 8px 0 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
   border: 0;
-  border-radius: 7px;
-  background: var(--rp-fill, var(--surface-3));
-  color: var(--muted);
-  font: 600 14px/1 var(--font-score);
+  border-radius: 8px;
+  background: none;
+  color: var(--text);
+  font: 600 16px/14px var(--font-score);
   cursor: pointer;
 }
 
 .dp-days button:hover:not(:disabled) {
-  color: var(--text);
+  background: var(--surface-3);
 }
 
 .dp-days button:disabled {
-  opacity: 0.35;
+  opacity: 0.3;
   cursor: default;
 }
 
-.dp-days button.won,
-.dp-days button.won:hover {
-  background: #3c6bd7;
-  color: #ffffff;
-}
-
-.dp-days button.late {
-  background: none;
-  box-shadow: inset 0 0 0 2px #3c6bd7;
-  color: var(--text);
-}
-
-.dp-days button.lost,
-.dp-days button.lost:hover {
-  background: var(--danger);
-  color: #ffffff;
-}
-
-.dp-days button.now,
-.dp-days button.now:hover {
-  background: var(--lilac);
-  color: #17171a;
-}
-
-:root[data-theme='light'] .dp-days button.now {
-  background: #e9b8fb;
+.dp-days button.now {
+  color: var(--link);
 }
 
 .dp-days button.open {
-  box-shadow:
-    inset 0 0 0 2px var(--text),
-    inset 0 0 0 4px var(--card);
+  box-shadow: inset 0 0 0 2px var(--text);
 }
 
-.dp-sheet {
-  padding: 4px 16px 24px;
+.dp-tick {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: var(--link);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
-.dp-sheet .dp-days li:not(.dp-weekday) {
-  height: 44px;
+.dp-marks {
+  margin: 12px 0 0;
+  padding-top: 14px;
+  display: flex;
+  justify-content: center;
+  gap: 26px;
+  border-top: 1px solid var(--line);
+  color: var(--text-2);
+  font: 500 15px/20px var(--font-ui);
 }
 
-.dp-sheet .dp-days button {
-  font-size: 17px;
+.dp-marks span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
-/* The picture to send. */
-/* Well done, once it's solved: the day's page drops onto a board, its tick lands, and squares and pieces burst out of it. */
+.dp-marks b {
+  color: var(--text);
+  font: 600 15px/20px var(--font-score);
+}
+
+/* Well done, once it's solved: the day's page drops onto a board, its tick lands, and the board breaks up. */
 .window-dialog.dp-congrats {
-  --gold: #ffc64a;
   --bit: #fff;
   width: min(430px, calc(100vw - 32px));
   border-radius: 20px;
@@ -32133,8 +32115,7 @@ a.blog-card:not(.latest) .blog-card-desc {
 }
 
 [data-theme='light'] .window-dialog.dp-congrats {
-  --gold: #e2a417;
-  --bit: #1b4ef5;
+  --bit: #e9b8fb;
 }
 
 .dp-congrats .dialog-header {
@@ -32175,8 +32156,8 @@ a.blog-card:not(.latest) .blog-card-desc {
   width: 100%;
   height: 100%;
   border-radius: 19px 19px 0 0;
-  fill: var(--goal-done);
-  opacity: 0.17;
+  fill: #1b4ef5;
+  opacity: 0.24;
   mask: linear-gradient(#000 20%, transparent);
 }
 
@@ -32188,7 +32169,20 @@ a.blog-card:not(.latest) .blog-card-desc {
 
 .dp-congrats .goal-icon {
   margin-top: 26px;
+  color: #1b4ef5;
   animation: dp-page-in 0.62s 0.08s both;
+}
+
+/* White behind the page, seen through the date cut out of it. */
+.dp-congrats .goal-icon::before {
+  content: '';
+  position: absolute;
+  inset: 62px 42px 32px 24px;
+  background: #fff;
+}
+
+.dp-congrats .goal-icon > svg {
+  position: relative;
 }
 
 /* On its corner, clear of the date. */
@@ -32198,7 +32192,7 @@ a.blog-card:not(.latest) .blog-card-desc {
   bottom: auto;
   width: 44px;
   height: 44px;
-  background: var(--gold);
+  background: var(--goal-done);
   box-shadow: 0 0 0 5px var(--surface);
   animation: dp-tick-in 0.36s 0.42s cubic-bezier(0.2, 1.6, 0.4, 1) both;
 }
@@ -32206,28 +32200,16 @@ a.blog-card:not(.latest) .blog-card-desc {
 .dp-congrats .goal-check svg {
   width: 27px;
   height: 27px;
-  stroke: #2b1d00;
+  stroke: var(--surface);
 }
 
 .dp-bit {
   position: absolute;
-  left: 50%;
-  top: 50%;
-  width: var(--size);
-  height: var(--size);
-  margin: calc(var(--size) / -2);
-  border-radius: 2px;
+  left: 0;
+  top: 0;
+  border-radius: 3px;
   pointer-events: none;
   opacity: 0;
-  animation: dp-bit-out both;
-}
-
-i.dp-bit {
-  background: var(--tint);
-}
-
-svg.dp-bit {
-  fill: var(--tint);
 }
 
 @keyframes dp-page-in {
@@ -32261,30 +32243,6 @@ svg.dp-bit {
   to {
     opacity: 1;
     transform: none;
-  }
-}
-
-/* Out and up, slowing, then down as things fall. */
-@keyframes dp-bit-out {
-  0% {
-    opacity: 1;
-    transform: scale(0.3);
-    animation-timing-function: cubic-bezier(0.1, 0.7, 0.4, 1);
-  }
-
-  30% {
-    opacity: 1;
-    transform: translate(calc(var(--x) * 0.72), var(--up)) rotate(calc(var(--turn) * 0.45));
-    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.7);
-  }
-
-  78% {
-    opacity: 1;
-  }
-
-  100% {
-    opacity: 0;
-    transform: translate(var(--x), var(--down)) rotate(var(--turn));
   }
 }
 
@@ -32323,15 +32281,13 @@ svg.dp-bit {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .dp-congrats :is(.goal-icon, .goal-check) {
+  .dp-congrats .goal-icon,
+  .dp-congrats .goal-icon .goal-check {
     animation: none;
-  }
-
-  .dp-bit {
-    display: none;
   }
 }
 
+/* The picture to send. */
 .window-dialog.dp-send-dialog {
   width: min(400px, calc(100vw - 32px));
 }
@@ -32381,12 +32337,12 @@ svg.dp-bit {
   padding: 0 16px 20px;
 }
 
-.dialog.sheet.bottom:has(.dp-sheet, .dp-send) {
+.dialog.sheet.bottom:has(.dp-send) {
   height: fit-content;
   max-height: 92dvh;
 }
 
-.sheet.bottom:has(.dp-sheet, .dp-send) .sheet-inner {
+.sheet.bottom:has(.dp-send) .sheet-inner {
   height: auto;
   overflow-y: auto;
 }
