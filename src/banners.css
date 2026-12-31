@@ -76,7 +76,7 @@
 
 /* The founder badge, in its own gold light. */
 .hb-founder {
-  background: radial-gradient(circle at calc(100% - 128px) 50%, rgba(255, 196, 64, 0.34), transparent 130px), #00206b;
+  background: radial-gradient(circle at calc(100% - 128px) 50%, rgba(255, 196, 64, 0.34), transparent 130px), var(--navy);
 }
 
 .hb-founder:disabled {
@@ -184,13 +184,13 @@
 
 .phone-home .hb-app {
   background:
-    linear-gradient(90deg, var(--navy) 42%, transparent 66%),
+    linear-gradient(90deg, var(--navy) max(42%, 100% - 232px), transparent max(66%, 100% - 130px)),
     url(./assets/help/raise-phone.webp) right bottom / auto 103px no-repeat,
     var(--navy);
 }
 
 .phone-home .hb-founder {
-  background: radial-gradient(circle at calc(100% - 96px) 50%, rgba(255, 196, 64, 0.34), transparent 120px), #00206b;
+  background: radial-gradient(circle at calc(100% - 96px) 50%, rgba(255, 196, 64, 0.34), transparent 120px), var(--navy);
 }
 
 .phone-home .hb-badge {

@@ -22,8 +22,8 @@ export interface DailyPicture {
 
 const SAY = { solved: ['I solved it.', 'Can you?'], missed: ['It beat me.', 'Your turn.'], open: ['Can you', 'solve it?'] }
 /** The dark blue (--navy), and the big shapes on it. */
-const NAVY = '#0d2a85'
-const SHAPE = '#143597'
+const NAVY = '#00206b'
+const SHAPE = '#002c88'
 const PALE = '#a5b9e8'
 const DISPLAY = "'Elms Sans Variable', sans-serif"
 const UI = "'Cabin Variable', sans-serif"

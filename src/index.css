@@ -26,7 +26,7 @@
   --text-2: var(--t-on-var);
   --muted: color-mix(in srgb, var(--t-on-var) 72%, var(--t-surface));
   /* The brand's dark blue: banners, the rewind, share pictures. The same in both themes. */
-  --navy: #0d2a85;
+  --navy: #00206b;
   /* The "accent" is simply ink-on-paper inverted: the near-white text colour. */
   --accent: var(--t-on);
   --accent-hover: #ffffff;
