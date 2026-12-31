@@ -8,6 +8,12 @@ export type Route = 'home' | 'analysis' | 'board' | 'bootcamp' | 'openings' | 'e
 export type PuzzleTab = 'rated' | 'sprint' | 'daily' | 'mistakes' | 'themes' | 'dashboard' | 'history'
 export type SettingsSection = 'profile' | 'linked' | 'board' | 'appearance' | 'notifications' | 'privacy' | 'account'
 
+/** The daily puzzle by its number (/daily/75, the address it's shared with); plain /daily is today's. */
+const DAILY = /^\/daily(?:\/([1-9]\d{0,5}))?\/?$/
+
+/** The number in it, or null. */
+export const dailyNo = (pathname: string): number | null => Number(DAILY.exec(pathname)?.[1]) || null
+
 const SECTIONS = 'profile|linked|board|appearance|notifications|privacy|account'
 
 export function routeFor(pathname: string): Route {
@@ -36,7 +42,7 @@ export function routeFor(pathname: string): Route {
   if (/^\/bootcamp(\/[a-z2-7]+)?\/?$/.test(pathname)) return 'bootcamp'
   if (/^\/editor\/?$/.test(pathname)) return 'editor'
   if (/^\/openings(\/[a-z0-9-]+){0,2}\/?$/.test(pathname)) return 'openings'
-  if (/^\/puzzles(\/(rated|sprint|daily|mistakes|dashboard|history|themes(\/[A-Za-z0-9]+)?))?\/?$/.test(pathname)) return 'puzzles'
+  if (/^\/puzzles(\/(rated|sprint|daily|mistakes|dashboard|history|themes(\/[A-Za-z0-9]+)?))?\/?$/.test(pathname) || DAILY.test(pathname)) return 'puzzles'
   if (/^\/you\/?$/.test(pathname)) return 'you'
   // A phone's page of everything its tab bar has no room for.
   if (/^\/more\/?$/.test(pathname)) return 'more'
@@ -89,6 +95,7 @@ export function playView(pathname: string): PlayView {
  * /puzzles/dashboard (a phone's; desktop's is /puzzles), /puzzles/history, and /puzzles/themes (the list, and
  * /puzzles/themes/fork for one). */
 export function puzzleTab(pathname: string): PuzzleTab {
+  if (DAILY.test(pathname)) return 'daily'
   const m = /^\/puzzles\/(rated|sprint|daily|mistakes|dashboard|history|themes)(\/[A-Za-z0-9]+)?\/?$/.exec(pathname)
   return m && (m[1] === 'themes' || !m[2]) ? (m[1] as PuzzleTab) : 'rated'
 }
@@ -105,7 +112,7 @@ export const isPuzzleHub = (pathname: string) => /^\/puzzles(\/(dashboard|themes
 
 /** A board to play or solve on: every way to play, every puzzle, and a game you're watching. The sidebar folds itself
  * there. (index.html has the same list, for the loading screen.) */
-export const isBoardPage = (pathname: string) => /^\/(play\/(online|computer|coach|friend)|puzzles\/(rated|sprint|daily|mistakes|themes\/[A-Za-z0-9]+)|watch\/[A-Za-z0-9]{8})\/?$/.test(pathname)
+export const isBoardPage = (pathname: string) => /^\/(play\/(online|computer|coach|friend)|puzzles\/(rated|sprint|daily|mistakes|themes\/[A-Za-z0-9]+)|daily(\/\d+)?|watch\/[A-Za-z0-9]{8})\/?$/.test(pathname)
 
 /** The Settings page's section: /settings/board and so on; plain /settings is none (phones show the list). */
 export function settingsSection(pathname: string): SettingsSection | null {
