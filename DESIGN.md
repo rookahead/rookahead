@@ -597,8 +597,10 @@ board's: filled 40px rounds in a pill of the card's colour, 56px high, with 8px 
 **Daily** has no coach, clock, gear or points: a header that never changes (48px round picture, "Presented by", the task in 29px, then its number
 and day as a button to the calendar, and Share), two thin boxes (the time left on today's; who solved it), and one card: a note before it's
 solved, another after, and a Comments button, locked till you finish. Solved, the note is headed by a gold rook cup and "Congrats, you solved it!", and 1.7 s later (the king has
-fallen) a 430px window says well done and offers Share: the day's page drops onto a green board, its gold tick lands, and squares and
-pieces burst out of it and fall (none of it with motion turned off). The comments cover the column, as wide as it and as tall as the board; on a
+fallen) a 430px window says "Well done!" and offers Share: the day's page, blue with a white date, drops onto a blue board, its green tick lands, and the
+board breaks up: its squares and some pieces fly up and tumble past the window (none of it with motion turned off). The day's button opens the calendar, a 440px window
+on every screen: a month, Sunday first, and under each day a small mark with no circle round it, the green flame for one solved at the first try (no wrong move, no hint) or a blue tick
+for any other you solved; nothing on the rest. The open day is ringed, today's number is blue, and the month's two counts are at the foot. The comments cover the column, as wide as it and as tall as the board; on a
 phone they're a sheet. The foot has only Hint, and Solution once a hint was used; then Analyse and the arrows in their round pills.
 Sprint, Fix mistakes and the openings keep the round pill with a thick ring (8px, --pill-ring), the round buttons with no words, the
 arrows as filled rounds in a pill of the card's colour, and the XP as a 12px bar.
@@ -610,19 +612,6 @@ Next will land. The arrows are one 56px round button floating over the page (ove
 time (rookahead.arrows.v1); a tap opens it into both arrows, towards the middle of the screen, and a press anywhere else shuts it (FloatingArrows). While you solve, every puzzle page's board on a phone stops at the page's 16px margins (8px corners;
 .puzzles-page.solving), other boards go edge to edge. Under 860px high it closes up a little;
 under 720px Rating goes beside its number.
-
-**Daily puzzle page**: the Rated page's layout (no settings button, nothing under the board). Five hearts: a wrong move
-or a Hint costs one and the board goes back. The coach says "Not that one / You have a better move. Try again.", at the
-last heart "Last heart / Look at your queen. It has a better move." with that piece ringed, and with none left "Out of
-hearts / Keep trying, or see the solution." while Hint becomes See the solution. Solving with any hearts left is Solved;
-the result shows only in the coach's line, never as a chip in the card. Once over, the pill widens into Rated puzzles.
-One card: the date as a button with a chevron (it opens the calendar under the hearts; closed by default), the hearts
-in the loss red (spent ones faint), then "The same puzzle for everyone" and "Next in 6h 42m" (UTC midnight), or Back to today on an earlier day.
-The calendar: a month, Sunday first, the date inside each day; a flame on a day solved on its day, a tick on one solved
-later, today ringed in the goal green, days to come faded; any day up to today opens its puzzle. Opening, the card's
-height grows to hold it and row by row each day grows from a dot into its tile; closing, it folds back up, faster. A
-daily already done opens on its solution, saying Solved (or Out of hearts). No daily streak anywhere: the calendar shows the days (Home's visit
-streak is the one streak).
 
 **Puzzle Sprint page**: the Rated page's layout. Before a run the coach says "Puzzle Sprint / Puzzles start easy and
 get harder. Three mistakes end the run.", Start sprint is the main-blue pill at the row's right end, and under it the
