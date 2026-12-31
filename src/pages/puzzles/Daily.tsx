@@ -43,6 +43,9 @@ export function DailyTop({ task, day, onDays, onShare }: { /** Empty while the p
           </svg>
           <span>#{dailyNumber(day)}</span>
           {dayDate(day).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' })}
+          <svg className="dp-down" viewBox="0 0 24 24" aria-hidden>
+            <path d="M6 9.5l6 6 6-6" />
+          </svg>
         </button>
         <button className="dp-key dp-share" onClick={() => onShare?.()} disabled={!onShare} aria-label="Share" title="Share">
           <SolidIcon name="share" />
@@ -169,14 +172,17 @@ function dayMark(progress: PuzzleProgress, n: number): 'first' | 'solved' | null
   return e?.result !== 'solved' ? null : e.misses ? 'solved' : 'first'
 }
 
-const Mark = ({ of }: { of: 'first' | 'solved' }) =>
-  of === 'first' ? (
-    <Flame size={17} />
-  ) : (
-    <svg className="dp-tick" viewBox="0 0 24 24" aria-hidden>
-      <path d="M5 12.5l4.5 4.5L19 7.5" />
-    </svg>
-  )
+const Mark = ({ of }: { of: 'first' | 'solved' }) => (
+  <i className={`dp-mark ${of}`}>
+    {of === 'first' ? (
+      <Flame size={23} />
+    ) : (
+      <svg viewBox="0 0 24 24" aria-hidden>
+        <path d="M5 12.5l4.5 4.5L19 7.5" />
+      </svg>
+    )}
+  </i>
+)
 
 /** The calendar: a month of daily puzzles, Sunday first, in a window. Any day up to today opens its puzzle. */
 export function DailyDays({ progress, day, today, onPick, onClose }: { progress: PuzzleProgress; day: number; today: number; onPick: (day: number) => void; onClose: () => void }) {
