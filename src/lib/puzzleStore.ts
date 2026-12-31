@@ -44,7 +44,7 @@ export interface PuzzleProgress {
   current?: { line: string; result?: 'solved' | 'failed'; delta?: number; xp?: number }
   /** Today's daily puzzle, once done (Home's goal): solved, or the solution seen. */
   daily?: { day: number; result: 'solved' | 'failed' }
-  /** Every daily puzzle you've tried, by its day (UTC day numbers, like `dayNumber`): the calendar. */
+  /** Every daily puzzle you've finished, by its day (UTC day numbers, like `dayNumber`): the calendar. */
   dailyLog?: Record<number, DailyEntry>
   /** Mistake puzzle ids solved: they leave the queue. */
   mistakesSolved: string[]
@@ -154,17 +154,13 @@ function parseThemes(v: unknown, recent: RatedResult[]): Record<string, ThemeTal
 }
 
 /**
- * One day's daily puzzle: the hearts it has cost so far (a wrong move or a hint, `DAILY_HEARTS` in all), and once it's
- * over, how: solved, or the solution seen. `onDay`: it was over on its own day (a flame on the calendar, not a tick).
+ * How one day's daily puzzle went, once it's over: solved, or the solution seen. `onDay`: it was over on its own day
+ * (filled on the calendar, not ringed).
  */
 export interface DailyEntry {
-  misses: number
-  result?: 'solved' | 'seen'
-  onDay?: boolean
+  result: 'solved' | 'seen'
+  onDay: boolean
 }
-
-/** The daily puzzle's hearts. */
-export const DAILY_HEARTS = 5
 
 export interface RatedResult {
   id: string
@@ -205,12 +201,13 @@ const parseDailyLog = (v: unknown, daily: PuzzleProgress['daily']): PuzzleProgre
   if (v && typeof v === 'object' && !Array.isArray(v)) {
     for (const [key, e] of Object.entries(v as Record<string, Partial<DailyEntry> | null>)) {
       const day = Number(key)
-      if (!Number.isInteger(day) || !e || typeof e !== 'object') continue
-      log[day] = { misses: Math.min(DAILY_HEARTS, count(e.misses)), ...(e.result === 'solved' || e.result === 'seen' ? { result: e.result, onDay: e.onDay === true } : {}) }
+      // (Until 2027 one only tried was kept too, with the hearts it had cost.)
+      if (!Number.isInteger(day) || !e || typeof e !== 'object' || (e.result !== 'solved' && e.result !== 'seen')) continue
+      log[day] = { result: e.result, onDay: e.onDay === true }
     }
   }
-  // From before the log: today's daily, solved cleanly or with a slip.
-  if (daily && !log[daily.day]) log[daily.day] = daily.result === 'solved' ? { misses: 0, result: 'solved', onDay: true } : { misses: 1 }
+  // From before the log: today's daily, solved.
+  if (daily?.result === 'solved' && !log[daily.day]) log[daily.day] = { result: 'solved', onDay: true }
   return Object.keys(log).length ? log : undefined
 }
 
@@ -362,24 +359,16 @@ export function solvedOn(progress: PuzzleProgress, day: number): boolean {
   return !!d && ((day <= d.last && day > d.last - d.count) || !!d.recent?.includes(day))
 }
 
-/** A wrong move or a hint on `day`'s daily puzzle: one heart gone (none once it's over, or they're all gone). */
-export function dailyMiss(progress: PuzzleProgress, day: number): PuzzleProgress {
-  const e = progress.dailyLog?.[day] ?? { misses: 0 }
-  if (e.result || e.misses >= DAILY_HEARTS) return progress
-  return { ...progress, dailyLog: { ...progress.dailyLog, [day]: { ...e, misses: e.misses + 1 } } }
-}
-
 /**
  * `day`'s daily puzzle is over, on `today` (both UTC day numbers): solved, or the solution seen. It counts once; on its
  * own day it's also Home's goal for today.
  */
 export function dailyDone(progress: PuzzleProgress, day: number, result: 'solved' | 'seen', today: number, line?: string, at = Date.now()): PuzzleProgress {
-  const e = progress.dailyLog?.[day] ?? { misses: 0 }
-  if (e.result) return progress
+  if (progress.dailyLog?.[day]) return progress
   const onDay = day === today
   return {
     ...progress,
-    dailyLog: { ...progress.dailyLog, [day]: { ...e, result, onDay } },
+    dailyLog: { ...progress.dailyLog, [day]: { result, onDay } },
     daily: onDay ? { day, result: result === 'solved' ? 'solved' : 'failed' } : progress.daily,
     // In the history as Daily's own card has it: solved, even after a slip; the solution seen, missed.
     history: line ? logHistory(progress.history, { line, won: result === 'solved', at, kind: 'daily' }) : progress.history,

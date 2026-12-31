@@ -40,6 +40,7 @@ export function Flame({ size = 18, lit = true }: { size?: number; lit?: boolean 
 
 const ICONS = {
   hint: <path d="M9 19.4h6M10 22.4h4M8.2 15.9a6 6 0 1 1 7.6 0c-.6.5-.8 1-.8 1.5H9c0-.5-.2-1-.8-1.5ZM12 .9v1.6M4.4 3.7l1.3 1.3M19.6 3.7l-1.3 1.3M1.3 11.3h1.8M20.9 11.3h1.8" />,
+  solution: <path d="M2.2 12S5.8 5.4 12 5.4 21.8 12 21.8 12 18.2 18.6 12 18.6 2.2 12 2.2 12ZM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z" />,
   retry: <path d="M4 5v5h5M4.6 14a7.5 7.5 0 1 0 1.7-7.300L4 9" />,
   analyse: (
     <>

@@ -24,9 +24,10 @@ import { recordSprint } from '../../lib/puzzleStore'
 import type { Settings } from '../../lib/settings'
 import { playSound } from '../../lib/sound'
 import { logUse } from '../../lib/usage'
-import { HEART } from './Daily'
 import { analysePuzzle, CassieFace, CoachHintSwitch, EmptyBoard, FocusClose, GearFan, lastMoveOf, PuzzleLayout, SettingsMenu, sideName, usePresence, usePuzzleFocus, usePuzzleSolve, useStepKeys, type SolveTiming, type ViewProps } from './shared'
 import { RunPuzzles, RunStats, secondsText, type RunEntry, type Shown } from './SprintResults'
+
+const HEART = 'M12 20.8 10.6 19.5C5.4 14.9 2 11.8 2 8a4.9 4.9 0 0 1 5-5 5.5 5.5 0 0 1 5 2.3A5.5 5.5 0 0 1 17 3a4.9 4.9 0 0 1 5 5c0 3.8-3.4 6.9-8.6 11.5z'
 
 interface Finished {
   mode: SprintMode

@@ -59,7 +59,9 @@ export function Sheet({ title, sub, onClose, children, bottom, action, handle }:
       ref={dialog}
       className={`dialog sheet ${bottom ? 'bottom' : ''}`}
       aria-label={title}
-      onClose={() => {
+      onClose={(e) => {
+        // A dialog opened from inside this one closes by itself.
+        if (e.target !== dialog.current) return
         // Unmount once the closing fade (0.16s in index.css) has played.
         setTimeout(onClose, 160)
       }}

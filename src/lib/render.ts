@@ -124,6 +124,38 @@ export async function prepareAssets(classes: MoveClass[] = []) {
 
 export type Assets = Awaited<ReturnType<typeof prepareAssets>>
 
+/** The board alone, its squares `sq` wide, its corner at x, y. */
+export function drawBoard(ctx: CanvasRenderingContext2D, spec: Pick<FrameSpec, 'fen' | 'orientation' | 'theme' | 'lastMove'>, left: number, top: number, sq: number, pieces: Assets['pieces']) {
+  for (let r = 0; r < 8; r++)
+    for (let f = 0; f < 8; f++) {
+      ctx.fillStyle = (r + f) % 2 ? spec.theme.dark : spec.theme.light
+      ctx.fillRect(left + f * sq, top + r * sq, sq, sq)
+    }
+  if (spec.lastMove) {
+    ctx.fillStyle = spec.theme.lastMove
+    for (const s of spec.lastMove) {
+      const o = squareOrigin(s, spec.orientation, sq)
+      ctx.fillRect(left + o.x, top + o.y, sq, sq)
+    }
+  }
+  const board = new Chess(spec.fen).board()
+  board.forEach((row) =>
+    row.forEach((cell) => {
+      if (!cell) return
+      const key = cell.color === 'w' ? cell.type.toUpperCase() : cell.type
+      const o = squareOrigin(cell.square, spec.orientation, sq)
+      const ring = pieces.rings[key]
+      if (ring) {
+        // At 40%, as on the board (scripts/build-pieces.mjs).
+        ctx.globalAlpha = 0.4
+        ctx.drawImage(tinted(ring, spec.theme.light, sq), left + o.x, top + o.y, sq, sq)
+        ctx.globalAlpha = 1
+      }
+      ctx.drawImage(pieces.images[key], left + o.x, top + o.y, sq, sq)
+    }),
+  )
+}
+
 export function drawFrame(canvas: HTMLCanvasElement, spec: FrameSpec, width: number, assets: Assets) {
   const L = frameLayout(width)
   canvas.width = width
@@ -169,37 +201,9 @@ export function drawFrame(canvas: HTMLCanvasElement, spec: FrameSpec, width: num
   const topColor = spec.orientation === 'white' ? 'black' : 'white'
   bar(0, spec.top, topColor)
 
-  // Board
   const by = L.bar
   const sq = L.square
-  for (let r = 0; r < 8; r++)
-    for (let f = 0; f < 8; f++) {
-      ctx.fillStyle = (r + f) % 2 ? spec.theme.dark : spec.theme.light
-      ctx.fillRect(f * sq, by + r * sq, sq, sq)
-    }
-  if (spec.lastMove) {
-    ctx.fillStyle = spec.theme.lastMove
-    for (const s of spec.lastMove) {
-      const o = squareOrigin(s, spec.orientation, sq)
-      ctx.fillRect(o.x, by + o.y, sq, sq)
-    }
-  }
-  const board = new Chess(spec.fen).board()
-  board.forEach((row) =>
-    row.forEach((cell) => {
-      if (!cell) return
-      const key = cell.color === 'w' ? cell.type.toUpperCase() : cell.type
-      const o = squareOrigin(cell.square, spec.orientation, sq)
-      const ring = assets.pieces.rings[key]
-      if (ring) {
-        // At 40%, as on the board (scripts/build-pieces.mjs).
-        ctx.globalAlpha = 0.4
-        ctx.drawImage(tinted(ring, spec.theme.light, sq), o.x, by + o.y, sq, sq)
-        ctx.globalAlpha = 1
-      }
-      ctx.drawImage(assets.pieces.images[key], o.x, by + o.y, sq, sq)
-    }),
-  )
+  drawBoard(ctx, spec, 0, by, sq, assets.pieces)
   const badge = spec.cls && spec.lastMove && assets.badges[spec.cls]
   if (badge && spec.lastMove) {
     const size = sq * 0.5

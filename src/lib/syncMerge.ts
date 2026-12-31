@@ -47,16 +47,9 @@ function mergeToday(a: PuzzleProgress['today'], b: PuzzleProgress['today']): Puz
   return a.mistakes >= b.mistakes ? a : b
 }
 
-/** Each day's daily puzzle from both sides: one that's over beats one that isn't (the first to finish keeps it), and
- * otherwise the more hearts spent. */
+/** Each day's daily puzzle from both sides; one finished on both stays as it was first synced. */
 function mergeDailyLog(local: PuzzleProgress['dailyLog'], remote: PuzzleProgress['dailyLog']): PuzzleProgress['dailyLog'] {
-  if (!local || !remote) return local ?? remote
-  const log = { ...remote }
-  for (const [key, e] of Object.entries(local)) {
-    const r = log[Number(key)]
-    if (!r || (e.result && !r.result) || (!e.result && !r.result && e.misses > r.misses)) log[Number(key)] = e
-  }
-  return log
+  return local && remote ? { ...local, ...remote } : (local ?? remote)
 }
 
 /**

@@ -57,8 +57,8 @@ export function DailyCard({ theme, compact = false }: { theme: BoardTheme; compa
     done === 'solved'
       ? 'Solved · next one tomorrow'
       : done === 'failed'
-        ? 'Out of hearts · next one tomorrow'
-        : `Rated ${puzzle.rating} · the same for everyone`
+        ? 'Solution seen · next one tomorrow'
+        : 'The same for everyone'
   if (compact)
     return (
       <section className="home-card daily-card compact" aria-labelledby="daily-puzzle">
