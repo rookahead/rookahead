@@ -9,6 +9,7 @@ import { canShare, shareLink } from '../lib/nativeApp'
 import { exportPgn, pgnFileName } from '../lib/pgn'
 import type { BoardTheme } from '../lib/settings'
 import { EMBED_SIZES, embedUrl, gameShareText, iframeSnippet, momentShareText, moveLabel, shareUrl, type EmbedSize } from '../lib/share'
+import { SolidIcon } from './NavIcons'
 import { GifTab, ImageTab } from './ShareMedia'
 import { Tabs } from './Tabs'
 import type { MoveNode, PgnHeaders } from '../lib/tree'
@@ -29,12 +30,6 @@ interface Props {
   /** The share-link token for this game (and its review, when finished). */
   getToken: () => Promise<string>
 }
-
-export const ShareIcon = () => (
-  <svg viewBox="0 0 24 24" aria-hidden>
-    <path d="m12 2 5 5-1.4 1.4L13 5.8V15h-2V5.8L8.4 8.4 7 7zM4 12h2v8h12v-8h2v10H4z" />
-  </svg>
-)
 
 const CopyIcon = () => (
   <svg viewBox="0 0 24 24" aria-hidden>
@@ -165,7 +160,7 @@ export function ShareDialog({ onClose, line, currentNode, headers, orientation, 
           </div>
           {canShare() && (
             <button className="btn ghost" disabled={!url} onClick={() => void shareLink({ title: 'Rookahead', text, url }).catch(() => {})}>
-              <ShareIcon />
+              <SolidIcon name="share" />
               Share…
             </button>
           )}
