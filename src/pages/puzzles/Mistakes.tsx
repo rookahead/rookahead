@@ -889,7 +889,7 @@ function MistakeSolver({ turn, mistake, upcoming, more, number, headerSlot, fixe
         : null
   const note = (phase === 'why' || done) && (
     <section key={done ? 'done' : 'why'} className="mk-note" aria-label="The coach's note">
-      <h2>{done ? `Why ${bestSan} works` : `Why ${mistake.playedSan} was ${verdictWords}`}</h2>
+      <h2>{done ? `Why ${bestSan} works` : `Why ${mistake.playedSan} was ${words}`}</h2>
       <ol>
         {said.map((text) => (
           <li key={text}>
