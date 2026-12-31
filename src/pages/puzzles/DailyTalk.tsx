@@ -93,7 +93,7 @@ function Write({ day, first, to, onTo }: { day: number; first: boolean; to: Said
           value={text}
           readOnly={guest}
           maxLength={SAY_MAX}
-          placeholder={to ? `Reply to ${to.by?.username}` : first ? 'Say something first' : 'Add a comment'}
+          placeholder={to ? `Reply to ${to.by?.username}` : first ? 'Say something first' : 'Join the discussion'}
           aria-label={to ? `Reply to ${to.by?.username}` : 'Add a comment'}
           onChange={(e) => {
             setText(e.target.value)
@@ -255,7 +255,7 @@ export function Discussion({ day, may, phone, from, onClose }: { day: number; ma
   )
   if (phone)
     return (
-      <Sheet title={count ? `Comments ${count}` : 'Comments'} bottom action={order} onClose={onClose}>
+      <Sheet title={count ? `Comments ${count}` : 'Comments'} bottom handle grows action={order} onClose={onClose}>
         <div ref={box} className="dt" tabIndex={-1}>
           {body}
         </div>

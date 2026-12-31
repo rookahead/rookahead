@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { STORIES } from './dailyStories'
+import { Chess } from 'chess.js'
+import { STORIES, storyPgn } from './dailyStories'
 import { parsePuzzleLine, positionAfter } from './puzzles'
 
 describe('the famous games', () => {
@@ -16,6 +17,19 @@ describe('the famous games', () => {
       const words = [...s.before, ...s.after].join(' ')
       expect(words).not.toMatch(/\b[KQRBN]?[a-h]?x?[a-h][1-8]\b/)
       expect(words).not.toContain("'")
+      // The whole game goes through the puzzle, and on with its moves (some gave up before the last).
+      const pgn = storyPgn(s)
+      if (!pgn) return
+      const game = new Chess()
+      game.loadPgn(pgn)
+      const moves = game.history({ verbose: true })
+      const board = (fen: string) => fen.split(' ').slice(0, 2).join(' ')
+      const at = moves.findIndex((m) => board(m.before) === board(positionAfter(p, []).fen()))
+      expect(at).toBeGreaterThan(0)
+      const on = moves.slice(at, at + p.moves.length).map((m) => m.lan)
+      expect(on.length).toBeGreaterThan(1)
+      expect(on).toEqual(p.moves.slice(0, on.length))
+      expect(s.from).toContain(`${game.getHeaders().White} vs ${game.getHeaders().Black}`)
     })
   }
 

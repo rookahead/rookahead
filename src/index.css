@@ -17673,6 +17673,18 @@ a.gs-brand:focus-visible {
 
 /* ═══════════════ Rated's own look (.rated-page) ═══════════════
    Buttons as big as their words, filled and with the numbers' 8px corners; the last results in bigger pills over the arrows, so the board takes the height under it. */
+.dp-calendar {
+  --rp-fill: var(--surface-3);
+  --rp-ink: var(--text);
+  --rp-hover: color-mix(in srgb, var(--text) 8%, var(--rp-fill));
+}
+
+:root[data-theme='light'] .dp-calendar {
+  --rp-fill: color-mix(in srgb, var(--brand) 8%, #ffffff);
+  --rp-ink: color-mix(in srgb, var(--brand) 84%, #000000);
+  --rp-hover: color-mix(in srgb, var(--brand) 14%, #ffffff);
+}
+
 .puzzles-page .rated-page {
   --go-w: 120px;
   --rp-fill: var(--surface-3);
@@ -21799,6 +21811,18 @@ a.line-btn:not(.round) svg {
   width: 22px;
   height: 22px;
   fill: currentColor;
+}
+
+.gear-menu-row .dp-line {
+  display: contents;
+}
+
+.gear-menu-row .dp-line svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .gear-menu-row svg.solid {
@@ -31920,6 +31944,13 @@ a.blog-card:not(.latest) .blog-card-desc {
   cursor: pointer;
 }
 
+/* (Beside .link-btn's own colour, which is for a row of them.) */
+.dp-game-link.dp-game-link {
+  color: var(--link);
+  margin-top: 8px;
+  font: 600 16px/22px var(--font-ui);
+}
+
 .dp-story h2 button:hover {
   color: var(--text);
 }
@@ -32022,116 +32053,176 @@ a.blog-card:not(.latest) .blog-card-desc {
   height: 22px;
 }
 
-/* The calendar: how each day went under it, small. */
+/* The calendar: a chessboard with a day on each square, and how it went: a flame at the first try, a tick, or nothing. */
 .window-dialog.dp-calendar {
-  width: min(440px, calc(100vw - 24px));
+  --sq: #1c1c1d;
+  --sq-2: #262627;
+  width: min(420px, calc(100vw - 24px));
+}
+
+:root[data-theme='light'] .window-dialog.dp-calendar {
+  --sq: #eceef4;
+  --sq-2: #dfe3ee;
 }
 
 .dp-calendar .window-body {
-  padding-bottom: 16px;
+  padding-bottom: 20px;
 }
 
 .dp-month {
-  margin-bottom: 10px;
+  margin-bottom: 14px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   font: 600 17px/1 var(--font-ui);
 }
 
+.dp-month .icon-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: var(--rp-fill);
+  color: var(--rp-ink);
+}
+
+.dp-month .icon-btn:hover:not(:disabled) {
+  background: var(--rp-hover);
+}
+
 .dp-month .icon-btn:disabled {
-  opacity: 0.3;
+  opacity: 0.35;
+}
+
+.dp-weekdays,
+.dp-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.dp-weekdays {
+  margin-bottom: 9px;
+  color: var(--muted);
+  font: 500 13px/1 var(--font-ui);
+  text-align: center;
 }
 
 .dp-days {
   margin: 0;
   padding: 0;
+  overflow: hidden;
+  border-radius: 10px;
   list-style: none;
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 2px;
 }
 
-.dp-weekday {
-  padding-bottom: 6px;
-  color: var(--muted);
-  font: 600 13px/1 var(--font-ui);
-  text-align: center;
+.dp-days li {
+  aspect-ratio: 1;
+  background: var(--sq);
+}
+
+.dp-days li.dark {
+  background: var(--sq-2);
 }
 
 .dp-days button {
+  position: relative;
   width: 100%;
-  height: 62px;
-  padding: 9px 0 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
+  height: 100%;
+  padding: 0;
+  display: block;
   border: 0;
-  border-radius: 8px;
   background: none;
-  color: var(--text);
-  font: 600 14px/12px var(--font-score);
+  color: var(--text-2);
   cursor: pointer;
 }
 
-.dp-days button:hover:not(:disabled) {
-  background: var(--surface-3);
+.dp-days button span {
+  position: absolute;
+  top: 7px;
+  left: 7px;
+  font: 600 12.5px/10px var(--font-score);
 }
 
+.dp-days button:hover:not(:disabled, .now) {
+  background: color-mix(in srgb, var(--text) 9%, transparent);
+}
+
+.dp-days button:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: -2px;
+}
+
+/* Still to come, or before the first one. */
 .dp-days button:disabled {
-  opacity: 0.3;
+  opacity: 0.35;
   cursor: default;
-}
-
-.dp-days button.now {
-  color: var(--link);
 }
 
 .dp-days button.open {
   box-shadow: inset 0 0 0 2px var(--text);
 }
 
-.dp-mark {
-  flex: none;
-  width: 24px;
-  height: 24px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-}
-
-.dp-mark.first {
-  background: #12a84f;
-}
-
-.dp-mark.first .flame {
-  fill: #ffffff;
-}
-
-.dp-mark.solved {
+.dp-days button.now {
   background: #1b4ef5;
+  color: #ffffff;
 }
 
-.dp-mark.solved svg {
-  width: 16px;
-  height: 16px;
+.dp-days button.now.open {
+  box-shadow: none;
+}
+
+.dp-days svg {
+  position: absolute;
+  top: 57%;
+  left: 50%;
+  width: 54%;
+  translate: -50% -50%;
+}
+
+.dp-days svg.first {
+  width: 58%;
+  fill: #2ee87a;
+}
+
+.dp-days svg.solved {
   fill: none;
-  stroke: #ffffff;
+  stroke: #4c86ff;
   stroke-width: 3.2;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
-/* Quiet, so the solved ones stand out. */
-.dp-mark.open {
-  background: color-mix(in srgb, var(--text) 13%, transparent);
+@media (max-width: 480px) {
+  .dp-days button span {
+    top: 6px;
+    left: 5px;
+    font-size: 11.5px;
+  }
+
+  .dp-days svg {
+    top: 63%;
+    left: 58%;
+    width: 50%;
+  }
+
+  .dp-days svg.first {
+    width: 54%;
+  }
 }
 
-.dp-mark.open svg {
-  width: 14px;
-  height: 14px;
-  fill: var(--text-2);
+:root[data-theme='light'] .dp-days svg.first {
+  fill: #12a84f;
+}
+
+:root[data-theme='light'] .dp-days svg.solved {
+  stroke: #1b4ef5;
+}
+
+:root .dp-days .now svg.solved {
+  stroke: #ffffff;
+}
+
+:root .dp-days .now svg.first {
+  fill: #ffffff;
 }
 
 /* Well done, once it's solved: the day's page drops onto a board, its tick lands, and the board breaks up. */
@@ -32435,8 +32526,73 @@ a.blog-card:not(.latest) .blog-card-desc {
   opacity: 0.5;
 }
 
-.sheet .dp-send {
-  padding: 0 16px 20px;
+/* Sharing the picture: beside it, its name and what you can do with it. */
+.window-dialog.dp-pic-dialog {
+  width: min(404px, calc(100vw - 32px));
+}
+
+.dp-pic-dialog .dialog-header {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  right: 0;
+  left: 200px;
+}
+
+.dp-pic-dialog .window-body {
+  padding: 0;
+}
+
+.dp-send:has(.dp-pic) {
+  flex-direction: row;
+  align-items: stretch;
+  padding: 20px;
+}
+
+.dp-send .dp-pic {
+  flex: none;
+  width: 184px;
+  height: auto;
+}
+
+.dp-send .dp-pic img {
+  width: 100%;
+}
+
+.dp-pic + .dp-send-acts {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+  flex-direction: column;
+}
+
+/* (Under the window's title, which is over the picture's right.) */
+.dp-pic-what {
+  margin: 34px 0 auto;
+  color: var(--muted);
+  font: 500 15px/21px var(--font-ui);
+}
+
+.dp-pic-what b {
+  display: block;
+  color: var(--text-2);
+  font-weight: 600;
+}
+
+.sheet .dp-pic-what {
+  margin-top: 2px;
+}
+
+.dp-pic + .dp-send-acts > button {
+  flex: none;
+}
+
+.sheet .dp-send:has(.dp-pic) {
+  padding: 4px 16px 18px;
+}
+
+.sheet .dp-send .dp-pic {
+  width: 154px;
 }
 
 .dialog.sheet.bottom:has(.dp-send, .dp-to) {
@@ -32747,9 +32903,29 @@ a.blog-card:not(.latest) .blog-card-desc {
   font-weight: 600;
 }
 
-.dialog.sheet.bottom:has(.dt) {
-  height: min(88dvh, 860px);
+.dialog.sheet.bottom.grows {
+  height: 62dvh;
   max-height: none;
+  transition:
+    height 0.34s cubic-bezier(0.32, 0.72, 0, 1),
+    transform 0.28s cubic-bezier(0.32, 0.72, 0, 1),
+    opacity 0.16s ease-out,
+    display 0.16s allow-discrete,
+    overlay 0.16s allow-discrete;
+}
+
+.dialog.sheet.bottom.grows[data-tall] {
+  height: calc(100dvh - var(--safe-top, 0px) - 10px);
+}
+
+/* Top and New, at the head's left. */
+/* (Off the head's grid, whose column it would be placed by.) */
+.sheet.bottom .with-handle > .sheet-action {
+  grid-area: auto;
+  position: absolute;
+  top: 25px;
+  right: auto;
+  left: 16px;
 }
 
 .sheet .dt-list.dt-list {
@@ -32805,31 +32981,220 @@ a.blog-card:not(.latest) .blog-card-desc {
 }
 
 @media (max-width: 1140px) {
-  /* The header beside Back, over the board. */
+  /* What to do and which one it is, in the bar beside Back and the dots. */
   .puzzles-page.solving .daily-page .puzzle-above {
-    height: auto;
-    margin: -56px 0 12px;
-    display: block;
+    height: var(--bar-h);
+    margin: calc(-1 * var(--bar-h)) 0 0;
+    display: grid;
+    align-content: center;
     pointer-events: none;
   }
 
-  .dp-top button {
-    pointer-events: auto;
+  .dp-bar {
+    min-width: 0;
+    padding: 0 44px;
+    text-align: center;
   }
 
-  .dp-us {
-    width: 42px;
-    height: 42px;
+  .dp-bar h1 {
+    margin: 0;
+    overflow: hidden;
+    color: var(--text);
+    font: 600 19px/23px var(--font-ui);
+    letter-spacing: 0;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
-  .dp-by {
-    margin-top: 6px;
+  .dp-bar p {
+    margin: 1px 0 0;
+    color: var(--muted);
+    font: 500 13.5px/17px var(--font-ui);
+    white-space: nowrap;
   }
 
-  .dp-top h1 {
-    margin: 2px 0 9px;
-    font-size: 25px;
-    line-height: 31px;
+  .cassie-top .dp-dots {
+    width: 44px;
+    height: 44px;
+    margin-right: -11px;
+    background: none;
+    color: var(--text);
+  }
+
+  .dp-dots svg {
+    width: 25px;
+    height: 25px;
+    fill: currentColor;
+  }
+
+  .dp-stats {
+    flex: none;
+    display: flex;
+    gap: 8px;
+  }
+
+  .dp-stats .dp-facts {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .puzzles-page .rated-page .dp-stats .rp-facts {
+    margin-top: 0;
+  }
+
+  .dp-stats .rp-facts div {
+    padding: 10px 12px;
+  }
+
+  .dp-stats .rp-facts dd {
+    margin-top: 5px;
+  }
+
+  .dp-talk {
+    flex: none;
+    min-width: 66px;
+    padding: 0 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--rp-fill);
+    color: var(--rp-ink);
+    font: 600 18px/1 var(--font-score);
+  }
+
+  .dp-talk:disabled {
+    color: var(--muted);
+  }
+
+  .dp-talk:active:not(:disabled) {
+    opacity: 0.7;
+  }
+
+  .dp-talk svg {
+    width: 23px;
+    height: 23px;
+    fill: currentColor;
+  }
+
+  .dp-talk .dp-lock {
+    width: 17px;
+    height: 17px;
+  }
+
+  /* The note takes what's left of the screen. */
+  .dp-card.dp-note {
+    flex: 1 1 0;
+    min-height: 138px;
+  }
+
+  .dp-note {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .dp-note .dp-story {
+    padding: 13px 14px 0;
+    overflow: hidden;
+  }
+
+  .dp-note .dp-story.cut {
+    mask-image: linear-gradient(#000 calc(100% - 34px), transparent);
+  }
+
+  .dp-note > footer {
+    flex: none;
+    height: 52px;
+    padding: 0 8px 0 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .dp-by-row {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: var(--muted);
+    font: 500 14.5px/1 var(--font-ui);
+  }
+
+  .dp-by-row b {
+    color: var(--text-2);
+    font-weight: 600;
+  }
+
+  .dp-by-row img {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+  }
+
+  .dp-more {
+    height: 36px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--rp-fill);
+    color: var(--rp-ink);
+    font: 600 15px/1 var(--font-ui);
+  }
+
+  .dp-more:active {
+    opacity: 0.7;
+  }
+
+  .dp-note-window {
+    position: fixed;
+    inset: auto;
+    box-sizing: border-box;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 10px;
+    background: var(--card);
+    color: var(--text);
+    overflow-y: auto;
+  }
+
+  .dp-note-window .dp-note {
+    min-height: inherit;
+  }
+
+  .dp-note-window .dp-story {
+    overflow: visible;
+  }
+
+  .dp-note-window::backdrop {
+    background: rgba(10, 10, 12, 0.5);
+    backdrop-filter: blur(9px);
+    animation: dp-blur 0.3s ease-out;
+  }
+
+  .dp-note-window[data-closing]::backdrop {
+    opacity: 0;
+    transition: opacity 0.24s ease-out;
+  }
+
+  :root[data-theme='light'] .dp-note-window::backdrop {
+    background: rgba(230, 232, 240, 0.5);
+  }
+
+  .dp-note-acts {
+    padding: 14px 14px 6px;
+    display: grid;
+    gap: 8px;
+  }
+
+  .dp-note-acts :is(.btn, .rp-btn) {
+    height: 46px;
+    margin: 0;
+    justify-content: center;
+    border-radius: 8px;
+    font: 600 16px/1 var(--font-ui);
   }
 
   .puzzles-page .daily-page .rp-under-board {
@@ -32839,6 +33204,12 @@ a.blog-card:not(.latest) .blog-card-desc {
 
   .dp-foot .rp-steps {
     margin-block: -6px;
+  }
+}
+
+@keyframes dp-blur {
+  from {
+    opacity: 0;
   }
 }
 

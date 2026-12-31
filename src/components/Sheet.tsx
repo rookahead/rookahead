@@ -13,29 +13,39 @@ interface Props {
   action?: ReactNode
   /** With a handle at its top, to pull it down by, its title in the middle and a ✕. */
   handle?: boolean
+  /** (With a handle.) It opens part of the way, and goes on up to the top as you pull it, read down it or write in it. */
+  grows?: boolean
 }
 
 /** Pulled down this far, px, or let go this fast, px/ms, a sheet shuts; otherwise it goes back up. */
 const PULLED = 70
+/** Pulled up this far, one that grows goes to the top. */
+const RAISED = 30
 const FLICKED = 0.3
 
 /** A short list of choices in a small dialog over the page, which goes when you pick or click outside. */
-export function Sheet({ title, sub, onClose, children, bottom, action, handle }: Props) {
+export function Sheet({ title, sub, onClose, children, bottom, action, handle, grows }: Props) {
   const dialog = useRef<HTMLDialogElement>(null)
-  const pull = useRef<{ y: number; by: number; at: number } | null>(null)
+  const pull = useRef<{ y: number; by: number; at: number; h: number } | null>(null)
+  const raise = () => {
+    if (grows && dialog.current) dialog.current.dataset.tall = ''
+  }
 
   const onPull = (e: PointerEvent<HTMLElement>) => {
     const el = dialog.current
     if (!el || (e.target as Element).closest('button')) return
-    pull.current = { y: e.clientY, by: 0, at: e.timeStamp }
+    pull.current = { y: e.clientY, by: 0, at: e.timeStamp, h: el.offsetHeight }
     e.currentTarget.setPointerCapture(e.pointerId)
     el.style.transition = 'none'
   }
   const onMove = (e: PointerEvent) => {
     const p = pull.current
     if (!p) return
-    p.by = Math.max(0, e.clientY - p.y)
-    dialog.current!.style.transform = `translateY(${p.by}px)`
+    const el = dialog.current!
+    const up = grows && !('tall' in el.dataset)
+    p.by = up ? e.clientY - p.y : Math.max(0, e.clientY - p.y)
+    el.style.height = p.by < 0 ? `${p.h - p.by}px` : ''
+    el.style.transform = `translateY(${Math.max(0, p.by)}px)`
   }
   const onLetGo = (e: PointerEvent) => {
     const p = pull.current
@@ -43,7 +53,11 @@ export function Sheet({ title, sub, onClose, children, bottom, action, handle }:
     pull.current = null
     if (!p || !el) return
     el.style.transition = ''
-    if (e.type === 'pointerup' && (p.by > PULLED || (p.by > 10 && p.by / (e.timeStamp - p.at) > FLICKED))) {
+    el.style.height = ''
+    if (p.by < -RAISED) {
+      raise()
+      el.style.transform = ''
+    } else if (e.type === 'pointerup' && (p.by > PULLED || (p.by > 10 && p.by / (e.timeStamp - p.at) > FLICKED))) {
       // It goes on down from where it was let go.
       el.style.transform = `translateY(${p.by + 60}px)`
       el.close()
@@ -57,7 +71,7 @@ export function Sheet({ title, sub, onClose, children, bottom, action, handle }:
   return (
     <dialog
       ref={dialog}
-      className={`dialog sheet ${bottom ? 'bottom' : ''}`}
+      className={`dialog sheet ${bottom ? 'bottom' : ''} ${grows ? 'grows' : ''}`}
       aria-label={title}
       onClose={(e) => {
         // A dialog opened from inside this one closes by itself.
@@ -65,6 +79,8 @@ export function Sheet({ title, sub, onClose, children, bottom, action, handle }:
         // Unmount once the closing fade (0.16s in index.css) has played.
         setTimeout(onClose, 160)
       }}
+      onScrollCapture={(e) => (e.target as Element).scrollTop > 4 && raise()}
+      onFocusCapture={(e) => (e.target as Element).matches('input, textarea') && raise()}
       onClick={(e) => {
         if (e.target === dialog.current) dialog.current.close()
       }}
@@ -74,6 +90,7 @@ export function Sheet({ title, sub, onClose, children, bottom, action, handle }:
           <header className="sheet-head with-handle" onPointerDown={onPull} onPointerMove={onMove} onPointerUp={onLetGo} onPointerCancel={onLetGo}>
             <i aria-hidden />
             <h2>{title}</h2>
+            {action && <span className="sheet-action">{action}</span>}
             <button className="icon-btn" onClick={() => dialog.current?.close()} aria-label="Close">
               <svg viewBox="0 0 24 24" aria-hidden>
                 <path d="M5 5l14 14M19 5L5 19" />

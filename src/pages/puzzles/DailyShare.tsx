@@ -34,14 +34,14 @@ function useLink(no: number) {
 }
 
 /** A window, or a phone's sheet. */
-function Frame({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+function Frame({ title, className = '', onClose, children }: { title: string; className?: string; onClose: () => void; children: ReactNode }) {
   const phone = useMediaQuery('(max-width: 1140px)')
   return phone ? (
     <Sheet bottom title={title} onClose={onClose}>
       {children}
     </Sheet>
   ) : (
-    <WindowDialog title={title} className="dp-send-dialog" onClose={onClose}>
+    <WindowDialog title={title} className={`dp-send-dialog ${className}`} onClose={onClose}>
       {children}
     </WindowDialog>
   )
@@ -167,25 +167,30 @@ export function DailyPictureWindow({ picture, onClose }: { picture: DailyPicture
   }
 
   const sends = canShare()
+  const saves = !inApp()
   return (
-    <Frame title="Share picture" onClose={onClose}>
+    <Frame title="Share picture" className="dp-pic-dialog" onClose={onClose}>
       <div className="dp-send">
         <div className="dp-pic">{drawn ? <img src={drawn.url} alt={`Daily puzzle #${spec.no}. ${drawn.words}`} /> : failed && <p>Couldn’t draw the picture. The link still works.</p>}</div>
         <div className="dp-send-acts">
-          <button className={sends ? 'rp-btn' : 'btn accent-btn'} onClick={() => void copy()}>
-            {copied ? 'Copied' : 'Copy link'}
-          </button>
-          {/* The Android app can't save files. */}
-          {!inApp() && (
-            <button className="rp-btn" disabled={!drawn} onClick={() => drawn && download(drawn.file, drawn.file.name)}>
-              Save picture
-            </button>
-          )}
+          <p className="dp-pic-what">
+            <b>Daily puzzle #{spec.no}</b>
+            {spec.task}
+          </p>
           {sends && (
             <button className="btn accent-btn" onClick={() => void share()}>
               Share
             </button>
           )}
+          {/* The Android app can't save files. */}
+          {saves && (
+            <button className={sends ? 'rp-btn' : 'btn accent-btn'} disabled={!drawn} onClick={() => drawn && download(drawn.file, drawn.file.name)}>
+              Save picture
+            </button>
+          )}
+          <button className="rp-btn" onClick={() => void copy()}>
+            {copied ? 'Copied' : 'Copy link'}
+          </button>
         </div>
       </div>
     </Frame>

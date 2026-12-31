@@ -18,12 +18,13 @@ import { Gear } from '../components/UserCard'
 import { useMediaQuery } from '../hooks/useMediaQuery'
 import type { RookMood } from '../lib/coach'
 import { useDayPeople } from '../lib/daily'
-import { dailyStory, dailyTask } from '../lib/dailyStories'
+import { dailyStory, dailyTask, storyPgn } from '../lib/dailyStories'
 import type { Color } from '../lib/evaluation'
 import { flyPoints } from '../lib/flyPoints'
 import { useImmersive } from '../lib/immersive'
 import { ANALYSE } from '../lib/nav'
 import { canPlayOut, playItOut } from '../lib/practice'
+import { writeSession } from '../lib/session'
 import { dailyLine, nextRatedLine, nextThemeLine } from '../lib/puzzleData'
 import { levelUpNow } from '../lib/myXp'
 import { THEME_KEYS } from '../lib/puzzleThemes'
@@ -37,7 +38,7 @@ import { useStoreVersion } from '../lib/syncBus'
 import { logUse } from '../lib/usage'
 import { DailyCongrats } from './puzzles/DailyCongrats'
 import { DailyPictureWindow, DailySend } from './puzzles/DailyShare'
-import { DailyDays, DailyFacts, DailyLayout, DailyStory, DailyTop, useToday, type LayoutProps } from './puzzles/Daily'
+import { DailyBar, DailyDays, DailyFacts, DailyLayout, DailyNote, DailyStory, DailyTalkKey, DailyTop, useToday, type LayoutProps } from './puzzles/Daily'
 import { PuzzleFacts, RatedScore, RecentResults, type Fact } from './puzzles/Rated'
 import { PuzzleHub } from './puzzles/Start'
 import { MistakesView } from './puzzles/Mistakes'
@@ -426,7 +427,7 @@ const num = (n: number) => n.toLocaleString('en-US')
  * The daily puzzle: the same one for everyone each (UTC) day, tried as often as you like. Today's opens first; the calendar
  * opens any earlier day's, which counts for the calendar but not as the day's own.
  */
-function DailyView({ progress, update, settings, onOpenAnalysis }: ViewProps) {
+function DailyView({ progress, update, settings, headerSlot, onOpenAnalysis }: ViewProps) {
   const phone = useMediaQuery('(max-width: 1140px)')
   const { today, nextIn } = useToday()
   // The one you came to stays on the board when the next day's comes. An address with a number (/daily/75) is that day's.
@@ -474,13 +475,39 @@ function DailyView({ progress, update, settings, onOpenAnalysis }: ViewProps) {
     how: !over ? ('open' as const) : solved ? ('solved' as const) : ('missed' as const),
     theme: { lastMove: '', ...boardColors(settings.boardTheme, settings.palette) },
   }
+  const top = {
+    task: error && !puzzle ? 'Couldn’t load the puzzle.' : puzzle ? dailyTask(puzzle) : '',
+    day,
+    onDays: () => setCalendar(true),
+    onPicture: picture && (() => setSharing('picture')),
+    onSend: picture && (() => setSharing('send')),
+  }
+  const story = puzzle && dailyStory(day, puzzle, progress.prefs.coachHint)
+  // The whole game it's from, in Game review: only once it's over, as it gives the answer away.
+  const game = over && story ? storyPgn(story) : null
+  const said = {
+    story,
+    over,
+    solved,
+    onGame: game
+      ? () => {
+          writeSession({ pgn: game, orientation: playerColor(puzzle!), currentPly: 0, evals: {}, watching: true, review: true, from: location.pathname })
+          onOpenAnalysis()
+        }
+      : undefined,
+  }
+  const end = over && puzzle ? positionAfter(puzzle, puzzle.moves).fen() : null
   const parts = {
     phone,
-    top: <DailyTop task={error && !puzzle ? 'Couldn’t load the puzzle.' : puzzle ? dailyTask(puzzle) : ''} day={day} onDays={() => setCalendar(true)} onPicture={picture && (() => setSharing('picture'))} onSend={picture && (() => setSharing('send'))} />,
-    facts: <DailyFacts over={over} solved={solved} people={people} nextIn={day === today ? nextIn : null} />,
+    top: phone ? <DailyBar {...top} slot={headerSlot} /> : <DailyTop {...top} />,
+    facts: (
+      <DailyFacts over={over} solved={solved} people={people} nextIn={day === today ? nextIn : null}>
+        {phone && <DailyTalkKey key={day} day={day} over={over} people={people} />}
+      </DailyFacts>
+    ),
     card: (
       <>
-        <DailyStory key={day} story={puzzle && dailyStory(day, puzzle, progress.prefs.coachHint)} day={day} over={over} solved={solved} people={people} phone={phone} />
+        {phone ? <DailyNote key={day} {...said} onPlay={end && canPlayOut(end) ? () => playItOut(end, playerColor(puzzle!)) : undefined} /> : <DailyStory key={day} {...said} day={day} people={people} />}
         {congrats === day && <DailyCongrats day={day} onShare={() => setSharing('send')} onClose={seenCongrats} />}
         {sharing === 'picture' && picture && <DailyPictureWindow picture={picture} onClose={() => setSharing(null)} />}
         {sharing === 'send' && <DailySend no={dailyNumber(day)} onClose={() => setSharing(null)} />}
