@@ -37,7 +37,7 @@ function useLink(no: number) {
 function Frame({ title, className = '', onClose, children }: { title: string; className?: string; onClose: () => void; children: ReactNode }) {
   const phone = useMediaQuery('(max-width: 1140px)')
   return phone ? (
-    <Sheet bottom title={title} onClose={onClose}>
+    <Sheet bottom slides title={title} onClose={onClose}>
       {children}
     </Sheet>
   ) : (
@@ -169,9 +169,9 @@ export function DailyPictureWindow({ picture, onClose }: { picture: DailyPicture
   const sends = canShare()
   const saves = !inApp()
   return (
-    <Frame title="Share picture" className="dp-pic-dialog" onClose={onClose}>
+    <Frame title="Share image" className="dp-pic-dialog" onClose={onClose}>
       <div className="dp-send">
-        <div className="dp-pic">{drawn ? <img src={drawn.url} alt={`Daily puzzle #${spec.no}. ${drawn.words}`} /> : failed && <p>Couldn’t draw the picture. The link still works.</p>}</div>
+        <div className="dp-pic">{drawn ? <img src={drawn.url} alt={`Daily puzzle #${spec.no}. ${drawn.words}`} /> : failed && <p>Couldn’t draw the image. The link still works.</p>}</div>
         <div className="dp-send-acts">
           <p className="dp-pic-what">
             <b>Daily puzzle #{spec.no}</b>
@@ -185,7 +185,7 @@ export function DailyPictureWindow({ picture, onClose }: { picture: DailyPicture
           {/* The Android app can't save files. */}
           {saves && (
             <button className={sends ? 'rp-btn' : 'btn accent-btn'} disabled={!drawn} onClick={() => drawn && download(drawn.file, drawn.file.name)}>
-              Save picture
+              Save image
             </button>
           )}
           <button className="rp-btn" onClick={() => void copy()}>

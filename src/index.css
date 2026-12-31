@@ -29354,11 +29354,31 @@ a.blog-card:not(.latest) .blog-card-desc {
 .gear-menu {
   position: fixed;
   z-index: 70;
-  min-width: 200px;
-  padding: 6px;
-  border-radius: 14px;
+  min-width: 216px;
+  padding: 5px;
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
   background: var(--surface-3);
-  box-shadow: var(--shadow-pop);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.5);
+  transform-origin: calc(100% - 20px) 0;
+  animation: gear-menu-in 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.gear-menu.up {
+  transform-origin: calc(100% - 20px) 100%;
+}
+
+@keyframes gear-menu-in {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gear-menu {
+    animation: none;
+  }
 }
 
 :root[data-theme='light'] .gear-menu {
@@ -29367,19 +29387,31 @@ a.blog-card:not(.latest) .blog-card-desc {
 }
 
 .gear-menu-row {
+  position: relative;
   width: 100%;
-  min-height: 44px;
+  min-height: 48px;
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 0 12px;
+  gap: 14px;
+  padding: 0 14px;
   border: 0;
   border-radius: 8px;
   background: none;
   color: var(--text);
-  font: 600 15px/1 var(--font-ui);
+  font: 500 16px/1 var(--font-ui);
   text-align: left;
   cursor: pointer;
+}
+
+/* A thin line between two rows. */
+.gear-menu-row + .gear-menu-row::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 14px;
+  left: 14px;
+  height: 1px;
+  background: color-mix(in srgb, var(--text) 10%, transparent);
 }
 
 .gear-menu-row:hover:not(:disabled),
@@ -29394,8 +29426,8 @@ a.blog-card:not(.latest) .blog-card-desc {
 
 .gear-menu-row svg {
   flex: none;
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
 }
 
 /* ═══════════════ The Puzzles front (puzzles/Start.tsx, Dashboard.tsx, History.tsx) ═══════════════
@@ -30478,7 +30510,7 @@ a.blog-card:not(.latest) .blog-card-desc {
 .your-xp > p {
   margin: 0 0 14px;
   color: var(--text-2);
-  font: 400 15px/21px var(--font-ui);
+  font: 400 14px/20px var(--font-ui);
 }
 
 .your-xp > .your-place {
@@ -31886,7 +31918,7 @@ a.blog-card:not(.latest) .blog-card-desc {
 .dp-story p {
   margin: 0 0 12px;
   color: var(--text);
-  font: 400 18px/26px var(--font-ui);
+  font: 400 16px/24px var(--font-ui);
 }
 
 /* How it went, over the note. */
@@ -31922,15 +31954,14 @@ a.blog-card:not(.latest) .blog-card-desc {
 
   .dp-story p {
     margin-bottom: 7px;
-    font-size: 17px;
-    line-height: 23px;
+    line-height: 22px;
   }
 }
 
 .dp-story small {
   display: block;
   color: var(--text-2);
-  font: 400 15px/21px var(--font-ui);
+  font: 400 14px/20px var(--font-ui);
 }
 
 .dp-story h2 button {
@@ -31944,11 +31975,83 @@ a.blog-card:not(.latest) .blog-card-desc {
   cursor: pointer;
 }
 
-/* (Beside .link-btn's own colour, which is for a row of them.) */
-.dp-game-link.dp-game-link {
-  color: var(--link);
-  margin-top: 8px;
-  font: 600 16px/22px var(--font-ui);
+/* A wrong move: over a phone's note, or beside Hint. */
+.dp-wrong {
+  margin: 0;
+  color: #ff8a73;
+  font: 600 16px/24px var(--font-ui);
+  animation: dp-wrong-in 0.2s ease-out;
+}
+
+:root[data-theme='light'] .dp-wrong {
+  color: #cf3517;
+}
+
+.dp-foot .dp-wrong {
+  margin-left: 8px;
+}
+
+@keyframes dp-wrong-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The whole game: who played and how it ended, over the comments' button. */
+.dp-game {
+  flex: none;
+  min-width: 0;
+  min-height: 58px;
+  margin: 4px 12px 8px;
+  padding: 0 12px 0 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--rp-fill);
+  color: var(--rp-ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.dp-game:hover {
+  background: var(--rp-hover);
+}
+
+.dp-game:active {
+  opacity: 0.7;
+}
+
+.dp-game > span {
+  min-width: 0;
+}
+
+.dp-game b {
+  display: block;
+  font: 600 16px/21px var(--font-ui);
+}
+
+.dp-game small {
+  display: flex;
+  gap: 5px;
+  color: var(--text-2);
+  font: 400 14px/18px var(--font-ui);
+  white-space: nowrap;
+}
+
+.dp-game small span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dp-game > svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
 }
 
 .dp-story h2 button:hover {
@@ -32374,7 +32477,7 @@ a.blog-card:not(.latest) .blog-card-desc {
 .dp-congrats p {
   margin: 4px 0 24px;
   color: var(--text-2);
-  font: 400 18px/26px var(--font-ui);
+  font: 400 17px/24px var(--font-ui);
 }
 
 .dp-congrats-acts {
@@ -32903,15 +33006,33 @@ a.blog-card:not(.latest) .blog-card-desc {
   font-weight: 600;
 }
 
+.dialog.sheet.bottom.slides {
+  opacity: 1;
+  transform: translateY(100%);
+  transition:
+    height 0.36s cubic-bezier(0.32, 0.72, 0, 1),
+    transform 0.36s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.dialog.sheet.bottom.slides[open] {
+  transform: none;
+}
+
+.dialog.sheet.bottom.slides[data-closing] {
+  transform: translateY(100%);
+  transition: transform 0.26s cubic-bezier(0.5, 0, 0.9, 0.6);
+}
+
+@starting-style {
+  .dialog.sheet.bottom.slides[open] {
+    opacity: 1;
+    transform: translateY(100%);
+  }
+}
+
 .dialog.sheet.bottom.grows {
   height: 62dvh;
   max-height: none;
-  transition:
-    height 0.34s cubic-bezier(0.32, 0.72, 0, 1),
-    transform 0.28s cubic-bezier(0.32, 0.72, 0, 1),
-    opacity 0.16s ease-out,
-    display 0.16s allow-discrete,
-    overlay 0.16s allow-discrete;
 }
 
 .dialog.sheet.bottom.grows[data-tall] {
@@ -33004,6 +33125,10 @@ a.blog-card:not(.latest) .blog-card-desc {
     letter-spacing: 0;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  .dp-bar b {
+    font-weight: 600;
   }
 
   .dp-bar p {
@@ -33100,6 +33225,20 @@ a.blog-card:not(.latest) .blog-card-desc {
     overflow: hidden;
   }
 
+  .dp-note .dp-story .dp-wrong {
+    margin-bottom: 8px;
+    color: #ff8a73;
+    font: 600 18px/26px var(--font-ui);
+  }
+
+  :root[data-theme='light'] .dp-note .dp-story .dp-wrong {
+    color: #cf3517;
+  }
+
+  .dp-note .dp-story h2 {
+    margin-bottom: 8px;
+  }
+
   .dp-note .dp-story.cut {
     mask-image: linear-gradient(#000 calc(100% - 34px), transparent);
   }
@@ -33157,15 +33296,20 @@ a.blog-card:not(.latest) .blog-card-desc {
     border-radius: 10px;
     background: var(--card);
     color: var(--text);
-    overflow-y: auto;
+    overflow: hidden;
   }
 
   .dp-note-window .dp-note {
     min-height: inherit;
+    max-height: inherit;
   }
 
+  /* (A long one scrolls, its buttons in sight.) */
   .dp-note-window .dp-story {
-    overflow: visible;
+    padding-bottom: 14px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    mask-image: linear-gradient(to top, transparent, #000 16px);
   }
 
   .dp-note-window::backdrop {
@@ -33187,6 +33331,17 @@ a.blog-card:not(.latest) .blog-card-desc {
     padding: 14px 14px 6px;
     display: grid;
     gap: 8px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dp-note-acts .dp-game {
+    margin: 0;
+    background: #1b4ef5;
+    color: #ffffff;
+  }
+
+  .dp-note-acts .dp-game small {
+    color: rgba(255, 255, 255, 0.82);
   }
 
   .dp-note-acts :is(.btn, .rp-btn) {
@@ -33204,6 +33359,20 @@ a.blog-card:not(.latest) .blog-card-desc {
 
   .dp-foot .rp-steps {
     margin-block: -6px;
+  }
+}
+
+/* On a phone it was black on black. */
+@media (max-width: 1140px) {
+  :root:not([data-theme='light']) .window-dialog.dp-congrats {
+    --surface: #26272b;
+    --rp-fill: #3a3b41;
+    background: var(--surface);
+  }
+
+  :root:not([data-theme='light']) .dp-congrats .dp-congrats-board {
+    fill: #3c6bd7;
+    opacity: 0.62;
   }
 }
 

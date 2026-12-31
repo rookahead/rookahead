@@ -38,7 +38,7 @@ import { useStoreVersion } from '../lib/syncBus'
 import { logUse } from '../lib/usage'
 import { DailyCongrats } from './puzzles/DailyCongrats'
 import { DailyPictureWindow, DailySend } from './puzzles/DailyShare'
-import { DailyBar, DailyDays, DailyFacts, DailyLayout, DailyNote, DailyStory, DailyTalkKey, DailyTop, useToday, type LayoutProps } from './puzzles/Daily'
+import { DailyBar, DailyDays, DailyFacts, DailyLayout, DailyNote, DailyStory, DailyTalkKey, DailyTop, useToday, WrongMove, type LayoutProps } from './puzzles/Daily'
 import { PuzzleFacts, RatedScore, RecentResults, type Fact } from './puzzles/Rated'
 import { PuzzleHub } from './puzzles/Start'
 import { MistakesView } from './puzzles/Mistakes'
@@ -505,9 +505,9 @@ function DailyView({ progress, update, settings, headerSlot, onOpenAnalysis }: V
         {phone && <DailyTalkKey key={day} day={day} over={over} people={people} />}
       </DailyFacts>
     ),
-    card: (
+    card: (wrong: boolean) => (
       <>
-        {phone ? <DailyNote key={day} {...said} onPlay={end && canPlayOut(end) ? () => playItOut(end, playerColor(puzzle!)) : undefined} /> : <DailyStory key={day} {...said} day={day} people={people} />}
+        {phone ? <DailyNote key={day} {...said} task={top.task} wrong={wrong} onPlay={end && canPlayOut(end) ? () => playItOut(end, playerColor(puzzle!)) : undefined} /> : <DailyStory key={day} {...said} day={day} people={people} />}
         {congrats === day && <DailyCongrats day={day} onShare={() => setSharing('send')} onClose={seenCongrats} />}
         {sharing === 'picture' && picture && <DailyPictureWindow picture={picture} onClose={() => setSharing(null)} />}
         {sharing === 'send' && <DailySend no={dailyNumber(day)} onClose={() => setSharing(null)} />}
@@ -522,6 +522,7 @@ function DailyView({ progress, update, settings, headerSlot, onOpenAnalysis }: V
         {days}
         <DailyLayout
           {...parts}
+          card={parts.card(false)}
           board={<EmptyBoard settings={settings} bare />}
           foot={
             <button className="rp-btn" onClick={retry} disabled={!error}>
@@ -602,7 +603,7 @@ interface SolverProps {
    */
   rated?: { recent?: ReactNode; facts?: (seconds: number | null) => ReactNode; menu?: ReactNode; headerSlot?: HTMLElement | null; nextLabel: string; nextTitle?: string }
   /** The daily's page (DailyLayout), all but the board and the foot. No try counts against you: only solving it does, or seeing the solution. */
-  daily?: Omit<LayoutProps, 'board' | 'foot'>
+  daily?: Omit<LayoutProps, 'board' | 'card' | 'foot'> & { card: (wrong: boolean) => ReactNode }
   /** Done before, and how: it opens on its solution and says so. */
   finished?: 'solved' | 'seen'
   /** Off to Play it out (Analyse has `onAnalyse`): Rated keeps the puzzle to come back to. */
@@ -870,6 +871,7 @@ function Solver({ kind, puzzle, settings, coachHint, animations, head, score, co
         </button>
       </span>
     )
+    const wrong = !s.over && !hintSquare && (Boolean(s.wrong) || s.lastResult === 'wrong')
     const help = (
       <>
         <button
@@ -899,11 +901,13 @@ function Solver({ kind, puzzle, settings, coachHint, animations, head, score, co
             Solution
           </button>
         )}
+        {wrong && !phone && <WrongMove />}
       </>
     )
     return (
       <DailyLayout
         {...daily}
+        card={daily.card(wrong)}
         board={board}
         foot={
           s.over ? (

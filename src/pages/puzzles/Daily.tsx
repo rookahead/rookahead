@@ -48,18 +48,18 @@ interface TopProps {
   onSend: (() => void) | null
 }
 
-/** On a phone: what to do and which one it is, beside Back; sharing it and the calendar are behind the dots (`slot`, in the bar). */
-export function DailyBar({ task, day, onDays, onPicture, onSend, slot }: TopProps & { slot?: HTMLElement | null }) {
+/** On a phone: which one it is, beside Back (what to do is on its note); sharing it and the calendar are behind the dots (`slot`, in the bar). */
+export function DailyBar({ day, onDays, onPicture, onSend, slot }: Omit<TopProps, 'task'> & { slot?: HTMLElement | null }) {
   const rows = [
     { label: 'Share', icon: <SolidIcon name="share" />, onClick: () => onSend?.(), disabled: !onSend },
-    { label: 'Share picture', icon: <SolidIcon name="picture" />, onClick: () => onPicture?.(), disabled: !onPicture },
+    { label: 'Share image', icon: <SolidIcon name="picture" />, onClick: () => onPicture?.(), disabled: !onPicture },
     { label: 'Calendar', icon: <span className="dp-line">{CALENDAR}</span>, onClick: onDays },
   ]
   return (
     <header className="dp-bar">
-      <h1>{task || '\u00a0'}</h1>
+      <h1>Daily puzzle</h1>
       <p>
-        Daily puzzle #{dailyNumber(day)} • {dateOf(day)}
+        <b>#{dailyNumber(day)}</b> • {dateOf(day)}
       </p>
       {slot && createPortal(<MenuButton className="icon-btn dp-dots" name="More" icon={DOTS} rows={rows} />, slot)}
     </header>
@@ -85,7 +85,7 @@ export function DailyTop({ task, day, onDays, onPicture, onSend }: TopProps) {
             <path d="M6 9.5l6 6 6-6" />
           </svg>
         </button>
-        <button className="dp-key dp-share" onClick={() => onPicture?.()} disabled={!onPicture} aria-label="Share picture" title="Share picture">
+        <button className="dp-key dp-share" onClick={() => onPicture?.()} disabled={!onPicture} aria-label="Share image" title="Share image">
           <SolidIcon name="picture" />
         </button>
         <button className="dp-key dp-share" onClick={() => onSend?.()} disabled={!onSend} aria-label="Share" title="Share">
@@ -160,12 +160,22 @@ interface StoryProps {
   solved: boolean
 }
 
-/** What it says: a note before you solve it, another after, which you can turn between. */
-function Words({ story, over, solved }: StoryProps) {
+interface NoteProps extends StoryProps {
+  /** What to do: the note's heading until it's over. */
+  task: string
+  /** The last move wasn't it. */
+  wrong: boolean
+}
+
+export const WrongMove = () => <p className="dp-wrong">Not the right move. Try again.</p>
+
+/** What it says: a note before you solve it, another after, which you can turn between. `head`: over the first; `from`: the game under it. */
+function Words({ story, over, solved, head, from = true }: StoryProps & { head?: ReactNode; from?: boolean }) {
   const [intro, setIntro] = useState(false)
-  if (!story) return null
+  if (!story) return head
   return (
     <>
+      {!over && head}
       {over && (
         <h2>
           {solved && (
@@ -180,8 +190,23 @@ function Words({ story, over, solved }: StoryProps) {
       {(over && !intro ? story.after : story.before).map((p) => (
         <p key={p}>{p}</p>
       ))}
-      <small>{story.from}</small>
+      {from && <small>{story.from}</small>}
     </>
+  )
+}
+
+/** The whole game it's from, in Game review: who played, and how it ended. */
+function GameButton({ story, onClick }: { story: Pick<Story, 'from' | 'game'>; onClick: () => void }) {
+  return (
+    <button className="dp-game" onClick={onClick}>
+      <span>
+        <b>Play through the game</b>
+        <small>
+          <span>{story.from.split(' • ')[0]}</span> • {story.game!.split(' ').at(-1)!.replace('-', '–')}
+        </small>
+      </span>
+      <NavIcon name="next" />
+    </button>
   )
 }
 
@@ -221,13 +246,9 @@ export function DailyStory({ story, day, over, solved, people, onGame }: StoryPr
     <>
       <section className="dp-card">
         <div className="dp-story">
-          <Words story={story} over={over} solved={solved} />
-          {onGame && (
-            <button className="link-btn dp-game-link" onClick={onGame}>
-              Play through the game
-            </button>
-          )}
+          <Words story={story} over={over} solved={solved} from={!onGame} />
         </div>
+        {story && onGame && <GameButton story={story} onClick={onGame} />}
         <button className="dp-open" {...props}>
           <SolidIcon name="comments" />
           Comments {count > 0 && <span>{count}</span>}
@@ -261,11 +282,12 @@ const By = () => (
  * A phone's story: as much of it as there's room for under the board. More lifts it over the page, whole, with the game
  * it's from and playing on from here against the computer.
  */
-export function DailyNote({ story, over, solved, onGame, onPlay }: StoryProps & { onGame?: () => void; onPlay?: () => void }) {
+export function DailyNote({ story, over, solved, task, wrong, onGame, onPlay }: NoteProps & { onGame?: () => void; onPlay?: () => void }) {
   const card = useRef<HTMLElement>(null)
   const text = useRef<HTMLDivElement>(null)
   const [open, setOpen] = useState(false)
   const [cut, setCut] = useState(false)
+  const head = wrong ? <WrongMove /> : <h2>{task || '\u00a0'}</h2>
   useLayoutEffect(() => {
     const el = text.current!
     const see = () => setCut(el.scrollHeight > el.clientHeight + 2)
@@ -273,12 +295,12 @@ export function DailyNote({ story, over, solved, onGame, onPlay }: StoryProps & 
     const seen = new ResizeObserver(see)
     seen.observe(el)
     return () => seen.disconnect()
-  }, [story, over])
+  }, [story, over, wrong])
   return (
     <>
       <section ref={card} className="dp-card dp-note">
         <div ref={text} className={`dp-story ${cut ? 'cut' : ''}`}>
-          <Words story={story} over={over} solved={solved} />
+          <Words story={story} over={over} solved={solved} head={head} />
         </div>
         <footer>
           <By />
@@ -289,13 +311,13 @@ export function DailyNote({ story, over, solved, onGame, onPlay }: StoryProps & 
           )}
         </footer>
       </section>
-      {open && <NoteWindow from={card} story={story} over={over} solved={solved} onGame={onGame} onPlay={onPlay} onClose={() => setOpen(false)} />}
+      {open && <NoteWindow from={card} head={head} story={story} over={over} solved={solved} onGame={onGame} onPlay={onPlay} onClose={() => setOpen(false)} />}
     </>
   )
 }
 
 /** The note, whole: it rises out of its card, its foot staying where it was, over the page out of focus. */
-function NoteWindow({ from, story, over, solved, onGame, onPlay, onClose }: StoryProps & { from: RefObject<HTMLElement | null>; onGame?: () => void; onPlay?: () => void; onClose: () => void }) {
+function NoteWindow({ from, head, story, over, solved, onGame, onPlay, onClose }: StoryProps & { from: RefObject<HTMLElement | null>; head: ReactNode; onGame?: () => void; onPlay?: () => void; onClose: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const rise = useRef<Animation | null>(null)
   useLayoutEffect(() => {
@@ -342,15 +364,11 @@ function NoteWindow({ from, story, over, solved, onGame, onPlay, onClose }: Stor
     >
       <div className="dp-note">
         <div className="dp-story">
-          <Words story={story} over={over} solved={solved} />
+          <Words story={story} over={over} solved={solved} head={head} from={!onGame} />
         </div>
         {(onGame || onPlay) && (
           <div className="dp-note-acts">
-            {onGame && (
-              <button className="btn accent-btn" onClick={onGame}>
-                Play through the game
-              </button>
-            )}
+            {story && onGame && <GameButton story={story} onClick={onGame} />}
             {onPlay && (
               <button className="rp-btn" onClick={onPlay}>
                 <CassieFace />

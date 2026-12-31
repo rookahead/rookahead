@@ -15,6 +15,8 @@ interface Props {
   handle?: boolean
   /** (With a handle.) It opens part of the way, and goes on up to the top as you pull it, read down it or write in it. */
   grows?: boolean
+  /** The whole of it slides up from under the screen, and back down (one that grows does too). */
+  slides?: boolean
 }
 
 /** Pulled down this far, px, or let go this fast, px/ms, a sheet shuts; otherwise it goes back up. */
@@ -24,11 +26,20 @@ const RAISED = 30
 const FLICKED = 0.3
 
 /** A short list of choices in a small dialog over the page, which goes when you pick or click outside. */
-export function Sheet({ title, sub, onClose, children, bottom, action, handle, grows }: Props) {
+export function Sheet({ title, sub, onClose, children, bottom, action, handle, grows, slides = grows }: Props) {
   const dialog = useRef<HTMLDialogElement>(null)
   const pull = useRef<{ y: number; by: number; at: number; h: number } | null>(null)
   const raise = () => {
     if (grows && dialog.current) dialog.current.dataset.tall = ''
+  }
+
+  /** Shut, once one that slides has gone down: a closed one is out of sight at once in some browsers. */
+  const shut = () => {
+    const el = dialog.current
+    if (!el?.open || 'closing' in el.dataset) return
+    if (!slides || matchMedia('(prefers-reduced-motion: reduce)').matches) return el.close()
+    el.dataset.closing = ''
+    setTimeout(() => el.close(), 260)
   }
 
   const onPull = (e: PointerEvent<HTMLElement>) => {
@@ -59,8 +70,8 @@ export function Sheet({ title, sub, onClose, children, bottom, action, handle, g
       el.style.transform = ''
     } else if (e.type === 'pointerup' && (p.by > PULLED || (p.by > 10 && p.by / (e.timeStamp - p.at) > FLICKED))) {
       // It goes on down from where it was let go.
-      el.style.transform = `translateY(${p.by + 60}px)`
-      el.close()
+      el.style.transform = slides ? '' : `translateY(${p.by + 60}px)`
+      shut()
     } else el.style.transform = ''
   }
 
@@ -71,18 +82,23 @@ export function Sheet({ title, sub, onClose, children, bottom, action, handle, g
   return (
     <dialog
       ref={dialog}
-      className={`dialog sheet ${bottom ? 'bottom' : ''} ${grows ? 'grows' : ''}`}
+      className={`dialog sheet ${bottom ? 'bottom' : ''} ${grows ? 'grows' : ''} ${slides ? 'slides' : ''}`}
       aria-label={title}
       onClose={(e) => {
         // A dialog opened from inside this one closes by itself.
         if (e.target !== dialog.current) return
         // Unmount once the closing fade (0.16s in index.css) has played.
-        setTimeout(onClose, 160)
+        setTimeout(onClose, slides ? 0 : 160)
+      }}
+      onCancel={(e) => {
+        if (e.target !== dialog.current || !slides) return
+        e.preventDefault()
+        shut()
       }}
       onScrollCapture={(e) => (e.target as Element).scrollTop > 4 && raise()}
       onFocusCapture={(e) => (e.target as Element).matches('input, textarea') && raise()}
       onClick={(e) => {
-        if (e.target === dialog.current) dialog.current.close()
+        if (e.target === dialog.current) shut()
       }}
     >
       <div className="sheet-inner">
@@ -91,7 +107,7 @@ export function Sheet({ title, sub, onClose, children, bottom, action, handle, g
             <i aria-hidden />
             <h2>{title}</h2>
             {action && <span className="sheet-action">{action}</span>}
-            <button className="icon-btn" onClick={() => dialog.current?.close()} aria-label="Close">
+            <button className="icon-btn" onClick={shut} aria-label="Close">
               <svg viewBox="0 0 24 24" aria-hidden>
                 <path d="M5 5l14 14M19 5L5 19" />
               </svg>
