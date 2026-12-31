@@ -1,5 +1,6 @@
 // Fetches the puzzle files in public/puzzle-data/ (built by scripts/build-puzzles.mjs), keeping shards in memory.
-import { dailyIndex, parsePuzzleLine, pickBand } from './puzzles'
+import { STORIES } from './dailyStories'
+import { dailyIndex, dayNumber, parsePuzzleLine, pickBand } from './puzzles'
 
 interface PuzzleIndex {
   version: number
@@ -119,8 +120,10 @@ export async function nextThemeLine(theme: string, rating: number, seen: string[
   return line
 }
 
-/** Today's puzzle (UTC day). */
+/** The puzzle of a (UTC) day, today's by default: a famous game's on some, else the list's. */
 export async function dailyLine(date = new Date()): Promise<string> {
+  const story = STORIES[dayNumber(date)]
+  if (story) return story.line
   const lines = await fetchLines('daily.txt')
   return lines[dailyIndex(date, lines.length)]
 }
