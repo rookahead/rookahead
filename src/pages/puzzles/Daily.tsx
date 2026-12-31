@@ -79,7 +79,7 @@ export function DailyTop({ task, day, onDays, onPicture, onSend }: TopProps) {
         <button className="dp-key" onClick={onDays} aria-haspopup="dialog" title="Other days">
           {CALENDAR}
           <span>#{dailyNumber(day)}</span>
-          <i />
+          <i>·</i>
           {dateOf(day)}
           <svg className="dp-down" viewBox="0 0 24 24" aria-hidden>
             <path d="M6 9.5l6 6 6-6" />

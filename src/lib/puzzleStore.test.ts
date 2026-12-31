@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { puzzlePoints, puzzleTimes } from '../components/PuzzleStats'
 import { localDayNumber } from './puzzles'
-import { clearMistakes, addVisits, dailyDone, dailySlip, dayStreak, loadProgress, noteVisit, parseProgress, recordDay, recordMistakeSolved, recordRated, recordSprint, recordVisit, saveProgress, solvedOn, startRated, SEEN_LIMIT, tallyThemes, visitedDays, visitStreak, restoreMistakes } from './puzzleStore'
+import { addVisits, dailyDone, dailySlip, dayStreak, loadProgress, noteVisit, numberMistake, parseProgress, recordDay, recordMistakeSolved, recordRated, recordSprint, recordVisit, saveProgress, solvedOn, startRated, SEEN_LIMIT, tallyThemes, visitedDays, visitStreak } from './puzzleStore'
 
 function memoryStorage(): Storage {
   const data = new Map<string, string>()
@@ -214,19 +214,19 @@ describe('streaks', () => {
     expect(p.today).toEqual({ day: 31, mistakes: 1 })
   })
 
-  it('clears a type of mistake from the games you have, and brings it back', () => {
-    let p = clearMistakes(fresh(), 'positional', ['g1', 'g2', 'g1'], 100)
-    expect(p.mistakesCleared).toEqual({ positional: { at: 100, games: ['g1', 'g2'] } })
-    p = clearMistakes(p, 'gavePiece', ['g1'], 200)
-    p = restoreMistakes(p, 'positional', 300)
-    expect(p.mistakesCleared).toEqual({ positional: { at: 300, games: [] }, gavePiece: { at: 200, games: ['g1'] } })
+  it('numbers a mistake puzzle once, in the order they come', () => {
+    const p = ['m1', 'm2', 'm1'].reduce(numberMistake, fresh())
+    expect(p.mistakeIds).toEqual(['m1', 'm2'])
+    const storage = memoryStorage()
+    saveProgress(p, storage)
+    expect(loadProgress(storage).mistakeIds).toEqual(['m1', 'm2'])
   })
 
   it('reads back what you cleared, without anything malformed', () => {
     const storage = memoryStorage()
-    saveProgress(clearMistakes(fresh(), 'positional', ['g1'], 100), storage)
-    expect(loadProgress(storage).mistakesCleared).toEqual({ positional: { at: 100, games: ['g1'] } })
-    expect(parseProgress({ mistakesCleared: { positional: { at: 'x', games: ['g1'] }, gavePiece: { at: 5, games: ['g1', 7] }, intoMate: null } }).mistakesCleared).toEqual({ gavePiece: { at: 5, games: ['g1'] } })
+    saveProgress({ ...fresh(), mistakesCleared: { missedMate: { at: 100, games: ['g1'] } } }, storage)
+    expect(loadProgress(storage).mistakesCleared).toEqual({ missedMate: { at: 100, games: ['g1'] } })
+    expect(parseProgress({ mistakesCleared: { missedMate: { at: 'x', games: ['g1'] }, missedTactic: { at: 5, games: ['g1', 7] }, other: null } }).mistakesCleared).toEqual({ missedTactic: { at: 5, games: ['g1'] } })
     expect(parseProgress({ mistakesCleared: [] }).mistakesCleared).toBeUndefined()
   })
 

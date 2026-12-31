@@ -1,11 +1,12 @@
-// "Learn from your mistakes": your Mistakes, Misses and Blunders from reviewed games, as
-// find-the-better-move puzzles. Built from the review cache, so nothing is analysed again.
+// "Learn from your mistakes": the mates and tactics you missed and the endgames you let slip in
+// reviewed games, as puzzles. Built from the review cache, so nothing is analysed again.
 import { Chess } from 'chess.js'
 import { LOSS_BANDS, type MoveClass } from './classify'
 import { winPercent, type Color } from './evaluation'
+import { turnedDown } from './mistakeLine'
 import { mistakeType, type MistakeType } from './mistakeTypes'
 import type { ClearedMistakes } from './puzzleStore'
-import { loadReviews, type CachedReview } from './reviewCache'
+import { decodeScore, loadReviews, type CachedReview } from './reviewCache'
 import { decodeSaved, type SharedGame } from './share'
 import type { Score } from './uci'
 
@@ -31,11 +32,15 @@ export interface MistakePuzzle {
   color: Color
   /** Who you were playing. */
   opponent: string
+  /** The game it's from. */
+  game: { white: string; black: string; whiteElo?: string; blackElo?: string; time?: string }
+  /** The engine's line after the move you played, as far as the review kept it. */
+  reply: string[]
   /** When the game was reviewed (ms). */
   at: number
 }
 
-const MISTAKES: ReadonlySet<MoveClass> = new Set(['mistake', 'miss', 'blunder'])
+export const MISTAKES: ReadonlySet<MoveClass> = new Set(['mistake', 'miss', 'blunder'])
 
 const moverWin = (score: Score, color: Color) => (color === 'white' ? winPercent(score) : 100 - winPercent(score))
 
@@ -44,17 +49,21 @@ export function acceptable(bestScore: Score, moveScore: Score, color: Color): bo
   return Math.max(0, moverWin(bestScore, color) - moverWin(moveScore, color)) / 100 < LOSS_BANDS.good
 }
 
-/** The mistakes made by the side the board faced (that's you) in one reviewed game. */
+/** The mates, tactics and endgames missed by the side the board faced (that's you) in one reviewed game. */
 export function mistakesFromGame(key: string, entry: CachedReview, shared: SharedGame): MistakePuzzle[] {
   const review = shared.review
   if (!review) return []
   const chess = new Chess(shared.startFen)
   const opponent = (shared.orientation === 'white' ? shared.headers.Black : shared.headers.White) || 'Opponent'
+  const h = shared.headers
+  const rating = (r: string | undefined) => (r && /^\d+$/.test(r) ? r : undefined)
+  const game = { white: h.White || 'White', black: h.Black || 'Black', whiteElo: rating(h.WhiteElo), blackElo: rating(h.BlackElo), time: /^\d/.test(h.TimeControl ?? '') ? h.TimeControl : undefined }
   const found: MistakePuzzle[] = []
   // The engine's line at a position, as far as the review kept it: just its best move on older ones.
   const kept = entry.lines?.length === shared.moves.length + 1 ? entry.lines : undefined
   const lineAt = (i: number) => kept?.[i].split('|')[0].split(' ').filter(Boolean) ?? []
   const engineLine = (i: number) => (lineAt(i).length ? lineAt(i) : review.bestMoves[i] ? [review.bestMoves[i]] : [])
+  const second = (i: number) => decodeScore(kept?.[i].split('|')[1] ?? '')
   shared.moves.forEach((uci, i) => {
     const fen = chess.fen()
     const color: Color = chess.turn() === 'w' ? 'white' : 'black'
@@ -62,6 +71,8 @@ export function mistakesFromGame(key: string, entry: CachedReview, shared: Share
     const best = review.bestMoves[i]
     const move = chess.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] })
     if (color !== shared.orientation || !MISTAKES.has(review.classes[i]) || !best || best === uci) return
+    const type = mistakeType({ fen, played: uci, best: engineLine(i), reply: engineLine(i + 1), bestScore: review.scores[i], second: second(i), playedScore: review.scores[i + 1] })
+    if (!type) return
     const bestSan = new Chess(fen).move({ from: best.slice(0, 2), to: best.slice(2, 4), promotion: best[4] }).san
     found.push({
       id: `${key}#${i}`,
@@ -76,9 +87,11 @@ export function mistakesFromGame(key: string, entry: CachedReview, shared: Share
       bestScore: review.scores[i],
       playedScore: review.scores[i + 1],
       cls: review.classes[i],
-      type: mistakeType({ fen, played: uci, best: engineLine(i), reply: engineLine(i + 1), bestScore: review.scores[i], playedScore: review.scores[i + 1] }),
+      type,
       color,
       opponent,
+      game,
+      reply: engineLine(i + 1),
       at: entry.at,
     })
   })
@@ -103,5 +116,6 @@ export async function loadMistakes(solved: string[]): Promise<MistakePuzzle[]> {
     // A turn for the page between games: a long list would otherwise hold up scrolling and drawing for seconds.
     await new Promise((go) => setTimeout(go))
   }
-  return found.filter((m) => !done.has(m.id))
+  const none = turnedDown()
+  return found.filter((m) => !done.has(m.id) && !none.has(m.id))
 }
