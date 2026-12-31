@@ -18270,7 +18270,7 @@ a.gs-brand:focus-visible {
   gap: 10px;
 }
 
-/* Over the board: whose move it is (or how it went), the clock at the board's right edge. */
+/* Over the board: whose move it is (or how it went), the clock at the board's right edge; without one, the words are. */
 .sp-head {
   box-sizing: border-box;
   min-height: 56px;
@@ -18291,34 +18291,32 @@ a.gs-brand:focus-visible {
 .sp-say {
   flex: 1;
   min-width: 0;
-}
-
-.sp-say p {
   margin: 0;
-}
-
-.sp-say .rp-turn {
   display: flex;
   align-items: center;
-  gap: 10px;
-  color: var(--text);
-  font: 700 18px/22px var(--font-ui);
+  gap: 8px;
+  color: var(--text-2);
+  font: 500 15px/20px var(--font-ui);
 }
 
-.sp-say .rp-turn.good {
+.sp-say:last-child {
+  justify-content: flex-end;
+}
+
+.sp-say.good {
   color: var(--goal-done);
 }
 
-.sp-say .rp-turn.bad {
+.sp-say.bad {
   color: var(--danger);
 }
 
 .sp-say i {
   box-sizing: border-box;
   flex-shrink: 0;
-  width: 15px;
-  height: 15px;
-  border-radius: 4px;
+  width: 12px;
+  height: 12px;
+  border-radius: 3.5px;
   background: #fff;
 }
 
@@ -18329,11 +18327,6 @@ a.gs-brand:focus-visible {
 :root:not([data-theme='light']) .sp-say i.black,
 :root[data-theme='light'] .sp-say i.white {
   border: 1px solid color-mix(in srgb, var(--text) 34%, transparent);
-}
-
-.sp-say-line {
-  color: var(--text-2);
-  font: 500 15px/19px var(--font-ui);
 }
 
 .sp-head .sp-chip.clock {

@@ -33,11 +33,8 @@ interface Finished {
   themes: string[]
   history: RunEntry[]
   newBest: boolean
-  best: number
   /** What Play again plays: the same types, or the next one. */
   next: string[]
-  /** The first puzzle's rating. */
-  from?: number
 }
 
 /** The settings window's pages: what's on the one that's open, and `go` to turn to the other. */
@@ -230,7 +227,7 @@ function formatClock(ms: number) {
 }
 
 /** Puzzle Sprint: as many puzzles as you can, getting harder, until the clock or three mistakes stop you. */
-export function SprintView({ progress, update, settings, updateSettings, headerSlot, onOpenAnalysis }: ViewProps) {
+export function SprintView({ progress, update, settings, headerSlot, onOpenAnalysis }: ViewProps) {
   // A run left going carries on where it was; results come back after a reload or Back, or (once) from one of their
   // puzzles opened elsewhere.
   const [saved] = useState(loadRun)
@@ -296,7 +293,7 @@ export function SprintView({ progress, update, settings, updateSettings, headerS
       setOpen(null)
       setLastOpen(null)
       setShown('all')
-      setFinished({ mode: m, themes: t, history, newBest, best: next.sprintBest[m] ?? 0, next: sprintRunTypes(types, each, last.current), from: start })
+      setFinished({ mode: m, themes: t, history, newBest, next: sprintRunTypes(types, each, last.current) })
     },
     [update, settings.soundVolume, types, each],
   )
@@ -313,18 +310,6 @@ export function SprintView({ progress, update, settings, updateSettings, headerS
         settings={settings}
         headerSlot={headerSlot}
         onOpenAnalysis={onOpenAnalysis}
-        // A run's settings: the ones that don't change its puzzles (they're picked before it starts).
-        menu={() => (
-          <>
-            <label className="pref-row">
-              <span>Premoves</span>
-              <span className="switch">
-                <input type="checkbox" checked={settings.premoves} onChange={(e) => updateSettings({ premoves: e.target.checked })} />
-                <span className="switch-track" />
-              </span>
-            </label>
-          </>
-        )}
         onEnd={(h) => end(running.mode, running.themes, running.from, h)}
       />
     )
@@ -401,23 +386,12 @@ export function SprintView({ progress, update, settings, updateSettings, headerS
     const puzzles = finished.history.some((e) => e.line) && (
       <RunPuzzles history={finished.history} shown={shown} onShown={setShown} from={lastOpen} settings={settings} onOpen={openPuzzle} />
     )
-    const finishedFrom = finished.from ?? SPRINT_START
-    // A run of every kind from the easiest start: the kind bests are for.
-    const standard = !finished.themes.length && finishedFrom === SPRINT_START
-    const say: { tone: string; label: string; line: string } = finished.newBest
-      ? { tone: 'good', label: 'New best', line: `${score} solved, your best yet.` }
-      : score
-        ? { tone: '', label: 'Run over', line: standard ? `${score} solved. Your best is ${finished.best}.` : `${score} solved.` }
-        : { tone: '', label: 'Run over', line: 'None solved this time. Go again?' }
     const again = finished.next.length === 1 && finished.next[0] !== finished.themes[0] ? `Next: ${themeName(finished.next[0])}` : 'Play again'
     return (
       <SprintPage
         headerSlot={headerSlot}
         board={<EmptyBoard settings={settings} />}
         puzzles={puzzles}
-        turn={say.label}
-        tone={say.tone}
-        line={say.line}
         go={<SprintGo main={again} onMain={() => start(mode, finished.next)} />}
         score={<SprintScore score={score} newBest={finished.newBest} chips={<XpChip />} />}
         card={<RunStats history={finished.history} />}
@@ -432,8 +406,6 @@ export function SprintView({ progress, update, settings, updateSettings, headerS
     <SprintPage
       headerSlot={headerSlot}
       board={<EmptyBoard settings={settings} />}
-      turn="Puzzle Sprint"
-      line={from === SPRINT_START ? 'Three mistakes end the run.' : `Starts at ${num(from)}. Three mistakes end the run.`}
       go={<SprintGo main="Start sprint" onMain={() => start(mode, sprintRunTypes(types, each, last.current))} />}
       modes={modes}
       menu={menu}
@@ -444,16 +416,16 @@ export function SprintView({ progress, update, settings, updateSettings, headerS
 const num = (n: number) => n.toLocaleString('en-US')
 
 /**
- * Sprint's page, as Rated's but without the coach: over the board one row, whose move it is (or how it went, or what's
- * on, with a `line` under it) and the `clock` at the right edge. Beside the board no panel: the settings button
- * (`menu`), the buttons' row level with the board's top, the run's card and the modes; `pills` at the column's foot.
- * Phones: the settings button in the page bar, the rest under the board, the buttons at the foot. `puzzles` (the
- * results) takes the big board's place; on phones it comes after the run's card.
+ * Sprint's page, as Rated's but without the coach: over the board one row, with only whose move it is (or how it went)
+ * and the `clock` at the right edge; with no clock the words are there. Beside the board no panel: the settings button
+ * (`menu`, not during a run), the buttons' row level with the board's top, the run's card and the modes; `pills` at the
+ * column's foot. Phones: the settings button in the page bar, the rest under the board, the buttons at the foot.
+ * `puzzles` (the results) takes the big board's place; on phones it comes after the run's card.
  */
-function SprintPage(props: { headerSlot?: HTMLElement | null; board: ReactNode; puzzles?: ReactNode; turn: string; tone?: string; line?: string; side?: Color; clock?: ReactNode; go: ReactNode; score?: ReactNode; card?: ReactNode; modes?: ReactNode; pills?: ReactNode; arrows?: ReactNode; playOut?: ReactNode; menu?: Menu }) {
-  const { headerSlot, board, puzzles, turn, tone = '', line, side, clock, go: buttons, score, card, modes, pills, arrows, playOut, menu } = props
+function SprintPage(props: { headerSlot?: HTMLElement | null; board: ReactNode; puzzles?: ReactNode; turn?: string; tone?: string; side?: Color; clock?: ReactNode; go: ReactNode; score?: ReactNode; card?: ReactNode; modes?: ReactNode; pills?: ReactNode; arrows?: ReactNode; playOut?: ReactNode; menu?: Menu }) {
+  const { headerSlot, board, puzzles, turn, tone = '', side, clock, go: buttons, score, card, modes, pills, arrows, playOut, menu } = props
   const phone = useMediaQuery('(max-width: 1140px)')
-  const focused = usePuzzleFocus(phone) && Boolean(menu)
+  const focused = usePuzzleFocus(phone)
   // The settings window, grown out of its button (where that was on the screen), and which of its pages is open.
   const [open, setOpen] = useState<DOMRect | null>(null)
   const [page, setPage] = useState<'main' | 'types'>('main')
@@ -484,8 +456,8 @@ function SprintPage(props: { headerSlot?: HTMLElement | null; board: ReactNode; 
       {menuShown}
     </>
   )
-  const say = (
-    <p className={`rp-turn ${tone}`}>
+  const say = turn && (
+    <p className={`sp-say ${tone}`} role="status">
       {side && !tone && <i className={side} aria-hidden />}
       {turn}
     </p>
@@ -496,12 +468,11 @@ function SprintPage(props: { headerSlot?: HTMLElement | null; board: ReactNode; 
       head={null}
       bare
       above={
-        !focused && (
+        !focused &&
+        !(phone && puzzles) && (
           <header className="sp-head">
-            <div className="sp-say" role="status">
-              {say}
-              {line && <p className="sp-say-line">{line}</p>}
-            </div>
+            <h1 className="sr-only">Puzzle Sprint</h1>
+            {say}
             {clock}
           </header>
         )
@@ -533,8 +504,8 @@ function SprintPage(props: { headerSlot?: HTMLElement | null; board: ReactNode; 
           {modes}
           {/* In focus, whose move it is (or how it went) and the clock come under the card, then the pills. */}
           {focused && (
-            <div className="rp-focus-row" role="status">
-              <div className="sp-say">{say}</div>
+            <div className="rp-focus-row">
+              {say}
               {clock}
             </div>
           )}
@@ -776,8 +747,8 @@ function WholeRun({ history, open, onOpen, onClose }: { history: RunEntry[]; ope
  * One run: fetches puzzles up the rating ladder (the next one ahead of time) and keeps the clock. It's saved as it
  * goes, and `resume` carries on from a saved one.
  */
-function SprintRun(props: { mode: SprintMode; themes: string[]; from: number; resume?: SavedRun; best: number; settings: Settings; menu: Menu; headerSlot?: HTMLElement | null; onOpenAnalysis: () => void; onEnd: (history: RunEntry[]) => void }) {
-  const { mode, themes, from, resume, best, settings, menu, onEnd, headerSlot, onOpenAnalysis } = props
+function SprintRun(props: { mode: SprintMode; themes: string[]; from: number; resume?: SavedRun; best: number; settings: Settings; headerSlot?: HTMLElement | null; onOpenAnalysis: () => void; onEnd: (history: RunEntry[]) => void }) {
+  const { mode, themes, from, resume, best, settings, onEnd, headerSlot, onOpenAnalysis } = props
   // A past puzzle of the run on the board: the one you were on waits, and starts again from its first move. The clock runs on.
   const [peek, setPeek] = useState<number | null>(null)
   // Between a puzzle's last move and the next one, nothing opens: its result has yet to count.
@@ -904,14 +875,12 @@ function SprintRun(props: { mode: SprintMode; themes: string[]; from: number; re
   const past = peek === null ? undefined : history[peek]
   const pastPuzzle = past?.line ? parsePuzzleLine(past.line) : null
   if (past && pastPuzzle)
-    return <SprintReview key={peek} entry={past} puzzle={pastPuzzle} settings={settings} headerSlot={headerSlot} menu={menu} score={top} clock={clock} back="Resume" pills={pills} onBack={back} onLeave={() => {}} onOpenAnalysis={onOpenAnalysis} />
+    return <SprintReview key={peek} entry={past} puzzle={pastPuzzle} settings={settings} headerSlot={headerSlot} score={top} clock={clock} back="Resume" pills={pills} onBack={back} onLeave={() => {}} onOpenAnalysis={onOpenAnalysis} />
 
   if (!puzzle) {
     return (
       <SprintPage
         board={<EmptyBoard settings={settings} bare />}
-        turn="Puzzle Sprint"
-        line="Getting the first puzzle…"
         clock={clock}
         go={quit}
         score={top}
@@ -919,11 +888,10 @@ function SprintRun(props: { mode: SprintMode; themes: string[]; from: number; re
         card={card}
         pills={pills}
         arrows={<StepArrows />}
-        menu={menu}
       />
     )
   }
-  return <SprintPuzzle puzzle={puzzle} settings={settings} score={top} clock={clock} card={card} go={quit} pills={pills} menu={menu} headerSlot={headerSlot} onSettle={() => (settling.current = true)} onDone={done} />
+  return <SprintPuzzle puzzle={puzzle} settings={settings} score={top} clock={clock} card={card} go={quit} pills={pills} headerSlot={headerSlot} onSettle={() => (settling.current = true)} onDone={done} />
 }
 
 interface SprintPuzzleProps {
@@ -937,13 +905,11 @@ interface SprintPuzzleProps {
   headerSlot?: HTMLElement | null
   /** The puzzle is over, its result about to count. */
   onSettle: () => void
-  /** The settings button's menu: Premoves (the types can't change during a run). */
-  menu: Menu
   /** Solved or not, and how long it took, ms. */
   onDone: (solved: boolean, ms: number) => void
 }
 
-function SprintPuzzle({ puzzle, settings, score, clock, card, go, pills, menu, headerSlot, onSettle, onDone }: SprintPuzzleProps) {
+function SprintPuzzle({ puzzle, settings, score, clock, card, go, pills, headerSlot, onSettle, onDone }: SprintPuzzleProps) {
   const color = playerColor(puzzle)
   const s = usePuzzleSolve(puzzle, settings.soundVolume, QUICK)
   const [result, setResult] = useState<boolean | null>(null)
@@ -1029,7 +995,6 @@ function SprintPuzzle({ puzzle, settings, score, clock, card, go, pills, menu, h
       card={card}
       pills={pills}
       arrows={<StepArrows step={s.step} ply={s.ply} last={s.lastPly} />}
-      menu={menu}
     />
   )
 }
@@ -1038,7 +1003,7 @@ function SprintPuzzle({ puzzle, settings, score, clock, card, go, pills, menu, h
  * A puzzle of a finished run, open on the big board to try again: it counts for nothing, and a wrong move goes back.
  * Analyse opens it with its solution. `onLeave`: just before another page opens, to keep the results for coming back.
  */
-function SprintReview(props: { entry: RunEntry; puzzle: Puzzle; settings: Settings; headerSlot?: HTMLElement | null; menu: Menu; score: ReactNode; clock?: ReactNode; back: string; onPlayOut?: boolean; pills: ReactNode; onBack: () => void; onLeave: () => void; onOpenAnalysis: () => void }) {
+function SprintReview(props: { entry: RunEntry; puzzle: Puzzle; settings: Settings; headerSlot?: HTMLElement | null; menu?: Menu; score: ReactNode; clock?: ReactNode; back: string; onPlayOut?: boolean; pills: ReactNode; onBack: () => void; onLeave: () => void; onOpenAnalysis: () => void }) {
   const { entry, puzzle, settings, headerSlot, menu, score, clock, back, onPlayOut, pills, onBack, onLeave, onOpenAnalysis } = props
   const color = playerColor(puzzle)
   const s = usePuzzleSolve(puzzle, settings.soundVolume)

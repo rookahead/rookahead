@@ -624,9 +624,9 @@ time (rookahead.arrows.v1); a tap opens it into both arrows, towards the middle 
 under 720px Rating goes beside its number.
 
 **Puzzle Sprint page**: the Rated page's layout, buttons and boxes, without the coach and without hints. Over the board is
-one row on every screen: whose move it is (a 15px square of their colour, 18px words), or how it went in its place ("Best move", "Solved",
-"Not that one"), and the clock's chip at the board's right edge (none in Survival; its bar in the light main blue, red under 20 seconds). Before a run
-the row says "Puzzle Sprint / Three mistakes end the run.", and after one "Run over" (or "New best") with your score. The board never moves between them.
+one row on every screen with only whose move it is (a 12px square of their colour, 15px words at 500, grey), or how it went in its place
+("Best move", "Solved", "Not that one"), and the clock's chip at the board's right edge (its bar in the light main blue, red under 20 seconds);
+in Survival, with no clock, the words are at that edge. Before a run the row is empty, so the board stays where it is as one starts.
 The three modes stand side by side (104px, radius 14px): the minutes big in the display font's italic with "min" beside
 them (Survival in words), "Best 14" or "No score" under them; the picked one is ringed and tinted in the words' blue.
 During a run: End run, then Solved with the hearts as a chip at the right (three; a miss costs one), then the puzzle's number,
@@ -636,7 +636,7 @@ Each puzzle of the run is a pill as on Rated. Two rows of eight show beside the 
 A pill opens its puzzle on the board during the run too: it counts for nothing, the clock runs on, the boxes say how it went, and Resume in
 the main blue (or the lilac pill) goes back to the puzzle you were on, from its first move. No links to other sites.
 The settings button opens a window, not a menu: Puzzle types (a second page, with Back), Each run (only with two or
-more types picked) and Start at, every choice a button as Play's times; during a run only Premoves.
+more types picked) and Start at, every choice a button as Play's times. No settings button during a run.
 Once it's over: Play again (or Next: a type), six boxes (played, accuracy, best in a row, time, per puzzle, hardest solved) and the modes. The run's puzzles take
 the big board's place: "Puzzles played" with All / Missed at the right, then small boards four across, scrolling in the board's height
 and drawn 48 at a time, each with its rating as a pill and your time. One opens on the big board to try again, with Analyse
