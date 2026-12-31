@@ -422,8 +422,8 @@ const num = (n: number) => n.toLocaleString('en-US')
  * column's foot. Phones: the settings button in the page bar, the rest under the board, the buttons at the foot.
  * `puzzles` (the results) takes the big board's place; on phones it comes after the run's card.
  */
-function SprintPage(props: { headerSlot?: HTMLElement | null; board: ReactNode; puzzles?: ReactNode; turn?: string; tone?: string; side?: Color; clock?: ReactNode; go: ReactNode; score?: ReactNode; card?: ReactNode; modes?: ReactNode; pills?: ReactNode; arrows?: ReactNode; playOut?: ReactNode; menu?: Menu }) {
-  const { headerSlot, board, puzzles, turn, tone = '', side, clock, go: buttons, score, card, modes, pills, arrows, playOut, menu } = props
+function SprintPage(props: { headerSlot?: HTMLElement | null; board: ReactNode; puzzles?: ReactNode; side?: Color; clock?: ReactNode; go: ReactNode; score?: ReactNode; card?: ReactNode; modes?: ReactNode; pills?: ReactNode; arrows?: ReactNode; playOut?: ReactNode; menu?: Menu }) {
+  const { headerSlot, board, puzzles, side, clock, go: buttons, score, card, modes, pills, arrows, playOut, menu } = props
   const phone = useMediaQuery('(max-width: 1140px)')
   const focused = usePuzzleFocus(phone)
   // The settings window, grown out of its button (where that was on the screen), and which of its pages is open.
@@ -456,10 +456,10 @@ function SprintPage(props: { headerSlot?: HTMLElement | null; board: ReactNode; 
       {menuShown}
     </>
   )
-  const say = turn && (
-    <p className={`sp-say ${tone}`} role="status">
-      {side && !tone && <i className={side} aria-hidden />}
-      {turn}
+  const say = side && (
+    <p className="sp-say">
+      <i className={side} aria-hidden />
+      {sideName(side)} to move
     </p>
   )
   return (
@@ -563,7 +563,12 @@ function SprintScore({ score, newBest, chips }: { score: number; newBest?: boole
         <strong key={score} className="puzzle-num">
           {score}
         </strong>
-        {newBest && <span className="rp-delta up">New best</span>}
+        {newBest && (
+          <span className="sp-best">
+            <PuzzleIcon name="best" />
+            <b>New best</b>
+          </span>
+        )}
         <span className="sp-chips">{chips}</span>
       </div>
     </section>
@@ -584,15 +589,12 @@ function Hearts({ strikes }: { strikes: number }) {
   )
 }
 
-/** The time left, running down along its foot; red for the last twenty seconds. */
-function RunClock({ left, limit }: { left: number; limit: number }) {
+/** The time left; red for the last twenty seconds. */
+function RunClock({ left }: { left: number }) {
   return (
-    <span className={`sp-chip clock ${left < 20_000 ? 'low' : ''}`} title="Time left">
+    <span className={`sp-clock ${left < 20_000 ? 'low' : ''}`} title="Time left">
       <PuzzleIcon name="clock" />
-      <b>{formatClock(left)}</b>
-      <span className="xp-chip-bar" aria-hidden>
-        <i style={{ width: `${Math.max(0, Math.min(1, left / limit)) * 100}%` }} />
-      </span>
+      {formatClock(left)}
     </span>
   )
 }
@@ -853,7 +855,7 @@ function SprintRun(props: { mode: SprintMode; themes: string[]; from: number; re
   const shown = mixed ? last : puzzle
   const type = shown ? themes.find((t) => shown.themes.includes(t)) : undefined
   // Over the board, at its right edge.
-  const clock = left !== null && limit ? <RunClock left={left} limit={limit} /> : undefined
+  const clock = left !== null && limit ? <RunClock left={left} /> : undefined
   const top = <SprintScore score={score} chips={<Hearts strikes={strikes} />} />
   const facts: Fact[] = [
     type ? ['theme', last ? 'Last' : 'Type', themeName(type)] : ['theme', 'Puzzle', String(history.length + 1)],
@@ -958,15 +960,6 @@ function SprintPuzzle({ puzzle, settings, score, clock, card, go, pills, headerS
     }
   }
 
-  const say: { tone: string; label: string } =
-    result === false
-      ? { tone: 'bad', label: 'Not that one' }
-      : result
-        ? { tone: 'good', label: 'Solved' }
-        : s.lastResult === 'correct'
-          ? { tone: 'good', label: 'Best move' }
-          : { tone: '', label: `${sideName(color)} to move` }
-
   return (
     <SprintPage
       board={
@@ -985,8 +978,6 @@ function SprintPuzzle({ puzzle, settings, score, clock, card, go, pills, headerS
           wrong={Boolean(s.wrong)}
         />
       }
-      turn={say.label}
-      tone={say.tone}
       headerSlot={headerSlot}
       side={color}
       clock={clock}
@@ -1016,14 +1007,6 @@ function SprintReview(props: { entry: RunEntry; puzzle: Puzzle; settings: Settin
     if (r === 'wrong') playSound('fail', settings.soundVolume)
     else if (r === 'solved') playSound('success', settings.soundVolume)
   }
-
-  const say: { tone: string; label: string } = s.solve.solved
-    ? { tone: 'good', label: 'Solved' }
-    : s.wrong || s.lastResult === 'wrong'
-      ? { tone: 'bad', label: 'Try again' }
-      : s.lastResult === 'correct' && !s.viewing
-        ? { tone: 'good', label: 'Best move' }
-        : { tone: '', label: `${sideName(color)} to move` }
 
   // As on Rated, once it's over; not during a run, which it would leave.
   const phone = useMediaQuery('(max-width: 1140px)')
@@ -1083,9 +1066,7 @@ function SprintReview(props: { entry: RunEntry; puzzle: Puzzle; settings: Settin
           wrong={Boolean(s.wrong)}
         />
       }
-      turn={say.label}
-      tone={say.tone}
-      side={color}
+      side={s.over ? undefined : color}
       clock={clock}
       playOut={!phone && playOut}
       go={

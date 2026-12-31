@@ -10,6 +10,15 @@
   src: url('./fonts/saira-numbers.woff2') format('woff2');
 }
 
+/* Its bold italic (700), with letters: Sprint's modes, whose move it is and New best. */
+@font-face {
+  font-family: 'Saira Italic';
+  font-weight: 700;
+  font-style: italic;
+  font-display: block;
+  src: url('./fonts/saira-italic.woff2') format('woff2');
+}
+
 :root {
   color-scheme: dark;
   /* Eight of the smallest CSS lengths that are whole screen pixels (8px at 100%, 32px at 125%), or free
@@ -125,6 +134,7 @@
   --font-display: 'Elms Sans Variable', 'Elms Sans', var(--font-ui);
   /* Squared digits: the Rated page's numbers. */
   --font-score: 'Saira Numbers', var(--font-ui);
+  --font-lean: 'Saira Italic', var(--font-ui);
 
   --nav-h: 56px;
   /* The ring round a filled pill's inside: Hint's, and the move arrows' (.rp-morph, .rp-steps). */
@@ -16630,12 +16640,12 @@ a.gs-brand:focus-visible {
   display: inline-flex;
   align-items: baseline;
   gap: 6px;
-  font: italic 700 14px/1 var(--font-display);
+  font: italic 700 15px/1 var(--font-lean);
 }
 
 .sp-mode-name em {
-  font: italic 800 30px/1 var(--font-display);
-  letter-spacing: -0.01em;
+  font: italic 700 30px/1 var(--font-lean);
+  letter-spacing: 0;
 }
 
 .sp-mode-name.word em {
@@ -18168,8 +18178,6 @@ a.gs-brand:focus-visible {
   gap: 10px;
 }
 
-.sp-head .sp-chip,
-.rp-focus-row .sp-chip,
 .rated .sp-chip {
   position: relative;
   box-sizing: border-box;
@@ -18195,40 +18203,6 @@ a.gs-brand:focus-visible {
 
 .sp-chip.hearts svg.gone {
   fill: color-mix(in srgb, var(--text) 16%, transparent);
-}
-
-.sp-chip.clock {
-  min-width: 88px;
-  justify-content: center;
-  gap: 7px;
-}
-
-.sp-chip.clock b {
-  font-weight: inherit;
-}
-
-.sp-chip.clock > svg {
-  width: 19px;
-  height: 19px;
-  color: var(--muted);
-}
-
-.sp-chip.clock .xp-chip-bar {
-  background: linear-gradient(color-mix(in srgb, var(--link) 24%, transparent) 0 0) bottom / 100% 4px no-repeat;
-}
-
-.sp-chip.clock .xp-chip-bar i {
-  background: var(--link);
-  transition: width 0.25s linear;
-}
-
-.sp-chip.clock.low,
-.sp-chip.clock.low > svg {
-  color: var(--danger);
-}
-
-.sp-chip.clock.low .xp-chip-bar i {
-  background: var(--danger);
 }
 
 .rated-page .sr-cap i {
@@ -18295,19 +18269,32 @@ a.gs-brand:focus-visible {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: var(--text-2);
-  font: 500 15px/20px var(--font-ui);
+  color: var(--text);
+  font: italic 700 16px/20px var(--font-lean);
 }
 
 .sp-say:last-child {
   justify-content: flex-end;
 }
 
-.sp-say.good {
-  color: var(--goal-done);
+.sp-clock {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text);
+  font: 600 17px/20px var(--font-score);
+  font-variant-numeric: tabular-nums;
 }
 
-.sp-say.bad {
+.sp-clock svg {
+  width: 16px;
+  height: 16px;
+  color: var(--muted);
+}
+
+.sp-clock.low,
+.sp-clock.low svg {
   color: var(--danger);
 }
 
@@ -18327,10 +18314,6 @@ a.gs-brand:focus-visible {
 :root:not([data-theme='light']) .sp-say i.black,
 :root[data-theme='light'] .sp-say i.white {
   border: 1px solid color-mix(in srgb, var(--text) 34%, transparent);
-}
-
-.sp-head .sp-chip.clock {
-  margin-block: 0;
 }
 
 /* The modes: the minutes big in italic, your best under them; the picked one ringed and tinted. */
@@ -18374,15 +18357,115 @@ a.gs-brand:focus-visible {
   font-size: 24px;
 }
 
+@media (max-width: 400px) {
+  .sp-big .sp-mode-name.word em {
+    font-size: 20px;
+  }
+}
+
 .sp-big > span:last-child {
   color: var(--muted);
-  font: 600 14px/1 var(--font-ui);
+  font: 600 14px/1 var(--font-score);
 }
 
 @media (min-width: 1141px) {
   .puzzle-sprint .sp-md {
     margin-top: 14px;
   }
+}
+
+/* A new best, beside the score: a gold tag, slanted as its words are. */
+.sp-score {
+  isolation: isolate;
+}
+
+.sp-best {
+  position: relative;
+  height: 28px;
+  margin-left: 12px;
+  padding: 0 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #2b1c00;
+  font: italic 700 17px/1 var(--font-lean);
+  white-space: nowrap;
+  animation: sp-best 0.45s cubic-bezier(0.22, 1.4, 0.36, 1) backwards 0.15s;
+}
+
+.sp-best::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 5px;
+  background: #ffc53d;
+  transform: skewX(-12deg);
+}
+
+.sp-best b {
+  font: inherit;
+}
+
+.sp-best svg {
+  width: 17px;
+  height: 17px;
+}
+
+@keyframes sp-best {
+  from {
+    opacity: 0;
+    transform: translateX(-14px) scale(0.8);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sp-best {
+    animation: none;
+  }
+}
+
+/* Your XP after a run, as tall as the tag. */
+.puzzles-page .rated-page .sp-score .rp-score-top .xp-chip {
+  height: 28px;
+  margin-block: 0;
+  padding: 0 9px 0 7px;
+  gap: 5px;
+  border-radius: 6px;
+}
+
+.puzzles-page .rated-page .sp-score .xp-chip b {
+  font-size: 14px;
+}
+
+.puzzles-page .rated-page .sp-score .xp-chip .xp-shield {
+  width: 14px;
+  height: 14px;
+}
+
+.puzzles-page .rated-page .sp-score .xp-chip-bar {
+  background-size: 100% 3px;
+}
+
+.puzzles-page .rated-page .sp-score .xp-chip-bar i {
+  height: 3px;
+}
+
+.puzzles-page .rated-page .sp-score .rp-score-top .sp-chips:has(.xp-chip) {
+  margin-block: 0;
+}
+
+/* Every number on the page and in its windows in the numbers' font, and no other display font. */
+.puzzle-sprint .sr-cap,
+.puzzle-sprint .pill-tabs button,
+.sp-run-dialog .pill-tabs button,
+.sp-settings .sp-set .play-pick {
+  font-family: var(--font-score);
+}
+
+.window-dialog:is(.sp-settings, .sp-run-dialog) h2 {
+  font-family: var(--font-ui);
+  font-weight: 700;
 }
 
 /* A long run's first pill: how many more there are. */
