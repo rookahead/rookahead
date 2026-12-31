@@ -52,7 +52,9 @@ function HistoryCard({ row, settings }: { row: Row; settings: Settings }) {
         {entry.at != null && <span>{dayLabel(entry.at)}</span>}
       </span>
       <span className="legendary-vs">
-        {kindOf(row)} · {num(puzzle.rating)}
+        {kindOf(row)}
+        {/* (A famous game has no rating.) */}
+        {puzzle.rating > 0 && ` · ${num(puzzle.rating)}`}
       </span>
     </button>
   )
