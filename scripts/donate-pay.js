@@ -154,6 +154,8 @@
           description: 'Donation',
           image: 'https://rookahead.com/icon-192.png',
           theme: { color: '#1b4ef5' },
+          // Nobody should borrow to donate.
+          config: { display: { hide: [{ method: 'emi' }, { method: 'paylater' }] } },
           handler: function () {
             paid = true
             wait(d.key)
