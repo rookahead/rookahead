@@ -627,6 +627,15 @@ time (rookahead.arrows.v1); a tap opens it into both arrows, towards the middle 
 (.puzzles-page.solving), other boards go edge to edge. Every board you move on is square there; on a computer it has 8px corners. Under 860px high it closes up a little;
 under 720px Rating goes beside its number.
 
+**Rated alone** (`.rated-board`; Sprint, Daily and Second chance keep the sizes above): the board leads and the column beside it
+steps back. The column is 360px, the coach 64px in a 60px row (48px on a phone under 860px tall). While you solve on a computer
+the last results are out of sight, their room kept; a past puzzle on the board brings them back. In dark the buttons are #333333
+under #ebedff words, a step lighter than the boxes. Names are small (Rating 12.5px, the boxes' 11.5px; 13px and 12.5px on a phone) in the text colour at 80%, what they
+name pure white (black in light). A gain is the brand blue, in its chip (25px) and on its way there from the board; the XP and run
+chips are 30px (31px on a phone) in the boxes' grey. The boxes are filled with --card, 12px corners and no line: Theme takes the spare room, Difficulty and Time
+are as wide as what they say. Their icons (FactIcon: a fork, a gauge, a clock) are solid and the same height, 13px (14px on a phone).
+On a phone the board goes to about 5px from the sides where the height allows, its squares whole screen pixels, with about 25px clear over and under the floating arrows.
+
 **Puzzle Sprint page**: the Rated page's layout, buttons and boxes, without the coach and without hints. Over the board is
 one row on every screen with only whose move it is, never how it went (a 12px square of their colour, 16px words in Saira's bold italic),
 and the time left at the board's right edge, an icon and a 17px number with no box, red under 20 seconds;
