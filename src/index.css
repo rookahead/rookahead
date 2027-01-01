@@ -2599,6 +2599,15 @@ svg {
   overflow: hidden;
 }
 
+/* On the phone layout every board you move on is square. */
+@media (max-width: 1140px) {
+  .board-cg,
+  .board .board-light,
+  .board-settings .board-preview {
+    border-radius: 0;
+  }
+}
+
 /* Chessground shrinks its board to whole device pixels per square (8px steps at 100% zoom), a frame
    behind its box. While the board is being resized that shows as a juddering edge and pieces that
    jump: it fills its box exactly instead, and moves with it. */
@@ -18101,10 +18110,6 @@ a.gs-brand:focus-visible {
     --board-size: min(100vw - 32px, max(480px, var(--app-h) - 440px));
   }
 
-  .puzzles-page.solving .board-cg {
-    border-radius: 8px;
-  }
-
   .puzzles-page.solving .play-layout > .play-panel {
     margin: 0 -4px;
   }
@@ -26769,11 +26774,6 @@ a.you-row:active {
     padding: 0 12px;
   }
 
-  /* Edge to edge on a phone; rounded only when the screen is wider than the board. */
-  .analysis-page .board-cg {
-    border-radius: 0;
-  }
-
   .analysis-page .panel {
     box-sizing: border-box;
     width: auto;
@@ -26782,12 +26782,6 @@ a.you-row:active {
 
   .analysis-page .panel-card {
     border-radius: 16px;
-  }
-}
-
-@media (min-width: 641px) and (max-width: 1140px) {
-  .analysis-page .board-cg {
-    border-radius: 8px;
   }
 }
 
@@ -27714,10 +27708,6 @@ a.you-row:active {
     padding: 0 12px;
   }
 
-  .play-game .board-cg {
-    border-radius: 0;
-  }
-
   .play-game .player-clock {
     min-width: 88px;
     padding: 6px 9px;
@@ -27751,12 +27741,6 @@ a.you-row:active {
 
   .play-game .eval-bar.horizontal .eval-bar-chip {
     display: none;
-  }
-}
-
-@media (min-width: 641px) and (max-width: 1140px) {
-  .play-game .board-cg {
-    border-radius: 8px;
   }
 }
 
@@ -27929,22 +27913,12 @@ a.blog-card:not(.latest) .blog-card-desc {
     padding: 6px 0 24px;
   }
 
-  .puzzles-page .board-cg {
-    border-radius: 0;
-  }
-
   .puzzles-page .play-layout > .play-panel {
     margin: 0 12px;
   }
 
   .puzzles-page .panel-card {
     border-radius: 16px;
-  }
-}
-
-@media (min-width: 641px) and (max-width: 1140px) {
-  .puzzles-page .board-cg {
-    border-radius: 8px;
   }
 }
 

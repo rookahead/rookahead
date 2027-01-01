@@ -622,8 +622,8 @@ the run at the row's right edge, and whose move it is under it, where the puzzle
 52x36px in one row, are straight under the board, over the rating (the row scrolls sideways, fading where there's more, the newest in view). The foot: Hint
 at the left, sliding to the right end as Next, with Try again (after a miss) beside it; Analyse with its word and Play it out as a 48px icon at the left; Skip where
 Next will land. The arrows are one 56px round button floating over the page (over Next at first): drag it anywhere and it stays there, also next
-time (rookahead.arrows.v1); a tap opens it into both arrows, towards the middle of the screen, and a press anywhere else shuts it (FloatingArrows). While you solve, every puzzle page's board on a phone stops at the page's 16px margins (8px corners;
-.puzzles-page.solving), other boards go edge to edge. Under 860px high it closes up a little;
+time (rookahead.arrows.v1); a tap opens it into both arrows, towards the middle of the screen, and a press anywhere else shuts it (FloatingArrows). While you solve, every puzzle page's board on a phone stops at the page's 16px margins
+(.puzzles-page.solving), other boards go edge to edge. Every board you move on is square there; on a computer it has 8px corners. Under 860px high it closes up a little;
 under 720px Rating goes beside its number.
 
 **Puzzle Sprint page**: the Rated page's layout, buttons and boxes, without the coach and without hints. Over the board is

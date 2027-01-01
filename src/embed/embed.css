@@ -25,6 +25,11 @@ body.embed-body,
   gap: 4px;
 }
 
+/* Rounded at any width: an embed is narrow on a computer too. */
+.embed-board .board-cg {
+  border-radius: 8px;
+}
+
 .embed .player-bar {
   height: var(--bar);
   padding-left: 0;
