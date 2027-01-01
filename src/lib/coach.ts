@@ -1,6 +1,6 @@
 import { Chess, type PieceSymbol, type Square } from 'chess.js'
 import { explainMove, lineWins, sacrifice, type CoachFacts, type ExplainInput, type ExplainRow, type Explanation } from './explain'
-import { legendaryWasThere } from './classify'
+import { brilliantWasThere, SACRIFICES, type MoveClass } from './classify'
 import type { Color } from './evaluation'
 import { OPENING_IDEAS } from '../data/openingIdeas'
 import { inWords } from './explainWords'
@@ -20,7 +20,8 @@ type Cls = ExplainInput['cls']
 
 /** A few ways to say each thing, picked by the move, so a long game doesn't repeat itself. */
 const OPEN_MINE: Partial<Record<Cls, string[]>> = {
-  brilliant: ['Legendary move!', 'What a shot!'],
+  legendary: ['Legendary!', 'How did you see that?'],
+  brilliant: ['Brilliant move!', 'What a shot!'],
   great: ['Clutch!', 'The only move, and you found it.'],
   inaccuracy: ['A small slip.', 'Not quite.'],
   mistake: ['Careful!', 'That’s a mistake.'],
@@ -28,7 +29,8 @@ const OPEN_MINE: Partial<Record<Cls, string[]>> = {
   miss: ['So close!', 'You missed something.'],
 }
 const OPEN_THEIRS: Partial<Record<Cls, string[]>> = {
-  brilliant: ['Wow, your opponent found a legendary move.'],
+  legendary: ['Wow, your opponent found a legendary move.'],
+  brilliant: ['Wow, your opponent found a brilliant move.'],
   great: ['Your opponent found the only move.'],
   inaccuracy: ['A small slip by your opponent.'],
   mistake: ['Your opponent made a mistake.'],
@@ -37,7 +39,8 @@ const OPEN_THEIRS: Partial<Record<Cls, string[]>> = {
 }
 /** The same, for a game the player watched: by the side's name. */
 const OPEN_SIDE: Partial<Record<Cls, ((side: string) => string)[]>> = {
-  brilliant: [(s) => `A legendary move by ${s}!`, (s) => `What a shot by ${s}!`],
+  legendary: [(s) => `A legendary move by ${s}!`, (s) => `Few would find that. ${s} did.`],
+  brilliant: [(s) => `A brilliant move by ${s}!`, (s) => `What a shot by ${s}!`],
   great: [(s) => `${s} finds the only move.`],
   inaccuracy: [(s) => `A small slip by ${s}.`],
   mistake: [(s) => `${s} makes a mistake.`, (s) => `A mistake by ${s}.`],
@@ -133,7 +136,7 @@ export function coachLine(input: ExplainInput, you: Color | null, opening?: stri
   }
   // An opening with a point worth telling: what it's for says more than what the move does.
   const named = input.cls === 'book' ? opening : undefined
-  if (opening && OPENING_IDEAS[opening] && input.cls !== 'brilliant' && input.cls !== 'great') return `This is the ${opening.split(': ').pop()}. ${OPENING_IDEAS[opening]}`
+  if (opening && OPENING_IDEAS[opening] && !SACRIFICES.has(input.cls) && input.cls !== 'great') return `This is the ${opening.split(': ').pop()}. ${OPENING_IDEAS[opening]}`
   const line = goodLine(facts, input, v, pick, opener, Boolean(named))
   // A book move that reaches a named line says which.
   return [line, named && `This is the ${named}.`].filter(Boolean).join(' ') || null
@@ -186,7 +189,7 @@ function wrongLine(facts: CoachFacts, input: ExplainInput, v: Voice, pick: Pick,
   const taker = watching ? v.other : mine ? 'They' : 'You'
   const gives = facts.gives && prize(facts.gives)
 
-  // A Legendary move that was there: the biggest thing to tell, short of a mate, or a piece just lost.
+  // A Brilliant move that was there: the biggest thing to tell, short of a mate, or a piece just lost.
   const legend = !mate && !mates && (shot || !gives || /pawn/.test(gives)) ? legendMissed(input) : null
 
   // A mate or a win that was there, and gone.
@@ -194,8 +197,8 @@ function wrongLine(facts: CoachFacts, input: ExplainInput, v: Voice, pick: Pick,
   if (mate) return mine ? 'You had checkmate! So close!' : watching ? `${v.side} missed checkmate!` : `Your opponent missed checkmate. ${pick(GIFT.missed)}`
   if (mates) return mine ? `That allows checkmate. ${pick(OUCH.mate)}` : watching ? `${v.side} allows checkmate.` : `You have checkmate now. ${pick(GIFT.mate)}`
   if (legend) {
-    if (!mine) return watching ? `${v.side} missed a legendary move: a ${legend.piece} sacrifice.` : `Your opponent missed a legendary move. ${pick(GIFT.missed)}`
-    const had = `You had a legendary move, a ${legend.piece} sacrifice!`
+    if (!mine) return watching ? `${v.side} missed a brilliant move: a ${legend.piece} sacrifice.` : `Your opponent missed a brilliant move. ${pick(GIFT.missed)}`
+    const had = `You had a brilliant move, a ${legend.piece} sacrifice!`
     if (legend.back) return `Don’t rush to take back. ${had}`
     const tail = shot ? pick(['It looks crazy, but it wins.', 'It looks like a gift, but it wins.']) : legend.check ? checksFirst(input.fenBefore) : 'It looks crazy, but it works.'
     return `${had} ${tail}`
@@ -272,10 +275,10 @@ const hitBackWords = (back: NonNullable<ReturnType<typeof pawnHitsBack>>, v: Voi
 const CHECKS_FIRST = ['Checks first, always!', 'Always look at your checks first!', 'Look for a check before anything else!']
 const checksFirst = (fen: string) => CHECKS_FIRST[(Number(fen.split(' ')[5]) || 1) % 3]
 
-/** The sacrifice that would have earned the Legendary badge, had it been played. `back`: they took back instead. */
+/** The sacrifice that would have earned the Brilliant badge, had it been played. `back`: they took back instead. */
 function legendMissed(input: ExplainInput): { piece: string; check: boolean; back: boolean } | null {
   const gift = input.best.pv[0] ? sacrifice(input.fenBefore, input.best.pv[0]) : null
-  if (!gift || !legendaryWasThere(input.fenBefore, input.best)) return null
+  if (!gift || !brilliantWasThere(input.fenBefore, input.best)) return null
   return { piece: NAMES[gift.piece], check: gift.check, back: input.san.includes('x') && input.previous?.slice(2, 4) === input.uci.slice(2, 4) }
 }
 
@@ -379,15 +382,16 @@ function goodLine(facts: CoachFacts, input: ExplainInput, v: Voice, pick: Pick, 
   if (!idea) return null
   if (idea === 'Checkmate.') return mine ? 'Checkmate! Well played.' : 'Checkmate.'
   const who: Who = mine ? 'mine' : watching ? 'watched' : 'theirs'
-  // Losing anyway: no jokes at the player's expense. And a legendary move gets its cheer at the end.
+  // Losing anyway: no jokes at the player's expense. And a brilliant move gets its cheer at the end.
   const lost = /nothing saves/i.test(idea) || behind(input)
-  const legendary = input.cls === 'brilliant'
-  const opener = legendary && mine ? '' : open(input.cls)
-  const end = (quips: readonly string[]) => (legendary && mine ? 'Legendary!!' : opener || named || (mine && lost) ? '' : pick(quips))
+  const gem = SACRIFICES.has(input.cls)
+  const cheer = input.cls === 'legendary' ? 'Legendary!!!' : 'Brilliant!!'
+  const opener = gem && mine ? '' : open(input.cls)
+  const end = (quips: readonly string[]) => (gem && mine ? cheer : opener || named || (mine && lost) ? '' : pick(quips))
   const say = (...parts: string[]) => parts.filter(Boolean).join(' ')
 
   const plan = planOf(idea, input, v, pick)
-  if (plan?.short) return say(opener, plan.short, legendary && mine ? 'Legendary!!' : '')
+  if (plan?.short) return say(opener, plan.short, gem && mine ? cheer : '')
   const them = opener ? 'They' : watching ? v.side : 'Your opponent'
   if (/^(\S+ )?gives up the/i.test(idea)) {
     const piece = idea.match(/gives up the (\w+)/i)![1]
@@ -396,7 +400,7 @@ function goodLine(facts: CoachFacts, input: ExplainInput, v: Voice, pick: Pick, 
     if (lost) return say(opener, `${mine ? 'You' : them} give${s} up the ${piece}.`, end(['Desperate times!']))
     return say(opener, `${mine ? 'You' : them} sacrifice${s} the ${piece}, and it works.`, end(['Brave!', 'Spicy!']))
   }
-  if (NOTHING.test(idea)) return named ? null : opener && !legendary ? opener : say(opener, pick(quiet(who, ['best', 'great', 'brilliant'].includes(input.cls))) as string)
+  if (NOTHING.test(idea)) return named ? null : opener && !gem ? opener : say(opener, pick(quiet(who, ['best', 'great', 'brilliant', 'legendary'].includes(input.cls))) as string)
 
   let text = idea.split('. ')[0].replace(/\.$/, '').replace(/^\S*\d\S* (?=[a-z]+s\b)/, '').replace(/^[a-z]/, (c) => c.toUpperCase())
   if (watching) text = owner(v, text)
@@ -514,7 +518,7 @@ function planOf(idea: string, input: ExplainInput, v: Voice, pick: Pick): Plan |
     const either = held.hits.length && m.captured ? ` If ${they} take${watching ? 's' : ''}, ${wins} the ${NAMES[held.hits[0].target]}.${m.captured !== 'p' && lineWins(fenBefore, line) ? ` If ${they} do${watching ? 'es' : ''}n’t, ${wins} the ${NAMES[m.captured]} for free.` : ''}` : ''
     const long = `${who} ${did}. ${shieldWords(held, Boolean(m.captured), ours, theirs)}${either}${m.captured ? '' : takerFalls(held, fenBefore, line, mine ? 'You' : watching ? v.side : 'They', theirs)}`
     const target = held.hits[0] && NAMES[held.hits[0].target]
-    const offers = target && (m.piece === 'r' || m.piece === 'q' || input.cls === 'brilliant')
+    const offers = target && (m.piece === 'r' || m.piece === 'q' || SACRIFICES.has(input.cls))
     const short = offers ? `${who} ${verb('sacrifice')} the ${NAMES[m.piece]} to win ${theirs} ${target}.` : m.piece === 'p' && !m.captured ? `${who} ${mine ? 'push' : 'pushes'} the pawn, and ${watching ? v.other : mine ? 'they' : 'you'} can’t even take it.${tail(['Cheeky!'], ['Rude!'])}` : null
     return { long, short }
   }
@@ -608,21 +612,21 @@ export function explainFor(input: ExplainInput, you: Color | null): Explanation 
 export type RookMood = 'neutral' | 'pleased' | 'proud' | 'ouch' | 'shocked' | 'thinking'
 
 /**
- * How the coach reacts to a move, as the player's coach: proud of their legendary or clutch move,
+ * How the coach reacts to a move, as the player's coach: proud of their brilliant or clutch move,
  * pleased with a good one, wincing at their mistake, thinking over a chance they missed, and wide-eyed
- * when the opponent blunders (or finds something legendary). The opponent's ordinary moves get no face.
+ * when the opponent blunders (or finds something brilliant). The opponent's ordinary moves get no face.
  * Watching a game (`mine` null), it's on no one's side: wide-eyed at the big moments, nothing else.
  */
 export function coachMood(cls: Cls, mine: boolean | null, mates = false): RookMood {
-  if (mine === null) return mates || ['brilliant', 'great', 'mistake', 'blunder', 'miss'].includes(cls) ? 'shocked' : 'neutral'
+  if (mine === null) return mates || ['legendary', 'brilliant', 'great', 'mistake', 'blunder', 'miss'].includes(cls) ? 'shocked' : 'neutral'
   if (mates) return mine ? 'proud' : 'ouch'
   if (mine) {
-    if (cls === 'brilliant' || cls === 'great') return 'proud'
+    if (SACRIFICES.has(cls) || cls === 'great') return 'proud'
     if (cls === 'mistake' || cls === 'blunder') return 'ouch'
     if (cls === 'inaccuracy' || cls === 'miss') return 'thinking'
     return cls === 'forced' ? 'neutral' : 'pleased'
   }
-  if (cls === 'blunder' || cls === 'mistake' || cls === 'miss' || cls === 'brilliant' || cls === 'great') return 'shocked'
+  if (cls === 'blunder' || cls === 'mistake' || cls === 'miss' || SACRIFICES.has(cls) || cls === 'great') return 'shocked'
   if (cls === 'inaccuracy') return 'pleased'
   return 'neutral'
 }
@@ -635,11 +639,11 @@ export function gameQuip(
   result: string | undefined,
   termination: string | undefined,
   you: Color | null,
-  /** The player's own legendary move (watching, either side's), in SAN. */
-  legendary?: string,
+  /** The player's own brilliant move (watching, either side's), in SAN. */
+  gem?: { san: string; cls: MoveClass },
 ): { line: string; mood: RookMood } {
   const told = gameLine(result, termination, you)
-  return { line: legendary ? `${told.line} And ${legendary} was legendary!` : told.line, mood: told.mood }
+  return { line: gem ? `${told.line} And ${gem.san} was ${gem.cls}!` : told.line, mood: told.mood }
 }
 
 /** The coach's word split for a bold first line: its first sentence, then the rest ("They resigned", "Well played!"). */

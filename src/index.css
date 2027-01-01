@@ -24,6 +24,8 @@
   /* Eight of the smallest CSS lengths that are whole screen pixels (8px at 100%, 32px at 125%), or free
      while a board is being resized: src/lib/pixelGrid.ts sets it. */
   --board-step: 8px;
+  /* One screen pixel (pixelGrid.ts). */
+  --screen-pixel: 1px;
   --bg: var(--t-surface);
   --surface: var(--t-low);
   --surface-2: var(--t-cont);
@@ -72,8 +74,9 @@
   --goal-done: #2ee87a;
   --danger: #ef6b5f;
   /* Verdicts in words (classify.ts, verdictColor; the badges have their own colours): on the page, and on white. */
-  --verdict-brilliant-on-white: #7c4df0;
-  --verdict-great-on-white: #3c6bd7;
+  --verdict-legendary-on-white: #6a35e0;
+  --verdict-brilliant-on-white: #007171;
+  --verdict-great-on-white: #1b44c6;
   --verdict-best-on-white: #3d7f2c;
   --verdict-excellent-on-white: #3d7f2c;
   --verdict-good-on-white: #5c7a4b;
@@ -88,8 +91,9 @@
   --verdict-miss-on-white: #b93026;
   --verdict-blunder-on-white: #8f1912;
   --verdict-forced-on-white: #5b5f68;
-  --verdict-brilliant: #a584fa;
-  --verdict-great: #7fa0f0;
+  --verdict-legendary: #a180ec;
+  --verdict-brilliant: #00a9a9;
+  --verdict-great: #708eeb;
   --verdict-best: #4f9a3c;
   --verdict-excellent: #4f9a3c;
   --verdict-good: #7a9a68;
@@ -205,6 +209,7 @@
   --win: #4c9a2a;
   --goal-done: #12a84f;
   --danger: #d4433a;
+  --verdict-legendary: var(--verdict-legendary-on-white);
   --verdict-brilliant: var(--verdict-brilliant-on-white);
   --verdict-great: var(--verdict-great-on-white);
   --verdict-best: var(--verdict-best-on-white);
@@ -642,7 +647,7 @@
 }
 
 /* The page never scrolls sideways: not for a badge overhanging the board's edge on a phone, nor while
-   the board gives as a Legendary move lands. Both are needed: the root's value goes to the viewport (which
+   the board gives as a Brilliant move lands. Both are needed: the root's value goes to the viewport (which
    could still be scrolled from code), the body's clips the page itself. */
 html,
 body {
@@ -2696,11 +2701,40 @@ svg {
   /* How far a badge overhangs its square's right and top edges. */
   --badge-x: 45%;
   --badge-y: -45%;
+  /* The same, for its word: a share of the square. */
+  --shift-x: calc(var(--badge-x) / 2);
+  --shift-y: calc(var(--badge-y) / 2);
   position: absolute;
   width: 12.5%;
   height: 12.5%;
   z-index: 12;
   pointer-events: none;
+}
+
+/* On a board it's half a square, put on whole screen pixels. */
+.board-badge .badge-tile {
+  --s: calc(var(--board-size) / 16) !important;
+}
+
+@supports (width: round(1px, 1px)) {
+  .board-badge:not(.wrong) {
+    --half: round(calc(var(--board-size) / 16), var(--screen-pixel));
+    --badge-x: round(calc(var(--board-size) / 16 * 0.45), var(--screen-pixel));
+    --badge-y: calc(-1 * round(calc(var(--board-size) / 16 * 0.45), var(--screen-pixel)));
+    --shift-x: var(--badge-x);
+    --shift-y: var(--badge-y);
+  }
+
+  .board-badge:not(.wrong) .board-word {
+    top: calc(var(--half) / 2 + var(--shift-y));
+    height: calc(var(--half) - 2 * round(calc(var(--half) * 0.0925), var(--screen-pixel)));
+  }
+
+  .board-badge:not(.wrong) .badge-tile {
+    --s: var(--half) !important;
+    width: var(--s);
+    height: var(--s);
+  }
 }
 
 .board-badge .class-icon {
@@ -2710,7 +2744,6 @@ svg {
   width: 50%;
   height: 50%;
   transform: translate(var(--badge-x), var(--badge-y));
-  filter: drop-shadow(0 0 0 var(--bg)) drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5));
   /* Pops in as the piece lands, not while it's still sliding over. */
   animation: badge-in 0.2s cubic-bezier(0.34, 1.56, 0.64, 1) calc(var(--slide-ms) * 0.6) backwards;
 }
@@ -2738,7 +2771,7 @@ svg {
   }
 }
 
-/* A Legendary move (lib/legendaryFlight.ts). Its dark lies over the pieces and its purple wave under them, a pixel a
+/* A Brilliant move (lib/legendaryFlight.ts). Its dark lies over the pieces and its wave (purple, or teal for Brilliant) under them, a pixel a
    square; the piece in the air and the badge are above the dark. */
 .board-light {
   position: absolute;
@@ -2826,19 +2859,20 @@ svg {
 }
 
 .board-word {
-  --middle: calc(25% - var(--badge-x) / 2);
+  --middle: calc(25% - var(--shift-x));
   position: absolute;
-  top: calc(25% + var(--badge-y) / 2);
+  top: calc(25% + var(--shift-y));
   left: calc(100% - var(--middle));
-  height: 37%;
+  height: 40.75%;
   display: flex;
   align-items: center;
-  padding: 0 14% 0 34%;
+  padding: 0 18% 0 32%;
   translate: 0 -50%;
   border-radius: 0 99px 99px 0;
   color: #fff;
-  font: 700 calc(var(--board-size) * 0.029) / 1 var(--font-display);
-  letter-spacing: -0.01em;
+  font: italic 700 calc(var(--board-size) * 0.0262) / 1 var(--font-lean);
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
   white-space: nowrap;
   --shut: inset(0 100% 0 0);
   clip-path: var(--shut);
@@ -2848,7 +2882,7 @@ svg {
 .board-word.left {
   left: auto;
   right: var(--middle);
-  padding: 0 34% 0 14%;
+  padding: 0 32% 0 18%;
   border-radius: 99px 0 0 99px;
   --shut: inset(0 0 0 100%);
 }
@@ -5535,6 +5569,7 @@ svg {
 }
 
 .rv-step .coach-head > .class-icon {
+  --s: 22px !important;
   flex: none;
   width: 22px;
   height: 22px;
@@ -7167,6 +7202,39 @@ button.bc-seat.invite:hover .bc-face {
 /* ═══════════════ Classification icon ═══════════════ */
 .class-icon {
   display: block;
+}
+
+/* A badge (ClassIcon's Badge): an even white layer and the colour flat on it. `--s` is its size; the white is 6.5% of
+   it, in whole screen pixels so it stays white, and a little more under 24px. */
+.badge-tile {
+  --edge: calc(var(--s) * 0.065);
+  box-sizing: border-box;
+  padding: var(--edge);
+  border-radius: 24%;
+  background: #fff;
+}
+
+.badge-tile.small {
+  --edge: calc(var(--s) * 0.085);
+}
+
+@supports (width: round(1px, 1px)) {
+  .badge-tile {
+    --edge: max(var(--screen-pixel), round(calc(var(--s) * 0.065), var(--screen-pixel)));
+  }
+
+  .badge-tile.small {
+    --edge: round(up, calc(var(--s) * 0.065), var(--screen-pixel));
+  }
+}
+
+/* On a light card the white needs a line of its own to be seen. */
+:root[data-theme='light'] .badge-tile {
+  box-shadow: 0 0 0 max(0.5px, var(--screen-pixel) / 2) rgba(28, 42, 85, 0.2);
+}
+
+:root[data-theme='light'] :is(.board-badge, .mini-badge) .badge-tile {
+  box-shadow: none;
 }
 
 .class-icon text {
@@ -12106,9 +12174,11 @@ ol.streak-days svg path + path {
   height: 100%;
 }
 
-/* Flat, as the calendar and the bolt beside it: the review mark without its white frame. */
-.fix-mark .class-icon rect {
-  stroke: none;
+/* Flat, as the calendar and the bolt beside it: the review mark without its white layer. */
+.fix-mark .badge-tile {
+  padding: 0;
+  background: none;
+  box-shadow: none !important;
 }
 
 .fix-mark-tick {
@@ -20266,7 +20336,7 @@ button.home-game:hover {
   color: var(--muted);
 }
 
-/* How long, when, and your accuracy; a badge for Legendary moves at its end. */
+/* How long, when, and your accuracy; a badge for Brilliant moves at its end. */
 .home-game-detail {
   display: flex;
   align-items: center;
@@ -20681,7 +20751,7 @@ button.chip:hover {
   font-size: 13px;
 }
 
-/* Game lists with filters: the profile's Games tab (Profile.tsx) and the Legendary moves page. */
+/* Game lists with filters: the profile's Games tab (Profile.tsx) and the Brilliant moves page. */
 .games-title strong {
   color: var(--text-2);
   font-weight: 550;
@@ -22449,7 +22519,7 @@ button.pf-tile:hover {
   height: 18px;
 }
 
-/* A phone's way to your Legendary moves. */
+/* A phone's way to your Brilliant moves. */
 .pf-legendary {
   display: flex;
   align-items: center;
@@ -22618,7 +22688,7 @@ a.line-btn:not(.round) svg {
   padding: 0 12px 10px;
 }
 
-/* Their friends, a card each in a row you swipe (the Legendary moves' row). */
+/* Their friends, a card each in a row you swipe (the Brilliant moves' row). */
 .friend-strip .lstrip-head {
   gap: 8px;
 }
@@ -27965,7 +28035,7 @@ a.blog-card:not(.latest) .blog-card-desc {
   }
 }
 
-/* ---- Legendary moves page ---- */
+/* ---- Brilliant moves page ---- */
 /* Its own layer: Chessground gives pieces a z-index, which would otherwise lift them over anything laid on the
    board's corner (the W and L on Home's games). */
 .mini-board {
@@ -27992,7 +28062,6 @@ a.blog-card:not(.latest) .blog-card-desc {
   width: 6%;
   aspect-ratio: 1;
   translate: var(--badge-x) var(--badge-y);
-  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.5));
 }
 
 .mini-board .mini-badge.edge-right {
@@ -28007,6 +28076,7 @@ a.blog-card:not(.latest) .blog-card-desc {
   width: 100%;
   height: 100%;
   display: block;
+  padding: 7.5%;
 }
 
 .legendary-grid {
@@ -28114,7 +28184,7 @@ a.blog-card:not(.latest) .blog-card-desc {
   }
 }
 
-/* Phones: the bar at the top already says "Legendary moves", beside the back arrow. */
+/* Phones: the bar at the top already says "Brilliant moves", beside the back arrow. */
 @media (max-width: 1140px) {
   .legendary-page .home-welcome h1 {
     display: none;
@@ -30175,7 +30245,7 @@ a.blog-card:not(.latest) .blog-card-desc {
    Home's frame: the coach's line, then the tabs across the middle column (Dashboard, Themes, History), then the tab;
    the four modes in Home's cards in the right column. The dashboard: Home's widget tiles, the rating card with
    your counts at its foot, then your themes as a web beside the ones you solve least and most, as two tables (each
-   theme opening its puzzles). The history: the Legendary page's small boards, solved in the board's blue and missed
+   theme opening its puzzles). The history: the Brilliant page's small boards, solved in the board's blue and missed
    in red, two to a row on a phone. */
 .hub-tabs {
   width: 100%;
@@ -30266,8 +30336,10 @@ a.blog-card:not(.latest) .blog-card-desc {
   fill: var(--goal-done);
 }
 
-.rating-card-nums .class-icon rect {
-  stroke: none;
+.rating-card-nums .badge-tile {
+  padding: 0;
+  background: none;
+  box-shadow: none !important;
 }
 
 .rating-card-nums li > span {

@@ -28,7 +28,7 @@ const KINDS: LegendaryKind[] = ['queen', 'rook', 'bishop', 'knight', 'pawn', 'un
 /** "Name 1550": a player as the cards show them. */
 const player = (p: { name: string; rating?: number }) => (p.rating ? `${p.name} ${p.rating}` : p.name)
 
-/** Every Legendary move you've played in your reviewed games, as small boards, like Chess.com's brilliant moves page. */
+/** Every Brilliant move you've played in your reviewed games, as small boards, like Chess.com's brilliant moves page. */
 export function LegendaryPage({ settings, onOpenAnalysis }: Props) {
   const users = { chesscom: settings.chesscomUser, lichess: settings.lichessUser }
   const { games, all, reviews, loading: gamesLoading } = useMyGames(users)
@@ -53,12 +53,12 @@ export function LegendaryPage({ settings, onOpenAnalysis }: Props) {
   const unreviewed = games.filter((g) => !reviews[g.key]).length
   return (
     <div className="home-page">
-      <PageHeader phoneOnly back="/more" phoneTitle="Legendary moves" />
+      <PageHeader phoneOnly back="/more" phoneTitle="Brilliant moves" />
       <main className="home games-page legendary-page">
         <div className="home-main">
           <header className="home-welcome games-title">
-            <h1>Legendary moves</h1>
-            <span>{moves.length ? `${inPeriod.length} ${period === 'all' ? 'in all' : `in the last ${PERIODS.find((p) => p[0] === period)![1]}`} · Open one to see it in the game` : 'Every Legendary move you play in a reviewed game collects here'}</span>
+            <h1>Brilliant moves</h1>
+            <span>{moves.length ? `${inPeriod.length} ${period === 'all' ? 'in all' : `in the last ${PERIODS.find((p) => p[0] === period)![1]}`} · Open one to see it in the game` : 'Every Brilliant move you play in a reviewed game collects here'}</span>
           </header>
 
           {busy && (
@@ -68,15 +68,15 @@ export function LegendaryPage({ settings, onOpenAnalysis }: Props) {
           )}
           {!busy && moves.length === 0 && (
             <section className="home-card legendary-empty">
-              <h2>No Legendary moves yet</h2>
-              <p>Review your games and every Legendary move you find (usually a brilliant sacrifice) collects here.</p>
+              <h2>No Brilliant moves yet</h2>
+              <p>Review your games and every Brilliant move you find (a sacrifice that works) collects here.</p>
               <Link to="/profile/games" className="btn accent-btn">
                 Review a game
               </Link>
             </section>
           )}
           {!busy && moves.length > 0 && (
-            <section className="home-card games-card" aria-label="Your Legendary moves">
+            <section className="home-card games-card" aria-label="Your Brilliant moves">
               <header className="home-card-head games-toolbar">
                 <div className="filter-chips" role="radiogroup" aria-label="Kind of move">
                   {(['all', ...kinds] as const).map((k) => (
@@ -101,7 +101,7 @@ export function LegendaryPage({ settings, onOpenAnalysis }: Props) {
                     return (
                       <li key={m.id}>
                         <button className="legendary-card" onClick={() => void open(m)}>
-                          <MiniBoard fen={m.fen} orientation={m.game.color} theme={settings.boardTheme} lastMove={[m.from, m.to]} grade="brilliant" label={`${m.label} against ${them.name}`} />
+                          <MiniBoard fen={m.fen} orientation={m.game.color} theme={settings.boardTheme} lastMove={[m.from, m.to]} grade={m.cls} label={`${m.label} against ${them.name}`} />
                           <span className="legendary-meta">
                             <strong>{m.label}</strong>
                             <span>{dayLabel(m.game.endedAt)}</span>
@@ -130,7 +130,7 @@ export function LegendaryPage({ settings, onOpenAnalysis }: Props) {
             <Link to="/profile/games" className="home-card quick-card">
               <IconTile tone="legendary" size="big" />
               <span className="quick-lines">
-                <strong>Find more Legendary moves</strong>
+                <strong>Find more Brilliant moves</strong>
                 <small>
                   {unreviewed} of your games {unreviewed === 1 ? 'isn’t' : 'aren’t'} reviewed yet
                 </small>

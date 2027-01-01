@@ -55,7 +55,7 @@ export function PostButton({ gameKey, users, theme, coming = false }: Props) {
   )
 }
 
-/** The post it's in: the game's own, or its Legendary move's. */
+/** The post it's in: the game's own, or its Brilliant move's. */
 function postOf({ key, game, review }: Thing, shared: Record<string, number>): number | null {
   if (key in shared) return shared[key]
   if (!game || !review?.brilliant[game.color]) return null

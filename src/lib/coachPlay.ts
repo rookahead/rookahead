@@ -6,7 +6,7 @@
 // chance was there), not what you should have played, and praise says what your move did, not what it leads to.
 // Only Hint names a move, and only at its last step.
 import { Chess, type PieceSymbol, type Square } from 'chess.js'
-import { classifyGame, type MoveClass, type MoveReview, type ReviewedPosition } from './classify'
+import { classifyGame, SACRIFICES, type MoveClass, type MoveReview, type ReviewedPosition } from './classify'
 import { winPercent, type Color } from './evaluation'
 import { lineWins, nullMoveFen, stakes, type EngineLine } from './explain'
 import { boardIdeas, loosePieces } from './ideas'
@@ -321,6 +321,7 @@ const TITLES: Partial<Record<MoveClass, string>> = {
   miss: 'You missed something.',
   inaccuracy: 'Small slip.',
   great: 'The only move!',
+  legendary: 'What a shot!',
   brilliant: 'What a shot!',
 }
 
@@ -332,7 +333,7 @@ const TITLES: Partial<Record<MoveClass, string>> = {
 export function coachWords(input: CoachInput, next?: CoachThreat | null): CoachWords | null {
   const title = TITLES[input.cls]
   if (!title) return null
-  if (input.cls === 'great' || input.cls === 'brilliant') return { title, words: praise(input) }
+  if (input.cls === 'great' || SACRIFICES.has(input.cls)) return { title, words: praise(input) }
   const { loses, wins } = stakes(input)
   const mover = turnOf(input.fenBefore) === 'white' ? 1 : -1
   const mateFor = (line: EngineLine) => (line.score.type === 'mate' ? line.score.value * mover : 0)
@@ -385,7 +386,7 @@ function praise({ fenBefore, uci, cls, reply }: CoachInput): string {
   const chess = new Chess(fenBefore)
   const move = chess.move(uciToMove(uci))
   if (chess.isCheckmate()) return 'That’s checkmate. Well played!'
-  if (cls === 'brilliant') return 'That’s a sacrifice, and it works.'
+  if (SACRIFICES.has(cls)) return 'That’s a sacrifice, and it works.'
   const idea = boardIdeas(fenBefore, uci, reply.pv).find((i) => TACTIC.test(i.text))
   const did = idea && effect(idea.text, past, 'your', 'my')
   // What it won't say: that it hit a pawn, or opened a line. Neither makes a move the only one.

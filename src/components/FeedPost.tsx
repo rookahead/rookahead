@@ -1,6 +1,7 @@
 import { Fragment, lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type ComponentType, type MouseEvent, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { openAccountPage, useAccount } from '../lib/account'
+import type { MoveClass } from '../lib/classify'
 import { dropPost, likePost, type Facts, type GamePost, type Part, type Post, type PostKind } from '../lib/feed'
 import { markOf, mileOf, opponentOf, positionsOf, resultOf, spanOf, tilesOf, titleOf, type Position } from '../lib/feedGame'
 import { agoText } from '../lib/friends'
@@ -28,7 +29,7 @@ import { Cassie } from './YearCassie'
 import '../feed.css'
 
 // A post on the feed: its board, and beside it (under it on a phone) who shared it, what it is and the facts. A
-// Legendary move waits to be shown; a game, a clip of it or any other move plays by itself while it's on screen. A
+// Brilliant move waits to be shown; a game, a clip of it or any other move plays by itself while it's on screen. A
 // milestone has its coin in the board's place, and a card of someone's rewind the card, cut to a square.
 
 export const HEART = 'M12 20s-7-4.4-8.9-8.8C1.7 8 3.6 4.5 7 4.5c2 0 3.5 1.1 5 2.8 1.5-1.7 3-2.8 5-2.8 3.4 0 5.3 3.5 3.9 6.7C19 15.6 12 20 12 20z'
@@ -60,13 +61,13 @@ const CassieOut = () => (
   </svg>
 )
 
-/** What it is, before its title: a Legendary badge, Cassie beaten, or how the game went. */
-function Mark({ kind, game }: { kind: PostKind; game: SharedGame | null }) {
+/** What it is, before its title: a Brilliant move's badge, Cassie beaten, or how the game went. */
+function Mark({ kind, game, cls = 'brilliant' }: { kind: PostKind; game: SharedGame | null; cls?: MoveClass }) {
   if (kind === 'milestone' || !game) return null
   if (kind === 'legendary')
     return (
       <span className="fd-mark" aria-hidden>
-        <ClassIcon cls="brilliant" size={28} />
+        <ClassIcon cls={cls} size={28} />
       </span>
     )
   const how = resultOf(game)
@@ -76,7 +77,7 @@ function Mark({ kind, game }: { kind: PostKind; game: SharedGame | null }) {
 
 export const PostTitle = ({ post }: { post: Post }) => (
   <>
-    <Mark kind={post.kind} game={post.game} />
+    <Mark kind={post.kind} game={post.game} cls={post.kind === 'legendary' ? positionsOf(post.game)[post.ply!]?.cls : undefined} />
     <span>{titleOf(post)}</span>
   </>
 )
@@ -140,7 +141,7 @@ export const MomentIcon = ({ kind, facts }: { kind: PostKind; facts?: Facts }) =
 
 const moveOf = (p: Position): [string, string] | undefined => (p.from && p.to ? [p.from, p.to] : undefined)
 
-/** The position a post is known by before it plays anything: a Legendary move's, before it's made; else where it ends. */
+/** The position a post is known by before it plays anything: a Brilliant move's, before it's made; else where it ends. */
 export const restOf = ({ kind, ply, clip, game }: Pick<GamePost, 'kind' | 'ply' | 'clip' | 'game'>): Position => {
   const all = positionsOf(game)
   return all[kind === 'legendary' ? ply! - 1 : (ply ?? clip?.[1] ?? all.length - 1)]
@@ -229,7 +230,7 @@ interface MovingBoardProps {
   game: SharedGame
   part: Part
   theme: BoardTheme
-  /** An arrow with each verdict, as on your own Legendary moves. */
+  /** An arrow with each verdict, as on your own Brilliant moves. */
   arrow?: boolean
 }
 
@@ -396,7 +397,7 @@ export function FeedPost(props: PostProps) {
 
 function GameCard(props: PostProps & { post: GamePost }) {
   const { post, theme, onOpenAnalysis } = props
-  // A Legendary move's: how many times it's been shown.
+  // A Brilliant move's: how many times it's been shown.
   const [shown, setShown] = useState(0)
   const { kind, game, ply } = post
   const rest = restOf(post)
@@ -409,7 +410,7 @@ function GameCard(props: PostProps & { post: GamePost }) {
       <Card
         {...props}
         hides={show}
-        board={<MiniBoard fen={p.fen} orientation={game.orientation} theme={theme} lastMove={moveOf(p)} grade={shown ? 'brilliant' : undefined} noArrow play={shown} captured={shown ? move.captured : undefined} label={shown ? `After ${p.label}` : turn} />}
+        board={<MiniBoard fen={p.fen} orientation={game.orientation} theme={theme} lastMove={moveOf(p)} grade={shown ? (move.cls ?? 'brilliant') : undefined} noArrow play={shown} captured={shown ? move.captured : undefined} label={shown ? `After ${p.label}` : turn} />}
         fact={
           shown ? (
             <b>{move.label}</b>

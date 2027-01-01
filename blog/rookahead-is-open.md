@@ -5,13 +5,13 @@ date: 2026-10-22
 order: 5
 ---
 
-Rookahead is a chess game review you can use as much as you want, for free. Paste a game, or type your Chess.com or Lichess username and pick one of your recent games. Stockfish 19 goes through it move by move and gives each move a verdict, from [[brilliant]] Legendary down to [[blunder]] Blunder. You get each side's accuracy and the moments where the game turned, and you can step through it and try other moves with the engine running alongside.
+Rookahead is a chess game review you can use as much as you want, for free. Paste a game, or type your Chess.com or Lichess username and pick one of your recent games. Stockfish 19 goes through it move by move and gives each move a verdict, from [[legendary]] Legendary down to [[blunder]] Blunder. You get each side's accuracy and the moments where the game turned, and you can step through it and try other moves with the engine running alongside.
 
 There's no daily limit and you don't need an account. That's possible because the engine runs on your own computer or phone, in the browser, and never on our servers. We've written more about how that works in [Free game review, on your own device](/blog/free-review-on-your-own-device).
 
 ## What you can do today
 
-Review a game and you'll see the verdict on every move, the coach's note on why, and the key moments. A Clutch move ([[great]]) is the only move in a position: anything else loses your advantage, or leaves you much worse off than the best move would. A Legendary move is a sound sacrifice. If you want to know exactly where the lines are, [How Rookahead grades a move](/blog/how-rookahead-grades-a-move) goes through it with the Opera Game.
+Review a game and you'll see the verdict on every move, the coach's note on why, and the key moments. A Clutch move ([[great]]) is the only move in a position: anything else loses your advantage, or leaves you much worse off than the best move would. A Brilliant move is a sacrifice that works, and a Legendary one is a sacrifice few would find. If you want to know exactly where the lines are, [How Rookahead grades a move](/blog/how-rookahead-grades-a-move) goes through it with the Opera Game.
 
 Your mistakes turn into puzzles. Every Mistake, Miss and Blunder from the games you review comes back later as a position to solve, so you get another go at the move you missed. There are rated puzzles too, a daily puzzle that's the same for everyone, and a sprint mode.
 

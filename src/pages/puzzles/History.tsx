@@ -1,4 +1,4 @@
-// Puzzle history: the puzzles you finished, newest first, as small boards, as the Legendary moves page has them.
+// Puzzle history: the puzzles you finished, newest first, as small boards, as the Brilliant moves page has them.
 import { useMemo, useState } from 'react'
 import { Link } from '../../components/Link'
 import { MiniBoard } from '../../components/MiniBoard'

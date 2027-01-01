@@ -22,7 +22,7 @@ import { reviewSearch, type PositionEval } from '../../hooks/useAnalysis'
 import { useMoveSounds } from '../../hooks/useMoveSounds'
 import { useAccount } from '../../lib/account'
 import { LEFT_ALONE_MS, useAwake } from '../../lib/awake'
-import type { MoveClass } from '../../lib/classify'
+import { SACRIFICES, type MoveClass } from '../../lib/classify'
 import {
   coachHint,
   coachThreat,
@@ -262,7 +262,7 @@ export function CoachGameView({ game, setGame, engine, settings, active, phone, 
       update((c, g) => {
         if (c.passed === g.moves.length) return {}
         const key = `${g.moves.length}:${g.moves[g.moves.length - 1]}:${cls}`
-        const found = (cls === 'great' || cls === 'brilliant') && !c.found.includes(key) ? [...c.found, key] : c.found
+        const found = cls && (cls === 'great' || SACRIFICES.has(cls)) && !c.found.includes(key) ? [...c.found, key] : c.found
         return { passed: g.moves.length, found, react }
       }, lines),
     [update],
@@ -580,7 +580,7 @@ export function CoachGameView({ game, setGame, engine, settings, active, phone, 
     if (at >= 0) show(lastPly + at)
     else if (!tried) showPly(line.findIndex((n) => n.id === id))
   }
-  const proud = judged?.cls === 'great' || judged?.cls === 'brilliant'
+  const proud = judged?.cls === 'great' || (judged?.cls !== undefined && SACRIFICES.has(judged.cls))
   const face = <CoachFace happy={Boolean(game.outcome ? won : !tried && proud)} moodKey={`${game.outcome ? 'over' : mine?.id}`} wary={stopped && !tried} />
   const board = (
     <Board
@@ -743,10 +743,10 @@ function summary(game: LiveGame, mode: CoachMode, won: boolean): ChatLine[] {
   const draw = outcome.result === '1/2-1/2'
   const how = REASONS[outcome.reason]
   const ended = draw ? `A draw ${how}.` : won ? `You won ${how}.` : outcome.reason === 'resignation' ? 'You resigned.' : `I won ${how}.`
-  const legendary = found.filter((k) => k.endsWith(':brilliant')).length
-  const clutch = found.length - legendary
+  const of = (cls: MoveClass) => found.filter((k) => k.endsWith(`:${cls}`)).length
+  const [legendary, brilliant, clutch] = [of('legendary'), of('brilliant'), of('great')]
   const moves = (n: number, name: string) => `${n === 1 ? 'a' : count(n)} ${name} ${n === 1 ? 'move' : 'moves'}`
-  const special = [legendary && moves(legendary, 'Legendary'), clutch && moves(clutch, 'Clutch')].filter(Boolean).join(' and ')
+  const special = [legendary && moves(legendary, 'Legendary'), brilliant && moves(brilliant, 'Brilliant'), clutch && moves(clutch, 'Clutch')].filter(Boolean).join(', ').replace(/, ([^,]*)$/, ' and $1')
   const times = stopped.length === 1 ? 'once: go over it' : stopped.length === 2 ? 'twice: go over those' : `${count(stopped.length)} times: go over those`
   const stops = mode === 'hardcore' ? 'Let’s go over it in the review.' : stopped.length ? `I stopped you ${times} in the review.` : `I never had to stop you. ${mode === 'easy' ? 'Nicely played!' : 'Very well played!'}`
   return [

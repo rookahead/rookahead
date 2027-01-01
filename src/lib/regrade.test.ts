@@ -10,11 +10,11 @@ import { decodeShare, encodeShare, toSharedGame } from './share'
 import { addLine, createTree, mainline, ROOT_ID } from './tree'
 
 describe('regrade', () => {
-  // 1.Rd4 exd4: a rook given up for a pawn, level afterwards. Legendary under today's rules.
+  // 1.Rd4 exd4: a rook given up for a pawn, where anything else loses. Brilliant under today's rules.
   const { tree } = addLine(createTree('6k1/8/8/4p3/8/8/8/3R2K1 w - - 0 1'), ROOT_ID, ['d1d4'])
   const line = mainline(tree)
   const evals: Record<string, PositionEval> = {
-    [line[0].fen]: { score: { type: 'cp', value: 100 }, bestMove: 'd1d5', pv: ['d1d5', 'g8f7'], depth: 16, second: { type: 'cp', value: 90 } },
+    [line[0].fen]: { score: { type: 'cp', value: 100 }, bestMove: 'd1d4', pv: ['d1d4', 'e5d4'], depth: 16, second: { type: 'cp', value: -300 } },
     [line[1].fen]: { score: { type: 'cp', value: 95 }, bestMove: 'e5d4', pv: ['e5d4'], depth: 16 },
   }
 
@@ -37,13 +37,32 @@ describe('regrade', () => {
   it("grades a review saved under older rules again from what it saved, as a fresh review would", async () => {
     const old = await oldReview()
     expect(isStale(old)).toBe(true)
-    const done = await regrade(old, () => false)
+    const done = await regrade(old, () => false, async () => 40)
     expect(done).not.toBeNull()
     expect(isStale(done!.review)).toBe(false)
     expect(done!.review.brilliant.white).toBe(1)
     const shared = await decodeShare(done!.review.token)
     expect('error' in shared ? null : shared.review?.classes).toEqual([classifyGame(line, evals).moves[line[1].id].cls])
     expect(classifyGame(line, evals).moves[line[1].id].cls).toBe('brilliant')
+  })
+
+  it('finds a Legendary move, and keeps how hard it was to find', async () => {
+    const done = await regrade(await oldReview(), () => false, async () => 1)
+    expect(done!.report.moves[line[1].id].cls).toBe('legendary')
+    expect(done!.review.brilliant.white).toBe(1)
+    expect(done!.review.lines![0]).toMatch(/\|-300\|1$/)
+    const again = await regrade({ ...done!.review, rules: RULES_VERSION - 1 }, () => false, async () => null)
+    expect([again!.complete, again!.report.moves[line[1].id].cls]).toEqual([true, 'legendary'])
+    expect((await regrade(await oldReview(), () => false, async () => null))!.complete).toBe(false)
+  })
+
+  it('saves a review that couldn’t tell in time as one to grade again, and no other', async () => {
+    const entry = await finishedReview(line, {}, 'white', evals, classifyGame(line, evals), 16)
+    expect(isStale(entry)).toBe(true)
+    const again = await regrade(entry, () => false, async () => 1)
+    expect([again!.complete, again!.report.moves[line[1].id].cls, isStale(again!.review)]).toEqual([true, 'legendary', false])
+    const told = { ...evals, [line[0].fen]: { ...evals[line[0].fen], found: { uci: 'd1d4', by: 40 } } }
+    expect(isStale(await finishedReview(line, {}, 'white', told, classifyGame(line, told), 16))).toBe(false)
   })
 
   it('needs the engine again for a review saved before reviews kept their lines', async () => {

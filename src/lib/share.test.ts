@@ -70,7 +70,7 @@ function longGame(plies: number): string[] {
 describe('share codec', () => {
   it('round-trips a reviewed game', async () => {
     const g = reviewedOpera()
-    expect(new Set(g.review!.classes).size).toBe(11)
+    expect(new Set(g.review!.classes).size).toBe(12)
     expect(await roundTrip(g)).toEqual(g)
   })
 
@@ -226,8 +226,9 @@ describe('game conversion', () => {
 describe('share text', () => {
   const players = { White: 'Hikaru', Black: 'Bortnyk' }
 
-  it('describes a legendary moment', () => {
-    expect(momentShareText(40, 'Nxc4', 'brilliant', players)).toBe('20… Nxc4!! Legendary · Hikaru vs Bortnyk, reviewed on Rookahead')
+  it('describes a brilliant moment, and a legendary one', () => {
+    expect(momentShareText(40, 'Nxc4', 'brilliant', players)).toBe('20… Nxc4!! Brilliant · Hikaru vs Bortnyk, reviewed on Rookahead')
+    expect(momentShareText(40, 'Nxc4', 'legendary', players)).toBe('20… Nxc4!!! Legendary · Hikaru vs Bortnyk, reviewed on Rookahead')
   })
 
   it('annotates only the classes that have a symbol', () => {

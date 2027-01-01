@@ -1,4 +1,4 @@
-// Board sounds, synthesised with the Web Audio API; only the Legendary landing is a file (CC0 recordings, see `slam`).
+// Board sounds, synthesised with the Web Audio API; only the Brilliant landing is a file (CC0 recordings, see `slam`).
 // Every sound is built from two parts: a "tap" (a wooden piece meeting the board) and
 // a "chime" (a soft bell, for the moments that deserve a little ceremony).
 import slamFile from '../assets/legendary.wav'
@@ -204,7 +204,7 @@ function clank(out: AudioNode, t: number, freq: number, gain: number, ring: numb
 }
 
 /**
- * The Legendary landing: a chess piece as big as a house, slammed on its board. Real recordings slowed down, as bigger
+ * The Brilliant landing: a chess piece as big as a house, slammed on its board. Real recordings slowed down, as bigger
  * things sound slower and deeper, all CC0 from freesound.org: a chess piece on a wooden board (707342), a dropped plank
  * (723568), an old door kicked (452609) and a stamp on a wooden floor (336491).
  */
@@ -212,7 +212,7 @@ let slam: AudioBuffer | null = null
 let fetching = false
 
 /**
- * A Legendary move: a whoosh as the piece shoots up, a low hum while it hangs there, an instant of nothing, and then at
+ * A Brilliant move: a whoosh as the piece shoots up, a low hum while it hangs there, an instant of nothing, and then at
  * `hit` the landing.
  */
 function legendary(out: AudioNode, t: number, hit: number) {
@@ -269,12 +269,12 @@ function legendary(out: AudioNode, t: number, hit: number) {
 /** The sounds of a move on the board: a new one cuts the last one short, so fast stepping never piles them up. */
 const MOVE_KINDS: SoundKind[] = ['move', 'capture', 'castle', 'check', 'promote']
 
-/** When (performance.now()) a Legendary move took over from the sound of its move, which would come in this same moment. */
+/** When (performance.now()) a Brilliant move took over from the sound of its move, which would come in this same moment. */
 let hushedAt = -Infinity
-/** When (the audio clock) the last Legendary move lands. */
+/** When (the audio clock) the last Brilliant move lands. */
 let boomAt = -Infinity
 
-/** Fetches the Legendary landing, so it's there before the first one. */
+/** Fetches the Brilliant landing, so it's there before the first one. */
 export async function readyLegendary() {
   if (slam || fetching || typeof OfflineAudioContext === 'undefined') return
   fetching = true
@@ -287,11 +287,11 @@ export async function readyLegendary() {
   fetching = false
 }
 
-/** A Legendary move has its own sound: the tap of the move that's just been made is left out. */
+/** A Brilliant move has its own sound: the tap of the move that's just been made is left out. */
 export const hushMove = () => void (hushedAt = performance.now())
 
 /**
- * The sound of a Legendary move whose piece lands at `landsAt` (performance.now()), so that you hear it land as you see it:
+ * The sound of a Brilliant move whose piece lands at `landsAt` (performance.now()), so that you hear it land as you see it:
  * the time the sound takes to reach the speakers is allowed for. Returns what ends it, when you move on.
  */
 export function playLegendary(volume: number, landsAt: number): () => void {
@@ -339,7 +339,7 @@ export function playSound(kind: SoundKind, volume: number) {
     const { ctx, master } = audio()
     master.gain.value = volume
     let t = ctx.currentTime + 0.005
-    // A game that ends on a Legendary move: not before it has landed.
+    // A game that ends on a Brilliant move: not before it has landed.
     if (kind === 'end') t = Math.max(t, boomAt + 0.7)
     const out = ctx.createGain()
     out.connect(master)

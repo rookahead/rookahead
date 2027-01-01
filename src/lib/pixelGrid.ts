@@ -18,6 +18,7 @@ const root = () => document.documentElement
 function apply() {
   const free = root().classList.contains(RESIZING)
   root().style.setProperty('--pixel-unit', `${unit}px`)
+  root().style.setProperty('--screen-pixel', `${1 / devicePixelRatio}px`)
   // 1/64px: the browser's own layout step, so the board follows every pixel of the drag.
   root().style.setProperty('--board-step', free ? '0.015625px' : `${8 * unit}px`)
 }

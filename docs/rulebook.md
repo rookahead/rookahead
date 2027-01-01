@@ -11,7 +11,7 @@ counts however obvious it is.
 ## The verdicts people see
 
 Every move gets one of the verdicts below, with its badge on the board. The summary counts all of them but Forced.
-The move list and the graph have badges only for Legendary, Clutch, Slip, Mistake, Miss and Blunder. Fix your mistakes takes Mistakes, Misses and
+The move list and the graph have badges only for Legendary, Brilliant, Clutch, Slip, Mistake, Miss and Blunder. Fix your mistakes takes Mistakes, Misses and
 Blunders, not Slips.
 
 ## Words used below
@@ -33,7 +33,7 @@ Blunders, not Slips.
 - **Sacrifice**: you give up material and don't get as much back.
   - **An even trade is never a sacrifice.** What counts is what the opponent takes back. If you take a
     piece and they take one of yours worth the same, nothing was given up: 8…Bxc3 9.Bxc3 (bishop for
-    knight) is a trade, so 8…Bxc3 can't be Legendary. If the game goes on 9…Nxe4 10.Qxe4, that knight
+    knight) is a trade, so 8…Bxc3 can't be Brilliant. If the game goes on 9…Nxe4 10.Qxe4, that knight
     is 9…Nxe4's sacrifice, not 8…Bxc3's: once you capture something yourself, a new exchange begins.
     But a capture that leaves something bigger to be taken isn't an even trade: 12.dxe5 took a pawn and
     left the b5 bishop, 12…Rxb5 took it, and that's a sacrifice of a bishop for a pawn.
@@ -53,6 +53,11 @@ Blunders, not Slips.
     is a trade of queens and a bishop for a knight, though the e3 knight had stood between the queens. Nor
     is taking back something you could have taken all along: 1.Nxe5 dxe5 2.Qxa4, when the rook on a4 was
     there for the taking before.
+  - **So does pulling a piece off something of yours.** If you could have taken it all along, but the piece that
+    takes yours would then have taken as much in return, and the move is the only good one, it's a sacrifice:
+    37.Rd7 Rxd7 38.Bxc4 (Kasparov–Topalov) wins the queen, where 37.Bxc4 Rxb2+ loses White's too and only draws.
+  - A move that takes something with check offers only the piece it moved. What already hung was offered before:
+    26.Qxd4+ takes a pawn and leaves the a5 knight to the king, but 25.Re7+ is what gave it up.
   - Where the game went the engine's way (the opponent answered as the engine expected), the game's own
     moves have to show the sacrifice too. The engine's line may throw in a check that gives more away,
     where the player simply took back: 22.Nd5 Nbxd5 (Kasparov–Topalov) is a trade, because the game went
@@ -108,11 +113,11 @@ Two mates are the same winning chance, so between them the distance decides whic
 the faster mate, or the longer defence. A slower mate, or walking into a mate the engine would put off, is
 never Best.
 
-Then three verdicts can replace the one from the scale.
+Then four verdicts can replace the one from the scale.
 
-### Legendary
-First of all, Legendary is always a sacrifice. A move that only trades evenly, however strong, is never
-Legendary. Replaces Best, Strong or Solid. Either of two ways:
+### Brilliant
+First of all, Brilliant is always a sacrifice. A move that only trades evenly, however strong, is never
+Brilliant. Replaces Best, Strong or Solid. Either of two ways:
 
 **A sound sacrifice.** All of:
 1. The loss is under 3.5% (from a level game, about 0.4 of a pawn), or it's the engine's own move, which
@@ -124,13 +129,33 @@ Legendary. Replaces Best, Strong or Solid. Either of two ways:
 4. Before it you weren't already completely winning (under 97%): giving away material in a game that's
    already won isn't a feat. Except when the sacrifice can't be taken: the opponent's best line declines
    it, because taking loses. 21…Qf2 at −23.89 offers the queen, and 22.Rxf2 runs into a back-rank mate.
+5. It still holds after a longer look: a review searches the position again, to depth 24 or 5 million positions.
+   If another move turns out more than 3.5% better, it isn't Brilliant (nor Clutch). If another turns out about as good, it's no longer
+   the only good move. 28.Qc3 (Kasparov–Topalov) looks best at depth 16, and 28.Ra7 wins. The evaluation shown
+   and the best move stay the review's. A move tried in a side line doesn't get this look.
 
 **A mating sacrifice.** All of: it's the engine's top move and the fastest mate, and it's a sacrifice.
 (Rule 4 doesn't apply: you were winning, but only through this move.) Example:
 29.Rc4+ dxc4 30.Qd8#, giving up a rook to mate in 2 where anything else takes 4 or more.
 
+### Legendary
+Meant to be rare: most games have none. A Brilliant move, and all of:
+1. Few people would find it: fewer than 2 in 100 players rated 1400. That's the guess of Maia-3 (src/maia), a
+   model trained on the moves people really play, asked about the position before the move. The rating is the
+   same for everyone, so a move's verdict never depends on who played it.
+2. It's the only good move.
+3. It's the player's first in the game. The rest of the attack is Brilliant.
+
+In Kasparov–Topalov that's 25.Re7+ (1.8%). 24.Rxd4 (0.1%) is Brilliant, because 24.Nc6+ was nearly as good, and
+so are 30.Rxb7 (13%), 36.Bf1 (1.9%) and 37.Rd7 (0.2%), which come after it. In the Opera Game 10.Nxb5 (26%) and
+16.Qb8+ (12%) are Brilliant.
+
+The model runs on your device and loads only for a game with a Brilliant move that was the only good one. When it can't load, or takes
+longer than 20 seconds, the move stays Brilliant. Against the coach and in Bootcamp a move is judged as it's
+played, so it's Brilliant there, and the review says if it was Legendary.
+
 ### Clutch
-The only move. Replaces Best, when the move isn't Legendary. It doesn't have to be hard to find: a free
+The only move. Replaces Best, when the move isn't Brilliant or Legendary. It doesn't have to be hard to find: a free
 capture, or an attacked piece moved to its one safe square, counts when nothing else works (10.cxb4
 taking a knight left on b4; 9.Bb3, the bishop's only safe square after 8…b5; 54.Rxb1, taking a queen
 that promoted with check, where everything else is mated; 8.Nd5# in Légal's mate, where every other move
@@ -183,11 +208,12 @@ These are where the rules draw their lines. Tuning them on real games is allowed
 | Only move (Clutch), even keeping an advantage: second-best gives up at least | 20% (a Blunder) |
 | Level or better | 45% (about −0.5) |
 | Holding, not lost (Clutch) | 30% (about −2.3) |
-| Legendary: loss at most | 3.5% |
-| Already completely winning (Legendary) | 97% |
+| Brilliant: loss at most | 3.5% |
+| Legendary: 1400s who'd find it, under | 10% |
+| Already completely winning (Brilliant) | 97% |
 | Sacrifice: material given up | 2 pawns or more |
 | Only fast mate (Clutch) | mate in 2+, next-best 3+ moves longer |
-| Fastest mate (Legendary) | mate in 2+, next-best 2+ moves longer |
+| Fastest mate (Brilliant) | mate in 2+, next-best 2+ moves longer |
 | Miss: back to where you were, within | 5% |
 | Missed win | from 80%+ to 60% or less |
 

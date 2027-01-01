@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 
-// What arrives together (your games, then the Legendary moves read from them a moment later) comes in
+// What arrives together (your games, then the Brilliant moves read from them a moment later) comes in
 // as one transition: a second one started meanwhile would cut the first short. Anything later waits
 // for the one on screen to finish, a change of page included.
 const BATCH_MS = 60

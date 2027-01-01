@@ -479,6 +479,24 @@ describe('book, great, brilliant, miss, forced', () => {
     expect(isSacrifice(before, after, ['e3d5', 'g5c1', 'd5f6', 'g7f6', 'd1c1'], 'black')).toBe(false)
   })
 
+  it('counts a rook that pulls a rook off our queen, where taking theirs at once loses ours', () => {
+    // 37.Rd7 Rxd7 38.Bxc4: taken at once, 37.Bxc4 Rxb2+ is only a draw (Kasparov–Topalov).
+    const before = '7r/1R3p1p/6p1/1p6/2q5/5PP1/1Q1r3P/1K1k1B2 w - - 6 37'
+    const after = '7r/3R1p1p/6p1/1p6/2q5/5PP1/1Q1r3P/1K1k1B2 b - - 7 37'
+    const pv = ['d2d7', 'f1c4', 'b5c4', 'b2h8']
+    expect(sacrifice(before, after, pv, 'white', Infinity, true)).not.toBeNull()
+    // With other good moves it's only a way to win the queen.
+    expect(sacrifice(before, after, pv, 'white')).toBeNull()
+  })
+
+  it('does not count a piece left where it already hung by a move that takes something with check', () => {
+    // 26.Qxd4+ Kxa5: 25.Re7+ gave the knight up, and the queen only takes a pawn (Kasparov–Topalov).
+    const before = 'b2r3r/4Rp1p/pk1q1np1/Np1P4/3p1Q2/P4PPB/1PP4P/1K6 w - - 2 26'
+    const after = 'b2r3r/4Rp1p/pk1q1np1/Np1P4/3Q4/P4PPB/1PP4P/1K6 b - - 0 26'
+    const older = 'b2r3r/k3Rp1p/p2q1np1/Np1P4/3p1Q2/P4PPB/1PP4P/1K6 b - - 1 25'
+    expect(sacrifice(before, after, ['b6a5', 'b2b4', 'a5a4', 'd4c3'], 'white', Infinity, true, older)).toBeNull()
+  })
+
   it('does not count winning something back elsewhere, that was there to take all along', () => {
     // 1.Nxe5 dxe5 2.Qxa4: the rook on a4 could have been taken at once; the knight bought nothing.
     expect(isSacrifice('4k3/8/3p4/4p3/r7/5N2/8/3QK3 w - - 0 1', '4k3/8/3p4/4N3/r7/8/8/3QK3 b - - 0 1', ['d6e5', 'd1a4'], 'white')).toBe(false)
@@ -511,7 +529,7 @@ describe('book, great, brilliant, miss, forced', () => {
     it('is not "brilliant" when the engine line takes the piece that already hung', () => {
       const take = (before: Partial<ReviewedPosition> & { score: Score }, after: Score) =>
         (({ line, evals }) => classifyGame(line, evals).moves[line[1].id].cls)(game(['h5h3'], [{ bestMove: 'h5h3', ...before }, { score: after, pv: ['d4c6', 'h3h1'] }], start))
-      expect(take({ score: mate(-3), second: cp(-518) }, mate(-2))).toBe('great') // the only fast mate: Clutch, not Legendary
+      expect(take({ score: mate(-3), second: cp(-518) }, mate(-2))).toBe('great') // the only fast mate: Clutch, not Brilliant
       expect(take({ score: cp(-300), second: cp(-280) }, cp(-300))).toBe('best')
     })
 
@@ -709,7 +727,8 @@ describe('commentary', () => {
   it('writes natural headlines', () => {
     const base = { nodeId: 'x', ply: 1, color: 'white' as const, winBefore: 50, winAfter: 50, loss: 0, accuracy: 100, score: cp(0) }
     const headline = (cls: Parameters<typeof moveHeadline>[1]['cls']) => moveHeadline('Nf3', { ...base, cls })
-    expect(headline('brilliant')).toBe('Nf3 is legendary!')
+    expect(headline('legendary')).toBe('Nf3 is legendary!')
+    expect(headline('brilliant')).toBe('Nf3 is brilliant!')
     expect(headline('great')).toBe('Nf3 is clutch!')
     expect(headline('best')).toBe('Nf3 is best')
     expect(headline('excellent')).toBe('Nf3 is strong')
@@ -726,10 +745,10 @@ describe('commentary', () => {
 describe('the verdicts shown', () => {
   const labels = (list: Iterable<MoveClass>) => [...list].map((cls) => CLASS_INFO[cls].label)
   it('are all of them but Forced in the summary, best first', () => {
-    expect(labels(VERDICTS)).toEqual(['Legendary', 'Clutch', 'Best', 'Strong', 'Solid', 'Theory', 'Slip', 'Mistake', 'Miss', 'Blunder'])
+    expect(labels(VERDICTS)).toEqual(['Legendary', 'Brilliant', 'Clutch', 'Best', 'Strong', 'Solid', 'Theory', 'Slip', 'Mistake', 'Miss', 'Blunder'])
   })
-  it('are the six that matter on the graph', () => {
-    expect(labels(NOTABLE)).toEqual(['Legendary', 'Clutch', 'Slip', 'Mistake', 'Miss', 'Blunder'])
+  it('are the seven that matter on the graph', () => {
+    expect(labels(NOTABLE)).toEqual(['Legendary', 'Brilliant', 'Clutch', 'Slip', 'Mistake', 'Miss', 'Blunder'])
   })
   it('each have a mark to draw', () => {
     expect(Object.keys(MARKS).sort()).toEqual(Object.keys(CLASS_INFO).sort())
@@ -775,7 +794,7 @@ describe('the only fast mate', () => {
 })
 
 describe('a deflection', () => {
-  it('marks 11…Nxg3 Legendary: 12.hxg3 opens the h-file to the h1 rook, and anything else loses it too', () => {
+  it('marks 11…Nxg3 Brilliant: 12.hxg3 opens the h-file to the h1 rook, and anything else loses it too', () => {
     const { line, evals, deep } = (() => {
       const fx = centerGame as { pgn: string; evals: Record<string, PositionEval>; deep: Record<string, DeepLine[]> }
       return { line: mainline(treeFromPgn(fx.pgn).tree), evals: fx.evals, deep: fx.deep }

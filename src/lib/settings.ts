@@ -86,7 +86,7 @@ export interface Settings {
   threads: number
   /** A reviewed move's classification badge on its square. */
   classOnBoard: boolean
-  /** A Legendary move flies over a darkened board (lib/legendaryFlight.ts). */
+  /** A Brilliant move flies over a darkened board (lib/legendaryFlight.ts). */
   moveEffects: boolean
   /** Moves written with piece figurines (♞f3) or letters (Nf3). */
   notation: 'figurine' | 'letter'

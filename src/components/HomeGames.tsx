@@ -42,7 +42,7 @@ function daySummary(day: GameDay): string {
 
 /**
  * Home's My games: your latest games as a plain list, each with when it was played, your accuracy once reviewed
- * and a badge for a Legendary move.
+ * and a badge for a Brilliant move.
  */
 export function HomeGames({ games, reviews, onOpen, error, recent, theirs }: Props) {
   const shown = games.slice(0, recent ?? HOME_GAMES)
@@ -100,7 +100,7 @@ function GameRow({ game, review, onOpen, when = 'day', theirs }: { game: MyGame;
       className="home-game"
       onClick={() => onOpen(game, review)}
       title={[ended, game.opening].filter(Boolean).join(' · ') || undefined}
-      aria-label={`${WORD[game.result]} against ${opponent.name}, ${game.time}${at === game.time ? '' : `, ${at}`}${ended ? `, ${ended}` : ''}. ${legendary ? `${legendary} Legendary ${legendary === 1 ? 'move' : 'moves'}. ` : ''}${medals.length ? `${medals.filter((m) => m !== 'legendary').map((m) => MEDALS[m].label).join(', ')}. ` : ''}${theirs ? `${review && mine != null ? `${mine.toFixed(1)} accuracy. ` : ''}Open the game` : review ? `Your accuracy ${mine != null ? mine.toFixed(1) : 'unknown'}: open the review` : 'Review it'}`}
+      aria-label={`${WORD[game.result]} against ${opponent.name}, ${game.time}${at === game.time ? '' : `, ${at}`}${ended ? `, ${ended}` : ''}. ${legendary ? `${legendary} Brilliant ${legendary === 1 ? 'move' : 'moves'}. ` : ''}${medals.length ? `${medals.filter((m) => m !== 'legendary').map((m) => MEDALS[m].label).join(', ')}. ` : ''}${theirs ? `${review && mine != null ? `${mine.toFixed(1)} accuracy. ` : ''}Open the game` : review ? `Your accuracy ${mine != null ? mine.toFixed(1) : 'unknown'}: open the review` : 'Review it'}`}
     >
       {/* How it went, in the result's colour. */}
       <ResultMark result={game.result} />

@@ -288,9 +288,9 @@ export interface GameStats {
   accuracy: number | null
   /** Change against the 10 before them (needs at least 3 of those). */
   trend: number | null
-  /** Your Legendary moves in games played in the last 7 days. */
+  /** Your Brilliant moves in games played in the last 7 days. */
   legendary: number
-  /** Your Legendary moves in all your reviewed games: the Legendary moves page. */
+  /** Your Brilliant moves in all your reviewed games: the Brilliant moves page. */
   legendaryAll: number
   reviewed: number
   /** Your accuracy in your last 10 reviewed games, oldest first (for a trend line). */
@@ -307,7 +307,7 @@ export function gameStats(games: MyGame[], reviews: Record<string, CachedReview>
   const last = accuracies.slice(0, 10)
   const before = accuracies.slice(10, 20)
   const weekAgo = now - 7 * 86400000
-  // By when the game was played, like the Legendary moves page: a review's own date moves when it's graded again.
+  // By when the game was played, like the Brilliant moves page: a review's own date moves when it's graded again.
   const thisWeek = mine.filter((m) => m.endedAt >= weekAgo)
   return {
     accuracy: last.length ? mean(last) : null,

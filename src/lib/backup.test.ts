@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { PositionEval } from '../hooks/useAnalysis'
-import { backUp, type DeepLine } from './backup'
+import { backUp, confirmed, type DeepLine } from './backup'
 import { classifyGame } from './classify'
 import { cloudOpening } from './cloudEval'
 import { addLine, createTree, mainline, ROOT_ID, treeFromPgn, type MoveNode } from './tree'
@@ -294,8 +294,16 @@ describe('Kasparov–Topalov, Wijk aan Zee 1999', () => {
       expect(cls('b4+', 53)).toBe('great')
     })
 
-    it('marks the famous sacrifices Legendary', () => {
-      for (const [san, ply] of [['Rxd4', 47], ['Re7+', 49], ['Qxd4+', 51], ['Rxb7', 59], ['Bf1', 71]] as const) expect(cls(san, ply)).toBe('brilliant')
+    it('marks the famous sacrifices Brilliant', () => {
+      for (const [san, ply] of [['Rxd4', 47], ['Re7+', 49], ['Rxb7', 59], ['Bf1', 71], ['Rd7', 73]] as const) expect(cls(san, ply)).toBe('brilliant')
+    })
+
+    it('calls 26.Qxd4+ Clutch: it takes a pawn with check, and 25.Re7+ had offered the knight it leaves', () => {
+      expect(cls('Qxd4+', 51)).toBe('great')
+    })
+
+    it('doesn’t call 28.Qc3 Brilliant: 28.Ra7 wins', () => {
+      expect(['brilliant', 'great']).not.toContain(cls('Qc3', 55))
     })
   })
 })
@@ -352,5 +360,34 @@ describe('the opening from the Lichess cloud', () => {
     // And it doesn't ask again for a while.
     expect(await cloudOpening(line.map((n) => n.fen), new AbortController().signal)).toEqual({})
     expect(refused).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('a longer look before a move is called Brilliant', () => {
+  const own = { score: cp(60), second: cp(-300), secondMove: 'a7a6' }
+  const look = (...lines: [string, Score][]) => confirmed(own, 'd4c3', lines.map(([move, score]) => ({ move, score, pv: [move] })), 'white')
+
+  it('keeps how far ahead it was when nothing came nearer', () => {
+    expect(look(['d4c3', cp(90)], ['e7a7', cp(-400)])).toBe(own)
+  })
+
+  it('brings up a move that turns out as good', () => {
+    const { score, second, secondMove } = look(['d4c3', cp(90)], ['e7a7', cp(90)])
+    expect([score, second, secondMove]).toEqual([cp(60), cp(60), 'e7a7'])
+  })
+
+  it('puts a better move ahead of it, and leaves the game’s score alone', () => {
+    const { score, second } = look(['e7a7', cp(500)], ['d4c3', cp(90)])
+    expect(score).toEqual(cp(60))
+    expect(second!.value).toBeGreaterThan(200)
+    // The move isn't even among the best three: as far behind as the third.
+    expect(look(['e7a7', cp(500)], ['e7e6', cp(300)], ['e7e5', cp(90)]).second).toEqual(second)
+  })
+
+  it('tells how long another mate takes', () => {
+    const mate = (value: number): Score => ({ type: 'mate', value })
+    const mating = { score: mate(2), second: cp(300), secondMove: 'a7a6' }
+    const out = confirmed(mating, 'd4c3', [{ move: 'd4c3', score: mate(2), pv: [] }, { move: 'e7a7', score: mate(3), pv: [] }], 'white')
+    expect(out.second).toEqual(mate(3))
   })
 })

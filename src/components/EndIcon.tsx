@@ -1,11 +1,12 @@
 import type { ReactNode } from 'react'
 import type { EndKind } from '../lib/gameEnd'
+import { Badge } from './ClassIcon'
 import { SolidGlyph } from './NavIcons'
 import { ROOK_CUP } from './ResultMark'
 import { COACH_HEAD } from './RookCoach'
 
 // How a game ended, and a move's verdict said in full: a badge stamped on the square's corner, its word sliding out
-// from behind it and back, as a Legendary move's name does.
+// from behind it and back, as a Brilliant move's name does.
 
 const RED = '#d4433a'
 const BLUE = '#1b4ef5'
@@ -21,8 +22,7 @@ const IN_TILE = 'translate(50 50) scale(.66) translate(-60 -53)'
 export function EndBadge({ kind }: { kind: EndKind }) {
   const tone = END_COLOR[kind]
   return (
-    <svg className="class-icon" viewBox="0 0 100 100" aria-hidden>
-      <rect x="4" y="4" width="92" height="92" rx="17" fill={tone} stroke="#fff" strokeWidth="6" />
+    <Badge color={tone}>
       {kind === 'winner' && <path transform={IN_TILE} d={ROOK_CUP} fill="#fff" />}
       {kind === 'draw' && <SolidGlyph name="draw" x={15} y={15} size={70} fill="#fff" />}
       {tone === RED && (
@@ -31,7 +31,7 @@ export function EndBadge({ kind }: { kind: EndKind }) {
           <path transform={IN_TILE} d="M37 44L53 60M53 44L37 60M67 44L83 60M83 44L67 60" fill="none" stroke={RED} strokeWidth="8" strokeLinecap="round" />
         </>
       )}
-    </svg>
+    </Badge>
   )
 }
 

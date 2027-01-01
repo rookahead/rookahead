@@ -12,6 +12,7 @@ import type { Score } from './uci'
 // book / great / brilliant / miss are our own heuristics on top.
 
 export type MoveClass =
+  | 'legendary'
   | 'brilliant'
   | 'great'
   | 'best'
@@ -25,7 +26,7 @@ export type MoveClass =
   | 'forced'
 
 /** The summary's verdicts, best first. Forced isn't one: it says nothing about how you played. */
-export const VERDICTS: MoveClass[] = ['brilliant', 'great', 'best', 'excellent', 'good', 'book', 'inaccuracy', 'mistake', 'miss', 'blunder']
+export const VERDICTS: MoveClass[] = ['legendary', 'brilliant', 'great', 'best', 'excellent', 'good', 'book', 'inaccuracy', 'mistake', 'miss', 'blunder']
 
 /**
  * Rookahead's own names and badge colours. Internal ids (and the share-link codes) keep the old names; only these
@@ -33,8 +34,9 @@ export const VERDICTS: MoveClass[] = ['brilliant', 'great', 'best', 'excellent',
  * words take verdictColor instead, which follows the theme.
  */
 export const CLASS_INFO: Record<MoveClass, { label: string; color: string; words: string }> = {
-  brilliant: { label: 'Legendary', color: '#8b5cf6', words: '#a584fa' },
-  great: { label: 'Clutch', color: '#3c6bd7', words: '#7fa0f0' },
+  legendary: { label: 'Legendary', color: '#6a35e0', words: '#a180ec' },
+  brilliant: { label: 'Brilliant', color: '#00a9a9', words: '#00a9a9' },
+  great: { label: 'Clutch', color: '#1b44c6', words: '#708eeb' },
   best: { label: 'Best', color: '#4f9a3c', words: '#4f9a3c' },
   excellent: { label: 'Strong', color: '#4f9a3c', words: '#4f9a3c' },
   good: { label: 'Solid', color: '#7a9a68', words: '#7a9a68' },
@@ -49,12 +51,18 @@ export const CLASS_INFO: Record<MoveClass, { label: string; color: string; words
 /** A verdict's colour for words on the page, in either theme (index.css, --verdict-*). */
 export const verdictColor = (cls: MoveClass) => `var(--verdict-${cls})`
 
+/** The sacrifices: a Brilliant one, and a Legendary one, which few would find. What a Brilliant move gets, both get. */
+export const SACRIFICES: ReadonlySet<MoveClass> = new Set(['legendary', 'brilliant'])
+
+/** How many of them a side played. */
+export const sacrificesIn = (counts: Record<MoveClass, number>) => counts.legendary + counts.brilliant
+
 /** The badges with a black mark (yellow and the reds); the others' marks are white. */
 export const DARK_MARKS: ReadonlySet<MoveClass> = new Set(['inaccuracy', 'mistake', 'miss', 'blunder'])
 export const MARK_INK = '#140c0a'
 
 /** The verdicts that matter most: the only ones with a badge (and a colour) in the move list and on the graph. */
-export const NOTABLE: ReadonlySet<MoveClass> = new Set(['brilliant', 'great', 'inaccuracy', 'mistake', 'miss', 'blunder'])
+export const NOTABLE: ReadonlySet<MoveClass> = new Set(['legendary', 'brilliant', 'great', 'inaccuracy', 'mistake', 'miss', 'blunder'])
 
 /**
  * Expected-point loss bands for every move other than the engine's own (docs/rulebook.md):
@@ -62,17 +70,20 @@ export const NOTABLE: ReadonlySet<MoveClass> = new Set(['brilliant', 'great', 'i
  */
 export const LOSS_BANDS = { excellent: 0.02, good: 0.05, inaccuracy: 0.1, mistake: 0.2 } as const
 
-/** "Equal or better" for Great and Legendary: a draw, or a slightly worse position that holds (about -0.5). */
+/** "Equal or better" for Great and Brilliant: a draw, or a slightly worse position that holds (about -0.5). */
 const HOLDS = 45
 
 /**
  * The verdict rules' version. Bump it whenever docs/rulebook.md changes a verdict: a saved review graded
  * under older rules is reviewed again when it's opened, rather than showing verdicts the rules no longer give.
  */
-export const RULES_VERSION = 13
+export const RULES_VERSION = 15
 
-/** A Legendary sacrifice may fall this far short of the best move (expected points). */
-export const LEGENDARY_LOSS = 0.035
+/** A Brilliant move is Legendary when it's the only good one and fewer than this many in a hundred players rated 1400 would find it (hardToFind.ts). */
+export const FEW = 2
+
+/** A Brilliant sacrifice may fall this far short of the best move (expected points). */
+export const BRILLIANT_LOSS = 0.035
 
 /** Clutch's only move: the second-best move gives up at least this much (expected points). */
 const ONLY_MOVE_LOSS = 0.09
@@ -93,6 +104,8 @@ export interface ReviewedPosition {
   pv: string[]
   /** Score of the second-best move, when the review ran with MultiPV 2. */
   second?: Score
+  /** How many in a hundred players rated 1400 would play `uci` here: known for a Brilliant move (hardToFind.ts). */
+  found?: { uci: string; by: number }
 }
 
 export interface MoveReview {
@@ -115,6 +128,8 @@ export interface MoveReview {
   missedMate?: number
   /** The mover had mate in this many moves and the move keeps a mate, but a longer one. */
   fasterMate?: number
+  /** A Brilliant move that was the only good one, so it can be Legendary. */
+  onlyGood?: boolean
 }
 
 export interface GameReport {
@@ -212,9 +227,12 @@ function findSacrifice(beforeFen: string, afterFen: string, pv: string[], color:
   const older = olderFen ? new Chess(olderFen) : null
   // Lost already: a piece that hung before the opponent's last move too, a pawn they just attacked, or
   // anything no move could have saved (a piece forked with the king, 29…Ne4+ 30.Kf4).
+  // And a move that takes something with check offers only what it moved: the rest was offered before it
+  // (26.Qxd4+ leaves the a5 knight, which 25.Re7+ gave up).
+  const takesWithCheck = new Chess(afterFen).inCheck() && materialBalance(afterFen, color) > materialBalance(beforeFen, color)
   const hungAlready = (sq: Square, type: string) =>
-    hanging(before, sq, type, us) && (type === 'p' || (!stillHanging && (!older || hanging(older, sq, type, us))) || !savable(before, sq, type, us))
-  const accepted = acceptedSacrifice(beforeFen, afterFen, pv, color, expected, hungAlready)
+    hanging(before, sq, type, us) && (type === 'p' || takesWithCheck || (!stillHanging && (!older || hanging(older, sq, type, us))) || !savable(before, sq, type, us))
+  const accepted = acceptedSacrifice(beforeFen, afterFen, pv, color, expected, stillHanging, hungAlready)
   if (accepted) return { kind: accepted, declined: false }
   const offered = offeredSacrifice(beforeFen, afterFen, pv, color, hungAlready)
   return offered ? { kind: offered, declined: true } : null
@@ -246,7 +264,7 @@ export function isSacrifice(beforeFen: string, afterFen: string, pv: string[], c
  * tactic still counts, as in 18…Nxe4 19.dxe4 d3, which only regains the piece two moves on.
  * A piece that was left hanging again (`hungAlready`) counts as lost already.
  */
-function acceptedSacrifice(beforeFen: string, afterFen: string, pv: string[], color: Color, expected: number, hungAlready: (sq: Square, type: string) => boolean): Sacrifice | null {
+function acceptedSacrifice(beforeFen: string, afterFen: string, pv: string[], color: Color, expected: number, onlyGood: boolean, hungAlready: (sq: Square, type: string) => boolean): Sacrifice | null {
   const material = materialBalance(beforeFen, color)
   // Only an eval two pawns or more below the material count means material is already lost
   // (a pinned or trapped piece); less is just compensation.
@@ -288,10 +306,14 @@ function acceptedSacrifice(beforeFen: string, afterFen: string, pv: string[], co
     // off that line (11…Nxg3 12.hxg3 Qxh1, the h2 pawn deflected from between the queen and the rook).
     // Only as much back is still a trade (13.Bh4 Nxc3 14.Bxe6, a knight for a bishop), and so is more, if
     // the piece that took it is taken in turn (29…Qg5 30.Nxd5 Qxc1 31.Nf6+ gxf6 32.Rxc1).
+    // The same when the taker was pulled off something of ours it would have taken in return, if that was the
+    // only good move (37.Rd7 Rxd7 38.Bxc4 wins the queen, where 37.Bxc4 Rxb2+ loses White's too).
     if (ours && pieceTaken) {
       if (balance() <= baseline - 1) return kind()
+      if (!move.captured || !takerFrom) return null
       const retaken = chess.attackers(move.to, move.color === 'w' ? 'b' : 'w').length > 0
-      return move.captured && takerFrom && crosses(move.from, move.to, takerFrom) && balance() - (retaken ? VALUES[move.piece] : 0) > baseline ? kind() : null
+      const pulledOff = crosses(move.from, move.to, takerFrom) || (onlyGood && takenInReturn(beforeFen, move, takerFrom))
+      return pulledOff && balance() - (retaken ? VALUES[move.piece] : 0) > baseline ? kind() : null
     }
     // Once the mover captures something itself, a new exchange begins: what's lost after it
     // belongs to that move, not this one (8…Bxc3 9.Bxc3 Nxe4 10.Qxe4: the knight is 9…Nxe4's).
@@ -299,6 +321,18 @@ function acceptedSacrifice(beforeFen: string, afterFen: string, pv: string[], co
     if (!ours && move.captured && down()) pieceTaken = true
   }
   return pieceTaken ? kind() : null
+}
+
+/** Made at once instead, would this capture let the piece on `taker` take something worth as much? */
+function takenInReturn(beforeFen: string, capture: { from: Square; to: Square; captured?: string }, taker: Square): boolean {
+  const chess = new Chess(beforeFen)
+  if (chess.get(capture.to)?.type !== capture.captured) return false
+  try {
+    chess.move({ from: capture.from, to: capture.to, promotion: 'q' })
+  } catch {
+    return false
+  }
+  return chess.moves({ verbose: true }).some((m) => m.from === taker && m.captured && VALUES[m.captured] >= VALUES[capture.captured!])
 }
 
 /** Does a straight or diagonal move from `from` to `to` pass over `sq` (between them, not on either end)? */
@@ -409,6 +443,8 @@ export function classifyGame(line: MoveNode[], evals: Record<string, ReviewedPos
   const moves: Record<string, MoveReview> = {}
   const counts = { white: emptyCounts(), black: emptyCounts() }
   let stillInBook = true
+  // Legendary is the one move of a game: a player's first, and the rest of the attack is Brilliant.
+  const legendary = { white: false, black: false }
 
   for (let i = 1; i < line.length; i++) {
     const parent = line[i - 1]
@@ -427,6 +463,7 @@ export function classifyGame(line: MoveNode[], evals: Record<string, ReviewedPos
     const legalMoves = new Chess(parent.fen).moves().length
 
     let cls: MoveClass
+    let onlyGood = false
     // A book move that would be a Mistake or worse gets graded instead, and theory ends there.
     if (stillInBook && isBook(node.fen) && (playedBest || loss < LOSS_BANDS.inaccuracy)) {
       cls = 'book'
@@ -449,7 +486,6 @@ export function classifyGame(line: MoveNode[], evals: Record<string, ReviewedPos
       // short of leaving us clearly winning. A mating sacrifice only needs the fastest mate, 2+ moves
       // ahead of the next-best.
       let onlyMove = false
-      let onlyGood = false
       let onlyMate = false
       let fastestMate = false
       if (playedBest && before.second && legalMoves > 1) {
@@ -465,7 +501,7 @@ export function classifyGame(line: MoveNode[], evals: Record<string, ReviewedPos
         fastestMate = mate !== null && mate >= 2 && (secondMate === null || secondMate >= mate + 2)
       }
 
-      // Legendary (docs/rulebook.md): a sacrifice at most 3.5% short of the best move that leaves us level
+      // Brilliant (docs/rulebook.md): a sacrifice at most 3.5% short of the best move that leaves us level
       // or better, when we weren't already completely winning — not even with a mate on the board: at
       // review depth the engine often misses a second, slightly longer mate. A sacrifice the opponent does
       // best to decline (it can't safely be taken) counts even then. Giving up the exchange must also be
@@ -477,9 +513,13 @@ export function classifyGame(line: MoveNode[], evals: Record<string, ReviewedPos
       // may throw in a check that gives more up (22.Nd5 Nbxd5 23.Nc6+ Bxc6), where the game just took back.
       const played = line.slice(i + 1, i + 5).flatMap((n) => (n.uci ? [n.uci] : []))
       const sac = gradable ? offered(after.pv) && (played[0] !== after.pv[0] || played.length < 2 ? offered(after.pv) : offered(played)) : null
-      const soundSac = sac !== null && (playedBest || loss < LEGENDARY_LOSS) && winAfter >= HOLDS && (winBefore < 97 || sac.declined) && (sac.kind !== 'exchange' || onlyGood)
+      // A longer look can find a better move than the engine's own (confirmed, backup.ts): then it wasn't so sound.
+      const outdone = before.second !== undefined && moverWin(before.second, color) - winBefore > BRILLIANT_LOSS * 100
+      const soundSac = sac !== null && !outdone && (playedBest || loss < BRILLIANT_LOSS) && winAfter >= HOLDS && (winBefore < 97 || sac.declined) && (sac.kind !== 'exchange' || onlyGood)
       if (soundSac || (sac !== null && fastestMate)) {
-        cls = 'brilliant'
+        // Legendary: the only good move, and few would find it. Until that's known, it's Brilliant.
+        cls = onlyGood && !legendary[color] && before.found?.uci === node.uci && before.found.by < FEW ? 'legendary' : 'brilliant'
+        if (cls === 'legendary') legendary[color] = true
       } else if ((onlyMove || onlyMate) && !takesBack(line[i - 2], parent, node, color)) {
         // Clutch: the only move, however obvious (a free capture, an attacked piece to its one safe
         // square, the mate when every other move gives the game away), but not taking back what the
@@ -507,6 +547,7 @@ export function classifyGame(line: MoveNode[], evals: Record<string, ReviewedPos
       bestMove: playedBest || !before.bestMove ? undefined : before.bestMove,
       score: after.score,
     }
+    if (onlyGood && SACRIFICES.has(cls)) review.onlyGood = true
     const mate = mateIn(before.score, color)
     const mateAfter = mateIn(after.score, color)
     if (mate !== null && !playedBest && cls !== 'book' && cls !== 'forced') {
@@ -522,10 +563,10 @@ export function classifyGame(line: MoveNode[], evals: Record<string, ReviewedPos
 }
 
 /**
- * Would the best move here have been Legendary, had it been played? The same test the review uses, from its line alone:
+ * Would the best move here have been Brilliant, had it been played? The same test the review uses, from its line alone:
  * a sacrifice of the exchange also has to be the only good move, which a line can't show, so that's a no.
  */
-export function legendaryWasThere(fen: string, best: { pv: string[]; score: Score }): boolean {
+export function brilliantWasThere(fen: string, best: { pv: string[]; score: Score }): boolean {
   if (!best.pv[0]) return false
   const color = turnOf(fen)
   const chess = new Chess(fen)

@@ -8,11 +8,11 @@ import type { Color } from '../lib/evaluation'
 import { useBoardPrefs } from '../lib/boardPrefs'
 import { LAST_MOVE_COLORS, withStrength, type BoardTheme, type LastMoveColor, type Palette } from '../lib/settings'
 import { arrowsSvg, type Arrow, type ArrowKind } from '../lib/boardArrows'
-import { CLASS_INFO, DARK_MARKS, MARK_INK, type MoveClass } from '../lib/classify'
+import { CLASS_INFO, DARK_MARKS, MARK_INK, SACRIFICES, type MoveClass } from '../lib/classify'
 import type { EndMark } from '../lib/gameEnd'
 import { slideTime, smoothSlides, type Pace } from '../lib/boardSlide'
 import { freshBounds } from '../lib/freshBounds'
-import { BUMP, BUMP_MS, CONTACT_MS, FLIGHT, TAKEN, TAKEN_MS, flightOf, followFlight, type Spot } from '../lib/legendaryFlight'
+import { BUMP, BUMP_MS, CONTACT_MS, FLIGHT, TAKEN, TAKEN_MS, WAVES, flightOf, followFlight, type Spot } from '../lib/legendaryFlight'
 import { FALL_MS, fallOf } from '../lib/kingFall'
 import { mateSquares } from '../lib/mateSquares'
 import { BOARD_SETTLE, boardResizing } from '../lib/pixelGrid'
@@ -132,7 +132,7 @@ interface Props {
   quick?: boolean
   /** The game's clock, or Sprint: pieces slide faster the faster it's played. Left out where nothing is being played. */
   pace?: Pace
-  /** Arrived by stepping forward onto a Legendary move: the piece flies there (lib/legendaryFlight.ts). Left out where nobody steps through a game. */
+  /** Arrived by stepping forward onto a Brilliant move: the piece flies there (lib/legendaryFlight.ts). Left out where nobody steps through a game. */
   legendary?: boolean
   /** This move solved the puzzle: its piece rocks, or on mate the king falls and the squares it can't reach go red. */
   finish?: boolean
@@ -366,14 +366,14 @@ export function Board({ fen, orientation, lastMove, shapes, theme, coordinates, 
   const endOnLanding = Boolean(lastMove && endList.some((m) => m.square === lastMove[1]))
   const badge = (annotation || wrong || right) && lastMove && !endOnLanding ? squarePosition(lastMove[1], orientation) : null
   const badgeKey = badge ? `${lastMove!.join('')}-${annotation ?? (right ? 'right' : 'wrong')}` : ''
-  const celebrate = Boolean(legendary) && moveEffects && annotation === 'brilliant'
-  // A Legendary move's squares take its purple (every other verdict leaves them the last move's colour).
-  const legendSquares = annotation === 'brilliant' && move ? move : null
+  const celebrate = Boolean(legendary) && moveEffects && annotation !== undefined && SACRIFICES.has(annotation)
+  // A Brilliant move's squares take its purple (every other verdict leaves them the last move's colour).
+  const legendSquares = annotation === 'legendary' && move ? move : null
   // Each badge's timing is worked out when it first appears, from when the position before came in.
   // The badge itself waits for that (a re-render before the frame is painted), so it never starts with the wrong one.
   const shownAt = useRef({ fen, at: -Infinity })
   const [badgeShown, setBadgeShown] = useState<{ key: string; timing: BadgeTiming } | null>(null)
-  // The position a Legendary move is arriving at; `there` when you put the piece on its square yourself.
+  // The position a Brilliant move is arriving at; `there` when you put the piece on its square yourself.
   const [arrival, setArrival] = useState<{ fen: string; there: boolean } | null>(null)
   const flying = arrival?.fen === fen && slideMs > 0
   // When the piece is down: everything that waits for it goes by this.
@@ -538,13 +538,13 @@ export function Board({ fen, orientation, lastMove, shapes, theme, coordinates, 
   const fromTop = promotion ? (promotion.to[1] === '8') === (orientation === 'white') : true
 
 
-  // A board you can step through a game on: the sound is there even if the first step is a Legendary move.
+  // A board you can step through a game on: the sound is there even if the first step is a Brilliant move.
   const steps = legendary !== undefined
   useEffect(() => {
     if (steps && moveEffects && soundVolume > 0) void readyLegendary()
   }, [steps, moveEffects, soundVolume])
 
-  // A Legendary move's flight. The update above has just started Chessground's slide: it's called off, which puts every
+  // A Brilliant move's flight. The update above has just started Chessground's slide: it's called off, which puts every
   // piece in its place, and the piece flies there instead. Before paint, so the slide is never seen.
   useLayoutEffect(() => {
     const cg = api.current
@@ -597,7 +597,7 @@ export function Board({ fen, orientation, lastMove, shapes, theme, coordinates, 
     const dark = flight ? darkSheet.current?.getContext('2d') : undefined
     const glow = glowSheet.current?.getContext('2d')
     if (glow)
-      void followFlight(flight, { dark: dark ?? undefined, glow, from, to }, () => going).then(() => {
+      void followFlight(flight, { dark: dark ?? undefined, glow, from, to, wave: WAVES[annotation === 'legendary' ? 'legendary' : 'brilliant'] }, () => going).then(() => {
         if (going) motions.push(root.current?.animate(BUMP, BUMP_MS))
       })
     const layer = takenLayer.current
@@ -677,7 +677,7 @@ export function Board({ fen, orientation, lastMove, shapes, theme, coordinates, 
       )}
       {arrows && <svg className="board-arrows" viewBox="0 0 8 8" aria-hidden dangerouslySetInnerHTML={{ __html: arrows }} />}
       {flying && (
-        // Keyed by the position, so one Legendary move after another starts on clean sheets.
+        // Keyed by the position, so one Brilliant move after another starts on clean sheets.
         <Fragment key={fen}>
           <canvas ref={glowSheet} className="board-light low" width={8} height={8} aria-hidden />
           <div ref={takenLayer} className="board-taken" aria-hidden />
@@ -712,7 +712,7 @@ export function Board({ fen, orientation, lastMove, shapes, theme, coordinates, 
       {badge && badgeShown?.key === badgeKey && (
         // Keyed by the move, so the badge pops in afresh on every move rather than jumping squares.
         <div key={badgeKey} className={`board-badge ${badgeShown.timing} ${wrong ? 'wrong' : ''} ${flying ? 'legendary' : ''} ${badge.left === 87.5 ? 'edge-right' : ''} ${badge.top === 0 ? 'top-row' : ''}`} style={{ left: `${badge.left}%`, top: `${badge.top}%` }} aria-hidden>
-          {flying && <span className={`board-word ${badge.left < 50 ? '' : 'left'}`} style={{ background: CLASS_INFO.brilliant.color }}>{CLASS_INFO.brilliant.label}!</span>}
+          {flying && <span className={`board-word ${badge.left < 50 ? '' : 'left'}`} style={{ background: CLASS_INFO[annotation!].color }}>{CLASS_INFO[annotation!].label}</span>}
           {wrong ? <WrongMark size={28} /> : right ? <RightMark size={28} /> : <ClassIcon cls={annotation!} size={28} />}
         </div>
       )}

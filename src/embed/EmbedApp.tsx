@@ -31,7 +31,7 @@ const ICONS = {
 export function EmbedApp() {
   const [link] = useState(() => parseEmbedHash(location.pathname, location.hash))
   const [loaded, setLoaded] = useState<Loaded>(null)
-  // `forward`: one step on from the move before, so a Legendary one flies.
+  // `forward`: one step on from the move before, so a Brilliant one flies.
   const [{ index, forward }, setAt] = useState({ index: 0, forward: false })
 
   useEffect(() => {

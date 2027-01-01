@@ -53,7 +53,7 @@ import { endMarks } from '../lib/gameEnd'
 import { setBoardResizing } from '../lib/pixelGrid'
 import { lineText, nullMoveFen, playSteps, takeFen, type ExplainInput, type Explanation } from '../lib/explain'
 import { openingFromEcoUrl } from '../lib/chesscom'
-import { classifyGame, verdictColor, withClasses, type GameReport, type MoveClass, type MoveReview } from '../lib/classify'
+import { classifyGame, SACRIFICES, verdictColor, withClasses, type GameReport, type MoveClass, type MoveReview } from '../lib/classify'
 import { coachMood, explainFor, gameQuip, splitQuip, type RookMood } from '../lib/coach'
 import { moveDetail, moveHeadline } from '../lib/commentary'
 import { type Color } from '../lib/evaluation'
@@ -61,6 +61,7 @@ import { materialDiff, materialState } from '../lib/material'
 import { reviewMedals } from '../lib/medals'
 import { ANALYSE } from '../lib/nav'
 import { loadOpeningBook, newOpeningAt, openingOf, type OpeningBook } from '../lib/openings'
+import { useFound } from '../hooks/useFound'
 import { finishedReview } from '../lib/regrade'
 import { gameKey, saveReview } from '../lib/reviewCache'
 import { ACCOUNTS_ENABLED, useAccount } from '../lib/account'
@@ -291,7 +292,7 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
     depth: reviewDepth,
     enabled: ((review.status === 'done' && Boolean(report)) || gradingBoard) && active,
   })
-  const sideMoves = useMemo(() => {
+  const gradeSide = useCallback((found: Record<string, number | null>) => {
     const moves: Record<string, MoveReview> = {}
     if (!Object.keys(side.evals).length) return moves
     const evals = { ...review.evals, ...side.evals }
@@ -299,12 +300,28 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
     // With no review, every line is one of the board's own, the main line included.
     for (const n of Object.values(tree.nodes)) {
       if (n.children.length || (report && isMainline(tree, n.id))) continue
-      for (const [id, m] of Object.entries(classifyGame(pathTo(tree, n.id), evals, book?.isBook).moves)) {
+      const line = pathTo(tree, n.id)
+      const known: typeof evals = {}
+      line.slice(1).forEach((m, i) => {
+        const by = found[`${line[i].fen}|${m.uci}`]
+        if (typeof by === 'number') known[line[i].fen] = { ...evals[line[i].fen], found: { uci: m.uci!, by } }
+      })
+      for (const [id, m] of Object.entries(classifyGame(line, { ...evals, ...known }, book?.isBook).moves)) {
         if (!report || (!report.moves[id] && !isMainline(tree, id))) moves[id] = m
       }
     }
     return moves
   }, [report, review.evals, side.evals, tree, book])
+  const gradedSide = useMemo(() => gradeSide({}), [gradeSide])
+  // A Brilliant one that could be Legendary waits for how hard it was to find, so its verdict never changes on the board.
+  const sideFound = useFound(Object.values(gradedSide).flatMap((m) => (m.cls === 'brilliant' && m.onlyGood ? [{ fen: tree.nodes[tree.nodes[m.nodeId].parentId!].fen, uci: tree.nodes[m.nodeId].uci! }] : [])))
+  const sideMoves = useMemo(() => {
+    const waiting = Object.values(gradedSide).filter((m) => m.cls === 'brilliant' && m.onlyGood)
+    if (!waiting.length) return gradedSide
+    const moves = gradeSide(sideFound)
+    for (const m of waiting) if (sideFound[`${tree.nodes[tree.nodes[m.nodeId].parentId!].fen}|${tree.nodes[m.nodeId].uci}`] === undefined) delete moves[m.nodeId]
+    return moves
+  }, [gradedSide, gradeSide, sideFound, tree])
   // The move list's icons: the game's moves and any side-line moves graded since.
   const listReport = useMemo<Pick<GameReport, 'moves'> | null>(
     () => (Object.keys(sideMoves).length ? { ...report, moves: { ...report?.moves, ...sideMoves } } : report),
@@ -1024,7 +1041,7 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
     </button>
   )
   /** What was better than the move just played, if anything was; a move worth showing off is shared instead. */
-  const betterMove = currentReview?.bestMove && node.parentId && !['best', 'book', 'brilliant', 'great', 'forced'].includes(currentReview.cls) ? currentReview.bestMove : undefined
+  const betterMove = currentReview?.bestMove && node.parentId && !['best', 'book', 'legendary', 'brilliant', 'great', 'forced'].includes(currentReview.cls) ? currentReview.bestMove : undefined
   const showBetter = () => {
     if (!betterMove || !node.parentId) return
     const next = addMove(tree, node.parentId, uciToMove(betterMove))
@@ -1033,7 +1050,7 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
     setCurrentId(next.nodeId)
     setShownLine({ ids: [next.nodeId], from: node.id, explained: false })
   }
-  const worthSharing = currentReview?.cls === 'brilliant' || currentReview?.cls === 'great'
+  const worthSharing = currentReview && (SACRIFICES.has(currentReview.cls) || currentReview.cls === 'great')
   const stepCoach = () => {
     // On phones, what there is to do is in the dock, under the thumb. On desktop Next is at the right end of the coach's
     // buttons on every card, the first one too, so it never moves.
@@ -1132,7 +1149,7 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
     if (!currentReview || !parent || !node.san) return null
     const before = review.evals[parent.fen] ?? side.evals[parent.fen]
     const best = currentReview.bestMove
-    const showBest = best && !['best', 'book', 'brilliant', 'great', 'forced'].includes(currentReview.cls)
+    const showBest = best && !['best', 'book', 'legendary', 'brilliant', 'great', 'forced'].includes(currentReview.cls)
     let bestSan: string | undefined
     let onward = ''
     if (showBest) {
@@ -1221,12 +1238,14 @@ export function AnalysisPage({ settings, updateSettings, engine, status, active,
     </div>
   )
   const phases = useMemo(() => (!report ? [] : accuracyByPhase(line, review.evals)), [report, line, review.evals])
-  // The coach's word on the game, with the player's legendary move.
-  const legendary = reviewed && report && Object.values(report.moves).find((m) => m.cls === 'brilliant' && (!you || m.color === you))
+  // The coach's word on the game, with the player's brilliant move.
+  const gems = reviewed && report ? Object.values(report.moves).filter((m) => SACRIFICES.has(m.cls) && (!you || m.color === you)) : []
+  const gem = gems.find((m) => m.cls === 'legendary') ?? gems[0]
+  const gemSan = gem && tree.nodes[gem.nodeId]?.san
   // A game of yours goes up on the feed; one from a link, or somebody else's, isn't yours to post.
   const postKey = useMemo(() => (reviewed && !fromLink && !watching ? gameKey(headers, line) : null), [reviewed, fromLink, watching, headers, line])
   const postButton = postKey && <PostButton gameKey={postKey} users={{ chesscom: settings.chesscomUser, lichess: settings.lichessUser }} theme={settings.boardTheme} />
-  const quip = gameQuip(headers.Result, headers.Termination, you, legendary ? tree.nodes[legendary.nodeId]?.san : undefined)
+  const quip = gameQuip(headers.Result, headers.Termination, you, gemSan ? { san: gemSan, cls: gem.cls } : undefined)
   const scores = () => <ReviewSummary report={report!} headers={shownHeaders} medals={reviewMedals(line, report!, headers.Result === '1/2-1/2')} medalSize={20} />
   const explainPanel = () =>
     currentReview &&

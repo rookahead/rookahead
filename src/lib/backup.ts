@@ -91,6 +91,24 @@ function deepView(lines: DeepLine[], played: string, color: Color): View {
 }
 
 /**
+ * A position's eval after a longer look at it (`lines`, best first), before the move `played` there is called Brilliant:
+ * its next-best move comes as near to the move played as either search has it, or ahead of it, where the longer
+ * look finds something better. The score and the best move stay the game's: a move is never blamed for what
+ * only this search saw (28.Qc3, where 28.Ra7 turns out to win).
+ */
+export function confirmed<T extends Pick<PositionEval, 'score' | 'second' | 'secondMove'>>(own: T, played: string, lines: DeepLine[], color: Color): T {
+  const { other, mine } = deepView(lines, played, color)
+  // Not even among its lines: no better than the last of them.
+  const worth = mine ?? lines[lines.length - 1]?.score
+  if (!other || !worth) return own
+  const win = moverWin(own.score, color)
+  // Two mates are the same winning chance: how long the other one takes is what counts.
+  const second = own.score.type === 'mate' && other.score.type === 'mate' && moverWin(other.score, color) === win ? other.score : shifted(own.score, moverWin(other.score, color) - moverWin(worth, color), color)
+  if (own.second && moverWin(own.second, color) > moverWin(second, color)) return own
+  return { ...own, second, secondMove: other.move }
+}
+
+/**
  * Backs up `evals` along `line` (the main line, start position first), using the deeper searches in `deep`
  * (keyed by FEN, best line first). Positions that still want one are listed in `need`; until they're
  * searched, they keep what their own search said.

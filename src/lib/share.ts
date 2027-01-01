@@ -32,7 +32,7 @@ export type ShareError = 'damaged' | 'newer-version'
 export const SHARE_VERSION = 1
 
 /** Index = class code in the link. Fixed forever: new classes get new codes at the end. */
-export const CLASS_CODES: MoveClass[] = ['brilliant', 'great', 'best', 'excellent', 'good', 'book', 'inaccuracy', 'mistake', 'miss', 'blunder', 'forced']
+export const CLASS_CODES: MoveClass[] = ['brilliant', 'great', 'best', 'excellent', 'good', 'book', 'inaccuracy', 'mistake', 'miss', 'blunder', 'forced', 'legendary']
 
 const STANDARD_START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'
 /** Link header key ↔ PGN header name. */
@@ -249,7 +249,7 @@ export async function decodeShare(token: string): Promise<SharedGame | { error: 
   }
 }
 
-// Saved reviews decoded once a session: Home's mistakes and its Legendary moves read the same games.
+// Saved reviews decoded once a session: Home's mistakes and its Brilliant moves read the same games.
 const savedGames = new Map<string, SharedGame | null>()
 const decoding = new Map<string, Promise<SharedGame | null>>()
 
@@ -362,7 +362,7 @@ export function fromSharedGame(shared: SharedGame): {
   return { tree, headers, orientation: shared.orientation, evals, classes }
 }
 
-const ANNOTATIONS: Partial<Record<MoveClass, string>> = { brilliant: '!!', great: '!', inaccuracy: '?!', mistake: '?', miss: '?', blunder: '??' }
+const ANNOTATIONS: Partial<Record<MoveClass, string>> = { legendary: '!!!', brilliant: '!!', great: '!', inaccuracy: '?!', mistake: '?', miss: '?', blunder: '??' }
 const players = (headers: PgnHeaders) => `${headers.White || 'White'} vs ${headers.Black || 'Black'}`
 
 /** "10. Nxb5!!" — `ply` is the node's ply (1 = White's first move from the standard start). */

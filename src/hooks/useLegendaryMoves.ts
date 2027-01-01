@@ -4,7 +4,7 @@ import type { MyGame } from '../lib/myGames'
 import type { CachedReview } from '../lib/reviewCache'
 import { decodedSaved, decodeSaved, type SharedGame } from '../lib/share'
 
-/** A Legendary move of yours, with the game it's from. */
+/** A Brilliant move of yours, with the game it's from. */
 export interface LegendaryEntry extends LegendaryMove {
   /** Unique across games: the game's key and the move. */
   id: string
@@ -13,7 +13,7 @@ export interface LegendaryEntry extends LegendaryMove {
 }
 
 
-// Only games whose review counted a Legendary move of yours need opening up.
+// Only games whose review counted a Brilliant move of yours need opening up.
 const candidates = (games: MyGame[], reviews: Record<string, CachedReview>) =>
   games.filter((g) => (reviews[g.key]?.brilliant[g.color] ?? 0) > 0).sort((a, b) => b.endedAt - a.endedAt)
 
@@ -27,7 +27,7 @@ function known(games: MyGame[], reviews: Record<string, CachedReview>): Legendar
   return list.flatMap((g) => entries(g, reviews[g.key], decodedSaved(reviews[g.key].token)!))
 }
 
-/** Every Legendary move you played in your reviewed games, newest game first. */
+/** Every Brilliant move you played in your reviewed games, newest game first. */
 export function useLegendaryMoves(games: MyGame[], reviews: Record<string, CachedReview>): { moves: LegendaryEntry[]; loading: boolean } {
   // Coming back to a page, they're usually all known already: shown at once, with no placeholder in between.
   const [state, setState] = useState<{ moves: LegendaryEntry[]; loading: boolean }>(() => {

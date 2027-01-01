@@ -1,5 +1,5 @@
 import { Chess } from 'chess.js'
-import type { GameReport } from './classify'
+import { sacrificesIn, SACRIFICES, type GameReport } from './classify'
 import type { Color } from './evaluation'
 import { howItEnded } from './homeGames'
 import type { MyGame } from './myGames'
@@ -14,8 +14,8 @@ export type MedalTier = 'common' | 'uncommon' | 'rare' | 'unique'
 
 export const MEDALS: Record<Medal, { label: string; tier: MedalTier; about: string }> = {
   repetition: { label: 'Draw by repetition', tier: 'common', about: 'The same position came up three times' },
-  backToBack: { label: 'Back to back', tier: 'rare', about: 'Two Legendary moves in a row' },
-  legendary: { label: 'Legendary', tier: 'rare', about: 'You played a Legendary move' },
+  backToBack: { label: 'Back to back', tier: 'rare', about: 'Two Brilliant moves in a row' },
+  legendary: { label: 'Brilliant', tier: 'rare', about: 'You played a Brilliant move' },
   // Only in the lists of games, to tell how a game ended at a glance.
   checkmate: { label: 'Checkmate', tier: 'common', about: 'The game ended in checkmate' },
 }
@@ -30,20 +30,21 @@ export function endsInRepetition(fens: string[]): boolean {
   return fens.filter((f) => place(f) === last).length >= 3
 }
 
-/** Did `color` play two Legendary moves one after the other? */
+/** Did `color` play two Brilliant moves one after the other? */
 export function backToBack(line: MoveNode[], report: GameReport, color: Color): boolean {
   let previous = false
   for (let i = 1; i < line.length; i++) {
     const mover: Color = line[i - 1].fen.split(' ')[1] === 'b' ? 'black' : 'white'
     if (mover !== color) continue
-    const legendary = report.moves[line[i].id]?.cls === 'brilliant'
+    const cls = report.moves[line[i].id]?.cls
+    const legendary = cls !== undefined && SACRIFICES.has(cls)
     if (legendary && previous) return true
     previous = legendary
   }
   return false
 }
 
-/** Each side's back-to-back Legendary moves, as a review saves them. */
+/** Each side's back-to-back Brilliant moves, as a review saves them. */
 export const backToBackBySide = (line: MoveNode[], report: GameReport): Record<Color, boolean> => ({
   white: backToBack(line, report, 'white'),
   black: backToBack(line, report, 'black'),
@@ -54,7 +55,7 @@ export function reviewMedals(line: MoveNode[], report: GameReport, drawn: boolea
   const repetition = drawn && endsInRepetition(line.map((n) => n.fen))
   const medals = (c: Color): Medal[] => [
     ...(backToBack(line, report, c) ? (['backToBack'] as const) : []),
-    ...(report.counts[c]?.brilliant ? (['legendary'] as const) : []),
+    ...(report.counts[c] && sacrificesIn(report.counts[c]) ? (['legendary'] as const) : []),
     ...(repetition ? (['repetition'] as const) : []),
   ]
   return { white: medals('white'), black: medals('black') }
@@ -81,7 +82,7 @@ function drawnByRepetition(game: MyGame): boolean {
   return repeats.get(id)!
 }
 
-/** A game's medals in your list, the rarest first: from the game itself and its saved review (if it has one). Legendary shows once however many; checkmate (won or lost) shows only here. */
+/** A game's medals in your list, the rarest first: from the game itself and its saved review (if it has one). Brilliant shows once however many; checkmate (won or lost) shows only here. */
 export function gameMedals(game: MyGame, review?: CachedReview): Medal[] {
   const medals: Medal[] = []
   if (review?.backToBack?.[game.color]) medals.push('backToBack')

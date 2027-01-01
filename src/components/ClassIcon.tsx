@@ -1,3 +1,4 @@
+import type { CSSProperties, ReactNode } from 'react'
 import { CLASS_INFO, DARK_MARKS, MARK_INK, type MoveClass } from '../lib/classify'
 import MARKS from '../verdictMarks.json'
 
@@ -8,6 +9,9 @@ import MARKS from '../verdictMarks.json'
 
 /** In the lists (under 24px) the marks are a little bigger, to stay readable. */
 const SMALL = 1.15
+
+/** The colour on a badge's white layer (100 grid): the white is 6.5% of the badge, its corners 24%, the colour's 17.8%. */
+export const TILE = { x: 6.5, y: 6.5, width: 87, height: 87, rx: 17.8 }
 
 /** A verdict's mark on a 100×100 square: black on yellow and the reds, white on the rest. */
 export function ClassMark({ cls, small = false }: { cls: MoveClass; small?: boolean }) {
@@ -20,16 +24,50 @@ export function ClassMark({ cls, small = false }: { cls: MoveClass; small?: bool
   )
 }
 
-/** A move's verdict badge: a rounded square in the verdict's colour with a white edge (bolder when small, so it shows). */
+interface BadgeProps {
+  color: string
+  size?: number
+  /** What it says; decoration without one. */
+  label?: string
+  children: ReactNode
+}
+
+/** A badge: its colour flat on an even white layer. The white is the element's own (index.css, .badge-tile), in whole screen pixels. */
+export function Badge({ color, size = 28, label, children }: BadgeProps) {
+  return (
+    <svg
+      className={`class-icon badge-tile ${size < 24 ? 'small' : ''}`}
+      width={size}
+      height={size}
+      viewBox={`${TILE.x} ${TILE.y} ${TILE.width} ${TILE.height}`}
+      style={{ '--s': `${size}px` } as CSSProperties}
+      role={label ? 'img' : undefined}
+      aria-label={label}
+      aria-hidden={label ? undefined : true}
+    >
+      <rect {...TILE} fill={color} />
+      {children}
+    </svg>
+  )
+}
+
+/** A move's verdict badge, in the verdict's colour. */
 export function ClassIcon({ cls, size = 18, title }: { cls: MoveClass; size?: number; title?: string }) {
   const info = CLASS_INFO[cls]
-  const small = size < 24
-  const edge = small ? 8 : 6
-  const inset = edge / 2 + 1
   return (
-    <svg className="class-icon" width={size} height={size} viewBox="0 0 100 100" role="img" aria-label={title ?? info.label}>
-      <rect x={inset} y={inset} width={100 - 2 * inset} height={100 - 2 * inset} rx="17" fill={info.color} stroke="#fff" strokeWidth={edge} />
-      <ClassMark cls={cls} small={small} />
+    <Badge color={info.color} size={size} label={title ?? info.label}>
+      <ClassMark cls={cls} small={size < 24} />
+    </Badge>
+  )
+}
+
+/** The same badge with its white drawn in, for images, where the page's styles don't reach. */
+export function DrawnBadge({ cls }: { cls: MoveClass }) {
+  return (
+    <svg width={100} height={100} viewBox="0 0 100 100">
+      <rect width={100} height={100} rx={24} fill="#fff" />
+      <rect {...TILE} fill={CLASS_INFO[cls].color} />
+      <ClassMark cls={cls} />
     </svg>
   )
 }

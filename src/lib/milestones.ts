@@ -4,7 +4,7 @@ import { SPEED_LABEL, type Speed } from './speed'
 import { levelAt, ranked, type Xp } from './xp'
 
 // The milestones worth telling people about: a rating's next round hundred, a place in the week's first three for XP, days in
-// a row on Rookahead, games won on Lichess and Legendary moves found. Each comes once (its `key`), with what the feed says of it (`facts`).
+// a row on Rookahead, games won on Lichess and Brilliant moves found. Each comes once (its `key`), with what the feed says of it (`facts`).
 
 export interface Milestone {
   key: string
@@ -80,7 +80,7 @@ export function winsMilestone(wins: number, since: (n: number) => number): Miles
   return n ? { key: `wins:${n}`, at: since(n), facts: { what: 'wins', n } } : null
 }
 
-/** `at`: when each Legendary move was played, newest first. */
+/** `at`: when each Brilliant move was played, newest first. */
 export function legendaryMilestone(at: readonly number[]): Milestone | null {
   const n = LEGENDS.findLast((l) => l <= at.length)
   return n ? { key: `legendary:${n}`, at: at[at.length - n], facts: { what: 'legendary', n } } : null
@@ -96,7 +96,7 @@ export const quipOf = ({ what, n = 0 }: Facts) =>
 
 /** What you did, on its coin's page. */
 export const reachedOf = ({ what, n = 0, speed }: Facts) =>
-  what === 'wins' ? `${n.toLocaleString('en-US')} games won` : what === 'legendary' ? `${n} Legendary moves` : what === 'streak' ? `${n} days in a row` : `You reached ${n}${speed ? ` in ${speed.toLowerCase()}` : ''}`
+  what === 'wins' ? `${n.toLocaleString('en-US')} games won` : what === 'legendary' ? `${n} Brilliant moves` : what === 'streak' ? `${n} days in a row` : `You reached ${n}${speed ? ` in ${speed.toLowerCase()}` : ''}`
 
 /** What Cassie says of it. */
 export const saidOf = (f: Facts) => (f.what === 'xp' ? PLACE_SAID[f.n! - 1] : f.what === 'rating' ? `${f.n}! ${quipOf(f)}` : `${reachedOf(f)}. ${quipOf(f)}`)

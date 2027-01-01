@@ -21,7 +21,7 @@ import { useMediaQuery } from '../hooks/useMediaQuery'
 import { useMyGames } from '../hooks/useMyGames'
 import { ACCOUNTS_ENABLED, openAccountPage } from '../lib/account'
 import { unreviewed } from '../lib/batchReview'
-import { CLASS_INFO, type MoveClass } from '../lib/classify'
+import { CLASS_INFO, VERDICTS, type MoveClass } from '../lib/classify'
 import { timeText } from '../lib/clock'
 import { hasGuestGames } from '../lib/getStarted'
 import { inApp } from '../lib/install'
@@ -295,8 +295,6 @@ export function GetStartedPage({ theme, settings, updateSettings, onEnter, onOpe
   )
 }
 
-const VERDICTS: MoveClass[] = ['brilliant', 'great', 'best', 'excellent', 'good', 'book', 'inaccuracy', 'mistake', 'miss', 'blunder']
-
 const OWN_PAGES = /^\/(blog|about|donate|privacy)/
 const FOOT: [string, [string, string][]][] = [
   [
@@ -473,7 +471,7 @@ function HeroGame() {
 /** The game's two great moments, said the way a person would. */
 const MOMENTS: { ply: number; says: string }[] = [
   { ply: 19, says: 'A brilliant sacrifice! This is the right idea.' },
-  { ply: 31, says: 'You sacrifice the queen for checkmate. Legendary move!!' },
+  { ply: 31, says: 'You sacrifice the queen for checkmate. Brilliant move!!' },
 ]
 const graphY = (ply: number) => 1.06 - OPERA_CHANCES[ply]
 

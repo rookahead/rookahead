@@ -82,13 +82,13 @@ export function useMyGames(users: Usernames, active = true) {
 
 /**
  * Puts a game in the session for Analysis: with its saved review if it has one (opening at move `ply`,
- * e.g. a Legendary move), else reviewing it on arrival. A review graded under older rules is graded
+ * e.g. a Brilliant move), else reviewing it on arrival. A review graded under older rules is graded
  * again first, from what it saved; one too old for that, or searched an older way, is reviewed again on arrival.
  */
 export async function openMyGame(game: MyGame, review?: CachedReview, { ply = 0 } = {}): Promise<void> {
   if (review && isStale(review)) {
-    const regraded = await regrade(review, (await loadOpeningBook()).isBook)
-    if (regraded) saveReview(game.key, regraded.review)
+    const regraded = await regrade(review, (await loadOpeningBook()).isBook, undefined, 3000)
+    if (regraded?.complete) saveReview(game.key, regraded.review)
     review = regraded?.review
   }
   const shared = review && !isOutdated(review) ? await decodeShare(review.token) : null

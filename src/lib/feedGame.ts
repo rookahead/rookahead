@@ -1,5 +1,5 @@
 import { Chess } from 'chess.js'
-import type { MoveClass } from './classify'
+import { SACRIFICES, type MoveClass } from './classify'
 import { timeText } from './clock'
 import { winPercent } from './evaluation'
 import type { Facts, Part, Post, PostKind } from './feed'
@@ -49,7 +49,7 @@ export function positionsOf(game: SharedGame): Position[] {
   return list
 }
 
-const WEIGHT: Partial<Record<MoveClass, number>> = { brilliant: 4, great: 3, blunder: 2, mistake: 1, miss: 1 }
+const WEIGHT: Partial<Record<MoveClass, number>> = { legendary: 5, brilliant: 4, great: 3, blunder: 2, mistake: 1, miss: 1 }
 
 /** The move the game is best known by: the loudest verdict, then the one that swung it most. None when nothing stood out. */
 export function bigMove(game: SharedGame): number | null {
@@ -86,7 +86,7 @@ export function tilesOf({ kind, facts: f, ply, game }: { kind: PostKind; facts: 
   if (kind === 'milestone' || !game) {
     if (f.what === 'streak') return [[String(f.n), 'Days'], ...(f.own ? [[String(f.own), 'Level'] as Tile] : [])]
     if (f.what === 'wins') return [[f.n!.toLocaleString('en-US'), 'Wins']]
-    if (f.what === 'legendary') return [[String(f.n), 'Legendary']]
+    if (f.what === 'legendary') return [[String(f.n), 'Brilliant']]
     if (f.what === 'xp') return [...(f.xp ? [[f.xp.toLocaleString('en-US'), 'XP'] as Tile] : []), ...(f.own ? [[String(f.own), 'Level'] as Tile] : [])]
     return [[String(f.n), f.speed ?? 'Rating'], ...(f.change ? [[signed(f.change), 'This week'] as Tile] : [])]
   }
@@ -122,13 +122,13 @@ export function resultOf(game: SharedGame): 'win' | 'loss' | 'draw' | null {
 const PLACE = ['First', 'Second', 'Third']
 
 /** What a post is, when it has no title of its own. */
-export function headline(kind: PostKind, game: SharedGame | null, f: Facts = {}): string {
-  if (kind === 'legendary') return 'Found a Legendary move'
+export function headline(kind: PostKind, game: SharedGame | null, f: Facts = {}, ply: number | null = null): string {
+  if (kind === 'legendary') return game && ply && positionsOf(game)[ply]?.cls === 'legendary' ? 'Found a Legendary move' : 'Found a Brilliant move'
   if (kind === 'rewind') return `My ${YEAR} rewind`
   if (kind === 'milestone' || !game) {
     if (f.what === 'streak') return `${f.n} days in a row`
     if (f.what === 'wins') return `Won ${f.n!.toLocaleString('en-US')} games`
-    if (f.what === 'legendary') return `${f.n} Legendary moves`
+    if (f.what === 'legendary') return `${f.n} Brilliant moves`
     if (f.what === 'xp') return `${PLACE[f.n! - 1] ?? `Number ${f.n}`} in XP this week`
     return `Reached ${f.n}${f.speed ? ` in ${f.speed.toLowerCase()}` : ''}`
   }
@@ -143,7 +143,7 @@ export function medalsOf(game: SharedGame | null): Medal[] {
   const all = positionsOf(game)
   const mine = game.orientation === 'white' ? 'w' : 'b'
   const theirs = all.slice(1).filter((_, i) => all[i].fen.split(' ')[1] === mine)
-  const legendary = theirs.map((p) => p.cls === 'brilliant')
+  const legendary = theirs.map((p) => p.cls !== undefined && SACRIFICES.has(p.cls))
   const medals: Medal[] = []
   if (legendary.some((l, i) => l && legendary[i + 1])) medals.push('backToBack')
   if (legendary.includes(true)) medals.push('legendary')
@@ -156,12 +156,12 @@ export function mileOf({ what, n, speed }: Facts): [number: string, words: strin
   if (what === 'xp') return [`#${n}`, 'In XP this week']
   if (what === 'streak') return [String(n), 'Days in a row']
   if (what === 'wins') return [n!.toLocaleString('en-US'), 'Games won']
-  if (what === 'legendary') return [String(n), 'Legendary moves']
+  if (what === 'legendary') return [String(n), 'Brilliant moves']
   return [String(n), speed ? `${speed} rating` : 'Rating']
 }
 
 /** What it's called on the feed. */
-export const titleOf = (p: Pick<Post, 'kind' | 'title' | 'facts'> & { game: SharedGame | null }) => p.title || headline(p.kind, p.game, p.facts)
+export const titleOf = (p: Pick<Post, 'kind' | 'title' | 'facts'> & { game: SharedGame | null; ply?: number | null }) => p.title || headline(p.kind, p.game, p.facts, p.ply)
 
 /** Who they played, as the game has them. */
 export function opponentOf(game: SharedGame): { name: string; rating: string } {

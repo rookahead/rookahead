@@ -51,7 +51,7 @@ function Picture({ medal, coin }: { medal: Medal; coin: string }) {
           <path d={KING} transform="rotate(-58 6 20.9)" fill="currentColor" />
         </g>
       )
-    case 'backToBack': // a Legendary badge on another
+    case 'backToBack': // a Brilliant badge on another
       return (
         <>
           <rect x="12" y="12" width="52" height="52" rx="9" fill="currentColor" opacity="0.45" />

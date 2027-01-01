@@ -123,7 +123,7 @@ export interface BatchState {
   done: number
   /** Those that couldn't be reviewed. */
   failed: number
-  /** Your Legendary moves in the games reviewed so far. */
+  /** Your Brilliant moves in the games reviewed so far. */
   legendary: number
   /** How far the run has got, 0 to 1. */
   share: number

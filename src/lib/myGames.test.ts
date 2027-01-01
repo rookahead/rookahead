@@ -189,7 +189,7 @@ describe('gameStats', () => {
     expect(stats.reviewed).toBe(14)
     expect(stats.legendary).toBe(7) // played within the last 7 days: days 0–6
     expect(stats.recent).toHaveLength(10)
-    expect(stats.legendaryAll).toBe(14) // in every reviewed game, for the Legendary moves page
+    expect(stats.legendaryAll).toBe(14) // in every reviewed game, for the Brilliant moves page
   })
 
   it('reads the side you played and has nothing without reviews', () => {
@@ -213,7 +213,7 @@ describe('gameStats, the week', () => {
   const game = (key: string, endedAt: number) => ({ key, source: 'chesscom', color: 'white', endedAt }) as MyGame
   const saved = (at: number, legendary: number) => ({ accuracy: { white: 80, black: 80 }, brilliant: { white: legendary, black: 0 }, at }) as CachedReview
 
-  it('counts Legendary moves by when the game was played, not when its review was last saved', () => {
+  it('counts Brilliant moves by when the game was played, not when its review was last saved', () => {
     const games = [game('new', now - 86400000), game('old', now - 60 * 86400000)]
     // Grading a review again under new rules saves it again, however old the game.
     const reviews = { new: saved(now - 3600000, 1), old: saved(now - 3600000, 3) }

@@ -4,7 +4,7 @@
 import { Chess } from 'chess.js'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { ClassIcon } from '../components/ClassIcon'
+import { DrawnBadge } from '../components/ClassIcon'
 import { CLASS_INFO, type MoveClass } from './classify'
 import { frameLayout, squareOrigin, type FrameSpec } from './frame'
 
@@ -92,7 +92,7 @@ function loadBadge(cls: MoveClass) {
   let badge = badges.get(cls)
   if (!badge) {
     // Images drawn from SVG can't use the page's web fonts: give the glyphs a common bold sans.
-    const markup = renderToStaticMarkup(createElement(ClassIcon, { cls, size: 100 }))
+    const markup = renderToStaticMarkup(createElement(DrawnBadge, { cls }))
       .replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ')
       .replace(/<text /g, '<text font-family="Helvetica, Arial, sans-serif" ')
     badge = loadImage(svgUrl(markup))

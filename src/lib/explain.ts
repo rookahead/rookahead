@@ -1,5 +1,5 @@
 import { Chess, type PieceSymbol, type Square } from 'chess.js'
-import type { MoveClass } from './classify'
+import { SACRIFICES, type MoveClass } from './classify'
 import { formatScore, winPercent, type Color } from './evaluation'
 import { boardIdeas } from './ideas'
 import { uciToMove } from './tree'
@@ -1202,12 +1202,12 @@ function explainGood(input: ExplainInput, fenAfter: string): Explanation | null 
     idea(r && next ? `Gives check: after ${lineText(fenAfter, [r])}, ${numbered(fenAfter, 1, next)} follows.` : 'Gives check.', [mine], next ? 3 : 1)
   }
   // Nothing to point at: some moves are best for reasons a line can't show.
-  else if (cls === 'best' || cls === 'great' || cls === 'brilliant') idea(`No tactic here: it’s simply the most useful move in the position.`)
+  else if (cls === 'best' || cls === 'great' || SACRIFICES.has(cls)) idea(`No tactic here: it’s simply the most useful move in the position.`)
   else idea(`A sensible move that keeps things going.`)
 
   // What else there was.
   // The review called it best: its own search may just have preferred another move by a hair.
-  const isBest = uci === best.pv[0] || cls === 'best' || cls === 'great' || cls === 'brilliant'
+  const isBest = uci === best.pv[0] || cls === 'best' || cls === 'great' || SACRIFICES.has(cls)
   if (mated) {
     // Nothing else to compare: every move loses.
   } else if (isBest && second?.move && second.move !== uci) {

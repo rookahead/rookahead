@@ -74,7 +74,7 @@ export function HomePage({ active, settings, updateSettings, onOpenAnalysis }: P
   const waiting = useSettled(arriving)
   // Only the Rookahead username: the Google name would show first and then swap on every reload.
   const name = account.status === 'guest' ? null : account.username
-  // (Your Legendary moves count from games with the coach too.)
+  // (Your Brilliant moves count from games with the coach too.)
   const stats = useMemo(() => {
     const { legendary, legendaryAll } = gameStats(all, reviews)
     return { ...gameStats(games, reviews), legendary, legendaryAll }
@@ -90,7 +90,7 @@ export function HomePage({ active, settings, updateSettings, onOpenAnalysis }: P
 
   const mistakes = useMistakes()
 
-  // What you could post on the feed: your latest Legendary move and milestone.
+  // What you could post on the feed: your latest Brilliant move and milestone.
   const { shared, may } = useFeed('everyone', active && ACCOUNTS_ENABLED)
   const yours = useThings(all, reviews, users.lichess, shared, active)
   const moments = yours?.moments ?? null

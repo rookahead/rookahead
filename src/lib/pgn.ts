@@ -6,6 +6,7 @@ import type { MoveNode, PgnHeaders } from './tree'
 
 /** Chess.com's codes, so its importer and ours read the marks back the same way. */
 export const NAGS: Partial<Record<MoveClass, string>> = {
+  legendary: '$3',
   brilliant: '$3',
   great: '$1',
   inaccuracy: '$6',

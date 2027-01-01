@@ -1,6 +1,7 @@
 import { useEffect, useMemo } from 'react'
 import { useLegendaryMoves, type LegendaryEntry } from '../hooks/useLegendaryMoves'
 import { useAccount } from './account'
+import { CLASS_INFO } from './classify'
 import { CLIP_MAX, type Facts, type MileKind, type Part, type PostKind, type Sharing } from './feed'
 import { winsSince } from './coins'
 import { bigMove, headline } from './feedGame'
@@ -24,7 +25,7 @@ import { levelAt } from './xp'
 import { YEAR, type Year } from './year'
 import { packCard, type Card, type CardId } from './yearPost'
 
-// What you could share on the feed: your Legendary moves, the games you've won and had reviewed, beating Cassie, and
+// What you could share on the feed: your Brilliant moves, the games you've won and had reviewed, beating Cassie, and
 // milestones; and any game of yours, from where it ended or was reviewed.
 
 /** The latest ones the feed's own window lists. */
@@ -47,7 +48,7 @@ export interface Thing {
   /** The rest have a game. */
   game?: MyGame
   review?: CachedReview
-  /** A Legendary move's. */
+  /** A Brilliant move's. */
   ply?: number
   level?: number
   /** The position to picture it by. */
@@ -92,10 +93,10 @@ export function gameThing(game: MyGame, review: CachedReview | undefined, played
 const legendaryThing = (m: LegendaryEntry, latest: boolean): Thing => ({
   key: hashed(`${m.game.key}#${m.ply}`),
   kind: 'legendary',
-  title: 'Legendary move',
+  title: m.cls === 'legendary' ? 'Legendary move' : 'Brilliant move',
   sub: `vs ${them(m.game).name} · ${dayLabel(m.game.endedAt)}`,
   at: m.game.endedAt,
-  said: latest ? 'A Legendary move, and nobody saw it. Let’s fix that.' : 'An older one. Still Legendary.',
+  said: latest ? `A ${CLASS_INFO[m.cls].label} move, and nobody saw it. Let’s fix that.` : `An older one. Still ${CLASS_INFO[m.cls].label}.`,
   game: m.game,
   review: m.review,
   ply: m.ply,
@@ -107,7 +108,7 @@ const MILE_TITLE: Partial<Record<MileKind, (n: number) => string>> = {
   xp: () => 'XP ranking',
   streak: (n) => `${n} days in a row`,
   wins: (n) => `Won ${n.toLocaleString('en-US')} games`,
-  legendary: (n) => `${n} Legendary moves`,
+  legendary: (n) => `${n} Brilliant moves`,
 }
 export const mileThing = ({ key, at, facts }: Milestone): Thing => ({
   key: hashed(key),
@@ -157,7 +158,7 @@ export function thingsFrom(yours: Yours, shared: Record<string, number>): Thing[
     })
 }
 
-/** Home's two, the newer first: your latest Legendary move, and the latest milestone or first win over one of Cassie's
+/** Home's two, the newer first: your latest Brilliant move, and the latest milestone or first win over one of Cassie's
  * levels, since a time. Once one is shared, the one before it takes its place; with none of a kind left, the other has both. */
 export function momentsFrom(yours: Yours, shared: Record<string, number>, since = 0): Thing[] {
   const free = (list: Thing[]) => list.filter((t) => t.at > since && !(t.key in shared)).sort(newest)
@@ -224,7 +225,7 @@ export interface Ready {
   /** The game as everyone will see it; none for a milestone or a rewind's card. */
   game: SharedGame | null
   facts: Facts
-  /** The moves of it that are Legendary, and yours. */
+  /** The Brilliant moves in it that are yours. */
   legendary: number[]
 }
 
@@ -274,7 +275,7 @@ export function clipAround(ply: number, last: number): [number, number] {
   return [from, Math.min(last, from + CLIP_MAX)]
 }
 
-/** The part it opens on: a clip around its Legendary move, the game's biggest, or how it ended. */
+/** The part it opens on: a clip around its Brilliant move, the game's biggest, or how it ended. */
 export function firstPart({ thing, game }: Ready): Part {
   if (!game) return { ply: null, clip: null }
   const last = game.moves.length
@@ -297,20 +298,20 @@ export function clipTo([from, to]: [number, number], end: 0 | 1, at: number, las
   return [Math.max(Math.min(from, stop - 1), stop - CLIP_MAX), stop]
 }
 
-/** What it is with that part shown: a Legendary move of yours alone is a post of its own kind. */
+/** What it is with that part shown: a Brilliant move of yours alone is a post of its own kind. */
 export function kindOf({ thing, game, facts, legendary }: Ready, { ply }: Part): PostKind {
   if (!game) return thing.kind
   return ply && legendary.includes(ply) ? 'legendary' : facts.level ? 'cassie' : 'game'
 }
 
-/** It was opened for a Legendary move, and the clip shows it. */
+/** It was opened for a Brilliant move, and the clip shows it. */
 const showsIt = ({ thing }: Ready, { clip }: Part) => !!thing.ply && !!clip && thing.ply > clip[0] && thing.ply <= clip[1]
-export const suggestedTitle = (r: Ready, part: Part) => headline(showsIt(r, part) ? 'legendary' : kindOf(r, part), r.game, r.facts)
+export const suggestedTitle = (r: Ready, part: Part) => headline(showsIt(r, part) ? 'legendary' : kindOf(r, part), r.game, r.facts, part.ply ?? r.thing.ply)
 
-/** What goes up for it. A Legendary post names nobody, so its game doesn't either. */
+/** What goes up for it. A Brilliant post names nobody, so its game doesn't either. */
 export async function sharing(r: Ready, part: Part, title: string, say: string): Promise<Sharing> {
   const kind = kindOf(r, part)
-  // The feed names it by its kind; a clip of a Legendary move takes the name along.
+  // The feed names it by its kind; a clip of a Brilliant move takes the name along.
   const words = { title: title.trim() || (showsIt(r, part) ? suggestedTitle(r, part) : ''), say: say.trim() }
   const { game, facts, thing } = r
   if (!game) return { kind, key: thing.key, token: null, ...part, ...words, facts: thing.card ? packCard(thing.card) : facts }

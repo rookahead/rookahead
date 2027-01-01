@@ -41,8 +41,9 @@ const PUBLIC = path.join(root, 'public')
 
 // The verdict colours (src/lib/classify.ts). The boards' own colours come from the app (themeCss below).
 const VERDICTS = {
-  brilliant: ['Legendary', '#8b5cf6'],
-  great: ['Clutch', '#3c6bd7'],
+  legendary: ['Legendary', '#6a35e0'],
+  brilliant: ['Brilliant', '#00a9a9'],
+  great: ['Clutch', '#1b44c6'],
   best: ['Best', '#4f9a3c'],
   excellent: ['Strong', '#4f9a3c'],
   good: ['Solid', '#7a9a68'],
@@ -88,17 +89,16 @@ const pieceDefs = (used) =>
 const MARKS = JSON.parse(fs.readFileSync(path.join(root, 'src/verdictMarks.json'), 'utf8'))
 const DARK_MARKS = new Set(['inaccuracy', 'mistake', 'miss', 'blunder'])
 
-/** A badge's square and its mark, on 100×100; `small` (under 24px): a bolder edge and a bigger mark. */
+/** A badge's white layer, its colour and its mark, on 100×100; `small` (under 24px): a bolder edge and a bigger mark. */
 function badgeShapes(cls, small) {
   const ink = DARK_MARKS.has(cls) ? '#140c0a' : '#fff'
   const { d, line } = MARKS[cls]
-  const edge = small ? 8 : 6
-  const inset = edge / 2 + 1
+  const inset = small ? 9 : 6.5
   const mark = line ? `<path d="${d}" fill="none" stroke="${ink}" stroke-width="${line}"/>` : `<path d="${d}" fill="${ink}" fill-rule="evenodd"/>`
-  return `<rect x="${inset}" y="${inset}" width="${100 - 2 * inset}" height="${100 - 2 * inset}" rx="17" fill="${VERDICTS[cls][1]}" stroke="#fff" stroke-width="${edge}"/>${small ? `<g transform="translate(50 50) scale(1.15) translate(-50 -50)">${mark}</g>` : mark}`
+  return `<rect width="100" height="100" rx="24" fill="#fff"/><rect x="${inset}" y="${inset}" width="${100 - 2 * inset}" height="${100 - 2 * inset}" rx="17.8" fill="${VERDICTS[cls][1]}"/>${small ? `<g transform="translate(50 50) scale(1.15) translate(-50 -50)">${mark}</g>` : mark}`
 }
 
-/** An inline badge for prose: [[brilliant]] in a post becomes the Legendary mark. */
+/** An inline badge for prose: [[brilliant]] in a post becomes the Brilliant mark. */
 const badge = (cls, size = 18) =>
   `<svg class="badge" width="${size}" height="${size}" viewBox="0 0 100 100" role="img" aria-label="${VERDICTS[cls][0]}">${badgeShapes(cls, size < 24)}</svg>`
 
@@ -261,7 +261,7 @@ function renderPost(markdown, used) {
       },
     },
   })
-  // [[brilliant]] → the Legendary badge, before Markdown sees the brackets.
+  // [[brilliant]] → the Brilliant badge, before Markdown sees the brackets.
   const html = marked
     .parse(markdown.replace(/\[\[(\w+)\]\]/g, (m, cls) => (VERDICTS[cls] ? badge(cls) : m)))
     .replace(/(?:<img class="app-shot[^>]*>\s*)+/g, (shots) => `<span class="app-shots">${shots.trim()}</span>`)

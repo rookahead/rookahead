@@ -23,7 +23,8 @@ colors:
   progress: "#2ee87a"
   win: "#7fc35f"
   loss: "#e5735f"
-  legendary: "#8b5cf6"
+  legendary: "#6a35e0"
+  brilliant: "#00a9a9"
   blunder: "#cb3026"
   streak: "#ff9a4d"
   heart: "#db61a2"
@@ -225,7 +226,7 @@ highlight covers its square to the last pixel, never a line round it (src/lib/pi
 - **Progress** ({colors.progress}): goal rings, ticks, accuracy bars, the online dot. Progress is always green,
   whatever the accent.
 - **Win / Loss** ({colors.win}, {colors.loss}): the W and L marks, rating up and down.
-- **Legendary** ({colors.legendary}), **Blunder** ({colors.blunder}): move grades, as in a review.
+- **Legendary** ({colors.legendary}), **Brilliant** ({colors.brilliant}), **Blunder** ({colors.blunder}): move grades, as in a review.
 - **Cassie** (#ffffff, eyes #17171c): the rook mascot (Cassie's tile, Play's tile, the greeting's face), white
   (lilac #e9b6fb in the light theme): the rook's battlements over a straight body, as wide at the foot as at the top
   (never heavy at the bottom), tipped -6° on her tile and floating slowly.
@@ -486,17 +487,17 @@ knight. The picture in chats is public/join.png. A game's own link (/game/<code>
 and your side, Play, and Log in first in outline.
 
 **The feed** (/feed, first in Community's menu; feed.css): what people chose to share, never posted for them. A post is one card: its
-board (348px) at the left, and beside it the face, name and when, a 22px headline after its mark (the Legendary badge, the rook cup,
+board (348px) at the left, and beside it the face, name and when, a 22px headline after its mark (the move's badge, the rook cup,
 or Cassie with X eyes, her head tipped), the poster's line, up to three facts as grey tiles (18px over 13px), then one outlined button
-and a heart in the pink. A Legendary move waits to be shown, then plays with its badge; a game plays by itself while it's on
+and a heart in the pink. A Brilliant move waits to be shown, then plays with its badge; a game plays by itself while it's on
 screen, a clip at a move a second and a whole game quicker, slowing at a verdict, with a bar under the board to press along; it stops
 at the end, and stays still with reduced motion. No arrows on the feed, only verdicts. Under 660px the
 board and words are half each; under 520px the board goes between the headline and the tiles. Friends | Global (pill tabs) and Post in
 the head. Beside it, this week's first three. A badge marks each move that has something to say; any other move
 alone is played over and over. A milestone (a rating's round hundred, a place in the week's first three for XP, days in a row, games won,
-Legendary moves found) has its coin on a tilted board in #1b4ef5 where a game has its own. A card of someone's year (kind `rewind`) has the
+Brilliant moves found) has its coin on a tilted board in #1b4ef5 where a game has its own. A card of someone's year (kind `rewind`) has the
 card there, cut to a square with its colour to the edges, the logo, "2026 rewind" and rookahead.com/2026 along its foot, and Cassie's line in the tiles' place: grey like them, her head 38px, 16px in Elms
-Sans; its button is See your rewind. Its description comes written, "Get yours at rookahead.com/2026"; in any post an address of ours is a link. Home has a row of the feed under Legendary
+Sans; its button is See your rewind. Its description comes written, "Get yours at rookahead.com/2026"; in any post an address of ours is a link. Home has a row of the feed under Brilliant
 moves, in the same cards: each plays what was picked, over and over with 2.6s at the end, while most of it is in view, with nothing to
 press but its heart; the rest of the card opens the post. On a phone
 the Community tab holds Feed, Leaderboard and Blog as tabs, and Post is a round + in the bar.
@@ -504,10 +505,10 @@ the Community tab holds Feed, Leaderboard and Blog as tabs, and Post is a round 
 **Posting** (PostWindow.tsx): an 880px window, a tall sheet on a phone. One step fades into the next: only opacity and transform move. At the left how much goes up, Clip, One move or Full
 game (pill tabs), what's picked in words, the board playing it as the feed will, and the game's graph under it. A clip has a bar at
 each end to drag, and slides whole from its middle; eight moves at most, each side's counted ("7/8" over the board), and the
-arrows move the end last touched, its bar in the link blue. It opens around the Legendary move, or the game's loudest. At the right a title, already written, a description,
+arrows move the end last touched, its bar in the link blue. It opens around the Brilliant move, or the game's loudest. At the right a title, already written, a description,
 the facts, and Post, the window's one blue button. It opens from Post to feed (outlined), beside Start review on a game's report and
 in the card a game of yours ends with, which then says View post; from the feed's own Post, through a list; and from Home's Share your
-moments, through Cassie: a line from her, typed, and your latest Legendary move and milestone, each with its Post. Once one is up, the
+moments, through Cassie: a line from her, typed, and your latest Brilliant move and milestone, each with its Post. Once one is up, the
 one before it takes its place. Home's card is those two as 49px squares side by side, the newer just over the other, and no name.
 
 **The coin** (Coin.tsx, CoinMoment.tsx): a rook seen from above, eight battlements round the rim in #a5c2ff, and in the middle a tilted
@@ -547,7 +548,7 @@ coach knocked out in red, or a handshake in grey.
 
 **`badge`**: a count of grades in a game, like "!! 2", in mono on a 22% tint of the grade's colour.
 
-**Legendary moves strip** (Home, under My games): a heading with All ›, then cards 296px wide in a row you swipe,
+**Brilliant moves strip** (Home, under My games): a heading with All ›, then cards 296px wide in a row you swipe,
 or step through with round arrows on its edges; an edge with more beyond it fades out. A card: the opponent's face,
 name (rating), when · the result, the !! badge; the move; its board. The board shows the move made; it plays it again
 (the piece slides in over what it took, then the arrow and the badge pop) when you point at it or bring it into view.
@@ -699,7 +700,7 @@ when she stops you. She talks as your opponent ("my knight", "your queen") and n
 what your move lets her do, and praise what it did. Why? plays her best reply and says what it forks, threatens or wins ("My knight and bishop both aim at your f7 pawn."),
 with a slate arrow from each piece and a ring on what they're after; a white arrow shows your best move, you try moves
 and she answers (a side line under the stopped move); Back to the game or Take back leaves. The moved piece has its badge for a
-stop, a slip, Clutch or Legendary, and nothing for the rest. No Takeback button: she offers one when it matters. Phones have the
+stop, a slip, Clutch, Brilliant or Legendary, and nothing for the rest. No Takeback button: she offers one when it matters. Phones have the
 same card under the board, then the moves.
 
 **Analysis and Game review on phones** (index.css, .phone-board): desktop's parts in one column, on one screen; only a
@@ -812,7 +813,7 @@ edges, 16px between, 20px above. The Dashboard's five tiles are 112px wide and s
 arrows': back and forward in a pill, each in a circle (--dock-ring, plainly off the pill in both themes). Adding a game's
 foot has the same pill and sizes. On Analysis, Cassie (Play it out) is alone on the left in a pill like theirs, and never
 shuts. On the left, while stepping: Explain and the better move (its badge and the
-move), or Share for a Clutch or Legendary move, ringed. Off the game (Explain's moves or line, the better move, moves of your
+move), or Share for a Clutch, Brilliant or Legendary move, ringed. Off the game (Explain's moves or line, the better move, moves of your
 own) Back to game, ringed in --link, has the better move's place ("Back" under 350px). Otherwise the
 left has the one thing to do next, as a wide main-blue button (Load game, Review
 game, Start review, Games' Add game; Cancel is outlined). The right one shuts to a circle, two plain arrows slid together
@@ -881,9 +882,10 @@ main blue, which is the Start button's.
 white words; in light, the main accent at 16% on the card with dark words. Not the main accent itself (#1b4ef5), which is
 for buttons: a choice that's made isn't the next thing to do. Pages beside the board all end where the board does.
 
-**Verdicts**: eleven, each with its badge: a rounded square (rx 17 of 100) with a white edge and a mark half its height
-(15% bigger under 24px), centred by its own pixels. Legendary `!!` (#8b5cf6), Clutch `!` (#3c6bd7), Best
-a star and Strong a thumbs-up (#4f9a3c), Solid a tick (#7a9a68), Theory a book with a bookmark (#a98a62) and Forced an
+**Verdicts**: twelve, each with its badge: an even white layer (corners 24% of the badge) with the colour flat on it (corners 17.8%),
+no shadow. The white is 6.5% of the badge each side, in whole screen pixels; on a light card it has a faint line round it. The mark is half
+its height (15% bigger under 24px), centred by its own pixels. Legendary `!!!` (#6a35e0), Brilliant `!!` (#00a9a9), Clutch `!` (#1b44c6), Best
+a star and Strong a thumbs-up (#4f9a3c), Solid a tick (#7a9a68), Theory an open book (#a98a62) and Forced an
 arrow (#5b5f68) in white; Slip `?!` (#f5ac1d), Mistake `?` (#f48b7c), Miss `X` (#e4574a) and Blunder `??` (#cb3026) in
 black (#140c0a). `!`, `?` and `X` are Saira Extra Condensed Black's, leaning 10°; the pictures are cut as sharply. Words
 take the verdict's own colour for the theme (--verdict-*), as the badge's can be too light or too dark to read. On the
@@ -891,15 +893,15 @@ board a badge is half a square, 45% of it past the square's corner (inside it on
 every verdict, popping in as the piece lands. A move's squares keep
 the last move's colour, but for Legendary's, which turn its purple as it lands. Where a verdict is said in full (Fix your
 mistakes, Bootcamp) and at a game's end, its badge is stamped on (it drops from 2.4 times its size, turned 14°, in 0.19s)
-and its word slides out of the badge on a strip of its colour and back, as Legendary's
-name does: to the right when it fits, off the piece. At the end the loser's king gets the knocked-out coach on red, the
+and its word slides out of the badge on a strip of its colour and back, as Legendary's and Brilliant's
+names do, in capitals, Saira's heavy italic, no "!": to the right when it fits, off the piece. At the end the loser's king gets the knocked-out coach on red, the
 winner's the rook cup on the main blue, and a draw a handshake on grey; the kings' squares take no
-colour (a mated one is red because it's in check). The summary has all but Forced; the move list (and phones' strip) and the graph only Legendary, Clutch, Slip,
+colour (a mated one is red because it's in check). The summary has all but Forced; the move list (and phones' strip) and the graph only Legendary, Brilliant, Clutch, Slip,
 Mistake, Miss and Blunder, which also colour the move in the list.
 
 **Eval graph**: straight lines from move to move, {colors.link} while White is ahead and grey while Black is, shaded to a
 dashed middle. Verdict badges sit on it at 16px (1.5 times that on the open move), edged in the card's colour; where
-they overlap, Blunder is on top, then Legendary, Miss, Mistake, Slip and Clutch. The open move has an 8px handle behind them.
+they overlap, Legendary is on top, then Blunder, Brilliant, Miss, Mistake, Slip and Clutch. The open move has an 8px handle behind them.
 
 **Big italic numbers**: the daily goal dialog's stepper ("**5** reviews a day") sets its number in
 the display font's italic, 800, with its words in the same italic, 700. That italic is used only there and for
@@ -947,9 +949,9 @@ for White.
 
 What a guest gets at `/` until they go in (src/lib/getStarted.ts): no sidebar or tab bar, only the brand, Log in and Sign up. One thing a
 screen, each with one blue button: a board playing a real game with Cassie at its right corner and a soft glow (the only glow that isn't a
-button's), the review with its coach, the ten verdicts, a puzzle to try, Cassie's eight levels, play online, Bootcamp, the Android app, then
+button's), the review with its coach, the eleven verdicts, a puzzle to try, Cassie's eight levels, play online, Bootcamp, the Android app, then
 the footer. Get started turns into the username box where it stands. A phone has the same screens in one column, the words first. Boards: only
-Legendary shows its name; at mate both kings get a badge, in and out together.
+Brilliant and Legendary show their names; at mate both kings get a badge, in and out together.
 
 **The blog** (scripts/build-blog.mjs, public/blog.css; a phone's is a tab of Community, pages/Blog.tsx): the newest post and the room over it
 fill the window, its words on the dark blue (--navy) and its picture coming out of it on the right, under them on a phone; the
@@ -967,10 +969,10 @@ boards a white one has a thin dark edge. In Game review the white one is the bes
 slate what the move just played is after (lib/ideas.ts's threatsOf), two at most. Drawn by hand they're plain and softer (82%), in the
 --draw-* colours: peach, with Shift coral, with Alt green, with both pink.
 
-**A Legendary move** (src/lib/legendaryFlight.ts, the same in Game review, Bootcamp, a shared game on another site and here): the board darkens but for the way, the piece
+**A Brilliant or Legendary move** (src/lib/legendaryFlight.ts, the same in Game review, Bootcamp, a shared game on another site and here): the board darkens but for the way, the piece
 jumps, hangs and drops in one motion, in step with its sound (a giant wooden piece slammed on its board at 0.56s: a one-square
-move leaves slowly, a long one shoots off to make the same beat), and as it lands its badge is stamped on and a purple wave
-brings the light back. Nothing leaves the board: on the top row the piece only comes nearer. A queen turns on the way on this page only.
+move leaves slowly, a long one shoots off to make the same beat), and as it lands its badge is stamped on and a wave, purple for Legendary
+and teal for Brilliant, brings the light back. Nothing leaves the board: on the top row the piece only comes nearer. A queen turns on the way on this page only.
 
 ## Motion
 
@@ -1046,7 +1048,7 @@ edges): Search players
 (a magnifier with a glint; a box near the top, clear of the keyboard), Messages (a speech bubble with the battlements on top) and the bell (the battlements
 for its top), the last two with a red count of what's unread, and a shake now and then (below). No logo there. Then the greeting (22px, "Good evening!!", no
 name) with the coach at its right (her glow as on desktop)
-and her line under it, two lines kept for it; then the widgets, My games and the Legendary moves, with Play over the
+and her line under it, two lines kept for it; then the widgets, My games and the Brilliant moves, with Play over the
 tabs. Desktop's sizes: widgets 120 x 128px (three and a bit in view), game rows 70px, the coach 66px. The tabs' pages have the sidebar's logo at the top left.
 
 ## Iteration guide

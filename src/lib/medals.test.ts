@@ -17,7 +17,7 @@ function reportOf(pgn: string, graded: Record<number, MoveClass>): { line: Retur
   line.slice(1).forEach((n, i) => {
     moves[n.id] = { cls: graded[i + 1] ?? 'good', color: i % 2 ? 'black' : 'white', nodeId: n.id } as GameReport['moves'][string]
   })
-  const count = (c: 'white' | 'black') => ({ brilliant: Object.values(moves).filter((m) => m.color === c && m.cls === 'brilliant').length }) as GameReport['counts']['white']
+  const count = (c: 'white' | 'black') => ({ brilliant: Object.values(moves).filter((m) => m.color === c && m.cls === 'brilliant').length, legendary: Object.values(moves).filter((m) => m.color === c && m.cls === 'legendary').length }) as GameReport['counts']['white']
   return { line, report: { moves, accuracy: { white: null, black: null }, counts: { white: count('white'), black: count('black') } } }
 }
 
@@ -49,11 +49,13 @@ describe('medals', () => {
     expect(gameMedals(game('1. e4 e5 1/2-1/2', 'draw', 'Game drawn by repetition'))).toEqual(['repetition'])
   })
 
-  it('counts two Legendary moves in a row by one side, not one each', () => {
+  it('counts two Brilliant moves in a row by one side, not one each', () => {
     const pgn = '1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 *'
     const inARow = reportOf(pgn, { 3: 'brilliant', 5: 'brilliant' })
     expect(backToBack(inARow.line, inARow.report, 'white')).toBe(true)
     expect(backToBack(inARow.line, inARow.report, 'black')).toBe(false)
+    const harder = reportOf(pgn, { 1: 'brilliant', 3: 'legendary' })
+    expect(backToBack(harder.line, harder.report, 'white')).toBe(true)
     const apart = reportOf(pgn, { 1: 'brilliant', 5: 'brilliant' })
     expect(backToBack(apart.line, apart.report, 'white')).toBe(false)
     const eachSide = reportOf(pgn, { 3: 'brilliant', 4: 'brilliant' })
@@ -75,7 +77,7 @@ describe('medals', () => {
     expect(reviewMedals(line, report, false)).toEqual({ white: [], black: [] })
   })
 
-  it('reads Back to back and Legendary from the saved review, one Legendary medal however many', () => {
+  it('reads Back to back and Brilliant from the saved review, one Brilliant medal however many', () => {
     const review = { backToBack: { white: true, black: false }, brilliant: { white: 3, black: 0 } } as CachedReview
     expect(gameMedals(game('1. e4 e5 1-0', 'win'), review)).toEqual(['backToBack', 'legendary'])
     expect(gameMedals(game('1. e4 e5 1-0', 'win'), { ...review, backToBack: { white: false, black: false }, brilliant: { white: 0, black: 2 } })).toEqual([])

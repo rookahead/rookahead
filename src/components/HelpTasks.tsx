@@ -33,6 +33,7 @@ const PICKS: { answer: VerdictAnswer; label: string; note: string }[] = [
 
 /** The verdicts asked about, in a few words (docs/rulebook.md has them in full). */
 const MEANS: Partial<Record<MoveClass, string>> = {
+  legendary: 'a sacrifice few would find',
   brilliant: 'a sacrifice that works',
   great: 'the only good move',
   inaccuracy: 'it gives a little away',

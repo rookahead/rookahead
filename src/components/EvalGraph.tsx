@@ -27,7 +27,7 @@ const H = 100
 /** Pixels kept clear above 100% and below 0%, so the line and the (enlarged) badges never touch the edge. */
 const EDGE = 14
 /** Where badges overlap, the one that matters more is on top. */
-const ABOVE: Partial<Record<MoveClass, number>> = { great: 1, inaccuracy: 2, mistake: 3, miss: 4, brilliant: 5, blunder: 6 }
+const ABOVE: Partial<Record<MoveClass, number>> = { great: 1, inaccuracy: 2, mistake: 3, miss: 4, brilliant: 5, blunder: 6, legendary: 7 }
 
 /** Plot y for a win percentage, keeping `pad` viewBox units clear at the top and bottom. */
 const plotY = (win: number, pad: number) => pad + (1 - win / 100) * (H - 2 * pad)

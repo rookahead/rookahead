@@ -1,17 +1,17 @@
 // The boards on the Get started page, at the pace of a real game. One easing carries every move, a knight rises over
-// the others, and a taken piece is pushed by the piece that takes it. A verdict is its badge; only a Legendary move gets
+// the others, and a taken piece is pushed by the piece that takes it. A verdict is its badge; only a Brilliant move gets
 // its name, and the one effect (lib/legendaryFlight.ts), where only here a queen turns on the way. At mate both kings say
 // how it ended.
 import { COACH_HEAD } from '../../components/RookCoach'
 import { ROOK_CUP } from '../../components/ResultMark'
 import { arrowsSvg, type ArrowKind } from '../../lib/boardArrows'
-import { CLASS_INFO, DARK_MARKS, MARK_INK, type MoveClass } from '../../lib/classify'
-import { BUMP, BUMP_MS, CONTACT_MS, FLIGHT, TAKEN, TAKEN_MS, flightOf, followFlight, type Spot } from '../../lib/legendaryFlight'
+import { CLASS_INFO, DARK_MARKS, MARK_INK, SACRIFICES, type MoveClass } from '../../lib/classify'
+import { BUMP, BUMP_MS, CONTACT_MS, FLIGHT, TAKEN, TAKEN_MS, WAVES, flightOf, followFlight, type Spot } from '../../lib/legendaryFlight'
 import MARKS from '../../verdictMarks.json'
 import type { Line, Shown } from './games'
 
 export interface SayOptions {
-  /** The badge's word beside it (a Legendary move, how the game ended). */
+  /** The badge's word beside it (a Brilliant move, how the game ended). */
   say?: boolean
   /** At a blitz pace. */
   fast?: boolean
@@ -56,7 +56,7 @@ function timeFor(covered: number): number {
 }
 
 const tile = (color: string, inside: string) =>
-  `<svg viewBox="0 0 100 100"><rect x="4" y="4" width="92" height="92" rx="17" fill="${color}" stroke="#fff" stroke-width="6"/>${inside}</svg>`
+  `<svg viewBox="0 0 100 100"><rect width="100" height="100" rx="24" fill="#fff"/><rect x="6.5" y="6.5" width="87" height="87" rx="17.8" fill="${color}"/>${inside}</svg>`
 
 /** A verdict's badge (ClassIcon's), as text. */
 export function badgeSvg(cls: MoveClass): string {
@@ -147,7 +147,7 @@ export function showBoard(el: HTMLElement, { kinds }: Line, { winner = false } =
 
   const tint = (p: Shown, cls?: MoveClass, marks: SayOptions['marks'] = []) => {
     // Only a Legendary move's squares take its colour, as on the app's boards.
-    const color = cls === 'brilliant' ? CLASS_INFO[cls].color : null
+    const color = cls === 'legendary' ? '#8b5cf6' : null
     under.innerHTML =
       (p.from && p.to ? lit(p.from, 'lit', color ? `background:${color}70` : '') + lit(p.to, 'lit in', color ? `background:${color}cc` : '') : '') +
       marks.map(([s, kind]) => lit(s, kind)).join('')
@@ -174,7 +174,14 @@ export function showBoard(el: HTMLElement, { kinds }: Line, { winner = false } =
     b.innerHTML = badge + (word && `<em>${word}</em>`)
     over.append(b)
     const strip = b.querySelector('em')
-    strip?.style.setProperty('--wide', `${Math.ceil(strip.scrollWidth)}px`)
+    // As wide as its word, measured again once its font is in.
+    const fit = () => {
+      if (!strip) return
+      strip.style.setProperty('--wide', '0px')
+      strip.style.setProperty('--wide', `${Math.ceil(strip.scrollWidth)}px`)
+    }
+    fit()
+    void document.fonts.load('italic 700 16px "Saira Italic"').then(fit)
     if (still) return void b.classList.toggle('open', !!word)
     if (word)
       b.animate(
@@ -197,7 +204,7 @@ export function showBoard(el: HTMLElement, { kinds }: Line, { winner = false } =
       tag(p.check, LOST, RED, say ? 'Checkmate' : '', right(p.check))
       const king = winner && Object.keys(p.at).find((id) => /king/.test(kinds[id]) && p.at[id] !== p.check)
       if (king) tag(p.at[king], WON, BLUE, say ? 'Winner' : '', right(p.at[king]))
-    } else if (cls && p.to) tag(p.to, badgeSvg(cls), CLASS_INFO[cls].color, say && cls === 'brilliant' ? 'Legendary!' : '', cornerOf(p.to)[0] < 50)
+    } else if (cls && p.to) tag(p.to, badgeSvg(cls), CLASS_INFO[cls].color, say && SACRIFICES.has(cls) ? CLASS_INFO[cls].label : '', cornerOf(p.to)[0] < 50)
   }
 
   /** The badges on it go together. */
@@ -257,7 +264,7 @@ export function showBoard(el: HTMLElement, { kinds }: Line, { winner = false } =
       const dy = v - y
       const far = Math.hypot(dx, dy) / 12.5
       const knight = /knight/.test(kinds[mover])
-      const legendary = cls === 'brilliant'
+      const legendary = cls !== undefined && SACRIFICES.has(cls)
       let ms = fast ? 140 + 9 * far : Math.min(380, 250 + 18 * far)
       // When it reaches the piece it takes, and when it counts as there.
       let touch = taken ? ms * timeFor(1 - (knight ? 0.42 : 0.6) / far) : 0
@@ -276,7 +283,7 @@ export function showBoard(el: HTMLElement, { kinds }: Line, { winner = false } =
         const flight = piece.animate(flightOf(...way, { turns: queen }), FLIGHT.rest)
         land = FLIGHT.land
         touch = land - CONTACT_MS
-        landed = followFlight(flight, { dark: dark.context, glow: glow.context, from: way[0], to: way[1] }, () => mine === turn)
+        landed = followFlight(flight, { dark: dark.context, glow: glow.context, from: way[0], to: way[1], wave: WAVES[cls === 'legendary' ? 'legendary' : 'brilliant'] }, () => mine === turn)
       } else {
         const [size, rise] = knight ? [1.14, 16] : [taken ? 1.09 : 1.05, 3]
         piece.animate({ translate: [start, '0 0'] }, { duration: ms, easing: GLIDE })

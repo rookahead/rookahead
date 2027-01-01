@@ -16,10 +16,10 @@ export function SkelBoard({ className = '' }: { className?: string }) {
   return <span className={`skel skel-board ${className}`} aria-hidden />
 }
 
-/** The Legendary page's cards, on their way. */
+/** The Brilliant page's cards, on their way. */
 export function LegendaryGridSkeleton({ cards = 6 }: { cards?: number }) {
   return (
-    <ul className="legendary-grid skel-group" aria-busy aria-label="Finding your Legendary moves">
+    <ul className="legendary-grid skel-group" aria-busy aria-label="Finding your Brilliant moves">
       {Array.from({ length: cards }, (_, i) => (
         <li key={i}>
           <span className="legendary-card">

@@ -14,8 +14,9 @@ export interface CachedReview {
   white: string
   black: string
   accuracy: Record<Color, number | null>
+  /** How many Brilliant moves each side played, the Legendary ones included. */
   brilliant: Record<Color, number>
-  /** Whether each side played two Legendary moves in a row (a medal); missing on reviews saved before medals. */
+  /** Whether each side played two Brilliant moves in a row (a medal); missing on reviews saved before medals. */
   backToBack?: Record<Color, boolean>
   /** When it was saved (ms). */
   at: number

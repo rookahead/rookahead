@@ -30,7 +30,7 @@ export interface HomeFacts {
   streak: number
   solvedToday: boolean
   dailyDone: boolean
-  /** Legendary moves in the last 7 days. */
+  /** Brilliant moves in the last 7 days. */
   legendary: number
   /** How far your rating has moved this week, and in what ("blitz"). */
   rating: { change: number; speed: string } | null
@@ -152,7 +152,7 @@ function aboutYou(f: HomeFacts, pick: (say: string[]) => string): HomeLine[] {
     if (change >= 10) lines.push({ id: `rating:${speed}:${change}`, text: pick([`Up ${change} in ${speed} this week. I’m taking half the credit.`, `Up ${change} in ${speed} this week. Who are you?`]), to: '/profile/stats', glad: true })
     if (change <= -20) lines.push({ id: `rating:${speed}:${change}`, text: pick([`Down ${-change} in ${speed} this week. It’s just a loan.`, `Down ${-change} in ${speed} this week. I blame the chair.`]), to: '/profile/stats' })
   }
-  if (f.legendary > 0) lines.push({ id: `legendary:${f.legendary}`, text: pick([`${f.legendary} Legendary ${plural(f.legendary, 'move', 'moves')} this week. Go on, show off.`, `${f.legendary} Legendary ${plural(f.legendary, 'move', 'moves')} this week. On purpose, right?`]), to: '/legendary', glad: true })
+  if (f.legendary > 0) lines.push({ id: `legendary:${f.legendary}`, text: pick([`${f.legendary} Brilliant ${plural(f.legendary, 'move', 'moves')} this week. Go on, show off.`, `${f.legendary} Brilliant ${plural(f.legendary, 'move', 'moves')} this week. On purpose, right?`]), to: '/legendary', glad: true })
   if (f.toReview && f.toReview.count > 1) lines.push({ id: `review:${f.toReview.game.key}`, text: pick([`${f.toReview.count} games you haven’t reviewed. What are you hiding?`, `${f.toReview.count} games to review. I brought snacks.`]), game: f.toReview.game })
   if (f.mistakes > 0) lines.push({ id: 'mistakes', text: f.mistakes === 1 ? 'One mistake left to fix. You’re so close.' : pick([`${f.mistakes} mistakes to fix. They won’t fix themselves.`, `${f.mistakes} mistakes to fix. I counted. Twice.`]), to: '/puzzles/mistakes' })
   if (f.weakest) {

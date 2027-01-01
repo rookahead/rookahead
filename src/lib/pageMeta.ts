@@ -37,8 +37,8 @@ export const PAGE_META: Record<string, PageMeta> = {
       'Play Cassie, a chess computer at 8 levels from 400 to 2600, at any time control. The lower levels make the mistakes people make at that rating. Review the game free afterwards.',
   },
   '/legendary': {
-    title: 'Legendary moves · Rookahead',
-    description: 'Your Legendary moves: the sound sacrifices Stockfish 19 found in your reviewed games, the moves only you saw.',
+    title: 'Brilliant moves · Rookahead',
+    description: 'Your Brilliant moves: the sound sacrifices Stockfish 19 found in your reviewed games, the moves only you saw.',
   },
   '/editor': {
     title: 'Chess board editor · Rookahead',

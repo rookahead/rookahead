@@ -43,7 +43,7 @@ export const CASSIE: Pick<NavItem, 'icon'> = {
 /** Bootcamp's icon: a tent with a rook's top. */
 export const TENT: Pick<NavItem, 'icon'> = { icon: 'M7.6 2H9.9V3.9H10.9V2H13.1V3.9H14.1V2H16.4V7.6L22.4 19.2A1.9 1.9 0 0 1 20.7 22H15.6L12 13.4L8.4 22H3.3A1.9 1.9 0 0 1 1.6 19.2L7.6 7.6Z' }
 
-/** Your Legendary moves: the verdict's !!. */
+/** Your Brilliant moves: the verdict's !!. */
 export const LEGENDARY: Pick<NavItem, 'icon'> = {
   icon: 'M5.6 3.5H10.2L9.6 14.6H6.2ZM13.8 3.5H18.4L17.8 14.6H14.4ZM7.9 16.6A2.1 2.1 0 1 1 7.89 16.6ZM16.1 16.6A2.1 2.1 0 1 1 16.09 16.6Z',
 }
@@ -136,7 +136,7 @@ export const NAV_ITEMS: NavItem[] = [
     menu: [
       { label: 'Openings', path: '/openings', solid: { icon: BOOK } },
       { label: 'Analysis board', path: '/board', solid: ANALYSE },
-      { label: 'Legendary moves', path: '/legendary', solid: LEGENDARY },
+      { label: 'Brilliant moves', path: '/legendary', solid: LEGENDARY },
       { label: 'Bootcamp', path: '/bootcamp', solid: TENT },
     ],
   },

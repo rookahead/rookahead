@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { AnalysisResult, AnalyzeRequest, StockfishEngine } from '../engine/Engine'
-import { mainline, treeFromPgn } from '../lib/tree'
+import { addLine, createTree, mainline, ROOT_ID, treeFromPgn } from '../lib/tree'
+import { classifyGame } from '../lib/classify'
 import { depthOfReview, extraReviewEngines, reviewDoneAt, searchGame, timeLeft, type PositionEval } from './useAnalysis'
 
 const at = (depth: number, pv = ['e2e4']): PositionEval => ({ score: { type: 'cp', value: 0 }, bestMove: pv[0] ?? null, pv, depth })
@@ -50,6 +51,36 @@ describe('searchGame', () => {
       () => {},
     )
     expect(Object.values(evals!).map((e) => e.depth)).toEqual(line.map(() => 16))
+  })
+
+  it('takes a longer look at a Brilliant move, and drops it when another turns out as good', async () => {
+    // 1.Rd4 exd4: a rook given up as the only good move, which the longer look may see otherwise.
+    const sac = mainline(addLine(createTree('r5k1/7r/8/4p3/8/8/8/1R1R2K1 w - - 0 1'), ROOT_ID, ['d1d4', 'e5d4']).tree)
+    const [start] = sac.map((n) => n.fen)
+    const lines = (other: number) => [
+      { multipv: 1, depth: 16, score: { type: 'cp', value: 100 } as const, pv: ['d1d4', 'e5d4'] },
+      { multipv: 2, depth: 16, score: { type: 'cp', value: other } as const, pv: ['d1d5'] },
+    ]
+    const played: Record<string, string> = { [sac[1].fen]: 'e5d4', [sac[2].fen]: 'g1g2' }
+    const review = async (later: number) => {
+      const looks: number[] = []
+      const evals = await searchGame(
+        sac,
+        [
+          engine(({ fen, depth }) => {
+            if (fen !== start) return { fen, depth: 16, bestMove: played[fen], lines: [{ multipv: 1, depth: 16, score: { type: 'cp', value: 100 }, pv: [played[fen]] }] }
+            looks.push(depth!)
+            return { fen, depth: depth!, bestMove: 'd1d4', lines: lines(depth! > 20 ? later : -400) }
+          }),
+        ],
+        options,
+        () => {},
+      )
+      return [classifyGame(sac, evals!).moves[sac[1].id].cls, looks]
+    }
+    expect(await review(-400)).toEqual(['brilliant', [16, 24]])
+    expect((await review(100))[0]).toBe('brilliant') // still sound, but no longer the only good move
+    expect((await review(400))[0]).toBe('best')
   })
 
   it('leaves a position out rather than keep a search that never finished', async () => {

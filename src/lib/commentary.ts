@@ -2,7 +2,8 @@ import type { MoveClass, MoveReview } from './classify'
 
 /** Each verdict in words: "b5 is a mistake". */
 const WORDS: Record<MoveClass, string> = {
-  brilliant: 'legendary!',
+  legendary: 'legendary!',
+  brilliant: 'brilliant!',
   great: 'clutch!',
   best: 'best',
   excellent: 'strong',
@@ -36,6 +37,8 @@ export function moveDetail(review: MoveReview, bestSan?: string): string | undef
     return bestSan ? `This lets the win slip. ${bestSan} kept it.` : 'This lets the win slip.'
   }
   switch (review.cls) {
+    case 'legendary':
+      return 'A sound sacrifice, and few players would find it.'
     case 'brilliant':
       return 'A sound sacrifice — the material comes back with interest.'
     case 'great':

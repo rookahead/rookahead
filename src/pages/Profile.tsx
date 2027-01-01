@@ -164,7 +164,7 @@ export function ProfilePage({ active, settings, updateSettings, onOpenAnalysis, 
                   {phone && hasLegendary(everyGame, reviews) && (
                     <Link to="/legendary" className="home-card pf-legendary">
                       <ClassIcon cls="brilliant" size={24} />
-                      Legendary moves
+                      Brilliant moves
                       <svg viewBox="0 0 24 24" aria-hidden>
                         <path d="M9 5l7 7-7 7" />
                       </svg>

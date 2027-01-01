@@ -29,6 +29,7 @@ It's built on the work of others, with thanks:
 - [Chessground](https://github.com/lichess-org/chessground) by Lichess (GPL-3.0-or-later)
 - [chess.js](https://github.com/jhlywa/chess.js) (BSD-2-Clause)
 - The board ideas in Explain follow the rules of [what’sthisposition](https://github.com/acunli/whatsthisposition) (GPL-3.0)
+- [Maia-3](https://github.com/CSSLab/maia3) by the University of Toronto's CSSLab (AGPL-3.0), which knows how people play, and [ONNX Runtime](https://github.com/microsoft/onnxruntime) (MIT), which runs it
 - Opening names from [lichess-org/chess-openings](https://github.com/lichess-org/chess-openings) (CC0)
 - [gifenc](https://github.com/mattdesl/gifenc) (MIT) for GIFs, and the Elms Sans, Cabin, DM Sans and DM Mono fonts (SIL Open Font License)
 

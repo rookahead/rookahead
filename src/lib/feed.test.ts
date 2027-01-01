@@ -148,7 +148,7 @@ describe('coins', () => {
 })
 
 describe('milestones', () => {
-  it('are round numbers of wins and of Legendary moves', () => {
+  it('are round numbers of wins and of Brilliant moves', () => {
     expect([99, 100, 260, 999, 1000, 2750].map((w) => winsMilestone(w, () => 5)?.facts.n)).toEqual([undefined, 100, 250, 500, 1000, 2000])
     expect(legendaryMilestone([9, 8, 7])).toBeNull()
     expect(legendaryMilestone([12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2])).toEqual({ key: 'legendary:10', at: 11, facts: { what: 'legendary', n: 10 } })
@@ -213,15 +213,15 @@ describe('sharing', () => {
   })
 
   describe('Home’s two', () => {
-    const legendary = (id: string, endedAt: number) => ({ ply: 13, fen: START, from: 'd3', to: 'h7', id, game: mine({ key: id, endedAt }), review }) as unknown as LegendaryEntry
+    const legendary = (id: string, endedAt: number) => ({ ply: 13, fen: START, from: 'd3', to: 'h7', cls: 'brilliant', id, game: mine({ key: id, endedAt }), review }) as unknown as LegendaryEntry
     const mile = (at: number): Milestone => ({ key: 'rating:Blitz:1700', at, facts: { what: 'rating', n: 1700, speed: 'Blitz' } })
     const moves = [legendary('new', 500), legendary('old', 100)]
     const keys = (y: Yours, shared: Record<string, number> = {}) => momentsFrom(y, shared).map((t) => `${t.title} ${t.at}`)
-    it('are the latest Legendary move and the latest milestone, the newer first; shared, the one before comes', () => {
+    it('are the latest Brilliant move and the latest milestone, the newer first; shared, the one before comes', () => {
       const y = yours({ moves, milestones: [mile(300)] })
-      expect(keys(y)).toEqual(['Legendary move 500', 'Reached 1700 300'])
-      expect(keys(y, { [hashed('new#13')]: 1 })).toEqual(['Reached 1700 300', 'Legendary move 100'])
-      expect(keys(y, { [hashed('rating:Blitz:1700')]: 1 })).toEqual(['Legendary move 500', 'Legendary move 100'])
+      expect(keys(y)).toEqual(['Brilliant move 500', 'Reached 1700 300'])
+      expect(keys(y, { [hashed('new#13')]: 1 })).toEqual(['Reached 1700 300', 'Brilliant move 100'])
+      expect(keys(y, { [hashed('rating:Blitz:1700')]: 1 })).toEqual(['Brilliant move 500', 'Brilliant move 100'])
       expect(keys(y, { [hashed('new#13')]: 1, [hashed('old#13')]: 2, [hashed('rating:Blitz:1700')]: 3 })).toEqual([])
     })
     it('count the first win at each of Cassie’s levels only', () => {
@@ -231,7 +231,7 @@ describe('sharing', () => {
     })
   })
 
-  it('names a post for what’s shown of it, and leaves an opponent out of a Legendary one', async () => {
+  it('names a post for what’s shown of it, and leaves an opponent out of a Brilliant one', async () => {
     const g = game({ 13: 'brilliant' })
     g.review = { ...g.review!, scores: Array.from({ length: 18 }, () => ({ type: 'cp', value: 20 })), bestMoves: Array.from({ length: 17 }, () => null) }
     const ready: Ready = { thing: { ...gameThing(mine(), review, [])! }, game: forFeed(g, mine(), 'rookie', 'them'), facts: { accuracy: 91.2, rating: 1500 }, legendary: [13] }
@@ -244,9 +244,9 @@ describe('sharing', () => {
     const clip = await sharing(ready, { ply: null, clip: [2, 9] }, 'Mine', '')
     expect(clip).toMatchObject({ kind: 'game', key: hashed(mine().key), clip: [2, 9], title: 'Mine' })
     expect((await decodeSaved(clip.token!))!.headers.Black).toBe('them')
-    // Opened for its Legendary move, a clip of it keeps the name, and it isn't offered again.
+    // Opened for its Brilliant move, a clip of it keeps the name, and it isn't offered again.
     const opened = { ...ready, thing: { ...ready.thing, ply: 13 } }
-    expect(await sharing(opened, firstPart(opened), '', '')).toMatchObject({ kind: 'game', key: hashed(`${mine().key}#13`), title: 'Found a Legendary move' })
+    expect(await sharing(opened, firstPart(opened), '', '')).toMatchObject({ kind: 'game', key: hashed(`${mine().key}#13`), title: 'Found a Brilliant move' })
     expect(await sharing(opened, { ply: null, clip: [0, 8] }, '', '')).toMatchObject({ key: hashed(mine().key), title: '' })
   })
   it('opens a game that has no review on its last moves', async () => {

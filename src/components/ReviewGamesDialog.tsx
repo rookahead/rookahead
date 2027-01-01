@@ -70,7 +70,7 @@ export function BatchCard() {
   const finished = run.status === 'done'
   const reviewed = run.done - run.failed
   const running = run.held ? 'Paused while the engine is busy' : `${about(run.secondsLeft)} left`
-  const summary = run.failed ? `${run.failed} couldn’t be reviewed` : run.legendary ? `${plural(run.legendary, 'Legendary move')} found` : 'No Legendary moves this time'
+  const summary = run.failed ? `${run.failed} couldn’t be reviewed` : run.legendary ? `${plural(run.legendary, 'Brilliant move')} found` : 'No Brilliant moves this time'
   return (
     <div className="home-card quick-card batch-card" role="status">
       <IconTile tone="review" size="big" />

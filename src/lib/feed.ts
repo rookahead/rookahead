@@ -25,7 +25,7 @@ export interface Facts {
   speed?: string
   /** The clock: "10 min". */
   time?: string
-  /** A milestone's: the rating reached, the place in a week's XP, the days in a row, or how many games won or Legendary moves found. */
+  /** A milestone's: the rating reached, the place in a week's XP, the days in a row, or how many games won or Brilliant moves found. */
   what?: MileKind
   n?: number
   /** A place's: the week's XP. */
@@ -36,7 +36,7 @@ export interface Facts {
 
 /** Which part of its game a post shows: one move, a clip, or (neither) all of it. */
 export interface Part {
-  /** The one move; a Legendary post's is the Legendary one. */
+  /** The one move; a Brilliant post's is the Brilliant one. */
   ply: number | null
   clip: [from: number, to: number] | null
 }

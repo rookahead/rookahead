@@ -1,5 +1,5 @@
-// The one effect on a board, for a Legendary move: the board darkens but for the way, the piece jumps, hangs over its
-// square and drops, and a purple wave from where it lands brings the light back square by square. The app's boards
+// The one effect on a board, for a sacrifice that works (Brilliant, and Legendary where few would find it): the board darkens but for the way, the piece jumps, hangs over its
+// square and drops, and a wave in the verdict's colour from where it lands brings the light back square by square. The app's boards
 // (Board.tsx) and the Get started page's (start/showBoard.ts) both play it from here.
 
 /** A square as you see it: columns from the left, rows from the top, 0 to 7. */
@@ -26,7 +26,7 @@ export const BUMP_MS = 190
 
 /** The dark and the wave, as RGB; how dark it gets, and how fast the wave runs (ms a square). */
 const NIGHT = [10, 8, 26]
-const WAVE = [150, 104, 255]
+export const WAVES = { legendary: [150, 104, 255], brilliant: [40, 214, 208] }
 const DARKNESS = 0.64
 const WAVE_MS = 54
 /** Corner to corner, and faded. */
@@ -102,6 +102,8 @@ interface Light {
   glow: CanvasRenderingContext2D
   from: Spot
   to: Spot
+  /** The wave's colour. */
+  wave: number[]
 }
 
 /**
@@ -109,7 +111,7 @@ interface Light {
  * the wave from where and when it lands. Without a flight it has landed already. Done on the frame it lands, or as soon
  * as it's no longer `going`.
  */
-export function followFlight(flight: Animation | null, { dark, glow, from, to }: Light, going: () => boolean) {
+export function followFlight(flight: Animation | null, { dark, glow, from, to, wave }: Light, going: () => boolean) {
   const { land } = FLIGHT
   const way = wayOf(from, to)
   const now = () => Number(document.timeline.currentTime)
@@ -123,7 +125,7 @@ export function followFlight(flight: Animation | null, { dark, glow, from, to }:
       if (dark) paint(dark, (x, y) => (way.has(`${x},${y}`) ? null : [...NIGHT, DARKNESS * within(t, 0, 120) * (1 - within(since(x, y), 0, 80))]))
       paint(glow, (x, y) => {
         const s = since(x, y)
-        return s < 0 ? null : [...WAVE, 0.72 * (s < 60 ? 0.4 + (0.6 * s) / 60 : Math.max(0, 1 - (s - 60) / 290))]
+        return s < 0 ? null : [...wave, 0.72 * (s < 60 ? 0.4 + (0.6 * s) / 60 : Math.max(0, 1 - (s - 60) / 290))]
       })
       if (t >= land) landed()
       if (t < land + WAVE_OVER_MS) requestAnimationFrame(step)

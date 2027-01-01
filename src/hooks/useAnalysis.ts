@@ -1,9 +1,11 @@
 import { Chess } from 'chess.js'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { autoThreads, StockfishEngine, type AnalysisResult, type EngineStrength } from '../engine/Engine'
-import { backUp, type DeepLine } from '../lib/backup'
+import { backUp, confirmed, type DeepLine } from '../lib/backup'
+import { classifyGame } from '../lib/classify'
 import { cloudOpening } from '../lib/cloudEval'
 import { checkmatedScore, type Color } from '../lib/evaluation'
+import { askAhead, withFound } from '../lib/hardToFind'
 import type { MoveNode } from '../lib/tree'
 import type { Score } from '../lib/uci'
 
@@ -19,6 +21,8 @@ export interface PositionEval {
   secondMove?: string
   /** From Lichess's cloud evals (cloudEval.ts) rather than the review's own search. */
   cloud?: boolean
+  /** How many in a hundred would find the Brilliant move played here (hardToFind.ts). */
+  found?: { uci: string; by: number }
 }
 
 export interface TerminalState {
@@ -298,17 +302,21 @@ export const DEEPER = 4
 /** At most this many deeper searches per review, so a game of sacrifices can't hold it up for long. */
 const DEEP_BUDGET = 24
 
+/** How far a position is searched before the move played there is called Brilliant, however deep the review: to this depth or this many nodes. */
+const SURE_DEPTH = 24
+const SURE_NODES = 5_000_000
+
 /** How long a review waits for Lichess's cloud (from its start) when the engine is done first. */
 const CLOUD_WAIT_MS = 20_000
 
 /** A deeper look at one position for the back-up: its three best lines, same engine set-up as the review. */
-async function deepSearch(eng: StockfishEngine, fen: string, depth: number, signal: AbortSignal, live: () => boolean): Promise<DeepLine[] | undefined> {
+async function deepSearch(eng: StockfishEngine, fen: string, depth: number, signal: AbortSignal, live: () => boolean, nodes = reviewNodeCap(depth)): Promise<DeepLine[] | undefined> {
   for (let attempt = 0; attempt < 3 && live(); attempt++) {
     const result = await eng.analyze({
       fen,
       multiPv: Math.min(3, legalMoveCount(fen)),
       depth,
-      nodes: reviewNodeCap(depth),
+      nodes,
       threads: 1,
       hashMb: REVIEW_HASH_MB,
       fresh: true,
@@ -418,6 +426,7 @@ export async function searchGame(
   if (!live()) return null
   // Then the back-up: wherever the game's continuation disagrees with a position's own search,
   // that position is searched deeper, until nothing new disagrees or the budget runs out.
+  askAhead(line, evals)
   let spent = 0
   while (live() && spent < DEEP_BUDGET) {
     const todo = backUp(line, evals, deep).need.slice(0, DEEP_BUDGET - spent).sort((a, b) => (took.get(b) ?? 0) - (took.get(a) ?? 0))
@@ -433,7 +442,26 @@ export async function searchGame(
       update((s) => withShare({ ...s, checking: s.checking && { ...s.checking, done: s.checking.done + 1, at: Date.now() } }))
     })
   }
-  return live() ? backUp(line, evals, deep).evals : null
+  if (!live()) return null
+  // Then a longer look at each Brilliant move: one that only looks best at this depth shouldn't be. The cloud's evals are deeper already.
+  const backed = backUp(line, evals, deep).evals
+  askAhead(line, backed)
+  const { moves } = classifyGame(line, backed)
+  const sacrifices = line.slice(1).flatMap((n, i) => (moves[n.id]?.cls === 'brilliant' && !backed[line[i].fen].cloud ? [{ fen: line[i].fen, uci: n.uci!, color: moves[n.id].color }] : []))
+  if (sacrifices.length) {
+    update((s) => withShare({ ...s, checking: { done: s.checking?.done ?? 0, total: spent + sacrifices.length, since: s.checking?.since ?? Date.now(), at: s.checking?.at } }))
+    await pool(sacrifices.map((s) => s.fen), async (eng, fen) => {
+      const lines = await deepSearch(eng, fen, Math.max(SURE_DEPTH, depth + DEEPER), signal, live, Math.max(SURE_NODES, reviewNodeCap(depth)))
+      if (!live()) return
+      const { uci, color } = sacrifices.find((s) => s.fen === fen)!
+      if (lines) backed[fen] = confirmed(backed[fen], uci, lines, color)
+      update((s) => withShare({ ...s, checking: s.checking && { ...s.checking, done: s.checking.done + 1, at: Date.now() } }))
+    })
+  }
+  if (!live()) return null
+  // Last, how hard they were to find, so a verdict never changes once it's shown.
+  const final = await withFound(line, backed)
+  return live() ? final.evals : null
 }
 
 /** The game review on the page: the main engine plus a few short-lived helpers shut down when the review ends. */

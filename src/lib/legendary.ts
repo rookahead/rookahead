@@ -1,14 +1,15 @@
-// Your Legendary moves, gathered from your reviewed games for the Legendary moves page.
+// Your Brilliant moves, the Legendary ones among them, gathered from your reviewed games for the Brilliant moves page.
 import { Chess } from 'chess.js'
+import { SACRIFICES, type MoveClass } from './classify'
 import type { Color } from './evaluation'
 import type { MyGame } from './myGames'
 import type { CachedReview } from './reviewCache'
 import type { SharedGame } from './share'
 
-/** Whether you've any Legendary move to show: known from the reviews at once, before the games are opened up. */
+/** Whether you've any Brilliant move to show: known from the reviews at once, before the games are opened up. */
 export const hasLegendary = (games: MyGame[], reviews: Record<string, CachedReview>) => games.some((g) => (reviews[g.key]?.brilliant[g.color] ?? 0) > 0)
 
-/** What a Legendary move gave up, going by the piece that moved: a promotion to anything but a queen is its own kind. */
+/** What a Brilliant move gave up, going by the piece that moved: a promotion to anything but a queen is its own kind. */
 export type LegendaryKind = 'queen' | 'rook' | 'bishop' | 'knight' | 'pawn' | 'king' | 'underpromotion'
 
 export const KIND_LABEL: Record<LegendaryKind, string> = {
@@ -32,12 +33,14 @@ export interface LegendaryMove {
   fen: string
   from: string
   to: string
+  /** Brilliant or Legendary. */
+  cls: MoveClass
   kind: LegendaryKind
   /** The piece it took off its square ("n", "q"...), for replaying it; none for en passant. */
   captured?: string
 }
 
-/** The Legendary moves `color` played in a reviewed game, in order. */
+/** The Brilliant moves `color` played in a reviewed game, in order. */
 export function legendaryMoves(game: SharedGame, color: Color): LegendaryMove[] {
   const classes = game.review?.classes
   if (!classes) return []
@@ -48,13 +51,14 @@ export function legendaryMoves(game: SharedGame, color: Color): LegendaryMove[] 
     const mover: Color = chess.turn() === 'w' ? 'white' : 'black'
     const number = chess.moveNumber()
     const move = chess.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] })
-    if (classes[i] !== 'brilliant' || mover !== color) continue
+    if (!SACRIFICES.has(classes[i]) || mover !== color) continue
     found.push({
       ply: i + 1,
       label: `${number}${mover === 'white' ? '.' : '…'} ${move.san}`,
       fen: chess.fen(),
       from: move.from,
       to: move.to,
+      cls: classes[i],
       kind: move.promotion && move.promotion !== 'q' ? 'underpromotion' : PIECE_KIND[move.piece],
       captured: move.isEnPassant() ? undefined : move.captured,
     })

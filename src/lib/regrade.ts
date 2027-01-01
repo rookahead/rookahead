@@ -1,6 +1,7 @@
 import { depthOfReview, type PositionEval } from '../hooks/useAnalysis'
 import { SEARCH_VERSION } from './backup'
-import { classifyGame, RULES_VERSION, type GameReport } from './classify'
+import { classifyGame, RULES_VERSION, sacrificesIn, type GameReport } from './classify'
+import { foundBy, unsettled, WAIT_MS, withFound } from './hardToFind'
 import { backToBackBySide } from './medals'
 import { MISTAKES } from './mistakes'
 import { loadOpeningBook } from './openings'
@@ -15,6 +16,7 @@ import type { Score } from './uci'
  * leaves out: the start of each position's line and the second-best move's score. With them a review
  * graded under older rules is graded again at once, with no engine. One string per main-line position:
  * "e2e4 e7e5 g1f3 b8c6|31", the score in centipawns or "#-3" for a mate, White POV; empty without one.
+ * Before a Brilliant move there's a third part: how many in a hundred would find it (hardToFind.ts).
  */
 export type ReviewLines = string[]
 
@@ -33,11 +35,14 @@ export function reviewLines(line: MoveNode[], evals: Record<string, PositionEval
   return line.map((n, i) => {
     const next = line[i + 1] && report?.moves[line[i + 1].id]?.cls
     const e = evals[n.fen]
-    return e ? `${e.pv.slice(0, next && MISTAKES.has(next) ? MISSED_PLIES : PV_PLIES).join(' ')}|${encodeScore(e.second)}` : ''
+    return e ? `${e.pv.slice(0, next && MISTAKES.has(next) ? MISSED_PLIES : PV_PLIES).join(' ')}|${encodeScore(e.second)}${e.found && e.found.uci === line[i + 1]?.uci ? `|${e.found.by}` : ''}` : ''
   })
 }
 
-/** What's saved of a review that has just finished. `depth` is what it ran at if its positions don't say. */
+/**
+ * What's saved of a review that has just finished. `depth` is what it ran at if its positions don't say. One that
+ * couldn't tell in time how hard a Brilliant move was to find is saved as if under older rules, so it's graded again.
+ */
 export async function finishedReview(line: MoveNode[], headers: PgnHeaders, orientation: Color, evals: Record<string, PositionEval>, report: GameReport, depth: number): Promise<CachedReview> {
   const reviewed = { evals, report, depth: depthOfReview(evals) ?? depth }
   return {
@@ -45,10 +50,10 @@ export async function finishedReview(line: MoveNode[], headers: PgnHeaders, orie
     white: headers.White ?? '',
     black: headers.Black ?? '',
     accuracy: report.accuracy,
-    brilliant: { white: report.counts.white.brilliant, black: report.counts.black.brilliant },
+    brilliant: { white: sacrificesIn(report.counts.white), black: sacrificesIn(report.counts.black) },
     backToBack: backToBackBySide(line, report),
     at: Date.now(),
-    rules: RULES_VERSION,
+    rules: unsettled(line, evals) ? RULES_VERSION - 1 : RULES_VERSION,
     search: SEARCH_VERSION,
     lines: reviewLines(line, evals, report),
   }
@@ -65,9 +70,10 @@ export const isOutdated = (review: CachedReview) => review.search !== SEARCH_VER
 
 /**
  * Grades a saved review again under today's rules, from what it saved: no engine. Null when it can't
- * (saved before reviews kept their lines, or damaged), and the game has to be reviewed again.
+ * (saved before reviews kept their lines, or damaged), and the game has to be reviewed again. Not `complete` when
+ * it couldn't tell in time how hard a Brilliant move was to find: fit to show, but to be graded again another time.
  */
-export async function regrade(review: CachedReview, isBook: (fen: string) => boolean): Promise<{ review: CachedReview; report: GameReport } | null> {
+export async function regrade(review: CachedReview, isBook: (fen: string) => boolean, ask = foundBy, wait = WAIT_MS): Promise<{ review: CachedReview; report: GameReport; complete: boolean } | null> {
   if (!review.lines) return null
   const shared = await decodeShare(review.token)
   if ('error' in shared || !shared.review) return null
@@ -77,23 +83,31 @@ export async function regrade(review: CachedReview, isBook: (fen: string) => boo
   line.forEach((node, i) => {
     const e = evals[node.fen]
     if (!e) return
-    const [pv, second] = review.lines![i].split('|')
+    const [pv, second, by] = review.lines![i].split('|')
     if (pv) e.pv = pv.split(' ')
     e.second = decodeScore(second ?? '')
+    if (by && line[i + 1]?.uci) e.found = { uci: line[i + 1].uci!, by: Number(by) }
   })
-  const report = classifyGame(line, evals, isBook)
+  const { evals: judged, all } = await withFound(line, evals, ask, wait)
+  const report = classifyGame(line, judged, isBook)
   const token = await encodeShare({ ...shared, review: { ...shared.review, classes: line.slice(1).map((n) => report.moves[n.id]?.cls ?? 'good') } })
   return {
     report,
+    complete: all,
     review: {
       ...review,
       token,
       accuracy: report.accuracy,
-      brilliant: { white: report.counts.white.brilliant, black: report.counts.black.brilliant },
+      brilliant: { white: sacrificesIn(report.counts.white), black: sacrificesIn(report.counts.black) },
       backToBack: backToBackBySide(line, report),
       // Newer than the copy graded under older rules, so it's the one that syncs.
       at: Date.now(),
       rules: RULES_VERSION,
+      lines: review.lines.map((kept, i) => {
+        const found = judged[line[i].fen]?.found
+        const [pv, second = ''] = kept.split('|')
+        return found && found.uci === line[i + 1]?.uci ? `${pv}|${second}|${found.by}` : kept
+      }),
     },
   }
 }
@@ -102,7 +116,7 @@ let regrading = false
 
 /**
  * Grades every saved review left from older rules (or from before medals) again, in the background, so Home's
- * counts, medals and the Legendary page follow at once. Reviews too old to have their lines wait until they're opened.
+ * counts, medals and the Brilliant page follow at once. Reviews too old to have their lines wait until they're opened.
  */
 export async function regradeStale(): Promise<void> {
   if (regrading) return
@@ -114,7 +128,7 @@ export async function regradeStale(): Promise<void> {
     const updated: Record<string, CachedReview> = {}
     for (const [key, r] of stale) {
       const done = await regrade(r, isBook)
-      if (done) updated[key] = done.review
+      if (done?.complete) updated[key] = done.review
     }
     // A review saved again meanwhile (reviewed afresh, or synced in) is newer than ours: keep it.
     const now = loadReviews()
