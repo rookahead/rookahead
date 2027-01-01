@@ -196,7 +196,7 @@ Shapes are rounded rectangles throughout. Avatars and status dots are the only c
 - **Link** ({colors.link}): words in the accent colour on dark: links, the name in the greeting, the current page in
   the sidebar, outlined row buttons. The primary blue is too dark to read as text on charcoal; this lighter blue is
   the same hue.
-- **Dark blue** (--navy, #00206b, the same in both themes): the ground of the site's banners and the rewind, under white words and a light blue, #a8c6ff (never the board's greyer #a5b9e8). Big shapes on it are one step lighter (#002c88), never a purple.
+- **Dark blue** (--navy, #00206b, the same in both themes): the ground of the site's banners and the rewind, under white words and a light blue, #a8c6ff (never the board's own #99b3eb). Big shapes on it are one step lighter (#002c88), never a purple.
   Pictures that leave the site (link preview, daily puzzle, channels, the app's opening) are on the logo's near-black navy instead, #000d33, shapes #03195a, with #2f66ff (the daily puzzle's board there is #a8c6ff and #3a6cf5 for everyone); an invite's is on the pale blue.
 - **Brand card** ({colors.brand-card}): the one deep-blue card (Play online on Play's front). Its buttons are the primary blue, one
   shade brighter in the same hue, so they sit in the card rather than on it.
@@ -362,15 +362,17 @@ from the card's foot. Art never sits behind text.
 
 ### Pieces
 
+The app's own board is #99b3eb and #2a58db: deep and strong in colour, not bright, its two squares one hue.
+
 The board's pieces are Contour, Rookahead's own and the default (src/pieces.css, built by scripts/build-pieces.mjs from
 the drawings in scripts/pieces/contour): flat shapes with curved profiles, each standing on the same rounded plate.
-The pieces take their colours from the board (src/lib/pieceColors.ts). On the app's own blue board, black is a greyish navy, #313949 with a dark edge (#11161f), and white is #f9fbfe with a
-soft blue edge (#334770: a near-black one made the pieces glow). On every other board black is a soft black, #3e3e3e with a #191919 edge, and white's edge and shade lean to that board's dark squares.
-The drawings are in the blue board's colours. Black has a light ring all the way round it (the board's light squares at 40%) that lifts it off the
-dark squares. Edges are 1.7 on the 64 grid, and the few inside lines are as thick as the edge: the plate's top (a low
+The pieces take their colours from the board (src/lib/pieceColors.ts). On the app's own blue board, black is a soft navy, #3a4869 with a dark edge (#1d2841), and white is #f9fbfe with a
+soft greyish blue edge (#48587b: it almost goes into the dark squares; a near-black one made the pieces glow). On every other board black is a soft black, #3e3e3e with a #191919 edge, and white's edge and shade lean to that board's dark squares.
+The drawings are in the blue board's colours. On any board, black has a thin ring all the way round it (white at 22.5%, 1.5 wide on the 64 grid) that lifts it
+off every square. Edges are 1.7 on the 64 grid, and the few inside lines are as thick as the edge: the plate's top (a low
 arc from corner to corner, where every body stops), the pawn's collar, the rook's line under its battlements, the
 king's crown rim and the queen's band. A soft shade, lit from the top left, runs down the right of each part
-(head, body, plate) and ends in an arc: on the blue board #d7deed on white (plate #e2e8f3), #262d3b on black (plate #29303f). Drawn to size, so the board shows them as they are: every piece's foot is 10% of
+(head, body, plate) and ends in an arc: on the blue board #d7deed on white (plate #e2e8f3), #2f3c59 on black (plate #313f5d). Drawn to size, so the board shows them as they are: every piece's foot is 10% of
 the square above its bottom edge; heights as a share of the square, edge included: pawn and rook 75%, queen 77%,
 knight 79%, bishop 81.5%, king 83% (the tallest); the plate is 54% wide (the knight's a little wider for its back).
 The king is a thick cross on a crown that widens upward, the queen five ball-tipped points on a band, the bishop a
@@ -872,7 +874,7 @@ white words; in light, the main accent at 16% on the card with dark words. Not t
 for buttons: a choice that's made isn't the next thing to do. Pages beside the board all end where the board does.
 
 **Verdicts**: eleven, each with its badge: a rounded square (rx 17 of 100) with a white edge and a mark half its height
-(15% bigger under 24px), centred by its own pixels. Legendary `!!` (#8b5cf6), Clutch `!` (#3c6bd7, the board's blue), Best
+(15% bigger under 24px), centred by its own pixels. Legendary `!!` (#8b5cf6), Clutch `!` (#3c6bd7), Best
 a star and Strong a thumbs-up (#4f9a3c), Solid a tick (#7a9a68), Theory a book with a bookmark (#a98a62) and Forced an
 arrow (#5b5f68) in white; Slip `?!` (#f5ac1d), Mistake `?` (#f48b7c), Miss `X` (#e4574a) and Blunder `??` (#cb3026) in
 black (#140c0a). `!`, `?` and `X` are Saira Extra Condensed Black's, leaning 10°; the pictures are cut as sharply. Words

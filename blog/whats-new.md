@@ -12,6 +12,7 @@ This page lists every change to the verdict rules, so you can see why a move's v
 
 - **Fix your mistakes is now Second chance:** the puzzles from your own games are only the ones worth another try: mates you missed, tactics that win something, and endgames where one move holds the draw or keeps the win. The coach explains each one, move by move, and ends with what you won. Every puzzle has its own ID, and shows who played, with their pictures, ratings and the time control. The coach is still in beta there, and will keep getting better.
 - **Try other lines after a Second chance puzzle:** press Analyse to open it on the analysis board with the engine. Back brings you to the same puzzle.
+- **A richer blue board:** the blue board has deeper colours now. Its black pieces are a softer navy that goes with it, and the white ones have a softer edge. On every board, a thin light line around the black pieces lifts them off the squares.
 
 ## 31 December 2026
 

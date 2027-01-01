@@ -3,8 +3,8 @@
    Its first screen is drawn in index.html too (.boot-start), so nothing moves when the app takes over. */
 .gs {
   --raise: var(--surface-4);
-  --sq-light: #a5b9e8;
-  --sq-dark: #3c6bd7;
+  --sq-light: #99b3eb;
+  --sq-dark: #2a58db;
   box-sizing: border-box;
   max-width: 1176px;
   margin: 0 auto;
