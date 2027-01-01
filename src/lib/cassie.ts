@@ -14,6 +14,8 @@ export type Beat = 'new' | 'hint' | 'right' | 'again' | 'missed' | 'stumped' | '
 const STUCK = 18
 /** How long she smiles at good news away from the puzzles, in seconds. */
 const SMILE = 2.2
+/** How long she's shocked at a wrong move before she's cross, in seconds. */
+const SHOCKED = 0.5
 /** Where a hint's piece is, roughly: down and to her right. */
 const BOARD = { x: 0.52, y: 0.85 }
 
@@ -48,6 +50,7 @@ const MOODS = {
   wary: { squint: 0.5 },
 } satisfies Record<string, Pose>
 type Mood = keyof typeof MOODS
+const SHOCK: Pose = { wide: 1.34, size: 1.05, raise: 0.5, pinch: 0.1 }
 
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v))
 const f = (n: number) => +n.toFixed(2)
@@ -364,12 +367,16 @@ export function wakeCassie(root: HTMLElement, still: boolean): Cassie {
     },
   }
   function miss(then: Mood) {
-    // Cross with it: red, eyes screwed up, shaking her head. Then she lets it go.
-    set({ wince: 1, size: 0.95, pinch: -0.2 })
-    cross(true)
-    ;[-1, 1, -1, 1, -0.6, 0].forEach((shake, i) => after(0.08 + i * 0.17, { shake }))
-    later(1.5, () => cross(false))
-    settle(1.55, then, 0.7, then === 'awake')
+    // Shocked: all eyes, and for a moment she doesn't move.
+    set(SHOCK, 1.7)
+    // Then cross with it: red, eyes screwed up, shaking her head. Then she lets it go.
+    later(SHOCKED, () => {
+      set({ wince: 1, wide: AWAKE.wide, size: 0.95, pinch: -0.2, raise: 0 })
+      cross(true)
+    })
+    ;[-1, 1, -1, 1, -0.6, 0].forEach((shake, i) => after(SHOCKED + 0.08 + i * 0.17, { shake }))
+    later(SHOCKED + 1.5, () => cross(false))
+    settle(SHOCKED + 1.55, then, 0.7, then === 'awake')
   }
 
   /** Red in the face (index.css), or back to her own colour. */
@@ -397,13 +404,20 @@ export function wakeCassie(root: HTMLElement, still: boolean): Cassie {
       if (still) {
         const wrong = b === 'missed' || b === 'stumped'
         clearTimeout(calm)
-        cross(wrong)
-        if (wrong)
+        cross(false)
+        if (wrong) {
+          show('awake', SHOCK)
           calm = window.setTimeout(() => {
-            cross(false)
-            show('wary')
-          }, 1500)
-        return show(b === 'solved' || b === 'after' ? 'smiling' : 'awake', wrong ? { wince: 1 } : b === 'hint' ? { lookX: BOARD.x, lookY: BOARD.y } : {})
+            cross(true)
+            show('awake', { wince: 1 })
+            calm = window.setTimeout(() => {
+              cross(false)
+              show('wary')
+            }, 1500)
+          }, SHOCKED * 1000)
+          return
+        }
+        return show(b === 'solved' || b === 'after' ? 'smiling' : 'awake', b === 'hint' ? { lookX: BOARD.x, lookY: BOARD.y } : {})
       }
       start(() => {
         mood = 'awake'

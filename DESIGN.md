@@ -233,7 +233,8 @@ highlight covers its square to the last pixel, never a line round it (src/lib/pi
   pills, close together, a little above the middle. Her face stays square: it grows and shrinks by a tenth at most and never
   slants, and her eyes do most of the moving. On a puzzle she watches the piece in your hand, gets smaller and glows when
   you've been stuck a while, grows a touch at a right move, hops at a clean solve and only smiles at one after a miss.
-  A wrong move turns her red (#f4474d) for a second and a half, eyes screwed up (> <), shaking her head. Her glow is faint and goes with the moment.
+  At a wrong move she's shocked for half a second (eyes wide, still), then red (#f4474d) for a second and a half, eyes
+  screwed up (> <), shaking her head. Her glow is faint and goes with the moment.
 - **Streak flame**: one flame everywhere, Home's: hollow (a small flame cut out of it), in the goal green once lit,
   muted when the streak is 0, with its number in the text colour. Home's counter at the greeting's end is the visit
   streak (days in a row you opened Rookahead). **Level**, before it in the same pill
