@@ -631,7 +631,7 @@ one row on every screen with only whose move it is, never how it went (a 12px sq
 and the time left at the board's right edge, an icon and a 17px number with no box, red under 20 seconds;
 in Survival, with no clock, the words are at that edge. Before a run the row is empty, so the board stays where it is as one starts.
 The three modes stand side by side (104px, radius 14px): the minutes big in the display font's italic with "min" beside
-them (Survival in words), "Best 14" or "No score" under them; the picked one is ringed and tinted in the words' blue.
+them (Survival in words), "Best 14" or "No score" under them; the picked one is filled as every picked box.
 During a run: End run, then Solved with the hearts as a chip at the right (three; a miss costs one), then the puzzle's number,
 its difficulty and your best in boxes (not on phones under 820px high).
 Each puzzle of the run is a pill as on Rated. Two rows of eight show beside the board; in a longer run the first pill is a count
@@ -872,6 +872,10 @@ The board editor at /editor is the same page.
 soft blue shadow; grey off, the main blue on. Pressed, the knob stretches the way it's about to go. The engine's over its
 lines is the same at 24 × 14px.
 
+**Boxes of choices** (`.play-pick`, Home's times, Sprint's modes): grey boxes side by side. Only the picked one changes: filled
+deep navy (`--pick`, #00289e), with a 2px edge and words in a pale blue (`--pick-ink`), the same on dark and light. Never the
+main blue, which is the Start button's.
+
 **Pill tabs** (PillTabs.tsx): every row of choices on the site. A 36px outlined pill (44px large), its choice filled in
 --here and sliding to the next (0.28s). --here is the colour of the page you're on in the sidebar, the navy #2e3b5c with
 white words; in light, the main accent at 16% on the card with dark words. Not the main accent itself (#1b4ef5), which is
@@ -920,7 +924,7 @@ foot of the moves for a moment, as an online game's news is.
 
 **Play's setups** (desktop): Back, the title and the nut; the main-blue pill level with the board's top (Start game, Find a
 game, Challenge, Connect Lichess); one card of choices, which scrolls with a fade and a handle on a short window. A
-picked choice is ringed and tinted in the words' blue. Cassie's times are always in view, a row a speed, after that speed's icon. Online the picked
+picked choice is filled deep navy with a pale edge. Cassie's times are always in view, a row a speed, after that speed's icon. Online the picked
 time is a 68px block that opens the same rows under it (shut at first; picking one shuts them), with Rated (a trophy) or
 Casual (a cup) beside it, and pressing that changes it. No list that can be shut starts open. A friend can be
 challenged at blitz too; Lichess lets no app play bullet. For a friend, Opponent comes first: one 68px block like the time's, with their face, name

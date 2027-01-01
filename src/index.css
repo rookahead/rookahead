@@ -50,6 +50,10 @@
   --go-glow:
     0 0 12px color-mix(in srgb, var(--brand) 40%, transparent),
     0 2px 6px color-mix(in srgb, var(--brand) 25%, transparent);
+  /* The choice picked in a row of boxes: a deep, full shade of the brand, its edge and words pale. The same in both
+     themes; cobalt names its own. */
+  --pick: color-mix(in srgb, var(--brand) 45%, #000);
+  --pick-ink: color-mix(in srgb, var(--brand) 25%, #fff);
   --brand-card: var(--t-deep);
   --brand-card-text: var(--t-on-deep);
   /* The coach (Home's pictures, its face at the greeting): white, with dark eyes. */
@@ -187,6 +191,7 @@
   --accent-soft: rgba(0, 0, 0, 0.05);
   --brand: var(--t-primary);
   --brand-ink: var(--t-on-primary);
+  --pick: color-mix(in srgb, var(--brand) 80%, #000);
   --brand-card: var(--t-pc);
   --brand-card-text: var(--t-opc);
   --link: var(--t-primary);
@@ -544,6 +549,7 @@
    colour for now. The lilac stays as a token for a lilac board theme later. */
 :root,
 :root[data-palette='cobalt'] {
+  --pick: #00289e;
   --t-surface: #111111;
   --t-lowest: #0b0b0b;
   --t-low: #111111;
@@ -568,6 +574,7 @@
 /* Light: a neutral grey page (#e4e4e4) and off-white cards (#f7f7f7), no tint in either. */
 :root[data-theme='light'],
 :root[data-palette='cobalt'][data-theme='light'] {
+  --pick: #00289e;
   --t-surface: #f2f2f2;
   --t-lowest: #f7f7f7;
   --t-low: #eeeeee;
@@ -4867,12 +4874,12 @@ svg {
   font-variant-numeric: tabular-nums;
 }
 
-/* What's picked is filled: the main colour, a lighter edge, white words. */
+/* What's picked is filled deep, with a pale edge and words (--pick). */
 .play-pick.on,
 .play-pick.on:hover {
-  background: var(--brand);
-  color: #ffffff;
-  box-shadow: inset 0 0 0 2px color-mix(in srgb, #ffffff 40%, var(--brand));
+  background: var(--pick);
+  box-shadow: inset 0 0 0 2px var(--pick-ink);
+  color: var(--pick-ink);
 }
 
 .play-disc {
@@ -10624,17 +10631,17 @@ ol.streak-days svg path + path {
   font-size: 14px;
 }
 
-/* Picked: ringed and tinted in the words' blue, as Sprint's modes (the main blue is too dark to read on dark). */
+/* Picked: as Play's times. */
 .widget-choice.on,
 .widget-choice.on:hover {
-  background: color-mix(in srgb, var(--link) 10%, var(--surface-3));
-  box-shadow: inset 0 0 0 2px var(--link);
+  background: var(--pick);
+  box-shadow: inset 0 0 0 2px var(--pick-ink);
 }
 
 .widget-choice.on,
 .widget-choice.on b,
 .widget-choice.on small {
-  color: var(--link);
+  color: var(--pick-ink);
 }
 
 /* A number's picture: the number large. */
@@ -11381,8 +11388,11 @@ ol.streak-days svg path + path {
   font: 600 14px/1 var(--font-display);
 }
 
-.hp-times button[aria-checked='true'] {
-  box-shadow: inset 0 0 0 2px #1b4ef5;
+.hp-times button[aria-checked='true'],
+.hp-times button[aria-checked='true']:hover {
+  background: var(--pick);
+  box-shadow: inset 0 0 0 2px var(--pick-ink);
+  color: var(--pick-ink);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -11859,13 +11869,11 @@ ol.streak-days svg path + path {
   background: color-mix(in srgb, var(--pc-control) 88%, #fff);
 }
 
-.play-card-clock.on {
-  border-color: var(--pc-go);
-  background: color-mix(in srgb, var(--pc-control) 70%, #fff);
-}
-
-:root:not([data-theme='light']) .play-card-clock.on {
-  background: color-mix(in srgb, var(--pc-control) 80%, var(--pc-go));
+.play-card-clock.on,
+.play-card-clock.on:hover {
+  border-color: var(--pick-ink);
+  background: var(--pick);
+  color: var(--pick-ink);
 }
 
 /* Phones: the times' rows give their room to the times ("30 min" beside three others). */
@@ -18424,7 +18432,7 @@ a.gs-brand:focus-visible {
   border: 1px solid color-mix(in srgb, var(--text) 34%, transparent);
 }
 
-/* The modes: the minutes big in italic, your best under them; the picked one ringed and tinted. */
+/* The modes: the minutes big in italic, your best under them; the picked one filled as Play's times. */
 .sp-big {
   height: 104px;
   padding: 0 4px;
@@ -18444,9 +18452,9 @@ a.gs-brand:focus-visible {
 }
 
 .sp-big.on {
-  background: color-mix(in srgb, var(--link) 10%, var(--card));
-  box-shadow: inset 0 0 0 2px var(--link);
-  color: var(--link);
+  background: var(--pick);
+  box-shadow: inset 0 0 0 2px var(--pick-ink);
+  color: var(--pick-ink);
 }
 
 .sp-big .sp-mode-name {
@@ -18474,6 +18482,10 @@ a.gs-brand:focus-visible {
 .sp-big > span:last-child {
   color: var(--muted);
   font: 600 14px/1 var(--font-score);
+}
+
+.sp-big.on > span:last-child {
+  color: inherit;
 }
 
 @media (min-width: 1141px) {
