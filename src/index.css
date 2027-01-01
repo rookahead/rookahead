@@ -9580,14 +9580,14 @@ ol.streak-days svg path + path {
 
 .coach-face-glow {
   background: #ffffff;
-  filter: blur(15cqw);
+  filter: blur(20cqw);
   opacity: 0;
   transform-origin: 50% 96%;
 }
 
 :root[data-theme='light'] .coach-face-glow {
   background: #c86bf0;
-  filter: blur(17cqw);
+  filter: blur(18cqw);
 }
 
 /* At the head of a page or beside the coach's words: a soft light behind it, or in light mode a shadow under it. On a

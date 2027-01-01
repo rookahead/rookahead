@@ -19,8 +19,9 @@ const BOARD = { x: 0.52, y: 0.85 }
 
 // What can move: how stiff, how damped.
 const SPRINGS = {
-  lookX: [1500, 72],
-  lookY: [1500, 72],
+  // (Her eyes glide to what she looks at, in about a third of a second, and trail a little behind what moves.)
+  lookX: [100, 19],
+  lookY: [100, 19],
   turn: [60, 14],
   tilt: [60, 13],
   size: [170, 20],
@@ -44,7 +45,7 @@ const AWAKE: Record<Part, number> = { lookX: 0, lookY: 0, turn: 0, tilt: 0, size
 const MOODS = {
   awake: {},
   thinking: { squint: 0.7, pinch: -0.34, size: 0.9, glow: 1 },
-  smiling: { arc: 1, pinch: 0.12, glow: 0.3 },
+  smiling: { arc: 1, pinch: 0.12 },
   wary: { squint: 0.5 },
 } satisfies Record<string, Pose>
 type Mood = keyof typeof MOODS
@@ -164,7 +165,8 @@ function drawn(v: Record<Part, number>, up = 0, speed = 0): Face {
     head,
     eyes,
     tip: `translate(0 ${f(-up)}) rotate(${f(turn)} ${f(MID + clamp(turn / 5, -1, 1) * 38)} ${FOOT})`,
-    glow: f(glow * 0.85),
+    // Faint: about a fifth of her own brightness at her edge.
+    glow: f(glow * 0.38),
     glowMove: `translateY(${f((-up / 92) * 100)}%) scale(${f(big)})`,
   }
 }
@@ -342,13 +344,15 @@ export function wakeCassie(root: HTMLElement, still: boolean): Cassie {
     },
     right() {
       set({ wide: 1.14, size: 1.03 })
-      set({ glow: 0.8 }, 3)
+      set({ glow: 1 }, 3)
+      after(0.6, { glow: 0 })
       settle(0.95, 'awake', 0.7, true)
     },
     again() {
       set({ squash: 0.03 })
       after(0.1, { squash: 0, wide: 1.19, size: 1.045, raise: 0.25 })
       after(0.1, { glow: 1 }, 3)
+      after(0.75, { glow: 0 })
       hop(0.1, 48)
       settle(1.75, 'awake', 0.6, true)
     },
@@ -358,6 +362,7 @@ export function wakeCassie(root: HTMLElement, still: boolean): Cassie {
       set({ squash: 0.045, shut: 1 })
       after(0.14, { squash: 0, arc: 1, pinch: 0.24, size: 1.045, raise: 0.2 })
       after(0.14, { glow: 1 }, 3)
+      after(0.8, { glow: 0 })
       hop(0.14, 84)
       hop(0.5, 52)
       settle(1.9, 'smiling', 0.6)
@@ -365,7 +370,8 @@ export function wakeCassie(root: HTMLElement, still: boolean): Cassie {
     after() {
       set({ shut: 1 })
       after(0.12, { arc: 1, pinch: 0.15, size: 1.015 })
-      after(0.12, { glow: 0.55 }, 2)
+      after(0.12, { glow: 0.7 }, 2)
+      after(0.7, { glow: 0 })
       settle(1, 'smiling', 0.5)
     },
   }
@@ -418,6 +424,8 @@ export function wakeCassie(root: HTMLElement, still: boolean): Cassie {
     },
     watch(at) {
       if (still || (!at && !watching)) return
+      // Asleep, her clock stood still: bring it up to now, or her eyes would be most of the way there in one frame.
+      if (!frame) now = seconds()
       watching = Boolean(at)
       if (at) {
         const box = root.getBoundingClientRect()
@@ -427,11 +435,10 @@ export function wakeCassie(root: HTMLElement, still: boolean): Cassie {
         const reach = Math.min(1, Math.hypot(dx, dy) / 200)
         const angle = Math.atan2(dy, dx)
         const x = Math.cos(angle) * reach
-        set({ lookX: x, lookY: Math.sin(angle) * reach }, 0.55)
+        set({ lookX: x, lookY: Math.sin(angle) * reach })
         set({ turn: x * 0.6 })
       } else {
-        set({ lookX: 0, lookY: 0 }, 0.7)
-        set({ turn: 0 })
+        set({ lookX: 0, lookY: 0, turn: 0 })
       }
       wake()
     },
