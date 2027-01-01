@@ -2609,6 +2609,7 @@ svg {
   .board-cg,
   .board .board-light,
   .board .board-squares,
+  .board .board-glow,
   .board-settings .board-preview {
     border-radius: 0;
   }
@@ -2670,14 +2671,19 @@ svg {
   background: radial-gradient(circle at center, #f6a79d 0%, #ee6e66 55%, #e0383e 100%);
 }
 
-/* A puzzle solved with mate: the king's square and the ones it can't go to, one plain red. */
+/* A puzzle solved with mate: the king's square and the ones it can't go to, one plain red (a shade deeper on a dark square). */
 .board cg-board square.mated {
-  background: #e0383e;
+  background: #ff3907;
   animation: fade-in 0.2s ease-out var(--slide-ms) backwards;
 }
 
+.board cg-board square.mated.dark {
+  background: #ee380a;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .board cg-board square.mated {
+  .board cg-board square.mated,
+  .board-glow {
     animation: none;
   }
 }
@@ -2843,6 +2849,22 @@ svg {
   from {
     background: var(--last-move);
   }
+}
+
+/* The light of a mated king's red squares, added to what's within half a square of them, pieces too (Board.tsx). */
+.board-glow {
+  position: absolute;
+  z-index: 10;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 8px;
+  overflow: hidden;
+  fill: #ff3907;
+  opacity: 0.2;
+  mix-blend-mode: plus-lighter;
+  pointer-events: none;
+  animation: fade-in 0.45s ease-out var(--slide-ms) backwards;
 }
 
 /* The king it checks goes red as it lands. */
@@ -15926,90 +15948,33 @@ a.gs-brand:focus-visible {
   color: var(--muted);
 }
 
-/* What a solve earned, on the square its piece left (Board.tsx fills and drains it): check's fill, in green. */
+/* What a solve earned: a square of the main blue on the one its piece left (Board.tsx), then on its way to your rating
+   (flyPoints.ts). */
+.board-gain,
+.points-chip {
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at center, #5b8cff 0%, #1f55fb 55%, #1239d6 100%);
+  color: #ffffff;
+  font: 600 calc(var(--board-size, 0px) * 0.039) / 1 var(--font-score);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
 .board-gain {
   position: absolute;
   z-index: 11;
-  display: grid;
-  place-items: center;
   width: 12.5%;
   height: 12.5%;
-  container-type: size;
-  background: radial-gradient(circle at center, #7fe3a5 0%, #25cc6a 55%, #00ad47 100%);
-  clip-path: inset(100% 0 0 0);
-  pointer-events: none;
+  scale: 0;
 }
 
-.board-gain b {
-  color: #003d1c;
-  font: 800 28cqw/1 var(--font-ui);
-  font-variant-numeric: tabular-nums;
-  opacity: 0;
-}
-
-/* A word or two about the solve, on a white label just off that square. */
-.board-gain-label {
-  position: absolute;
-  z-index: 13;
-  left: calc(var(--x) + 6.25%);
-  top: calc(var(--y) + 12.5%);
-  padding: 5px 9px;
-  border-radius: 7px;
-  background: #fff;
-  color: #00552a;
-  font: 700 16px/1 var(--font-ui);
-  white-space: nowrap;
-  opacity: 0;
-  pointer-events: none;
-  transform: translate(-50%, 4px);
-}
-
-.board-gain-label.over {
-  top: var(--y);
-  transform: translate(-50%, calc(-100% - 4px));
-}
-
-.board-gain-label.edge-left {
-  left: 4px;
-  transform: translate(0, 4px);
-}
-
-.board-gain-label.edge-left.over {
-  transform: translate(0, calc(-100% - 4px));
-}
-
-.board-gain-label.edge-right {
-  left: auto;
-  right: 4px;
-  transform: translate(0, 4px);
-}
-
-.board-gain-label.edge-right.over {
-  transform: translate(0, calc(-100% - 4px));
-}
-
-@media (max-width: 1140px) {
-  .board-gain-label {
-    padding: 5px 8px;
-    font-size: 14px;
-  }
-}
-
-/* The points on their way from the board to your rating (flyPoints.ts). */
 .points-chip {
   position: fixed;
   top: 0;
   left: 0;
   z-index: 60;
-  padding: 6px 10px;
-  border-radius: 8px;
-  background: #1b4ef5;
-  box-shadow: inset 0 0 0 2.5px #fff, 0 2px 5px rgba(0, 0, 0, 0.4);
-  color: #ffffff;
-  font: 800 17px/1 var(--font-ui);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-  pointer-events: none;
+  border-radius: 6%;
 }
 
 @media (prefers-reduced-motion: reduce) {

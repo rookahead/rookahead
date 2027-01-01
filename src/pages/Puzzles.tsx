@@ -32,7 +32,6 @@ import { dailyNumber, dayDate, dayNumber, DIFFICULTY, localDayNumber, mainTheme,
 import { dailyDone, dailySlip, loadProgress, recordDay, recordRated, saveProgress, startRated, type PuzzleProgress } from '../lib/puzzleStore'
 import { dailyNo, isPuzzleHub, navigate, puzzleTab, puzzleTheme, usePathname, type PuzzleTab } from '../lib/router'
 import type { Settings } from '../lib/settings'
-import { solveWords } from '../lib/solveWords'
 import { playSound } from '../lib/sound'
 import { useStoreVersion } from '../lib/syncBus'
 import { logUse } from '../lib/usage'
@@ -256,7 +255,6 @@ function RatedView({ progress, update, settings, headerSlot, onOpenAnalysis, the
       onLeave={leave}
       finished={done && current?.result ? (current.result === 'solved' ? 'solved' : 'seen') : undefined}
       points={!replay && delta != null && delta > 0 ? signed(delta) : undefined}
-      solveWords={(mate) => solveWords(puzzle.moves.length / 2, mate)}
       missNote={replay ? undefined : 'This puzzle now counts as a miss.'}
       score={(_, held) => <RatedScore progress={progress} delta={delta} held={held} />}
       rated={{
@@ -551,8 +549,6 @@ interface SolverProps {
   onAnalyse: (played: string[]) => void
   /** What a clean solve earned ("+12"): it shows on the square the piece left, then flies to the rating. */
   points?: string
-  /** What to say about that solve, with its points (solveWords.ts). */
-  solveWords?: (mate: boolean) => string
   /** What a wrong move costs, said after "Try again." */
   missNote?: string
   /**
@@ -590,7 +586,7 @@ const PIECES = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 
  * move went; the numbers, the clock and one clear next step follow. On a phone the rook's line sits over the
  * board and the rest under it, in the same order.
  */
-function Solver({ kind, puzzle, settings, coachHint, animations, score, counted, replayed, onSlip, onResult, onSolved, onNext, autoNext, onAnalyse, points, solveWords: wordsFor, missNote, rated, daily, finished, onLeave }: SolverProps) {
+function Solver({ kind, puzzle, settings, coachHint, animations, score, counted, replayed, onSlip, onResult, onSolved, onNext, autoNext, onAnalyse, points, missNote, rated, daily, finished, onLeave }: SolverProps) {
   const phone = useMediaQuery('(max-width: 1140px)')
   // Focus is for pages with a settings button to keep it behind (Rated, the themes; not Daily).
   const focused = usePuzzleFocus(phone) && Boolean(rated?.menu)
@@ -807,7 +803,6 @@ function Solver({ kind, puzzle, settings, coachHint, animations, score, counted,
       premove={settings.premoves ? color : undefined}
       wrong={Boolean(s.wrong)}
       gain={held ? points : undefined}
-      gainWords={held ? wordsFor?.(new Chess(s.node.fen).isCheckmate()) : undefined}
       onGain={(from) => points && (flight.current = flyPoints(points, from, () => setFlying(false)))}
       finish={animations && !autoNext && s.solve.solved && s.found}
     />

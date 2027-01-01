@@ -1003,12 +1003,12 @@ Nothing moves when a page arrives: the first frame is the final frame. Everythin
 - Numbers and bars may grow into place on hover, never on load.
 - Solving a Rated or Daily puzzle moves one piece: it rocks on its foot, growing 8% as it leans (1.5s). On mate the
   king falls instead, away from the mating piece: knocked back 5°, it tips over its foot, lands flat in the middle of its
-  square and its head bounces twice (0.8s). The squares it can't go to turn one flat red (#e0383e). Never in Sprint or
+  square and its head bounces twice (0.8s). The squares it can't go to turn one flat red (#ff3907, #ee380a on
+  a dark square) whose light falls on what's within half a square of them, a fifth as strong. Never in Sprint or
   when the next puzzle comes by itself; Piece animations in the puzzle settings turns it off.
-- A Rated solve's points come with it: green rises in the square the piece left (check's fill in green: #7fe3a5 to
-  #25cc6a to #00ad47), shows "+30" and drains, while the points fly to the rating, which counts up as they land.
-  A white label with deep green words (#00552a) just off the square says Clean sweep (4 or more of your moves),
-  Mate found or Puzzle solved. The coach's Solved is the goal green, like the XP bar.
+- A Rated solve's points come with it: a square of the main blue (#5b8cff to #1f55fb to #1239d6, flat: no edge, no
+  glow) grows out of the middle of the one the piece left until it fills it (0.36s), with "+30" on it in Saira, then flies to the
+  rating itself, which counts up as it lands. The coach's Solved is the goal green, like the XP bar.
 - A wrong puzzle move gets a round ✗, half a square wide and centred on the square's corner: white on #d81f2a, flat, its lines as thick as its thin white border. A right one gets no mark.
 - A move's verdict badge pops in on its square; nothing spreads out around the piece, and the move's squares keep the
   last move's colour (the badge alone says the verdict), in shared pictures and GIFs too. Only a Legendary move's squares

@@ -3,7 +3,7 @@ import type { Api } from '@lichess-org/chessground/api'
 import type { DrawShape } from '@lichess-org/chessground/draw'
 import type { Key } from '@lichess-org/chessground/types'
 import { Chess, SQUARES, type Square } from 'chess.js'
-import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { Fragment, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import type { Color } from '../lib/evaluation'
 import { useBoardPrefs } from '../lib/boardPrefs'
 import { LAST_MOVE_COLORS, withStrength, type BoardTheme, type LastMoveColor, type Palette } from '../lib/settings'
@@ -120,8 +120,6 @@ interface Props {
   right?: boolean
   /** What solving the puzzle earned ("+12"): the square the piece left fills with green and shows it, then drains. */
   gain?: string
-  /** A word or two about the solve ("Puzzle solved"), on a label beside that square. */
-  gainWords?: string
   /** The points leave that square (where it is on the screen). */
   onGain?: (from: DOMRect) => void
   /** How the game ended, marked on the kings (see endMarks). */
@@ -173,31 +171,12 @@ const ROCK_MS = 1500
 /** How far down its square a king's middle is, in per cent: the classic set's stands lower than ours. */
 const kingMiddle = () => (document.documentElement.dataset.pieces === 'classic' ? 50.75 : 48.5)
 
-/** The square a solving piece left: green rises in it (as in the XP bar), the points show, then leave, and it drains. */
-const GAIN_MS = 1230
-/** When the points leave it. */
-const GAIN_LEAVES_MS = 970
-const GAIN_FILL: Keyframe[] = [
-  { offset: 0, clipPath: 'inset(100% 0 0 0)', easing: 'cubic-bezier(0.3, 0.7, 0.3, 1)' },
-  { offset: 280 / GAIN_MS, clipPath: 'inset(0 0 0 0)' },
-  { offset: GAIN_LEAVES_MS / GAIN_MS, clipPath: 'inset(0 0 0 0)', easing: 'ease-in' },
-  { offset: 1, clipPath: 'inset(100% 0 0 0)' },
-]
-const GAIN_POINTS: Keyframe[] = [
-  { offset: 0, scale: '0.5', opacity: 0 },
-  { offset: 280 / GAIN_LEAVES_MS, scale: '0.5', opacity: 0, easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)' },
-  { offset: 520 / GAIN_LEAVES_MS, scale: '1', opacity: 1 },
-  { offset: 1, scale: '1', opacity: 1 },
-]
-
-/** Its label comes with the points and stays until they land. */
-const GAIN_LABEL_MS = 1400
-const GAIN_LABEL: Keyframe[] = [
-  { offset: 0, opacity: 0, scale: '0.8' },
-  { offset: 280 / GAIN_LABEL_MS, opacity: 0, scale: '0.8', easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)' },
-  { offset: 520 / GAIN_LABEL_MS, opacity: 1, scale: '1' },
-  { offset: 1250 / GAIN_LABEL_MS, opacity: 1, scale: '1' },
-  { offset: 1, opacity: 0, scale: '1' },
+/** The points a solve earned grow out of the middle of the square its piece left, until they fill it; then they fly off. */
+const GAIN_MS = 1200
+const GAIN: Keyframe[] = [
+  { offset: 0, scale: '0', easing: 'cubic-bezier(0.3, 0.5, 0.3, 1)' },
+  { offset: 360 / GAIN_MS, scale: '1' },
+  { offset: 1, scale: '1' },
 ]
 
 /** A square's column and row as you see it. */
@@ -236,14 +215,7 @@ function squarePosition(square: Square, orientation: Color) {
   return orientation === 'white' ? { left: file * 12.5, top: (7 - rank) * 12.5 } : { left: (7 - file) * 12.5, top: rank * 12.5 }
 }
 
-/** Where the label goes: under the square the piece left, or over it when the piece went down the board; always on the board. */
-function gainSide([from, to]: [Square, Square], orientation: Color) {
-  const at = squarePosition(from, orientation)
-  const over = at.top === 87.5 || (at.top > 0 && squarePosition(to, orientation).top > at.top)
-  return `${over ? 'over' : 'under'} ${at.left === 0 ? 'edge-left' : at.left === 87.5 ? 'edge-right' : ''}`
-}
-
-export function Board({ fen, orientation, lastMove, shapes, theme, coordinates, onMove, annotation, viewOnly = false, locked = false, premove, autoQueen = false, wrong = false, right = false, gain, gainWords, onGain, ends, verdict, quick = false, pace, legendary, finish = false, drawn, onDraw }: Props) {
+export function Board({ fen, orientation, lastMove, shapes, theme, coordinates, onMove, annotation, viewOnly = false, locked = false, premove, autoQueen = false, wrong = false, right = false, gain, onGain, ends, verdict, quick = false, pace, legendary, finish = false, drawn, onDraw }: Props) {
   const el = useRef<HTMLDivElement>(null)
   const root = useRef<HTMLDivElement>(null)
   const api = useRef<Api | null>(null)
@@ -251,7 +223,6 @@ export function Board({ fen, orientation, lastMove, shapes, theme, coordinates, 
   const onMoveRef = useRef(onMove)
   const onGainRef = useRef(onGain)
   const gainSquare = useRef<HTMLDivElement>(null)
-  const gainLabel = useRef<HTMLSpanElement>(null)
   // The promotion picker; for a premove it asks as the move is queued, and the piece waits with it (premovePiece).
   const [promotion, setPromotion] = useState<{ from: Square; to: Square; color: Color; premove?: boolean } | null>(null)
   const premovePiece = useRef<string | null>(null)
@@ -305,6 +276,12 @@ export function Board({ fen, orientation, lastMove, shapes, theme, coordinates, 
     return { chess, dests, turn: (chess.turn() === 'w' ? 'white' : 'black') as Color, check: chess.inCheck() }
   }, [fen])
   const mate = useMemo(() => (finish ? mateSquares(position.chess) : null), [finish, position])
+  /** The squares that go red, as columns and rows. */
+  const red = mate?.squares
+    .filter((sq) => sq !== lastMove?.[1])
+    .map((sq) => squarePosition(sq, orientation))
+    .map(({ left, top }) => [left / 12.5, top / 12.5])
+  const glowId = useId()
 
   // The browser snaps a box to whole screen pixels when it paints it, but Chessground's squares only when
   // their offset is whole pixels too. On a board whose corner falls part-way through a pixel the two round
@@ -421,7 +398,7 @@ export function Board({ fen, orientation, lastMove, shapes, theme, coordinates, 
         check: true,
         custom: new Map<Key, string>([
           // All but the mating piece's own square, which keeps the last move's colour.
-          ...(mate ? mate.squares.filter((sq) => sq !== move?.[1]).map((sq) => [sq as Key, 'mated'] as const) : []),
+          ...(mate ? mate.squares.filter((sq) => sq !== move?.[1]).map((sq) => [sq as Key, `mated ${(sq.charCodeAt(0) + Number(sq[1])) % 2 ? 'light' : 'dark'}`] as const) : []),
         ]),
       },
       movable: {
@@ -652,17 +629,18 @@ export function Board({ fen, orientation, lastMove, shapes, theme, coordinates, 
     const square = gainSquare.current
     if (!gain || !move || !square || !api.current) return
     const delay = untilLanded(api.current, slideMs)
-    const fill = square.animate(GAIN_FILL, { duration: GAIN_MS, delay, fill: 'both' })
-    // Once they've left, the number is gone from the square (its own style hides it).
-    const points = square.firstElementChild?.animate(GAIN_POINTS, { duration: GAIN_LEAVES_MS, delay })
-    const label = gainLabel.current?.animate(GAIN_LABEL, { duration: GAIN_LABEL_MS, delay })
-    const leave = setTimeout(() => onGainRef.current?.(square.getBoundingClientRect()), delay + GAIN_LEAVES_MS)
-    return () => {
-      clearTimeout(leave)
-      fill.cancel()
-      points?.cancel()
-      label?.cancel()
+    const grow = square.animate(GAIN, { duration: GAIN_MS, delay, fill: 'both' })
+    // It's gone from the square (its own style hides it) on the frame it takes off.
+    grow.onfinish = () => {
+      const from = square.getBoundingClientRect()
+      grow.cancel()
+      onGainRef.current?.(from)
     }
+    return () => {
+      grow.onfinish = null
+      grow.cancel()
+    }
+    // Not again for the board turned round: the points would be off twice.
   }, [gain, move, slideMs])
 
   return (
@@ -686,15 +664,24 @@ export function Board({ fen, orientation, lastMove, shapes, theme, coordinates, 
           <canvas ref={darkSheet} className="board-light" width={8} height={8} aria-hidden />
         </Fragment>
       )}
+      {red && (
+        // The light of a mated king's red squares on what's round them (not on themselves).
+        <svg key={`mate ${fen}`} className="board-glow" viewBox="0 0 8 8" aria-hidden>
+          <clipPath id={glowId}>
+            <path clipRule="evenodd" d={`M0 0h8v8h-8z${red.map(([x, y]) => `M${x} ${y}h1v1h-1z`).join('')}`} />
+          </clipPath>
+          <filter id={`${glowId}-soft`} filterUnits="userSpaceOnUse" x="-1" y="-1" width="10" height="10">
+            <feGaussianBlur stdDeviation="0.15" />
+          </filter>
+          <g clipPath={`url(#${glowId})`}>
+            <path filter={`url(#${glowId}-soft)`} d={red.map(([x, y]) => `M${x - 0.25} ${y - 0.25}h1.5v1.5h-1.5z`).join('')} />
+          </g>
+        </svg>
+      )}
       {gain && lastMove && (
         <div ref={gainSquare} className="board-gain" style={{ left: `${squarePosition(lastMove[0], orientation).left}%`, top: `${squarePosition(lastMove[0], orientation).top}%` }} aria-hidden>
-          <b>{gain}</b>
+          {gain}
         </div>
-      )}
-      {gain && gainWords && lastMove && (
-        <span ref={gainLabel} className={`board-gain-label ${gainSide(lastMove, orientation)}`} style={{ '--x': `${squarePosition(lastMove[0], orientation).left}%`, '--y': `${squarePosition(lastMove[0], orientation).top}%` } as CSSProperties} aria-hidden>
-          {gainWords}
-        </span>
       )}
       {endList.map((m) => {
         const at = squarePosition(m.square, orientation)
