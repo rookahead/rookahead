@@ -147,7 +147,7 @@ function drawn(v: Record<Part, number>, up = 0, speed = 0): Face {
       const [w, h] = [f(2 * (rx - r)), f(2 * (ry - r))]
       return { open: `M${f(cx - rx)} ${f(cy - ry + r)}${arc}${f(r)} ${f(-r)}h${w}${arc}${f(r)} ${f(r)}v${h}${arc}${f(-r)} ${f(r)}h${-w}${arc}${f(-r)} ${f(-r)}Z`, line: '' }
     }
-    // A lid comes down over it, lower at its outer end (`slant`).
+    // A lid comes down over it, lower at its outer end (`slant`), or at its inner one (below 0: a glare).
     let open = ''
     for (let n = 0; n < 48; n++) {
       const a = (n / 48) * 2 * Math.PI
@@ -378,9 +378,15 @@ export function wakeCassie(root: HTMLElement, still: boolean): Cassie {
   function miss(then: Mood) {
     set({ wince: 1, size: 0.93, pinch: -0.2 })
     ;[-1.3, 1.3, -0.8, 0].forEach((tilt, i) => after(0.04 + i * 0.1, { tilt }, 2))
-    after(0.9, { wince: 0, lid: 0.74, slant: 0.6 })
-    settle(1.35, then, 0.7, then === 'awake')
+    // Cross with it: red, and a glare once the wince is over. Then she lets it go.
+    cross(true)
+    after(0.5, { wince: 0, lid: 0.7, slant: -1, size: 0.97 })
+    later(1.6, () => cross(false))
+    settle(1.7, then, 0.7, then === 'awake')
   }
+
+  /** Red in the face (index.css), or back to her own colour. */
+  const cross = (on: boolean) => root.toggleAttribute('data-cross', on)
 
   /** With no movement: straight to a face, which stays. */
   const show = (m: Mood, to: Pose = {}) => {
@@ -392,14 +398,22 @@ export function wakeCassie(root: HTMLElement, still: boolean): Cassie {
   const start = (run: () => void) => {
     now = seconds()
     drop('act', 'blink', 'mood')
+    cross(false)
     run()
     wake()
   }
   if (!still) start(BEATS.rest)
   let smile = 0
+  let calm = 0
   return {
     beat(b) {
-      if (still) return show(b === 'solved' || b === 'after' ? 'smiling' : b === 'missed' || b === 'stumped' ? 'wary' : 'awake', b === 'hint' ? { lookX: BOARD.x, lookY: BOARD.y } : {})
+      if (still) {
+        const wrong = b === 'missed' || b === 'stumped'
+        clearTimeout(calm)
+        cross(wrong)
+        if (wrong) calm = window.setTimeout(() => cross(false), 1600)
+        return show(b === 'solved' || b === 'after' ? 'smiling' : wrong ? 'wary' : 'awake', b === 'hint' ? { lookX: BOARD.x, lookY: BOARD.y } : {})
+      }
       start(() => {
         mood = 'awake'
         body('awake', 1)
@@ -447,6 +461,7 @@ export function wakeCassie(root: HTMLElement, still: boolean): Cassie {
       cancelAnimationFrame(frame)
       clearTimeout(timer)
       clearTimeout(smile)
+      clearTimeout(calm)
       queue = []
     },
   }

@@ -9543,6 +9543,7 @@ ol.streak-days svg path + path {
 
 .coach-face-head {
   fill: var(--mascot);
+  transition: fill 0.5s ease, stroke 0.5s ease;
 }
 
 /* A faint edge keeps its sides from turning into steps as it tips. */
@@ -9550,6 +9551,13 @@ ol.streak-days svg path + path {
   stroke: var(--mascot);
   stroke-width: 1.2;
   stroke-opacity: 0.45;
+}
+
+/* A wrong move: red in the face at once, and it cools off slowly. */
+.coach-face[data-cross] .coach-face-head {
+  fill: #f4474d;
+  stroke: #f4474d;
+  transition-duration: 0.12s;
 }
 
 /* (Big, it would show as a grey line.) */
