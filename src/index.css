@@ -129,8 +129,10 @@
   --scrim: rgba(0, 0, 0, 0.66);
   --shadow-pop: 0 18px 60px rgba(0, 0, 0, 0.6);
   --shadow-chip: 0 2px 6px rgba(0, 0, 0, 0.4);
-  /* Keeps black captured pieces visible against the page. */
-  --dark-piece-glow: drop-shadow(0 0 1px rgba(255, 255, 255, 0.85));
+  /* The pieces taken, beside the players' names. */
+  --taken-black: #8d94a3;
+  --taken-white: #f5f5f5;
+  --taken-edge: transparent;
 
   --font-ui: 'Cabin Variable', Cabin, 'Helvetica Neue', Arial, sans-serif;
   --font-mono: 'DM Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
@@ -232,7 +234,9 @@
   --scrim: rgba(20, 20, 26, 0.32);
   --shadow-pop: 0 18px 50px rgba(0, 0, 0, 0.14), 0 2px 8px rgba(0, 0, 0, 0.06);
   --shadow-chip: 0 2px 6px rgba(0, 0, 0, 0.18);
-  --dark-piece-glow: none;
+  --taken-black: #454c5b;
+  --taken-white: #fff;
+  --taken-edge: #82868e;
 }
 
 /* ═══════════════ Colour themes (Cobalt, the one offered for now; the others wait to be tested again) ═══════════════
@@ -2403,6 +2407,9 @@ svg {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  /* Room for the tails of g and y, which the box would cut. */
+  padding-bottom: 3px;
+  margin-bottom: -3px;
 }
 
 .player-sub {
@@ -2417,11 +2424,12 @@ svg {
 }
 
 .player-rating {
-  /* Readable on the dark page, a step back from the name. */
-  color: var(--text-2);
-  font-family: var(--font-mono);
-  font-size: 12.5px;
-  font-weight: 500;
+  /* Beside the name and as big, lighter: a step back from it. */
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 400;
+  font-variant-numeric: lining-nums tabular-nums;
+  white-space: nowrap;
 }
 
 .player-result {
@@ -2442,33 +2450,47 @@ svg {
 
 .captured {
   display: flex;
-  gap: 4px;
+  gap: 5px;
 }
 
 .captured-group {
   display: flex;
 }
 
-.captured-piece {
-  width: 19px;
-  height: 19px;
-  margin-right: -9px;
+/* A piece taken: one flat shape in one grey (the shapes and their widths: pieces.css). White's has an edge on a light
+   page. */
+.taken {
+  position: relative;
+  height: 20px;
 }
 
-.captured-group .captured-piece:last-child {
-  margin-right: 0;
+.taken::before,
+.taken::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--taken-black);
+  mask: var(--shape) center / 100% 100% no-repeat;
 }
 
-/* Black pieces vanish on the dark background without a faint halo. */
-.captured piece.black {
-  filter: var(--dark-piece-glow);
+.taken.white::after {
+  background: var(--taken-white);
+}
+
+.taken::before {
+  display: none;
+}
+
+.taken.white::before {
+  display: block;
+  background: var(--taken-edge);
+  mask-image: var(--edge);
 }
 
 .material-lead {
   color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: 12px;
-  margin-left: 2px;
+  font-size: 14px;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
 /* ═══════════════ Eval bar ═══════════════
@@ -14269,18 +14291,21 @@ a.gs-brand:focus-visible {
 
 /* An online opponent's name opens what their Lichess account says about them. */
 .player-name-btn {
-  padding: 0;
+  padding: 0 0 3px;
   border: 0;
   background: none;
   color: inherit;
-  font: inherit;
+  font-family: inherit;
+  line-height: inherit;
   cursor: pointer;
-  text-decoration: underline dotted color-mix(in srgb, currentColor 45%, transparent);
-  text-underline-offset: 3px;
 }
 
 .player-name-btn:hover {
-  text-decoration-style: solid;
+  opacity: 0.8;
+}
+
+.player-name-btn:active {
+  opacity: 0.6;
 }
 
 .player-note {
@@ -15004,15 +15029,13 @@ a.gs-brand:focus-visible {
 .player-clock {
   margin-left: auto;
   min-width: 84px;
-  padding: 5px 12px;
+  padding: 5px 9px;
   box-sizing: border-box;
   border-radius: 9px;
   background: var(--surface-2);
   color: var(--text-2);
-  font-family: var(--font-mono);
-  font-size: 25px;
-  font-weight: 700;
-  line-height: 1.2;
+  font-size: 30px;
+  line-height: 30px;
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
@@ -15165,9 +15188,10 @@ a.gs-brand:focus-visible {
   .play-players .player-clock {
     margin-left: 0;
     min-width: 128px;
-    padding: 8px 16px;
+    padding: 8px 13px;
     border-radius: 10px;
-    font-size: 38px;
+    font-size: 46px;
+    line-height: 46px;
     text-align: center;
   }
 
@@ -27024,8 +27048,9 @@ a.you-row:active {
 
   .play-game:has(.cassie-phone.over) .player-bar .player-clock {
     min-width: 0;
-    padding: 3px 10px;
-    font-size: 19px;
+    padding: 3px 8px;
+    font-size: 23px;
+    line-height: 23px;
   }
 
   .cassie-done .cassie-talk-face {
@@ -27695,9 +27720,10 @@ a.you-row:active {
 
   .play-game .player-clock {
     min-width: 88px;
-    padding: 6px 12px;
+    padding: 6px 9px;
     border-radius: 11px;
-    font-size: 26px;
+    font-size: 31px;
+    line-height: 31px;
     text-align: right;
   }
 

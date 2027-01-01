@@ -541,7 +541,8 @@ export function OnlineGameView({ started, fresh, settings, phone, active, menu, 
       <PlayerBar
         color={c}
         name={p && !(mine && p.guest) ? `${p.title ? `${p.title} ` : ''}${p.name}` : mine ? (username ?? 'You') : 'Opponent'}
-        rating={p?.rating != null ? `${p.rating}${factsBy[c]?.provisional ? '?' : ''}` : undefined}
+        rating={mine && afterRating ? String(afterRating.rating) : p?.rating != null ? `${p.rating}${factsBy[c]?.provisional ? '?' : ''}` : undefined}
+        change={mine && afterRating ? signed(afterRating.diff) : undefined}
         avatar={mine && username ? <AvatarFace account={account} /> : ours && p && !p.guest ? <Face url={p.avatarUrl} name={p.name} /> : undefined}
         onName={p && !ours ? () => setCard((open) => (open === c ? null : c)) : undefined}
         note={mine ? undefined : note}

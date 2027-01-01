@@ -1,11 +1,12 @@
 import type { Color } from '../lib/evaluation'
 import type { Role } from '../lib/material'
-import { PieceIcon } from './PieceIcon'
 
 interface Props {
   color: Color
   name: string
   rating?: string
+  /** What the game did to the rating, once it's over: "(+5)" after it. */
+  change?: string
   result?: string
   /** Opponent pieces this player has taken, cheapest first. */
   captured: Role[]
@@ -28,7 +29,7 @@ interface Props {
 }
 
 export function Captured({ pieces, color }: { pieces: Role[]; color: Color }) {
-  // Group identical pieces so they overlap like a little stack.
+  // Identical pieces stand together.
   const groups: Role[][] = []
   for (const p of pieces) {
     const last = groups[groups.length - 1]
@@ -40,9 +41,7 @@ export function Captured({ pieces, color }: { pieces: Role[]; color: Color }) {
       {groups.map((group, g) => (
         <span key={g} className="captured-group">
           {group.map((role, i) => (
-            <span key={i} className="captured-piece">
-              <PieceIcon role={role} color={color} />
-            </span>
+            <span key={i} className={`taken ${role} ${color}`} />
           ))}
         </span>
       ))}
@@ -50,7 +49,7 @@ export function Captured({ pieces, color }: { pieces: Role[]; color: Color }) {
   )
 }
 
-export function PlayerBar({ color, name, rating, result, captured, capturedColor, advantage, clock, avatar, face, onName, note, sub }: Props) {
+export function PlayerBar({ color, name, rating, change, result, captured, capturedColor, advantage, clock, avatar, face, onName, note, sub }: Props) {
   const opponent: Color = color === 'white' ? 'black' : 'white'
   return (
     <div className="player-bar">
@@ -72,7 +71,7 @@ export function PlayerBar({ color, name, rating, result, captured, capturedColor
           ) : (
             <span className="player-username">{name}</span>
           )}
-          {rating && <span className="player-rating">({rating})</span>}
+          {rating && <span className="player-rating">{change ? `${rating} (${change})` : rating}</span>}
           {note}
           {result && <span className="player-result">{result}</span>}
         </div>
