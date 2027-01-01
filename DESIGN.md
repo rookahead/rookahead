@@ -917,9 +917,15 @@ change, and at the foot Analyse, which opens the Analysis board. A finished onli
 there, so a rematch still stands; one that starts brings you back. **Focus** (four arrows out, in while it's on):
 no sidebar, the players and clocks in a column beside a taller board, a player's card over the board; the ✕ in the corner or Esc leaves it.
 
+**A player's row**: the name in bold (15px Cabin) with the rating beside it, as big but regular and muted, no brackets; once a rated
+online game is over yours has its change after it, 1816 (+5). A name that opens a card isn't underlined: it fades a little. Under it the pieces taken: our own shapes
+flat in one colour, 20px tall, their lines cut out so the page shows through, whatever board and piece set is picked. Black's are a grey with a
+hint of blue (#8d94a3; #454c5b on a light page), White's #f5f5f5 (white with a #82868e edge on a light page). Identical ones stand together, 5px between kinds,
+then the lead (+7) as the rating is. The clock is Barlow Condensed 600, 30px in a 40px box (31px on a phone's Play, 46px in Focus).
+
 **Cassie on Play**: her head alone, as on the puzzle pages (48px with its glow, 64px in Focus, 38px on a phone, no circle), in her
 player bar, in the face-off that opens a game, and when you review or analyse a game with her. A player bar has no
-words of hers, only the name, the rating in brackets, the captured pieces and the clock. Her answer to a draw offer is said at the
+words of hers, only the name, the rating, the pieces taken and the clock. Her answer to a draw offer is said at the
 foot of the moves for a moment, as an online game's news is.
 
 **Play's setups** (desktop): Back, the title and the nut; the main-blue pill level with the board's top (Start game, Find a

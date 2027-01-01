@@ -52,7 +52,23 @@ for (const color of ['white', 'black'])
     uses += `.cg-wrap piece.${role}.${color},\n.card-piece.${role}.${color} {\n  background-image: var(--${color}-${role});\n}\n`
     if (color === 'black') rings += `${CONTOUR} :is(.cg-wrap piece, .card-piece).${role}.black::before {\n  mask-image: ${dataUrl(ring(svg))};\n}\n`
   }
-own += `:root {\n${drawings.join('')}}\n${uses}${rings}`
+// The pieces taken (PlayerBar.tsx): each as one flat shape, its lines cut out, used as a mask so the page shows through
+// them; and the same shape a little bigger, for White's edge on a light page. Cut to 12, 13 or 16px wide at 20px tall.
+const TAKEN = { knight: 13, queen: 16 }
+let taken = ''
+for (const role of ROLES) {
+  const svg = fs.readFileSync(path.join(root, `scripts/pieces/contour/black-${role}.svg`), 'utf8')
+  const shape = /<path id="silhouette" d="([^"]+)"/.exec(svg)?.[1]
+  const line = /<path d="([^"]+)" fill="none"/.exec(svg)?.[1]
+  const eye = /<path d="([^"]+)" fill="#69758d"/.exec(svg)?.[1]
+  if (!shape || !line || (role === 'knight') !== Boolean(eye)) throw new Error(`can't flatten the ${role}`)
+  const wide = ((TAKEN[role] ?? 12) * 64) / 20
+  const start = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${32 - wide / 2} 0 ${wide} 64">`
+  const cut = `${start}<mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64"><path fill="#fff" d="${shape}"/><path fill="none" stroke="#000" stroke-width="2.6" d="${line}"/>${eye ? `<path d="${eye}"/>` : ''}</mask><path mask="url(#m)" d="${shape}"/></svg>`
+  const edge = `${start}<path stroke="#000" stroke-width="3.6" stroke-linejoin="round" d="${shape}"/></svg>`
+  taken += `.taken.${role} {\n  --shape: ${dataUrl(cut)};\n  --edge: ${dataUrl(edge)};\n  width: ${TAKEN[role] ?? 12}px;\n}\n`
+}
+own += `:root {\n${drawings.join('')}}\n${uses}${rings}${taken}`
 flat += `:root[data-pieces='flat'] {\n${flats.join('')}}\n`
 fs.writeFileSync(path.join(root, 'src/pieces.css'), own)
 fs.writeFileSync(path.join(root, 'src/pieces-flat.css'), flat)
