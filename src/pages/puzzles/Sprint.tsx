@@ -7,7 +7,6 @@ import { PillTabs } from '../../components/PillTabs'
 import { PuzzleIcon } from '../../components/PuzzleIcons'
 import { NavItemIcon } from '../../components/Sidebar'
 import { closeWindow, turnWindow, WindowDialog } from '../../components/WindowDialog'
-import { Gear } from '../../components/UserCard'
 import { XpChip } from '../../components/Xp'
 import { useMediaQuery } from '../../hooks/useMediaQuery'
 import { levelUpReady } from '../../lib/myXp'
@@ -22,7 +21,7 @@ import { turnPage } from '../../lib/router'
 import type { Settings } from '../../lib/settings'
 import { playSound } from '../../lib/sound'
 import { logUse } from '../../lib/usage'
-import { analysePuzzle, CassieFace, EmptyBoard, FloatingArrows, FocusButton, FocusClose, GearFan, lastMoveOf, PuzzleLayout, sideName, usePuzzleFocus, usePuzzleSolve, useStepKeys, type SolveTiming, type ViewProps } from './shared'
+import { analysePuzzle, CassieFace, EmptyBoard, FloatingArrows, FocusButton, FocusClose, GearFan, lastMoveOf, Picks, PuzzleLayout, sideName, Sliders, usePuzzleFocus, usePuzzleSolve, useStepKeys, type SolveTiming, type ViewProps } from './shared'
 import { PuzzleFacts, ResultRow, type Fact } from './Rated'
 import { RunPuzzles, RunStats, secondsText, type RunEntry, type Shown } from './SprintResults'
 
@@ -435,7 +434,7 @@ function SprintPage(props: { headerSlot?: HTMLElement | null; board: ReactNode; 
       aria-label="Puzzle settings"
       title="Puzzle settings"
     >
-      <Gear />
+      <Sliders />
     </button>
   )
   const menuShown = menu && open && (
@@ -619,22 +618,6 @@ function ModeRows({ mode, best, onPick }: { mode: SprintMode; best: Partial<Reco
           </button>
         )
       })}
-    </div>
-  )
-}
-
-/** A choice in the settings window, all of it on show: buttons as the modes are. */
-function Picks<T extends string | number>({ label, value, options, onPick }: { label: string; value: T; options: (readonly [T, string])[]; onPick: (v: T) => void }) {
-  return (
-    <div className="sp-set">
-      <h3>{label}</h3>
-      <div className="play-picks" style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }} role="radiogroup" aria-label={label}>
-        {options.map(([v, name]) => (
-          <button key={v} role="radio" aria-checked={v === value} className={`play-pick ${v === value ? 'on' : ''}`} onClick={() => onPick(v)}>
-            {name}
-          </button>
-        ))}
-      </div>
     </div>
   )
 }

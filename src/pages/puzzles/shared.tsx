@@ -25,7 +25,6 @@ export interface ViewProps {
   update: Update
   settings: Settings
   updateSettings: (patch: Partial<Settings>) => void
-  head: ReactNode
   /** Phones: a place in the page bar for the mode's own button. */
   headerSlot?: HTMLElement | null
   onOpenAnalysis: () => void
@@ -103,7 +102,16 @@ export function usePuzzleFocus(phone: boolean): boolean {
   return focused
 }
 
-/** The settings button, with Focus behind it: pointing at the nut slides Focus out to its left. */
+/** Puzzle settings, where they open a window (the nut is for the settings themselves): two sliders, whose knobs slide across as it opens. */
+export const Sliders = () => (
+  <svg className="rp-sliders" viewBox="0 0 24 24" aria-hidden>
+    <path d="M2.6 7.2H21.4M2.6 16.8H21.4" />
+    <rect x="11" y="3.8" width="6.8" height="6.8" rx="2" />
+    <rect x="6.2" y="13.4" width="6.8" height="6.8" rx="2" />
+  </svg>
+)
+
+/** The settings button, with Focus behind it: pointing at it slides Focus out to its left. */
 export function GearFan({ focused, children }: { focused: boolean; children: ReactNode }) {
   const label = focused ? 'Leave focus (Esc)' : 'Focus: a bigger board, nothing else around it'
   return (
@@ -393,14 +401,13 @@ export function usePresence(open: boolean, ms: number): boolean {
   return open || shown
 }
 
-/** The settings button's menu, opening out of the button: it closes on a click outside it or Escape. */
-export function SettingsMenu({ open, onClose, label = 'Puzzle settings', children }: { open: boolean; onClose: () => void; label?: string; children: ReactNode }) {
+/** A short menu opening out of its button (an opening's lines): it closes on a click outside it or Escape. */
+export function SettingsMenu({ open, onClose, label, children }: { open: boolean; onClose: () => void; label: string; children: ReactNode }) {
   const box = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (!open) return
     const away = (e: PointerEvent) => {
       const t = e.target as Element
-      // Sprint's Puzzle types list opens over the page, outside the menu: a click in it isn't a click away.
       if (!box.current?.contains(t) && !t.closest(`[aria-label="${label}"]`)) onClose()
     }
     const esc = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
@@ -503,6 +510,22 @@ export function FloatingArrows({ children }: { children: ReactNode }) {
         </span>
       </span>
     </span>
+  )
+}
+
+/** A choice in a settings window, all of it on show: buttons as the modes are. */
+export function Picks<T extends string | number>({ label, value, options, onPick }: { label: string; value: T; options: (readonly [T, string])[]; onPick: (v: T) => void }) {
+  return (
+    <div className="sp-set">
+      <h3>{label}</h3>
+      <div className="play-picks" style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }} role="radiogroup" aria-label={label}>
+        {options.map(([v, name]) => (
+          <button key={v} role="radio" aria-checked={v === value} className={`play-pick ${v === value ? 'on' : ''}`} onClick={() => onPick(v)}>
+            {name}
+          </button>
+        ))}
+      </div>
+    </div>
   )
 }
 

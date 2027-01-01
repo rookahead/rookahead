@@ -16034,7 +16034,7 @@ a.gs-brand:focus-visible {
   }
 }
 
-/* Level with the coach: a theme's name with Back on the left, settings on the right; its menu opens under it. */
+/* Level with the coach: settings on the right. */
 .rp-top {
   position: relative;
   flex-shrink: 0;
@@ -16042,13 +16042,6 @@ a.gs-brand:focus-visible {
   margin-bottom: -4px;
   display: flex;
   align-items: center;
-}
-
-.rp-top .panel-top {
-  flex: 1;
-  min-width: 0;
-  padding: 0;
-  border: 0;
 }
 
 .rp-top .panel-gear,
@@ -16725,10 +16718,6 @@ a.gs-brand:focus-visible {
     visibility 0s;
 }
 
-.rp-fan:hover > .rp-gear:not([aria-expanded='true']) svg {
-  rotate: 60deg;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .rp-fan-item {
     transition: none !important;
@@ -17062,8 +17051,8 @@ a.gs-brand:focus-visible {
   box-shadow: inset 0 0 0 1.5px rgba(0, 0, 0, 0.14);
 }
 
-/* The settings menu: it drops in from under its button and lifts back into it, fading, as the nut turns. It only
-   slides (no scaling, no overshoot), so its switches and words don't settle a fraction of a pixel when it lands. */
+/* An opening's list of lines: it drops in from under its button and lifts back into it, fading. It only
+   slides (no scaling, no overshoot), so its words don't settle a fraction of a pixel when it lands. */
 .rp-menu {
   position: absolute;
   top: calc(100% + 6px);
@@ -17096,33 +17085,35 @@ a.gs-brand:focus-visible {
   }
 }
 
-.rp-gear svg {
-  transition: rotate 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+/* The settings icon: a knob on each line, with a gap round it in the button's own colour. They slide across as the
+   window opens, or as Focus comes out. */
+.rp-gear .rp-sliders path {
+  stroke-width: 2.3;
 }
 
-.rp-gear[aria-expanded='true'] svg {
-  rotate: 60deg;
+.rp-gear .rp-sliders rect {
+  fill: currentColor;
+  stroke: var(--bg);
+  stroke-width: 2.2;
+  paint-order: stroke;
+  transition: transform 0.34s cubic-bezier(0.34, 1.4, 0.64, 1), stroke 0.15s;
+}
+
+.rp-gear:is(:hover, .active) .rp-sliders rect {
+  stroke: var(--surface-3);
+}
+
+:is(.rp-gear[aria-expanded='true'], .rp-fan:hover > .rp-gear) .rp-sliders rect {
+  transform: translateX(-4.8px);
+}
+
+:is(.rp-gear[aria-expanded='true'], .rp-fan:hover > .rp-gear) .rp-sliders rect + rect {
+  transform: translateX(4.8px);
 }
 
 :root[data-theme='light'] .rp-menu {
   background: var(--card);
   box-shadow: 0 12px 36px rgba(0, 0, 0, 0.18);
-}
-
-.rp-menu .pref-row {
-  min-height: 42px;
-}
-
-.rp-menu .pref-row.off {
-  opacity: 0.45;
-}
-
-.rp-menu .pref-row.off input {
-  cursor: default;
-}
-
-.rp-menu .pref-select {
-  height: 34px;
 }
 
 /* Phones: rating and the last ten under the board, flat on the page; the pill and the arrows pinned at the foot. */
@@ -17235,7 +17226,7 @@ a.gs-brand:focus-visible {
 
   .rp-morph,
   .rp-morph > span,
-  .rp-gear svg,
+  .rp-sliders rect,
   .rp-cassie-words,
   .rp-float-pill,
   .rp-float-pill > * {
@@ -18620,7 +18611,7 @@ a.gs-brand:focus-visible {
     inset 0 0 0 4px var(--card);
 }
 
-/* Sprint's settings, in a window: every choice on show as the modes are. */
+/* A mode's settings, in a window (Sprint's, Rated's): every choice on show as the modes are, then the switches. */
 .window-dialog.sp-settings {
   width: min(460px, calc(100vw - 32px));
 }
@@ -18629,11 +18620,34 @@ a.gs-brand:focus-visible {
   display: flex;
   flex-direction: column;
   gap: 18px;
-  padding-bottom: 20px;
+  padding-block: 18px 20px;
 }
 
 .sp-settings .pref-row {
   min-height: 44px;
+  color: var(--text);
+  font: 600 15px/1 var(--font-ui);
+  cursor: pointer;
+}
+
+.sp-settings .pref-row.off {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.sp-settings .pref-row.off input {
+  cursor: default;
+}
+
+.sp-switches {
+  margin-block: -4px -8px;
+}
+
+/* Narrow phones: air beside the longest of five words. */
+@media (max-width: 420px) {
+  .sp-set:has(+ .sp-switches) .play-pick {
+    font-size: 13px;
+  }
 }
 
 .sp-settings h3 {
@@ -19120,7 +19134,7 @@ a.gs-brand:focus-visible {
   width: min(380px, calc(100vw - 24px));
 }
 
-.mk-dialog .dialog-header {
+:is(.mk-dialog, .sp-settings) .dialog-header {
   padding-bottom: 14px;
   border-bottom: 1px solid var(--border-strong);
 }

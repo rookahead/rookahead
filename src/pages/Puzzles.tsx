@@ -11,10 +11,8 @@ import { PageHeader } from '../components/PageHeader'
 import { CoachTop } from './play/CoachSetup'
 import { NavItemIcon } from '../components/Sidebar'
 import { PuzzleIcon } from '../components/PuzzleIcons'
-import { Link } from '../components/Link'
-import { TAB_ICONS } from '../components/Tabs'
 import { TypedLine } from '../components/TypedLine'
-import { Gear } from '../components/UserCard'
+import { WindowDialog } from '../components/WindowDialog'
 import { useMediaQuery } from '../hooks/useMediaQuery'
 import type { RookMood } from '../lib/coach'
 import { useDayPeople } from '../lib/daily'
@@ -43,7 +41,7 @@ import { DailyBar, DailyDays, DailyFacts, DailyLayout, DailyNote, DailyStory, Da
 import { PuzzleFacts, RatedScore, RecentResults, type Fact } from './puzzles/Rated'
 import { PuzzleHub } from './puzzles/Start'
 import { MistakesView } from './puzzles/Mistakes'
-import { analysePuzzle, AnimationsSwitch, LEFT_KEY, type LeftPuzzle, CassieFace, clockFace, EmptyBoard, CoachHintSwitch, FloatingArrows, FocusClose, GearFan, lastMoveOf, PuzzleCoach, PuzzleLayout, SettingsMenu, sideName, usePresence, usePuzzleFocus, usePuzzleSolve, useStepKeys, type Tone, type Update, type ViewProps } from './puzzles/shared'
+import { analysePuzzle, AnimationsSwitch, LEFT_KEY, type LeftPuzzle, CassieFace, clockFace, EmptyBoard, CoachHintSwitch, FloatingArrows, FocusClose, GearFan, lastMoveOf, Picks, PuzzleCoach, PuzzleLayout, sideName, Sliders, usePuzzleFocus, usePuzzleSolve, useStepKeys, type Tone, type Update, type ViewProps } from './puzzles/shared'
 import { SprintView } from './puzzles/Sprint'
 
 interface Props {
@@ -81,12 +79,9 @@ export function PuzzlesPage({ settings, updateSettings, onOpenAnalysis }: Props)
     })
   }, [])
 
-  // Desktop: the panel's top says which mode this is, with Back to the start page (a phone has its page bar). The
-  // start page has no panel, so no top.
-  const head = phone || hub ? null : <PanelHead tab={tab} theme={known} />
   // Phones: room in the page bar for a mode's own button (Rated's settings).
   const [headerSlot, setHeaderSlot] = useState<HTMLElement | null>(null)
-  const props: ViewProps = { progress, update, settings, updateSettings, head, headerSlot, onOpenAnalysis }
+  const props: ViewProps = { progress, update, settings, updateSettings, headerSlot, onOpenAnalysis }
   return (
     <div className={`play-page puzzles-page ${hub ? '' : 'solving'}`}>
       {/* Desktop has the page's name at the top of the panel, so the board gets the height. */}
@@ -120,26 +115,6 @@ export function PuzzlesPage({ settings, updateSettings, onOpenAnalysis }: Props)
 
 const MODE_NAMES: Record<PuzzleTab, string> = { rated: 'Rated puzzles', sprint: 'Puzzle Sprint', daily: 'Daily puzzle', mistakes: MISTAKES_NAME, themes: 'Puzzle themes', dashboard: 'Puzzle dashboard', history: 'Puzzle history' }
 
-/** The top of the panel: the mode's name with Back to the start page; a theme's name with Back to the themes. */
-function PanelHead({ tab, theme }: { tab: PuzzleTab; theme: string | null }) {
-  return (
-    <div className="panel-top">
-      <div className="panel-top-side">
-        <Link to={theme ? '/puzzles/themes' : '/puzzles'} className="icon-btn" aria-label={theme ? 'Back to Puzzle themes' : 'Back to Puzzles'} title={theme ? 'Back to Puzzle themes' : 'Back to Puzzles'}>
-          <NavIcon name="back" />
-        </Link>
-      </div>
-      <h1 className="panel-title">
-        <svg className="line-icon panel-title-icon" viewBox="0 0 24 24" aria-hidden>
-          {TAB_ICONS[tab]}
-        </svg>
-        {theme ? themeName(theme) : MODE_NAMES[tab]}
-      </h1>
-      <div className="panel-top-side end" />
-    </div>
-  )
-}
-
 const signed = (n: number) => (n >= 0 ? `+${n}` : `−${-n}`)
 
 function takeLeft(theme: string | null): LeftPuzzle | null {
@@ -153,7 +128,7 @@ function takeLeft(theme: string | null): LeftPuzzle | null {
 }
 
 /** Rated puzzles; with a `theme`, puzzles of that kind near your rating instead. */
-function RatedView({ progress, update, settings, head, headerSlot, onOpenAnalysis, theme }: ViewProps & { theme?: string }) {
+function RatedView({ progress, update, settings, headerSlot, onOpenAnalysis, theme }: ViewProps & { theme?: string }) {
   const [left] = useState(() => takeLeft(theme ?? null))
   // Back from Analysis to a puzzle that had counted: it opens on its solution, with Next puzzle.
   const [done, setDone] = useState(() => Boolean(left && !left.replay && progress.current?.line === left.line && progress.current.result))
@@ -231,7 +206,6 @@ function RatedView({ progress, update, settings, head, headerSlot, onOpenAnalysi
     return (
       <PuzzleLoading
         settings={settings}
-        head={theme ? head : null}
         error={error}
         onRetry={next}
         label="Rated puzzle"
@@ -266,8 +240,6 @@ function RatedView({ progress, update, settings, head, headerSlot, onOpenAnalysi
       kind="rated"
       puzzle={puzzle}
       settings={settings}
-      // Rated's panel opens with the puzzle itself; a theme keeps its name, with Back to the themes.
-      head={theme ? head : null}
       counted={replay || Boolean(current?.result)}
       replayed={replay}
       onResult={(won) => !replay && update(() => recordRated(progressRef.current, won))}
@@ -293,32 +265,25 @@ function RatedView({ progress, update, settings, head, headerSlot, onOpenAnalysi
         nextTitle: replay && waiting ? 'Back to your puzzle' : undefined,
         menu: (
           <>
-            <label className="pref-row">
-              <span>Difficulty</span>
-              <select className="pref-select" value={progress.prefs.difficulty} onChange={(e) => setPrefs({ difficulty: e.target.value as Difficulty })}>
-                {(Object.keys(DIFFICULTY) as Difficulty[]).map((d) => (
-                  <option key={d} value={d}>
-                    {DIFFICULTY[d].label}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="pref-row">
-              <span>Rated</span>
-              <span className="switch">
-                <input type="checkbox" checked={progress.prefs.rated} onChange={(e) => setPrefs({ rated: e.target.checked })} />
-                <span className="switch-track" />
-              </span>
-            </label>
-            <label className="pref-row">
-              <span>Jump to next puzzle</span>
-              <span className="switch">
-                <input type="checkbox" checked={progress.prefs.autoNext} onChange={(e) => setPrefs({ autoNext: e.target.checked })} />
-                <span className="switch-track" />
-              </span>
-            </label>
-            <CoachHintSwitch progress={progress} update={update} />
-            <AnimationsSwitch progress={progress} update={update} off={progress.prefs.autoNext} />
+            <Picks label="Difficulty" value={progress.prefs.difficulty} options={(Object.keys(DIFFICULTY) as Difficulty[]).map((d) => [d, DIFFICULTY[d].label] as const)} onPick={(difficulty) => setPrefs({ difficulty })} />
+            <div className="sp-switches">
+              <label className="pref-row">
+                <span>Rated</span>
+                <span className="switch">
+                  <input type="checkbox" checked={progress.prefs.rated} onChange={(e) => setPrefs({ rated: e.target.checked })} />
+                  <span className="switch-track" />
+                </span>
+              </label>
+              <label className="pref-row">
+                <span>Jump to next puzzle</span>
+                <span className="switch">
+                  <input type="checkbox" checked={progress.prefs.autoNext} onChange={(e) => setPrefs({ autoNext: e.target.checked })} />
+                  <span className="switch-track" />
+                </span>
+              </label>
+              <CoachHintSwitch progress={progress} update={update} />
+              <AnimationsSwitch progress={progress} update={update} off={progress.prefs.autoNext} />
+            </div>
           </>
         ),
         headerSlot,
@@ -333,7 +298,7 @@ function RatedView({ progress, update, settings, head, headerSlot, onOpenAnalysi
  * bare, Hint and the arrows wait, and the coach says what's happening (with Retry in Hint's place if the puzzle can't
  * load).
  */
-function PuzzleLoading({ settings, head, error, onRetry, label, score, recent }: { settings: Settings; head: ReactNode; error: boolean; onRetry: () => void; label: string; score: ReactNode; recent?: ReactNode }) {
+function PuzzleLoading({ settings, error, onRetry, label, score, recent }: { settings: Settings; error: boolean; onRetry: () => void; label: string; score: ReactNode; recent?: ReactNode }) {
   const phone = useMediaQuery('(max-width: 1140px)')
   const focused = usePuzzleFocus(phone)
   const say = error ? 'Couldn’t load puzzles. Check your connection.' : 'Loading a puzzle…'
@@ -396,10 +361,9 @@ function PuzzleLoading({ settings, head, error, onRetry, label, score, recent }:
       ) : (
         <>
           <div className="rp-top">
-            {!focused && head}
             <GearFan focused={focused}>
               <button className="icon-btn panel-gear rp-gear" disabled aria-label="Puzzle settings">
-                <Gear />
+                <Sliders />
               </button>
             </GearFan>
           </div>
@@ -542,7 +506,6 @@ function DailyView({ progress, update, settings, headerSlot, onOpenAnalysis }: V
         key={`${day}:${puzzle.id}`}
         puzzle={puzzle}
         settings={settings}
-        head={null}
         counted={over}
         finished={result}
         onSlip={() => update((p) => dailySlip(p, day))}
@@ -567,7 +530,6 @@ interface SolverProps {
   coachHint: boolean
   /** The solving piece rocks, or a mated king falls (Piece animations); never when the next puzzle comes by itself. */
   animations: boolean
-  head: ReactNode
   /** The mode's numbers (the rating, or the day), with the clock beside them where it's handed one (phones). `held`:
    * the points just earned are still on the board (RatedScore). */
   score: (clock: ReactNode, held: boolean) => ReactNode
@@ -592,8 +554,6 @@ interface SolverProps {
   solveWords?: (mate: boolean) => string
   /** What a wrong move costs, said after "Try again." */
   missNote?: string
-  /** Options, opened from the foot of the panel. */
-  prefs?: ReactNode
   /**
    * Rated's page: the coach over the board with the clock; beside the board, no panel: Hint (`nextLabel` once it's over;
    * `nextTitle` says it in full), `score`, and the move arrows at the board's foot, with `recent` over them; under
@@ -629,7 +589,7 @@ const PIECES = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 
  * move went; the numbers, the clock and one clear next step follow. On a phone the rook's line sits over the
  * board and the rest under it, in the same order.
  */
-function Solver({ kind, puzzle, settings, coachHint, animations, head, score, counted, replayed, onSlip, onResult, onSolved, onNext, autoNext, onAnalyse, points, solveWords: wordsFor, missNote, prefs, rated, daily, finished, onLeave }: SolverProps) {
+function Solver({ kind, puzzle, settings, coachHint, animations, score, counted, replayed, onSlip, onResult, onSolved, onNext, autoNext, onAnalyse, points, solveWords: wordsFor, missNote, rated, daily, finished, onLeave }: SolverProps) {
   const phone = useMediaQuery('(max-width: 1140px)')
   // Focus is for pages with a settings button to keep it behind (Rated, the themes; not Daily).
   const focused = usePuzzleFocus(phone) && Boolean(rated?.menu)
@@ -639,9 +599,8 @@ function Solver({ kind, puzzle, settings, coachHint, animations, head, score, co
   const [hint, setHint] = useState<number | null>(null)
   // Daily: a hint was used, so the solution is offered.
   const [helped, setHelped] = useState(false)
-  const [options, setOptions] = useState(false)
-  const closeOptions = useCallback(() => setOptions(false), [setOptions])
-  const menuShown = usePresence(options, 140)
+  // The settings window, grown out of its button (where that was on the screen).
+  const [options, setOptions] = useState<DOMRect | null>(null)
   const [seconds, resetClock] = useSolveSeconds(puzzle.id, !s.over)
   // Tried again once it was over: nothing counts, and its clock is the new try's.
   const [redo, setRedo] = useState(false)
@@ -755,20 +714,15 @@ function Solver({ kind, puzzle, settings, coachHint, animations, head, score, co
   const themes = themeLabels(puzzle.themes)
   const shapes: DrawShape[] = hintSquare ? [{ orig: hintSquare as Key, brush: 'suggest' }] : []
 
-  const body = (s.over || (options && prefs)) && (
-    <>
-      {s.over && (
-        <div className="puzzle-info">
-          <ul className="theme-chips" aria-label="About this puzzle">
-            {themes.map((t) => (
-              <li key={t}>{t}</li>
-            ))}
-            <li>Rated {num(puzzle.rating)}</li>
-          </ul>
-        </div>
-      )}
-      {options && prefs}
-    </>
+  const body = s.over && (
+    <div className="puzzle-info">
+      <ul className="theme-chips" aria-label="About this puzzle">
+        {themes.map((t) => (
+          <li key={t}>{t}</li>
+        ))}
+        <li>Rated {num(puzzle.rating)}</li>
+      </ul>
+    </div>
   )
   const actions = (
     <div className="puzzle-acts">
@@ -812,11 +766,6 @@ function Solver({ kind, puzzle, settings, coachHint, animations, head, score, co
   )
   const strip = (
     <div className="panel-strip puzzle-strip">
-      {prefs && (
-        <button className={`icon-btn ${options ? 'active' : ''}`} onClick={() => setOptions((o) => !o)} aria-pressed={options} aria-label="Puzzle options" title="Puzzle options">
-          <PuzzleIcon name="options" />
-        </button>
-      )}
       <button className="icon-btn" onClick={flip} aria-label="Flip board" title="Flip board (F)">
         <SolidIcon name="flip" />
       </button>
@@ -929,14 +878,14 @@ function Solver({ kind, puzzle, settings, coachHint, animations, head, score, co
     // Whose move it is over the coach's line, or how it went once it's over.
     const turn = { label: s.over ? (clean ? 'Solved' : 'Missed') : toMove, tone: s.over ? (clean ? 'good' : 'bad') : '' }
     const gear = (
-      <button className={`icon-btn panel-gear rp-gear ${options ? 'active' : ''}`} onClick={() => setOptions((o) => !o)} aria-expanded={options} aria-label="Puzzle settings" title="Puzzle settings">
-        <Gear />
+      <button className={`icon-btn panel-gear rp-gear ${options ? 'active' : ''}`} onClick={(e) => setOptions(e.currentTarget.getBoundingClientRect())} aria-haspopup="dialog" aria-expanded={Boolean(options)} aria-label="Puzzle settings" title="Puzzle settings">
+        <Sliders />
       </button>
     )
-    const menu = rated.menu && menuShown && (
-      <SettingsMenu open={options} onClose={closeOptions}>
+    const menu = rated.menu && options && (
+      <WindowDialog title="Puzzle settings" className="sp-settings" from={options} onClose={() => setOptions(null)}>
         {rated.menu}
-      </SettingsMenu>
+      </WindowDialog>
     )
     const facts = took !== undefined && rated.facts?.(took)
     // On a computer the results are at the foot of the column beside the board.
@@ -1082,9 +1031,8 @@ function Solver({ kind, puzzle, settings, coachHint, animations, head, score, co
           </>
         ) : (
           <>
-            {/* Level with the coach: a theme's name with Back, and the settings button at the right, as on Play. */}
+            {/* Level with the coach: the settings button at the right, as on Play. */}
             <div className="rp-top">
-              {!focused && head}
               {rated.menu && <GearFan focused={focused}>{gear}</GearFan>}
               {menu}
             </div>
@@ -1113,7 +1061,7 @@ function Solver({ kind, puzzle, settings, coachHint, animations, head, score, co
   }
 
   return (
-    <PuzzleLayout head={head} above={phone && coach} board={board}>
+    <PuzzleLayout head={null} above={phone && coach} board={board}>
       {phone ? (
         <>
           {score(clock, held)}

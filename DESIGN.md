@@ -586,8 +586,8 @@ eight pills (32px high, 7px corners) that never move (both rows have their room 
 and red for a miss (a tick or a cross when Rated is off). The puzzle on the board waits as an empty lilac
 pill. A pill opens its puzzle again on the board, played without counting (Jump to next puzzle waits), and is ringed inside its edge while
 it's there; an unfinished puzzle waits, and its lilac pill, or Resume in Next's place, goes back to it. No panel beside the board: the
-settings button level with the coach, as on Play (its menu drops in from under the button and lifts back, fading, as the nut turns:
-Difficulty, Rated, Jump to next puzzle, Coach hint (off: the coach always says "Find the best move.", in Daily's note too)). Level with
+settings button level with the coach, as on Play, with two sliders on it in place of the nut; their knobs slide across as it opens. It opens a window that grows out of it, as Sprint's (a 1px line under its title, 18px to what's in it): Difficulty, all five on show as buttons, then a switch each for
+Rated, Jump to next puzzle, Coach hint (off: the coach always says "Find the best move.", in Daily's note too) and Piece animations. A theme's page is the same page, with no name over it. Level with
 the board's top, buttons as big as their words: 44px high, 8px corners (the page's boxes and chips too, the last results 7px), 16px words (Next puzzle, alone on its blue, 17px), filled, no ring: --surface-3 in dark; in light the main blue at 8% in white, under words in the main blue 16% into black, and the round keys at 11% in white pills.
 Hint is at the left, whose move it is at the right end (a 12px square of their colour, with a 1px line only where it's close to the page's:
 black in dark, white in light). Once it's over Hint slides
