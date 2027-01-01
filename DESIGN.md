@@ -868,6 +868,10 @@ mid-grey tiles (so both colours show), Move and Erase at their ends, the picked 
 move, castling, en passant (only squares where it can happen), an opening from a searchable list, and the FEN with Copy.
 The board editor at /editor is the same page.
 
+**Switch** (`.switch`): every on/off setting. A short 40 × 28px track with a big white 20px knob, 4px in from its edge, on a
+soft blue shadow; grey off, the main blue on. Pressed, the knob stretches the way it's about to go. The engine's over its
+lines is the same at 24 × 14px.
+
 **Pill tabs** (PillTabs.tsx): every row of choices on the site. A 36px outlined pill (44px large), its choice filled in
 --here and sliding to the next (0.28s). --here is the colour of the page you're on in the sidebar, the navy #2e3b5c with
 white words; in light, the main accent at 16% on the card with dark words. Not the main accent itself (#1b4ef5), which is

@@ -3895,19 +3895,9 @@ svg {
 }
 
 .an-engine-name .switch-track {
-  width: 24px;
-  height: 14px;
-}
-
-.an-engine-name .switch-track::after {
-  top: 2px;
-  left: 2px;
-  width: 10px;
-  height: 10px;
-}
-
-.an-engine-name .switch input:checked + .switch-track::after {
-  transform: translateX(10px);
+  --knob: 10px;
+  --room: 2px;
+  --go: 10px;
 }
 
 .an .engine-lines {
@@ -7219,34 +7209,55 @@ button.bc-seat.invite:hover .bc-face {
   cursor: pointer;
 }
 
+/* A short, full track and a big white knob on a soft shadow; on, the track is the main blue. Pressed, the knob stretches
+   the way it's about to go. */
 .switch-track {
-  width: 34px;
-  height: 20px;
-  border-radius: 10px;
+  --knob: 20px;
+  --room: 4px;
+  --go: 12px;
+  width: calc(var(--knob) + var(--go) + 2 * var(--room));
+  height: calc(var(--knob) + 2 * var(--room));
+  border-radius: 999px;
   background: var(--surface-4);
   position: relative;
-  transition: background 0.18s;
+  transition: background 0.2s;
 }
 
 .switch-track::after {
   content: '';
   position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: var(--muted);
-  transition: transform 0.18s, background 0.18s;
+  top: var(--room);
+  left: var(--room);
+  width: var(--knob);
+  height: var(--knob);
+  border-radius: 999px;
+  background: #ffffff;
+  box-shadow: 0 2px 4px color-mix(in srgb, var(--brand) 45%, transparent);
+  transition: left 0.24s cubic-bezier(0.3, 1.2, 0.5, 1), width 0.24s cubic-bezier(0.3, 1.2, 0.5, 1), box-shadow 0.2s;
 }
 
 .switch input:checked + .switch-track {
-  background: var(--text);
+  background: var(--brand);
 }
 
 .switch input:checked + .switch-track::after {
-  transform: translateX(14px);
-  background: var(--bg);
+  left: calc(var(--room) + var(--go));
+  box-shadow: 0 2px 4px rgba(0, 13, 51, 0.35);
+}
+
+.switch input:active:not(:disabled) + .switch-track::after {
+  width: calc(var(--knob) + 4px);
+}
+
+.switch input:checked:active:not(:disabled) + .switch-track::after {
+  left: calc(var(--room) + var(--go) - 4px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .switch-track,
+  .switch-track::after {
+    transition: none;
+  }
 }
 
 .switch input:focus-visible + .switch-track {
