@@ -698,7 +698,7 @@ her rating. Her words get a bold title and three lines; only they scroll, with a
 (Which piece?, then Show the move: the button says what comes next), or Why?, Continue and Take back (main blue)
 when she stops you. She talks as your opponent ("my knight", "your queen") and never gives your next move away: a stop says
 what your move lets her do, and praise what it did. Why? plays her best reply and says what it forks, threatens or wins ("My knight and bishop both aim at your f7 pawn."),
-with a slate arrow from each piece and a ring on what they're after; a white arrow shows your best move, you try moves
+with a slate arrow from each piece and what they're after filled in soft red; a white arrow shows your best move, you try moves
 and she answers (a side line under the stopped move); Back to the game or Take back leaves. The moved piece has its badge for a
 stop, a slip, Clutch, Brilliant or Legendary, and nothing for the rest. No Takeback button: she offers one when it matters. Phones have the
 same card under the board, then the moves.
@@ -968,6 +968,9 @@ mate), and a mistake you played its verdict's colour and mark. On an arrow of a 
 boards a white one has a thin dark edge. In Game review the white one is the best move from the position shown, whoever's turn it is, and
 slate what the move just played is after (lib/ideas.ts's threatsOf), two at most. Drawn by hand they're plain and softer (82%), in the
 --draw-* colours: peach, with Shift coral, with Alt green, with both pink.
+
+**A marked square** is filled whole (squaresSvg, .board-squares), 70% strong, over the last move's colour and under the letters and pieces: by hand in the
+--draw-* colours, green for a hint, the coral for what a piece is after.
 
 **A Brilliant or Legendary move** (src/lib/legendaryFlight.ts, the same in Game review, Bootcamp, a shared game on another site and here): the board darkens but for the way, the piece
 jumps, hangs and drops in one motion, in step with its sound (a giant wooden piece slammed on its board at 0.56s: a one-square

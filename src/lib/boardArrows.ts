@@ -13,7 +13,7 @@ export type ArrowKind = 'best' | 'alt' | 'threat' | 'pin' | 'mate' | `verdict-${
 
 export interface Arrow {
   from: string
-  /** Left out: a ring round the square. */
+  /** Left out: the square itself is filled. */
   to?: string
   kind: ArrowKind
   /** About to be rubbed out: it's being drawn over again. */
@@ -141,12 +141,23 @@ export function arrowsSvg(list: Arrow[], taken: string[], side: Color = 'white',
       const { color, thin = false, mark } = lookOf(arrow.kind)
       const a = centre(arrow.from, side)
       const opacity = arrow.going ? 0.4 : thin ? 0.62 : arrow.kind.startsWith('var(') ? 0.82 : 0.9
-      if (!arrow.to) return `<circle cx="${a[0]}" cy="${a[1]}" r=".46" fill="none" style="stroke:${color}" stroke-width=".07" opacity="${opacity}"/>`
+      if (!arrow.to) return ''
       const { d, middle: [x, y], size } = shape(a, centre(arrow.to, side), pieces, thin, crowded(list, arrow, side))
       const edge = pale && color === '#fff' ? `<g fill="none" stroke="${EDGE}" stroke-linejoin="round"><path d="${d}" stroke-width=".1"/>${mark && size ? `<circle cx="${x}" cy="${y}" r="${DISC * size}" stroke-width=".07"/>` : ''}</g>` : ''
       const line = `<g opacity="${opacity}">${edge}<path d="${d}" style="fill:${color};stroke:${color}" stroke-width=".035" stroke-linejoin="round"/></g>`
       if (!mark || !size) return line
       return `${line}<circle cx="${x}" cy="${y}" r="${DISC * size}" fill="${color}"/><g fill="${mark.ink}" transform="translate(${x} ${y}) scale(${(mark.size * size) / 24}) translate(-12 -12)">${mark.svg}</g>`
+    })
+    .join('')
+}
+
+/** The marked squares, filled, as the inside of an 8×8 SVG: it goes under the pieces. */
+export function squaresSvg(list: Arrow[], side: Color = 'white'): string {
+  return list
+    .filter((arrow) => !arrow.to)
+    .map(({ from, kind, going }) => {
+      const [x, y] = centre(from, side)
+      return `<rect x="${x - 0.5}" y="${y - 0.5}" width="1" height="1" style="fill:${lookOf(kind).color}" opacity="${going ? 0.3 : 0.7}"/>`
     })
     .join('')
 }

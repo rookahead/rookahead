@@ -219,7 +219,7 @@ function threatWords({ fenBefore, uci, reply }: CoachInput, loses: string | unde
 /** Tactics worth looking for. Opening a line is in every other move, so it isn't one. */
 const KINDS: Record<string, string> = { Forks: 'a fork', Skewers: 'a skewer', Pins: 'a pin', Uncovers: 'a discovered check' }
 
-/** What she's threatening, with the squares to show it: an arrow from each piece, and a ring on what they're after. */
+/** What she's threatening, with the squares to show it: an arrow from each piece, and a mark on what they're after. */
 export interface CoachThreat {
   words: string
   arrows: [Square, Square][]

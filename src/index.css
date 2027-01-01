@@ -2608,6 +2608,7 @@ svg {
 @media (max-width: 1140px) {
   .board-cg,
   .board .board-light,
+  .board .board-squares,
   .board-settings .board-preview {
     border-radius: 0;
   }
@@ -2685,6 +2686,18 @@ svg {
    its way. Chessground still takes what's drawn by hand, but its drawing of it isn't shown. */
 .board .cg-wrap .cg-shapes {
   display: none;
+}
+
+/* Marked squares (a right click, a hint, what a piece is after): over the last move's colour, under the letters and pieces. */
+.board-squares {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  border-radius: 8px;
+  overflow: hidden;
+  pointer-events: none;
 }
 
 .board-arrows {
@@ -2931,6 +2944,7 @@ svg {
 }
 
 .board .cg-wrap coords {
+  z-index: 1;
   font-family: var(--font-ui);
   font-weight: 600;
   font-size: clamp(9px, calc(var(--board-size) / 58), 13px);

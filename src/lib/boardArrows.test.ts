@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { arrowsSvg } from './boardArrows'
+import { arrowsSvg, squaresSvg } from './boardArrows'
 
 const points = (svg: string) => /d="M([^"]+)Z"/.exec(svg)![1].split('L').map((p) => p.split(' ').map(Number))
 
@@ -29,5 +29,13 @@ describe('arrowsSvg', () => {
     expect(arrowsSvg([{ from: 'e2', to: 'e4', kind: 'best' }], [], 'white', true)).toContain('rgba')
     expect(arrowsSvg([{ from: 'e2', to: 'e4', kind: 'best' }], [])).not.toContain('rgba')
     expect(arrowsSvg([{ from: 'e2', to: 'e4', kind: 'threat' }], [], 'white', true)).not.toContain('rgba')
+  })
+
+  it('fills a marked square whole, apart from the arrows, and turns it with the board', () => {
+    const list = [{ from: 'a1', kind: 'threat' as const }, { from: 'e2', to: 'e4', kind: 'best' as const }]
+    expect(arrowsSvg([list[0]], [])).toBe('')
+    expect(squaresSvg(list).match(/<rect/g)).toHaveLength(1)
+    expect(squaresSvg(list)).toContain('x="0" y="7" width="1" height="1"')
+    expect(squaresSvg(list, 'black')).toContain('x="7" y="0"')
   })
 })

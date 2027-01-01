@@ -7,7 +7,7 @@ import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type C
 import type { Color } from '../lib/evaluation'
 import { useBoardPrefs } from '../lib/boardPrefs'
 import { LAST_MOVE_COLORS, withStrength, type BoardTheme, type LastMoveColor, type Palette } from '../lib/settings'
-import { arrowsSvg, type Arrow, type ArrowKind } from '../lib/boardArrows'
+import { arrowsSvg, squaresSvg, type Arrow, type ArrowKind } from '../lib/boardArrows'
 import { CLASS_INFO, DARK_MARKS, MARK_INK, SACRIFICES, type MoveClass } from '../lib/classify'
 import type { EndMark } from '../lib/gameEnd'
 import { slideTime, smoothSlides, type Pace } from '../lib/boardSlide'
@@ -29,9 +29,9 @@ export interface BoardColors {
   lastMove?: string
 }
 
-/** What each brush a page picks says as an arrow (lib/boardArrows.ts); the rings keep their colours. */
+/** What each brush a page picks says as an arrow (lib/boardArrows.ts); a square has its own colour, as slate would hide a black piece. */
 const SAYS: Record<string, ArrowKind> = { best: 'best', suggest: 'best', alt: 'alt', red: 'threat', pin: 'pin', yellow: 'var(--draw-yellow)' }
-const RINGS: Record<string, ArrowKind> = { suggest: '#5fbf5a', red: 'threat' }
+const FILLS: Record<string, ArrowKind> = { suggest: '#5fbf5a', red: 'var(--draw-red)' }
 
 export const BOARD_THEMES: Record<Exclude<BoardTheme, 'theme'>, BoardColors> = {
   graphite: { light: '#d9dce1', dark: '#8e96a1', label: 'Graphite', lastMove: 'rgba(255, 214, 102, 0.55)' },
@@ -136,7 +136,7 @@ interface Props {
   legendary?: boolean
   /** This move solved the puzzle: its piece rocks, or on mate the king falls and the squares it can't reach go red. */
   finish?: boolean
-  /** Arrows and circles drawn by hand, kept by the page (Bootcamp shares them); without `onDraw` nobody can draw here. */
+  /** Arrows and squares drawn by hand, kept by the page (Bootcamp shares them); without `onDraw` nobody can draw here. */
   drawn?: DrawShape[]
   onDraw?: (shapes: DrawShape[]) => void
 }
@@ -508,14 +508,15 @@ export function Board({ fen, orientation, lastMove, shapes, theme, coordinates, 
 
   const colors = boardColors(theme, palette)
   const pale = paleBoard(colors.light)
-  const arrows = useMemo(() => {
+  const [arrows, squares] = useMemo(() => {
     const auto = (JSON.parse(shapesKey) as DrawShape[]).map(({ orig, dest, brush = 'best' }): Arrow => {
-      if (!dest) return { from: orig, kind: RINGS[brush] ?? 'threat' }
+      if (!dest) return { from: orig, kind: FILLS[brush] ?? 'var(--draw-red)' }
       const says = SAYS[brush] ?? (brush as ArrowKind)
       return { from: orig, to: dest, kind: says === 'threat' && mates(fen, orig as Square, dest as Square) ? 'mate' : says }
     })
     // The best move comes first, and lies on top.
-    return arrowsSvg([...auto.reverse(), ...(JSON.parse(hand) as Arrow[])], position.chess.board().flat().flatMap((p) => (p ? [p.square] : [])), orientation, pale)
+    const list = [...auto.reverse(), ...(JSON.parse(hand) as Arrow[])]
+    return [arrowsSvg(list, position.chess.board().flat().flatMap((p) => (p ? [p.square] : [])), orientation, pale), squaresSvg(list, orientation)]
   }, [shapesKey, hand, fen, position, orientation, pale])
   const style = {
     '--board-image': boardImage(colors.light, colors.dark),
@@ -666,6 +667,7 @@ export function Board({ fen, orientation, lastMove, shapes, theme, coordinates, 
 
   return (
     <div ref={root} className={`board ${flying ? 'legendary' : ''} ${quick ? 'quick' : ''} ${legendSquares ? 'legend-move' : ''}`} style={style}>
+      {squares && <svg className="board-squares" viewBox="0 0 8 8" shapeRendering="crispEdges" aria-hidden dangerouslySetInnerHTML={{ __html: squares }} />}
       <div ref={el} className="board-cg" />
       {legendSquares && (
         // Under the pieces; keyed by the position (apart from the flight's), so each one turns as its piece lands.

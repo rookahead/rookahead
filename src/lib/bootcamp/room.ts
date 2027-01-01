@@ -16,7 +16,7 @@ export interface Person {
   name: string
 }
 
-/** An arrow, or a circle (no `dest`), drawn on the board. */
+/** An arrow, or a filled square (no `dest`), drawn on the board. */
 export interface Shape {
   orig: string
   dest?: string
