@@ -24,14 +24,13 @@ const SPRINGS = {
   lookY: [100, 19],
   turn: [60, 14],
   tilt: [60, 13],
+  shake: [420, 26],
   size: [170, 20],
   squash: [200, 23],
   pinch: [150, 21],
   raise: [240, 24],
   wide: [240, 25],
   squint: [190, 25],
-  lid: [500, 42],
-  slant: [300, 32],
   shut: [2600, 100],
   arc: [520, 40],
   wince: [700, 46],
@@ -41,7 +40,7 @@ type Part = keyof typeof SPRINGS
 type Pose = Partial<Record<Part, number>>
 const PARTS = Object.keys(SPRINGS) as Part[]
 
-const AWAKE: Record<Part, number> = { lookX: 0, lookY: 0, turn: 0, tilt: 0, size: 1, squash: 0, pinch: 0, raise: 0, wide: 1.03, squint: 0, lid: 1, slant: 0, shut: 0, arc: 0, wince: 0, glow: 0 }
+const AWAKE: Record<Part, number> = { lookX: 0, lookY: 0, turn: 0, tilt: 0, shake: 0, size: 1, squash: 0, pinch: 0, raise: 0, wide: 1.03, squint: 0, shut: 0, arc: 0, wince: 0, glow: 0 }
 const MOODS = {
   awake: {},
   thinking: { squint: 0.7, pinch: -0.34, size: 0.9, glow: 1 },
@@ -127,7 +126,7 @@ function drawn(v: Record<Part, number>, up = 0, speed = 0): Face {
   const eyes = COACH_EYES.map((X) => {
     const side = X < MID ? -1 : 1
     // Narrowed they move apart, so they don't run together.
-    const [cx, cy] = at([X + side * narrow * 3.4 + v.lookX * 8.5 + v.turn * 2, COACH_EYE_Y + v.lookY * 6])
+    const [cx, cy] = at([X + side * narrow * 3.4 + v.lookX * 8.5 + v.turn * 2 + v.shake * 5.5, COACH_EYE_Y + v.lookY * 6])
     const ry = COACH_EYE.ry * v.wide * (1 - narrow * 0.8) * (1 - shut * 0.9)
     const rx = COACH_EYE.rx * (1 + (v.wide - 1) * 0.7) * (1 + shut * 0.18)
     if (v.wince > 0.05) {
@@ -142,21 +141,9 @@ function drawn(v: Record<Part, number>, up = 0, speed = 0): Face {
       return { open: '', line: `M${f(cx - w)} ${f(y)}C${f(cx - w)} ${f(y - 11.5 * a)} ${f(cx + w)} ${f(y - 11.5 * a)} ${f(cx + w)} ${f(y)}` }
     }
     const r = Math.min(rx, ry)
-    if (v.lid > 0.985) {
-      const arc = `a${f(r)} ${f(r)} 0 0 1 `
-      const [w, h] = [f(2 * (rx - r)), f(2 * (ry - r))]
-      return { open: `M${f(cx - rx)} ${f(cy - ry + r)}${arc}${f(r)} ${f(-r)}h${w}${arc}${f(r)} ${f(r)}v${h}${arc}${f(-r)} ${f(r)}h${-w}${arc}${f(-r)} ${f(-r)}Z`, line: '' }
-    }
-    // A lid comes down over it, lower at its outer end (`slant`), or at its inner one (below 0: a glare).
-    let open = ''
-    for (let n = 0; n < 48; n++) {
-      const a = (n / 48) * 2 * Math.PI
-      const x = r * Math.cos(a) + (Math.abs(Math.cos(a)) < 1e-6 ? 0 : Math.sign(Math.cos(a))) * (rx - r)
-      const y = r * Math.sin(a) + (Math.abs(Math.sin(a)) < 1e-6 ? 0 : Math.sign(Math.sin(a))) * (ry - r)
-      const top = -ry + 2 * ry * (1 - v.lid) + side * v.slant * (x / rx) * ry * 0.5
-      open += `${n ? 'L' : 'M'}${f(cx + x)} ${f(cy + Math.max(y, top))}`
-    }
-    return { open: `${open}Z`, line: '' }
+    const arc = `a${f(r)} ${f(r)} 0 0 1 `
+    const [w, h] = [f(2 * (rx - r)), f(2 * (ry - r))]
+    return { open: `M${f(cx - rx)} ${f(cy - ry + r)}${arc}${f(r)} ${f(-r)}h${w}${arc}${f(r)} ${f(r)}v${h}${arc}${f(-r)} ${f(r)}h${-w}${arc}${f(-r)} ${f(-r)}Z`, line: '' }
   })
   const glow = clamp(v.glow, 0, 1)
   const turn = v.tilt + v.turn * 1.2
@@ -164,7 +151,8 @@ function drawn(v: Record<Part, number>, up = 0, speed = 0): Face {
   return {
     head,
     eyes,
-    tip: `translate(0 ${f(-up)}) rotate(${f(turn)} ${f(MID + clamp(turn / 5, -1, 1) * 38)} ${FOOT})`,
+    // Shaking her head, her face swings further than the rest of her, as if she turned.
+    tip: `translate(${f(v.shake * 3.2)} ${f(-up)}) rotate(${f(turn)} ${f(MID + clamp(turn / 5, -1, 1) * 38)} ${FOOT})`,
     // Faint: about a fifth of her own brightness at her edge.
     glow: f(glow * 0.38),
     glowMove: `translateY(${f((-up / 92) * 100)}%) scale(${f(big)})`,
@@ -376,13 +364,12 @@ export function wakeCassie(root: HTMLElement, still: boolean): Cassie {
     },
   }
   function miss(then: Mood) {
-    set({ wince: 1, size: 0.93, pinch: -0.2 })
-    ;[-1.3, 1.3, -0.8, 0].forEach((tilt, i) => after(0.04 + i * 0.1, { tilt }, 2))
-    // Cross with it: red, and a glare once the wince is over. Then she lets it go.
+    // Cross with it: red, eyes screwed up, shaking her head. Then she lets it go.
+    set({ wince: 1, size: 0.95, pinch: -0.2 })
     cross(true)
-    after(0.5, { wince: 0, lid: 0.7, slant: -1, size: 0.97 })
-    later(1.6, () => cross(false))
-    settle(1.7, then, 0.7, then === 'awake')
+    ;[-1, 1, -1, 1, -0.6, 0].forEach((shake, i) => after(0.08 + i * 0.17, { shake }))
+    later(1.5, () => cross(false))
+    settle(1.55, then, 0.7, then === 'awake')
   }
 
   /** Red in the face (index.css), or back to her own colour. */
@@ -411,8 +398,12 @@ export function wakeCassie(root: HTMLElement, still: boolean): Cassie {
         const wrong = b === 'missed' || b === 'stumped'
         clearTimeout(calm)
         cross(wrong)
-        if (wrong) calm = window.setTimeout(() => cross(false), 1600)
-        return show(b === 'solved' || b === 'after' ? 'smiling' : wrong ? 'wary' : 'awake', b === 'hint' ? { lookX: BOARD.x, lookY: BOARD.y } : {})
+        if (wrong)
+          calm = window.setTimeout(() => {
+            cross(false)
+            show('wary')
+          }, 1500)
+        return show(b === 'solved' || b === 'after' ? 'smiling' : 'awake', wrong ? { wince: 1 } : b === 'hint' ? { lookX: BOARD.x, lookY: BOARD.y } : {})
       }
       start(() => {
         mood = 'awake'
