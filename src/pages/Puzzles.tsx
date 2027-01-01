@@ -14,6 +14,7 @@ import { PuzzleIcon } from '../components/PuzzleIcons'
 import { TypedLine } from '../components/TypedLine'
 import { WindowDialog } from '../components/WindowDialog'
 import { useMediaQuery } from '../hooks/useMediaQuery'
+import type { Beat } from '../lib/cassie'
 import type { RookMood } from '../lib/coach'
 import { useDayPeople } from '../lib/daily'
 import { dailyStory, dailyTask, storyPgn } from '../lib/dailyStories'
@@ -608,9 +609,13 @@ function Solver({ kind, puzzle, settings, coachHint, animations, score, counted,
   const [reported, setReported] = useState<string | null>(counted ? puzzle.id : null)
   // A solve that has just counted: its points are on the board, or on their way to the rating.
   const [flying, setFlying] = useState(false)
+  // What has just happened, for the coach's face: each one plays once.
+  const [beat, setBeat] = useState<{ what: Beat; n: number }>({ what: !finished ? 'new' : finished === 'solved' ? 'after' : 'rest', n: 0 })
+  const react = (what: Beat) => setBeat((b) => ({ what, n: b.n + 1 }))
   const [puzzleId, setPuzzleId] = useState(puzzle.id)
   if (puzzleId !== puzzle.id) {
     setPuzzleId(puzzle.id)
+    react('new')
     setHint(null)
     setRedo(false)
     setReported(counted ? puzzle.id : null)
@@ -647,6 +652,9 @@ function Solver({ kind, puzzle, settings, coachHint, animations, score, counted,
     const result = s.play(move.from + move.to + (move.promotion ?? ''))
     if (!result) return
     setHint(null)
+    // (The opponent's first move is played already: yours are the second, the fourth and so on.)
+    const first = s.solve.played.length === 1
+    react(result === 'wrong' ? (first ? 'stumped' : 'missed') : result === 'solved' ? (s.solve.failed ? 'after' : 'solved') : first || s.solve.failed ? 'right' : 'again')
     if (result === 'wrong') {
       playSound('fail', settings.soundVolume)
       if (daily) onSlip?.()
@@ -665,14 +673,19 @@ function Solver({ kind, puzzle, settings, coachHint, animations, score, counted,
   // Hint, twice: first the piece to move, then the move itself (one move, and you carry on from there).
   const onHint = () => {
     report(false)
-    if (!hintSquare) return setHint(s.solve.played.length)
+    if (!hintSquare) {
+      react('hint')
+      return setHint(s.solve.played.length)
+    }
     setHint(null)
+    react('rest')
     s.show()
   }
 
   const again = () => {
     setHint(null)
     setRedo(true)
+    react('new')
     resetClock()
     s.restart()
   }
@@ -994,7 +1007,7 @@ function Solver({ kind, puzzle, settings, coachHint, animations, score, counted,
             <header className="home-top start-coach rp-coach" role="status">
               <div className="home-coach">
                 <span className="home-coach-face">
-                  <CoachFace happy={clean} moodKey={`${puzzle.id}:${say.line}`} />
+                  <CoachFace beat={beat} still={settings.animation === 'none'} />
                 </span>
                 <div className="home-welcome">
                   {s.over && <p className={`rp-turn ${turn.tone}`}>{turn.label}</p>}

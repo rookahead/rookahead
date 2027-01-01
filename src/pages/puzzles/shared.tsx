@@ -4,7 +4,7 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExtern
 import { Board } from '../../components/Board'
 import { NavIcon, SolidIcon } from '../../components/NavIcons'
 import { Flame } from '../../components/PuzzleIcons'
-import { COACH_EYE_Y, COACH_EYES, COACH_HEAD, RookCoach } from '../../components/RookCoach'
+import { COACH_EYES, COACH_HEAD, CoachEye, RookCoach } from '../../components/RookCoach'
 import { useMoveSounds } from '../../hooks/useMoveSounds'
 import { LEFT_ALONE_MS, useAwake } from '../../lib/awake'
 import type { RookMood } from '../../lib/coach'
@@ -563,7 +563,7 @@ export function CassieFace() {
       <mask id={mask} maskUnits="userSpaceOnUse" x={12} y={6} width={96} height={96}>
         <rect x={12} y={6} width={96} height={96} fill="#fff" />
         {COACH_EYES.map((x) => (
-          <ellipse key={x} cx={x} cy={COACH_EYE_Y} rx={8} ry={11} fill="#000" />
+          <CoachEye key={x} x={x} fill="#000" />
         ))}
       </mask>
       <path d={COACH_HEAD} mask={`url(#${mask})`} />

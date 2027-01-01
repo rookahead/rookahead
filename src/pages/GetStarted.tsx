@@ -11,7 +11,7 @@ import { LichessLogo } from '../components/LichessLogo'
 import { Link } from '../components/Link'
 import { OpenGameDialog } from '../components/LoadGameDialog'
 import { PuzzleIcon } from '../components/PuzzleIcons'
-import { COACH_EYES, COACH_EYE_Y, COACH_HEAD } from '../components/RookCoach'
+import { COACH_EYES, COACH_HEAD, CoachEye } from '../components/RookCoach'
 import { RookLogo } from '../components/RookLogo'
 import { SPEED_ICON } from '../components/SpeedIcon'
 import { TestAppButton } from '../components/TestApp'
@@ -348,7 +348,7 @@ function Face({ happy = false, look }: { happy?: boolean; look?: [number, number
       <path className="coach-face-head" d={COACH_HEAD} />
       <g className="gs-eyes" style={look && { translate: `${look[0].toFixed(1)}px ${look[1].toFixed(1)}px` }}>
         {COACH_EYES.map((x) => (
-          <ellipse key={x} cx={x} cy={COACH_EYE_Y} rx="6" ry="8.5" />
+          <CoachEye key={x} x={x} />
         ))}
       </g>
       <path className="coach-face-happy" d="M38 55Q45 44 52 55M68 55Q75 44 82 55" />

@@ -4395,12 +4395,10 @@ svg {
   height: 48px;
 }
 
-.player-face .coach-face,
 .player-face .cassie-stage {
   filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.45));
 }
 
-:root[data-theme='light'] .player-face .coach-face,
 :root[data-theme='light'] .player-face .cassie-stage {
   filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.24));
 }
@@ -5249,14 +5247,6 @@ svg {
   flex: none;
   width: 52px;
   height: 52px;
-}
-
-.rv .coach-face {
-  filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.45));
-}
-
-:root[data-theme='light'] .rv .coach-face {
-  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.24));
 }
 
 .rv-said {
@@ -9531,67 +9521,119 @@ ol.streak-days svg path + path {
 }
 
 .coach-face {
+  position: relative;
   display: block;
   width: 100%;
   height: 100%;
+  container-type: inline-size;
+}
+
+/* What moves it is lib/cassie.ts; its glow and its shadow are layers of their own, so that the browser only moves and
+   fades them. */
+.coach-face svg,
+.coach-face-sway {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.coach-face svg {
   overflow: visible;
-  transform-origin: 50% 90%;
-  transition: rotate 0.4s ease-out;
-}
-
-.home-top .coach-face {
-  filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.45));
-}
-
-:root[data-theme='light'] .home-top .coach-face {
-  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.24));
-}
-
-/* A slow bob while it waits. */
-.coach-face.moving {
-  animation: coach-bob 3.2s ease-in-out infinite;
-}
-
-/* Where it has a box of its own, that moves instead: a drawing that moves is drawn again every frame, its glow too, for
-   as long as the page is open. */
-:is(.home-coach-face, .phone-welcome-face, .rv-float):has(> .coach-face.moving) {
-  animation: coach-bob 3.2s ease-in-out infinite;
-}
-
-:is(.home-coach-face, .phone-welcome-face, .rv-float) > .coach-face.moving {
-  animation: none;
-}
-
-@keyframes coach-bob {
-  50% {
-    translate: 0 -2.5px;
-  }
 }
 
 .coach-face-head {
   fill: var(--mascot);
 }
 
-/* It leans to your pointer: a faint edge keeps its sides from turning into steps. */
-:is(.home-top, .help-title) .coach-face-head {
+/* A faint edge keeps its sides from turning into steps as it tips. */
+.coach-face .coach-face-head {
   stroke: var(--mascot);
-  stroke-width: 1.8;
+  stroke-width: 1.2;
   stroke-opacity: 0.45;
 }
 
-.coach-face-eyes {
-  transition: translate 0.28s cubic-bezier(0.3, 0.7, 0.3, 1);
+/* (Big, it would show as a grey line.) */
+.cc-hero .coach-face-head {
+  stroke: none;
 }
 
 .coach-face-eye {
-  transition: scale 0.2s ease-out;
+  fill: var(--mascot-ink);
 }
 
+.coach-face-line,
 .coach-face-happy {
   fill: none;
   stroke: #17171c;
   stroke-width: 4.5;
   stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.coach-face-glow,
+.coach-face-shade {
+  position: absolute;
+  inset: 19% 5% 4%;
+  border-radius: 12%;
+  pointer-events: none;
+}
+
+.coach-face-glow {
+  background: #ffffff;
+  filter: blur(15cqw);
+  opacity: 0;
+  transform-origin: 50% 96%;
+}
+
+:root[data-theme='light'] .coach-face-glow {
+  background: #c86bf0;
+  filter: blur(17cqw);
+}
+
+/* At the head of a page or beside the coach's words: a soft light behind it, or in light mode a shadow under it. On a
+   puzzle the light is for when it has something to say. */
+.coach-face-shade {
+  display: none;
+}
+
+:is(.home-top, .phone-welcome, .rv, .player-face, .cc-hero, .cc-talk-face) .coach-face-shade {
+  display: block;
+  background: #ffffff;
+  filter: blur(12cqw);
+  opacity: 0.36;
+}
+
+.coach-face.solving .coach-face-shade {
+  display: none;
+}
+
+:root[data-theme='light'] :is(.home-top, .phone-welcome, .rv, .player-face, .cc-hero, .cc-talk-face) .coach-face-shade {
+  display: block;
+  inset: 52% 5% -2%;
+  background: rgba(0, 0, 0, 0.24);
+  filter: blur(7cqw);
+  opacity: 1;
+}
+
+/* It sways about a degree, slowly: two swings of different lengths, so that it never repeats itself. */
+.coach-face.moving .coach-face-sway {
+  transform-origin: 50% 96%;
+  animation: coach-sway 2.55s ease-in-out infinite alternate;
+}
+
+.coach-face.moving .coach-face-sway .coach-face-sway {
+  --sway: 0.38deg;
+  animation-duration: 3.98s;
+}
+
+@keyframes coach-sway {
+  from {
+    rotate: calc(-1 * var(--sway, 0.62deg));
+  }
+
+  to {
+    rotate: var(--sway, 0.62deg);
+  }
 }
 
 /* One line each beside the buttons: a long username ends in an ellipsis rather than pushing them off. */
@@ -25324,14 +25366,6 @@ a.you-row:active {
   width: 66px;
 }
 
-.phone-welcome .coach-face {
-  filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.45));
-}
-
-:root[data-theme='light'] .phone-welcome .coach-face {
-  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.24));
-}
-
 .phone-welcome-text > span {
   color: var(--text-2);
   font-size: 15px;
@@ -30187,14 +30221,6 @@ a.blog-card:not(.latest) .blog-card-desc {
   height: auto;
 }
 
-.cc-hero .coach-face {
-  filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.4));
-}
-
-:root[data-theme='light'] .cc-hero .coach-face {
-  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.22));
-}
-
 .cc-hero h2 {
   margin-top: 12px;
   font-size: 28px;
@@ -30311,14 +30337,6 @@ a.blog-card:not(.latest) .blog-card-desc {
     display: block;
     width: 100%;
     height: auto;
-  }
-
-  .cc-talk-face .coach-face {
-    filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.4));
-  }
-
-  :root[data-theme='light'] .cc-talk-face .coach-face {
-    filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.22));
   }
 
   /* Her face level with her last message, over the replies. */
