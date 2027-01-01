@@ -234,7 +234,7 @@ function Board({ clip, color, pieces, step = clip.moves.length }: { clip: Clip; 
     <g transform="translate(49 166)">
       <rect x="-5" y="-5" width={SIDE + 10} height={SIDE + 10} rx="12" fill="#fff" filter={`url(#year-shade${own})`} />
       <g clipPath={`url(#year-board${own})`}>
-        <rect width={SIDE} height={SIDE} fill="#9eb4e1" />
+        <rect width={SIDE} height={SIDE} fill="#99b3eb" />
         <path d={Array.from({ length: 64 }, (_, i) => [i % 8, Math.floor(i / 8)]).filter(([f, r]) => (f + r) % 2).map(([f, r]) => `M${f * SQ} ${r * SQ}h${SQ}v${SQ}h${-SQ}Z`).join('')} fill="#2a58db" />
         {last && last.map((s, i) => mark(s, '#12aedb', `${step}${i}`))}
         {clip.mated && step === clip.moves.length && <g className="year-mate">{mark(clip.mated, '#cb3026', 'mate')}</g>}

@@ -196,7 +196,7 @@ Shapes are rounded rectangles throughout. Avatars and status dots are the only c
 - **Link** ({colors.link}): words in the accent colour on dark: links, the name in the greeting, the current page in
   the sidebar, outlined row buttons. The primary blue is too dark to read as text on charcoal; this lighter blue is
   the same hue.
-- **Dark blue** (--navy, #00206b, the same in both themes): the ground of the site's banners and the rewind, under white words and a light blue, #a8c6ff (never the board's greyer #9eb4e1). Big shapes on it are one step lighter (#002c88), never a purple.
+- **Dark blue** (--navy, #00206b, the same in both themes): the ground of the site's banners and the rewind, under white words and a light blue, #a8c6ff (never the board's greyer #99b3eb). Big shapes on it are one step lighter (#002c88), never a purple.
   Pictures that leave the site (link preview, daily puzzle, channels, the app's opening) are on the logo's near-black navy instead, #000d33, shapes #03195a, with #2f66ff (the daily puzzle's board there is #a8c6ff and #3a6cf5 for everyone); an invite's is on the pale blue.
 - **Brand card** ({colors.brand-card}): the one deep-blue card (Play online on Play's front). Its buttons are the primary blue, one
   shade brighter in the same hue, so they sit in the card rather than on it.
@@ -362,7 +362,7 @@ from the card's foot. Art never sits behind text.
 
 ### Pieces
 
-The app's own board is #9eb4e1 and #2a58db: deep and strong in colour, not bright, its two squares one hue.
+The app's own board is #99b3eb and #2a58db: deep and strong in colour, not bright, its two squares one hue.
 
 The board's pieces are Contour, Rookahead's own and the default (src/pieces.css, built by scripts/build-pieces.mjs from
 the drawings in scripts/pieces/contour): flat shapes with curved profiles, each standing on the same rounded plate.
