@@ -18521,8 +18521,8 @@ a.gs-brand:focus-visible {
    left goes over the coach. All but the board stays in the page's margins. */
 @media (max-width: 640px) {
   .puzzles-page.solving .play-layout.rated-board {
-    --board-step: 2px;
-    --board-size: round(down, min(100cqw - 12px, max(min(100cqw - 32px, max(480px, var(--app-h) - 440px)), var(--app-h) - 503px)), var(--board-step));
+    /* To the nearest size whose squares are whole screen pixels (--board-step is coarser on some phones). */
+    --board-size: round(nearest, min(100cqw - 12px, max(min(100cqw - 32px, max(480px, var(--app-h) - 440px)), var(--app-h) - 503px)), 8 * var(--screen-pixel, 1px));
     --in: min(0px, (100cqw - 32px - var(--board-size)) / 2);
     justify-content: center;
   }

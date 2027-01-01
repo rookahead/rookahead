@@ -81,7 +81,7 @@ const ICONS = {
   ),
 }
 
-// A rated puzzle's numbers, solid: a fork, weights and a clock. Each drawing fills its square from top to bottom, so at one height they're the same height to the eye.
+// A rated puzzle's numbers, solid: a fork, a gauge and a clock. Each drawing fills its square from top to bottom, so at one height they're the same height to the eye.
 const FACTS = {
   theme: (
     <svg viewBox="2 2 20 20" aria-hidden>
@@ -92,12 +92,8 @@ const FACTS = {
     </svg>
   ),
   difficulty: (
-    <svg viewBox="0 0 28 20" aria-hidden>
-      <rect y="8.4" width="28" height="3.2" rx="1.6" />
-      <rect x="1.5" y="3.6" width="3.3" height="12.8" rx="1.5" />
-      <rect x="6.5" width="4.5" height="20" rx="1.9" />
-      <rect x="17" width="4.5" height="20" rx="1.9" />
-      <rect x="23.2" y="3.6" width="3.3" height="12.8" rx="1.5" />
+    <svg viewBox="2 2 20 18.2" aria-hidden>
+      <path fillRule="evenodd" d="M12 2a10 10 0 0 0-7.7 16.38c1 1.2 2.2 1.82 3.7 1.82h8c1.5 0 2.7-.62 3.7-1.82A10 10 0 0 0 12 2Zm4.9 5.5a1.05 1.05 0 0 1 .15 1.45l-2.75 4.05a2.7 2.7 0 1 1-1.75-1.25l2.85-4.05a1.05 1.05 0 0 1 1.5-.2Z" />
     </svg>
   ),
   clock: (
