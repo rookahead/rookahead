@@ -1,6 +1,6 @@
 // Rated puzzles' parts beside and under the board: your rating and run, and your last twenty as rating changes.
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
-import { Flame, PuzzleIcon } from '../../components/PuzzleIcons'
+import { FactIcon, Flame, PuzzleIcon } from '../../components/PuzzleIcons'
 import { Wheels } from '../../components/Wheels'
 import { XpChip } from '../../components/Xp'
 import { RECENT_RESULTS, type PuzzleProgress } from '../../lib/puzzleStore'
@@ -79,12 +79,12 @@ export function RatedScore({ progress, delta, held = false }: { progress: Puzzle
 }
 
 /** The puzzle's own numbers, once it's over. */
-export const PuzzleFacts = ({ facts }: { facts: Fact[] }) => (
+export const PuzzleFacts = ({ facts, solid = false }: { facts: Fact[]; /** Rated's own icons. */ solid?: boolean }) => (
   <dl className="rp-facts">
     {facts.map(([icon, what, value]) => (
       <div key={what}>
         <dt>
-          <PuzzleIcon name={icon} />
+          {solid && icon !== 'best' && icon !== 'result' ? <FactIcon name={icon} /> : <PuzzleIcon name={icon} />}
           {what}
         </dt>
         <dd title={value} className={value === 'Solved' ? 'good' : value === 'Missed' ? 'bad' : undefined}>

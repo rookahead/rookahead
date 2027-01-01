@@ -260,7 +260,7 @@ function RatedView({ progress, update, settings, headerSlot, onOpenAnalysis, the
       score={(_, held) => <RatedScore progress={progress} delta={delta} held={held} />}
       rated={{
         recent: <RecentResults recent={progress.recent} playing={waiting} open={replay ? line : null} onOpen={reopen} onBack={replay ? backToWaiting : undefined} />,
-        facts: (seconds) => <PuzzleFacts facts={[['theme', 'Theme', theme ? themeName(theme) : mainTheme(puzzle.themes)], ['difficulty', 'Difficulty', num(puzzle.rating)], ...(seconds === null ? [] : [['clock', 'Time', clockFace(seconds)] as Fact])]} />,
+        facts: (seconds) => <PuzzleFacts solid facts={[['theme', 'Theme', theme ? themeName(theme) : mainTheme(puzzle.themes)], ['difficulty', 'Difficulty', num(puzzle.rating)], ...(seconds === null ? [] : [['clock', 'Time', clockFace(seconds)] as Fact])]} />,
         nextLabel: replay && waiting ? 'Resume' : 'Next puzzle',
         nextTitle: replay && waiting ? 'Back to your puzzle' : undefined,
         menu: (
@@ -330,7 +330,7 @@ function PuzzleLoading({ settings, error, onRetry, label, score, recent }: { set
   )
   return (
     <PuzzleLayout
-      className="puzzle-rated rated-page"
+      className={`puzzle-rated rated-page rated-board ${error ? '' : 'solving-it'}`}
       head={null}
       bare
       above={
@@ -984,7 +984,7 @@ function Solver({ kind, puzzle, settings, coachHint, animations, score, counted,
     )
     return (
       <PuzzleLayout
-        className="puzzle-rated rated-page"
+        className={`puzzle-rated rated-page rated-board ${s.over || replayed ? '' : 'solving-it'}`}
         head={null}
         bare
         // The coach over the board, as Home greets you: its face (glad at a clean solve), what it has to say under how
