@@ -805,7 +805,7 @@ kept at its foot; their setups and games keep Back and the name). Tapping Coach,
 card into its page (0.45s, like an app opening from its icon, the front still behind it); Back shrinks the page into
 the card again (router.ts, :root[data-zoom]). First the coach's line
 (Elms Sans 700, 17px to 22px with the width, two lines kept so nothing moves) with its face (66px) at the right, as on
-Home; the tabs, Play first: the four mode tiles two by two (12px apart) and Practise next. 16px from the screen's
+Home; the tabs, Play first: the four mode tiles two by two (12px apart), square with the same words as Play's four, and Practise next. 16px from the screen's
 edges, 16px between, 20px above. The Dashboard's five tiles are 112px wide and scroll sideways.
 
 **Dock** (phones, Dock.tsx): two groups of buttons over the foot of the page, the same on both. The right is always the

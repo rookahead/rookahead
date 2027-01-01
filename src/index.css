@@ -30425,6 +30425,40 @@ a.blog-card:not(.latest) .blog-card-desc {
   }
 }
 
+/* Phones: square, as Play's four (.play-hub), with the words a size up. */
+@media (max-width: 1140px) {
+  .puzzle-hub .hp-tiles {
+    grid-auto-rows: auto;
+  }
+
+  .puzzle-hub .hp-tile {
+    aspect-ratio: 1;
+  }
+
+  .puzzle-hub .practise-next strong {
+    font-size: 18.5px;
+    line-height: 24px;
+  }
+
+  .puzzle-hub .practise-next small {
+    font-size: 14px;
+    line-height: 19px;
+  }
+}
+
+/* The same words in the cards, where the longest name fits. */
+@media (min-width: 385px) and (max-width: 1140px) {
+  .puzzle-hub .hp-tile strong {
+    font-size: 18.5px;
+    line-height: 24px;
+  }
+
+  .puzzle-hub .hp-tile small {
+    font-size: 14px;
+    line-height: 19px;
+  }
+}
+
 .hp-bolt {
   display: block;
   width: 100%;
