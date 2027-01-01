@@ -26,8 +26,7 @@ function loadImage(src: string): Promise<HTMLImageElement> {
 const svgUrl = (markup: string) => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(markup)}`
 
 /** The board's own piece set: read from the pieces stylesheet the app already loads, again when another set or board is picked.
- * A piece with a ring (Contour's and Flat's black ones) also has its ring's shape, drawn in the board's light-square
- * colour. */
+ * A piece with a ring (Contour's and Flat's black ones) also has its ring's shape, drawn in white. */
 let pieces: Promise<{ images: Record<string, HTMLImageElement>; rings: Record<string, HTMLImageElement> }> | null = null
 let piecesOf: string | undefined
 function loadPieces() {
@@ -146,9 +145,9 @@ export function drawBoard(ctx: CanvasRenderingContext2D, spec: Pick<FrameSpec, '
       const o = squareOrigin(cell.square, spec.orientation, sq)
       const ring = pieces.rings[key]
       if (ring) {
-        // At 40%, as on the board (scripts/build-pieces.mjs).
-        ctx.globalAlpha = 0.4
-        ctx.drawImage(tinted(ring, spec.theme.light, sq), left + o.x, top + o.y, sq, sq)
+        // At 22.5%, as on the board (scripts/build-pieces.mjs).
+        ctx.globalAlpha = 0.225
+        ctx.drawImage(tinted(ring, '#fff', sq), left + o.x, top + o.y, sq, sq)
         ctx.globalAlpha = 1
       }
       ctx.drawImage(pieces.images[key], left + o.x, top + o.y, sq, sq)

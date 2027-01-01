@@ -15,15 +15,14 @@ const ROLES = ['pawn', 'knight', 'bishop', 'rook', 'queen', 'king']
 // Each is a custom property on the page, so that src/lib/pieceColors.ts can put it in another board's colours.
 const dataUrl = (svg) => `url('data:image/svg+xml;base64,${Buffer.from(svg.trim()).toString('base64')}')`
 let own = "/* Contour: Rookahead's pieces and the default, from scripts/pieces/contour (GPL-3.0-or-later, like the rest of the\n   repo). Built by scripts/build-pieces.mjs. */\n"
-// The black pieces' ring: a soft band just outside the outline, the board's light-square colour (--sq-light, set by
-// Board.tsx) at 40%, so it vanishes on light squares and softly rings the piece on dark ones. Drawn by a ::before over the piece,
-// cut to the ring by a mask built from the piece's silhouette; white at 40% where no board colour is set. render.ts
-// draws it at the same 40%.
+// The black pieces' ring: a thin band just outside the outline, white at 22.5%, so it lifts the piece off every square,
+// light or dark. Drawn by a ::before over the piece, cut to the ring by a mask built from the piece's silhouette.
+// render.ts draws it at the same 22.5%.
 const ring = (svg) => {
   const d = /<path id="silhouette" d="([^"]+)"/.exec(svg)?.[1]
   const w = Number(/stroke-width="([\d.]+)"/.exec(svg)?.[1])
   if (!d || !w) throw new Error('no silhouette or outline')
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><defs><path id="s" d="${d}" stroke-linejoin="round"/><mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64"><rect width="64" height="64" fill="#fff"/><use href="#s" stroke="#000" stroke-width="${w}"/></mask></defs><use href="#s" fill="none" stroke="#000" stroke-width="${w + 4.4}" mask="url(#m)"/></svg>`
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><defs><path id="s" d="${d}" stroke-linejoin="round"/><mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64"><rect width="64" height="64" fill="#fff"/><use href="#s" stroke="#000" stroke-width="${w}"/></mask></defs><use href="#s" fill="none" stroke="#000" stroke-width="${w + 3}" mask="url(#m)"/></svg>`
 }
 // Contour's ring, and Flat's.
 const CONTOUR = ":root:not([data-pieces='solid'], [data-pieces='classic'])"
@@ -31,7 +30,7 @@ let rings = `${CONTOUR} :is(.cg-wrap piece, .card-piece).black::before {
   content: '';
   position: absolute;
   inset: 0;
-  background: color-mix(in srgb, var(--sq-light, #fff) 40%, transparent);
+  background: rgb(255 255 255 / 22.5%);
   mask-size: 100% 100%;
 }
 `

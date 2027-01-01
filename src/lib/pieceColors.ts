@@ -11,16 +11,16 @@ export const DRAWN: PieceColors = {
   black: '#313949',
   blackShade: '#262d3b',
   blackPlate: '#29303f',
-  blackEdge: '#11161f',
+  blackEdge: '#161d2b',
   blackEye: '#5b626f',
   white: '#f9fbfe',
   whiteShade: '#d7deed',
   whitePlate: '#e2e8f3',
-  whiteEdge: '#334770',
+  whiteEdge: '#48587b',
 }
 
 /** The dark squares the drawings are made for. */
-const DRAWN_FOR = '#3c6bd7'
+const DRAWN_FOR = '#2a58db'
 
 const SOFT_BLACK = { black: '#3e3e3e', blackShade: '#313131', blackPlate: '#353535', blackEdge: '#191919', blackEye: '#6d6d6d' }
 
