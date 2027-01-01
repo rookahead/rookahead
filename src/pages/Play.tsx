@@ -1672,6 +1672,8 @@ function GameView({ game, setGame, engine, settings, onRematch, onNewGame, onRev
   const lastMove = shown.from && shown.to ? ([shown.from, shown.to] as [typeof shown.from, typeof shown.to]) : undefined
   // How the game ended, on the kings, once it's over and the final position is on the board.
   const ends = game.outcome && viewPly === null ? endMarks(shown.fen, { result: game.outcome.result, termination: game.outcome.reason }) : undefined
+  const [base, increment] = game.setup.clock.split('+').map(Number)
+  const pace = game.outcome ? undefined : game.setup.clock === 'none' ? null : { base, increment }
   const canTakeBack = !game.outcome && takebackPlies(game.moves.length, game.color, turnOf(game.startFen)) > 0
   // Until both sides have moved, the game can be called off instead: not saved, not counted.
   const canAbort = !game.outcome && (game.moves.length < 2 || Boolean(game.practice))
@@ -1698,6 +1700,7 @@ function GameView({ game, setGame, engine, settings, onRematch, onNewGame, onRev
       // With premoves off, the board waits for your turn.
       locked={Boolean(game.outcome) || viewPly !== null || (!settings.premoves && !yourTurn)}
       premove={settings.premoves ? game.color : undefined}
+      pace={pace}
       autoQueen={settings.autoQueen}
       ends={ends}
     />

@@ -20,8 +20,8 @@ export type PieceSet = 'contour' | 'flat' | 'solid' | 'classic'
 
 export type Animation = 'none' | 'fast' | 'normal' | 'slow'
 
-/** How long a piece takes to slide to its square, per animation setting. */
-export const ANIMATION_MS: Record<Animation, number> = { none: 0, fast: 120, normal: 240, slow: 400 }
+/** How long a piece takes to slide to its square, per animation setting (a game's clock changes it: lib/boardSlide.ts). */
+export const ANIMATION_MS: Record<Animation, number> = { none: 0, fast: 120, normal: 250, slow: 500 }
 
 export type LastMoveColor = 'board' | 'yellow' | 'purple' | 'blue' | 'green' | 'pink' | 'custom'
 

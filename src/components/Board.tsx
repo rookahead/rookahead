@@ -6,10 +6,11 @@ import { Chess, SQUARES, type Square } from 'chess.js'
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import type { Color } from '../lib/evaluation'
 import { useBoardPrefs } from '../lib/boardPrefs'
-import { ANIMATION_MS, LAST_MOVE_COLORS, withStrength, type BoardTheme, type LastMoveColor, type Palette } from '../lib/settings'
+import { LAST_MOVE_COLORS, withStrength, type BoardTheme, type LastMoveColor, type Palette } from '../lib/settings'
 import { arrowsSvg, type Arrow, type ArrowKind } from '../lib/boardArrows'
 import { CLASS_INFO, DARK_MARKS, MARK_INK, type MoveClass } from '../lib/classify'
 import type { EndMark } from '../lib/gameEnd'
+import { slideTime, smoothSlides, type Pace } from '../lib/boardSlide'
 import { freshBounds } from '../lib/freshBounds'
 import { BUMP, BUMP_MS, CONTACT_MS, FLIGHT, TAKEN, TAKEN_MS, flightOf, followFlight, type Spot } from '../lib/legendaryFlight'
 import { FALL_MS, fallOf } from '../lib/kingFall'
@@ -129,6 +130,8 @@ interface Props {
   verdict?: MoveClass
   /** Moves come faster than a slide: each piece glides on its own, so one can start before the last arrives. */
   quick?: boolean
+  /** The game's clock, or Sprint: pieces slide faster the faster it's played. Left out where nothing is being played. */
+  pace?: Pace
   /** Arrived by stepping forward onto a Legendary move: the piece flies there (lib/legendaryFlight.ts). Left out where nobody steps through a game. */
   legendary?: boolean
   /** This move solved the puzzle: its piece rocks, or on mate the king falls and the squares it can't reach go red. */
@@ -240,10 +243,11 @@ function gainSide([from, to]: [Square, Square], orientation: Color) {
   return `${over ? 'over' : 'under'} ${at.left === 0 ? 'edge-left' : at.left === 87.5 ? 'edge-right' : ''}`
 }
 
-export function Board({ fen, orientation, lastMove, shapes, theme, coordinates, onMove, annotation, viewOnly = false, locked = false, premove, autoQueen = false, wrong = false, right = false, gain, gainWords, onGain, ends, verdict, quick = false, legendary, finish = false, drawn, onDraw }: Props) {
+export function Board({ fen, orientation, lastMove, shapes, theme, coordinates, onMove, annotation, viewOnly = false, locked = false, premove, autoQueen = false, wrong = false, right = false, gain, gainWords, onGain, ends, verdict, quick = false, pace, legendary, finish = false, drawn, onDraw }: Props) {
   const el = useRef<HTMLDivElement>(null)
   const root = useRef<HTMLDivElement>(null)
   const api = useRef<Api | null>(null)
+  const slides = useRef<ReturnType<typeof smoothSlides> | null>(null)
   const onMoveRef = useRef(onMove)
   const onGainRef = useRef(onGain)
   const gainSquare = useRef<HTMLDivElement>(null)
@@ -266,7 +270,7 @@ export function Board({ fen, orientation, lastMove, shapes, theme, coordinates, 
   }, [])
   const { highlightLastMove, lastMoveColor, lastMoveCustom, lastMoveStrength, showLegalMoves, animation, moveEffects, soundVolume, palette } = useBoardPrefs()
   // How long a piece takes to slide to its square. The classification badge waits for it to land.
-  const slideMs = quick || reducedMotion() ? 0 : ANIMATION_MS[animation]
+  const slideMs = quick || reducedMotion() ? 0 : slideTime(animation, pace)
 
   // Before the board update below, which can play a queued premove: it has to reach this render's onMove.
   useLayoutEffect(() => {
@@ -349,8 +353,10 @@ export function Board({ fen, orientation, lastMove, shapes, theme, coordinates, 
     })
     // Chessground watches its own size and repositions the pieces in place, but not where it is.
     const unwatch = freshBounds(el.current, api.current)
+    slides.current = smoothSlides(api.current)
     return () => {
       unwatch()
+      slides.current?.stop()
       api.current?.destroy()
       api.current = null
     }
@@ -467,6 +473,7 @@ export function Board({ fen, orientation, lastMove, shapes, theme, coordinates, 
     if (drawnCoordinates.current === coordinates) return
     drawnCoordinates.current = coordinates
     api.current?.redrawAll()
+    slides.current?.wrap()
   }, [coordinates])
 
   const onDrawRef = useRef(onDraw)
@@ -543,7 +550,10 @@ export function Board({ fen, orientation, lastMove, shapes, theme, coordinates, 
     const cg = api.current
     if (!arrival || !move || !cg) return
     if (!flying) return playLegendary(soundVolume, performance.now())
+    // A slide still on its way hands over to this one only on the next frame: do it now, to know where each piece is from.
+    cg.state.dom.redrawNow()
     const plan = cg.state.animation.current?.plan
+    const ways = plan && slides.current?.ways()
     cg.state.animation.current = undefined
     cg.state.dom.redrawNow()
     const onSquare = (key: Key) => [...(el.current?.querySelectorAll<HTMLElement>('cg-board piece:not(.ghost)') ?? [])].find((p) => (p as HTMLElement & { cgKey?: Key }).cgKey === key)
@@ -560,7 +570,7 @@ export function Board({ fen, orientation, lastMove, shapes, theme, coordinates, 
       flight.onfinish = () => piece.classList.remove('flying')
       motions.push(flight)
       // Castling: the rook goes with the king.
-      for (const [key, [files, ranks]] of plan?.anims ?? []) {
+      for (const [key, [files, ranks]] of ways ?? []) {
         const side = orientation === 'white' ? 100 : -100
         if (key !== move[1]) motions.push(onSquare(key)?.animate({ translate: [`${files * side}% ${-ranks * side}%`, '0 0'] }, { duration: FLIGHT.there, easing: 'ease-in-out' }))
       }

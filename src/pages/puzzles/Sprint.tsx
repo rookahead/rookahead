@@ -958,6 +958,7 @@ function SprintPuzzle({ puzzle, settings, score, clock, card, go, pills, headerS
           // Premoves on: your next move can be queued while the reply comes, and plays as it lands.
           locked={result !== null || s.over || s.viewing || Boolean(s.wrong) || (!settings.premoves && !s.yourTurn)}
           premove={settings.premoves ? color : undefined}
+          pace="sprint"
           wrong={Boolean(s.wrong)}
         />
       }
@@ -1046,6 +1047,7 @@ function SprintReview(props: { entry: RunEntry; puzzle: Puzzle; settings: Settin
           onMove={onMove}
           locked={s.over || s.viewing || Boolean(s.wrong) || (!settings.premoves && !s.yourTurn)}
           premove={settings.premoves ? color : undefined}
+          pace="sprint"
           wrong={Boolean(s.wrong)}
         />
       }

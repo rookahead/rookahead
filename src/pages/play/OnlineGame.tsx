@@ -303,6 +303,7 @@ export function OnlineGameView({ started, fresh, settings, phone, active, menu, 
 
   const live = Boolean(state && LIVE_STATUSES.has(state.status))
   const over = Boolean(state && !live)
+  const pace = !live || !game ? undefined : game.initial || game.increment ? { base: game.initial / 1000, increment: game.increment / 1000 } : null
   // Cut off from Lichess, nothing here says when the game ends.
   useAwake(active && !over, downSince ? LEFT_ALONE_MS : undefined)
   // The game ending while you watched it (not one that was already over when the page opened) closes with a clank.
@@ -955,6 +956,7 @@ export function OnlineGameView({ started, fresh, settings, phone, active, menu, 
                 onMove={onMove}
                 locked={!live || viewPly !== null || Boolean(sent?.problem) || (!settings.premoves && (Boolean(pending) || !yourTurn))}
                 premove={settings.premoves ? you : undefined}
+                pace={pace}
                 autoQueen={settings.autoQueen}
                 ends={ends}
               />
@@ -1086,6 +1088,7 @@ export function OnlineGameView({ started, fresh, settings, phone, active, menu, 
           // straight away (blitzing through premoves); only a send that went wrong holds the board until it's settled.
           locked={!live || viewPly !== null || Boolean(sent?.problem) || (!settings.premoves && (Boolean(pending) || !yourTurn))}
           premove={settings.premoves ? you : undefined}
+          pace={pace}
           autoQueen={settings.autoQueen}
           ends={ends}
         />

@@ -14,6 +14,7 @@ This page lists every change to the verdict rules, so you can see why a move's v
 - **Try other lines after a Second chance puzzle:** press Analyse to open it on the analysis board with the engine. Back brings you to the same puzzle.
 - **A richer blue board:** the blue board has deeper colours now. Its black pieces are a softer navy that goes with it, and the white ones have a softer edge. On every board, a thin light line around the black pieces lifts them off the squares.
 - **Easier to read beside the board:** the captured pieces are clean, flat shapes now, and the clock's numbers are bigger. After a rated online game, your new rating shows what you gained or lost, like 1816 (+5).
+- **Smoother moves on every board:** the pieces glide to their squares without stuttering, in Game review too. In a fast game they move faster, and in a 1 minute game at once.
 
 ## 31 December 2026
 
