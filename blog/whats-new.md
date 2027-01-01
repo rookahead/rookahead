@@ -18,6 +18,7 @@ This page lists every change to the verdict rules, so you can see why a move's v
 - **Easier to read beside the board:** the captured pieces are clean, flat shapes now, and the clock's numbers are bigger. After a rated online game, your new rating shows what you gained or lost, like 1816 (+5).
 - **Smoother moves on every board:** the pieces glide to their squares without stuttering, in Game review too. In a fast game they move faster, and in a 1 minute game at once.
 - **A calmer Rated puzzle page:** the board sits nearer the middle, with less beside it while you solve. The theme, difficulty and time have new icons, and the points you gain are blue.
+- **Cassie reacts as you solve:** on Rated puzzles she watches the piece in your hand, thinks with you when you’ve been stuck a while, hops when you solve it, and is shocked, then upset, when you miss.
 
 **Rules:** what used to be Legendary is now Brilliant. It's Legendary only when it was the only good move and fewer than 2 in 100 players rated 1400 would find it, going by [Maia](https://github.com/CSSLab/maia3), a model that learned from the moves people play. Each player can have one in a game. Before a move is called Brilliant, the engine takes a longer look to make sure nothing was better. Giving a piece to pull another off your queen counts as a sacrifice now, and taking something with check while a piece already hangs doesn't. Your saved reviews are graded again with the new rules.
 

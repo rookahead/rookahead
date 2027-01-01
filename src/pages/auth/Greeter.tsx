@@ -1,5 +1,5 @@
 import { useEffect, useState, type CSSProperties } from 'react'
-import { COACH_BLINK_MS, blinkGap, COACH_EYE_Y, COACH_EYES, COACH_HEAD } from '../../components/RookCoach'
+import { COACH_BLINK_MS, blinkGap, COACH_EYE_Y, COACH_EYES, COACH_HEAD, CoachEye } from '../../components/RookCoach'
 import { TypedLine } from '../../components/TypedLine'
 import { guestHere } from '../../lib/getStarted'
 import { afterSignIn } from '../../lib/router'
@@ -91,7 +91,7 @@ export function Greeter({ moment: now, tries, busy, mood }: Props) {
               <g className="auth-look">
                 <g className="cassie-eyes" style={{ transformOrigin: `60px ${COACH_EYE_Y}px` }}>
                   {COACH_EYES.map((x) => (
-                    <ellipse key={x} className="cassie-eye" cx={x} cy={COACH_EYE_Y} rx="6" ry="8.5" />
+                    <CoachEye key={x} className="cassie-eye" x={x} />
                   ))}
                 </g>
               </g>

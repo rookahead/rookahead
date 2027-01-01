@@ -16,7 +16,7 @@ import { DemoBoard, RookWatch } from './HomeArt'
 import { LichessLogo } from './LichessLogo'
 import { SPEED_ICON } from './SpeedIcon'
 import { Link } from './Link'
-import { COACH_BODY, COACH_EYE_Y, COACH_EYES } from './RookCoach'
+import { COACH_BODY } from './RookCoach'
 import { boardColors } from './Board'
 
 const CLOCKS = ONLINE_CLOCKS.flatMap((g) => g.clocks.map((clock) => ({ clock, group: g.group })))
@@ -232,8 +232,8 @@ export function FriendRooks() {
       {(['you', 'them'] as const).map((who) => (
         <svg key={who} className={`friend-rook ${who}`} viewBox="0 0 120 120">
           <path d={COACH_BODY} />
-          {COACH_EYES.map((x) => (
-            <ellipse key={x} cx={x + (who === 'you' ? 7 : -7)} cy={COACH_EYE_Y} rx="7" ry="9" />
+          {[45, 75].map((x) => (
+            <ellipse key={x} cx={x + (who === 'you' ? 7 : -7)} cy={52} rx="7" ry="9" />
           ))}
         </svg>
       ))}

@@ -396,7 +396,7 @@
   transition: translate 0.18s;
 }
 
-.gs-eyes ellipse {
+.gs-eyes rect {
   fill: #17171c;
 }
 

@@ -1,136 +1,109 @@
 import { useEffect, useRef, useState } from 'react'
-import { COACH_BLINK_MS, blinkGap, COACH_EYE_Y, COACH_EYES, COACH_HEAD } from './RookCoach'
+import { RESTING, wakeCassie, type Beat, type Cassie } from '../lib/cassie'
 
-// The coach's face on its own: the rook's head (its battlements and its face, no body), with eyes that do the
-// talking. They look toward the pointer, glance about when it's still, blink as the Coach tile's do (oval, dot, dash,
-// at the same pace), squint for a moment now and then, and turn happy (^^) for good news. Pointing at it changes nothing. The head bobs gently and leans the way
-// it looks. With reduced motion it keeps still and only shows its mood.
-
-/** Where the eyes sit, and how far they travel toward what they look at (the drawing's units). */
-const EYES = COACH_EYES
-const EYE_Y = COACH_EYE_Y
-const TRAVEL_X = 7
-const TRAVEL_Y = 5
-const LEAN_DEG = 6
-/** How long a happy face lasts after good news. */
-const HAPPY_MS = 2200
-
-type Look = { x: number; y: number }
-type Lids = 'open' | 'blink' | 'squint'
-
-const rand = (min: number, max: number) => min + Math.random() * (max - min)
+// The coach's face on its own: the rook's head (its battlements and its face, no body), with eyes that do the talking
+// (lib/cassie.ts moves it). On a puzzle it lives the puzzle with you (`beat`) and watches the piece in your hand;
+// elsewhere its eyes follow the pointer, and it smiles at good news. With reduced motion it keeps still and only shows
+// its mood.
 
 interface Props {
-  /** Good news: the face goes happy for a moment (and again whenever `moodKey` changes). */
-  happy: boolean
-  moodKey: string
+  /** Good news: the face smiles for a moment (and again whenever `moodKey` changes). */
+  happy?: boolean
+  moodKey?: string
   /** Something's not right: the eyes stay narrowed. */
   wary?: boolean
+  /** On a puzzle: what has just happened there. Each new one (`n`) plays. */
+  beat?: { what: Beat; n: number }
+  /** No movement (Piece animation off), only its mood. */
+  still?: boolean
 }
 
-export function CoachFace({ happy, moodKey, wary = false }: Props) {
-  const svg = useRef<SVGSVGElement>(null)
-  const [look, setLook] = useState<Look>({ x: 0, y: 0 })
-  const [lids, setLids] = useState<Lids>('open')
-  const [cheer, setCheer] = useState(false)
-  // When the pointer last moved: idle glances only start once it has been still for a while.
-  const moved = useRef(0)
-  const still = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
+/** The piece in your hand, or the one you've clicked, on the page's board: where it is on the screen. */
+function pieceInHand(pointer: { x: number; y: number }) {
+  if (document.querySelector('cg-board piece.dragging')) return pointer
+  // (The board keeps hidden squares to use again.)
+  const box = [...document.querySelectorAll('cg-board square.selected')].map((e) => e.getBoundingClientRect()).find((r) => r.width > 0)
+  return box ? { x: box.left + box.width / 2, y: box.top + box.height / 2 } : null
+}
 
-  // Good news: happy eyes for a moment.
-  useEffect(() => {
-    if (!happy) return
-    setCheer(true)
-    const timer = setTimeout(() => setCheer(false), HAPPY_MS)
-    return () => clearTimeout(timer)
-  }, [happy, moodKey])
+export function CoachFace({ happy = false, moodKey = '', wary = false, beat, still: off = false }: Props) {
+  const root = useRef<HTMLSpanElement>(null)
+  const cassie = useRef<Cassie>(null)
+  const [reduced] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const still = off || reduced
+  const solving = Boolean(beat)
 
-  // The eyes follow the pointer.
   useEffect(() => {
-    if (still || !matchMedia('(hover: hover)').matches) return
+    const c = wakeCassie(root.current!, still)
+    cassie.current = c
+    return () => c.stop()
+  }, [still])
+
+  const what = beat?.what
+  useEffect(() => {
+    if (what) cassie.current!.beat(what)
+  }, [what, beat?.n, still])
+
+  useEffect(() => {
+    if (happy && !solving) cassie.current!.cheer()
+  }, [happy, moodKey, solving, still])
+
+  useEffect(() => {
+    if (!wary) return
+    cassie.current!.wary(true)
+    return () => cassie.current!.wary(false)
+  }, [wary, still])
+
+  // What it watches: a piece on a puzzle's board; elsewhere the pointer, until that has been still for a while.
+  useEffect(() => {
+    if (still || (!solving && !matchMedia('(hover: hover)').matches)) return
     let frame = 0
+    let timer = 0
+    let pointer = { x: 0, y: 0 }
+    const see = () => cassie.current!.watch(solving ? pieceInHand(pointer) : pointer)
     const move = (e: PointerEvent) => {
-      moved.current = performance.now()
+      pointer = { x: e.clientX, y: e.clientY }
       cancelAnimationFrame(frame)
-      frame = requestAnimationFrame(() => {
-        const box = svg.current?.getBoundingClientRect()
-        if (!box) return
-        const dx = e.clientX - (box.left + box.width / 2)
-        const dy = e.clientY - (box.top + box.height / 2)
-        // Full turn once the pointer is a few hundred pixels away; closer, a little less.
-        const reach = Math.min(1, Math.hypot(dx, dy) / 280)
-        const angle = Math.atan2(dy, dx)
-        setLook({ x: Math.cos(angle) * reach, y: Math.sin(angle) * reach })
-      })
+      frame = requestAnimationFrame(see)
+      if (solving) return
+      clearTimeout(timer)
+      timer = window.setTimeout(() => cassie.current!.watch(null), 2500)
+    }
+    // The board picks up and puts down in its own time.
+    const press = () => {
+      clearTimeout(timer)
+      timer = window.setTimeout(see, 60)
     }
     window.addEventListener('pointermove', move)
+    if (solving) for (const e of ['pointerdown', 'pointerup', 'pointercancel']) window.addEventListener(e, press)
     return () => {
       cancelAnimationFrame(frame)
+      clearTimeout(timer)
       window.removeEventListener('pointermove', move)
+      for (const e of ['pointerdown', 'pointerup', 'pointercancel']) window.removeEventListener(e, press)
     }
-  }, [still])
+  }, [solving, still])
 
-  // Left alone, it glances about, and now and then looks straight back at you.
-  useEffect(() => {
-    if (still) return
-    let timer = 0
-    const next = () => {
-      timer = window.setTimeout(
-        () => {
-          if (performance.now() - moved.current > 2500) setLook(Math.random() < 0.35 ? { x: 0, y: 0 } : { x: rand(-1, 1), y: rand(-0.8, 0.6) })
-          next()
-        },
-        rand(1400, 3400),
-      )
-    }
-    next()
-    return () => clearTimeout(timer)
-  }, [still])
-
-  // Blinks every few seconds, like the Coach tile's coach, and once in a while a short squint.
-  useEffect(() => {
-    if (still) return
-    let timer = 0
-    const after = (ms: number, then: () => void) => {
-      timer = window.setTimeout(then, ms)
-    }
-    const next = () =>
-      after(blinkGap(), () => {
-        const squint = Math.random() < 0.1
-        setLids(squint ? 'squint' : 'blink')
-        after(squint ? 700 : COACH_BLINK_MS, () => {
-          setLids('open')
-          next()
-        })
-      })
-    next()
-    return () => clearTimeout(timer)
-  }, [still])
-
-  const glad = cheer
-  const at = still ? { x: 0, y: 0 } : look
-  const shift = { translate: `${(at.x * TRAVEL_X).toFixed(2)}px ${(at.y * TRAVEL_Y).toFixed(2)}px` }
-  const lid = wary || lids === 'squint' ? 0.45 : 1
+  const smiling = solving ? what === 'solved' || what === 'after' : happy
   return (
-    <svg
-      ref={svg}
-      className={`coach-face ${still ? '' : 'moving'}`}
-      viewBox="16 6 88 92"
-      role="img"
-      aria-label={glad ? 'The coach, smiling' : 'The coach'}
-      style={{ rotate: `${(at.x * LEAN_DEG).toFixed(2)}deg` }}
-    >
-      <path className="coach-face-head" d={COACH_HEAD} />
-      <g className={`coach-face-eyes coach-eyes ${lids === 'blink' ? 'blink' : ''}`} style={shift}>
-        {glad
-          ? EYES.map((x) => <path key={x} className="coach-face-happy" d={`M${x - 7} ${EYE_Y + 3}Q${x} ${EYE_Y - 8} ${x + 7} ${EYE_Y + 3}`} />)
-          : EYES.map((x) => (
-              <g key={x}>
-                <ellipse className="coach-face-eye open" cx={x} cy={EYE_Y} rx={6} ry={8.5} style={lid < 1 ? { scale: `1 ${lid}` } : undefined} />
-                <path className="shut" d={`M${x - 7} ${EYE_Y + 2}H${x + 7}`} />
-              </g>
-            ))}
-      </g>
-    </svg>
+    <span ref={root} className={`coach-face ${still ? '' : 'moving'} ${solving ? 'solving' : ''}`}>
+      <i className="coach-face-shade" aria-hidden />
+      <i className="coach-face-glow" aria-hidden />
+      <span className="coach-face-sway">
+        <span className="coach-face-sway">
+          <svg viewBox="16 6 88 92" role="img" aria-label={smiling ? 'The coach, smiling' : 'The coach'}>
+            <g>
+              <path className="coach-face-head" d={RESTING.head} />
+              {RESTING.eyes.map((e, i) => (
+                <path key={i} className="coach-face-eye" d={e.open} />
+              ))}
+              {RESTING.eyes.map((_, i) => (
+                <path key={i} className="coach-face-line" />
+              ))}
+            </g>
+          </svg>
+        </span>
+      </span>
+    </span>
   )
 }

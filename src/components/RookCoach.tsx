@@ -27,9 +27,17 @@ export const COACH_BLINK_MS = 360
 export const blinkGap = () => 1400 + Math.random() * 2200
 
 /** Where the coach's eyes sit on it. */
-export const COACH_EYES = [45, 75]
+export const COACH_EYES = [47.4, 72.6]
 /** How high they sit: a little above the middle of the face. */
-export const COACH_EYE_Y = 52
+export const COACH_EYE_Y = 51.5
+/** Half their width and height: pills, straight at the sides and round at the ends. */
+export const COACH_EYE = { rx: 7.8, ry: 12.4 }
+
+/** One of its eyes, for a drawing that doesn't move (CoachFace draws its own). */
+export function CoachEye({ x, className, fill }: { x: number; className?: string; fill?: string }) {
+  const { rx, ry } = COACH_EYE
+  return <rect className={className} fill={fill} x={x - rx} y={COACH_EYE_Y - ry} width={2 * rx} height={2 * ry} rx={rx} />
+}
 
 export const ROOK_PATH = 'M20 16Q20 12 24 12H36Q40 12 40 16V22H50V16Q50 12 54 12H66Q70 12 70 16V22H80V16Q80 12 84 12H96Q100 12 100 16V34Q100 38 96 38H90L92 102H100Q106 102 106 108V122Q106 128 100 128H20Q14 128 14 122V108Q14 102 20 102H28L30 38H24Q20 38 20 34Z'
 const ARROW = 'M34 89H72V84.5L86 92L72 99.5V95H34Z'

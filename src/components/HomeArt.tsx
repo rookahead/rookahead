@@ -1,6 +1,6 @@
 import { useEffect, useRef, type CSSProperties } from 'react'
 import { ClassIcon } from './ClassIcon'
-import { COACH_BLINK_MS, blinkGap, COACH_BODY, COACH_EYE_Y, COACH_EYES } from './RookCoach'
+import { COACH_BLINK_MS, blinkGap, COACH_BODY, COACH_EYE_Y, COACH_EYES, CoachEye } from './RookCoach'
 
 // The pictures on Home's cards. They keep still until you point at their card: then a piece makes its move, the
 // coach stands up straight. Nothing moves on its own when the page arrives.
@@ -165,7 +165,7 @@ export function RookWatch() {
       <g ref={eyes} className="rook-watch-eyes coach-eyes">
         {EYES.map((x) => (
           <g key={x}>
-            <ellipse className="open" cx={x} cy={COACH_EYE_Y} rx="7" ry="9" />
+            <CoachEye className="open" x={x} />
             <path className="shut" d={`M${x - 8} ${COACH_EYE_Y + 2}H${x + 8}`} />
           </g>
         ))}
