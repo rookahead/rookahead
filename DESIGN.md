@@ -366,13 +366,13 @@ The app's own board is #9eb4e1 and #2a58db: deep and strong in colour, not brigh
 
 The board's pieces are Contour, Rookahead's own and the default (src/pieces.css, built by scripts/build-pieces.mjs from
 the drawings in scripts/pieces/contour): flat shapes with curved profiles, each standing on the same rounded plate.
-The pieces take their colours from the board (src/lib/pieceColors.ts). On the app's own blue board, black is a greyish navy, #313949 with a dark edge (#161d2b), and white is #f9fbfe with a
+The pieces take their colours from the board (src/lib/pieceColors.ts). On the app's own blue board, black is a soft navy, #3a4869 with a dark edge (#1d2841), and white is #f9fbfe with a
 soft greyish blue edge (#48587b: it almost goes into the dark squares; a near-black one made the pieces glow). On every other board black is a soft black, #3e3e3e with a #191919 edge, and white's edge and shade lean to that board's dark squares.
 The drawings are in the blue board's colours. On any board, black has a thin ring all the way round it (white at 22.5%, 1.5 wide on the 64 grid) that lifts it
 off every square. Edges are 1.7 on the 64 grid, and the few inside lines are as thick as the edge: the plate's top (a low
 arc from corner to corner, where every body stops), the pawn's collar, the rook's line under its battlements, the
 king's crown rim and the queen's band. A soft shade, lit from the top left, runs down the right of each part
-(head, body, plate) and ends in an arc: on the blue board #d7deed on white (plate #e2e8f3), #262d3b on black (plate #29303f). Drawn to size, so the board shows them as they are: every piece's foot is 10% of
+(head, body, plate) and ends in an arc: on the blue board #d7deed on white (plate #e2e8f3), #2f3c59 on black (plate #313f5d). Drawn to size, so the board shows them as they are: every piece's foot is 10% of
 the square above its bottom edge; heights as a share of the square, edge included: pawn and rook 75%, queen 77%,
 knight 79%, bishop 81.5%, king 83% (the tallest); the plate is 54% wide (the knight's a little wider for its back).
 The king is a thick cross on a crown that widens upward, the queen five ball-tipped points on a band, the bishop a
