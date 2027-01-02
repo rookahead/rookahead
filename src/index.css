@@ -16782,22 +16782,6 @@ a.gs-brand:focus-visible {
   color: var(--muted);
 }
 
-.sp-mode-name {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 6px;
-  font: italic 700 15px/1 var(--font-lean);
-}
-
-.sp-mode-name em {
-  font: italic 700 30px/1 var(--font-lean);
-  letter-spacing: 0;
-}
-
-.sp-mode-name.word em {
-  font-size: 24px;
-}
-
 /* The settings button with Focus behind it (puzzles/shared.tsx, GearFan): pointing at the nut slides Focus out to its
    left with the tools' spring (.tool-fan), and the nut turns. */
 .rp-fan {
@@ -17800,11 +17784,6 @@ a.gs-brand:focus-visible {
   background: var(--surface-4);
 }
 
-/* Focus in a Sprint run, the same round pill. It's always there, so it doesn't spring in. */
-.rp-cassie.rp-focus-btn {
-  animation: none;
-}
-
 /* Try again, after a miss: the same round pill beside it. */
 .rp-redo .rp-cassie-key {
   padding: 0 8px;
@@ -18560,7 +18539,7 @@ a.gs-brand:focus-visible {
 }
 
 @media (max-width: 420px) {
-  .rated-board .rp-facts dt svg {
+  .rated-board .rp-facts dt :is(svg, i) {
     display: none;
   }
 }
@@ -18610,32 +18589,22 @@ a.gs-brand:focus-visible {
   background: color-mix(in srgb, #fff 8%, var(--go-blue));
 }
 
-/* The hearts and the clock: chips as Rated's level and streak. */
 .sp-chips {
   margin-left: auto;
   display: flex;
   gap: 10px;
 }
 
-.rated .sp-chip {
-  position: relative;
-  box-sizing: border-box;
-  height: 44px;
-  margin-block: -3px;
-  padding: 0 12px;
+/* The hearts: big, with nothing round them. */
+.sp-chip.hearts {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  border-radius: 8px;
-  background: var(--surface-3);
-  color: var(--text);
-  font: 600 18px/1 var(--font-score);
-  font-variant-numeric: tabular-nums;
+  gap: 6px;
 }
 
 .sp-chip.hearts svg {
-  width: 21px;
-  height: 21px;
+  width: 32px;
+  height: 32px;
   fill: var(--danger);
   transition: fill 0.25s;
 }
@@ -18654,29 +18623,9 @@ a.gs-brand:focus-visible {
   background: var(--danger);
 }
 
-/* A run's numbers, all three the same width; every one but the type's name in the numbers' font. */
-.puzzle-sprint .rp-facts div:first-child {
-  flex-grow: 1;
-}
-
-/* A box is never narrower than what it says: the others give a long type's name ("Discovered attack") their room. */
-.rated-page .rp-facts:not(.sr-facts) div {
-  min-width: max-content;
-}
-
-@media (max-width: 430px) {
-  .rated-page .rp-facts:not(.sr-facts) {
-    gap: 6px;
-  }
-
-  .rated-page .rp-facts:not(.sr-facts) div {
-    padding-inline: 10px;
-  }
-}
-
-/* The type beside the score, only where the boxes don't fit (below). */
-.sp-type {
-  display: none;
+/* A puzzle's or a run's numbers, all the same width and in the numbers' font. */
+.rated-board.puzzle-sprint .rp-facts div {
+  flex: 1 1 0;
 }
 
 .puzzle-sprint .rp-facts dd {
@@ -18697,10 +18646,53 @@ a.gs-brand:focus-visible {
   grid-template-columns: repeat(3, 1fr);
 }
 
+/* A run's six: small icons as Rated's, each in the same room, so the words line up. */
+.rated-board .sr-facts.rp-facts div {
+  padding-inline: 10px 4px;
+}
+
+.sr-facts dt {
+  white-space: nowrap;
+}
+
+.sr-facts dt i {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+}
+
+/* The modes, as Play's choices: one card, your best at its right, three plain buttons. */
 .sp-md {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
+  gap: 12px 8px;
+  padding: 14px 16px 16px;
+  border-radius: 14px;
+  background: var(--card);
+}
+
+.sp-md p {
+  grid-column: 1 / -1;
+  margin: 0;
+  display: flex;
+  justify-content: space-between;
+  color: var(--text);
+  font: 600 16px/20px var(--font-ui);
+}
+
+.sp-md .play-pick {
+  height: 44px;
+  font: 600 16px/1 var(--font-ui);
+}
+
+.sp-md .play-pick:not(.on) {
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+}
+
+.sp-md .play-pick:not(.on):hover {
+  background: color-mix(in srgb, var(--text) 9%, transparent);
 }
 
 /* Over the board: whose move it is (or how it went), the clock at the board's right edge; without one, the words are. */
@@ -18775,65 +18767,21 @@ a.gs-brand:focus-visible {
   border: 1px solid color-mix(in srgb, var(--text) 34%, transparent);
 }
 
-/* The modes: the minutes big in italic, your best under them; the picked one filled as Play's times. */
-.sp-big {
-  height: 104px;
-  padding: 0 4px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  border: 0;
-  border-radius: 14px;
-  background: var(--card);
-  color: var(--text);
-}
-
-.sp-big:hover {
-  background: var(--card-hover);
-}
-
-.sp-big.on {
-  background: var(--pick);
-  box-shadow: inset 0 0 0 2px var(--pick-ink);
-  color: var(--pick-ink);
-}
-
-.sp-big .sp-mode-name {
-  height: 34px;
-}
-
-.sp-big .sp-mode-name em {
-  font-size: 40px;
-}
-
-.sp-big .sp-mode-name.word {
-  align-items: center;
-}
-
-.sp-big .sp-mode-name.word em {
-  font-size: 24px;
-}
-
-@media (max-width: 400px) {
-  .sp-big .sp-mode-name.word em {
-    font-size: 20px;
-  }
-}
-
-.sp-big > span:last-child {
-  color: var(--muted);
-  font: 600 14px/1 var(--font-score);
-}
-
-.sp-big.on > span:last-child {
-  color: inherit;
-}
-
 @media (min-width: 1141px) {
   .puzzle-sprint .sp-md {
     margin-top: 14px;
+  }
+
+  .puzzle-sprint .rp-top .rp-gear {
+    margin-left: auto;
+  }
+
+  .rated-board.puzzle-sprint .rp-row :is(li, button) {
+    padding-inline: 0;
+  }
+
+  .rated-board.puzzle-sprint .rp-row button {
+    font-size: 13px;
   }
 }
 
@@ -18878,13 +18826,13 @@ a.gs-brand:focus-visible {
   }
 }
 
-/* Your XP after a run, as tall as the tag. */
+/* Your XP after a run, as Rated's. */
 .puzzles-page .rated-page .sp-score .rp-score-top .xp-chip {
-  height: 28px;
+  height: 30px;
   margin-block: 0;
   padding: 0 9px 0 7px;
   gap: 5px;
-  border-radius: 6px;
+  border-radius: 7px;
 }
 
 .puzzles-page .rated-page .sp-score .xp-chip b {
@@ -19096,7 +19044,17 @@ a.gs-brand:focus-visible {
   }
 
   .rated-page .rp-under-board .rp-score-top .sp-chips {
-    margin-block: -21px 0;
+    margin-block: -6px 0;
+  }
+
+  /* Air between the run's strip and what's under it. */
+  .puzzle-sprint .rp-row {
+    margin-bottom: 14px;
+  }
+
+  .sr-facts dt i {
+    width: 15px;
+    height: 15px;
   }
 
   .rp-btn.sp-cassie {
@@ -19110,76 +19068,23 @@ a.gs-brand:focus-visible {
   }
 }
 
-/* No room on a shorter phone for a puzzle's numbers over the arrows and the buttons. */
-@media (max-width: 600px) and (max-height: 819px) {
-  .puzzle-sprint:not(.sprint-results) .rp-facts {
-    display: none;
+/* The board nearer the middle where there's room: in the same place before a run, in it and on a past puzzle. */
+@media (max-width: 640px) {
+  .puzzles-page.solving .rated-board.puzzle-sprint .puzzle-above {
+    margin: clamp(0px, var(--app-h) - 872px, 84px) calc(-1 * var(--in)) 0;
   }
 
-  .sp-type {
-    min-width: 0;
-    margin-left: 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-    color: var(--muted);
-    font: 550 13px/1 var(--font-ui);
-  }
-
-  .sp-type b {
-    overflow: hidden;
-    color: var(--text);
-    font: 600 15px/18px var(--font-ui);
-    text-overflow: ellipsis;
-    white-space: nowrap;
+  /* On a past puzzle the arrows wait between the foot's buttons, clear of its boxes. */
+  .puzzles-page .puzzle-sprint:has(.sp-main) .rp-float:not(.placed) {
+    right: calc(50% - var(--float) / 2);
+    bottom: calc(31px - var(--float) / 2 + var(--safe-bottom));
   }
 }
 
-@media (max-width: 600px) and (max-height: 719px) {
-  .puzzles-page .puzzle-sprint .rp-under-board {
-    gap: 5px;
-  }
-}
-
-/* "Solved" is beside its number there, so the hearts are level with it, and the arrows wait in the foot, across from End run. */
-@media (max-width: 600px) and (max-height: 719px) {
-  .rated-page .rp-under-board .rp-score-top .sp-chips {
-    margin-block: 0;
-  }
-
-  .rated-page .rp-under-board .sp-chip.hearts {
-    height: 36px;
-    margin-block: 0;
-  }
-
-  .puzzle-sprint:has(.sp-quit) .rp-float:not(.placed) {
-    bottom: calc(12px + var(--safe-bottom));
-  }
-}
-
-/* Shorter still, with a past puzzle open the foot is full: the hearts make room for the arrows. */
-@media (max-width: 600px) and (max-height: 679px) {
-  .puzzle-sprint:not(:has(.sp-quit)) .sp-type {
-    display: none;
-  }
-
-  .puzzle-sprint:not(:has(.sp-quit)) .sp-chips:has(.hearts) {
-    margin-right: 56px;
-  }
-}
-
-/* The smallest phones, where "Solved" is beside its number too. */
-@media (max-width: 389px) and (max-height: 719px) {
-  .sp-type {
-    margin-left: 12px;
-  }
-
-  .sp-type b {
-    font-size: 13px;
-  }
-
-  .puzzles-page .rated-page .sp-score .rp-score-top .sp-chip.hearts {
-    padding-inline: 8px;
+/* Narrower, Play against computer comes in there too: they move over for it. */
+@media (max-width: 430px) {
+  .puzzles-page .puzzle-sprint:has(.sp-main) .rp-float:not(.placed) {
+    right: 130px;
   }
 }
 
@@ -19715,6 +19620,11 @@ a.gs-brand:focus-visible {
   /* In the middle of the header, as Daily's; your XP at its end. */
   .puzzles-page .cassie-top .page-header-slot:has(.mk-bar) {
     position: static;
+  }
+
+  /* (Its bar takes its foot, so its number sat higher than the back arrow.) */
+  .mk-xp .xp-chip {
+    translate: 0 1px;
   }
 
   .mk-bar {

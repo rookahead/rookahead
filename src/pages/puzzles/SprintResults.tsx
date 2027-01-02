@@ -1,7 +1,8 @@
 // A finished Sprint run: its numbers, and the puzzles played as small boards in the big board's place.
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type ComponentProps } from 'react'
 import { PillTabs } from '../../components/PillTabs'
 import { MiniBoard } from '../../components/MiniBoard'
+import { FactIcon } from '../../components/PuzzleIcons'
 import { ScrollHandle } from '../../components/ScrollHandle'
 import { useMediaQuery } from '../../hooks/useMediaQuery'
 import { parsePuzzleLine, playerColor, positionAfter } from '../../lib/puzzles'
@@ -29,22 +30,29 @@ const num = (n: number) => n.toLocaleString('en-US')
 /** How long one puzzle took: "8s". */
 export const secondsText = (ms: number) => `${Math.max(1, Math.round(ms / 1000))}s`
 
-/** The run in six numbers, in the run's card. */
-export function RunStats({ history }: { history: RunEntry[] }) {
+type Icon = ComponentProps<typeof FactIcon>['name']
+
+/** The run in six numbers, in the run's card. With a clock (`timed`) the total says nothing, so it's your fastest solve. */
+export function RunStats({ history, timed }: { history: RunEntry[]; timed: boolean }) {
   const s = sprintStats(history)
-  const rows: [string, string][] = [
-    ['Played', String(s.played)],
-    ['Accuracy', `${s.percent}%`],
-    ['Best in a row', String(s.inARow)],
-    ['Time', s.ms === null ? '–' : clockFace(Math.round(s.ms / 1000))],
-    ['Per puzzle', s.perPuzzle === null ? '–' : `${(s.perPuzzle / 1000).toFixed(1)}s`],
-    ['Hardest solved', s.hardest === null ? '–' : num(s.hardest)],
+  const rows: [Icon, string, string][] = [
+    ['attempted', 'Attempted', String(s.played)],
+    ['accuracy', 'Accuracy', `${s.percent}%`],
+    ['streak', 'Longest streak', String(s.inARow)],
+    timed ? ['fastest', 'Fastest solve', s.fastest === null ? '–' : secondsText(s.fastest)] : ['clock', 'Total time', s.ms === null ? '–' : clockFace(Math.round(s.ms / 1000))],
+    ['average', 'Avg time', s.perPuzzle === null ? '–' : `${(s.perPuzzle / 1000).toFixed(1)}s`],
+    ['difficulty', 'Hardest solved', s.hardest === null ? '–' : num(s.hardest)],
   ]
   return (
     <dl className="rp-facts sr-facts">
-      {rows.map(([label, value]) => (
+      {rows.map(([icon, label, value]) => (
         <div key={label}>
-          <dt>{label}</dt>
+          <dt>
+            <i>
+              <FactIcon name={icon} />
+            </i>
+            {label}
+          </dt>
           <dd>{value}</dd>
         </div>
       ))}

@@ -13,6 +13,7 @@ This page lists every change to the verdict rules, so you can see why a move's v
 - **Cassie keeps the secret on Rated puzzles:** she doesn't say what there is to find any more, like a checkmate or a rook to win. Once it's over she tells you the idea, in her own words. Coach hint is gone from the settings, and so are the words Solved and Missed. The daily puzzle still tells you what to look for.
 - **A simpler Daily puzzle page:** the time left, how many solved it and the comments are one plain line now, with no boxes around them.
 - **A calmer Second chance:** Cassie reacts as you solve there too. On a phone the board is bigger, and the two players stand over it with crossed swords between them.
+- **A cleaner Puzzle Sprint:** in a run there's only the board, how many you've solved and your hearts, which are bigger now. The results have new icons, and your fastest solve in the 3 and 5 minute runs.
 
 ## 1 January 2027
 

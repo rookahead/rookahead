@@ -54,17 +54,6 @@ const ICONS = {
       <path d="M12 7.500V12l3 2" />
     </>
   ),
-  // A solved puzzle's numbers (Rated): its theme and how hard it was; its time has the clock.
-  theme: <path d="M4.5 4.5h6v6h-6zM13.5 4.5h6v6h-6zM4.5 13.5h6v6h-6zM13.5 13.5h6v6h-6z" />,
-  difficulty: <path d="M5 20v-8M12 20V5M19 20v-6M3 20h18" />,
-  // Sprint's: your best run, and how a past puzzle went.
-  best: <path d="M7.5 4h9v5.500a4.500 4.500 0 0 1-9 0zM7.500 5.500H4.500v1.500a3 3 0 0 0 3 3M16.500 5.500h3v1.500a3 3 0 0 1-3 3M12 14v3.500M8.500 20h7" />,
-  result: (
-    <>
-      <circle cx="12" cy="12" r="8.5" />
-      <path d="M8.500 12.300l2.400 2.400 4.600-5" />
-    </>
-  ),
   // Play it out: a position played on against the computer.
   playout: (
     <>
@@ -99,6 +88,40 @@ const FACTS = {
   clock: (
     <svg viewBox="2 2 20 20" aria-hidden>
       <path fillRule="evenodd" d="M12 2a10 10 0 1 1 0 20a10 10 0 0 1 0-20zM10.7 6.7v5.3a1.3 1.3 0 0 0 .55 1.06l3.3 2.35a1.3 1.3 0 0 0 1.5-2.12l-2.75-1.96V6.7a1.3 1.3 0 0 0-2.6 0z" />
+    </svg>
+  ),
+  result: (
+    <svg viewBox="2 2 20 20" aria-hidden>
+      <path fillRule="evenodd" d="M12 2a10 10 0 1 1 0 20a10 10 0 0 1 0-20zm5.1 6.6a1.3 1.3 0 0 0-1.85 0L10.8 13.2 8.8 11.2a1.3 1.3 0 0 0-1.84 1.84l2.95 2.95a1.3 1.3 0 0 0 1.85 0l5.35-5.55a1.3 1.3 0 0 0 0-1.84z" />
+    </svg>
+  ),
+  // A Sprint's results.
+  attempted: (
+    <svg viewBox="2 2 20 20" aria-hidden>
+      <path fillRule="evenodd" d="M6 2h12a4 4 0 0 1 4 4v12a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V6a4 4 0 0 1 4-4Zm6.8 2.6v6.6h6.6V6a1.4 1.4 0 0 0-1.4-1.4ZM4.6 12.8V18A1.4 1.4 0 0 0 6 19.4h5.2v-6.6Z" />
+    </svg>
+  ),
+  accuracy: (
+    <svg viewBox="1.5 0.9 21.6 21.6" aria-hidden>
+      <path fill="none" stroke="currentColor" strokeWidth={2.7} strokeLinecap="round" d="M12.7 4.02A8.57 8.57 0 1 0 19.98 11.3" />
+      <circle cx="11.5" cy="12.5" r="3.1" />
+      <path fill="none" stroke="currentColor" strokeWidth={2.2} d="M11.5 12.5 17.5 6.5" />
+      <path stroke="currentColor" strokeWidth={1} strokeLinejoin="round" d="M15.9 8.1V5L19.4 1.5V4.6H22.5L19 8.1Z" />
+    </svg>
+  ),
+  streak: (
+    <svg viewBox="5.5 2 13 20" aria-hidden>
+      <path fillRule="evenodd" d="M12 2.5c.6 3.3-1.2 5.2-2.8 7C7.6 11.2 6 13 6 15.6A6 6 0 0 0 12 21.5a6 6 0 0 0 6-5.9c0-2.9-1.5-5-2.6-6.3-.3 1.6-1 2.8-2.2 3.4.4-3.7-.2-7.6-1.2-10.2zM12 19.4a2.8 2.8 0 0 1-2.8-2.8c0-1.7 1.3-2.7 2.3-4.2.5 1 1.2 1.6 1.9 2.2.9.8 1.4 1.6 1.4 2.6a2.6 2.6 0 0 1-2.8 2.2z" />
+    </svg>
+  ),
+  average: (
+    <svg viewBox="2.6 0.8 18.8 22" aria-hidden>
+      <path fillRule="evenodd" d="M9.4 .8h5.2a1.25 1.25 0 0 1 0 2.5h-1.3v1a9.3 9.3 0 0 1 4.1 1.7l.7-.7a1.25 1.25 0 0 1 1.8 1.8l-.7.7A9.4 9.4 0 1 1 10.7 4.3v-1H9.4a1.25 1.25 0 0 1 0-2.5ZM10.7 8.7v5a1.3 1.3 0 0 0 2.6 0v-5a1.3 1.3 0 0 0-2.6 0Z" />
+    </svg>
+  ),
+  fastest: (
+    <svg viewBox="4.5 2 15 20" aria-hidden>
+      <path d="M13.9 2.4 5 12.6c-.7.8-.2 1.9.9 1.9h4.3l-1.1 6.3c-.2 1.1 1.1 1.7 1.8.9l8.4-10.3c.7-.8.1-1.9-.9-1.9h-4.3l1.5-6.1c.3-1.1-1-1.8-1.7-1Z" />
     </svg>
   ),
 }

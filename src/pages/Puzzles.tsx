@@ -259,7 +259,7 @@ function RatedView({ progress, update, settings, headerSlot, onOpenAnalysis, the
       score={(_, held) => <RatedScore progress={progress} delta={delta} held={held} />}
       rated={{
         recent: <RecentResults recent={progress.recent} playing={waiting} open={replay ? line : null} onOpen={reopen} onBack={replay ? backToWaiting : undefined} />,
-        facts: (seconds) => <PuzzleFacts solid facts={[['theme', 'Theme', theme ? themeName(theme) : mainTheme(puzzle.themes)], ['difficulty', 'Difficulty', num(puzzle.rating)], ...(seconds === null ? [] : [['clock', 'Time', clockFace(seconds)] as Fact])]} />,
+        facts: (seconds) => <PuzzleFacts facts={[['theme', 'Theme', theme ? themeName(theme) : mainTheme(puzzle.themes)], ['difficulty', 'Difficulty', num(puzzle.rating)], ...(seconds === null ? [] : [['clock', 'Time', clockFace(seconds)] as Fact])]} />,
         nextLabel: replay && waiting ? 'Resume' : 'Next puzzle',
         nextTitle: replay && waiting ? 'Back to your puzzle' : undefined,
         menu: (

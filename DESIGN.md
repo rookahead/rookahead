@@ -632,7 +632,7 @@ time (rookahead.arrows.v1); a tap opens it into both arrows, towards the middle 
 (.puzzles-page.solving), other boards go edge to edge. Every board you move on is square there; on a computer it has 8px corners. Under 860px high it closes up a little;
 under 720px Rating goes beside its number.
 
-**Rated alone** (`.rated-board`; Sprint and Daily keep the sizes above; Second chance has its colours, its buttons and on phones its board, and the coach reacts as here): the board leads and the column beside it
+**Rated alone** (`.rated-board`; Daily keeps the sizes above; Sprint shares it, its results in sight while you solve; Second chance has its colours, its buttons and on phones its board, and the coach reacts as here): the board leads and the column beside it
 steps back. The column is 360px, the coach 64px in a 60px row (48px on a phone under 860px tall). While you solve on a computer
 the last results are out of sight, their room kept; a past puzzle on the board brings them back. In dark the buttons are #333333
 under #ebedff words, a step lighter than the boxes. Names are small (Rating 12.5px, the boxes' 11.5px; 13px and 12.5px on a phone) in the text colour at 80%, what they
@@ -641,25 +641,23 @@ chips are 30px (31px on a phone) in the boxes' grey. The boxes are filled with -
 are as wide as what they say. Their icons (FactIcon: a fork, a gauge, a clock) are solid and the same height, 13px (14px on a phone).
 On a phone the board goes to about 5px from the sides where the height allows, its squares whole screen pixels, with about 25px clear over and under the floating arrows.
 
-**Puzzle Sprint page**: the Rated page's layout, buttons and boxes, without the coach and without hints. Over the board is
+**Puzzle Sprint page**: Rated's look (`.rated-board`), its layout, buttons and boxes, without the coach and without hints. Over the board is
 one row on every screen with only whose move it is, never how it went (a 12px square of their colour, 16px words in Saira's bold italic),
 and the time left at the board's right edge, an icon and a 17px number with no box, red under 20 seconds;
 in Survival, with no clock, the words are at that edge. Before a run the row is empty, so the board stays where it is as one starts.
-The three modes stand side by side (104px, radius 14px): the minutes big in the display font's italic with "min" beside
-them (Survival in words), "Best 14" or "No score" under them; the picked one is filled as every picked box.
-During a run: End run, then Solved with the hearts as a chip at the right (three; a miss costs one), then the puzzle's number,
-its difficulty and your best in boxes (not on phones under 820px high).
+The three modes are one card, as Play's choices: Mode and, at its right, the picked one's best ("Best 14", "No score") over three plain 44px
+buttons; the picked one is filled as every picked box.
+During a run: End run, then only how many you've solved, with the hearts at the right (three, 32px, nothing round them; a miss costs one).
 Each puzzle of the run is a pill as on Rated. Two rows of eight show beside the board; in a longer run the first pill is a count
 ("+676") that opens This run, a window with every one (All / Missed). On a phone they're one row that scrolls through the whole run.
 A pill opens its puzzle on the board during the run too: it counts for nothing, the clock runs on, the boxes say how it went, and Resume in
 the main blue (or the lilac pill) goes back to the puzzle you were on, from its first move. No links to other sites.
 The settings button opens a window, not a menu: Puzzle types (a second page, with Back), Each run (only with two or
-more types picked) and Start at, every choice a button as Play's times. No settings button during a run: on a computer Focus is across from the arrows, round like them, and opens to its word ("Leave focus" while it's on) as you point at it; Play against computer comes in beside it on a finished run's puzzle.
-Every number is Saira (--font-score), the settings window's too; the modes, the move text and New best are Saira's bold italic (--font-lean, a 9 KB cut
-in src/fonts); other words, window titles too, are Cabin. A new best has a tag in the main blue (28px, slanted 12°, white words) beside the score, and your XP is a chip as tall as it.
-In a run a box is never narrower than its text ("Discovered attack"); phones under 820px tall have no room for the boxes, so with types picked the type is beside the score instead.
+more types picked) and Start at, every choice a button as Play's times. No settings button during a run, and no Focus here at all. Play against computer is across from the arrows on a finished run's puzzle.
+Every number is Saira (--font-score), the settings window's too; the move text and New best are Saira's bold italic (--font-lean, a 9 KB cut
+in src/fonts); other words, window titles too, are Cabin. A new best has a tag in the main blue (28px, slanted 12°, white words) beside the score, and your XP is a 30px chip at its right; on a phone it's level with the back arrow, at the page's right edge, as on Second chance.
 Once it's over the page is only how the run went, with no modes and no settings: Play again, which goes to the start page with the same mode picked (as from page to page: turnPage, router.ts), and six boxes
-(played, accuracy, best in a row, time, per puzzle, hardest solved). The run's puzzles take
+(attempted, accuracy, longest streak, total time, avg time, hardest solved; with a clock the fastest solve in place of the total), each with a solid icon 13px tall (14px on a phone) in a room of its own, so the words line up. The run's puzzles take
 the big board's place: "Puzzles played" with All / Missed at the right, then small boards four across, scrolling in the board's height
 and drawn 48 at a time, each with its rating as a pill and your time. One opens on the big board to try again, with Analyse
 (solution included) and Results; Play against computer comes once it's solved. Coming back finds the results as they were.
