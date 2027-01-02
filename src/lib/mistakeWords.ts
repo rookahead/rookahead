@@ -41,7 +41,7 @@ export function storyLine(plan: LinePlan, m: Mistake): string {
   const it = castled ? 'Castling' : `Your ${piece} move`
   if (plan.allowed) return plan.allowed.replace(/^It(?='s| )/, it)
   const allowed = whatItAllowed('draw', m.fen, m.played, m.reply, m.playedScore)
-  if (allowed.kind === 'material') return pick(m.id, [`${it} loses material instead.`, plan.kind === 'mate' ? `${it} loses material, with mate on the board.` : `${it} gives material away. It could have gone the other way.`, `${castled ? it : `That ${piece} move`} costs you material.`])
+  if (allowed.kind === 'material') return pick(m.id, [`Last time, ${castled ? 'castling' : `your ${piece} move`} lost material.`, plan.kind === 'mate' ? `${it} loses material, with mate on the board.` : `${it} gives material away. It could have gone the other way.`, `${castled ? it : `That ${piece} move`} costs you material.`])
   if (allowed.kind !== 'plain' && allowed.kind !== 'pawn') return allowedWords('draw', allowed).replace(/^It(?='s| )/, it)
   const mate = plan.kind === 'mate'
   if (castled) return pick(m.id, ['You castled. Safe, but it was their king in trouble.', 'You castled. Your king could wait, this couldn’t.'].slice(mate ? 0 : 1))

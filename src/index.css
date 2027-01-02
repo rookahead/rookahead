@@ -16728,6 +16728,8 @@ a.gs-brand:focus-visible {
 
 .rp-facts dt svg {
   flex: none;
+  /* (On half a pixel a browser cuts a round one flat at its box's edge.) */
+  overflow: visible;
   width: 17px;
   height: 17px;
 }
@@ -18525,7 +18527,7 @@ a.gs-brand:focus-visible {
   }
 
   /* The arrows halfway between the boxes and the buttons. */
-  .puzzles-page:has(.rated-board) .rp-float:not(.placed) {
+  .puzzles-page:has(.rated-board:not(.puzzle-mistakes)) .rp-float:not(.placed) {
     bottom: calc(66px + var(--safe-bottom));
   }
 }
@@ -18546,6 +18548,10 @@ a.gs-brand:focus-visible {
 
   .puzzles-page.solving .rated-board .puzzle-above .rp-coach {
     margin-inline: calc(-1 * var(--in));
+  }
+
+  .puzzles-page.solving .rated-board.puzzle-mistakes .puzzle-above {
+    margin: 0 calc(-1 * var(--in));
   }
 
   .puzzles-page.solving .rated-board .rp-under-board {
@@ -19208,7 +19214,7 @@ a.gs-brand:focus-visible {
 .mk-xp .xp-chip.xp-chip {
   height: 30px;
   padding: 0 9px 2px;
-  border-radius: 6px;
+  border-radius: 7px;
   font-size: 16px;
 }
 
@@ -19236,13 +19242,9 @@ a.gs-brand:focus-visible {
 /* Says which puzzle it is and opens more: Daily's day in a pill, and the game a puzzle of yours is from, square as the board under it. */
 .dp-key,
 .mk-key {
-  border: 1px solid var(--surface-4);
+  border: 0;
   border-radius: 999px;
   background: var(--card);
-}
-
-.dp-key {
-  border: 0;
 }
 
 .dp-key:hover,
@@ -19250,12 +19252,7 @@ a.gs-brand:focus-visible {
   background: var(--card-hover);
 }
 
-:root[data-theme='light'] .dp-key {
-  background: var(--rp-fill);
-}
-
-:root[data-theme='light'] :is(.mk-key, .mk-time) {
-  border-color: color-mix(in srgb, var(--brand) 20%, #ffffff);
+:root[data-theme='light'] :is(.dp-key, .mk-key, .mk-time) {
   background: var(--rp-fill);
 }
 
@@ -19380,7 +19377,6 @@ a.gs-brand:focus-visible {
   align-items: center;
   justify-content: center;
   gap: 5px;
-  border: 1px solid var(--surface-4);
   border-radius: 8px;
   background: var(--card);
   color: var(--rp-ink);
@@ -19395,6 +19391,10 @@ a.gs-brand:focus-visible {
 
 /* The coach over its box. The box is a wash of the main blue that fades out below, green once it's solved and red after a
    miss. Its colours are the dark page's in both themes, so it's as strong on the light one. */
+.mk-coach .home-coach-face {
+  position: relative;
+}
+
 .home-top.mk-coach {
   position: relative;
   display: flex;
@@ -19624,8 +19624,12 @@ a.gs-brand:focus-visible {
   }
 
   .puzzle-mistakes .mk-coach .home-coach-face {
-    width: 52px;
-    height: 52px;
+    width: 64px;
+    height: 64px;
+  }
+
+  .mk-box::before {
+    left: 22px;
   }
 
   /* A short window: four steps still fit without scrolling. */
@@ -19749,100 +19753,116 @@ a.gs-brand:focus-visible {
     stroke-linejoin: round;
   }
 
-  /* Daily's thin boxes: one for the two who played, "vs" between them, and one for the time. (4px at the top:
-     a name's line has room under it, so it all looked high.) */
+  /* The two who played with nothing behind them, White's piece on white and Black's on black; hollow swords and the time between them. */
   .mk-facts {
     flex: 1;
     min-width: 0;
-    display: flex;
-    gap: 8px;
-  }
-
-  .mk-facts > div {
-    min-width: 0;
-    padding: 4px 10px 0;
-    border: 1px solid var(--border-strong);
-    border-radius: 8px;
-  }
-
-  .mk-pair {
-    flex: 1;
-    display: flex;
-  }
-
-  .mk-who,
-  .mk-fast {
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     align-items: center;
-    justify-content: center;
-    gap: 3px;
-  }
-
-  :is(.mk-who, .mk-fast) > span {
-    height: 28px;
-    display: flex;
-    align-items: center;
-    gap: 7px;
+    gap: 10px;
+    padding: 0 2px;
   }
 
   .mk-who {
-    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
   }
 
-  .mk-fast {
-    flex: none;
+  .mk-who.black {
+    flex-direction: row-reverse;
+    text-align: right;
   }
 
-  .mk-pair > em {
-    flex: none;
-    width: 32px;
-    align-self: center;
-    color: var(--muted);
-    font: 600 14px/1 var(--font-ui);
-    text-align: center;
+  .mk-who > span:last-child {
+    min-width: 0;
+    display: grid;
+    gap: 4px;
   }
 
   .mk-facts b {
-    max-width: 100%;
     overflow: hidden;
-    color: var(--text);
-    font: 700 15px/19px var(--font-ui);
+    color: var(--num);
+    font: 700 16px/19px var(--font-ui);
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
   .mk-facts small {
-    color: var(--muted);
-    font: 550 15px/1 var(--font-ui);
+    color: var(--name);
+    font: 600 14px/1 var(--font-score);
   }
 
-  .mk-facts .mk-face {
-    width: 28px;
-    height: 28px;
+  .mk-facts .mk-who .mk-face {
     border: 0;
+    background: #f4f4f5;
+    color: #1c1c1e;
   }
 
-  .mk-facts .speed-icon {
-    width: 22px;
-    height: 22px;
+  .mk-facts .mk-who.black .mk-face {
+    background: #1c1c1e;
+    box-shadow: 0 0 0 1.5px #5b5b60;
+    color: #f4f4f5;
   }
 
-  /* The smallest phones: both names still whole. */
-  @media (max-width: 380px) {
-    .mk-facts > div {
-      padding-inline: 8px;
+  .mk-who .default-face.default-face {
+    fill: currentColor;
+  }
+
+  .mk-vs {
+    display: grid;
+    justify-items: center;
+    gap: 4px;
+    color: var(--name);
+    font: 600 13px/1 var(--font-score);
+    white-space: nowrap;
+  }
+
+  .mk-vs svg {
+    width: 24px;
+    height: 24px;
+    overflow: visible;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.35;
+    stroke-linejoin: round;
+  }
+
+  /* The smallest phones: most names still whole. */
+  @media (max-width: 400px) {
+    .mk-facts,
+    .mk-who {
+      gap: 6px;
     }
 
-    .mk-pair > em {
-      width: 26px;
-      font-size: 13px;
+    .mk-facts .mk-who .mk-face {
+      width: 30px;
+      height: 30px;
     }
 
     .mk-facts b {
       font-size: 14px;
     }
+  }
+
+  /* Whose move it is, at the headline's end; under it when they don't fit. */
+  .home-top .mk-box h1:has(.mk-turn) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2px 10px;
+  }
+
+  .mk-turn.mk-turn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--text-2);
+    font: 600 14px/20px var(--font-ui);
+    white-space: nowrap;
   }
 
   /* The arrows between the foot's buttons, as Sprint's, so they're off the coach's box. */
@@ -32867,6 +32887,12 @@ a.blog-card:not(.latest) .blog-card-desc {
 }
 
 /* (Its buttons as Rated's: a step lighter than the card.) */
+/* (Second chance has them from Rated, with a smaller row over the board.) */
+.puzzles-page .rated-board.puzzle-mistakes {
+  --panel-w: 440px;
+  --player-h: 48px;
+}
+
 .puzzles-page .daily-page {
   --rp-fill: #333333;
   --rp-ink: #ebedff;
@@ -32981,6 +33007,7 @@ a.blog-card:not(.latest) .blog-card-desc {
 .dp-facts svg {
   width: 18px;
   height: 18px;
+  overflow: visible;
   fill: currentColor;
 }
 

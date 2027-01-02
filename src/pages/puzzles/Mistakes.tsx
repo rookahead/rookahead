@@ -12,6 +12,7 @@ import { CoachFace } from '../../components/CoachFace'
 import { Link } from '../../components/Link'
 import { OpenGameDialog } from '../../components/LoadGameDialog'
 import { NavIcon } from '../../components/NavIcons'
+import { SWORDS } from '../../components/PeopleIcons'
 import { PuzzleIcon } from '../../components/PuzzleIcons'
 import { NavItemIcon } from '../../components/Sidebar'
 import { SpeedIcon } from '../../components/SpeedIcon'
@@ -25,6 +26,7 @@ import { usePuzzleCode } from '../../hooks/usePuzzleCode'
 import { useAccount } from '../../lib/account'
 import { LEFT_ALONE_MS, useAwake } from '../../lib/awake'
 import type { Color } from '../../lib/evaluation'
+import type { Beat } from '../../lib/cassie'
 import { formatTimeControl } from '../../lib/chesscom'
 import { keeps } from '../../lib/endgame'
 import { isLichessUrl } from '../../lib/lichess'
@@ -45,7 +47,7 @@ import { playSound } from '../../lib/sound'
 import { mainline, mainlineToPgn } from '../../lib/tree'
 import { ANALYSE } from '../../lib/nav'
 import { logUse } from '../../lib/usage'
-import { CassieFace, EmptyBoard, lastMoveOf, FloatingArrows, PuzzleLayout, toMove, useStepKeys, walk, type ViewProps } from './shared'
+import { CassieFace, EmptyBoard, lastMoveOf, FloatingArrows, PuzzleLayout, toMove, useStepKeys, walk, type ViewProps, sideName } from './shared'
 
 /** The finished puzzle you left for the Analysis board or to play on: Back lands on it, as you left it. */
 interface LeftAt {
@@ -179,19 +181,35 @@ interface Told {
   steps?: string[]
   /** Once it's over: what you got out of it. */
   won?: string
+  /** Whose move it is, while you look (said on a phone). */
+  turn?: Color
+}
+
+/** What has just happened, for the coach's face: each one plays once. */
+interface Cue {
+  what: Beat
+  n: number
 }
 
 /** The coach over its box. Every step stays: the box fills as you find the moves. */
-function MistakeCoach({ told: { head, tone = '', notes = [], steps = [], won }, happy, moodKey, go }: { told: Told; happy: boolean; moodKey: string; go: ReactNode }) {
+function MistakeCoach({ told: { head, tone = '', notes = [], steps = [], won, turn }, happy, moodKey, beat, go }: { told: Told; happy: boolean; moodKey: string; beat?: Cue; go: ReactNode }) {
   return (
     <section className={`home-top mk-coach ${tone}`} role="status">
       <span className="home-coach-face">
-        <CoachFace happy={happy} moodKey={`${moodKey}:${head}`} />
+        <CoachFace happy={happy} moodKey={`${moodKey}:${head}`} beat={beat} />
         <CoachBeta />
       </span>
       <div className={`mk-box ${won && steps.length > 3 ? 'long' : ''}`}>
         <div className="mk-told">
-          <h1>{head}</h1>
+          <h1>
+            {head}
+            {turn && (
+              <span className="mk-turn sp-say">
+                <i className={turn} aria-hidden />
+                {sideName(turn)} to move
+              </span>
+            )}
+          </h1>
           {notes.map((s) => (
             <p key={s}>{s}</p>
           ))}
@@ -215,10 +233,10 @@ function MistakeCoach({ told: { head, tone = '', notes = [], steps = [], won }, 
  * coach with its box, which has the buttons at its foot, and the arrows under it. Phones: the same in one column, the coach's box under the board, the buttons at the foot and
  * the arrows floating.
  */
-function MistakePage(props: { board: ReactNode; told: Told; happy?: boolean; moodKey: string; go: ReactNode; arrows?: ReactNode; corner?: ReactNode; number?: ReactNode; headerSlot?: HTMLElement | null }) {
-  const { board, told, happy = false, moodKey, go, arrows, corner, number, headerSlot } = props
+function MistakePage(props: { board: ReactNode; told: Told; happy?: boolean; moodKey: string; beat?: Cue; go: ReactNode; arrows?: ReactNode; corner?: ReactNode; number?: ReactNode; headerSlot?: HTMLElement | null }) {
+  const { board, told, happy = false, moodKey, beat, go, arrows, corner, number, headerSlot } = props
   const phone = useMediaQuery('(max-width: 1140px)')
-  const coach = <MistakeCoach told={told} happy={happy} moodKey={moodKey} go={!phone && go} />
+  const coach = <MistakeCoach told={phone ? told : { ...told, turn: undefined }} happy={happy} moodKey={moodKey} beat={beat} go={!phone && go} />
   const xp = (
     <span className="rated mk-xp">
       <XpChip />
@@ -226,7 +244,7 @@ function MistakePage(props: { board: ReactNode; told: Told; happy?: boolean; moo
   )
   return (
     <PuzzleLayout
-      className="puzzle-rated rated-page puzzle-mistakes"
+      className="puzzle-rated rated-page rated-board puzzle-mistakes"
       head={null}
       bare
       above={number || <span />}
@@ -296,8 +314,8 @@ function PhoneBar({ slot, id, onOpen }: { slot?: HTMLElement | null; id?: ReactN
 
 /**
  * Over the board, as wide as it: the puzzle's own ID, then the game it's from (who played whom, their ratings, how fast). It
- * opens how many wait, by type. How fast it was is a pill beside it. Phones: the ID is in the header, and the two who played share
- * one of Daily's thin boxes, and the time has its own.
+ * opens how many wait, by type. How fast it was is a pill beside it. Phones: the ID is in the header, and over the board the two who
+ * played, with crossed swords and the time between them.
  */
 function MistakeKey({ left, at, ids, headerSlot, open, onOpen, onClose }: { headerSlot?: HTMLElement | null; left: MistakePuzzle[]; at?: MistakePuzzle; ids?: string[]; open: boolean; onOpen: () => void; onClose: () => void }) {
   const code = usePuzzleCode(at?.game[at.color] ?? '')
@@ -305,7 +323,7 @@ function MistakeKey({ left, at, ids, headerSlot, open, onOpen, onClose }: { head
   const time = at?.game.time && formatTimeControl(at.game.time)
   const id = at && code && `#${code}${puzzleNumber(ids, at.id)}`
   const face = useFaces(at)
-  const speed = time && <SpeedIcon speed={speedOf(time, isLichessUrl(at.gameKey) ? 'lichess' : 'chesscom')} time={time} />
+  const speed = !phone && time && <SpeedIcon speed={speedOf(time, isLichessUrl(at.gameKey) ? 'lichess' : 'chesscom')} time={time} />
   const elo = { white: at?.game.whiteElo, black: at?.game.blackElo }
   return (
     <>
@@ -314,26 +332,23 @@ function MistakeKey({ left, at, ids, headerSlot, open, onOpen, onClose }: { head
           <PhoneBar slot={headerSlot} id={id || (at ? '\u00a0' : 'Your puzzles')} onOpen={onOpen} />
           {at && (
             <div className="mk-facts">
-              <div className="mk-pair">
-                {SIDES.map((c) => (
-                  <Fragment key={c}>
-                    {c === 'black' && <em>vs</em>}
-                    <div className="mk-who">
-                      <span>
-                        {face(c)}
-                        {elo[c] && <small>{elo[c]}</small>}
-                      </span>
-                      <b>{at.game[c]}</b>
+              {SIDES.map((c) => (
+                <Fragment key={c}>
+                  {c === 'black' && (
+                    <div className="mk-vs">
+                      {SWORDS}
+                      {time && <span>{time}</span>}
                     </div>
-                  </Fragment>
-                ))}
-              </div>
-              {time && (
-                <div className="mk-fast">
-                  <span>{speed}</span>
-                  <b>{time}</b>
-                </div>
-              )}
+                  )}
+                  <div className={`mk-who ${c}`}>
+                    {face(c)}
+                    <span>
+                      <b>{at.game[c]}</b>
+                      {elo[c] && <small>{elo[c]}</small>}
+                    </span>
+                  </div>
+                </Fragment>
+              ))}
             </div>
           )}
         </>
@@ -732,7 +747,26 @@ function MistakeSolver({ turn, mistake, back, upcoming, more, number, headerSlot
               // What you played first; where to look once it's your turn. Your moves take their place as you find them.
               notes: hinted ? [hintLine(fens[lastPly], plan!.moves[line.length])] : phase === 'planning' || solution.length ? [] : phase === 'story' ? opening.slice(0, storyPlayed ? 1 : 0) : opening,
               steps: solution,
+              turn: plan ? mistake.color : undefined,
             }
+  // The coach's face goes with it: your go, a hint, a right move, a miss, and how it ended.
+  const first = line.length < 2
+  const now: Beat | null =
+    phase === 'wrong' || phase === 'slower'
+      ? line.length ? 'missed' : 'stumped'
+      : phase === 'solved'
+        ? stuck ? 'after' : 'solved'
+        : phase === 'shown'
+          ? 'after'
+          : phase === 'reply'
+            ? first || stuck ? 'right' : 'again'
+            : hinted ? 'hint' : null
+  const [was, setWas] = useState<Beat | null>(null)
+  const [beat, setBeat] = useState<Cue>({ what: back ? 'after' : 'new', n: 0 })
+  if (now !== was) {
+    setWas(now)
+    if (now) setBeat((b) => ({ what: now, n: b.n + 1 }))
+  }
   const wrong = phase !== 'story' && phase !== 'checking' && Boolean(tried)
   // The move you played, as its verdict: before the story plays it, and while you look for a better one.
   const yourMistake: DrawShape = { orig: mistake.played.slice(0, 2) as Key, dest: mistake.played.slice(2, 4) as Key, brush: `verdict-${mistake.cls}` }
@@ -832,6 +866,7 @@ function MistakeSolver({ turn, mistake, back, upcoming, more, number, headerSlot
       }
       told={told}
       happy={phase === 'solved'}
+      beat={beat}
       moodKey={`${turn}:${phase === 'solved' || phase === 'wrong' ? phase : ''}:${storyPlayed}`}
       go={go}
       number={number}

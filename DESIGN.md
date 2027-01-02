@@ -632,7 +632,7 @@ time (rookahead.arrows.v1); a tap opens it into both arrows, towards the middle 
 (.puzzles-page.solving), other boards go edge to edge. Every board you move on is square there; on a computer it has 8px corners. Under 860px high it closes up a little;
 under 720px Rating goes beside its number.
 
-**Rated alone** (`.rated-board`; Sprint, Daily and Second chance keep the sizes above): the board leads and the column beside it
+**Rated alone** (`.rated-board`; Sprint and Daily keep the sizes above; Second chance has its colours, its buttons and on phones its board, and the coach reacts as here): the board leads and the column beside it
 steps back. The column is 360px, the coach 64px in a 60px row (48px on a phone under 860px tall). While you solve on a computer
 the last results are out of sight, their room kept; a past puzzle on the board brings them back. In dark the buttons are #333333
 under #ebedff words, a step lighter than the boxes. Names are small (Rating 12.5px, the boxes' 11.5px; 13px and 12.5px on a phone) in the text colour at 80%, what they
@@ -671,8 +671,8 @@ Over it, exactly as wide and as square, a chip in two lines: the name and the pu
 letters that are the player's, then their count from 1), under it who played whom and their ratings, with both
 players' pictures at the left and the arrow at the right, both level with the chip's middle. It opens Your puzzles, how many
 wait by type. The time control is a pill of its own beside it, the speed's mark over the time. Phones: the name over the ID in
-the middle of the header, as Daily's (it opens Your puzzles), and over the board Daily's thin boxes, one for both players
-(picture and rating over the name, "vs" between them) and one for the time. The coach's face has Game review's Beta tag.
+the middle of the header, as Daily's (it opens Your puzzles), and over the board the two players with nothing behind them,
+the pictures at the outer edges (a piece is dark on white for White, white on black for Black), hollow crossed swords over the time between them in the names' grey (no colour of its own). In the box, whose move it is at the headline's end while you look. The coach's face has Game review's Beta tag.
 Beside the board: your XP alone at the top right, the coach's face, and its box, dark in both
 themes (navy while you look, green when you find it, red for a wrong try) with a bold italic headline, a short explanation,
 a step per move, and once it's over what you got out of it, in bold italics. What the coach says is read from the position
