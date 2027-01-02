@@ -1,4 +1,5 @@
-// Board sounds, synthesised with the Web Audio API; only the Brilliant landing is a file (CC0 recordings, see `slam`).
+// Board sounds, synthesised with the Web Audio API, but for the Brilliant landing (a file of CC0 recordings, see `slam`)
+// and a move's own sound (see `MOVE`).
 // Every sound is built from two parts: a "tap" (a wooden piece meeting the board) and
 // a "chime" (a soft bell, for the moments that deserve a little ceremony).
 import slamFile from '../assets/legendary.wav'
@@ -144,6 +145,34 @@ function tap(out: AudioNode, t: number, { gain = 1, pitch = 1, bright = 1, ring 
     g.gain.value = level * gain * q * LOUDNESS
     strike.connect(band).connect(g).connect(out)
   }
+}
+
+/**
+ * A move's own sound: 16-bit mono samples at 24 kHz, in base64. Its licence lets it play here but not be passed on, so it
+ * isn't in this repository: the site's build gets it from its settings. Without it a move is a wooden tap.
+ */
+const MOVE: string | undefined = import.meta.env.VITE_MOVE_SOUND
+const MOVE_RATE = 24000
+/** Fills the room that the Normal volume leaves. */
+const MOVE_GAIN = 1.2
+let recorded: AudioBuffer | null = null
+
+/** A piece landing on a quiet move, always the same. */
+function land(out: AudioNode, t: number, volume: number) {
+  if (!MOVE) return tap(out, t)
+  const { ctx } = audio()
+  if (!recorded) {
+    const samples = new Int16Array(Uint8Array.from(atob(MOVE), (c) => c.charCodeAt(0)).buffer)
+    recorded = ctx.createBuffer(1, samples.length, MOVE_RATE)
+    recorded.getChannelData(0).set(Float32Array.from(samples, (v) => v / 32768))
+  }
+  const source = ctx.createBufferSource()
+  source.buffer = recorded
+  const g = ctx.createGain()
+  // Loud has no room left: any more would distort.
+  g.gain.value = Math.min(MOVE_GAIN, 1 / volume)
+  source.connect(g).connect(out)
+  source.start(t)
 }
 
 /** A soft bell: a sine with a quieter octave above it. */
@@ -352,7 +381,7 @@ export function playSound(kind: SoundKind, volume: number) {
     }
     switch (kind) {
       case 'move':
-        tap(out, t)
+        land(out, t, volume)
         break
       case 'premove':
         // A light, high click: the move is queued, not played.
