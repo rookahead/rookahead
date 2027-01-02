@@ -8,8 +8,13 @@ const FORK = puzzle('AZ5C4 6Q1/2k1p2p/5n2/5q2/2pP4/3bPNK1/1P3PPP/2B4R_w_-_-_9_20
 
 describe('before it’s over', () => {
   it('gives nothing away', () => {
-    const said = [0, 1, 2, 3, 4, 5].flatMap((n) => [askLine(n), rightLine(n, 1, true), rightLine(n, 2, true), wrongLine(n)])
+    const said = [0, 1, 2, 3, 4, 5].flatMap((n) => [askLine(n), askLine(n, true), rightLine(n, 1, true), rightLine(n, 2, true), wrongLine(n)])
     for (const line of said) expect(line).not.toMatch(/mate|check|captur|sacrific|fork|pin|loose|wins?\b|pawn|knight|bishop|rook|queen|king/i)
+  })
+
+  it('tells you to take your time only once you have', () => {
+    for (let n = 0; n < 12; n++) expect(askLine(n)).not.toContain('Take your time')
+    expect(askLine(0, true)).toBe('Take your time. I’ll wait.')
   })
 
   it('names only the piece on a hint', () => {

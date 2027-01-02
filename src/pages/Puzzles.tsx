@@ -28,7 +28,7 @@ import { writeSession } from '../lib/session'
 import { dailyLine, nextRatedLine, nextThemeLine } from '../lib/puzzleData'
 import { levelUpNow } from '../lib/myXp'
 import { THEME_KEYS } from '../lib/puzzleThemes'
-import { askLine, hintLine, overLine, rightLine, turnOf, wrongLine } from '../lib/puzzleTalk'
+import { askLine, hintLine, overLine, rightLine, turnOf, WAIT_AFTER, wrongLine } from '../lib/puzzleTalk'
 import { dailyNumber, dayDate, dayNumber, DIFFICULTY, localDayNumber, mainTheme, numberedDay, parsePuzzleLine, playerColor, positionAfter, themeLabels, themeName, type Difficulty, type Puzzle } from '../lib/puzzles'
 import { dailyDone, dailySlip, loadProgress, recordDay, recordRated, saveProgress, startRated, type PuzzleProgress } from '../lib/puzzleStore'
 import { dailyNo, isPuzzleHub, navigate, puzzleTab, puzzleTheme, usePathname, type PuzzleTab } from '../lib/router'
@@ -575,7 +575,6 @@ function useSolveSeconds(id: string, running: boolean): [number, () => void] {
   return [clock.id === id ? clock.seconds : 0, reset]
 }
 
-
 /**
  * Solving a Lichess puzzle at your own pace (Rated and Daily). The rook says what to look for and how each
  * move went; the numbers, the clock and one clear next step follow. On a phone the rook's line sits over the
@@ -706,7 +705,7 @@ function Solver({ kind, puzzle, settings, animations, score, counted, replayed, 
         ? { tone: 'bad', label: 'Not that one', line: wrongLine(slips), mood: 'ouch' }
         : s.lastResult === 'correct' && !s.viewing
           ? { tone: 'good', label: 'Best move', line: rightLine(turnNo, found, !s.solve.failed && !hinted), mood: 'pleased' }
-          : { tone: 'turn', label: toMove, line: askLine(turnNo), mood: 'neutral' }
+          : { tone: 'turn', label: toMove, line: askLine(turnNo, s.solve.played.length === 1 && seconds >= WAIT_AFTER), mood: 'neutral' }
   const coach = <PuzzleCoach {...say} color={color} moodKey={`${puzzle.id}:${s.solve.played.length}:${say.label}:${hintSquare ?? ''}`} />
 
   const took = !s.over ? undefined : finished && !redo ? null : seconds

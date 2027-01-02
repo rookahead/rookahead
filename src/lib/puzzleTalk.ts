@@ -5,7 +5,10 @@ import { ideaOf, type PieceType, type Puzzle } from './puzzles'
 
 const NAMES: Record<PieceType, string> = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' }
 
-const ASK = ['Your move.', 'Take your time. I’ll wait.', 'Something’s here. Go find it.', 'Look twice. Then move.']
+const ASK = ['Your move.', 'Something’s here. Go find it.', 'Look twice. Then move.']
+const WAIT = 'Take your time. I’ll wait.'
+/** How long you look at a puzzle before she says so, in seconds. */
+export const WAIT_AFTER = 30
 const RIGHT = ['Good. Not done yet.', 'Yes. Keep at it.']
 const AGAIN = ['Oh, you see it!!', 'You’re not guessing, are you?']
 const WRONG = ['Nope.', 'Nice try. No.']
@@ -27,8 +30,8 @@ export function turnOf(id: string): number {
   return turn
 }
 
-/** While it's yours to find. */
-export const askLine = (n: number) => at(ASK, n)
+/** While it's yours to find. `waited`: you've looked at it a good while without a move. */
+export const askLine = (n: number, waited = false) => (waited ? WAIT : at(ASK, n))
 
 /** Hint: the piece, and no more. */
 export const hintLine = (piece: PieceType) => `It’s this ${NAMES[piece]}. The rest is on you.`

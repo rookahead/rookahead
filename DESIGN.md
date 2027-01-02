@@ -586,7 +586,7 @@ marks the row under the pointer. The words never change colour; only the highlig
 their own colours (the board's blue, pink). Sign up is the board's light square muted (#8396c6, navy words) in dark and the light page's button blue in light. It switches at once, with
 no fades.
 
-**Rated puzzles page** (`.rated-page`, the themes too): Home's coach over the board, its line alone, with the clock at the row's end
+**Rated puzzles page** (`.rated-page`, the themes too): Home's coach over the board, its line alone in 15px, with the clock at the row's end
 while you solve, 20px over the board. She says nothing about what the puzzle is until it's over, then the idea: with a joke after a clean solve, plainly after a miss or a hint (lib/puzzleTalk.ts). No Solved or Missed over it, and no colour: the rating's change tells. On a computer the board is about as big as Analysis's; Daily's and Sprint's are the same size in the same place. At the foot of the column beside it, over the arrows, your last sixteen in two rows of
 eight pills (32px high, 7px corners) that never move (both rows have their room from the first pill): the rating change, white on the board's blue for a solve
 and red for a miss (a tick or a cross when Rated is off). The puzzle on the board waits as an empty lilac
