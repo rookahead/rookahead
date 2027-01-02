@@ -16923,14 +16923,6 @@ a.gs-brand:focus-visible {
     color: var(--text);
   }
 
-  .rp-focus-turn.good {
-    color: var(--goal-done);
-  }
-
-  .rp-focus-turn.bad {
-    color: var(--danger);
-  }
-
   .rp-focus-row .puzzle-time {
     flex-shrink: 0;
     font-size: 15px;

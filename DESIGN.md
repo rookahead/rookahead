@@ -586,14 +586,14 @@ marks the row under the pointer. The words never change colour; only the highlig
 their own colours (the board's blue, pink). Sign up is the board's light square muted (#8396c6, navy words) in dark and the light page's button blue in light. It switches at once, with
 no fades.
 
-**Rated puzzles page** (`.rated-page`, the themes too): Home's coach over the board, its line alone while you solve, then under
-Solved or Missed, with the clock at the row's end, 20px over the board. On a computer the board is about as big as Analysis's; Daily's and Sprint's are the same size in the same place. At the foot of the column beside it, over the arrows, your last sixteen in two rows of
+**Rated puzzles page** (`.rated-page`, the themes too): Home's coach over the board, its line alone, with the clock at the row's end
+while you solve, 20px over the board. She says nothing about what the puzzle is until it's over, then the idea: with a joke after a clean solve, plainly after a miss or a hint (lib/puzzleTalk.ts). No Solved or Missed over it, and no colour: the rating's change tells. On a computer the board is about as big as Analysis's; Daily's and Sprint's are the same size in the same place. At the foot of the column beside it, over the arrows, your last sixteen in two rows of
 eight pills (32px high, 7px corners) that never move (both rows have their room from the first pill): the rating change, white on the board's blue for a solve
 and red for a miss (a tick or a cross when Rated is off). The puzzle on the board waits as an empty lilac
 pill. A pill opens its puzzle again on the board, played without counting (Jump to next puzzle waits), and is ringed inside its edge while
 it's there; an unfinished puzzle waits, and its lilac pill, or Resume in Next's place, goes back to it. No panel beside the board: the
 settings button level with the coach, as on Play, with two sliders on it in place of the nut; their knobs slide across as it opens. It opens a window that grows out of it, as Sprint's (a 1px line under its title, 18px to what's in it): Difficulty, all five on show as buttons, then a switch each for
-Rated, Jump to next puzzle, Coach hint (off: the coach always says "Find the best move.", in Daily's note too) and Piece animations. A theme's page is the same page, with no name over it. Level with
+Rated, Jump to next puzzle and Piece animations. A theme's page is the same page, with no name over it. Level with
 the board's top, buttons as big as their words: 44px high, 8px corners (the page's boxes and chips too, the last results 7px), 16px words (Next puzzle, alone on its blue, 17px), filled, no ring: --surface-3 in dark; in light the main blue at 8% in white, under words in the main blue 16% into black, and the round keys at 11% in white pills.
 Hint is at the left, whose move it is at the right end (a 12px square of their colour, with a 1px line only where it's close to the page's:
 black in dark, white in light). Once it's over Hint slides
