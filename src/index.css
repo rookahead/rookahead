@@ -18654,16 +18654,16 @@ a.gs-brand:focus-visible {
 }
 
 /* A box is never narrower than what it says: the others give a long type's name ("Discovered attack") their room. */
-.rated-page .rp-facts:not(.sr-facts, .dp-facts) div {
+.rated-page .rp-facts:not(.sr-facts) div {
   min-width: max-content;
 }
 
 @media (max-width: 430px) {
-  .rated-page .rp-facts:not(.sr-facts, .dp-facts) {
+  .rated-page .rp-facts:not(.sr-facts) {
     gap: 6px;
   }
 
-  .rated-page .rp-facts:not(.sr-facts, .dp-facts) div {
+  .rated-page .rp-facts:not(.sr-facts) div {
     padding-inline: 10px;
   }
 }
@@ -19241,12 +19241,20 @@ a.gs-brand:focus-visible {
   background: var(--card);
 }
 
+.dp-key {
+  border: 0;
+}
+
 .dp-key:hover,
 .mk-key:hover {
   background: var(--card-hover);
 }
 
-:root[data-theme='light'] :is(.dp-key, .mk-key, .mk-time) {
+:root[data-theme='light'] .dp-key {
+  background: var(--rp-fill);
+}
+
+:root[data-theme='light'] :is(.mk-key, .mk-time) {
   border-color: color-mix(in srgb, var(--brand) 20%, #ffffff);
   background: var(--rp-fill);
 }
@@ -32858,6 +32866,12 @@ a.blog-card:not(.latest) .blog-card-desc {
   letter-spacing: 0;
 }
 
+/* (Its buttons as Rated's: a step lighter than the card.) */
+.puzzles-page .daily-page {
+  --rp-fill: #333333;
+  --rp-ink: #ebedff;
+}
+
 .dp-row {
   display: flex;
   gap: 8px;
@@ -32919,23 +32933,87 @@ a.blog-card:not(.latest) .blog-card-desc {
   stroke: none;
 }
 
-/* The time left, and who solved it. */
-.dp-facts.rp-facts div {
-  flex-grow: 1;
-  animation: none;
+/* The time left, how many solved it, and the comments: one plain line, a thin rule between them. */
+.dp-facts {
+  flex: none;
+  align-self: center;
+  display: flex;
+  height: 24px;
+  margin-block: 2px 4px;
+  color: color-mix(in srgb, var(--text) 80%, var(--card));
+  font: 500 16px/24px var(--font-ui);
+  white-space: nowrap;
 }
 
-.dp-facts.rp-facts dd {
+.dp-facts > * {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 9px;
-  height: 24px;
-  margin-top: 7px;
-  font: 600 18px/24px var(--font-score);
+  gap: 7px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
 }
 
-.dp-facts .dp-words {
-  font: 600 16px/1 var(--font-ui);
+.dp-facts > * + * {
+  margin-left: 16px;
+  padding-left: 17px;
+}
+
+.dp-facts > * + *::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 4px;
+  bottom: 4px;
+  width: 1px;
+  background: color-mix(in srgb, var(--text) 16%, transparent);
+}
+
+.dp-facts b {
+  color: var(--text);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.dp-facts svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+
+/* (Two pawns, drawn smaller in their box.) */
+.dp-facts svg.solid {
+  width: 21px;
+  height: 21px;
+  margin-right: -2px;
+}
+
+.dp-facts button {
+  cursor: pointer;
+}
+
+/* A finger's room round it. */
+.dp-facts button::after {
+  content: '';
+  position: absolute;
+  inset: -10px -12px -10px 0;
+}
+
+.dp-facts button:active:not(:disabled) {
+  opacity: 0.7;
+}
+
+.dp-facts button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.dp-facts .dp-lock {
+  width: 15px;
+  height: 15px;
 }
 
 .dp-faces {
@@ -32956,7 +33034,7 @@ a.blog-card:not(.latest) .blog-card-desc {
 .dp-card {
   display: flex;
   flex-direction: column;
-  border-radius: 10px;
+  border-radius: 12px;
   background: var(--card);
 }
 
@@ -34227,74 +34305,23 @@ a.blog-card:not(.latest) .blog-card-desc {
     fill: currentColor;
   }
 
-  .dp-stats {
-    flex: none;
-    display: flex;
-    gap: 8px;
+  .dp-facts {
+    margin-block: 6px;
   }
 
-  .dp-stats .dp-facts {
-    flex: 1;
-    min-width: 0;
-  }
+  @media (max-width: 410px) {
+    .dp-facts {
+      font-size: 15px;
+    }
 
-  .puzzles-page .rated-page .dp-stats .rp-facts {
-    margin-top: 0;
-  }
+    .dp-facts > * {
+      gap: 5px;
+    }
 
-  .dp-stats .rp-facts div {
-    padding: 10px 12px;
-  }
-
-  .dp-stats .rp-facts dd {
-    margin-top: 5px;
-  }
-
-  .dp-talk {
-    flex: none;
-    min-width: 66px;
-    padding: 0 14px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    border: 1px solid var(--border-strong);
-    border-radius: 8px;
-    background: none;
-    color: var(--text);
-    font: 600 18px/1 var(--font-score);
-  }
-
-  .dp-talk:active:not(:disabled) {
-    opacity: 0.7;
-  }
-
-  .dp-talk svg {
-    width: 23px;
-    height: 23px;
-    fill: currentColor;
-  }
-
-  .dp-talk > span {
-    position: relative;
-    display: flex;
-  }
-
-  /* Shut till you've finished: a lock on the bubble's corner, with the page's colour round it. */
-  .dp-talk > .shut {
-    margin-right: 3px;
-  }
-
-  .dp-talk > .shut .solid-icon {
-    mask-image: radial-gradient(circle at 20px 18px, transparent 8.5px, #000 9px);
-  }
-
-  .dp-talk .dp-lock {
-    position: absolute;
-    right: -4.5px;
-    bottom: -2.5px;
-    width: 15px;
-    height: 15px;
+    .dp-facts > * + * {
+      margin-left: 10px;
+      padding-left: 11px;
+    }
   }
 
   /* The note takes what's left of the screen. */

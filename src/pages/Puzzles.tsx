@@ -38,7 +38,7 @@ import { useStoreVersion } from '../lib/syncBus'
 import { logUse } from '../lib/usage'
 import { DailyCongrats } from './puzzles/DailyCongrats'
 import { DailyPictureWindow, DailySend } from './puzzles/DailyShare'
-import { DailyBar, DailyDays, DailyFacts, DailyLayout, DailyNote, DailyStory, DailyTalkKey, DailyTop, useToday, WrongMove, type LayoutProps } from './puzzles/Daily'
+import { DailyBar, DailyDays, DailyFacts, DailyLayout, DailyNote, DailyStory, DailyTop, useToday, WrongMove, type LayoutProps } from './puzzles/Daily'
 import { PuzzleFacts, RatedScore, RecentResults, type Fact } from './puzzles/Rated'
 import { PuzzleHub } from './puzzles/Start'
 import { MistakesView } from './puzzles/Mistakes'
@@ -461,11 +461,7 @@ function DailyView({ progress, update, settings, headerSlot, onOpenAnalysis }: V
   const parts = {
     phone,
     top: phone ? <DailyBar {...top} slot={headerSlot} /> : <DailyTop {...top} />,
-    facts: (
-      <DailyFacts over={over} solved={solved} people={people} nextIn={day === today ? nextIn : null}>
-        {phone && <DailyTalkKey key={day} day={day} over={over} people={people} />}
-      </DailyFacts>
-    ),
+    facts: <DailyFacts key={day} day={day} phone={phone} over={over} solved={solved} people={people} nextIn={day === today ? nextIn : null} />,
     card: (wrong: boolean) => (
       <>
         {phone ? <DailyNote key={day} {...said} task={top.task} wrong={wrong} /> : <DailyStory key={day} {...said} day={day} people={people} />}

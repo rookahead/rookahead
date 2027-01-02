@@ -11,6 +11,7 @@ This page lists every change to the verdict rules, so you can see why a move's v
 ## 2 January 2027
 
 - **Cassie keeps the secret on Rated puzzles:** she doesn't say what there is to find any more, like a checkmate or a rook to win. Once it's over she tells you the idea, in her own words. Coach hint is gone from the settings, and so are the words Solved and Missed. The daily puzzle still tells you what to look for.
+- **A simpler Daily puzzle page:** the time left, how many solved it and the comments are one plain line now, with no boxes around them.
 
 ## 1 January 2027
 

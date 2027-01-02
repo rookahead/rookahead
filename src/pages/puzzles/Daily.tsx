@@ -3,13 +3,11 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
 import { MenuButton } from '../../components/GearMenu'
-import { DOTS } from '../../components/PeopleIcons'
+import { DOTS, FRIENDS_ICON } from '../../components/PeopleIcons'
 import { ResultMark, ROOK_CUP } from '../../components/ResultMark'
-import { AvatarFace } from '../../components/UserCard'
 import { NavIcon, SolidIcon } from '../../components/NavIcons'
-import { FLAME } from '../../components/PuzzleIcons'
+import { FactIcon, FLAME } from '../../components/PuzzleIcons'
 import { closeWindow, WindowDialog } from '../../components/WindowDialog'
-import { useAccount } from '../../lib/account'
 import { askTalk, type DayPeople } from '../../lib/daily'
 import type { Story } from '../../lib/dailyStories'
 import { dailyNumber, dayDate, dayNumber, FIRST_DAILY, minutesToNextDaily } from '../../lib/puzzles'
@@ -96,55 +94,56 @@ export function DailyTop({ task, day, onDays, onPicture, onSend }: TopProps) {
   )
 }
 
-/** How long it's still the day's puzzle (or until the next one, once you're done), and who solved it. */
-export function DailyFacts({ over, solved, people, nextIn, children }: { over: boolean; solved: boolean; people: DayPeople | false | undefined; /** Null on an earlier day. */ nextIn: string | null; /** A phone's way to the comments, beside them; there's less room for the rest. */ children?: ReactNode }) {
-  const { status, account } = useAccount()
-  const me = solved && status === 'signed-in'
+/** 1,700 as "1.7K". */
+const short = new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 })
+
+interface FactsProps {
+  day: number
+  phone: boolean
+  over: boolean
+  solved: boolean
+  people: DayPeople | false | undefined
+  /** Null on an earlier day. */
+  nextIn: string | null
+}
+
+/** One plain line: how long it's still the day's puzzle (or until the next one, once you're done), how many solved it, and the way to the comments. */
+export function DailyFacts({ day, phone, over, solved, people, nextIn }: FactsProps) {
+  const { open, shut, button, props } = useTalkButton(day, over)
   // You're counted from the moment you solve it.
   const count = people ? people.solved + (solved && !people.mine ? 1 : 0) : null
-  // (None for a guest who's the only one, or when they're all private.)
-  const faces = people ? people.who.slice(0, (children ? 2 : 4) - (me ? 1 : 0)) : []
-  const facts = (
-    <dl className="rp-facts dp-facts">
-      {nextIn && (
-        <div>
-          <dt>{over ? 'Next puzzle in' : 'Time left'}</dt>
-          <dd>{nextIn}</dd>
-        </div>
-      )}
-      <div>
-        <dt>Solved by</dt>
-        <dd>
-          {people && count ? (
-            <>
-              {(me || faces.length > 0) && (
-                <span className="dp-faces">
-                  {me && (
-                    <span className="user-avatar" aria-hidden>
-                      <AvatarFace account={account} />
-                    </span>
-                  )}
-                  {faces.map((p) => (
-                    <FaceOf key={p.username} who={p} />
-                  ))}
-                </span>
-              )}
-              {solved && count === 1 ? <span className="dp-words">{nextIn && !children ? 'You, first today' : 'You'}</span> : count.toLocaleString('en-US')}
-            </>
+  return (
+    <>
+      <div className="dp-facts">
+        {nextIn && (
+          <span>
+            <FactIcon name="clock" />
+            <span>
+              {over && 'Next in '}
+              <b>{nextIn}</b>
+              {!over && ' left'}
+            </span>
+          </span>
+        )}
+        <span>
+          {FRIENDS_ICON}
+          {count === 0 ? (
+            'No solvers yet'
+          ) : count === 1 && solved ? (
+            nextIn ? 'You, first today' : 'Only you'
           ) : (
-            <span className="dp-words">{people ? 'Nobody yet' : people === false ? '–' : ''}</span>
+            <span>
+              <b>{count === null ? '–' : short.format(count)}</b> {count === 1 ? 'solver' : 'solvers'}
+            </span>
           )}
-        </dd>
+        </span>
+        <button {...props} aria-label={people && people.comments ? `Comments: ${people.comments}` : 'Comments'}>
+          <SolidIcon name="comments" />
+          {over ? people && <b>{short.format(people.comments)}</b> : <Lock />}
+        </button>
       </div>
-    </dl>
-  )
-  return children ? (
-    <div className="dp-stats">
-      {facts}
-      {children}
-    </div>
-  ) : (
-    facts
+      {open && <Discussion day={day} may={people ? people.may : true} phone={phone} from={button} onClose={shut} />}
+    </>
   )
 }
 
@@ -221,23 +220,6 @@ function useTalkButton(day: number, over: boolean) {
     requestAnimationFrame(() => button.current?.focus({ preventScroll: true }))
   }, [])
   return { open, shut, button, props: { ref: button, disabled: !over, onPointerEnter: () => over && void askTalk(day), onClick: () => setOpen(true), title: over ? undefined : 'Opens when you finish' } }
-}
-
-/** A phone's way to the comments: a number like those beside it. They come up from the screen's foot. */
-export function DailyTalkKey({ day, over, people }: { day: number; over: boolean; people: DayPeople | false | undefined }) {
-  const { open, shut, button, props } = useTalkButton(day, over)
-  return (
-    <>
-      <button className="dp-talk" {...props} aria-label={people && people.comments ? `Comments: ${people.comments}` : 'Comments'}>
-        <span className={over ? '' : 'shut'}>
-          <SolidIcon name="comments" />
-          {!over && <Lock />}
-        </span>
-        {people ? people.comments : ''}
-      </button>
-      {open && <Discussion day={day} may={people ? people.may : true} phone from={button} onClose={shut} />}
-    </>
-  )
 }
 
 /**
