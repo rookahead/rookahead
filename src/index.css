@@ -32933,18 +32933,26 @@ a.blog-card:not(.latest) .blog-card-desc {
   font-variant-numeric: tabular-nums;
 }
 
+/* The same size to the eye: the clock, a full disc, smaller than the other two; all half a pixel up, to the words' middle. */
 .dp-facts svg {
-  width: 18px;
-  height: 18px;
+  width: 15.5px;
+  height: 15.5px;
   overflow: visible;
   fill: currentColor;
+  translate: 0 -0.5px;
 }
 
-/* (Two pawns, drawn smaller in their box.) */
+/* (Two pawns and a bubble, drawn smaller in their boxes.) */
 .dp-facts svg.solid {
-  width: 21px;
-  height: 21px;
-  margin-right: -2px;
+  width: 21.5px;
+  height: 21.5px;
+  margin-right: -1px;
+}
+
+.dp-facts svg.solid-icon {
+  width: 19px;
+  height: 19px;
+  margin-right: -1px;
 }
 
 .dp-facts button {
