@@ -18368,8 +18368,9 @@ a.gs-brand:focus-visible {
   height: 64px;
 }
 
+/* Her words right beside her: her drawing has a margin of its own. */
 .rated-board .rp-coach .home-coach {
-  gap: 16px;
+  gap: 4px;
 }
 
 .rated-board .rp-score.rated {
@@ -18481,6 +18482,11 @@ a.gs-brand:focus-visible {
 }
 
 @media (max-width: 1140px) {
+  /* The same room as on a computer, where the words have 4px of their own. */
+  .rated-board .rp-coach .home-coach {
+    gap: 8px;
+  }
+
   .rated-board .rp-under-board .rp-score.rated {
     gap: 0;
   }
