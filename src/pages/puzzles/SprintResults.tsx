@@ -48,7 +48,7 @@ export function RunStats({ history, timed }: { history: RunEntry[]; timed: boole
       {rows.map(([icon, label, value]) => (
         <div key={label}>
           <dt>
-            <i>
+            <i className={icon}>
               <FactIcon name={icon} />
             </i>
             {label}

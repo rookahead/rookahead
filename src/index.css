@@ -18656,11 +18656,31 @@ a.gs-brand:focus-visible {
 }
 
 .sr-facts dt i {
+  --room: 14px;
   flex: none;
-  display: grid;
-  place-items: center;
-  width: 14px;
-  height: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--room);
+  height: var(--room);
+}
+
+/* The same size to the eye, not by the ruler: the full shapes (a square, a disc) smaller, the thin ones taller. */
+.rated-board .sr-facts dt i svg {
+  flex: none;
+  height: calc(0.9 * var(--room));
+}
+
+.rated-board .sr-facts dt i:is(.attempted, .difficulty) svg {
+  height: calc(0.84 * var(--room));
+}
+
+.rated-board .sr-facts dt i:is(.accuracy, .average, .fastest) svg {
+  height: calc(1.02 * var(--room));
+}
+
+.rated-board .sr-facts dt i.streak svg {
+  height: calc(1.12 * var(--room));
 }
 
 /* The modes, as Play's choices: one card, your best at its right, three plain buttons. */
@@ -19053,8 +19073,7 @@ a.gs-brand:focus-visible {
   }
 
   .sr-facts dt i {
-    width: 15px;
-    height: 15px;
+    --room: 15px;
   }
 
   .rp-btn.sp-cassie {

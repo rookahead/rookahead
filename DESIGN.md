@@ -657,7 +657,7 @@ more types picked) and Start at, every choice a button as Play's times. No setti
 Every number is Saira (--font-score), the settings window's too; the move text and New best are Saira's bold italic (--font-lean, a 9 KB cut
 in src/fonts); other words, window titles too, are Cabin. A new best has a tag in the main blue (28px, slanted 12°, white words) beside the score, and your XP is a 30px chip at its right; on a phone it's level with the back arrow, at the page's right edge, as on Second chance.
 Once it's over the page is only how the run went, with no modes and no settings: Play again, which goes to the start page with the same mode picked (as from page to page: turnPage, router.ts), and six boxes
-(attempted, accuracy, longest streak, total time, avg time, hardest solved; with a clock the fastest solve in place of the total), each with a solid icon 13px tall (14px on a phone) in a room of its own, so the words line up. The run's puzzles take
+(attempted, accuracy, longest streak, total time, avg time, hardest solved; with a clock the fastest solve in place of the total), each with a solid icon in a 14px room (15px on a phone), so the words line up; they're the same size to the eye, so the full shapes are 84 to 90% of it and the thin ones 102 to 112%. The run's puzzles take
 the big board's place: "Puzzles played" with All / Missed at the right, then small boards four across, scrolling in the board's height
 and drawn 48 at a time, each with its rating as a pill and your time. One opens on the big board to try again, with Analyse
 (solution included) and Results; Play against computer comes once it's solved. Coming back finds the results as they were.
