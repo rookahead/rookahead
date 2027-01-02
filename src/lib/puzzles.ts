@@ -117,7 +117,7 @@ export function localNoon(day: number): number {
 const PIECE_VALUES = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 }
 const PIECE_NAMES = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' }
 
-type PieceType = keyof typeof PIECE_VALUES
+export type PieceType = keyof typeof PIECE_VALUES
 
 /**
  * The piece the solution wins outright (what it gives up on the way counted against it), and whether it comes out
@@ -143,12 +143,10 @@ function winnings(p: Puzzle): { piece: PieceType | null; ahead: boolean } {
 }
 
 /**
- * What to look for, said before you move: the mate and its length, or the piece the solution wins outright.
- * It says what there is to win, never how. `tell` off (Coach hint, in the puzzle settings): the same line for
- * every puzzle, so it gives nothing away.
+ * What to look for, said before the daily puzzle: the mate and its length, or the piece the solution wins outright.
+ * It says what there is to win, never how. (Rated says nothing of the kind: lib/puzzleTalk.ts.)
  */
-export function puzzleGoal(p: Puzzle, tell = true): string {
-  if (!tell) return 'Find the best move.'
+export function puzzleGoal(p: Puzzle): string {
   const mate = p.themes.map((t) => /^mateIn(\d)$/.exec(t)?.[1]).find(Boolean)
   if (mate) return mate === '1' ? 'Find the checkmate.' : `Find the checkmate in ${mate}.`
   if (p.themes.includes('mate')) return 'Find the checkmate.'
@@ -221,26 +219,45 @@ const IDEAS: [theme: string, line: string, won?: (piece: string) => string][] = 
   ['sacrifice', 'The sacrifice paid off.'],
 ]
 
-/** What the idea was, said once it's solved, naming the pieces where it can ("Your knight forked the king and the queen."). */
-export function solvedLine(p: Puzzle): string {
+/** What a puzzle was about, from its themes and its moves: for the words once it's over. */
+export interface Idea {
+  /** The theme that says most, of those there are words for. */
+  theme: string | null
+  mate: boolean
+  fork: ReturnType<typeof forkOf>
+  /** A fork that can't be told in full: the piece that made it. */
+  forker: PieceType | null
+  /** The piece the solution won outright, mates aside. */
+  won: PieceType | null
+}
+
+export function ideaOf(p: Puzzle): Idea {
   const mate = p.themes.includes('mate')
-  if (p.themes.includes('fork') && !mate) {
-    const fork = forkOf(p)
-    if (fork) {
-      const [a, b] = fork.hits.map((h) => PIECE_NAMES[h])
-      return `Your ${PIECE_NAMES[fork.by]} forked ${a === b ? `both ${a}s` : `the ${a} and the ${b}`}.`
-    }
+  const theme = IDEAS.find(([t]) => p.themes.includes(t))?.[0] ?? null
+  const forks = p.themes.includes('fork') && !mate
+  const fork = forks ? forkOf(p) : null
+  let forker: PieceType | null = null
+  if (forks && !fork) {
     try {
-      const piece = positionAfter(p, [p.moves[0]]).get(p.moves[1].slice(0, 2) as Square)?.type
-      if (piece) return `A ${PIECE_NAMES[piece]} fork.`
+      forker = positionAfter(p, [p.moves[0]]).get(p.moves[1].slice(0, 2) as Square)?.type ?? null
     } catch {
-      // An unreadable line: the plain wording below.
+      // An unreadable line: the next idea there is.
     }
   }
-  const idea = IDEAS.find(([theme]) => p.themes.includes(theme))
-  const piece = !mate && (!idea || idea[2]) ? winnings(p).piece : null
-  if (!idea) return piece ? `Nicely found. It won the ${PIECE_NAMES[piece]}.` : 'Nicely found.'
-  return piece ? idea[2]!(PIECE_NAMES[piece]) : idea[1]
+  return { theme, mate, fork, forker, won: mate ? null : winnings(p).piece }
+}
+
+/** The idea in a line for the daily puzzle, naming the pieces where it can ("Your knight forked the king and the queen."). */
+export function solvedLine(p: Puzzle): string {
+  const { theme, fork, forker, won } = ideaOf(p)
+  if (fork) {
+    const [a, b] = fork.hits.map((h) => PIECE_NAMES[h])
+    return `Your ${PIECE_NAMES[fork.by]} forked ${a === b ? `both ${a}s` : `the ${a} and the ${b}`}.`
+  }
+  if (forker) return `A ${PIECE_NAMES[forker]} fork.`
+  const idea = IDEAS.find(([t]) => t === theme)
+  if (!idea) return won ? `Nicely found. It won the ${PIECE_NAMES[won]}.` : 'Nicely found.'
+  return won && idea[2] ? idea[2](PIECE_NAMES[won]) : idea[1]
 }
 
 /** Which line of the daily list is today's. */

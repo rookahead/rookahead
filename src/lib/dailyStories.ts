@@ -249,11 +249,11 @@ export function dailyTask(p: Puzzle): string {
   return `${side} to ${mate ? `mate in ${mate}` : p.themes.includes('equality') ? 'play and draw' : 'play and win'}.`
 }
 
-/** The day's own, or a few words from the puzzle itself. `tell`: the coach may say what there is to win (Coach hint). */
-export function dailyStory(day: number, p: Puzzle, tell: boolean): Omit<Story, 'line'> {
+/** The day's own, or a few words from the puzzle itself. */
+export function dailyStory(day: number, p: Puzzle): Omit<Story, 'line'> {
   const story = STORIES[day]
   // (Its day had another puzzle, still open somewhere.)
   if (story?.line.startsWith(`${p.id} `)) return story
   const idea = solvedLine(p).replace(/^Nicely found\.\s*/, '')
-  return { before: [puzzleGoal(p, tell)], after: idea ? [idea] : [], from: 'From a game on Lichess' }
+  return { before: [puzzleGoal(p)], after: idea ? [idea] : [], from: 'From a game on Lichess' }
 }

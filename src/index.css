@@ -16108,10 +16108,10 @@ a.gs-brand:focus-visible {
   color: var(--text-2);
 }
 
-/* What to find, by itself while you solve (Rated: its card says whose move it is): two lines where it's long. */
+/* Her line by itself (Rated): two lines where it's long. */
 .rp-coach .home-welcome > h1:first-child {
   color: var(--text);
-  font: 600 17px/22px var(--font-ui);
+  font: 600 15px/20px var(--font-ui);
   letter-spacing: 0;
   white-space: normal;
 }
@@ -16921,14 +16921,6 @@ a.gs-brand:focus-visible {
     font-size: 18px;
     font-weight: 750;
     color: var(--text);
-  }
-
-  .rp-focus-turn.good {
-    color: var(--goal-done);
-  }
-
-  .rp-focus-turn.bad {
-    color: var(--danger);
   }
 
   .rp-focus-row .puzzle-time {

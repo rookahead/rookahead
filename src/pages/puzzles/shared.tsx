@@ -529,19 +529,6 @@ export function Picks<T extends string | number>({ label, value, options, onPick
   )
 }
 
-/** Coach hint: whether the coach says what there is to win ("Find the move that wins a rook."). One setting for Rated and Daily. */
-export function CoachHintSwitch({ progress, update }: { progress: PuzzleProgress; update: Update }) {
-  return (
-    <label className="pref-row">
-      <span>Coach hint</span>
-      <span className="switch">
-        <input type="checkbox" checked={progress.prefs.coachHint} onChange={(e) => update((p) => ({ ...p, prefs: { ...p.prefs, coachHint: e.target.checked } }))} />
-        <span className="switch-track" />
-      </span>
-    </label>
-  )
-}
-
 /** Piece animations: the solving piece rocks, a mated king falls. For Rated and Daily; `off` while Jump to next puzzle leaves no time for them. */
 export function AnimationsSwitch({ progress, update, off = false }: { progress: PuzzleProgress; update: Update; off?: boolean }) {
   return (
