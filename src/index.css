@@ -32834,7 +32834,8 @@ a.blog-card:not(.latest) .blog-card-desc {
 
 .dp-key {
   height: 36px;
-  padding: 0 15px 0 14px;
+  padding: 0 14px 0 13px;
+  border: 1px solid color-mix(in srgb, var(--text) 24%, transparent);
   display: inline-flex;
   align-items: center;
   gap: 6px;
